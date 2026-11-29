@@ -1,9 +1,7 @@
 name: Android CI
 
+# Manual only (1amndjnrvr4): no hosted CI on push or pull request. Run ./scripts/verify-local.sh locally.
 on:
-  pull_request:
-  push:
-    branches: [ "master" ]
   workflow_dispatch:
 
 permissions:
