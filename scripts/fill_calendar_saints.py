@@ -5,7 +5,7 @@ inside app/src/main/assets/calendar_celebrations_v1.json, one month per request.
 
 Usage:
   ./scripts/fill_calendar_saints.py 2026-12
-  ./scripts/fill_calendar_saints.py 2025-01 2030-12          # inclusive range
+  ./scripts/fill_calendar_saints.py 2026-01 2030-12          # inclusive range (years before 2026 are not shipped)
   ./scripts/fill_calendar_saints.py 2026-12 --cache-dir DIR  # keep / reuse the raw month answers
 
 Run it after fill_calendar_month.py: that script resets every non-protected day of its month to

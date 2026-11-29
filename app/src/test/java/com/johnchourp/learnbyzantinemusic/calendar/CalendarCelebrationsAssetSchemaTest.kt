@@ -97,14 +97,14 @@ class CalendarCelebrationsAssetSchemaTest {
     @Test
     fun aNonIsoDateKeyIsRejected() {
         assertRejects("is not a YYYY-MM-DD date") {
-            it.replace("\"2025-01-01\": [", "\"01/01/2025\": [")
+            it.replace("\"2026-01-01\": [", "\"01/01/2026\": [")
         }
     }
 
     @Test
     fun anEmptyDayListIsRejected() {
         val problems = problemsFor {
-            Regex("""("2025-01-02":\s*)\[[^\]]*]""").replace(it, "$1[]")
+            Regex("""("2026-01-02":\s*)\[[^\]]*]""").replace(it, "$1[]")
         }
         assertTrue(
             "expected an empty-day complaint, got: ${problems.take(3)}",
@@ -130,14 +130,14 @@ class CalendarCelebrationsAssetSchemaTest {
     @Test
     fun aDuplicateReadingIdIsRejected() {
         assertRejects("is not unique") {
-            it.replace("\"2025-01-01-apostle-1\"", "\"2025-01-01-gospel-1\"")
+            it.replace("\"2026-01-01-apostle-1\"", "\"2026-01-01-gospel-1\"")
         }
     }
 
     @Test
     fun aReadingIdThatDoesNotNameItsDateAndSectionIsRejected() {
         assertRejects("should start with") {
-            it.replace("\"id\": \"2025-01-02-apostle-1\"", "\"id\": \"apostle-1-2025-01-02\"")
+            it.replace("\"id\": \"2026-01-02-apostle-1\"", "\"id\": \"apostle-1-2026-01-02\"")
         }
     }
 
