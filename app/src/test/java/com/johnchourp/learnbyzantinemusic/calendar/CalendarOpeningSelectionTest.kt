@@ -19,7 +19,7 @@ class CalendarOpeningSelectionTest {
 
     @Test
     fun aRecreationKeepsTheChosenDateAndMonth() {
-        // The device case of the ticket: 22/11 chosen, process killed, back to the calendar.
+        // The device check of the ticket: 22/12/2026 chosen, process killed, back to the calendar.
         assertEquals(
             CalendarSelection(LocalDate.of(2026, 12, 22), YearMonth.of(2026, 12)),
             CalendarOpeningSelection.resolve("2026-12-22", "2026-12", today),

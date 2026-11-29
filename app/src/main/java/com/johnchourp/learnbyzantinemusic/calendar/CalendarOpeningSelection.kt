@@ -17,7 +17,10 @@ import java.time.format.DateTimeParseException
  *   [today], as before.
  *
  * The selected date always lies inside the visible month, the invariant the activity keeps when the
- * user changes month. A saved pair that breaks it shows the date's own month.
+ * user changes month. A saved pair that breaks it shows the date's own month. The saved month is
+ * therefore only a cross-check today: it never changes the result while that invariant holds. It is
+ * kept so that a future screen able to show another month than the selected date's has the value
+ * saved already — and this function is the one place to relax the check then.
  */
 internal data class CalendarSelection(val date: LocalDate, val month: YearMonth)
 
