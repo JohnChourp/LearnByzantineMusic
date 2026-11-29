@@ -37,7 +37,7 @@ import fill_calendar_month as base
 MONTH_ENDPOINT = "https://melodos.com/akolouthies/kane_imerologio_akolouthion.php"
 REQUEST_PAUSE_SECONDS = 2.0
 PLACEHOLDER_TITLE = base.normal_day_entry().title
-COMMEMORATION_PRIORITY = 30
+COMMEMORATION_PRIORITY = base.COMMEMORATION_PRIORITY
 
 FASTING = {
     1: "Κατάλυση εις πάντα.",

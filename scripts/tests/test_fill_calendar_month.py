@@ -179,6 +179,49 @@ class FillCalendarMonthTest(unittest.TestCase):
         self.assertEqual("feb-1", updated["readings"]["2025-02-01"]["apostle"][0]["id"])
         self.assertEqual(1, parsed.provider_counters["provider-1"])
 
+    def test_overwrite_month_rerun_keeps_saints_and_existing_readings(self):
+        saints = {
+            "title": "Ἀμβροσίου Μεδιολάνων",
+            "type": "normal_day",
+            "is_official_non_working": False,
+            "is_half_day": False,
+            "description": "Μνήμη των αγίων της ημέρας.",
+            "priority": MODULE.COMMEMORATION_PRIORITY,
+        }
+        kept_reading = {"id": "2026-12-07-apostle-1", "reference": "ref", "text_ancient": "a", "text_modern": "m"}
+        dataset = {
+            "version": "1",
+            "country_scope": "GR",
+            "language": "el",
+            "days": {"2026-12-07": [saints]},
+            "readings": {
+                "2026-12-07": {"apostle": [kept_reading], "gospel": []},
+                "2026-12-08": {"apostle": [], "gospel": []},
+            },
+        }
+        new_reading = {"id": "2026-12-08-gospel-1", "reference": "new", "text_ancient": "a", "text_modern": "m"}
+        fake_month = MODULE.ParsedMonthReadings(
+            readings_by_date={
+                "2026-12-07": {"apostle": [], "gospel": []},
+                "2026-12-08": {"apostle": [], "gospel": [new_reading]},
+            },
+            provider_counters={"provider-1": 0, "provider-2": 0, "provider-3": 0, "generated": 0},
+            days_parsed=1,
+            apostle_count=0,
+            gospel_count=1,
+            days_with_feast_extra_readings=0,
+        )
+
+        with patch.object(MODULE, "build_month_readings", return_value=fake_month):
+            updated, _ = MODULE.overwrite_month(dataset, 2026, 12)
+
+        # The saints entry is not replaced by the "no feast" placeholder.
+        self.assertEqual([saints], updated["days"]["2026-12-07"])
+        # A day the source has not published yet keeps the readings that are already there.
+        self.assertEqual([kept_reading], updated["readings"]["2026-12-07"]["apostle"])
+        # An empty day is still filled from the source.
+        self.assertEqual([new_reading], updated["readings"]["2026-12-08"]["gospel"])
+
     def test_overwrite_month_keeps_existing_protected_day_without_overwrite(self):
         dataset = {
             "version": "1",

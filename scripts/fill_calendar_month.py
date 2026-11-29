@@ -34,6 +34,9 @@ DATASET_PATH = (
 READINGS_BASE_URL = "https://www.saint.gr/readings.aspx"
 READING_DAY_URL_TEMPLATE = "https://www.saint.gr/{reading_day_id}/readingsday.aspx"
 
+# Priority of the "saints of the day" entry written by fill_calendar_saints.py.
+COMMEMORATION_PRIORITY = 30
+
 VALID_TYPES = {"public_holiday", "half_holiday", "religious_observance", "normal_day"}
 FORBIDDEN_READING_KEYS = {"source", "source_url", "source_label", "url", "domain"}
 
@@ -715,7 +718,6 @@ def load_or_initialize_dataset() -> dict:
 def overwrite_month(dataset: dict, year: int, month: int) -> Tuple[dict, ParsedMonthReadings]:
     days = dict(dataset.get("days", {}))
     readings = dict(dataset.get("readings", {}))
-    month_prefix = f"{year:04d}-{month:02d}-"
     protected_days = build_protected_days_for_year(year)
     month_entries = build_month_entries(year, month)
     expected_days = [day.isoformat() for day in month_days(year, month)]
@@ -726,14 +728,21 @@ def overwrite_month(dataset: dict, year: int, month: int) -> Tuple[dict, ParsedM
                 continue
             days[day_iso] = [asdict(entry) for entry in protected_days[day_iso]]
             continue
-        days[day_iso] = month_entries[day_iso]
-
-    for key in list(readings.keys()):
-        if key.startswith(month_prefix):
-            del readings[key]
+        # The saints of the day (fill_calendar_saints.py) replace the placeholder; a re-run of this
+        # script must not bring the placeholder back (ClickUp 1amndjnkc88).
+        commemorations = [
+            entry for entry in days.get(day_iso, []) if entry.get("priority") == COMMEMORATION_PRIORITY
+        ]
+        days[day_iso] = commemorations or month_entries[day_iso]
 
     parsed_month = build_month_readings(year, month)
-    readings.update(parsed_month.readings_by_date)
+    for day_iso, day_readings in parsed_month.readings_by_date.items():
+        # Readings already in the dataset stay: they may come from the Diptycha or be a manual
+        # correction, and the source may not have the day yet (ClickUp 1amndjnkc88).
+        existing = readings.get(day_iso)
+        if existing and (existing.get("apostle") or existing.get("gospel")):
+            continue
+        readings[day_iso] = day_readings
 
     updated_dataset = {
         "version": "1",
