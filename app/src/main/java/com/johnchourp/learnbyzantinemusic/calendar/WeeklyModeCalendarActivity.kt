@@ -57,6 +57,16 @@ class WeeklyModeCalendarActivity : BaseActivity() {
         cellDateFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy", appLocale)
         celebrationsRepository = CalendarCelebrationsRepository(this)
 
+        // A recreation (rotation, language or theme change, process death) keeps the chosen date.
+        CalendarOpeningSelection.resolve(
+            savedDate = savedInstanceState?.getString(STATE_SELECTED_DATE),
+            savedMonth = savedInstanceState?.getString(STATE_VISIBLE_MONTH),
+            today = LocalDate.now(),
+        ).let { opening ->
+            selectedDate = opening.date
+            visibleMonth = opening.month
+        }
+
         rebuildState()
 
         setContent {
@@ -74,6 +84,12 @@ class WeeklyModeCalendarActivity : BaseActivity() {
                 )
             }
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(STATE_SELECTED_DATE, selectedDate.toString())
+        outState.putString(STATE_VISIBLE_MONTH, visibleMonth.toString())
     }
 
     private fun moveMonth(deltaMonths: Long) {
@@ -242,5 +258,7 @@ class WeeklyModeCalendarActivity : BaseActivity() {
     private companion object {
         const val MIN_PICKER_YEAR = 1900
         const val MAX_PICKER_YEAR = 2100
+        const val STATE_SELECTED_DATE = "selected_date"
+        const val STATE_VISIBLE_MONTH = "visible_month"
     }
 }
