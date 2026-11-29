@@ -405,13 +405,17 @@
 - `scripts/generate-release-notes.sh`
 - `scripts/generate-mk-symbol-dataset.py`
 - `scripts/check-no-secrets.sh`
+- `scripts/verify-local.sh`
 - `scripts/setup-release-signing.sh`
 - `.codex/AGENTS.md` (project-specific Codex safety instructions)
 
+- Τοπικός έλεγχος (`scripts/verify-local.sh`): πριν από κάθε commit, push ή merge. Τρέχει τον έλεγχο μυστικών, τα tests των scripts, τα unit tests και το unsigned `assembleRelease` (kapt, R8, lint vital). Το hosted CI δεν τρέχει πια σε push ή pull request.
+
 - GitHub Actions:
 - `.github/workflows/android-release.yml` (trigger σε tags `v*.*.*`)
-- `.github/workflows/security-guard.yml` (trigger σε κάθε push/pull request)
-- `.github/workflows/codeql.yml` (CodeQL scan με manual Java/Kotlin build μέσω `:app:compileDebugKotlin` και JDK 17)
+- `.github/workflows/play-upload.yml` (μετά το tag release, ανεβάζει το AAB στο closed test)
+- `.github/workflows/android-ci.yml` και `.github/workflows/security-guard.yml` (μόνο χειροκίνητα, `workflow_dispatch`)
+- `.github/workflows/codeql.yml` (CodeQL scan με manual Java/Kotlin build μέσω `:app:compileDebugKotlin` και JDK 17· μία φορά την εβδομάδα και χειροκίνητα)
 
 - Υποχρεωτικό release signing για installable GitHub APK:
 - `ANDROID_KEYSTORE_BASE64`
@@ -696,7 +700,7 @@ source "$HOME/.android/learnbyzantine/release-signing.env"
 - Βάλε τα σε `Settings -> Secrets and variables -> Actions` στο GitHub repository.
 - Για signing χρησιμοποίησε τα `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
 - Για αυτοματοποιημένη αρχική ρύθμιση keystore+secrets χρησιμοποίησε `./scripts/setup-release-signing.sh --set-github-secrets`.
-- Το `scripts/check-no-secrets.sh` και το CI μπλοκάρουν release όταν εντοπίσουν committed secret files/keys.
+- Το `scripts/check-no-secrets.sh` (τοπικά μέσω `scripts/verify-local.sh` και στο tag release workflow) μπλοκάρει release όταν εντοπίσει committed secret files/keys.
 
 ### Πού βρίσκω τα signing keys και μπορώ να τα βάλω στο build.gradle.kts;
 - Τα signing keys δεν υπάρχουν έτοιμα στο project, δημιουργούνται μία φορά με `keytool`.
