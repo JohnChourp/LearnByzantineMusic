@@ -110,7 +110,7 @@ class CalendarMonthCoverageTest {
     fun theShippedDatasetReportsAFilledMonthAsComplete() {
         assertEquals(
             CalendarMonthCoverage.COMPLETE,
-            shippedDataset().getMonthCoverage(YearMonth.of(2025, 1))
+            shippedDataset().getMonthCoverage(YearMonth.of(2026, 1))
         )
     }
 
@@ -118,8 +118,9 @@ class CalendarMonthCoverageTest {
     fun theShippedDatasetDoesNotClaimCoverageItDoesNotHave() {
         val repo = shippedDataset()
         // A year far outside the filled range still carries seeded immovable feasts: partial, and
-        // therefore never reported to the user as ordinary days.
-        val far = YearMonth.of(1950, 6)
+        // therefore never reported to the user as ordinary days. Years before 2026 are no longer
+        // shipped at all (ClickUp 1amndjnkc88), so the far month lies in the future.
+        val far = YearMonth.of(2040, 6)
         assertEquals(CalendarMonthCoverage.PARTIAL, repo.getMonthCoverage(far))
         assertFalse(repo.isOrdinaryDayKnown(far.atDay(17)))
     }
@@ -127,12 +128,12 @@ class CalendarMonthCoverageTest {
     @Test
     fun readingsCoverageIsTrackedSeparatelyFromCelebrations() {
         val repo = shippedDataset()
-        val filled = YearMonth.of(2025, 1)
+        val filled = YearMonth.of(2026, 1)
         assertEquals(CalendarMonthCoverage.COMPLETE, repo.getMonthCoverage(filled))
         assertEquals(CalendarMonthCoverage.COMPLETE, repo.getReadingsCoverage(filled))
 
         // Readings are filled month by month, independently — an unfilled one must say so.
-        val unfilled = YearMonth.of(1950, 6)
+        val unfilled = YearMonth.of(2040, 6)
         assertEquals(CalendarMonthCoverage.NONE, repo.getReadingsCoverage(unfilled))
     }
 }
