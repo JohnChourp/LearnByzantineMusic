@@ -14,7 +14,9 @@ import android.media.AudioDeviceInfo
 object SpeakerIsonHint {
 
     /**
-     * Output types that take media away from the phone's own speaker. Their values are the
+     * Output types that take media away from the phone's own speaker: headphones of every kind, and
+     * the wired outputs a USB-C adapter or a dock may report instead (`TYPE_USB_DEVICE` is common
+     * for a USB-C to 3.5 mm adapter on a phone without a jack). Their values are the
      * [AudioDeviceInfo] constants; the newer ones are compile-time ints, so they are safe to list
      * on older Android versions too, where they simply never appear.
      */
@@ -23,9 +25,18 @@ object SpeakerIsonHint {
         AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
         AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
         AudioDeviceInfo.TYPE_USB_HEADSET,
+        AudioDeviceInfo.TYPE_USB_DEVICE,
+        AudioDeviceInfo.TYPE_USB_ACCESSORY,
+        AudioDeviceInfo.TYPE_LINE_ANALOG,
+        AudioDeviceInfo.TYPE_LINE_DIGITAL,
+        AudioDeviceInfo.TYPE_AUX_LINE,
+        AudioDeviceInfo.TYPE_HDMI,
+        AudioDeviceInfo.TYPE_DOCK,
+        AudioDeviceInfo.TYPE_DOCK_ANALOG,
         AudioDeviceInfo.TYPE_HEARING_AID,
         AudioDeviceInfo.TYPE_BLE_HEADSET,
         AudioDeviceInfo.TYPE_BLE_SPEAKER,
+        AudioDeviceInfo.TYPE_BLE_BROADCAST,
     )
 
     /** True when no connected output takes media away from the phone's speaker. */
