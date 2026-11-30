@@ -44,6 +44,11 @@ data class WeeklyModeCalendarUiState(
     val weekRangeLabel: String = "",
     /** Pre-formatted full selected date, e.g. "Κυριακή, 28 Ιουνίου 2026". */
     val selectedDateLabel: String = "",
+    /**
+     * True while the shared dataset is still being parsed in the background (ClickUp `1amndjnrvra`).
+     * The grid, tone and date are already real; the celebration and readings cards show a spinner.
+     */
+    val datasetLoading: Boolean = false,
     val primaryCelebration: CelebrationUi = CelebrationUi(),
     val extraCelebrations: List<CelebrationUi> = emptyList(),
     val apostleReadings: List<ReadingRefUi> = emptyList(),

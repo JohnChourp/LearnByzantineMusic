@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.lifecycleScope
 import com.johnchourp.learnbyzantinemusic.BaseActivity
 import com.johnchourp.learnbyzantinemusic.R
 import com.johnchourp.learnbyzantinemusic.anastasimatarion.AnastasimatarionActivity
@@ -21,6 +22,7 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlinx.coroutines.launch
 import kotlin.math.min
 
 /**
@@ -32,7 +34,8 @@ import kotlin.math.min
 class WeeklyModeCalendarActivity : BaseActivity() {
 
     private val toneCycle = LiturgicalToneCycle()
-    private lateinit var celebrationsRepository: CalendarCelebrationsRepository
+    /** Null until the shared dataset has been parsed in the background; the screen shows loading until then. */
+    private var celebrationsRepository: CalendarCelebrationsRepository? = null
 
     private lateinit var appLocale: Locale
     private lateinit var monthYearFormatter: DateTimeFormatter
@@ -55,8 +58,6 @@ class WeeklyModeCalendarActivity : BaseActivity() {
         fullDateFormatter = DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", appLocale)
         weekRangeFormatter = DateTimeFormatter.ofPattern("d MMM yyyy", appLocale)
         cellDateFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy", appLocale)
-        celebrationsRepository = CalendarCelebrationsRepository(this)
-
         // A recreation (rotation, language or theme change, process death) keeps the chosen date.
         CalendarOpeningSelection.resolve(
             savedDate = savedInstanceState?.getString(STATE_SELECTED_DATE),
@@ -83,6 +84,11 @@ class WeeklyModeCalendarActivity : BaseActivity() {
                     onOpenAnastasimatarion = ::openAnastasimatarion,
                 )
             }
+        }
+
+        lifecycleScope.launch {
+            celebrationsRepository = CalendarCelebrationsRepository.load(this@WeeklyModeCalendarActivity)
+            rebuildState()
         }
     }
 
@@ -133,10 +139,12 @@ class WeeklyModeCalendarActivity : BaseActivity() {
     private fun rebuildState() {
         val monthLabel = capitalizeLabel(visibleMonth.format(monthYearFormatter))
         val tone = toneCycle.resolveTone(selectedDate)
-        val celebrations = celebrationsRepository.getCelebrations(selectedDate).sortedBy { it.priority }
-        val primary = celebrations.first()
+        val repository = celebrationsRepository
+        val celebrations = repository?.getCelebrations(selectedDate)?.sortedBy { it.priority }.orEmpty()
+        val primary = celebrations.firstOrNull()
         val extras = celebrations.drop(1)
-        val readings = celebrationsRepository.getDayReadings(selectedDate)
+        val readings = repository?.getDayReadings(selectedDate)
+            ?: CalendarDayReadings(apostle = emptyList(), gospel = emptyList())
 
         uiState = WeeklyModeCalendarUiState(
             monthLabel = monthLabel,
@@ -149,7 +157,7 @@ class WeeklyModeCalendarActivity : BaseActivity() {
             monthNames = (1..12).map { capitalizeLabel(YearMonth.of(2000, it).format(monthOnlyFormatter)) },
             minYear = MIN_PICKER_YEAR,
             maxYear = MAX_PICKER_YEAR,
-            monthGrid = buildMonthGrid(),
+            monthGrid = buildMonthGrid(repository),
             selectedDay = selectedDate.dayOfMonth,
             toneLabel = toneLabel(tone),
             anastasimatarionModeKey = AnastasimatarionWeekMode.modeKeyOf(tone),
@@ -159,12 +167,13 @@ class WeeklyModeCalendarActivity : BaseActivity() {
                 tone.weekEnd.format(weekRangeFormatter),
             ),
             selectedDateLabel = capitalizeLabel(selectedDate.format(fullDateFormatter)),
-            primaryCelebration = primary.toUi(),
+            datasetLoading = repository == null,
+            primaryCelebration = primary?.toUi() ?: CelebrationUi(),
             extraCelebrations = extras.map { it.toUi() },
             apostleReadings = readings.apostle.map { ReadingRefUi(it.id, it.reference) },
             gospelReadings = readings.gospel.map { ReadingRefUi(it.id, it.reference) },
-            readingsEmpty = readings.apostle.isEmpty() && readings.gospel.isEmpty(),
-            coverageNoticeRes = coverageNoticeRes(),
+            readingsEmpty = repository != null && readings.apostle.isEmpty() && readings.gospel.isEmpty(),
+            coverageNoticeRes = repository?.let(::coverageNoticeRes),
         )
     }
 
@@ -188,10 +197,10 @@ class WeeklyModeCalendarActivity : BaseActivity() {
      * Read from the dataset every time rather than cached: filling a month is an asset change, and a
      * cached answer would keep claiming the old coverage until the process restarted.
      */
-    private fun coverageNoticeRes(): Int? =
-        when (celebrationsRepository.getMonthCoverage(visibleMonth)) {
+    private fun coverageNoticeRes(repository: CalendarCelebrationsRepository): Int? =
+        when (repository.getMonthCoverage(visibleMonth)) {
             CalendarMonthCoverage.COMPLETE ->
-                if (celebrationsRepository.getReadingsCoverage(visibleMonth) == CalendarMonthCoverage.COMPLETE) {
+                if (repository.getReadingsCoverage(visibleMonth) == CalendarMonthCoverage.COMPLETE) {
                     null
                 } else {
                     R.string.weekly_mode_calendar_coverage_readings_missing
@@ -200,7 +209,8 @@ class WeeklyModeCalendarActivity : BaseActivity() {
             CalendarMonthCoverage.NONE -> R.string.weekly_mode_calendar_coverage_none
         }
 
-    private fun buildMonthGrid(): MonthGridUi {
+    /** Day markers appear once [repository] is loaded; until then the grid shows plain days. */
+    private fun buildMonthGrid(repository: CalendarCelebrationsRepository?): MonthGridUi {
         val today = LocalDate.now()
         val firstDayOfMonth = visibleMonth.atDay(1)
         val leadingEmptyCells = firstDayOfMonth.dayOfWeek.value % 7
@@ -209,8 +219,8 @@ class WeeklyModeCalendarActivity : BaseActivity() {
         repeat(leadingEmptyCells) { cells.add(null) }
         for (day in 1..visibleMonth.lengthOfMonth()) {
             val date = visibleMonth.atDay(day)
-            val markerType = celebrationsRepository.getCelebrations(date)
-                .firstOrNull { it.type != CalendarCelebrationType.NORMAL_DAY }
+            val markerType = repository?.getCelebrations(date)
+                ?.firstOrNull { it.type != CalendarCelebrationType.NORMAL_DAY }
                 ?.type
             val baseDescription = date.format(cellDateFormatter)
             val description = if (markerType != null) {

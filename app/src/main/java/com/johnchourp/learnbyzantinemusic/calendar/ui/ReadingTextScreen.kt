@@ -34,6 +34,8 @@ import com.johnchourp.learnbyzantinemusic.ui.theme.LbmTextPrimary
 /** Immutable snapshot of the reading the screen renders (resolved once from the launching Intent). */
 @Immutable
 data class ReadingTextUiState(
+    /** True while the shared calendar dataset is still being parsed (ClickUp `1amndjnrvra`). */
+    val loading: Boolean = false,
     val hasReading: Boolean = false,
     val reference: String = "",
     val textAncient: String = "",
@@ -77,7 +79,9 @@ fun ReadingTextScreen(
             StaggeredAppear(delayMillis = 60) {
                 LessonCard(title = stringResource(R.string.reading_text_reference_label)) {
                     Text(
-                        text = if (state.hasReading) {
+                        text = if (state.loading) {
+                            stringResource(R.string.weekly_mode_calendar_loading)
+                        } else if (state.hasReading) {
                             state.reference
                         } else {
                             stringResource(R.string.reading_text_missing_reference)
@@ -112,7 +116,13 @@ fun ReadingTextScreen(
 
             StaggeredAppear(delayMillis = 180) {
                 LessonCard(title = stringResource(R.string.reading_text_content_label)) {
-                    if (state.hasReading) {
+                    if (state.loading) {
+                        Text(
+                            text = stringResource(R.string.weekly_mode_calendar_loading),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = LbmTextPrimary,
+                        )
+                    } else if (state.hasReading) {
                         Crossfade(targetState = ancientSelected, label = "readingMode") { ancient ->
                             Text(
                                 text = if (ancient) state.textAncient else state.textModern,
