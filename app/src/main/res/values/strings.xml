@@ -1457,4 +1457,5 @@
     <string name="eight_modes_mirror_denied">Χωρίς άδεια μικροφώνου δεν μπορώ να σε ακούσω.</string>
     <string name="eight_modes_mirror_unavailable">Το μικρόφωνο δεν είναι διαθέσιμο τώρα.</string>
     <string name="eight_modes_mirror_cd">Ζωντανή ένδειξη φωνής σε μόρια</string>
+    <string name="eight_modes_mirror_speaker_ison_hint">Από το ηχείο ακούω και το ίσο, όχι μόνο εσένα — βάλε ακουστικά.</string>
 </resources>
