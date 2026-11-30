@@ -74,6 +74,7 @@ import com.johnchourp.learnbyzantinemusic.modes.ModeScaleFrequencies
 import com.johnchourp.learnbyzantinemusic.modes.ModeScaleGenus
 import com.johnchourp.learnbyzantinemusic.modes.ModeTheoryCatalog
 import com.johnchourp.learnbyzantinemusic.modes.ModeTheoryStyleRow
+import com.johnchourp.learnbyzantinemusic.modes.SpeakerIsonHint
 import com.johnchourp.learnbyzantinemusic.modes.TheoryTopicLinks
 import com.johnchourp.learnbyzantinemusic.modes.ToneTimbre
 import com.johnchourp.learnbyzantinemusic.ui.components.LessonCard
@@ -157,6 +158,11 @@ fun EightModesScreen(
     heardFrequencyHz: Double?,
     /** True once the host has been refused the microphone, so the card can say so. */
     micDenied: Boolean,
+    /**
+     * Media plays from the phone's own speaker (no headphones), so «Πού είμαι» would hear the
+     * ison too (ClickUp `1amndjnrp3y`). Off by default: without the host's word, no warning.
+     */
+    onPhoneSpeaker: Boolean = false,
     onOpenMenu: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -363,6 +369,7 @@ fun EightModesScreen(
                         PitchMirrorCard(
                             listening = listening,
                             micDenied = micDenied,
+                            speakerIsonHint = SpeakerIsonHint.shows(listening, droneOn, onPhoneSpeaker),
                             reading = rememberMirrorReading(
                                 modeIndex = selectedModeIndex,
                                 baseShiftMoria = ladderShift(selectedModeIndex),
@@ -978,6 +985,7 @@ private fun rememberMirrorReading(
 private fun PitchMirrorCard(
     listening: Boolean,
     micDenied: Boolean,
+    speakerIsonHint: Boolean,
     reading: LadderPitchMirror.Reading?,
     onToggle: (Boolean) -> Unit,
 ) {
@@ -1006,6 +1014,15 @@ private fun PitchMirrorCard(
             )
             Spacer(Modifier.width(12.dp))
             Switch(checked = listening, onCheckedChange = onToggle)
+        }
+        // The microphone hears the speaker's ison as a voice: say so while it can mislead.
+        if (speakerIsonHint) {
+            Text(
+                text = stringResource(R.string.eight_modes_mirror_speaker_ison_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = LbmTextSecondary,
+                modifier = Modifier.padding(top = 8.dp),
+            )
         }
     }
 }

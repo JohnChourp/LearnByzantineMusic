@@ -6,6 +6,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
+import android.media.AudioDeviceCallback
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.compose.setContent
@@ -109,6 +112,23 @@ class EightModesActivity : BaseActivity() {
     private var heardFrequencyHz: Double? by mutableStateOf(null)
     private var micDenied: Boolean by mutableStateOf(false)
 
+    /**
+     * Whether media plays from the phone's own speaker — no headphones connected (ClickUp
+     * `1amndjnrp3y`). Followed only while the page is visible; «Πού είμαι» warns from it.
+     */
+    private var onPhoneSpeaker: Boolean by mutableStateOf(true)
+    private val audioManager: AudioManager by lazy { getSystemService(AudioManager::class.java) }
+    private val outputWatcher = object : AudioDeviceCallback() {
+        override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>?) = readOutputs()
+        override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>?) = readOutputs()
+    }
+
+    private fun readOutputs() {
+        onPhoneSpeaker = SpeakerIsonHint.playsFromPhoneSpeaker(
+            audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS).map { it.type },
+        )
+    }
+
     private val micPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             micDenied = !granted
@@ -194,6 +214,7 @@ class EightModesActivity : BaseActivity() {
                     onListenChange = ::setListening,
                     heardFrequencyHz = heardFrequencyHz,
                     micDenied = micDenied,
+                    onPhoneSpeaker = onPhoneSpeaker,
                     initialListening = savedInstanceState == null && intent.getBooleanExtra(EXTRA_LISTEN, false),
                     onOpenMenu = { EightModesNavigation.showMenu(this, selectedTopicKey = null) },
                     onBack = ::finish,
@@ -375,6 +396,8 @@ class EightModesActivity : BaseActivity() {
         // onStop silenced the drone without forgetting it; bring it back when the screen returns.
         droneFrequencyHz?.let { dronePlayer.start(it, activeTimbre) }
         if (listenRequested) setListening(true)
+        readOutputs()
+        audioManager.registerAudioDeviceCallback(outputWatcher, null)
     }
 
     override fun onStop() {
@@ -386,6 +409,7 @@ class EightModesActivity : BaseActivity() {
         // The microphone is RELEASED, not paused: holding it in the background would deny it to
         // every other app. listenRequested remembers that the user wanted it, so onStart resumes.
         stopListening()
+        audioManager.unregisterAudioDeviceCallback(outputWatcher)
         super.onStop()
     }
 

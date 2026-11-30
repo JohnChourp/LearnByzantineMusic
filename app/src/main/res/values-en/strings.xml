@@ -1458,4 +1458,5 @@
     <string name="eight_modes_mirror_denied">Without microphone permission I cannot hear you.</string>
     <string name="eight_modes_mirror_unavailable">The microphone is not available right now.</string>
     <string name="eight_modes_mirror_cd">Live voice indicator, in moria</string>
+    <string name="eight_modes_mirror_speaker_ison_hint">From the loudspeaker I hear the ison too, not just you — use headphones.</string>
 </resources>
