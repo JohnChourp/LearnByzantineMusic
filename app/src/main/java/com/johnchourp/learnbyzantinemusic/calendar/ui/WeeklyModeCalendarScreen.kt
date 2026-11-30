@@ -189,6 +189,9 @@ private fun CalendarCard(
                     (slideInHorizontally(tween(320)) { w -> dir * w } + fadeIn(tween(320))) togetherWith
                         (slideOutHorizontally(tween(320)) { w -> -dir * w } + fadeOut(tween(320)))
                 },
+                // Slide only when the month changes. The same month's grid also changes when the
+                // background-loaded day markers arrive (ClickUp `1amndjnrvra`); that updates in place.
+                contentKey = { it.monthKey },
                 label = "monthGrid",
             ) { grid ->
                 // Only the in-month (steady / incoming) grid shows the selection; the outgoing
