@@ -5,11 +5,13 @@ import androidx.activity.compose.setContent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.lifecycleScope
 import com.johnchourp.learnbyzantinemusic.BaseActivity
 import com.johnchourp.learnbyzantinemusic.calendar.ui.ReadingTextScreen
 import com.johnchourp.learnbyzantinemusic.calendar.ui.ReadingTextUiState
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmTheme
 import java.time.LocalDate
+import kotlinx.coroutines.launch
 
 /**
  * Host for the redesigned «Κείμενο Αναγνώσματος» screen. Resolves the reading from the launching
@@ -18,14 +20,16 @@ import java.time.LocalDate
  */
 class ReadingTextActivity : BaseActivity() {
 
-    private lateinit var repository: CalendarCelebrationsRepository
-    private var readingState: ReadingTextUiState = ReadingTextUiState()
+    private var readingState by mutableStateOf(ReadingTextUiState(loading = true))
     private var ancientSelected by mutableStateOf(true)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        repository = CalendarCelebrationsRepository(this)
-        readingState = loadReadingFromIntent()
+        // Coming from the calendar the dataset is already parsed, so this completes before the
+        // first frame; only a cold start here (e.g. after process death) shows the loading text.
+        lifecycleScope.launch {
+            readingState = loadReadingFromIntent(CalendarCelebrationsRepository.load(this@ReadingTextActivity))
+        }
 
         setContent {
             LbmTheme(palette = currentPalette()) {
@@ -40,7 +44,7 @@ class ReadingTextActivity : BaseActivity() {
         }
     }
 
-    private fun loadReadingFromIntent(): ReadingTextUiState {
+    private fun loadReadingFromIntent(repository: CalendarCelebrationsRepository): ReadingTextUiState {
         val readingId = intent.getStringExtra(EXTRA_READING_ID)?.trim().orEmpty()
         val rawDate = intent.getStringExtra(EXTRA_DATE)?.trim().orEmpty()
         if (readingId.isEmpty() || rawDate.isEmpty()) {

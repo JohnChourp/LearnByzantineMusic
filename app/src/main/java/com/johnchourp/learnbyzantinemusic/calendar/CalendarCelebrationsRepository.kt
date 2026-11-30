@@ -1,6 +1,10 @@
 package com.johnchourp.learnbyzantinemusic.calendar
 
 import android.content.Context
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
@@ -20,26 +24,18 @@ import java.time.format.DateTimeParseException
  * it; at runtime a user with a slightly odd asset should still get a working calendar rather than a
  * crash. The one thing the runtime refuses outright is provenance
  * ([FORBIDDEN_READING_KEYS]) — that is a policy violation, not a data quirk.
+ *
+ * The asset is 5.6 MB. Screens get a repository through [load], which parses it once per process,
+ * off the main thread, and shares that copy (ClickUp `1amndjnrvra`).
  */
-class CalendarCelebrationsRepository private constructor(
-    private val context: Context?,
-    private val injectedCelebrations: Map<LocalDate, List<CalendarCelebration>>?,
-    private val injectedReadings: Map<LocalDate, CalendarDayReadings>?,
+class CalendarCelebrationsRepository internal constructor(
+    celebrationEntries: Map<LocalDate, List<CalendarCelebration>>,
+    readingEntries: Map<LocalDate, CalendarDayReadings> = emptyMap(),
 ) {
-    private val celebrationsByDate: Map<LocalDate, List<CalendarCelebration>> by lazy {
-        injectedCelebrations ?: loadParsedDataset().celebrationsByDate
-    }
+    private val celebrationsByDate: Map<LocalDate, List<CalendarCelebration>> = celebrationEntries
+    private val readingsByDate: Map<LocalDate, CalendarDayReadings> = readingEntries
 
-    private val readingsByDate: Map<LocalDate, CalendarDayReadings> by lazy {
-        injectedReadings ?: loadParsedDataset().readingsByDate
-    }
-
-    constructor(context: Context) : this(context, null, null)
-
-    internal constructor(
-        celebrationEntries: Map<LocalDate, List<CalendarCelebration>>,
-        readingEntries: Map<LocalDate, CalendarDayReadings> = emptyMap(),
-    ) : this(null, celebrationEntries, readingEntries)
+    private constructor(parsed: ParsedDataset) : this(parsed.celebrationsByDate, parsed.readingsByDate)
 
     fun getCelebrations(date: LocalDate): List<CalendarCelebration> {
         val entries = celebrationsByDate[date].orEmpty()
@@ -104,16 +100,26 @@ class CalendarCelebrationsRepository private constructor(
         return (dayReadings.apostle + dayReadings.gospel).firstOrNull { it.id == readingId }
     }
 
-    private fun loadParsedDataset(): ParsedDataset {
-        val nonNullContext = context
-            ?: throw IllegalStateException("Context is required when loading celebrations from assets.")
-        val rawJson = nonNullContext.assets.open(DATASET_ASSET_FILE).bufferedReader().use { it.readText() }
-        return parseDataset(rawJson)
-    }
-
     companion object {
         private const val DATASET_ASSET_FILE = "calendar_celebrations_v1.json"
         private val FORBIDDEN_READING_KEYS = setOf("source", "source_url", "source_label", "url", "domain")
+
+        private val datasetCache = ParsedDatasetCache()
+
+        /** The shared repository, parsed from the asset on [Dispatchers.IO] the first time only. */
+        suspend fun load(context: Context): CalendarCelebrationsRepository {
+            val appContext = context.applicationContext
+            return CalendarCelebrationsRepository(
+                datasetCache.get {
+                    withContext(Dispatchers.IO) {
+                        val rawJson = appContext.assets.open(DATASET_ASSET_FILE)
+                            .bufferedReader()
+                            .use { it.readText() }
+                        parseDataset(rawJson)
+                    }
+                },
+            )
+        }
 
         fun parseDataset(rawJson: String): ParsedDataset {
             val rootObject = JSONObject(rawJson)
@@ -256,3 +262,17 @@ data class ParsedDataset(
     val celebrationsByDate: Map<LocalDate, List<CalendarCelebration>>,
     val readingsByDate: Map<LocalDate, CalendarDayReadings>,
 )
+
+/**
+ * Holds one parsed dataset for the whole process. Callers that arrive while the first parse runs wait
+ * for it instead of starting their own; a failed parse is not cached, so the next caller retries.
+ */
+internal class ParsedDatasetCache {
+    private val mutex = Mutex()
+
+    @Volatile
+    private var cached: ParsedDataset? = null
+
+    suspend fun get(parse: suspend () -> ParsedDataset): ParsedDataset =
+        cached ?: mutex.withLock { cached ?: parse().also { cached = it } }
+}

@@ -49,6 +49,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Today
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -594,6 +595,10 @@ private fun CelebrationsCard(state: WeeklyModeCalendarUiState) {
                     fontWeight = FontWeight.SemiBold,
                 )
             }
+            if (state.datasetLoading) {
+                DatasetLoading()
+                return@Column
+            }
             CelebrationBlock(state.primaryCelebration)
 
             // Without this the panel is ambiguous: an empty day in an unfilled month looks exactly
@@ -672,6 +677,21 @@ private fun CelebrationBlock(celebration: CelebrationUi) {
     }
 }
 
+/** Shown in a card while the shared dataset is parsed in the background (ClickUp `1amndjnrvra`). */
+@Composable
+private fun DatasetLoading() {
+    val label = stringResource(R.string.weekly_mode_calendar_loading)
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 12.dp)
+            .clearAndSetSemantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.5.dp, color = LbmBrown)
+    }
+}
+
 /**
  * Tells the reader that the visible month is not fully covered, so an absent celebration or reading
  * here means "not filled in yet" rather than "nothing today" (ClickUp `869f4tprf`).
@@ -718,6 +738,10 @@ private fun TypeBadge(labelRes: Int, colors: CelebrationColors) {
 private fun ReadingsCard(state: WeeklyModeCalendarUiState, onOpenReading: (String) -> Unit) {
     LessonCard(title = stringResource(R.string.weekly_mode_calendar_readings_section_title)) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            if (state.datasetLoading) {
+                DatasetLoading()
+                return@Column
+            }
             ReadingSubsection(
                 labelRes = R.string.weekly_mode_calendar_apostle_label,
                 readings = state.apostleReadings,
