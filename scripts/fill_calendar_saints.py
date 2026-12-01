@@ -49,7 +49,7 @@ FASTING = {
 }
 
 # Sunday headings that already name the day: no "Κυριακή" prefix in front of them.
-SUNDAY_TITLES_WITHOUT_PREFIX = {"Η", "Ἡ", "ΑΓΙΟΝ", "ΠΕΝΤΗΚΟΣΤΗ"}
+SUNDAY_TITLES_WITHOUT_PREFIX = {"Η", "Ἡ", "ΤΑ", "ΑΓΙΟΝ", "ΠΕΝΤΗΚΟΣΤΗ"}  # "ΤΑ ΑΓΙΑ ΘΕΟΦΑΝΕΙΑ" (6/1/2030)
 
 TONE_NAMES =["Α΄", "Β΄", "Γ΄", "Δ΄", "πλ. Α΄", "πλ. Β΄", "Βαρύς", "πλ. Δ΄"]
 SOURCE_TONE_TO_INDEX = {
@@ -176,6 +176,12 @@ def fill_month(dataset: dict, year: int, month: int, rows: list) -> int:
     return expected
 
 
+def assert_no_provider_trace(dataset: dict) -> None:
+    serialized = json.dumps(dataset, ensure_ascii=False)
+    if re.search(r"https?://|melodos", serialized, re.IGNORECASE):
+        raise ValueError("Provider trace found in dataset; nothing written.")
+
+
 def month_range(start: str, end: str) -> List[Tuple[int, int]]:
     year, month = base.parse_target_arg(start)
     last = base.parse_target_arg(end)
@@ -199,9 +205,7 @@ def main(argv: List[str]) -> int:
     filled = 0
     for year, month in months:
         filled += fill_month(dataset, year, month, fetch_month(year, month, args.cache_dir))
-    serialized = json.dumps(dataset, ensure_ascii=False)
-    if re.search(r"https?://|melodos", serialized, re.IGNORECASE):
-        raise ValueError("Provider trace found in dataset; nothing written.")
+    assert_no_provider_trace(dataset)
     if args.dry_run:
         print(f"dry run: {len(months)} months, {filled} days checked, nothing written")
         return 0

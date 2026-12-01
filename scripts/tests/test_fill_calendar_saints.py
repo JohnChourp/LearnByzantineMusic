@@ -73,6 +73,26 @@ class FillCalendarSaintsTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             SAINTS.fill_month(dataset, 2026, 12, rows)
 
+    def test_feast_on_sunday_gets_no_sunday_prefix(self):
+        row = [6, "Κυριακή", 0, 1, '<strong>† ΤΑ ΑΓΙΑ ΘΕΟΦΑΝΕΙΑ <span class="ar">ΉΧΟΣ Δ΄/ΕΩΘ Α΄</span></strong>']
+        _, entry, _ = SAINTS.parse_row(2030, 1, row)
+        self.assertEqual("ΤΑ ΑΓΙΑ ΘΕΟΦΑΝΕΙΑ", entry["title"])
+
+    def test_wrong_number_of_rows_stops_the_month(self):
+        rows = [[i + 1, "x", 0, 1, "Άγιος"] for i in range(30)]
+        dataset = {"days": {}}
+        with self.assertRaises(ValueError):
+            SAINTS.fill_month(dataset, 2026, 12, rows)
+        self.assertEqual({}, dataset["days"])
+
+    def test_provider_trace_stops_the_write(self):
+        clean = {"days": {"2026-12-01": [{"title": "Ναούμ", "description": "Μνήμη."}]}}
+        SAINTS.assert_no_provider_trace(clean)
+        for trace in ("https://example.com", "δες melodos.com", "MELODOS"):
+            dataset = {"days": {"2026-12-01": [{"title": "Ναούμ", "description": trace}]}}
+            with self.assertRaises(ValueError):
+                SAINTS.assert_no_provider_trace(dataset)
+
 
 if __name__ == "__main__":
     unittest.main()

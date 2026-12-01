@@ -70,6 +70,9 @@ class ParsedMonthReadings:
     apostle_count: int
     gospel_count: int
     days_with_feast_extra_readings: int
+    # Trailing days the source has not published yet: no readings entry is written for them, so the
+    # app reports the month's readings as incomplete instead of "no readings" (ClickUp 1amndjnrvrc).
+    unpublished_days: Tuple[str, ...] = ()
 
 
 def parse_target_arg(raw: str) -> Tuple[int, int]:
@@ -670,7 +673,6 @@ def build_month_readings(year: int, month: int) -> ParsedMonthReadings:
     for day_iso in expected_days:
         reading_day_id = day_id_map.get(day_iso)
         if not reading_day_id:
-            readings_result[day_iso] = {"apostle": [], "gospel": []}
             continue
 
         day_html = fetch_readings_day_page(reading_day_id)
@@ -699,6 +701,7 @@ def build_month_readings(year: int, month: int) -> ParsedMonthReadings:
         apostle_count=apostle_total,
         gospel_count=gospel_total,
         days_with_feast_extra_readings=days_with_feast_extra,
+        unpublished_days=tuple(missing_days),
     )
 
 
@@ -743,6 +746,12 @@ def overwrite_month(dataset: dict, year: int, month: int) -> Tuple[dict, ParsedM
         if existing and (existing.get("apostle") or existing.get("gospel")):
             continue
         readings[day_iso] = day_readings
+    # An empty entry for a day the source has not published was written by an older run of this
+    # script: it claims "no readings" when the truth is "not known yet", so it is removed.
+    for day_iso in parsed_month.unpublished_days:
+        existing = readings.get(day_iso)
+        if existing is not None and not existing.get("apostle") and not existing.get("gospel"):
+            del readings[day_iso]
 
     updated_dataset = {
         "version": "1",
@@ -754,7 +763,9 @@ def overwrite_month(dataset: dict, year: int, month: int) -> Tuple[dict, ParsedM
     return updated_dataset, parsed_month
 
 
-def validate_dataset(dataset: dict, year: int, month: int) -> None:
+def validate_dataset(
+    dataset: dict, year: int, month: int, unpublished_days: Tuple[str, ...] = ()
+) -> None:
     if dataset.get("version") != "1":
         raise ValueError("Dataset version must be '1'.")
     if dataset.get("country_scope") != "GR":
@@ -776,7 +787,11 @@ def validate_dataset(dataset: dict, year: int, month: int) -> None:
     expected_keys = [day.isoformat() for day in month_days(year, month)]
     if month_day_keys != expected_keys:
         raise ValueError("days month keys are incomplete or not deterministic.")
-    if month_reading_keys != expected_keys:
+    # A day the source has not published yet may stay without a readings entry; every other day needs one.
+    required_reading_keys = [key for key in expected_keys if key not in unpublished_days]
+    if not set(required_reading_keys) <= set(month_reading_keys) or not set(month_reading_keys) <= set(
+        expected_keys
+    ):
         raise ValueError("readings month keys are incomplete or not deterministic.")
 
     for key in expected_keys:
@@ -793,6 +808,8 @@ def validate_dataset(dataset: dict, year: int, month: int) -> None:
             if not isinstance(entry.get("description"), str):
                 raise ValueError(f"{key}: celebration description must be string.")
 
+        if key not in readings:
+            continue
         day_readings = readings[key]
         if not isinstance(day_readings, dict):
             raise ValueError(f"{key}: readings entry must be object.")
@@ -835,6 +852,11 @@ def print_summary(dataset: dict, year: int, month: int, parsed_month: ParsedMont
 
     print(f"Month updated: {year:04d}-{month:02d}")
     print(f"Days parsed: {parsed_month.days_parsed}")
+    if parsed_month.unpublished_days:
+        print(
+            f"Not published by the source yet (left without readings): {len(parsed_month.unpublished_days)} "
+            f"({parsed_month.unpublished_days[0]} .. {parsed_month.unpublished_days[-1]})"
+        )
     print(f"Days updated: {len(month_days_data)}")
     print(f"public_holiday entries: {celebration_counts['public_holiday']}")
     print(f"half_holiday entries: {celebration_counts['half_holiday']}")
@@ -859,7 +881,7 @@ def main(argv: List[str]) -> int:
         year, month = parse_target_arg(argv[1])
         dataset = load_or_initialize_dataset()
         updated_dataset, parsed_month = overwrite_month(dataset, year, month)
-        validate_dataset(updated_dataset, year, month)
+        validate_dataset(updated_dataset, year, month, parsed_month.unpublished_days)
         write_dataset(updated_dataset)
         print_summary(updated_dataset, year, month, parsed_month)
     except Exception as ex:  # noqa: BLE001

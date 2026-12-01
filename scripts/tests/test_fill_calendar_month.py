@@ -331,10 +331,43 @@ class FillCalendarMonthTest(unittest.TestCase):
         ):
             parsed = MODULE.build_month_readings(2025, 1)
 
-        self.assertEqual(31, len(parsed.readings_by_date))
+        # Days the source has not published get no entry: "not known yet", not "no readings".
+        self.assertEqual(["2025-01-01", "2025-01-02"], sorted(parsed.readings_by_date))
         self.assertEqual(2, parsed.days_parsed)
-        self.assertEqual({"apostle": [], "gospel": []}, parsed.readings_by_date["2025-01-03"])
-        self.assertEqual({"apostle": [], "gospel": []}, parsed.readings_by_date["2025-01-31"])
+        self.assertEqual(29, len(parsed.unpublished_days))
+        self.assertEqual(("2025-01-03", "2025-01-31"), (parsed.unpublished_days[0], parsed.unpublished_days[-1]))
+
+    def test_unpublished_days_stay_without_readings_and_pass_validation(self):
+        diptycha = {"apostle": [{"id": "d", "reference": "ΠΡΟΣ ΡΩΜ. 1:1", "text_ancient": "a", "text_modern": "m"}], "gospel": []}
+        dataset = {
+            "version": "1",
+            "country_scope": "GR",
+            "language": "el",
+            "days": {},
+            # 2025-01-04 already has readings (e.g. from the Diptycha); 2025-01-05 has an empty entry
+            # left by an older run for a day the source never published.
+            "readings": {"2025-01-04": diptycha, "2025-01-05": {"apostle": [], "gospel": []}},
+        }
+        published = {f"2025-01-0{day}": {"apostle": [], "gospel": []} for day in (1, 2, 3)}
+        unpublished = tuple(f"2025-01-{day:02d}" for day in range(4, 32))
+        fake_month = MODULE.ParsedMonthReadings(
+            readings_by_date=published,
+            provider_counters={"provider-1": 0, "provider-2": 0, "provider-3": 0, "generated": 0},
+            days_parsed=3,
+            apostle_count=0,
+            gospel_count=0,
+            days_with_feast_extra_readings=0,
+            unpublished_days=unpublished,
+        )
+        with patch.object(MODULE, "build_month_readings", return_value=fake_month):
+            updated, _ = MODULE.overwrite_month(dataset, 2025, 1)
+
+        MODULE.validate_dataset(updated, 2025, 1, unpublished)
+        self.assertEqual(["2025-01-01", "2025-01-02", "2025-01-03", "2025-01-04"], sorted(updated["readings"]))
+        self.assertEqual(diptycha, updated["readings"]["2025-01-04"])
+        # Without the list of unpublished days the same month is incomplete.
+        with self.assertRaises(ValueError):
+            MODULE.validate_dataset(updated, 2025, 1)
 
     def test_build_month_readings_rejects_non_trailing_missing_day_mapping(self):
         year_html = """
