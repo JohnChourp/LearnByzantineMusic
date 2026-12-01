@@ -209,6 +209,7 @@ private fun CalendarCard(
             minYear = state.minYear,
             maxYear = state.maxYear,
             monthNames = state.monthNames,
+            monthShortNames = state.monthShortNames,
             onConfirm = { year, month ->
                 onPickMonth(year, month)
                 showPicker = false
@@ -854,6 +855,7 @@ private fun MonthYearPickerDialog(
     minYear: Int,
     maxYear: Int,
     monthNames: List<String>,
+    monthShortNames: List<String>,
     onConfirm: (Int, Int) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -921,12 +923,15 @@ private fun MonthYearPickerDialog(
                         ) {
                             for (col in 0 until 3) {
                                 val index = row * 3 + col
-                                val label = monthNames.getOrElse(index) { (index + 1).toString() }
+                                val fullName = monthNames.getOrElse(index) { (index + 1).toString() }
+                                val label = monthShortNames.getOrElse(index) { fullName }
                                 LessonChip(
                                     label = label,
                                     selected = month == index + 1,
                                     onClick = { month = index + 1 },
-                                    modifier = Modifier.weight(1f),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .semantics { contentDescription = fullName },
                                 )
                             }
                         }

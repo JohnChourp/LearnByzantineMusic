@@ -40,6 +40,7 @@ class WeeklyModeCalendarActivity : BaseActivity() {
     private lateinit var appLocale: Locale
     private lateinit var monthYearFormatter: DateTimeFormatter
     private lateinit var monthOnlyFormatter: DateTimeFormatter
+    private lateinit var monthShortFormatter: DateTimeFormatter
     private lateinit var fullDateFormatter: DateTimeFormatter
     private lateinit var weekRangeFormatter: DateTimeFormatter
     private lateinit var cellDateFormatter: DateTimeFormatter
@@ -55,6 +56,7 @@ class WeeklyModeCalendarActivity : BaseActivity() {
         appLocale = resolveCurrentLocale()
         monthYearFormatter = DateTimeFormatter.ofPattern("LLLL yyyy", appLocale)
         monthOnlyFormatter = DateTimeFormatter.ofPattern("LLLL", appLocale)
+        monthShortFormatter = DateTimeFormatter.ofPattern("LLL", appLocale)
         fullDateFormatter = DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", appLocale)
         weekRangeFormatter = DateTimeFormatter.ofPattern("d MMM yyyy", appLocale)
         cellDateFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy", appLocale)
@@ -155,6 +157,7 @@ class WeeklyModeCalendarActivity : BaseActivity() {
             visibleYear = visibleMonth.year,
             visibleMonthValue = visibleMonth.monthValue,
             monthNames = (1..12).map { capitalizeLabel(YearMonth.of(2000, it).format(monthOnlyFormatter)) },
+            monthShortNames = (1..12).map { capitalizeLabel(YearMonth.of(2000, it).format(monthShortFormatter)) },
             minYear = MIN_PICKER_YEAR,
             maxYear = MAX_PICKER_YEAR,
             monthGrid = buildMonthGrid(repository),
