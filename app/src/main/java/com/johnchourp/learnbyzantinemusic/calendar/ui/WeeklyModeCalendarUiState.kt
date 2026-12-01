@@ -24,6 +24,11 @@ data class WeeklyModeCalendarUiState(
     val visibleMonthValue: Int = 1,
     /** 12 localised, capitalised month names for the picker dialog (index 0 = January). */
     val monthNames: List<String> = emptyList(),
+    /**
+     * 12 short month names («Ιαν», «Φεβ», …) for the picker's 3-column grid, where the full names
+     * do not fit (ClickUp `1amndjnrvrb`); the full name stays the button's spoken description.
+     */
+    val monthShortNames: List<String> = emptyList(),
     val minYear: Int = 1900,
     val maxYear: Int = 2100,
     /** The day grid for the visible month (selection is tracked separately in [selectedDay]). */
