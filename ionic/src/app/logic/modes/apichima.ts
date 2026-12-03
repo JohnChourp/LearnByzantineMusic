@@ -13,7 +13,9 @@ export interface ApichimaStep {
 
 export const APICHIMA_SPEED_MS = { SHORT: 520, SLOW: 1_100 } as const;
 
-const STEP = /^\s*(.+?)\s*\(\s*([^)]+?)\s*\)\s*$/;
+/** Java's `\s` is ASCII whitespace only; JavaScript's would also take no-break and other Unicode spaces. */
+const S = '[ \\t\\n\\x0B\\f\\r]';
+const STEP = new RegExp(`^${S}*(.+?)${S}*\\(${S}*([^)]+?)${S}*\\)${S}*$`);
 
 export function parseApichima(teachingText: string): ApichimaStep[] {
   return teachingText.split('-').flatMap((segment) => {

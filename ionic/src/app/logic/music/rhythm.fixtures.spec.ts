@@ -25,6 +25,8 @@ describe('time rules against the Kotlin fixtures', () => {
     expect(data.beatsToString.map(([t]) => [t, beatsToString(t as number)])).toEqual(data.beatsToString);
     expect(data.beatsMillisAt.map(([t, bpm]) => [t, bpm, beatsMillisAt(t, bpm)])).toEqual(data.beatsMillisAt);
     expect(data.beatsNearest.map(([b]) => [b, nearestBeats(b)])).toEqual(data.beatsNearest);
+    expect(() => nearestBeats(Number.NaN)).toThrow();
+    expect([nearestBeats(Infinity), nearestBeats(-Infinity)]).toEqual([2 ** 31 - 1, -(2 ** 31)]);
   });
 
   it(`times all ${data.cases.length} melodies and finds the same problems`, () => {
@@ -38,6 +40,16 @@ describe('time rules against the Kotlin fixtures', () => {
       };
     });
     expect(actual).toEqual(data.cases);
+  });
+
+  it('treats a sign given twice as the same sign once, like the native set', () => {
+    const plain = rhythmNote();
+    for (const name of ['GORGON', 'DIPLI', 'VAREIA_APLI'] as TimeSignName[]) {
+      const once = [plain, rhythmNote([timeSign(name)]), plain];
+      const twice = [plain, rhythmNote([timeSign(name), timeSign(name)]), plain];
+      expect(rhythmDurations(twice)).toEqual(rhythmDurations(once));
+      expect(rhythmProblems(twice)).toEqual(rhythmProblems(once));
+    }
   });
 
   it('plays the same cues at the same milliseconds', () => {

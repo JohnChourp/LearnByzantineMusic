@@ -1,9 +1,12 @@
 import { TICKS_PER_BEAT, wholeBeats } from './beats';
 import { timeSign, type TimeSign } from './time-sign';
 
-/** A note's time signs and its own length in ticks (a χρόνος unless the melody says otherwise). */
+/**
+ * A note's time signs and its own length in ticks (a χρόνος unless the melody says otherwise). The signs
+ * are a set, as in the native `RhythmNote`: a sign given twice is the same sign once.
+ */
 export interface RhythmNote {
-  readonly signs: readonly TimeSign[];
+  readonly signs: ReadonlySet<TimeSign>;
   readonly base: number;
 }
 
@@ -16,15 +19,15 @@ export interface RhythmProblem {
   readonly reason: RhythmReason;
 }
 
-export function rhythmNote(signs: readonly TimeSign[] = [], base = TICKS_PER_BEAT): RhythmNote {
+export function rhythmNote(signs: Iterable<TimeSign> = [], base = TICKS_PER_BEAT): RhythmNote {
   if (!(base > 0)) {
     throw new Error(`a note lasts some time, not ${base}`);
   }
-  return { signs, base };
+  return { signs: new Set(signs), base };
 }
 
 export function isRestNote(note: RhythmNote): boolean {
-  return note.signs.some((sign) => sign.isRest);
+  return [...note.signs].some((sign) => sign.isRest);
 }
 
 const byOrdinal = (a: TimeSign, b: TimeSign): number => a.ordinal - b.ordinal;
@@ -47,7 +50,7 @@ export function rhythmTiming(notes: readonly RhythmNote[]): { durations: number[
         .forEach((s) => found.push({ noteIndex: i, sign: s, reason: 'SIGN_ON_A_REST' }));
       return wholeBeats(sign.restBeats);
     }
-    return note.signs.reduce((sum, sign) => sum + wholeBeats(sign.addsBeats), note.base);
+    return [...note.signs].reduce((sum, sign) => sum + wholeBeats(sign.addsBeats), note.base);
   });
   // The whole χρόνοι a note can still give to a shared one: its first and its last. Under two χρόνοι
   // they are the same χρόνος, so giving it either way gives it away. A rest has none.

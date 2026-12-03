@@ -304,7 +304,7 @@ class GoldenFixtureExportTest {
         val xml = stringsXml()
         val modes = Mode.entries.map { mode ->
             val texts = listOf("mode_apichima_syllables_${mode.key}", "mode_apichima_alternative_syllables_${mode.key}")
-                .mapNotNull { name -> stringValue(xml, name)?.let { name to it } }
+                .mapNotNull { name -> stringValue(xml, name)?.let { name to plainResource(name, it) } }
             linkedMapOf(
                 "mode" to mode.key,
                 "texts" to texts.map { (name, text) ->
@@ -323,6 +323,8 @@ class GoldenFixtureExportTest {
         val edgeInputs = listOf(
             "", "-", "Α(Πα)", " Α ( Πα ) - νε(Βου)", "Α()-νε(Βου)", "(Πα)", "Α(Πα΄)-νες(Νη,)", "Α Πα - νε (Κε) x",
             "Α(Πα)(Βου)", "Α(Πα-Βου)", "Α(Πα)--Β(Γα)", "Α(Ζω΄΄)",
+            // Java's \s is ASCII only: no-break and other Unicode spaces must split the same way in the port.
+            "Α(\u00a0Πα\u00a0)", "Α\u00a0(Πα)", "\u00a0Α(Πα)\u00a0-\u2003νε\u2003(Βου)", "\u00a0(Πα)",
         )
         return linkedMapOf(
             "speeds" to ApichimaSequence.Speed.entries.map { listOf(it.name, it.millisPerStep) },
@@ -355,6 +357,18 @@ class GoldenFixtureExportTest {
                 }
             },
         )
+    }
+
+    /**
+     * The text as Android hands it to the app. The regex reads the raw XML, so an entity (`&amp;`) or an
+     * Android escape (`\'`, `\n`) would reach the fixture still escaped; none is used today, and the
+     * export stops rather than prove the port against text the app never sees.
+     */
+    private fun plainResource(name: String, raw: String): String {
+        require(!raw.contains('&') && !raw.contains('\\')) {
+            "$name has an XML entity or an Android escape; unescape it in the exporter before exporting: $raw"
+        }
+        return raw
     }
 
     private fun stringsXml(): String =
