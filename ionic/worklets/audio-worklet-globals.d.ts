@@ -15,5 +15,5 @@ declare function registerProcessor(name: string, ctor: new (options?: unknown) =
 
 interface MessagePort {
   onmessage: ((event: { data: unknown }) => void) | null;
-  postMessage(message: unknown): void;
+  postMessage(message: unknown, transfer?: ArrayBuffer[]): void;
 }

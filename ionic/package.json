@@ -10,7 +10,7 @@
     "start": "ng serve",
     "prebuild": "npm run build:worklets",
     "build": "ng build",
-    "build:poc": "ng build --configuration development && npx cap sync",
+    "build:poc": "npm run build:worklets && ng build --configuration development && npx cap sync",
     "watch": "ng build --watch --configuration development",
     "lint": "npm run eslint && npm run typecheck:e2e && npm run typecheck:worklets && npm run prettier -- --check",
     "lint:fix": "npm run eslint -- --fix && npm run prettier -- --write",

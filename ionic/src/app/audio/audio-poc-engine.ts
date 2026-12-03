@@ -2,7 +2,8 @@ import { Injectable, NgZone, inject } from '@angular/core';
 
 import { beatsDue, beatTime, isDownbeat } from './metronome-schedule';
 import type { ToneTimbreName } from './tone-voice';
-import type { PitchEvent, ToneCommand, ToneEvent } from './worklet-messages';
+import type { PitchEvent, PitchWorkletEvent, ToneCommand, ToneEvent } from './worklet-messages';
+import { detectPitch } from './yin';
 
 /**
  * Owns the one AudioContext of the audio PoC (ClickUp 1amndjntq96) and the two worklets: the tone
@@ -13,6 +14,7 @@ import type { PitchEvent, ToneCommand, ToneEvent } from './worklet-messages';
 export class AudioPocEngine {
   private readonly zone = inject(NgZone);
   private context?: AudioContext;
+  private starting?: Promise<AudioContext>;
   private tone?: AudioWorkletNode;
   private pitch?: AudioWorkletNode;
   private micStream?: MediaStream;
@@ -27,21 +29,16 @@ export class AudioPocEngine {
 
   /** Creates the context on the first user gesture (browsers refuse to start audio before one). */
   async ensureStarted(): Promise<AudioContext> {
-    if (!this.context) {
-      const context = new AudioContext({ latencyHint: 'interactive' });
-      await context.audioWorklet.addModule('assets/worklets/tone-processor.js');
-      await context.audioWorklet.addModule('assets/worklets/pitch-processor.js');
-      const tone = new AudioWorkletNode(context, 'lbm-tone', { numberOfInputs: 0, outputChannelCount: [1] });
-      tone.port.onmessage = (event) => this.emit(this.toneListeners, event.data as ToneEvent);
-      tone.connect(context.destination);
-      this.context = context;
-      this.tone = tone;
-      this.clickBuffers = { downbeat: this.clickBuffer(context, 1760), beat: this.clickBuffer(context, 1320) };
+    // One start in progress, shared by every caller, so two quick first actions build one context.
+    this.starting ??= this.create().catch((error: unknown) => {
+      this.starting = undefined;
+      throw error;
+    });
+    const context = await this.starting;
+    if (context.state !== 'running') {
+      await context.resume();
     }
-    if (this.context.state !== 'running') {
-      await this.context.resume();
-    }
-    return this.context;
+    return context;
   }
 
   onTone(listener: (event: ToneEvent) => void): () => void {
@@ -80,7 +77,7 @@ export class AudioPocEngine {
     });
     const source = context.createMediaStreamSource(this.micStream);
     const pitch = new AudioWorkletNode(context, 'lbm-pitch', { numberOfInputs: 1, numberOfOutputs: 0 });
-    pitch.port.onmessage = (event) => this.emit(this.pitchListeners, event.data as PitchEvent);
+    pitch.port.onmessage = (event) => this.emit(this.pitchListeners, toPitchEvent(event.data as PitchWorkletEvent));
     source.connect(pitch);
     this.pitch = pitch;
   }
@@ -133,6 +130,24 @@ export class AudioPocEngine {
       return Number.NaN;
     }
     return ((context.baseLatency || 0) + (context.outputLatency || 0)) * 1000;
+  }
+
+  private async create(): Promise<AudioContext> {
+    const context = new AudioContext({ latencyHint: 'interactive' });
+    try {
+      await context.audioWorklet.addModule('assets/worklets/tone-processor.js');
+      await context.audioWorklet.addModule('assets/worklets/pitch-processor.js');
+    } catch (error) {
+      void context.close();
+      throw error;
+    }
+    const tone = new AudioWorkletNode(context, 'lbm-tone', { numberOfInputs: 0, outputChannelCount: [1] });
+    tone.port.onmessage = (event) => this.emit(this.toneListeners, event.data as ToneEvent);
+    tone.connect(context.destination);
+    this.context = context;
+    this.tone = tone;
+    this.clickBuffers = { downbeat: this.clickBuffer(context, 1760), beat: this.clickBuffer(context, 1320) };
+    return context;
   }
 
   private clickBuffer(context: AudioContext, hz: number): AudioBuffer {
@@ -209,4 +224,18 @@ export class LookAheadMetronome {
       this.next = index + 1;
     }
   }
+}
+
+/** Runs YIN on a window the worklet posted; onsets pass through unchanged. */
+export function toPitchEvent(event: PitchWorkletEvent): PitchEvent {
+  if (event.type === 'onset') {
+    return event;
+  }
+  let sum = 0;
+  for (const sample of event.samples) {
+    sum += sample * sample;
+  }
+  const rms = Math.sqrt(sum / event.samples.length);
+  const frequency = rms > 0.005 ? detectPitch(event.samples, event.sampleRate) : -1;
+  return { type: 'pitch', contextTime: event.contextTime, frequency, rms };
 }

@@ -42,11 +42,23 @@ public class IsonService extends Service {
 
     private AudioManager audioManager;
     private AudioFocusRequest focusRequest;
-    private AudioTrack track;
-    private Thread thread;
-    private volatile boolean running;
-    private volatile IsonTone tone;
-    private volatile double volume = 1;
+    /** The ison now sounding, or null. Each start gets its own, so an old thread never touches a new tone. */
+    private Playback playback;
+
+    /** One run of the ison: its own track, tone, thread and running flag. */
+    private static final class Playback {
+        final AudioTrack track;
+        final IsonTone tone;
+        final double volume;
+        volatile boolean running = true;
+        Thread thread;
+
+        Playback(AudioTrack track, IsonTone tone, double volume) {
+            this.track = track;
+            this.tone = tone;
+            this.volume = volume;
+        }
+    }
 
     private final BroadcastReceiver noisyReceiver = new BroadcastReceiver() {
         @Override
@@ -90,9 +102,9 @@ public class IsonService extends Service {
             play(intent.getDoubleExtra(EXTRA_FREQUENCY, 220), intent.getStringExtra(EXTRA_TIMBRE),
                     intent.getDoubleExtra(EXTRA_VOLUME, 1));
         } else if (ACTION_RETUNE.equals(action)) {
-            IsonTone current = tone;
+            Playback current = playback;
             if (current != null) {
-                current.retune(intent.getDoubleExtra(EXTRA_FREQUENCY, 220));
+                current.tone.retune(intent.getDoubleExtra(EXTRA_FREQUENCY, 220));
             }
         } else if (ACTION_STOP.equals(action)) {
             stopSelf();
@@ -129,43 +141,56 @@ public class IsonService extends Service {
                 .setBufferSizeInBytes(Math.max(minBuffer, 4096))
                 .setTransferMode(AudioTrack.MODE_STREAM)
                 .build();
-        tone = new IsonTone(frequency, timbre == null ? "SOFT" : timbre, SAMPLE_RATE);
-        volume = Math.max(0, Math.min(1, level));
-        track = created;
-        running = true;
+        Playback run = new Playback(created,
+                new IsonTone(frequency, timbre == null ? "SOFT" : timbre, SAMPLE_RATE),
+                Math.max(0, Math.min(1, level)));
+        playback = run;
         created.play();
-        thread = new Thread(() -> {
+        run.thread = new Thread(() -> {
             short[] buffer = new short[1024];
-            while (running) {
-                tone.render(buffer, volume);
-                if (created.write(buffer, 0, buffer.length) < 0) {
-                    IsonPlayerPlugin.emit("error", "AudioTrack write failed");
+            while (run.running) {
+                run.tone.render(buffer, run.volume);
+                int written = run.track.write(buffer, 0, buffer.length);
+                if (written < 0) {
+                    if (run.running) {
+                        IsonPlayerPlugin.emit("error", "AudioTrack write failed (" + written + ")");
+                    }
                     break;
                 }
             }
         }, "ison-player");
-        thread.start();
+        run.thread.start();
     }
 
+    /**
+     * Stops the ison now sounding. The track is stopped first, so a blocked write returns, and it is
+     * released only once its thread has finished, so no thread ever writes to a released track.
+     */
     private void halt() {
-        running = false;
-        if (thread != null) {
+        Playback run = playback;
+        playback = null;
+        if (run == null) {
+            return;
+        }
+        run.running = false;
+        try {
+            run.track.stop();
+        } catch (IllegalStateException ignored) {
+            // Already stopped.
+        }
+        if (run.thread != null) {
             try {
-                thread.join(200);
+                run.thread.join(1000);
             } catch (InterruptedException ignored) {
                 Thread.currentThread().interrupt();
             }
-            thread = null;
-        }
-        if (track != null) {
-            try {
-                track.stop();
-            } catch (IllegalStateException ignored) {
-                // Already stopped.
+            if (run.thread.isAlive()) {
+                // Never seen, but a write still blocked must not be released under it: leave this track.
+                IsonPlayerPlugin.emit("error", "ison thread did not stop; its track was left unreleased");
+                return;
             }
-            track.release();
-            track = null;
         }
+        run.track.release();
     }
 
     private void goForeground() {

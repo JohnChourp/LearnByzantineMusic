@@ -8,10 +8,15 @@ test('the audio PoC opens from home, plays, times and exports', async ({ page })
   await page.getByTestId('open-audio-poc').click();
   await expect(page.getByTestId('poc-platform')).toBeVisible();
 
+  // The first press starts the audio, whose output clock has no valid timestamp yet, so it records no
+  // latency on purpose; later presses do.
   const ni = page.getByTestId('phthong-0');
-  await ni.dispatchEvent('pointerdown');
-  await expect(page.getByTestId('last-latency')).toContainText('ms');
-  await ni.dispatchEvent('pointerup');
+  await expect(async () => {
+    await ni.dispatchEvent('pointerdown');
+    await page.waitForTimeout(200);
+    await ni.dispatchEvent('pointerup');
+    await expect(page.getByTestId('last-latency')).toContainText('ms', { timeout: 500 });
+  }).toPass({ timeout: 10_000 });
 
   await page.getByTestId('ison-toggle').click();
   await expect(page.getByTestId('ison-toggle')).toContainText('Σταμάτα');

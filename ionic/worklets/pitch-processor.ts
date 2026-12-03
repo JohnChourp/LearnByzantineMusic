@@ -1,11 +1,11 @@
 /**
  * Reads the microphone inside the audio thread (gate point 4, and the loopback measurements of points
- * 1 and 3). Every hop it runs the ported YIN over the last window and posts the pitch; on every sample
- * it watches for an onset (the level jumping over a threshold after a quiet spell) and posts its exact
- * context time, so a click or tone played through the speaker can be timed to the sample.
+ * 1 and 3). Every hop it posts the last window of samples for the app to run YIN on (see
+ * `PitchWorkletEvent`); on every sample it watches for an onset (the level jumping over a threshold
+ * after a quiet spell) and posts its exact context time, so a click or tone played through the speaker
+ * can be timed to the sample.
  */
-import type { PitchCommand, PitchEvent } from '../src/app/audio/worklet-messages';
-import { detectPitch } from '../src/app/audio/yin';
+import type { PitchCommand, PitchWorkletEvent } from '../src/app/audio/worklet-messages';
 
 /** The native trainer's window: 2048 samples at 44.1 kHz, about 46 ms; scaled to the context rate. */
 const WINDOW_SECONDS = 2048 / 44_100;
@@ -51,7 +51,7 @@ class PitchProcessor extends AudioWorkletProcessor {
             type: 'onset',
             contextTime: currentTime + i / sampleRate,
             peak: level,
-          } satisfies PitchEvent);
+          } satisfies PitchWorkletEvent);
         }
         this.quietSamples = 0;
       } else {
@@ -69,13 +69,12 @@ class PitchProcessor extends AudioWorkletProcessor {
       // Oldest sample first: the ring from the write position, then its start.
       this.window.set(this.ring.subarray(this.writeIndex));
       this.window.set(this.ring.subarray(0, this.writeIndex), this.ring.length - this.writeIndex);
-      let sum = 0;
-      for (const s of this.window) {
-        sum += s * s;
-      }
-      const rms = Math.sqrt(sum / this.window.length);
-      const frequency = rms > 0.005 ? detectPitch(this.window, sampleRate) : -1;
-      this.port.postMessage({ type: 'pitch', contextTime: currentTime, frequency, rms } satisfies PitchEvent);
+      // A fresh copy each hop, transferred: the ring keeps filling while the app reads this one.
+      const samples = this.window.slice();
+      this.port.postMessage(
+        { type: 'window', contextTime: currentTime, samples, sampleRate } satisfies PitchWorkletEvent,
+        [samples.buffer],
+      );
     }
     return true;
   }

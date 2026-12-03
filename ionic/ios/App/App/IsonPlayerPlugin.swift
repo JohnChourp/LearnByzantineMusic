@@ -106,10 +106,31 @@ public class IsonPlayerPlugin: CAPPlugin, CAPBridgedPlugin {
         tone = nil
     }
 
+    /// A call or another app's audio stops the engine. When the interruption ends and iOS says the app
+    /// should resume, the session is reactivated and a sounding ison restarted, as the user expects.
     @objc private func interrupted(_ notification: Notification) {
-        let raw = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+        let info = notification.userInfo
+        let raw = info?[AVAudioSessionInterruptionTypeKey] as? UInt
         let type = raw.flatMap(AVAudioSession.InterruptionType.init(rawValue:))
-        emit("interruption", type == .began ? "began" : type == .ended ? "ended" : "unknown")
+        guard type == .ended else {
+            emit("interruption", type == .began ? "began" : "unknown")
+            return
+        }
+        let options = AVAudioSession.InterruptionOptions(
+            rawValue: info?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0)
+        guard options.contains(.shouldResume), source != nil else {
+            emit("interruption", "ended (no resume)")
+            return
+        }
+        do {
+            try configureSession()
+            if !engine.isRunning {
+                try engine.start()
+            }
+            emit("interruption", "ended, ison resumed")
+        } catch {
+            emit("interruption", "ended, resume failed: \(error.localizedDescription)")
+        }
     }
 
     @objc private func routeChanged(_ notification: Notification) {

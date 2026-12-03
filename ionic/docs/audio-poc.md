@@ -10,7 +10,7 @@ If this gate fails, the stack decision reopens before more code is written.
 | Tuning, tone, fade | `src/app/audio/tuning.ts`, `tone-voice.ts` | Ports of the native `ByzantineTuning`, `ToneTimbre`/`ToneVoice`/`ToneFadeOut` (`f = 220·2^(m/72)`, 12 ms attack, 50 ms glide, 5×8 ms fade). |
 | Metronome timing | `src/app/audio/metronome-schedule.ts` | Port of `MetronomeSchedule`: absolute beat times, now on `AudioContext.currentTime`. |
 | YIN | `src/app/audio/yin.ts` | Port of `YinPitchDetector` (threshold 0.15, 70–1200 Hz). |
-| Worklets | `worklets/tone-processor.ts`, `worklets/pitch-processor.ts` | Synthesis and microphone pitch/onset reading on the audio thread, bundled by `scripts/build-worklets.mjs` into `src/assets/worklets` (generated, ignored). |
+| Worklets | `worklets/tone-processor.ts`, `worklets/pitch-processor.ts` | Synthesis and microphone reading on the audio thread: onsets timed to the sample, and a window per hop that the app runs YIN on in the main thread (YIN would not fit in one render quantum). Bundled by `scripts/build-worklets.mjs` into `src/assets/worklets` (generated, ignored). |
 | PoC page | `src/app/pages/audio-poc/` | `/poc/audio`, one card per gate point; results persist and export as JSON. Debug builds only: production swaps `poc.routes.ts` for an empty `poc.routes.prod.ts`. |
 | Native ison | `android/.../IsonPlayerPlugin.java`, `IsonService.java`, `IsonTone.java`; `ios/App/App/IsonPlayerPlugin.swift`, `IsonTone.swift`, `MainViewController.swift` | The `IsonPlayer` plugin (`src/app/audio/native/ison-player.ts`): Android foreground service (mediaPlayback) with `AudioTrack`, iOS `AVAudioEngine` with `UIBackgroundModes: audio` and session category playback. Reports interruptions to the page. |
 

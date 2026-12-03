@@ -109,9 +109,14 @@ export class AudioPocPage implements OnInit, OnDestroy {
   private hiddenAt?: { wall: number; context: number };
   private backgroundTest = false;
   private metronome?: LookAheadMetronome;
-  private beatPerfTimes: number[] = [];
+  /** Context times of beats queued but not yet shown; mapped to the page clock when a frame reads them. */
+  private beatTimes: number[] = [];
   private frameJitters: number[] = [];
   private listenBuffer?: PitchEvent[];
+  /** The press whose finger is still down (0: none), and the voice it sounds. */
+  private heldPress = 0;
+  private pressCount = 0;
+  private touchVoice?: string;
 
   ngOnInit(): void {
     this.unsubscribe.push(this.engine.onTone((event) => this.handleTone(event)));
@@ -130,7 +135,7 @@ export class AudioPocPage implements OnInit, OnDestroy {
     document.removeEventListener('visibilitychange', this.visibilityChanged);
     navigator.mediaDevices?.removeEventListener?.('devicechange', this.deviceChanged);
     void this.pluginListener?.remove();
-    this.engine.stopTone('touch');
+    this.releasePhthong();
     this.engine.stopTone('ison');
   }
 
@@ -142,8 +147,19 @@ export class AudioPocPage implements OnInit, OnDestroy {
 
   async pressPhthong(moria: number): Promise<void> {
     const pressedAt = performance.now();
+    const press = ++this.pressCount;
+    this.heldPress = press;
     const context = await this.ensureAudio();
-    const requestId = this.engine.startTone('touch', this.frequencyOf(moria), this.timbre, 1);
+    if (this.heldPress !== press) {
+      // The finger lifted (or another press began) while the audio was starting: play nothing.
+      return;
+    }
+    this.releasePhthong();
+    this.heldPress = press;
+    // Each press is its own voice, so a new press never cuts the previous one's fade-out short.
+    const voice = `touch-${press}`;
+    this.touchVoice = voice;
+    const requestId = this.engine.startTone(voice, this.frequencyOf(moria), this.timbre, 1);
     this.pendingTouches.set(requestId, pressedAt);
     if (context.state !== 'running') {
       this.log(`context ${context.state} on press`);
@@ -151,7 +167,11 @@ export class AudioPocPage implements OnInit, OnDestroy {
   }
 
   releasePhthong(): void {
-    this.engine.stopTone('touch');
+    this.heldPress = 0;
+    if (this.touchVoice) {
+      this.engine.stopTone(this.touchVoice);
+      this.touchVoice = undefined;
+    }
   }
 
   /** Plays three reference pitches through the speaker and reads them back through the microphone. */
@@ -193,11 +213,9 @@ export class AudioPocPage implements OnInit, OnDestroy {
       await this.openMic();
     }
     this.onsets = [];
-    this.beatPerfTimes = [];
+    this.beatTimes = [];
     this.frameJitters = [];
-    const metronome = new LookAheadMetronome(this.engine, this.bpm, 4, (_index, time) =>
-      this.beatPerfTimes.push(this.engine.toPerformanceMs(time)),
-    );
+    const metronome = new LookAheadMetronome(this.engine, this.bpm, 4, (_index, time) => this.beatTimes.push(time));
     this.metronome = metronome;
     metronome.begin(context);
     this.metronomeRunning.set(true);
@@ -205,8 +223,18 @@ export class AudioPocPage implements OnInit, OnDestroy {
     const endAt = metronome.startTime + runSeconds + 0.05;
     const frame = (): void => {
       const now = performance.now();
-      while (this.beatPerfTimes.length > 0 && now >= this.beatPerfTimes[0]) {
-        this.frameJitters.push(now - (this.beatPerfTimes.shift() ?? now));
+      while (this.beatTimes.length > 0) {
+        // Mapped now, not when queued: right after the context starts the output stamp is not valid yet,
+        // and a NaN at the head of the queue would hold back every later beat.
+        const beatAt = this.engine.toPerformanceMs(this.beatTimes[0]);
+        const due = Number.isFinite(beatAt) ? now >= beatAt : context.currentTime >= this.beatTimes[0];
+        if (!due) {
+          break;
+        }
+        this.beatTimes.shift();
+        if (Number.isFinite(beatAt)) {
+          this.frameJitters.push(now - beatAt);
+        }
         this.metronomeBeat.update((beat) => (beat % 4) + 1);
       }
       if (context.currentTime >= endAt || this.metronome !== metronome) {
@@ -396,8 +424,10 @@ export class AudioPocPage implements OnInit, OnDestroy {
     this.metronomeRunning.set(false);
     const leads = metronome.leads.map((s) => s * 1000);
     this.record(3, `beats queued${stoppedEarly ? ' (stopped early)' : ''}`, leads.length, '');
-    this.record(3, 'smallest queue lead', round(Math.min(...leads), 1), 'ms');
-    this.record(3, 'beats queued late', leads.filter((lead) => lead < 0).length, '');
+    if (leads.length > 0) {
+      this.record(3, 'smallest queue lead', round(Math.min(...leads), 1), 'ms');
+      this.record(3, 'beats queued late', leads.filter((lead) => lead < 0).length, '');
+    }
     if (this.frameJitters.length > 0) {
       this.record(3, 'visual pulse delay (mean)', round(mean(this.frameJitters), 1), 'ms');
       this.record(3, 'visual pulse delay (max)', round(Math.max(...this.frameJitters), 1), 'ms');
