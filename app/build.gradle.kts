@@ -167,3 +167,14 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
 }
+
+// Golden fixtures for the Ionic port (ClickUp 1amndjntq97): `./gradlew testDebugUnitTest
+// -Plbm.exportFixtures=<dir> --tests '*GoldenFixtureExportTest'` lets the exporter write its JSON there.
+// Without the property the exporter skips itself, so ordinary test runs write nothing.
+tasks.withType<Test>().configureEach {
+    val fixtureDir = providers.gradleProperty("lbm.exportFixtures").orNull
+    if (fixtureDir != null) {
+        systemProperty("lbm.exportFixtures", fixtureDir)
+        outputs.upToDateWhen { false }
+    }
+}
