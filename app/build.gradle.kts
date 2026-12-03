@@ -167,3 +167,18 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
 }
+
+// Golden fixtures for the Ionic port (ClickUp 1amndjntq97): `./gradlew testDebugUnitTest
+// -Plbm.exportFixtures=<dir> --tests '*GoldenFixtureExportTest'` lets the exporter write its JSON there.
+// Without the property the exporter skips itself, so ordinary test runs write nothing. A relative <dir> is
+// read from the repository root (the test JVM itself runs in app/). An export always runs: never up to
+// date, never restored from the build cache, since the fixture directory is not a declared output.
+val fixtureExportDir: String? = providers.gradleProperty("lbm.exportFixtures").orNull
+    ?.let { rootProject.file(it).absolutePath }
+tasks.withType<Test>().configureEach {
+    if (fixtureExportDir != null) {
+        systemProperty("lbm.exportFixtures", fixtureExportDir)
+        outputs.upToDateWhen { false }
+        outputs.cacheIf { false }
+    }
+}
