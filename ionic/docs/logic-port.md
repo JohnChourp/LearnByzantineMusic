@@ -58,3 +58,31 @@ TypeScript in `src/app/logic/music/` and `src/app/logic/modes/`; 02's `src/app/a
 
 The other `modes/` tests (ison, theory catalog and search, first run, menus, shortcuts) belong to later PRs or to
 the screens.
+
+## PR 2: calendar
+
+TypeScript in `src/app/logic/calendar/`. Dates are `LocalDate` / `YearMonth` values from `local-date.ts`, which
+parses, prints and counts days the way `java.time` does; JavaScript's `Date` is used only to read the clock.
+
+| Kotlin test | TypeScript coverage | Notes |
+| --- | --- | --- |
+| `calendar/OrthodoxPaschaCalculatorTest` | `calendar/liturgical-tone.fixtures.spec.ts` | Pascha for 1583 … 2300, the refusal before 1583 |
+| `calendar/LiturgicalToneCycleTest` | `calendar/liturgical-tone.fixtures.spec.ts` | every day of 1900 … 2100, one character each |
+| `calendar/LiturgicalToneCycleKnownFixturesTest` | `calendar/liturgical-tone.fixtures.spec.ts` | the same days; the published dates are inside them |
+| `calendar/LiturgicalTonePentecostarionTest` | `calendar/liturgical-tone.fixtures.spec.ts` | 93 dates around five years' boundaries: week, kind, mode, cycle start |
+| `calendar/WeeklyToneAnnouncementTest` | `calendar/tone-announcement.fixtures.spec.ts` | the vespers announcement of every day of 1900 … 2100, four times of day around the boundaries |
+| `calendar/CalendarOpeningSelectionTest` | `calendar/opening-selection.fixtures.spec.ts` | 240 saved date × month × today cases, every way the parsers refuse text |
+| `calendar/CalendarCelebrationsRepositoryTest` | `calendar/celebrations.fixtures.spec.ts` | 35 datasets: parse, the native error messages, every query |
+| `calendar/CalendarMonthCoverageTest` | `calendar/celebrations.fixtures.spec.ts`, `calendar/celebrations.spec.ts` | the three coverages, February of a leap year, repositories built from dates |
+| `calendar/CalendarMonthCoverageTest` (shipped asset) | `calendar/calendar-asset.fixtures.spec.ts` | the real asset: its hash, a hash of every day and reading parsed, each month's coverage 1900 … 2100 |
+| `calendar/ParsedDatasetCacheTest` | — | parse once per process: the screen's loader, with the asset |
+| `calendar/CalendarCelebrationsAssetSchemaTest` | — | build-time check of the asset, which stays in `app/` until the screen moves it; the asset spec then follows it |
+| `calendar/ui/CalendarCelebrationContrastTest` | — | colours: with the screen |
+
+Notes:
+
+- The dataset parser matches the native one, which reads the asset with Android's `org.json`. The fixtures come
+  from the JVM's `org.json` (`org.json:json`), which differs from Android's on a few malformed inputs (a `null`
+  read as text, a duplicate key, text after the JSON). No case uses those; the build-time schema refuses them.
+- The month grid, the tone label and the coverage notice are built in `WeeklyModeCalendarActivity`: they move
+  with the calendar screen.
