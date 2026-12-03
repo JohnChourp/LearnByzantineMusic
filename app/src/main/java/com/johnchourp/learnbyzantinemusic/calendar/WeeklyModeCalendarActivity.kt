@@ -41,6 +41,7 @@ class WeeklyModeCalendarActivity : BaseActivity() {
     private lateinit var monthYearFormatter: DateTimeFormatter
     private lateinit var monthOnlyFormatter: DateTimeFormatter
     private lateinit var monthShortFormatter: DateTimeFormatter
+    private lateinit var monthShortYearFormatter: DateTimeFormatter
     private lateinit var fullDateFormatter: DateTimeFormatter
     private lateinit var weekRangeFormatter: DateTimeFormatter
     private lateinit var cellDateFormatter: DateTimeFormatter
@@ -57,6 +58,7 @@ class WeeklyModeCalendarActivity : BaseActivity() {
         monthYearFormatter = DateTimeFormatter.ofPattern("LLLL yyyy", appLocale)
         monthOnlyFormatter = DateTimeFormatter.ofPattern("LLLL", appLocale)
         monthShortFormatter = DateTimeFormatter.ofPattern("LLL", appLocale)
+        monthShortYearFormatter = DateTimeFormatter.ofPattern("LLL yyyy", appLocale)
         fullDateFormatter = DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", appLocale)
         weekRangeFormatter = DateTimeFormatter.ofPattern("d MMM yyyy", appLocale)
         cellDateFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy", appLocale)
@@ -150,6 +152,7 @@ class WeeklyModeCalendarActivity : BaseActivity() {
 
         uiState = WeeklyModeCalendarUiState(
             monthLabel = monthLabel,
+            monthShortLabel = capitalizeLabel(visibleMonth.format(monthShortYearFormatter)),
             monthContentDescription = getString(
                 R.string.weekly_mode_calendar_open_picker_content_description,
                 monthLabel,

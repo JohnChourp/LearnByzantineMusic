@@ -21,6 +21,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -74,7 +75,9 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.johnchourp.learnbyzantinemusic.R
 import com.johnchourp.learnbyzantinemusic.calendar.CalendarCelebrationType
@@ -172,6 +175,7 @@ private fun CalendarCard(
         Column(modifier = Modifier.padding(16.dp)) {
             MonthNavRow(
                 monthLabel = state.monthLabel,
+                monthShortLabel = state.monthShortLabel,
                 monthContentDescription = state.monthContentDescription,
                 onPrevMonth = onPrevMonth,
                 onNextMonth = onNextMonth,
@@ -222,6 +226,7 @@ private fun CalendarCard(
 @Composable
 private fun MonthNavRow(
     monthLabel: String,
+    monthShortLabel: String,
     monthContentDescription: String,
     onPrevMonth: () -> Unit,
     onNextMonth: () -> Unit,
@@ -256,13 +261,27 @@ private fun MonthNavRow(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = monthLabel,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = LbmTextPrimary,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                )
+                // Weighted so the arrow keeps its room; the title gets what is left and switches to
+                // the short month ("Δεκ 2026") when the full one would not fit, so the year is never
+                // cut off at large text (ClickUp `1amndjnte66`). The spoken description stays full.
+                BoxWithConstraints(modifier = Modifier.weight(1f, fill = false)) {
+                    val style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                    val measurer = rememberTextMeasurer()
+                    val maxWidth = constraints.maxWidth
+                    val title = remember(monthLabel, monthShortLabel, style, maxWidth, measurer) {
+                        chooseMonthTitle(monthLabel, monthShortLabel) { text ->
+                            measurer.measure(text = text, style = style, softWrap = false, maxLines = 1)
+                                .size.width <= maxWidth
+                        }
+                    }
+                    Text(
+                        text = title,
+                        style = style,
+                        color = LbmTextPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 Icon(
                     imageVector = Icons.Filled.KeyboardArrowDown,
                     contentDescription = null,
@@ -281,6 +300,13 @@ private fun MonthNavRow(
         TodayPill(onToday)
     }
 }
+
+/**
+ * The month title to show: [full] ("Δεκέμβριος 2026") when it [fits], else [short] ("Δεκ 2026").
+ * An empty [short] keeps [full] (ClickUp `1amndjnte66`).
+ */
+internal fun chooseMonthTitle(full: String, short: String, fits: (String) -> Boolean): String =
+    if (short.isEmpty() || fits(full)) full else short
 
 @Composable
 private fun TodayPill(onToday: () -> Unit) {
