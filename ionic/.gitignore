@@ -99,3 +99,6 @@ serviceAccount*.json
 *.mobileprovision
 *.ipa
 *.xcarchive
+
+# AudioWorklets bundled by scripts/build-worklets.mjs
+/src/assets/worklets

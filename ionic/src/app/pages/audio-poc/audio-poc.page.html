@@ -1,0 +1,168 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/"></ion-back-button>
+    </ion-buttons>
+    <ion-title>PoC ήχου (02)</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <p data-testid="poc-platform">{{ platform }}</p>
+  @if (status()) {
+  <p data-testid="poc-status">{{ status() }}</p>
+  }
+
+  <ion-card>
+    <ion-card-header><ion-card-title>1 · Τόνοι</ion-card-title></ion-card-header>
+    <ion-card-content>
+      <ion-segment [(ngModel)]="timbre">
+        <ion-segment-button value="CLEAN"><ion-label>Καθαρός</ion-label></ion-segment-button>
+        <ion-segment-button value="SOFT"><ion-label>Μαλακός</ion-label></ion-segment-button>
+        <ion-segment-button value="CRYSTAL"><ion-label>Κρυστάλλινο</ion-label></ion-segment-button>
+      </ion-segment>
+      <ion-item>
+        <ion-label>Βάση {{ transpose }} μόρια</ion-label>
+        <ion-range [min]="-12" [max]="12" [step]="1" [(ngModel)]="transpose"></ion-range>
+      </ion-item>
+      <div>
+        @for (step of ladder; track step.name) {
+        <ion-button
+          size="small"
+          [attr.data-testid]="'phthong-' + step.moria"
+          (pointerdown)="pressPhthong(step.moria)"
+          (pointerup)="releasePhthong()"
+          (pointerleave)="releasePhthong()"
+          (pointercancel)="releasePhthong()"
+          >{{ step.name }}</ion-button
+        >
+        }
+      </div>
+      @if (lastLatency() !== null) {
+      <p data-testid="last-latency">Άγγιγμα → ήχος: {{ lastLatency() }} ms</p>
+      }
+      <ion-button fill="outline" (click)="loopbackPitch(1)">Loopback συχνότητας (μικρόφωνο)</ion-button>
+      <p>Κλικ στην αρχή/τέλος νότας ({{ timbre }});</p>
+      <ion-button size="small" color="success" (click)="verdict(1, 'no click ' + timbre, true)">Χωρίς κλικ</ion-button>
+      <ion-button size="small" color="danger" (click)="verdict(1, 'no click ' + timbre, false)"
+        >Ακούγεται κλικ</ion-button
+      >
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card>
+    <ion-card-header><ion-card-title>2 · Ισοκράτημα + τόνοι</ion-card-title></ion-card-header>
+    <ion-card-content>
+      <ion-button data-testid="ison-toggle" (click)="toggleIson()"
+        >{{ isonOn() ? 'Σταμάτα ισοκράτημα' : 'Ισοκράτημα Νη' }}</ion-button
+      >
+      <p>Πάτα φθόγγους πάνω από το ισοκράτημα. Διακόπτεται;</p>
+      <ion-button size="small" color="success" (click)="verdict(2, 'ison uninterrupted under touch tones', true)"
+        >Χωρίς διακοπή</ion-button
+      >
+      <ion-button size="small" color="danger" (click)="verdict(2, 'ison uninterrupted under touch tones', false)"
+        >Διακόπτεται</ion-button
+      >
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card>
+    <ion-card-header><ion-card-title>3 · Μετρονόμος (1 λεπτό)</ion-card-title></ion-card-header>
+    <ion-card-content>
+      <ion-item>
+        <ion-input label="bpm" type="number" [(ngModel)]="bpm"></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-label>Μέτρηση με μικρόφωνο</ion-label>
+        <ion-segment [(ngModel)]="metronomeWithMic">
+          <ion-segment-button [value]="false"><ion-label>Όχι</ion-label></ion-segment-button>
+          <ion-segment-button [value]="true"><ion-label>Ναι</ion-label></ion-segment-button>
+        </ion-segment>
+      </ion-item>
+      @if (metronomeRunning()) {
+      <p data-testid="metronome-beat">Χρόνος {{ metronomeBeat() }}</p>
+      <ion-button color="medium" (click)="stopMetronome()">Διακοπή</ion-button>
+      } @else {
+      <ion-button data-testid="metronome-start" (click)="startMetronome()">Έναρξη 60 s</ion-button>
+      }
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card>
+    <ion-card-header><ion-card-title>4 · Μικρόφωνο + YIN</ion-card-title></ion-card-header>
+    <ion-card-content>
+      <ion-button (click)="toggleMic()">{{ engine.micOpen ? 'Κλείσε μικρόφωνο' : 'Άνοιξε μικρόφωνο' }}</ion-button>
+      @if (pitchNow(); as pitch) {
+      <p data-testid="pitch-now">{{ pitch.hz }} Hz · {{ pitch.moria }} μόρια από Νη · rms {{ pitch.rms }}</p>
+      }
+      <ion-item>
+        <ion-label>Κατώφλι onset {{ onsetThreshold }}</ion-label>
+        <ion-range
+          [min]="0.02"
+          [max]="0.5"
+          [step]="0.01"
+          [ngModel]="onsetThreshold"
+          (ngModelChange)="setThreshold($event)"
+        ></ion-range>
+      </ion-item>
+      <ion-button fill="outline" (click)="loopbackPitch(4)">Ακρίβεια YIN (3 τόνοι αναφοράς)</ion-button>
+      <p>Ίδια ένδειξη με το native «Καθρέφτης κλίμακας» για τον ίδιο ψαλμένο φθόγγο;</p>
+      <ion-button size="small" color="success" (click)="verdict(4, 'matches native LadderPitchMirror', true)"
+        >Ίδια</ion-button
+      >
+      <ion-button size="small" color="danger" (click)="verdict(4, 'matches native LadderPitchMirror', false)"
+        >Διαφέρει</ion-button
+      >
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card>
+    <ion-card-header><ion-card-title>5 · Παρασκήνιο</ion-card-title></ion-card-header>
+    <ion-card-content>
+      <ion-button (click)="startBackgroundWebView()">Ισοκράτημα WebView</ion-button>
+      <ion-button size="small" color="success" (click)="verdict(5, 'WebView ison audible with screen off', true)"
+        >Ακουγόταν</ion-button
+      >
+      <ion-button size="small" color="danger" (click)="verdict(5, 'WebView ison audible with screen off', false)"
+        >Σταμάτησε</ion-button
+      >
+      <br />
+      <ion-button (click)="startNativeIson()">Native ισοκράτημα</ion-button>
+      <ion-button fill="outline" (click)="stopNativeIson()">Σταμάτα native</ion-button>
+      <ion-button size="small" color="success" (click)="verdict(5, 'native ison audible with screen off', true)"
+        >Ακουγόταν</ion-button
+      >
+      <ion-button size="small" color="danger" (click)="verdict(5, 'native ison audible with screen off', false)"
+        >Σταμάτησε</ion-button
+      >
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card>
+    <ion-card-header><ion-card-title>6 · Διακοπές</ion-card-title></ion-card-header>
+    <ion-card-content>
+      <ion-button (click)="usePlaybackSession()">Audio session: playback</ion-button>
+      @for (check of ['call', 'bluetooth', 'device change', 'silent switch']; track check) {
+      <p>
+        {{ check }}:
+        <ion-button size="small" color="success" (click)="verdict(6, check + ' handled', true)">Σωστά</ion-button>
+        <ion-button size="small" color="danger" (click)="verdict(6, check + ' handled', false)">Λάθος</ion-button>
+      </p>
+      }
+      <pre data-testid="event-log">{{ events().join('\n') }}</pre>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card>
+    <ion-card-header><ion-card-title>Μετρήσεις ({{ measurements().length }})</ion-card-title></ion-card-header>
+    <ion-card-content>
+      <ion-button data-testid="export" (click)="exportJson()">Εξαγωγή JSON</ion-button>
+      <ion-button fill="outline" color="danger" (click)="clearLog()">Καθάρισμα</ion-button>
+      @for (row of measurements(); track $index) {
+      <p>{{ row.point }} · {{ row.label }}: {{ row.value }} {{ row.unit }}</p>
+      } @if (exported()) {
+      <pre data-testid="exported">{{ exported() }}</pre>
+      }
+    </ion-card-content>
+  </ion-card>
+</ion-content>

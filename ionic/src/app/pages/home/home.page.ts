@@ -1,5 +1,8 @@
 import { Component } from '@angular/core';
-import { IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular';
+import { RouterLink } from '@angular/router';
+import { IonButton, IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular';
+
+import { pocRoutes } from '../../poc.routes';
 
 /**
  * Placeholder home of the skeleton (subtask 01, 1amndjntq95). The real home, with its six sections in teaching
@@ -8,6 +11,9 @@ import { IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular';
 @Component({
   selector: 'app-home',
   templateUrl: 'home.page.html',
-  imports: [IonHeader, IonToolbar, IonTitle, IonContent],
+  imports: [IonHeader, IonToolbar, IonTitle, IonContent, IonButton, RouterLink],
 })
-export class HomePage {}
+export class HomePage {
+  /** Debug builds link to the audio PoC of subtask 02 (ClickUp 1amndjntq96). */
+  readonly showAudioPoc = pocRoutes.length > 0;
+}
