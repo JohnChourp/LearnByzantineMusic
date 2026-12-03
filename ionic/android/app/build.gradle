@@ -30,6 +30,16 @@ android {
     }
 }
 
+// Release builds stay off until subtask 13 (1amndjntq9j). This project has the native app's applicationId but
+// not its versionCode (64 and up) or its signing, so a release build could neither update the native install nor
+// go to Google Play. Subtask 13 takes the version from the release scripts and removes this guard.
+gradle.taskGraph.whenReady { graph ->
+    def release = graph.allTasks.find { it.project == project && it.name ==~ /(assemble|bundle|package|install)Release.*/ }
+    if (release != null) {
+        throw new GradleException("Release builds of ionic/ are off until subtask 13 (ClickUp 1amndjntq9j): ${release.path}")
+    }
+}
+
 repositories {
     flatDir{
         dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'

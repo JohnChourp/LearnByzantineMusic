@@ -29,3 +29,34 @@ updates:
         update-types:
           - "minor"
           - "patch"
+
+  # The Ionic app (ClickUp 1amndjntq93): its npm packages and its Capacitor Android project.
+  - package-ecosystem: "npm"
+    directory: "/ionic"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Europe/Athens"
+    groups:
+      ionic-npm-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+
+  - package-ecosystem: "gradle"
+    directory: "/ionic/android"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Europe/Athens"
+    groups:
+      ionic-gradle-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
