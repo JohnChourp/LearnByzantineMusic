@@ -45,6 +45,7 @@ export interface CalendarDayReadings {
   readonly gospel: readonly CalendarReadingText[];
 }
 
+/** What [parseCalendarDataset] returns; build a repository from dates with `CalendarRepository.of` instead. */
 export interface ParsedCalendarDataset {
   /** Keyed by `formatLocalDate`, in date order. */
   readonly celebrationsByDate: ReadonlyMap<string, readonly CalendarCelebration[]>;
@@ -75,14 +76,28 @@ export const DEFAULT_NORMAL_DAY_CELEBRATION: CalendarCelebration = {
   priority: 1000,
 };
 
+/**
+ * Answers per-day and per-month questions about a dataset. It is keyed internally by `formatLocalDate`,
+ * so it is built only from dates: by the parser ([fromDataset]) or from date-keyed entries ([of]).
+ */
 export class CalendarRepository {
-  constructor(
+  private constructor(
     private readonly celebrationsByDate: ReadonlyMap<string, readonly CalendarCelebration[]>,
-    private readonly readingsByDate: ReadonlyMap<string, CalendarDayReadings> = new Map(),
+    private readonly readingsByDate: ReadonlyMap<string, CalendarDayReadings>,
   ) {}
 
   static fromDataset(dataset: ParsedCalendarDataset): CalendarRepository {
     return new CalendarRepository(dataset.celebrationsByDate, dataset.readingsByDate);
+  }
+
+  /** A repository of the given days, as the native tests build one by hand. */
+  static of(
+    celebrations: Iterable<readonly [LocalDate, readonly CalendarCelebration[]]>,
+    readings: Iterable<readonly [LocalDate, CalendarDayReadings]> = [],
+  ): CalendarRepository {
+    const byDate = <T>(entries: Iterable<readonly [LocalDate, T]>) =>
+      new Map([...entries].map(([date, value]) => [formatLocalDate(date), value] as const));
+    return new CalendarRepository(byDate(celebrations), byDate(readings));
   }
 
   /** The day's entries by priority, or the one «no entry» celebration. */

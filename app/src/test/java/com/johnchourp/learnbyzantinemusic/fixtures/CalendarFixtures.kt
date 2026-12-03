@@ -10,6 +10,9 @@ import com.johnchourp.learnbyzantinemusic.calendar.OrthodoxPaschaCalculator
 import com.johnchourp.learnbyzantinemusic.calendar.WeeklyToneAnnouncement
 import com.johnchourp.learnbyzantinemusic.calendar.WeeklyToneResult
 import com.johnchourp.learnbyzantinemusic.music.Mode
+import com.johnchourp.learnbyzantinemusic.calendar.ParsedDataset
+import java.io.File
+import java.security.MessageDigest
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.YearMonth
@@ -118,6 +121,55 @@ internal object CalendarFixtures {
         },
         "fallback" to celebration(CalendarCelebrationsRepository.defaultNormalDayCelebration()),
     )
+
+    /**
+     * The shipped asset as the native parser reads it, small enough to commit: the asset's own hash, the
+     * hash of [canonical] (every day and reading the parser keeps), and each month's coverage. The
+     * TypeScript spec parses the same file and must reach the same values.
+     */
+    fun assetDigest(): Map<String, Any> {
+        val asset = listOf(File("app/src/main/assets/$ASSET"), File("src/main/assets/$ASSET")).firstOrNull { it.exists() }
+            ?: error("$ASSET not found from ${File("").absolutePath}")
+        val bytes = asset.readBytes()
+        val dataset = CalendarCelebrationsRepository.parseDataset(bytes.toString(Charsets.UTF_8))
+        val repository = CalendarCelebrationsRepository(dataset.celebrationsByDate, dataset.readingsByDate)
+        val coverageCode = { coverage: com.johnchourp.learnbyzantinemusic.calendar.CalendarMonthCoverage -> coverage.name.take(1) }
+        return linkedMapOf(
+            "asset" to "app/src/main/assets/$ASSET",
+            "assetSha256" to sha256(bytes),
+            "canonical" to "D/R lines of every day and reading, fields split by U+001F, entries by U+001E",
+            "canonicalSha256" to sha256(canonical(dataset).toByteArray(Charsets.UTF_8)),
+            "days" to dataset.celebrationsByDate.size,
+            "readingDays" to dataset.readingsByDate.size,
+            "coverage" to (FIRST_YEAR..LAST_YEAR).map { year ->
+                val months = (1..12).map { YearMonth.of(year, it) }
+                listOf(
+                    year,
+                    months.joinToString("") { coverageCode(repository.getMonthCoverage(it)) },
+                    months.joinToString("") { coverageCode(repository.getReadingsCoverage(it)) },
+                )
+            },
+        )
+    }
+
+    private fun canonical(dataset: ParsedDataset): String = buildString {
+        dataset.celebrationsByDate.forEach { (date, list) ->
+            append("D\t").append(date).append('\t')
+            append(list.joinToString(RS) { celebration(it).joinToString(US) }).append('\n')
+        }
+        dataset.readingsByDate.forEach { (date, day) ->
+            append("R\t").append(date).append('\t')
+            append(day.apostle.joinToString(RS) { reading(it).joinToString(US) }).append('\t')
+            append(day.gospel.joinToString(RS) { reading(it).joinToString(US) }).append('\n')
+        }
+    }
+
+    private fun sha256(bytes: ByteArray): String =
+        MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+
+    private const val ASSET = "calendar_celebrations_v1.json"
+    private const val US = "\u001f"
+    private const val RS = "\u001e"
 
     private fun queries(repository: CalendarCelebrationsRepository): Map<String, Any> {
         val dates = listOf("2025-01-01", "2025-01-02", "2025-02-28", "2024-02-29", "2025-03-15", "2030-07-01")

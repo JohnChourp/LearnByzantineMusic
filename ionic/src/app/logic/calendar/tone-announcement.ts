@@ -25,8 +25,14 @@ export interface ToneAnnouncement {
  */
 export const VESPERS_SECOND_OF_DAY = 12 * 3600;
 
-/** The announcement at [secondOfDay] (seconds after local midnight, fractions allowed) of [date]. */
+/**
+ * The announcement at [secondOfDay] (seconds after local midnight, fractions allowed) of [date]. A value
+ * outside one day is a bug in the caller, so it throws, as no `LocalDateTime` could carry it.
+ */
 export function toneAnnouncementAt(date: LocalDate, secondOfDay: number): ToneAnnouncement {
+  if (!(secondOfDay >= 0 && secondOfDay < 24 * 3600)) {
+    throw new RangeError(`${secondOfDay} is not a second of the day (0 … 86399.999…)`);
+  }
   const today = resolveTone(date);
   let fromVespers: WeeklyToneResult | null = null;
   if (secondOfDay >= VESPERS_SECOND_OF_DAY) {

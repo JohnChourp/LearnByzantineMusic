@@ -5,6 +5,7 @@ import {
   type CalendarCelebration,
   type CalendarReadingText,
   CalendarDatasetError,
+  CalendarDatasetJsonError,
   CalendarRepository,
   DEFAULT_NORMAL_DAY_CELEBRATION,
   parseCalendarDataset,
@@ -59,9 +60,13 @@ describe('the εορτολόγιο dataset against the Kotlin fixtures', () => {
           },
         };
       } catch (e) {
-        error = e instanceof CalendarDatasetError
-          ? { kind: 'argument', message: e.message }
-          : { kind: 'json', message: null };
+        if (e instanceof CalendarDatasetError) {
+          error = { kind: 'argument', message: e.message };
+        } else if (e instanceof CalendarDatasetJsonError) {
+          error = { kind: 'json', message: null };
+        } else {
+          throw e;
+        }
       }
       return { name: c.name, raw: c.raw, error, result };
     });

@@ -40,6 +40,14 @@ describe('the vespers announcement against the Kotlin fixtures', () => {
     expect(fixtureMismatches(actual, data.moments)).toEqual([]);
   });
 
+  it('refuses a time that is not inside one day', () => {
+    const day = localDate(2026, 6, 27);
+    for (const second of [-1, 24 * 3600, Number.NaN, Number.POSITIVE_INFINITY, Date.now() / 1000]) {
+      expect(() => toneAnnouncementAt(day, second)).toThrow(RangeError);
+    }
+    expect(toneAnnouncementAt(day, 24 * 3600 - 0.001).fromVespers).not.toBeNull();
+  });
+
   it('reads the device clock in local time', () => {
     const saturdayNoon = new Date(2026, 5, 27, 12, 0, 0);
     expect(toneAnnouncementNow(saturdayNoon)).toEqual(toneAnnouncementAt(localDate(2026, 6, 27), VESPERS_SECOND_OF_DAY));

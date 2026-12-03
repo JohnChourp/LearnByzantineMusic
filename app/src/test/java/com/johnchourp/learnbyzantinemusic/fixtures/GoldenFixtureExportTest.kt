@@ -58,6 +58,7 @@ class GoldenFixtureExportTest {
         write(dir, "calendar-announcement.json", CalendarFixtures.announcements())
         write(dir, "calendar-opening.json", CalendarFixtures.opening())
         write(dir, "calendar-dataset.json", CalendarFixtures.dataset())
+        write(dir, "calendar-asset-digest.json", CalendarFixtures.assetDigest())
     }
 
     private fun write(dir: File, name: String, value: Any) {

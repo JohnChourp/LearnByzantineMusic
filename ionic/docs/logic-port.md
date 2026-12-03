@@ -73,9 +73,10 @@ parses, prints and counts days the way `java.time` does; JavaScript's `Date` is 
 | `calendar/WeeklyToneAnnouncementTest` | `calendar/tone-announcement.fixtures.spec.ts` | the vespers announcement of every day of 1900 … 2100, four times of day around the boundaries |
 | `calendar/CalendarOpeningSelectionTest` | `calendar/opening-selection.fixtures.spec.ts` | 240 saved date × month × today cases, every way the parsers refuse text |
 | `calendar/CalendarCelebrationsRepositoryTest` | `calendar/celebrations.fixtures.spec.ts` | 35 datasets: parse, the native error messages, every query |
-| `calendar/CalendarMonthCoverageTest` | `calendar/celebrations.fixtures.spec.ts` | the three coverages, February of a leap year; the shipped asset's own months: with the screen |
+| `calendar/CalendarMonthCoverageTest` | `calendar/celebrations.fixtures.spec.ts`, `calendar/celebrations.spec.ts` | the three coverages, February of a leap year, repositories built from dates |
+| `calendar/CalendarMonthCoverageTest` (shipped asset) | `calendar/calendar-asset.fixtures.spec.ts` | the real asset: its hash, a hash of every day and reading parsed, each month's coverage 1900 … 2100 |
 | `calendar/ParsedDatasetCacheTest` | — | parse once per process: the screen's loader, with the asset |
-| `calendar/CalendarCelebrationsAssetSchemaTest` | — | build-time check of the asset, which stays in `app/` until the screen moves it |
+| `calendar/CalendarCelebrationsAssetSchemaTest` | — | build-time check of the asset, which stays in `app/` until the screen moves it; the asset spec then follows it |
 | `calendar/ui/CalendarCelebrationContrastTest` | — | colours: with the screen |
 
 Notes:
