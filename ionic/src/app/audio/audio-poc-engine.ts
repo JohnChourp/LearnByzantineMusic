@@ -1,0 +1,212 @@
+import { Injectable, NgZone, inject } from '@angular/core';
+
+import { beatsDue, beatTime, isDownbeat } from './metronome-schedule';
+import type { ToneTimbreName } from './tone-voice';
+import type { PitchEvent, ToneCommand, ToneEvent } from './worklet-messages';
+
+/**
+ * Owns the one AudioContext of the audio PoC (ClickUp 1amndjntq96) and the two worklets: the tone
+ * synthesiser and the microphone pitch/onset reader. Everything is timed on the context clock;
+ * `toPerformanceMs` maps it to `performance.now()` for comparisons with touch events and frames.
+ */
+@Injectable({ providedIn: 'root' })
+export class AudioPocEngine {
+  private readonly zone = inject(NgZone);
+  private context?: AudioContext;
+  private tone?: AudioWorkletNode;
+  private pitch?: AudioWorkletNode;
+  private micStream?: MediaStream;
+  private nextRequestId = 1;
+  private readonly toneListeners = new Set<(event: ToneEvent) => void>();
+  private readonly pitchListeners = new Set<(event: PitchEvent) => void>();
+  private clickBuffers?: { downbeat: AudioBuffer; beat: AudioBuffer };
+
+  get ctx(): AudioContext | undefined {
+    return this.context;
+  }
+
+  /** Creates the context on the first user gesture (browsers refuse to start audio before one). */
+  async ensureStarted(): Promise<AudioContext> {
+    if (!this.context) {
+      const context = new AudioContext({ latencyHint: 'interactive' });
+      await context.audioWorklet.addModule('assets/worklets/tone-processor.js');
+      await context.audioWorklet.addModule('assets/worklets/pitch-processor.js');
+      const tone = new AudioWorkletNode(context, 'lbm-tone', { numberOfInputs: 0, outputChannelCount: [1] });
+      tone.port.onmessage = (event) => this.emit(this.toneListeners, event.data as ToneEvent);
+      tone.connect(context.destination);
+      this.context = context;
+      this.tone = tone;
+      this.clickBuffers = { downbeat: this.clickBuffer(context, 1760), beat: this.clickBuffer(context, 1320) };
+    }
+    if (this.context.state !== 'running') {
+      await this.context.resume();
+    }
+    return this.context;
+  }
+
+  onTone(listener: (event: ToneEvent) => void): () => void {
+    this.toneListeners.add(listener);
+    return () => this.toneListeners.delete(listener);
+  }
+
+  onPitch(listener: (event: PitchEvent) => void): () => void {
+    this.pitchListeners.add(listener);
+    return () => this.pitchListeners.delete(listener);
+  }
+
+  /** Starts a voice and returns the request id its `rendering` event will carry. */
+  startTone(id: string, frequency: number, timbre: ToneTimbreName, volume = 1): number {
+    const requestId = this.nextRequestId++;
+    this.send({ type: 'start', id, frequency, timbre, volume, requestId });
+    return requestId;
+  }
+
+  retuneTone(id: string, frequency: number): void {
+    this.send({ type: 'retune', id, frequency });
+  }
+
+  stopTone(id: string): void {
+    this.send({ type: 'stop', id });
+  }
+
+  /** Opens the microphone (no echo cancellation or gain control: the pitch must be the raw one). */
+  async startMic(): Promise<void> {
+    const context = await this.ensureStarted();
+    if (this.pitch) {
+      return;
+    }
+    this.micStream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+    });
+    const source = context.createMediaStreamSource(this.micStream);
+    const pitch = new AudioWorkletNode(context, 'lbm-pitch', { numberOfInputs: 1, numberOfOutputs: 0 });
+    pitch.port.onmessage = (event) => this.emit(this.pitchListeners, event.data as PitchEvent);
+    source.connect(pitch);
+    this.pitch = pitch;
+  }
+
+  stopMic(): void {
+    this.pitch?.disconnect();
+    this.pitch = undefined;
+    this.micStream?.getTracks().forEach((track) => track.stop());
+    this.micStream = undefined;
+  }
+
+  get micOpen(): boolean {
+    return this.pitch !== undefined;
+  }
+
+  setOnsetThreshold(value: number): void {
+    this.pitch?.port.postMessage({ type: 'onsetThreshold', value });
+  }
+
+  /** Queues one metronome click at an exact context time. */
+  scheduleClick(time: number, downbeat: boolean): void {
+    if (!this.context || !this.clickBuffers) {
+      return;
+    }
+    const source = this.context.createBufferSource();
+    source.buffer = downbeat ? this.clickBuffers.downbeat : this.clickBuffers.beat;
+    source.connect(this.context.destination);
+    source.start(time);
+  }
+
+  /** Maps a context time (s) to `performance.now()` (ms) through the output timestamp. */
+  toPerformanceMs(contextTime: number): number {
+    const context = this.context;
+    if (!context) {
+      return Number.NaN;
+    }
+    const stamp = context.getOutputTimestamp();
+    // Until the hardware has played a first buffer the stamp is all zeros, which would map every
+    // context time to the page's start: report no value rather than a wrong one.
+    if (!stamp.contextTime || !stamp.performanceTime) {
+      return Number.NaN;
+    }
+    return stamp.performanceTime + (contextTime - stamp.contextTime) * 1000;
+  }
+
+  /** baseLatency + outputLatency in ms, as the browser reports them (0 where it reports nothing). */
+  reportedOutputLatencyMs(): number {
+    const context = this.context;
+    if (!context) {
+      return Number.NaN;
+    }
+    return ((context.baseLatency || 0) + (context.outputLatency || 0)) * 1000;
+  }
+
+  private clickBuffer(context: AudioContext, hz: number): AudioBuffer {
+    // 30 ms of a decaying sine: short and sharp like the native ToneGenerator beeps.
+    const length = Math.round(context.sampleRate * 0.03);
+    const buffer = context.createBuffer(1, length, context.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) {
+      const t = i / context.sampleRate;
+      data[i] = 0.5 * Math.sin(2 * Math.PI * hz * t) * Math.exp(-t * 120);
+    }
+    return buffer;
+  }
+
+  private send(command: ToneCommand): void {
+    this.tone?.port.postMessage(command);
+  }
+
+  private emit<T>(listeners: Set<(event: T) => void>, event: T): void {
+    this.zone.run(() => listeners.forEach((listener) => listener(event)));
+  }
+}
+
+/**
+ * A look-ahead metronome on the context clock (gate point 3): a timer wakes every 25 ms and queues
+ * the clicks of the next 100 ms at their absolute times. A late timer only shrinks the lead; it can
+ * never move a click, which is the property the native `MetronomeSchedule` was written for.
+ */
+export class LookAheadMetronome {
+  static readonly LOOK_AHEAD_S = 0.1;
+  static readonly TICK_MS = 25;
+
+  private timer?: ReturnType<typeof setInterval>;
+  private start = 0;
+  private next = 0;
+  /** Lead (s) each beat had when it was queued; negative means it was queued late. */
+  readonly leads: number[] = [];
+
+  constructor(
+    private readonly engine: AudioPocEngine,
+    private readonly bpm: number,
+    private readonly beats: number,
+    private readonly onBeat: (index: number, time: number) => void,
+  ) {}
+
+  get startTime(): number {
+    return this.start;
+  }
+
+  begin(context: AudioContext): void {
+    this.start = context.currentTime + 0.2;
+    this.next = 0;
+    this.leads.length = 0;
+    this.tick(context);
+    this.timer = setInterval(() => this.tick(context), LookAheadMetronome.TICK_MS);
+  }
+
+  end(): void {
+    clearInterval(this.timer);
+    this.timer = undefined;
+  }
+
+  get running(): boolean {
+    return this.timer !== undefined;
+  }
+
+  private tick(context: AudioContext): void {
+    const now = context.currentTime;
+    for (const index of beatsDue(this.start, this.bpm, this.next, now, LookAheadMetronome.LOOK_AHEAD_S)) {
+      const time = beatTime(this.start, this.bpm, index);
+      this.leads.push(time - now);
+      this.engine.scheduleClick(time, isDownbeat(index, this.beats));
+      this.onBeat(index, time);
+      this.next = index + 1;
+    }
+  }
+}

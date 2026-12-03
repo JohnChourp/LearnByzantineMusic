@@ -55,6 +55,10 @@
                 {
                   "replace": "src/environments/environment.ts",
                   "with": "src/environments/environment.prod.ts"
+                },
+                {
+                  "replace": "src/app/poc.routes.ts",
+                  "with": "src/app/poc.routes.prod.ts"
                 }
               ],
               "outputHashing": "all"

@@ -1,0 +1,11 @@
+/* Type-checks the AudioWorklet processors: no DOM, only the worklet scope they run in. */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/worklets",
+    "lib": ["es2022"],
+    "types": [],
+    "noEmit": true
+  },
+  "include": ["worklets/**/*.ts"]
+}
