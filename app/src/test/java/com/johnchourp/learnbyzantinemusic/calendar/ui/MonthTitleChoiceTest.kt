@@ -9,36 +9,45 @@ import java.util.Locale
 
 /**
  * ClickUp `1amndjnte66`: at the largest text size the Ημερολόγιο's month title showed «Δεκέμβριος»
- * with the year cut off. The title now falls back to the short month («Δεκ 2026») when the full
- * label does not fit, so the year always stays.
+ * with the year cut off. The title now falls back to the short month («Δεκ 2026»), and when even
+ * that does not fit, «Σήμερα» turns icon-only, so the year always stays.
  */
 class MonthTitleChoiceTest {
 
+    private val full = "Δεκέμβριος 2026"
+    private val short = "Δεκ 2026"
+
     @Test
     fun `full label is kept when it fits`() {
-        assertEquals("Δεκέμβριος 2026", chooseMonthTitle("Δεκέμβριος 2026", "Δεκ 2026") { true })
+        assertEquals(MonthTitleFit(full, compactToday = false), fitMonthTitle(full, short, 150, 80, 150))
     }
 
     @Test
     fun `short label is used when the full one does not fit`() {
-        assertEquals("Δεκ 2026", chooseMonthTitle("Δεκέμβριος 2026", "Δεκ 2026") { it.length <= 10 })
+        assertEquals(MonthTitleFit(short, compactToday = false), fitMonthTitle(full, short, 150, 80, 100))
+    }
+
+    @Test
+    fun `today turns icon-only when even the short label does not fit`() {
+        assertEquals(MonthTitleFit(short, compactToday = true), fitMonthTitle(full, short, 150, 80, 45))
     }
 
     @Test
     fun `missing short label keeps the full one`() {
-        assertEquals("Δεκέμβριος 2026", chooseMonthTitle("Δεκέμβριος 2026", "") { false })
+        assertEquals(MonthTitleFit(full, compactToday = false), fitMonthTitle(full, "", 150, 0, 150))
+        assertEquals(MonthTitleFit(full, compactToday = true), fitMonthTitle(full, "", 150, 0, 100))
     }
 
     @Test
     fun `short pattern keeps the year and is shorter for every month`() {
         for (locale in listOf(Locale.forLanguageTag("el"), Locale.ENGLISH)) {
-            val full = DateTimeFormatter.ofPattern("LLLL yyyy", locale)
-            val short = DateTimeFormatter.ofPattern("LLL yyyy", locale)
+            val fullFormat = DateTimeFormatter.ofPattern(MONTH_TITLE_PATTERN, locale)
+            val shortFormat = DateTimeFormatter.ofPattern(MONTH_TITLE_SHORT_PATTERN, locale)
             for (month in 1..12) {
                 val ym = YearMonth.of(2026, month)
-                val shortLabel = ym.format(short)
+                val shortLabel = ym.format(shortFormat)
                 assertTrue("$locale $month: $shortLabel", shortLabel.endsWith("2026"))
-                assertTrue("$locale $month: $shortLabel", shortLabel.length <= ym.format(full).length)
+                assertTrue("$locale $month: $shortLabel", shortLabel.length <= ym.format(fullFormat).length)
             }
         }
     }
