@@ -1,0 +1,74 @@
+#!/usr/bin/env node
+// The local build signal of the Ionic app (ClickUp 1amndjntq95). Hosted CI is not a gate in this repository;
+// run this before every commit, push or merge that touches ionic/, and write its result in the pull request.
+//
+//   npm run verify:local              secrets, lint, unit tests, web build, cap sync, Android and iOS builds
+//   npm run verify:local -- --with-e2e   the same, plus the Playwright e2e tests
+//   npm run verify:local -- --skip-ios   on a machine without Xcode (Android and web only)
+//
+// Builds run with one worker each (`--max-workers=1`, `-jobs 1`), so the machine stays usable while it runs.
+import { spawnSync } from 'node:child_process';
+import { copyFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ionicDir = join(dirname(fileURLToPath(import.meta.url)), '..');
+const repoDir = join(ionicDir, '..');
+const args = new Set(process.argv.slice(2));
+
+// check-no-secrets.sh reads the git index (`git ls-files`, `git grep`), so on its own it would not see a new
+// file that is not staged yet. It runs on a temporary copy of the index with every untracked, not-ignored file
+// added, so the real index stays as it is and nothing is staged for the developer.
+function secretsIndex() {
+  const git = (gitArgs, env = process.env) => {
+    const run = spawnSync('git', gitArgs, { cwd: repoDir, env, encoding: 'utf8' });
+    if (run.status !== 0) throw new Error(`git ${gitArgs.join(' ')} failed: ${run.stderr}`);
+    return run.stdout.trim();
+  };
+  const dir = mkdtempSync(join(tmpdir(), 'lbm-secrets-'));
+  const indexFile = join(dir, 'index');
+  copyFileSync(join(repoDir, git(['rev-parse', '--git-path', 'index'])), indexFile);
+  const env = { ...process.env, GIT_INDEX_FILE: indexFile };
+  git(['add', '-A', '--', '.'], env);
+  return { env, cleanup: () => rmSync(dir, { recursive: true, force: true }) };
+}
+
+const secrets = secretsIndex();
+process.on('exit', secrets.cleanup);
+
+const steps = [
+  ['secrets (tracked and new files)', 'bash', ['./scripts/check-no-secrets.sh'], repoDir, secrets.env],
+  ['lint', 'npm', ['run', 'lint'], ionicDir],
+  ['unit tests', 'npm', ['run', 'test:unit'], ionicDir],
+  ['web build', 'npm', ['run', 'build'], ionicDir],
+  ['cap sync', 'npx', ['cap', 'sync'], ionicDir],
+  ['android debug build', './gradlew', ['--no-daemon', '--max-workers=1', 'assembleDebug'], join(ionicDir, 'android')],
+];
+if (!args.has('--skip-ios')) {
+  steps.push([
+    'ios simulator build',
+    'xcodebuild',
+    [
+      '-project', 'App.xcodeproj', '-scheme', 'App', '-configuration', 'Debug',
+      '-destination', 'generic/platform=iOS Simulator', '-jobs', '1', '-quiet',
+      'CODE_SIGNING_ALLOWED=NO', 'build',
+    ],
+    join(ionicDir, 'ios', 'App'),
+  ]);
+}
+if (args.has('--with-e2e')) steps.push(['e2e', 'npm', ['run', 'test:e2e'], ionicDir]);
+
+const results = [];
+for (const [name, cmd, cmdArgs, cwd, env] of steps) {
+  const started = Date.now();
+  process.stdout.write(`\n==> ${name}\n`);
+  const run = spawnSync(cmd, cmdArgs, { cwd, env: env ?? process.env, stdio: 'inherit' });
+  const seconds = ((Date.now() - started) / 1000).toFixed(0);
+  results.push(`${run.status === 0 ? 'PASS' : 'FAIL'}  ${name} (${seconds}s)`);
+  if (run.status !== 0) {
+    console.error(`\n${results.join('\n')}\nverify:local FAILED at "${name}".`);
+    process.exit(1);
+  }
+}
+console.log(`\n${results.join('\n')}\nverify:local passed.`);
