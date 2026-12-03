@@ -49,15 +49,24 @@ Fill from the exported JSON of each device. «—» means not measured yet.
 
 | Point | Measure | motorola edge 40 neo | iPhone | Decision |
 | --- | --- | --- | --- | --- |
-| 1 | Touch → sound (estimated) | — | — | — |
-| 1 | Loopback error (μόρια) | — | — | — |
-| 1 | Clicks per timbre | — | — | — |
-| 2 | Ison uninterrupted under touch tones | — | — | — |
-| 3 | Late beats / heard drift in 1 min at 110 bpm | — | — | — |
-| 4 | YIN loopback error, match with native | — | — | — |
-| 5 | WebView ison with screen off | — | — | — |
-| 5 | Native ison with screen off | — | — | — |
-| 6 | Call, Bluetooth, device change, silent switch | — | — | — |
+| 1 | Touch → sound (estimated) | 314–436 ms, median ≈ 370 (reported output latency 128 ms); loopback out + in 175–591 ms | — | — |
+| 1 | Loopback error (μόρια) | 0–0.01 (Νη, Δι, Νη') | — | — |
+| 1 | Clicks per timbre | Attack clean; release steps down 20 % every 8 ms (5 steps), up to 3× a sine's largest step, all 3 timbres | — | — |
+| 2 | Ison uninterrupted under touch tones | Yes: its 220 Hz level stays 0.050–0.061, no gaps in the audio stream | — | — |
+| 3 | Late beats / heard drift in 1 min at 110 bpm | 21 of 111 queued late (up to 25 ms); 110/110 heard, drift 0.56 ms, jitter 6.98 ms sd | — | — |
+| 4 | YIN loopback error, match with native | 0–0.01 μόρια; side-by-side with the native mirror not done | — | — |
+| 5 | WebView ison with screen off | Plays: audio clock 66.6 s over 66.6 s hidden (ratio 1.000) | — | — |
+| 5 | Native ison with screen off | Plays: `AudioTrack` `started` at 20, 40 and 60 s while dozing, mediaPlayback foreground service | — | — |
+| 6 | Call, Bluetooth, device change, silent switch | Focus loss to another player: logged, ison keeps playing. Silent / vibrate: plays. Do Not Disturb (priority) mutes media. Call, Bluetooth, device change: not tested | — | — |
+
+motorola notes (Android 15, WebView, 48 kHz, 2026-12-03, driven over adb and DevTools):
+
+- Clicks (1) and the ison under touches (2) were read from a tap on the tone worklet's output, not judged by ear.
+- The focus loss (6) came from Poweramp taking audio focus. No real call was placed. Bluetooth was off, with no
+  paired device.
+- To fix whichever way the decision goes: pause the native ison on focus loss and resume it on gain; ramp the release
+  per sample instead of in 5 steps; widen the metronome's look-ahead so no beat is queued late.
+- The ~370 ms touch latency points to native touch tones; the ison, metronome and microphone hold up in Web Audio.
 
 ### Already checked on the emulator and simulator (not gate numbers)
 
