@@ -48,6 +48,18 @@ class GoldenFixtureExportTest {
         write(dir, "modes-pitch-mirror.json", pitchMirror())
     }
 
+    @Test
+    fun exportsTheCalendarFixtures() {
+        assumeTrue("set -P$PROPERTY=<dir> to export the fixtures", outputDir != null)
+        val dir = outputDir!!
+        dir.mkdirs()
+        write(dir, "calendar-pascha.json", CalendarFixtures.pascha())
+        write(dir, "calendar-tone.json", CalendarFixtures.tones())
+        write(dir, "calendar-announcement.json", CalendarFixtures.announcements())
+        write(dir, "calendar-opening.json", CalendarFixtures.opening())
+        write(dir, "calendar-dataset.json", CalendarFixtures.dataset())
+    }
+
     private fun write(dir: File, name: String, value: Any) {
         File(dir, name).writeText(FixtureJson.write(mapOf("source" to SOURCE, "data" to value)), Charsets.UTF_8)
     }
