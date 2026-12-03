@@ -18,6 +18,11 @@ import com.johnchourp.learnbyzantinemusic.calendar.CalendarCelebrationType
 data class WeeklyModeCalendarUiState(
     /** Capitalised "month year" label, e.g. "Ιούνιος 2026". */
     val monthLabel: String = "",
+    /**
+     * The same label with the short month, e.g. "Δεκ 2026". The title shows it only when
+     * [monthLabel] does not fit, so the year stays visible at large text (ClickUp `1amndjnte66`).
+     */
+    val monthShortLabel: String = "",
     /** Accessibility description for the tappable month label (opens the picker). */
     val monthContentDescription: String = "",
     val visibleYear: Int = 2000,
