@@ -10,7 +10,10 @@ import { SungNote, calibrate, nearestDegree, segment } from './analysis/phthong-
 import { PitchTrackStream, analyzeSamples, isVoiced, type PitchFrame, type PitchTrack } from './analysis/pitch-track';
 import { MelodyComparison, scaleSteps } from './analysis/sequence-aligner';
 import { decodePhthong, decodePhthongList, encodePhthong, encodePhthongList } from './analysis/stored-phthongs';
+import { LoopRegion } from './loop-region';
 import { checkMove } from './move-guards';
+import { PlaybackTuning } from './playback-tuning';
+import { decodeSidecar } from './recording-files';
 import { RECORDING_FORMATS, formatForRecording } from './recording-format';
 import { baseNameFor, creationTimeOfName, localPartsOf } from './recording-names';
 
@@ -249,5 +252,34 @@ describe('exercises as expected melodies', () => {
     const picker = exercisePicker(ExerciseBook.decode('{"schemaVersion":2,"exercises":[]}'));
     expect(picker.newerFormat).toBe(true);
     expect(picker.choices).toEqual([]);
+  });
+});
+
+/** Review of PR #203 (ClickUp 1amndjntq9a). */
+describe('values the native app takes as whole numbers', () => {
+  it('rounds a shift to whole μόρια', () => {
+    expect(new PlaybackTuning().withShift(2.4999).shiftMoria).toBe(2);
+    expect(new PlaybackTuning().withShift(2.5).shiftMoria).toBe(3);
+    expect(new PlaybackTuning().withShift(-2.6).shiftMoria).toBe(-3);
+    expect(new PlaybackTuning().withShift(Number.NaN).shiftMoria).toBe(0);
+    expect(new PlaybackTuning().withShift(99.7).shiftMoria).toBe(36);
+  });
+
+  it('takes loop marks in whole milliseconds, and NaN as 0', () => {
+    const loop = LoopRegion.of(1000.9, 1600.9, 5000.5)!;
+    expect([loop.startMs, loop.endMs]).toEqual([1000, 1600]);
+    const fromNaN = LoopRegion.of(Number.NaN, 1000, 5000)!;
+    expect([fromNaN.startMs, fromNaN.endMs]).toEqual([0, 1000]);
+    expect(LoopRegion.of(0, Number.NaN, 5000)).toBeNull();
+  });
+});
+
+describe('a hand-edited sidecar', () => {
+  it('reads a JSON null as the text "null", as Android’s org.json does', () => {
+    const meta = decodeSidecar('{"folder":[null,"A"],"label":null,"matchPrefix":null,"baseName":"recording_1"}')!;
+    expect(meta.target.label).toBe('null');
+    expect(meta.target.folderMatchPrefix).toBe('null');
+    expect(meta.target.folderSegments).toEqual(['null', 'A']);
+    expect(decodeSidecar('{"folder":["A"]}')!.target.label).toBeNull();
   });
 });

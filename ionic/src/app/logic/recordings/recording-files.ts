@@ -84,9 +84,15 @@ export function encodeSidecar(meta: RecordingMeta): string {
   return JSON.stringify(json);
 }
 
-/** A JSON value as `org.json`'s `optString` gives it: text as it is, anything else as its JSON, null as nothing. */
+/**
+ * A JSON value as the native app's `optString` reads it on a phone, with the `org.json` Android ships:
+ * text as it is, a JSON `null` as the text `null`, anything else as its JSON, and a missing key as
+ * nothing. (The `org.json` library of the JVM unit tests reads a `null` as nothing; the phone is what
+ * counts.) The native writer never writes `null`, so this matters only for a file edited by hand.
+ */
 function optString(value: unknown): string {
-  if (value === undefined || value === null) return '';
+  if (value === undefined) return '';
+  if (value === null) return 'null';
   return typeof value === 'string' ? value : typeof value === 'object' ? JSON.stringify(value) : String(value);
 }
 

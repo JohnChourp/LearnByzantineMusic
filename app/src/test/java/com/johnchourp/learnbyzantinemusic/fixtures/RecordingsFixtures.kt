@@ -23,15 +23,20 @@ import com.johnchourp.learnbyzantinemusic.recordings.session.RecordingMeta
 import com.johnchourp.learnbyzantinemusic.recordings.session.RecordingTarget
 import java.io.File
 import java.nio.file.Files
-import java.util.TimeZone
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.ZoneOffset
 import kotlin.math.pow
 
 /**
  * The recordings' pure logic for the Ionic port (ClickUp `1amndjntq9a`, PR 1): formats, file names, the
  * sidecar, the player's loop and tuning, and the analysis from pitch track to compared melody.
  *
- * Times are taken in UTC here, so a fixture is the same on every machine; the TypeScript side compares
- * them in UTC too, while the app itself reads them in the phone's zone, as the native app does.
+ * Times are written as their wall-clock time taken in UTC, so a fixture is the same on every machine; the
+ * TypeScript side compares them in UTC too, while the app itself reads them in the phone's zone, as the
+ * native app does. The native code reads this machine's zone, and [asUtc] and [fromUtc] convert, without
+ * changing the zone of the JVM.
  */
 internal object RecordingsFixtures {
 
@@ -63,7 +68,7 @@ internal object RecordingsFixtures {
 
     // ── names, folders and the sidecar ───────────────────────────────────────
 
-    fun files(): Map<String, Any?> = inUtc {
+    fun files(): Map<String, Any?> {
         val names = listOf(
             "recording_20240115_093000.flac", "recording_20240229_235959.wav", "recording_20230229_120000.m4a",
             "recording_20240431_000000.aac", "recording_20241301_000000.wav", "recording_20240100_000000.wav",
@@ -103,11 +108,11 @@ internal object RecordingsFixtures {
         )
         val dir = Files.createTempDirectory("lbm-sidecar").toFile()
         try {
-            linkedMapOf(
-                "timestamps" to names.map { listOf(it, RecordingDocumentOps.resolveCreationLikeTimestamp(it)) },
+            return linkedMapOf(
+                "timestamps" to names.map { listOf(it, RecordingDocumentOps.resolveCreationLikeTimestamp(it)?.let(::asUtc)) },
                 "parse" to parse.map { RecordingDocumentOps.parseFileName(it).let { p -> listOf(it, p.baseName, p.extension) } },
                 "sanitize" to sanitize.map { listOf(it, RecordingDocumentOps.sanitizeName(it)) },
-                "baseNames" to millis.map { listOf(it, RecordingFiles.baseNameFor(it)) },
+                "baseNames" to millis.map { listOf(it, RecordingFiles.baseNameFor(fromUtc(it))) },
                 "sidecarNames" to listOf("recording_1.wav", "a.b.wav", "noext", ".wav").map {
                     listOf(it, RecordingFiles.sidecarOf(File(dir, it)).name)
                 },
@@ -129,8 +134,8 @@ internal object RecordingsFixtures {
                     listOf(text, RecordingFiles.readMeta(wav)?.let(::meta))
                 },
                 "namedAt" to listOf(
-                    listOf(meta(RecordingMeta().namedAt(1_705_311_000_000L))),
-                    listOf(meta(RecordingMeta(baseName = "kept").namedAt(1_705_311_000_000L))),
+                    listOf(meta(RecordingMeta().namedAt(fromUtc(1_705_311_000_000L)))),
+                    listOf(meta(RecordingMeta(baseName = "kept").namedAt(fromUtc(1_705_311_000_000L)))),
                 ),
             )
         } finally {
@@ -145,15 +150,13 @@ internal object RecordingsFixtures {
         "baseName" to meta.baseName,
     )
 
-    private fun <T> inUtc(block: () -> T): T {
-        val zone = TimeZone.getDefault()
-        TimeZone.setDefault(TimeZone.getTimeZone("UTC"))
-        try {
-            return block()
-        } finally {
-            TimeZone.setDefault(zone)
-        }
-    }
+    /** An instant read in this machine's zone, as the instant of the same wall-clock time in UTC. */
+    private fun asUtc(millis: Long): Long =
+        LocalDateTime.ofInstant(Instant.ofEpochMilli(millis), ZoneId.systemDefault()).toInstant(ZoneOffset.UTC).toEpochMilli()
+
+    /** The instant whose wall-clock time in this machine's zone is that of [utcMillis] in UTC. */
+    private fun fromUtc(utcMillis: Long): Long =
+        LocalDateTime.ofInstant(Instant.ofEpochMilli(utcMillis), ZoneOffset.UTC).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
 
     // ── the player ───────────────────────────────────────────────────────────
 

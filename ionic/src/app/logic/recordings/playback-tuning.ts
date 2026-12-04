@@ -36,8 +36,8 @@ export class PlaybackTuning {
     return new PlaybackTuning(clampSpeed(value), this.shiftMoria);
   }
 
-  /** [moria] is a whole number of μόρια, as the slider gives it. */
+  /** The shift is whole μόρια, as the native `Int`: a slider's fraction is rounded to the nearest. */
   withShift(moria: number): PlaybackTuning {
-    return new PlaybackTuning(this.speed, clampBaseShift(moria));
+    return new PlaybackTuning(this.speed, clampBaseShift(Number.isNaN(moria) ? 0 : Math.round(moria)));
   }
 }
