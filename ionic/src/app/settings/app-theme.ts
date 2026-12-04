@@ -1,7 +1,7 @@
 import { DOCUMENT, Injectable, inject } from '@angular/core';
 import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
-import { Preferences } from '@capacitor/preferences';
 
+import { AppPrefStores } from '../prefs/pref-stores';
 import { PALETTES, type PaletteName, paletteVariables } from '../theme/palette';
 
 import { type KeyValueStore, LANGUAGE_ONBOARDING_COMPLETED_KEY } from './app-language';
@@ -74,7 +74,7 @@ export function pageDrawnBehindSystemBars(platform: string, userAgent: string | 
 @Injectable({ providedIn: 'root' })
 export class AppTheme {
   private readonly document = inject(DOCUMENT);
-  private store: KeyValueStore = Preferences;
+  private store: KeyValueStore = inject(AppPrefStores).settings;
 
   /** For tests: read and write [store] instead of the device's preferences. */
   useStore(store: KeyValueStore): void {

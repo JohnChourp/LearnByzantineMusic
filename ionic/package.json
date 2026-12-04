@@ -12,7 +12,7 @@
     "build": "ng build",
     "build:poc": "npm run build:worklets && ng build --configuration development && npx cap sync",
     "watch": "ng build --watch --configuration development",
-    "lint": "npm run eslint && npm run typecheck:e2e && npm run typecheck:worklets && npm run prettier -- --check && npm run i18n:check && npm run theme:check",
+    "lint": "npm run eslint && npm run typecheck:e2e && npm run typecheck:worklets && npm run prettier -- --check && npm run i18n:check && npm run theme:check && npm run prefs:check",
     "lint:fix": "npm run eslint -- --fix && npm run prettier -- --write",
     "eslint": "ng lint --max-warnings 0",
     "prettier": "prettier \"**/*.{ts,html}\"",
@@ -29,7 +29,9 @@
     "i18n": "node ./scripts/convert-strings.mjs",
     "i18n:check": "node ./scripts/convert-strings.mjs --check && node --test scripts/convert-strings.test.mjs",
     "theme": "node ./scripts/native-theme.mjs",
-    "theme:check": "node ./scripts/native-theme.mjs --check && node --test scripts/native-theme.test.mjs"
+    "theme:check": "node ./scripts/native-theme.mjs --check && node --test scripts/native-theme.test.mjs",
+    "prefs": "node ./scripts/native-prefs.mjs",
+    "prefs:check": "node ./scripts/native-prefs.mjs --check && node --test scripts/native-prefs.test.mjs"
   },
   "prettier": "@ionic/prettier-config",
   "dependencies": {
@@ -39,6 +41,7 @@
     "@angular/forms": "22.3.0",
     "@angular/platform-browser": "22.3.0",
     "@angular/router": "22.3.0",
+    "@capacitor-community/sqlite": "8.1.1",
     "@capacitor/android": "8.6.2",
     "@capacitor/app": "8.1.2",
     "@capacitor/core": "8.6.2",

@@ -1,5 +1,6 @@
-import { Injectable } from '@angular/core';
-import { Preferences } from '@capacitor/preferences';
+import { Injectable, inject } from '@angular/core';
+
+import { AppPrefStores } from '../prefs/pref-stores';
 
 /**
  * The app's language, ported from the native `AppLanguage` (ClickUp 1amndjntq98): Greek or English, saved
@@ -27,7 +28,7 @@ export function nativeLanguageName(code: string): string {
   return normalizeLanguageCode(code) === LANGUAGE_ENGLISH ? 'English' : 'Ελληνικά';
 }
 
-/** The store the language lives in; `Preferences` on a phone, replaceable in tests. */
+/** The store the language lives in; the app's settings file (`AppPrefStores`) on a phone, replaceable in tests. */
 export interface KeyValueStore {
   get(options: { key: string }): Promise<{ value: string | null }>;
   set(options: { key: string; value: string }): Promise<void>;
@@ -35,7 +36,7 @@ export interface KeyValueStore {
 
 @Injectable({ providedIn: 'root' })
 export class AppLanguage {
-  private store: KeyValueStore = Preferences;
+  private store: KeyValueStore = inject(AppPrefStores).settings;
 
   /** For tests: read and write [store] instead of the device's preferences. */
   useStore(store: KeyValueStore): void {

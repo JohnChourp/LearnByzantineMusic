@@ -21,6 +21,13 @@
     <exclude domain="sharedpref" path="learn_byzantine_music_lectern_library.xml" />
     <!-- This phone's own once-per-install answers (the notifications prompt), ClickUp 869f5x273. -->
     <exclude domain="sharedpref" path="learn_byzantine_music_device.xml" />
+    <!-- The Ionic app (ClickUp 1amndjntq99): its own file of this phone's keys, the keys of the files above
+         (app-prefs.ts, DEVICE_GROUP), and the recordings index in SQLite with its companion files. -->
+    <exclude domain="sharedpref" path="lbm_device.xml" />
+    <exclude domain="database" path="recordings_indexSQLite.db" />
+    <exclude domain="database" path="recordings_indexSQLite.db-wal" />
+    <exclude domain="database" path="recordings_indexSQLite.db-shm" />
+    <exclude domain="database" path="recordings_indexSQLite.db-journal" />
     <!-- Notes snapshots still waiting for the folder: notes.db, which is kept, holds the same notes. -->
     <exclude domain="file" path="notes_pending_snapshots" />
     <!-- Raw recording audio stays on the device (ClickUp 869f5x26x). -->
