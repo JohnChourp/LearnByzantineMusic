@@ -89,10 +89,13 @@ export const MANAGER_FILTERS: readonly { value: ManagerFilter; key: string }[] =
   { value: 'AUDIO', key: 'recordings_filter_audio' },
 ];
 
-/** `toSearchPattern`: every name for a blank search, else the names that contain it. */
+/**
+ * `toSearchPattern`: every name for a blank search, else the names that contain it. `%`, `_` and the backslash are
+ * escaped (with `ESCAPE` in the query), so they match only themselves; the native pattern let them match any text.
+ */
 export function searchPattern(query: string): string {
   const normalized = normalizeForSearch(query);
-  return normalized === '' ? '%' : `%${normalized}%`;
+  return normalized === '' ? '%' : `%${normalized.replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
 }
 
 const ORDER_BY: Record<ManagerSort, string> = {
@@ -123,7 +126,7 @@ export function folderPageQuery(request: FolderPageRequest): SqlQuery {
   const filter = TYPE_FILTER[request.filter];
   return {
     statement:
-      'SELECT * FROM recordings_index WHERE rootUri = ? AND parentUri = ? AND nameNormalized LIKE ? ' +
+      "SELECT * FROM recordings_index WHERE rootUri = ? AND parentUri = ? AND nameNormalized LIKE ? ESCAPE '\\' " +
       'AND (? = 0 OR (? = 1 AND isDirectory = 1) OR (? = 2 AND isAudio = 1)) ' +
       `ORDER BY ${ORDER_BY[request.sort]} LIMIT ? OFFSET ?`,
     values: [
@@ -154,6 +157,17 @@ export function folderByPathQuery(rootUri: string, relativePath: string): SqlQue
   return {
     statement: 'SELECT docUri FROM recordings_index WHERE rootUri = ? AND isDirectory = 1 AND relativePath = ? LIMIT 1',
     values: [rootUri, relativePath],
+  };
+}
+
+/** The recordings below the folder at [folderPath], at any depth, for the list of own recordings to follow it. */
+export function audioUnderPathQuery(rootUri: string, folderPath: string): SqlQuery {
+  const prefix = `${folderPath}/`;
+  return {
+    statement:
+      'SELECT docUri, parentUri, relativePath, updatedTs FROM recordings_index ' +
+      'WHERE rootUri = ? AND isAudio = 1 AND substr(relativePath, 1, ?) = ?',
+    values: [rootUri, prefix.length, prefix],
   };
 }
 

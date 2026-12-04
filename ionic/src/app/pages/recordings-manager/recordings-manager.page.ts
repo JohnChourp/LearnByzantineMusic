@@ -108,6 +108,8 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
   readonly currentUri = signal<string | null>(null);
   readonly currentPath = signal('');
   readonly search = signal('');
+  /** The search the list shows: [search] after the debounce, so a page read meanwhile matches the list it joins. */
+  private readonly appliedSearch = signal('');
   readonly sort = signal<ManagerSort>('NAME');
   readonly filter = signal<ManagerFilter>('ALL');
   readonly items = signal<ManagerListItem[]>([]);
@@ -189,9 +191,12 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
     this.index.reindex(root, force).then(
       (outcome) => {
         if (outcome === null || this.destroyed) return;
-        if (this.rootDocUri() === null) {
+        // The first scan says where the top is, and a readable one corrects it: on the iPhone a folder that could
+        // not be opened answers with its stored uri, while its rows have the bookmark's own.
+        const previous = this.rootDocUri();
+        if (previous === null || (outcome.readable && outcome.rootDocUri !== previous)) {
           this.rootDocUri.set(outcome.rootDocUri);
-          this.currentUri.set(outcome.rootDocUri);
+          if (previous === null || this.currentPath() === '') this.currentUri.set(outcome.rootDocUri);
         }
         this.rootName.set(outcome.rootName);
         this.problem.set(outcome.readable ? null : 'recordings_folder_status_missing');
@@ -230,7 +235,7 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
       return await this.index.folderPage({
         rootUri: root,
         parentUri: parent,
-        search: this.search(),
+        search: this.appliedSearch(),
         sort: this.sort(),
         filter: this.filter(),
         limit: MANAGER_PAGE_SIZE,
@@ -245,7 +250,10 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
   onSearch(value: string | null | undefined): void {
     this.search.set(value ?? '');
     clearTimeout(this.searchTimer);
-    this.searchTimer = setTimeout(() => void this.reload(), SEARCH_DEBOUNCE_MS);
+    this.searchTimer = setTimeout(() => {
+      this.appliedSearch.set(this.search());
+      void this.reload();
+    }, SEARCH_DEBOUNCE_MS);
   }
 
   setSort(value: ManagerSort): void {
@@ -262,17 +270,19 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
     this.currentUri.set(item.uri);
   }
 
-  /** Up a folder; false at the top. */
+  /**
+   * Up a folder; false at the top. A parent the index no longer has (renamed or deleted outside the app) leads to the
+   * top instead, so back never leaves the page from inside a folder.
+   */
   async up(): Promise<boolean> {
     const root = this.rootUri();
     const rootDoc = this.rootDocUri();
     const path = this.currentPath();
     if (root === null || rootDoc === null || path === '') return false;
     const parentPath = parentPathOf(path);
-    const uri = await this.index.folderUri(root, rootDoc, parentPath);
-    if (uri === null) return false;
-    this.currentPath.set(parentPath);
-    this.currentUri.set(uri);
+    const uri = await this.index.folderUri(root, rootDoc, parentPath).catch(() => null);
+    this.currentPath.set(uri === null ? '' : parentPath);
+    this.currentUri.set(uri ?? rootDoc);
     return true;
   }
 

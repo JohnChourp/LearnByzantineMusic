@@ -7,13 +7,20 @@ import {
   type RenameOutcome,
 } from '../audio/native/recording-files';
 import { checkMove, type MoveCheck } from '../logic/recordings/move-guards';
-import { removeEntry, updateIfTracked } from '../logic/recordings/owned-recordings';
+import {
+  type IndexedPlace,
+  relinkUnderFolder,
+  removeEntry,
+  removeUnderFolder,
+  updateIfTracked,
+} from '../logic/recordings/owned-recordings';
 import {
   type FolderPageRequest,
   type IndexRow,
   type ManagerListItem,
   type MoveTargetFolder,
   type SqlQuery,
+  audioUnderPathQuery,
   folderByPathQuery,
   folderPageQuery,
   indexRowsOf,
@@ -26,7 +33,10 @@ import { AppDatabases, RECORDINGS_INDEX_SCHEMA } from '../storage/app-databases'
 
 import { AppRecordings } from './app-recordings';
 
-/** A scan started within this long of the last one is skipped, unless forced (the native `REINDEX_THROTTLE_MS`). */
+/**
+ * A scan asked for within this long of the last one's start or end is skipped, unless forced (the native
+ * `REINDEX_THROTTLE_MS`). Counting from the end too keeps a slow scan from being followed at once by another.
+ */
 export const REINDEX_THROTTLE_MS = 4_000;
 
 /** The table the index lives in, replaceable in tests. */
@@ -86,6 +96,7 @@ export class AppRecordingsIndex {
   private queued: Promise<IndexOutcome> | null = null;
   private queuedRoot = '';
   private lastStartAt = Number.NEGATIVE_INFINITY;
+  private lastEndAt = Number.NEGATIVE_INFINITY;
 
   /** Grows after every scan that wrote the table, for the pages that read it. */
   readonly version = signal(0);
@@ -100,20 +111,26 @@ export class AppRecordingsIndex {
   }
 
   /**
-   * Scans [rootUri] into the index. Null when skipped: a scan started less than [REINDEX_THROTTLE_MS] ago and
-   * [force] is false. Rejects only if the scan or the write failed; the table is then as it was.
+   * Scans [rootUri] into the index. Null when skipped: a scan started or ended less than [REINDEX_THROTTLE_MS]
+   * ago and [force] is false. Rejects only if the scan or the write failed; the table is then as it was. An ask joins
+   * the queued scan only when it is of the same folder, so it never gets another folder's outcome.
    */
   reindex(rootUri: string, force = false): Promise<IndexOutcome | null> {
-    if (!force && this.now() - this.lastStartAt < REINDEX_THROTTLE_MS) return Promise.resolve(null);
+    const since = this.now() - Math.max(this.lastStartAt, this.lastEndAt);
+    if (!force && since < REINDEX_THROTTLE_MS) return Promise.resolve(null);
+    if (this.queued && this.queuedRoot === rootUri) return this.queued;
     this.queuedRoot = rootUri;
-    if (this.queued) return this.queued;
     this.indexing.set(true);
-    const run = this.running
+    const run: Promise<IndexOutcome> = this.running
       .catch(() => undefined)
-      .then(() => {
-        this.queued = null;
+      .then(async () => {
+        if (this.queued === run) this.queued = null;
         this.lastStartAt = this.now();
-        return this.scanOnce(this.queuedRoot);
+        try {
+          return await this.scanOnce(rootUri);
+        } finally {
+          this.lastEndAt = this.now();
+        }
       });
     this.queued = run;
     this.running = run;
@@ -176,7 +193,18 @@ export class AppRecordingsIndex {
       name: targetName,
       isDirectory: item.type === 'FOLDER',
     });
-    if (item.type === 'AUDIO_FILE') {
+    // The scan first: the list then follows the folder as the index has it, and its change finds the scan done.
+    await this.afterChange(rootUri);
+    if (item.type === 'FOLDER') {
+      if (answer.outcome === 'SUCCESS') {
+        const parentPath = parentPathOf(item.relativePath);
+        await this.relinkFolder(
+          rootUri,
+          item.relativePath,
+          parentPath === '' ? targetName : `${parentPath}/${targetName}`,
+        );
+      }
+    } else {
       if (answer.outcome === 'SUCCESS' && answer.uri !== undefined) {
         const parentPath = parentPathOf(item.relativePath);
         const newUri = answer.uri;
@@ -194,7 +222,6 @@ export class AppRecordingsIndex {
         await this.recordings.updateOwned((entries) => removeEntry(entries, item.uri));
       }
     }
-    await this.afterChange(rootUri);
     return answer.outcome;
   }
 
@@ -206,7 +233,11 @@ export class AppRecordingsIndex {
     );
     if (check !== 'ALLOWED') return check;
     const answer = await this.files.move({ rootUri, uri: item.uri, parentUri: item.parentUri, targetUri: target.uri });
-    if (answer.moved && item.type === 'AUDIO_FILE' && answer.uri !== undefined) {
+    await this.afterChange(rootUri);
+    const newPath = target.relativePath.trim() === '' ? item.name : `${target.relativePath}/${item.name}`;
+    if (answer.moved && item.type === 'FOLDER') {
+      await this.relinkFolder(rootUri, item.relativePath, newPath);
+    } else if (answer.moved && answer.uri !== undefined) {
       const newUri = answer.uri;
       await this.recordings.updateOwned((entries) =>
         updateIfTracked(entries, item.uri, {
@@ -214,23 +245,46 @@ export class AppRecordingsIndex {
           name: item.name,
           mimeType: answer.mimeType ?? item.mimeType,
           parentUri: target.uri,
-          relativePath: target.relativePath.trim() === '' ? item.name : `${target.relativePath}/${item.name}`,
+          relativePath: newPath,
           updatedTs: answer.lastModified ?? this.now(),
         }),
       );
     }
-    await this.afterChange(rootUri);
     return answer.moved ? 'SUCCESS' : 'FAILED';
   }
 
-  /** Deletes [item]; a recording that is gone, by this or before it, leaves the list. */
+  /** Deletes [item]; a recording that is gone, by this or before it, leaves the list, and so do a folder's. */
   async delete(rootUri: string, item: ManagerListItem): Promise<DeleteOutcome> {
     const { outcome } = await this.files.delete({ rootUri, uri: item.uri });
-    if (item.type === 'AUDIO_FILE' && outcome !== 'FAILED') {
-      await this.recordings.updateOwned((entries) => removeEntry(entries, item.uri));
-    }
     await this.afterChange(rootUri);
+    if (outcome !== 'FAILED') {
+      await this.recordings.updateOwned((entries) =>
+        item.type === 'FOLDER'
+          ? removeUnderFolder(entries, rootUri, item.relativePath)
+          : removeEntry(entries, item.uri),
+      );
+    }
     return outcome;
+  }
+
+  /** The recordings of a renamed or moved folder take their places in the index, read after the scan. */
+  private async relinkFolder(rootUri: string, oldPath: string, newPath: string): Promise<void> {
+    let places = new Map<string, IndexedPlace>();
+    try {
+      const rows = await this.table.query(audioUnderPathQuery(rootUri, newPath));
+      places = new Map(
+        rows.map((row) => [
+          String(row['relativePath']),
+          { uri: String(row['docUri']), parentUri: String(row['parentUri']), updatedTs: Number(row['updatedTs']) },
+        ]),
+      );
+    } catch (error) {
+      console.error('The recordings of the folder could not be found in the index.', error);
+      return;
+    }
+    await this.recordings.updateOwned((entries) =>
+      relinkUnderFolder(entries, rootUri, oldPath, newPath, (path) => places.get(path)),
+    );
   }
 
   /** Every change is followed by a scan, as the native view model forced one; its failure is not the change's. */

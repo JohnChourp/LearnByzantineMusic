@@ -5,7 +5,9 @@ import {
   encodeOwnedRecordings,
   recentEntries,
   registerEntry,
+  relinkUnderFolder,
   removeEntry,
+  removeUnderFolder,
   updateIfTracked,
 } from './owned-recordings';
 
@@ -142,5 +144,37 @@ describe('the list after a change in the folder', () => {
     const merged = updateIfTracked(list, list[1].uri, place);
     expect(merged).toHaveLength(1);
     expect(merged[0]).toEqual({ ...list[1], ...place, parentRelativePath: '/' });
+  });
+
+  it('follows a renamed or moved folder with the recordings inside it, at any depth', () => {
+    const root = 'content://tree/root';
+    const inFolder = (path: string): OwnedRecordingEntry => ({
+      ...entry(path.slice(path.lastIndexOf('/') + 1), 10),
+      uri: `${root}/document/${path}`,
+      relativePath: path,
+    });
+    const list = [inFolder('A/x.flac'), inFolder('A/B/y.flac'), inFolder('AB/z.flac'), inFolder('top.flac')];
+    const index: Record<string, { uri: string; parentUri: string; updatedTs: number }> = {
+      'C/x.flac': { uri: 'new-x', parentUri: 'new-C', updatedTs: 70 },
+      'C/B/y.flac': { uri: 'new-y', parentUri: 'new-CB', updatedTs: 80 },
+    };
+
+    const relinked = relinkUnderFolder(list, root, 'A', 'C', (path) => index[path]);
+    // Order aside: each moved entry goes first among equal recording times, as `updateIfTracked` puts it.
+    const placesOf = (items: OwnedRecordingEntry[]) =>
+      items.map((item) => [item.uri, item.relativePath, item.parentRelativePath]).sort();
+    expect(placesOf(relinked)).toEqual(
+      [
+        ['new-x', 'C/x.flac', '/C'],
+        ['new-y', 'C/B/y.flac', '/C/B'],
+        [`${root}/document/AB/z.flac`, 'AB/z.flac', '/'],
+        [`${root}/document/top.flac`, 'top.flac', '/'],
+      ].sort(),
+    );
+    // A recording the index does not have at its new path stays as it was.
+    expect(relinkUnderFolder(list, root, 'A', 'C', () => undefined)).toEqual(list);
+    // A deleted folder takes its recordings, and only its own, with it.
+    expect(removeUnderFolder(list, root, 'A').map((item) => item.relativePath)).toEqual(['AB/z.flac', 'top.flac']);
+    expect(removeUnderFolder(list, 'content://tree/other', 'A')).toHaveLength(4);
   });
 });

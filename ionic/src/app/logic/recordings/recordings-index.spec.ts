@@ -1,6 +1,7 @@
 import { localMillis } from './recording-names';
 import {
   type ManagerListItem,
+  audioUnderPathQuery,
   type ScannedEntry,
   displayPath,
   folderPageQuery,
@@ -88,6 +89,18 @@ describe('the recordings index', () => {
     expect(searchPattern('   ')).toBe('%');
     expect(searchPattern(' ΉΧΟΣ ')).toBe('%ήχος%');
     expect(normalizeForSearch(' AbC ')).toBe('abc');
+    // LIKE's wildcards and its escape match only themselves.
+    expect(searchPattern('_take%')).toBe('%\\_take\\%%');
+    expect(searchPattern('a\\b')).toBe('%a\\\\b%');
+  });
+
+  it('finds the recordings below a folder without matching a folder that only starts with its name', () => {
+    expect(audioUnderPathQuery(ROOT, 'A/B')).toEqual({
+      statement:
+        'SELECT docUri, parentUri, relativePath, updatedTs FROM recordings_index ' +
+        'WHERE rootUri = ? AND isAudio = 1 AND substr(relativePath, 1, ?) = ?',
+      values: [ROOT, 4, 'A/B/'],
+    });
   });
 
   it('reads a page of a folder with the native order and filter', () => {
@@ -102,6 +115,7 @@ describe('the recordings index', () => {
     });
     expect(query.statement).toContain('ORDER BY isDirectory DESC, createdTs DESC, nameNormalized COLLATE NOCASE ASC');
     expect(query.statement).toContain('LIMIT ? OFFSET ?');
+    expect(query.statement).toContain("LIKE ? ESCAPE '\\'");
     expect(query.values).toEqual([ROOT, ROOT_DOC, '%take%', 2, 2, 2, 60, 120]);
     expect(folderPageQuery({ ...pageOf('NAME', 'ALL') }).statement).toContain(
       'ORDER BY isDirectory DESC, nameNormalized COLLATE NOCASE ASC, relativePath COLLATE NOCASE ASC',
