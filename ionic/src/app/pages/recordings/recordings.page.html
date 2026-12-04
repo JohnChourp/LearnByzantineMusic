@@ -19,7 +19,9 @@
   @if (!available) {
   <!-- Android and the iPhone record; the browser of the tests never does. -->
   <p class="lbm-body-medium" data-testid="recordings-unavailable">{{ 'recordings_error_start' | transloco }}</p>
-  } @else {
+  } @else { @if (player.state().phase !== 'EMPTY') {
+  <app-recording-player-card [session]="player"></app-recording-player-card>
+  }
   <section class="recordings-section" aria-labelledby="recordings-folder-title">
     <h2 class="lbm-title-medium" id="recordings-folder-title">{{ 'recordings_section_folder' | transloco }}</h2>
     <p class="lbm-body-medium" data-testid="recordings-folder">
@@ -131,10 +133,23 @@
     <ul class="recordings-list">
       @for (entry of recent(); track entry.uri) {
       <li class="recordings-row">
-        <div class="recordings-row__text">
+        <button
+          type="button"
+          class="recordings-row__text recordings-row__open"
+          data-testid="recordings-recent-open"
+          (click)="play(entry)"
+        >
           <span class="lbm-body-large">{{ entry.name }}</span>
           <span class="lbm-body-medium">{{ entry.parentRelativePath }}</span>
-        </div>
+        </button>
+        <ion-button
+          fill="clear"
+          data-testid="recordings-recent-menu"
+          [attr.aria-label]="'recordings_action_menu' | transloco"
+          (click)="recentActions(entry)"
+        >
+          <ion-icon slot="icon-only" name="ellipsis-vertical"></ion-icon>
+        </ion-button>
       </li>
       }
     </ul>

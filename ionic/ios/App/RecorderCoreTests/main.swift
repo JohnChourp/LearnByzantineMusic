@@ -387,5 +387,23 @@ do { // Scan, new folder, folder rename, move, delete, and the folder boundary.
           "only the picked folder is in reach")
 }
 
+do { // The cached copy for the player, opening and sharing (PR 4a).
+    let root = scratch()
+    let caches = scratch()
+    let source = root.appendingPathComponent("Ήχος α' hymn.flac")
+    try! Data("abc".utf8).write(to: source)
+    let at = Date(timeIntervalSince1970: 1_700_000_000)
+    check(RecordingFileOps.cacheFileName("Ήχος α' hymn.flac", now: at) == "________hymn_1700000000000.flac",
+          "the copy's name keeps only safe letters, then the time and the extension")
+    check(RecordingFileOps.cacheFileName(String(repeating: "a", count: 60), now: at) == String(repeating: "a", count: 48) + "_1700000000000",
+          "a long name is cut to 48, and a name without extension gets none")
+    let ops = RecordingFileOps()
+    let copy = ops.cachedCopy(of: source, in: caches, folder: "open", now: at)
+    check(copy.flatMap(text) == "abc" && copy?.deletingLastPathComponent().lastPathComponent == "open", "the copy is in the folder")
+    for index in 1...4 { _ = ops.cachedCopy(of: source, in: caches, folder: "open", keep: 3, now: at.addingTimeInterval(Double(index))) }
+    check(listing(caches.appendingPathComponent("open")).count == 3, "only the newest copies stay")
+    check(ops.cachedCopy(of: root.appendingPathComponent("gone.flac"), in: caches, folder: "open") == nil, "a gone file has no copy")
+}
+
 print("RecorderCore: \(passed) passed, \(failures) failed")
 exit(failures == 0 ? 0 : 1)

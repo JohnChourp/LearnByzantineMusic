@@ -91,6 +91,34 @@ class RecordingFilesPlugin : Plugin() {
         call.resolve(JSObject().put("outcome", RecordingFileOps.delete(context, uri).name))
     }
 
+    /** Another app opens the recording, through the chooser (PR 4a). Resolves `{ opened }`. */
+    @PluginMethod
+    fun openExternally(call: PluginCall) = run(call) {
+        val uri = uriOf(call, "uri") ?: return@run reject(call)
+        val name = call.getString("name") ?: return@run reject(call)
+        val cached = runCatching { RecordingOpener.cachedCopy(activity, uri, name) }.getOrNull()
+        activity.runOnUiThread {
+            val opened = RecordingOpener.openWithChooser(activity, uri, cached, name, call.getString("mimeType"), call.getString("title") ?: "")
+            call.resolve(JSObject().put("opened", opened))
+        }
+    }
+
+    /** The share sheet with a copy of the recording, never the folder's URI (PR 4a). Resolves `{ shared }`. */
+    @PluginMethod
+    fun share(call: PluginCall) = run(call) {
+        val uri = uriOf(call, "uri") ?: return@run reject(call)
+        val name = call.getString("name") ?: return@run reject(call)
+        val cached = runCatching { RecordingOpener.cachedCopy(activity, uri, name) }.getOrNull()
+        if (cached == null) {
+            call.resolve(JSObject().put("shared", false))
+            return@run
+        }
+        activity.runOnUiThread {
+            val shared = RecordingOpener.share(activity, cached, name, call.getString("mimeType"), call.getString("title") ?: "")
+            call.resolve(JSObject().put("shared", shared))
+        }
+    }
+
     private fun run(call: PluginCall, body: () -> Unit) {
         worker.execute {
             try {

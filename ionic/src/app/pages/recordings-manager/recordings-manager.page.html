@@ -14,7 +14,9 @@
 
   @if (!available) {
   <p class="lbm-body-medium" data-testid="manager-unavailable">{{ 'recordings_select_folder_first' | transloco }}</p>
-  } @else { @if (problem(); as key) {
+  } @else { @if (player.state().phase !== 'EMPTY') {
+  <app-recording-player-card [session]="player"></app-recording-player-card>
+  } @if (problem(); as key) {
   <p class="lbm-body-medium manager-problem" data-testid="manager-problem" role="status">{{ key | transloco }}</p>
   } @if (rootUri() !== null) {
   <div class="manager-bar">
@@ -77,7 +79,7 @@
 
   <ion-list data-testid="manager-list">
     @for (item of items(); track item.uri) {
-    <ion-item [button]="item.type === 'FOLDER'" [detail]="false" (click)="open(item)">
+    <ion-item [button]="true" [detail]="false" (click)="open(item)">
       <ion-icon slot="start" aria-hidden="true" [name]="item.type === 'FOLDER' ? 'folder' : 'musical-notes'"></ion-icon>
       <ion-label>
         <h3 class="manager-name">{{ item.name }}</h3>

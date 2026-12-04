@@ -35,5 +35,11 @@ enum class RecordingFormatOption(
             val stored = entries.firstOrNull { it.name == rawValue.uppercase() } ?: return FLAC
             return if (stored.recordable) stored else RECORDING_REPLACEMENT
         }
+
+        /** The MIME type of a file by its extension, for opening and sharing it (the native helper, PR 4a). */
+        fun resolveMimeTypeByFileName(fileName: String?): String? {
+            val extension = fileName?.substringAfterLast('.', "")?.trim()?.lowercase() ?: return null
+            return entries.firstOrNull { it.extension == extension }?.mimeType
+        }
     }
 }

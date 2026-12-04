@@ -1,6 +1,7 @@
 import { Component, type OnDestroy, type OnInit, computed, effect, inject, input, signal } from '@angular/core';
 import type { PluginListenerHandle } from '@capacitor/core';
 import {
+  ActionSheetController,
   AlertController,
   IonButton,
   IonButtons,
@@ -16,13 +17,17 @@ import {
 } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
-import { arrowBack, folderOpen, mic, pause, play, stop } from 'ionicons/icons';
+import { arrowBack, ellipsisVertical, folderOpen, mic, pause, play, stop } from 'ionicons/icons';
 import type { Subscription } from 'rxjs';
 
 import type { FolderInfo, PendingRecording, RecorderState } from '../../audio/native/recorder';
 import type { OwnedRecordingEntry } from '../../logic/recordings/owned-recordings';
 import { recordableFormats, type RecordingFormatName } from '../../logic/recordings/recording-format';
+import type { ManagerListItem } from '../../logic/recordings/recordings-index';
 import { AppRecordings } from '../../recordings/app-recordings';
+import { RecordingPlayerCardComponent } from '../../recordings/player-card/recording-player-card';
+import { type PlayerSource, RecordingPlayerSession } from '../../recordings/player-session';
+import { RecordingDialogs } from '../../recordings/recording-dialogs';
 import {
   type StatusText,
   formatElapsed,
@@ -40,7 +45,8 @@ export const RECORDINGS_BACK_BUTTON_PRIORITY = 10;
 /**
  * «Ηχογραφήσεις», ported from the native `RecordingsActivity` (ClickUp 1amndjntq9a, PR 2a): the folder, the format,
  * the recorder with its timer, the recordings kept in the app, and the last 10 of mine. Managing them is the
- * «Διαχείριση ηχογραφήσεων» page (PR 3); playing, sharing and analysing them come in PR 4.
+ * «Διαχείριση ηχογραφήσεων» page (PR 3). One of mine plays in the page's player when tapped, and its menu opens,
+ * shares, renames or deletes it (PR 4a); analysing it comes in PR 4b.
  *
  * The page only shows the native session and forwards taps: leaving it, or the WebView going away, stops nothing.
  * Opened for a hymn, the route's `folder` (sub-folders joined by `/`), `matchPrefix` and `label` say where the
@@ -61,7 +67,9 @@ export const RECORDINGS_BACK_BUTTON_PRIORITY = 10;
     IonSelect,
     IonSelectOption,
     TranslocoPipe,
+    RecordingPlayerCardComponent,
   ],
+  providers: [RecordingPlayerSession],
 })
 export class RecordingsPage implements OnInit, OnDestroy {
   readonly folder = input<string>();
@@ -73,6 +81,9 @@ export class RecordingsPage implements OnInit, OnDestroy {
   private readonly transloco = inject(TranslocoService);
   private readonly nav = inject(NavController);
   private readonly platform = inject(Platform);
+  private readonly sheets = inject(ActionSheetController);
+  private readonly dialogs = inject(RecordingDialogs);
+  readonly player = inject(RecordingPlayerSession);
 
   readonly available = this.recordings.available;
   readonly formats = recordableFormats();
@@ -106,7 +117,7 @@ export class RecordingsPage implements OnInit, OnDestroy {
   private systemBack: Subscription | undefined;
 
   constructor() {
-    addIcons({ arrowBack, folderOpen, mic, pause, play, stop });
+    addIcons({ arrowBack, ellipsisVertical, folderOpen, mic, pause, play, stop });
     // The list follows every finished save and folder change.
     effect(() => {
       this.recordings.listVersion();
@@ -116,6 +127,7 @@ export class RecordingsPage implements OnInit, OnDestroy {
 
   async ngOnInit(): Promise<void> {
     if (!this.available) return;
+    void this.player.start();
     const recorder = this.recordings.plugin;
     const listener = await recorder.addListener('state', (state) => {
       if (this.destroyed) return;
@@ -165,6 +177,8 @@ export class RecordingsPage implements OnInit, OnDestroy {
 
   ionViewWillLeave(): void {
     this.releaseSystemBack();
+    // Nothing plays on a page that is not shown.
+    void this.player.suspend();
   }
 
   private releaseSystemBack(): void {
@@ -255,6 +269,8 @@ export class RecordingsPage implements OnInit, OnDestroy {
       return;
     }
     const folder = this.folder();
+    // Nothing plays into the microphone: the player pauses now, not when the recorder's state arrives.
+    this.player.hold();
     try {
       const { started } = await this.recordings.plugin.start({
         folderSegments: folder ? folder.split('/').filter((segment) => segment !== '') : [],
@@ -262,8 +278,12 @@ export class RecordingsPage implements OnInit, OnDestroy {
         label: this.label() ?? null,
       });
       // Refused (another recording, or a save of one, is still running): say so rather than nothing.
-      if (!started) this.say('recordings_error_start');
+      if (!started) {
+        this.player.releaseHold();
+        this.say('recordings_error_start');
+      }
     } catch (error) {
+      this.player.releaseHold();
       const code = (error as { code?: string }).code;
       this.say(code === 'MIC_DENIED' ? 'recordings_microphone_permission_required' : 'recordings_error_start');
     }
@@ -293,6 +313,43 @@ export class RecordingsPage implements OnInit, OnDestroy {
       this.transloco.translate('recordings_delete_cancel_button'),
     );
     if (confirmed) void this.recordings.plugin.deletePending({ id: recording.id });
+  }
+
+  /** A recording of mine in the player (PR 4a). */
+  play(entry: OwnedRecordingEntry): void {
+    this.player.open(sourceOf(entry));
+  }
+
+  /** The recent row's menu, as natively: open, share, rename, delete (analysis comes in PR 4b). */
+  async recentActions(entry: OwnedRecordingEntry): Promise<void> {
+    const sheet = await this.sheets.create({
+      header: entry.name,
+      buttons: [
+        { text: this.transloco.translate('recordings_action_open_short'), data: 'open' },
+        { text: this.transloco.translate('recordings_action_share'), data: 'share' },
+        { text: this.transloco.translate('recordings_action_rename_short'), data: 'rename' },
+        { text: this.transloco.translate('recordings_action_delete_short'), role: 'destructive', data: 'delete' },
+        { text: this.transloco.translate('recordings_delete_cancel_button'), role: 'cancel' },
+      ],
+    });
+    await sheet.present();
+    const { data } = await sheet.onDidDismiss<string>();
+    const item = itemOf(entry);
+    if (data === 'open') {
+      this.play(entry);
+    } else if (data === 'share') {
+      const shared = await this.player.share(
+        sourceOf(entry),
+        this.transloco.translate('recordings_share_chooser_title'),
+      );
+      if (!shared) await this.dialogs.toast('recordings_share_failed');
+    } else if (data === 'rename') {
+      const outcome = await this.dialogs.rename(entry.rootUri, item);
+      if (outcome === 'SUCCESS' || outcome === 'REMOVED') this.player.forget(item);
+    } else if (data === 'delete') {
+      const outcome = await this.dialogs.delete(entry.rootUri, item);
+      if (outcome !== null && outcome !== 'FAILED') this.player.forget(item);
+    }
   }
 
   /** «Διαχείριση ηχογραφήσεων»: the picked folder's recordings and sub-folders (PR 3). */
@@ -348,4 +405,28 @@ export class RecordingsPage implements OnInit, OnDestroy {
     await alert.present();
     return (await alert.onDidDismiss()).role === 'confirm';
   }
+}
+
+function sourceOf(entry: OwnedRecordingEntry): PlayerSource {
+  return {
+    rootUri: entry.rootUri,
+    uri: entry.uri,
+    name: entry.name,
+    mimeType: entry.mimeType,
+    relativePath: entry.relativePath,
+  };
+}
+
+/** A recording of mine as the manager's row, for its rename and delete. */
+function itemOf(entry: OwnedRecordingEntry): ManagerListItem {
+  return {
+    type: 'AUDIO_FILE',
+    name: entry.name,
+    uri: entry.uri,
+    parentUri: entry.parentUri,
+    mimeType: entry.mimeType,
+    relativePath: entry.relativePath,
+    createdTs: entry.createdTs,
+    updatedTs: entry.updatedTs,
+  };
 }

@@ -138,6 +138,37 @@ struct RecordingFileOps {
         return RecordingFormat.allCases.first { $0.fileExtension == ext }?.mimeType
     }
 
+    /// A copy of [source] in the app's caches under [folder], for the player, opening and sharing (PR 4a): the
+    /// native `RecordingExternalOpener`'s cache. Only the newest [keep] copies stay. Nil when the copy fails.
+    func cachedCopy(of source: URL, in caches: URL, folder: String, keep: Int = 32, now: Date = Date()) -> URL? {
+        let dir = caches.appendingPathComponent(folder, isDirectory: true)
+        guard (try? manager.createDirectory(at: dir, withIntermediateDirectories: true)) != nil else { return nil }
+        let old = ((try? manager.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.contentModificationDateKey])) ?? [])
+            .sorted { modified($0) > modified($1) }
+        for stale in old.dropFirst(max(0, keep - 1)) { try? manager.removeItem(at: stale) }
+        let target = dir.appendingPathComponent(Self.cacheFileName(source.lastPathComponent, now: now))
+        try? manager.removeItem(at: target)
+        guard (try? manager.copyItem(at: source, to: target)) != nil else { return nil }
+        // A copy keeps its source's date: stamp it, so the newest copies are the ones kept.
+        try? manager.setAttributes([.modificationDate: now], ofItemAtPath: target.path)
+        return target
+    }
+
+    /// The copy's name: letters, digits and `._-` of the name, at most 48, then the time, then the extension.
+    static func cacheFileName(_ fileName: String, now: Date = Date()) -> String {
+        let ext = (fileName as NSString).pathExtension.trimmingCharacters(in: .whitespaces).lowercased()
+        let stem = ext.isEmpty ? fileName : (fileName as NSString).deletingPathExtension
+        let allowed = Set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-")
+        var base = String(stem.trimmingCharacters(in: .whitespaces).map { allowed.contains($0) ? $0 : "_" }.prefix(48))
+        if base.isEmpty { base = "recording" }
+        let stamp = Int64(now.timeIntervalSince1970 * 1000)
+        return ext.isEmpty ? "\(base)_\(stamp)" : "\(base)_\(stamp).\(ext)"
+    }
+
+    private func modified(_ url: URL) -> Date {
+        (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast
+    }
+
     /// A name exactly as listed, as Android's `findFile`: a change of case only is not a taken name.
     private func has(_ folder: URL, _ name: String) -> Bool {
         ((try? manager.contentsOfDirectory(atPath: folder.path)) ?? []).contains(name)

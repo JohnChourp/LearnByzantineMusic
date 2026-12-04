@@ -48,6 +48,25 @@ export interface RecordingFilesPlugin {
     targetUri: string;
   }): Promise<{ moved: boolean } & DocumentPlace>;
   delete(options: { rootUri: string; uri: string }): Promise<{ outcome: DeleteOutcome }>;
+  /**
+   * Another app opens the recording (PR 4a): Android's chooser, the iPhone's share sheet with a copy. [title] is the
+   * chooser's. False when no app took it.
+   */
+  openExternally(options: {
+    rootUri: string;
+    uri: string;
+    name: string;
+    mimeType: string | null;
+    title: string;
+  }): Promise<{ opened: boolean }>;
+  /** The share sheet with a copy of the recording in the app's cache, never the folder's own uri (PR 4a). */
+  share(options: {
+    rootUri: string;
+    uri: string;
+    name: string;
+    mimeType: string | null;
+    title: string;
+  }): Promise<{ shared: boolean }>;
 }
 
 export const RecordingFiles = registerPlugin<RecordingFilesPlugin>('RecordingFiles');
