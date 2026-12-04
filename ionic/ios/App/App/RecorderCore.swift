@@ -288,6 +288,8 @@ final class FolderSink {
     let root: URL
     let folder: URL
     let path: [String]
+    /// Ends the folder's access (a security-scoped grant on the iPhone): it must last until the save is done.
+    var onClose: (() -> Void)?
     private let manager = FileManager.default
 
     private init(rootUri: String, root: URL, folder: URL, path: [String]) {
@@ -324,6 +326,13 @@ final class FolderSink {
             names.append(current.lastPathComponent)
         }
         return FolderSink(rootUri: rootUri, root: root, folder: current, path: names)
+    }
+
+    /// Done with the folder: lets go of its access, once.
+    func close() {
+        let release = onClose
+        onClose = nil
+        release?()
     }
 
     /// Copies [source] in as [name] (or `name (1)`, …), then checks the size; nil leaves nothing behind.
@@ -784,7 +793,10 @@ final class RecorderSession {
     // MARK: Internals
 
     private func saveInto(_ wav: URL, _ meta: RecordingMeta) -> SaveOutcome {
-        let outcome = saver.save(wav, meta, format: selectedFormat(), sink: openSink(meta))
+        // The folder stays open until the file is written and checked, and only then lets go.
+        let sink = openSink(meta)
+        defer { sink?.close() }
+        let outcome = saver.save(wav, meta, format: selectedFormat(), sink: sink)
         if case let .saved(_, entry, _, _) = outcome {
             onFinishedSave?(finishedSaves.add(entry))
         }
@@ -796,16 +808,17 @@ final class RecorderSession {
         if same { stop() }
     }
 
+    /// Marks it busy and says so before its save is queued, so the save's own news always comes after.
     private func claim(_ id: String) -> PendingRecording? {
         lock.lock()
-        defer { lock.unlock() }
         guard let recording = pendingList.first(where: { $0.id == id }), !busy.contains(recording.wav) else {
+            lock.unlock()
             return nil
         }
         busy.insert(recording.wav)
         busyIds.insert(id)
-        let snapshot = (current, pendingList, busyIds)
-        DispatchQueue.global().async { [weak self] in self?.onChange?(snapshot.0, snapshot.1, snapshot.2) }
+        lock.unlock()
+        publish()
         return recording
     }
 

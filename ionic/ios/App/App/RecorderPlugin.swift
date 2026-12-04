@@ -96,6 +96,11 @@ public class RecorderPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelega
                 call.reject("No screen to show the folder picker on")
                 return
             }
+            // One picker at a time: a second tap while it opens is answered, not left waiting.
+            guard self.pickCall == nil else {
+                call.resolve(["cancelled": true])
+                return
+            }
             self.pickCall = call
             let picker = UIDocumentPickerViewController(forOpeningContentTypes: [UTType.folder])
             picker.delegate = self
@@ -206,11 +211,15 @@ enum RecorderSessions {
             captureDir: support.appendingPathComponent("recordings_capture", isDirectory: true),
             pending: pending, saver: saver, finishedSaves: FinishedSaves(),
             openCapture: { wav, onFailure in try MicrophoneCapture(wav: wav, onFailure: onFailure) },
+            // The folder's grant lasts until the session closes the sink, after the file is written and checked.
             openSink: { meta in
-                guard let uri = folderUri() else { return nil }
-                return FolderBookmarks.withAccess(uri: uri) { root in
-                    root.flatMap { FolderSink.open(rootUri: uri, root: $0, target: meta.target) }
+                guard let uri = folderUri(), let access = FolderBookmarks.open(uri: uri) else { return nil }
+                guard let sink = FolderSink.open(rootUri: uri, root: access.url, target: meta.target) else {
+                    access.release()
+                    return nil
                 }
+                sink.onClose = access.release
+                return sink
             },
             selectedFormat: {
                 RecordingFormat.forRecording(UserDefaults.standard.string(forKey: "lbm_device.recordings_output_format"))
@@ -249,22 +258,26 @@ enum FolderBookmarks {
         return true
     }
 
-    /// Runs [body] with the folder of [uri] open for reading and writing; nil when it cannot be resolved.
-    static func withAccess<T>(uri: String, _ body: (URL?) -> T) -> T {
-        guard let data = (UserDefaults.standard.dictionary(forKey: key) as? [String: Data])?[uri] else {
-            return body(nil)
-        }
+    /// The folder of [uri], open for reading and writing until `release` is called; nil when it cannot be resolved.
+    static func open(uri: String) -> (url: URL, release: () -> Void)? {
+        guard let data = (UserDefaults.standard.dictionary(forKey: key) as? [String: Data])?[uri] else { return nil }
         var stale = false
         guard let url = try? URL(resolvingBookmarkData: data, options: [], relativeTo: nil, bookmarkDataIsStale: &stale)
-        else { return body(nil) }
+        else { return nil }
         let accessing = url.startAccessingSecurityScopedResource()
-        defer { if accessing { url.stopAccessingSecurityScopedResource() } }
         if stale, let fresh = try? url.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil) {
             var all = UserDefaults.standard.dictionary(forKey: key) as? [String: Data] ?? [:]
             all[uri] = fresh
             UserDefaults.standard.set(all, forKey: key)
         }
-        return body(url)
+        return (url, { if accessing { url.stopAccessingSecurityScopedResource() } })
+    }
+
+    /// Runs [body] with the folder of [uri] open for reading and writing; nil when it cannot be resolved.
+    static func withAccess<T>(uri: String, _ body: (URL?) -> T) -> T {
+        guard let access = open(uri: uri) else { return body(nil) }
+        defer { access.release() }
+        return body(access.url)
     }
 
     static func info(uri: String) -> [String: Any] {
@@ -283,32 +296,29 @@ final class MicrophoneCapture: CaptureHandle {
     private let engine = AVAudioEngine()
     private let writer: CaptureWriter
     private let onFailure: () -> Void
-    private var converter: AVAudioConverter?
     private let outputFormat = AVAudioFormat(
         commonFormat: .pcmFormatInt16, sampleRate: Double(WavFormat.sampleRate), channels: 1, interleaved: true)!
+    /// The tap reads these on the audio thread; the main thread and the save queue write them.
+    private let flags = NSLock()
+    private var converter: AVAudioConverter?
     private var paused = false
     private var failed = false
+    /// The audio system restarted: this engine is dead and must not be touched again.
+    private var engineGone = false
     private var observers: [NSObjectProtocol] = []
 
     init(wav: URL, onFailure: @escaping () -> Void) throws {
         writer = try CaptureWriter(wav: wav)
         self.onFailure = onFailure
-        try Self.activateSession()
-        let input = engine.inputNode
-        let inputFormat = input.outputFormat(forBus: 0)
-        guard inputFormat.sampleRate > 0, inputFormat.channelCount > 0 else {
-            writer.close()
-            throw CocoaError(.featureUnsupported)
-        }
-        converter = AVAudioConverter(from: inputFormat, to: outputFormat)
-        input.installTap(onBus: 0, bufferSize: 4096, format: inputFormat) { [weak self] buffer, _ in
-            self?.write(buffer)
-        }
         do {
+            try Self.activateSession()
+            try installTap()
             try engine.start()
         } catch {
-            input.removeTap(onBus: 0)
+            // Nothing records: the file is closed and the audio others were playing comes back.
+            engine.inputNode.removeTap(onBus: 0)
             writer.close()
+            Self.deactivateSession()
             throw error
         }
         let center = NotificationCenter.default
@@ -319,10 +329,18 @@ final class MicrophoneCapture: CaptureHandle {
             let raw = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
             if raw == AVAudioSession.InterruptionType.began.rawValue { RecorderSessions.shared.pause() }
         })
+        // Headphones or Bluetooth came or went and the engine stopped itself: paused too, and the resume
+        // listens again in the input's new format.
+        observers.append(center.addObserver(
+            forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main
+        ) { [weak self] _ in
+            guard let self, !self.engine.isRunning else { return }
+            RecorderSessions.shared.pause()
+        })
         // The audio system restarted: the engine is gone, so what was captured is saved.
         observers.append(center.addObserver(
             forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: .main
-        ) { [weak self] _ in self?.fail() })
+        ) { [weak self] _ in self?.engineWasReset() })
     }
 
     deinit {
@@ -331,23 +349,48 @@ final class MicrophoneCapture: CaptureHandle {
 
     func setPaused(_ paused: Bool) throws {
         if paused {
-            self.paused = true
-            engine.pause()
+            let gone = locked { () -> Bool in
+                self.paused = true
+                return engineGone
+            }
+            if !gone { engine.pause() }
         } else {
+            guard !locked({ engineGone }) else { throw CocoaError(.featureUnsupported) }
             try Self.activateSession()
+            // The input may have changed while paused (a route change): the tap follows its format now.
+            engine.stop()
+            try installTap()
             try engine.start()
-            self.paused = false
+            locked { self.paused = false }
         }
     }
 
     func halt() {
-        paused = true
-        engine.inputNode.removeTap(onBus: 0)
-        engine.stop()
+        let gone = locked { () -> Bool in
+            paused = true
+            return engineGone
+        }
+        if !gone {
+            engine.inputNode.removeTap(onBus: 0)
+            engine.stop()
+        }
         writer.close()
         observers.forEach(NotificationCenter.default.removeObserver)
         observers = []
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        Self.deactivateSession()
+    }
+
+    private func installTap() throws {
+        let input = engine.inputNode
+        input.removeTap(onBus: 0)
+        let inputFormat = input.outputFormat(forBus: 0)
+        guard inputFormat.sampleRate > 0, inputFormat.channelCount > 0,
+              let converter = AVAudioConverter(from: inputFormat, to: outputFormat)
+        else { throw CocoaError(.featureUnsupported) }
+        locked { self.converter = converter }
+        input.installTap(onBus: 0, bufferSize: 4096, format: inputFormat) { [weak self] buffer, _ in
+            self?.write(buffer)
+        }
     }
 
     private static func activateSession() throws {
@@ -356,8 +399,12 @@ final class MicrophoneCapture: CaptureHandle {
         try session.setActive(true)
     }
 
+    private static func deactivateSession() {
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    }
+
     private func write(_ buffer: AVAudioPCMBuffer) {
-        guard !paused, !failed, let converter else { return }
+        guard let converter = locked({ paused || failed ? nil : self.converter }) else { return }
         let ratio = outputFormat.sampleRate / buffer.format.sampleRate
         let capacity = AVAudioFrameCount(Double(buffer.frameLength) * ratio) + 64
         guard let out = AVAudioPCMBuffer(pcmFormat: outputFormat, frameCapacity: capacity) else { return }
@@ -377,9 +424,25 @@ final class MicrophoneCapture: CaptureHandle {
         if !writer.append(data) { fail() }
     }
 
+    /// `NSLock.withLock` is iOS 16; the app supports 15.
+    private func locked<T>(_ body: () -> T) -> T {
+        flags.lock()
+        defer { flags.unlock() }
+        return body()
+    }
+
+    private func engineWasReset() {
+        locked { engineGone = true }
+        fail()
+    }
+
+    /// Once: from the audio thread (storage refused) or the main thread (audio system reset).
     private func fail() {
-        guard !failed else { return }
-        failed = true
-        onFailure()
+        let first = locked { () -> Bool in
+            guard !failed else { return false }
+            failed = true
+            return true
+        }
+        if first { onFailure() }
     }
 }

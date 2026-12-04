@@ -71,6 +71,10 @@ final class Rig {
     var transcodeWorks = true
     var now = 0
     var captures: [FakeCapture] = []
+    /// The folder's grant: open from `openSink` until the session closes the sink.
+    var accessOpen = false
+    var filesWhenClosed: [Int] = []
+    var states: [(SessionState, [PendingRecording], Set<String>)] = []
     var finished: [[String: Any]] = []
     lazy var session: RecorderSession = {
         let saver = RecordingSaver(
@@ -86,12 +90,22 @@ final class Rig {
                 return capture
             },
             openSink: { [unowned self] meta in
-                folderUsable ? FolderSink.open(rootUri: "file:///picked", root: folder, target: meta.target) : nil
+                guard folderUsable,
+                      let sink = FolderSink.open(rootUri: "file:///picked", root: folder, target: meta.target)
+                else { return nil }
+                accessOpen = true
+                sink.onClose = { [unowned self] in
+                    check(accessOpen, "the grant is let go of once")
+                    accessOpen = false
+                    filesWhenClosed.append(files(in: folder).count)
+                }
+                return sink
             },
             selectedFormat: { [unowned self] in format },
             clock: { [unowned self] in now },
             wallClock: { Date(timeIntervalSince1970: 1_796_400_000) })
         session.onFinishedSave = { [unowned self] entry in finished.append(entry) }
+        session.onChange = { [unowned self] state, pending, busy in states.append((state, pending, busy)) }
         return session
     }()
 
@@ -134,6 +148,7 @@ do {
     let rig = Rig()
     rig.record(ms: 1000)
     check(rig.session.state.phase == .IDLE, "saved ends in IDLE")
+    check(!rig.accessOpen && rig.filesWhenClosed == [1], "the folder's grant lasts until the file is written")
     let names = rig.files(in: rig.folder)
     check(names == ["recording_20261204_100000.wav"] || names.count == 1, "one WAV in the folder: \(names)")
     check(rig.files(in: rig.captureDir).isEmpty, "the capture is gone once verified")
@@ -193,6 +208,8 @@ do {
     check(!rig.session.savePending(kept[0].id), "a second tap while it runs is refused")
     rig.session.drain()
     check(rig.session.pendingRecordings.isEmpty, "saved, it leaves the pending list")
+    check(rig.states.last.map { $0.1.isEmpty && $0.2.isEmpty } == true,
+          "the last news is the save's, not the earlier «busy»")
     check(rig.files(in: rig.folder.appendingPathComponent("Ύμνοι/01 Παλιός")).count == 1,
           "into the renamed hymn folder, found by its prefix")
     check(rig.session.state.phase == .IDLE, "and the error clears")
