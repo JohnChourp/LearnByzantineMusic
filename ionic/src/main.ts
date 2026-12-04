@@ -7,6 +7,7 @@ import { AppComponent } from './app/app.component';
 import { routes } from './app/app.routes';
 import { LanguageFlow } from './app/i18n/language-flow';
 import { provideAppTransloco } from './app/i18n/transloco';
+import { LegacyMigration } from './app/prefs/legacy-migration';
 import { AppFontScale } from './app/settings/app-font-scale';
 import { AppTheme } from './app/settings/app-theme';
 
@@ -17,11 +18,22 @@ bootstrapApplication(AppComponent, {
     provideIonicAngular({ mode: 'md' }),
     provideRouter(routes, withComponentInputBinding()),
     provideAppTransloco(),
-    // The saved language before the first screen, as the native BaseActivity sets the locale before it inflates.
-    provideAppInitializer(() => inject(LanguageFlow).applySavedLanguage()),
-    // The saved theme too, as BaseActivity applies it before anything inflates.
-    provideAppInitializer(() => inject(AppTheme).applySaved()),
-    // And the saved size of the letters, as BaseActivity wraps its context with it.
-    provideAppInitializer(() => inject(AppFontScale).applySaved()),
+    provideAppInitializer(() => {
+      const migration = inject(LegacyMigration);
+      const language = inject(LanguageFlow);
+      const theme = inject(AppTheme);
+      const fonts = inject(AppFontScale);
+      // First the native app's data, on the first launch after the update from Google Play: what the rest reads.
+      return migration.runOnce().then(() =>
+        Promise.all([
+          // The saved language before the first screen, as the native BaseActivity sets the locale before it inflates.
+          language.applySavedLanguage(),
+          // The saved theme too, as BaseActivity applies it before anything inflates.
+          theme.applySaved(),
+          // And the saved size of the letters, as BaseActivity wraps its context with it.
+          fonts.applySaved(),
+        ]),
+      );
+    }),
   ],
 });

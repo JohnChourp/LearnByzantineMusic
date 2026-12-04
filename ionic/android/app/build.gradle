@@ -7,7 +7,9 @@ android {
         applicationId "com.johnchourp.learnbyzantinemusic.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
+        // `-PlbmUpgradeTest`, for the test of the update from the native app only (ClickUp 1amndjntq99): one above the
+        // native v1.19.3 (64), as the update from Google Play will be. Subtask 13 takes the real version.
+        versionCode project.hasProperty('lbmUpgradeTest') ? 65 : 1
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
@@ -20,7 +22,9 @@ android {
         debug {
             // A debug build installs next to the released app, never over it: it has the same applicationId as
             // the native app on Google Play (ClickUp 1amndjntq95).
-            applicationIdSuffix ".debug.ionic"
+            // With `-PlbmUpgradeTest` it takes the native debug build's id instead, `.debug`, signed with the same
+            // debug key: it then installs over a native debug install, as the release will over the native release.
+            applicationIdSuffix project.hasProperty('lbmUpgradeTest') ? ".debug" : ".debug.ionic"
             versionNameSuffix "-debug-ionic"
         }
         release {

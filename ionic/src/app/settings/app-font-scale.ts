@@ -1,5 +1,6 @@
 import { DOCUMENT, Injectable, inject } from '@angular/core';
-import { Preferences } from '@capacitor/preferences';
+
+import { AppPrefStores } from '../prefs/pref-stores';
 
 import { type KeyValueStore } from './app-language';
 
@@ -38,7 +39,7 @@ export function fontStepToScale(step: number): number {
 @Injectable({ providedIn: 'root' })
 export class AppFontScale {
   private readonly document = inject(DOCUMENT);
-  private store: KeyValueStore = Preferences;
+  private store: KeyValueStore = inject(AppPrefStores).settings;
 
   /** For tests: read and write [store] instead of the device's preferences. */
   useStore(store: KeyValueStore): void {

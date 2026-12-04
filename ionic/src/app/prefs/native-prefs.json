@@ -1,0 +1,306 @@
+{
+  "stores": [
+    {
+      "name": "SETTINGS",
+      "fileName": "learn_byzantine_music_settings"
+    },
+    {
+      "name": "RECORDINGS",
+      "fileName": "learn_byzantine_music_recordings"
+    },
+    {
+      "name": "NOTES",
+      "fileName": "learn_byzantine_music_notes"
+    },
+    {
+      "name": "OWNED_RECORDINGS",
+      "fileName": "learn_byzantine_music_owned_recordings"
+    },
+    {
+      "name": "EIGHT_MODES",
+      "fileName": "eight_modes_base_shift_prefs"
+    },
+    {
+      "name": "RECORDING_ANALYSIS",
+      "fileName": "recording_analysis_settings"
+    },
+    {
+      "name": "PRACTICE",
+      "fileName": "learn_byzantine_music_practice"
+    },
+    {
+      "name": "TRAINER",
+      "fileName": "learn_byzantine_music_trainer"
+    },
+    {
+      "name": "EAR_TRAINER",
+      "fileName": "learn_byzantine_music_ear_trainer"
+    },
+    {
+      "name": "LECTERN_LIBRARY",
+      "fileName": "learn_byzantine_music_lectern_library"
+    },
+    {
+      "name": "LECTERN_PAGES",
+      "fileName": "learn_byzantine_music_lectern_pages"
+    },
+    {
+      "name": "DEVICE",
+      "fileName": "learn_byzantine_music_device"
+    }
+  ],
+  "keys": [
+    {
+      "id": "FontStep",
+      "name": "app_font_step",
+      "store": "SETTINGS",
+      "type": "INT",
+      "export": "YES"
+    },
+    {
+      "id": "LanguageCode",
+      "name": "app_language_code",
+      "store": "SETTINGS",
+      "type": "STRING",
+      "export": "YES"
+    },
+    {
+      "id": "LanguageOnboardingCompleted",
+      "name": "app_language_onboarding_completed",
+      "store": "SETTINGS",
+      "type": "BOOLEAN",
+      "export": "NO"
+    },
+    {
+      "id": "LearningCompletedStepIds",
+      "name": "learning_completed_step_ids",
+      "store": "SETTINGS",
+      "type": "STRING_SET",
+      "export": "YES"
+    },
+    {
+      "id": "FavoriteTopicIds",
+      "name": "favorite_topic_ids",
+      "store": "SETTINGS",
+      "type": "STRING_SET",
+      "export": "YES"
+    },
+    {
+      "id": "MetronomeBpm",
+      "name": "metronome_bpm",
+      "store": "SETTINGS",
+      "type": "INT",
+      "export": "YES"
+    },
+    {
+      "id": "MetronomeVibrate",
+      "name": "metronome_vibrate",
+      "store": "SETTINGS",
+      "type": "BOOLEAN",
+      "export": "YES"
+    },
+    {
+      "id": "MetronomeSilent",
+      "name": "metronome_silent",
+      "store": "SETTINGS",
+      "type": "BOOLEAN",
+      "export": "YES"
+    },
+    {
+      "id": "MetronomeFootMode",
+      "name": "metronome_foot_mode",
+      "store": "SETTINGS",
+      "type": "BOOLEAN",
+      "export": "YES"
+    },
+    {
+      "id": "ThemeMode",
+      "name": "app_theme_mode",
+      "store": "SETTINGS",
+      "type": "STRING",
+      "export": "YES"
+    },
+    {
+      "id": "NotificationsPermissionAsked",
+      "name": "notifications_permission_asked",
+      "store": "DEVICE",
+      "type": "BOOLEAN",
+      "export": "NO"
+    },
+    {
+      "id": "GlobalBaseShift",
+      "name": "global_base_shift_moria",
+      "store": "SETTINGS",
+      "type": "INT",
+      "export": "YES"
+    },
+    {
+      "id": "RecordingsFolderTreeUri",
+      "name": "recordings_folder_tree_uri",
+      "store": "RECORDINGS",
+      "type": "STRING",
+      "export": "NO"
+    },
+    {
+      "id": "RecordingsOutputFormat",
+      "name": "recordings_output_format",
+      "store": "RECORDINGS",
+      "type": "STRING",
+      "export": "YES"
+    },
+    {
+      "id": "NotesFolderTreeUri",
+      "name": "notes_folder_tree_uri",
+      "store": "NOTES",
+      "type": "STRING",
+      "export": "NO"
+    },
+    {
+      "id": "NotesLastSyncEpochMs",
+      "name": "notes_last_sync_epoch_ms",
+      "store": "NOTES",
+      "type": "LONG",
+      "export": "NO"
+    },
+    {
+      "id": "NotesLastSyncError",
+      "name": "notes_last_sync_error",
+      "store": "NOTES",
+      "type": "STRING",
+      "export": "NO"
+    },
+    {
+      "id": "OwnedRecordings",
+      "name": "owned_recordings",
+      "store": "OWNED_RECORDINGS",
+      "type": "STRING",
+      "export": "NO"
+    },
+    {
+      "id": "SelectedModeKey",
+      "name": "selected_mode_key",
+      "store": "EIGHT_MODES",
+      "type": "STRING",
+      "export": "YES"
+    },
+    {
+      "id": "SelectedToneTimbre",
+      "name": "selected_tone_timbre",
+      "store": "EIGHT_MODES",
+      "type": "STRING",
+      "export": "YES"
+    },
+    {
+      "id": "BaseShiftMoria",
+      "name": "mode_base_shift_moria_<modeKey>",
+      "store": "EIGHT_MODES",
+      "type": "INT",
+      "export": "YES"
+    },
+    {
+      "id": "IsonInBackground",
+      "name": "ison_in_background",
+      "store": "EIGHT_MODES",
+      "type": "BOOLEAN",
+      "export": "YES"
+    },
+    {
+      "id": "VoiceRangeOffered",
+      "name": "voice_range_offered",
+      "store": "EIGHT_MODES",
+      "type": "BOOLEAN",
+      "export": "NO"
+    },
+    {
+      "id": "EightModesTourShown",
+      "name": "eight_modes_tour_shown",
+      "store": "EIGHT_MODES",
+      "type": "BOOLEAN",
+      "export": "NO"
+    },
+    {
+      "id": "AnalysisExpectedMelody",
+      "name": "<analysisContext>|expected",
+      "store": "RECORDING_ANALYSIS",
+      "type": "STRING",
+      "export": "HYMN_CONTEXTS_ONLY"
+    },
+    {
+      "id": "AnalysisModeKey",
+      "name": "<analysisContext>|mode",
+      "store": "RECORDING_ANALYSIS",
+      "type": "STRING",
+      "export": "HYMN_CONTEXTS_ONLY"
+    },
+    {
+      "id": "AnalysisStartPhthong",
+      "name": "<analysisContext>|start",
+      "store": "RECORDING_ANALYSIS",
+      "type": "STRING",
+      "export": "HYMN_CONTEXTS_ONLY"
+    },
+    {
+      "id": "PracticeLogJson",
+      "name": "practice_log",
+      "store": "PRACTICE",
+      "type": "STRING",
+      "export": "YES"
+    },
+    {
+      "id": "PracticeReminderEnabled",
+      "name": "practice_reminder_enabled",
+      "store": "PRACTICE",
+      "type": "BOOLEAN",
+      "export": "NO"
+    },
+    {
+      "id": "PracticeReminderMinuteOfDay",
+      "name": "practice_reminder_minute_of_day",
+      "store": "PRACTICE",
+      "type": "INT",
+      "export": "NO"
+    },
+    {
+      "id": "TrainerExercises",
+      "name": "trainer_exercises",
+      "store": "TRAINER",
+      "type": "STRING",
+      "export": "YES"
+    },
+    {
+      "id": "TrainerLastMelody",
+      "name": "trainer_last_melody",
+      "store": "TRAINER",
+      "type": "STRING",
+      "export": "YES"
+    },
+    {
+      "id": "EarTrainerScoresJson",
+      "name": "ear_trainer_scores",
+      "store": "EAR_TRAINER",
+      "type": "STRING",
+      "export": "YES"
+    },
+    {
+      "id": "EarTrainerChosenLevel",
+      "name": "ear_trainer_level",
+      "store": "EAR_TRAINER",
+      "type": "STRING",
+      "export": "YES"
+    },
+    {
+      "id": "LecternLibraryEntries",
+      "name": "lectern_library",
+      "store": "LECTERN_LIBRARY",
+      "type": "STRING",
+      "export": "NO"
+    },
+    {
+      "id": "LecternPageModes",
+      "name": "lectern_pages_<sha256>",
+      "store": "LECTERN_PAGES",
+      "type": "STRING",
+      "export": "YES"
+    }
+  ]
+}

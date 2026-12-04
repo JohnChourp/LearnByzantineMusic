@@ -41,6 +41,13 @@
         <!-- This phone's own once-per-install answers: a restored «already asked» would stop a new
              Android 13+ phone from ever asking for the notifications permission (ClickUp 869f5x273). -->
         <exclude domain="sharedpref" path="learn_byzantine_music_device.xml" />
+        <!-- The Ionic app (ClickUp 1amndjntq99): its own file of this phone's keys, the keys of the files above
+             (app-prefs.ts, DEVICE_GROUP), and the recordings index in SQLite with its companion files. -->
+        <exclude domain="sharedpref" path="lbm_device.xml" />
+        <exclude domain="database" path="recordings_indexSQLite.db" />
+        <exclude domain="database" path="recordings_indexSQLite.db-wal" />
+        <exclude domain="database" path="recordings_indexSQLite.db-shm" />
+        <exclude domain="database" path="recordings_indexSQLite.db-journal" />
         <!-- Notes snapshots still waiting for the folder: notes.db, which is kept, holds the same notes. -->
         <exclude domain="file" path="notes_pending_snapshots" />
         <!-- A recording in progress, and recordings the folder could not take (ClickUp 869f5x26x):
@@ -61,6 +68,13 @@
         <!-- This phone's own once-per-install answers: a restored «already asked» would stop a new
              Android 13+ phone from ever asking for the notifications permission (ClickUp 869f5x273). -->
         <exclude domain="sharedpref" path="learn_byzantine_music_device.xml" />
+        <!-- The Ionic app (ClickUp 1amndjntq99): its own file of this phone's keys, the keys of the files above
+             (app-prefs.ts, DEVICE_GROUP), and the recordings index in SQLite with its companion files. -->
+        <exclude domain="sharedpref" path="lbm_device.xml" />
+        <exclude domain="database" path="recordings_indexSQLite.db" />
+        <exclude domain="database" path="recordings_indexSQLite.db-wal" />
+        <exclude domain="database" path="recordings_indexSQLite.db-shm" />
+        <exclude domain="database" path="recordings_indexSQLite.db-journal" />
         <exclude domain="file" path="notes_pending_snapshots" />
         <exclude domain="file" path="recordings_capture" />
         <exclude domain="file" path="recordings_pending" />
