@@ -5,6 +5,8 @@ import {
   encodeOwnedRecordings,
   recentEntries,
   registerEntry,
+  removeEntry,
+  updateIfTracked,
 } from './owned-recordings';
 
 function entry(name: string, createdTs: number, rootUri = 'content://tree/root'): OwnedRecordingEntry {
@@ -92,5 +94,53 @@ describe('the list of my recordings', () => {
     expect(recent.some((item) => item.name === 'elsewhere.flac')).toBe(false);
     expect(recentEntries(list, 'content://tree/other', 0).map((item) => item.name)).toEqual(['elsewhere.flac']);
     expect(recentEntries(list, 'content://tree/none')).toEqual([]);
+  });
+});
+
+/** The manager's changes to the list (PR 3): `remove` and `updateIfTracked` of the native store. */
+describe('the list after a change in the folder', () => {
+  it('drops a deleted recording and keeps the rest in order', () => {
+    const list = [entry('b.flac', 20), entry('a.flac', 10)];
+    expect(removeEntry(list, list[0].uri)).toEqual([list[1]]);
+    expect(removeEntry(list, 'content://elsewhere')).toEqual(list);
+  });
+
+  it('moves a tracked recording to its new place, keeping when it was recorded', () => {
+    const list = [entry('b.flac', 20), entry('a.flac', 10)];
+    const updated = updateIfTracked(list, list[1].uri, {
+      uri: 'content://tree/root/document/Hymn%2Fz.flac',
+      name: 'z.flac',
+      mimeType: null,
+      parentUri: 'content://tree/root/document/Hymn',
+      relativePath: 'Hymn/Sub/z.flac',
+      updatedTs: 99,
+    });
+    expect(updated.map((e) => e.name)).toEqual(['b.flac', 'z.flac']);
+    expect(updated[1]).toEqual({
+      ...list[1],
+      uri: 'content://tree/root/document/Hymn%2Fz.flac',
+      name: 'z.flac',
+      mimeType: null,
+      parentUri: 'content://tree/root/document/Hymn',
+      relativePath: 'Hymn/Sub/z.flac',
+      parentRelativePath: '/Hymn/Sub',
+      updatedTs: 99,
+    });
+  });
+
+  it('leaves the list alone for a recording it does not track, and replaces one already at the new uri', () => {
+    const list = [entry('b.flac', 20), entry('a.flac', 10)];
+    const place = {
+      uri: list[0].uri,
+      name: 'b.flac',
+      mimeType: null,
+      parentUri: 'p',
+      relativePath: 'b.flac',
+      updatedTs: 1,
+    };
+    expect(updateIfTracked(list, 'content://untracked', place)).toEqual(list);
+    const merged = updateIfTracked(list, list[1].uri, place);
+    expect(merged).toHaveLength(1);
+    expect(merged[0]).toEqual({ ...list[1], ...place, parentRelativePath: '/' });
   });
 });

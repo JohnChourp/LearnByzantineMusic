@@ -278,5 +278,114 @@ do {
     check(header == WavFormat.header(pcmBytes: WavFormat.bytesPerSecond * 600 / 1000), "its header was rewritten")
 }
 
+
+// MARK: - The manager's file operations (PR 3): the five Android SAF rename scenarios, then the rest
+
+struct Refused: Error {}
+
+func folderWith(_ files: [String: String]) -> URL {
+    let root = scratch()
+    for (path, text) in files {
+        let url = root.appendingPathComponent(path)
+        try! FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try! Data(text.utf8).write(to: url)
+    }
+    return root
+}
+
+func listing(_ folder: URL) -> [String] {
+    ((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []).sorted()
+}
+
+func text(_ url: URL) -> String? { (try? Data(contentsOf: url)).map { String(decoding: $0, as: UTF8.self) } }
+
+do { // Source gone: REMOVED, and no empty ghost under the new name.
+    let root = folderWith([:])
+    let (outcome, _) = RecordingFileOps().rename(
+        source: root.appendingPathComponent("vanished.m4a"), parent: root, name: "renamed.m4a", isFolder: false)
+    check(outcome == .REMOVED, "a vanished recording is REMOVED, not FAILED")
+    check(listing(root).isEmpty, "and nothing is left behind")
+}
+
+do { // Target name taken: NAME_EXISTS before anything is touched.
+    let root = folderWith(["source.m4a": "mine", "taken.m4a": "the other recording"])
+    let (outcome, _) = RecordingFileOps().rename(
+        source: root.appendingPathComponent("source.m4a"), parent: root, name: "taken.m4a", isFolder: false)
+    check(outcome == .NAME_EXISTS, "a taken name is refused")
+    check(text(root.appendingPathComponent("taken.m4a")) == "the other recording", "the other file is untouched")
+    check(text(root.appendingPathComponent("source.m4a")) == "mine", "and the source too")
+    let (caseOnly, _) = RecordingFileOps().rename(
+        source: root.appendingPathComponent("source.m4a"), parent: root, name: "Source.m4a", isFolder: false)
+    check(caseOnly == .SUCCESS && listing(root).contains("Source.m4a"), "a change of case only is a rename")
+}
+
+do { // Parent not a folder, or gone: FAILED, nothing created.
+    let root = folderWith(["source.m4a": "left alone", "not_a_folder.m4a": "x"])
+    let source = root.appendingPathComponent("source.m4a")
+    let (asFile, _) = RecordingFileOps().rename(
+        source: source, parent: root.appendingPathComponent("not_a_folder.m4a"), name: "renamed.m4a", isFolder: false)
+    check(asFile == .FAILED && listing(root).count == 2, "a file as the parent is refused")
+    let (missing, _) = RecordingFileOps().rename(
+        source: source, parent: root.appendingPathComponent("gone"), name: "renamed.m4a", isFolder: false)
+    check(missing == .FAILED && text(source) == "left alone", "a missing parent is refused")
+}
+
+do { // The system will not move it: copy under the new name, then delete the source.
+    let root = folderWith(["source.m4a": "the original recording bytes"])
+    var ops = RecordingFileOps()
+    ops.moveItem = { _, _ in throw Refused() }
+    let (outcome, target) = ops.rename(
+        source: root.appendingPathComponent("source.m4a"), parent: root, name: "renamed.m4a", isFolder: false)
+    check(outcome == .SUCCESS && target?.lastPathComponent == "renamed.m4a", "the fallback renames")
+    check(listing(root) == ["renamed.m4a"], "exactly one file remains, under the new name")
+    check(text(root.appendingPathComponent("renamed.m4a")) == "the original recording bytes", "with its bytes")
+}
+
+do { // The copy worked but the source will not go: the copy is taken back, FAILED.
+    let root = folderWith(["source.m4a": "must not end up twice"])
+    var ops = RecordingFileOps()
+    ops.moveItem = { _, _ in throw Refused() }
+    ops.removeItem = { url in
+        if url.lastPathComponent == "source.m4a" { throw Refused() }
+        try FileManager.default.removeItem(at: url)
+    }
+    let (outcome, _) = ops.rename(
+        source: root.appendingPathComponent("source.m4a"), parent: root, name: "renamed.m4a", isFolder: false)
+    check(outcome == .FAILED, "a source that stays is FAILED")
+    check(listing(root) == ["source.m4a"], "and no duplicate is left")
+}
+
+do { // Scan, new folder, folder rename, move, delete, and the folder boundary.
+    let root = folderWith(["Hymn/recording_20250101_101010.flac": "a", "top.m4a": "b", ".hidden": "c"])
+    let scan = RecordingFileOps().scan(root: root)
+    let byPath = Dictionary(uniqueKeysWithValues: scan.entries.map { ($0.relativePath, $0) })
+    check(scan.readable && Set(byPath.keys) == ["Hymn", "Hymn/recording_20250101_101010.flac", "top.m4a"],
+          "the scan lists folders and files, not hidden ones")
+    check(byPath["Hymn"]?.parent == root && byPath["Hymn"]?.isDirectory == true, "the root's children have it as parent")
+    check(byPath["Hymn/recording_20250101_101010.flac"]?.parent.absoluteString == byPath["Hymn"]?.url.absoluteString,
+          "a child's parent is its folder's uri")
+    check(byPath["top.m4a"]?.mimeType == "audio/mp4" && byPath["Hymn"]?.mimeType == nil, "files have a type")
+    check(!RecordingFileOps().scan(root: root.appendingPathComponent("gone")).readable, "a gone folder is unreadable")
+
+    let ops = RecordingFileOps()
+    check(ops.createFolder(parent: root, rawName: " New/Folder "), "a folder is created, sanitized")
+    check(!ops.createFolder(parent: root, rawName: "New_Folder") && !ops.createFolder(parent: root, rawName: "  "),
+          "a taken or blank name is refused")
+    let moved = ops.move(root.appendingPathComponent("top.m4a"), into: root.appendingPathComponent("New_Folder"))
+    check(moved?.lastPathComponent == "top.m4a" && listing(root.appendingPathComponent("New_Folder")) == ["top.m4a"],
+          "a file moves into a folder")
+    check(ops.move(root.appendingPathComponent("New_Folder/top.m4a"), into: root.appendingPathComponent("New_Folder")) == nil,
+          "a move onto its own name is refused")
+    let (folderRename, _) = ops.rename(source: root.appendingPathComponent("New_Folder", isDirectory: true),
+                                       parent: root, name: "Renamed", isFolder: true)
+    check(folderRename == .SUCCESS && listing(root.appendingPathComponent("Renamed")) == ["top.m4a"], "a folder renames")
+    let take = root.appendingPathComponent("Renamed/top.m4a")
+    check(ops.delete(take) == .SUCCESS && ops.delete(take) == .REMOVED, "delete, then REMOVED")
+    check(RecordingFileOps.contains(root: root, root.appendingPathComponent("Hymn/x.flac"))
+          && !RecordingFileOps.contains(root: root.appendingPathComponent("Hymn"), root.appendingPathComponent("Hymnal"))
+          && !RecordingFileOps.contains(root: root, root.appendingPathComponent("../elsewhere")),
+          "only the picked folder is in reach")
+}
+
 print("RecorderCore: \(passed) passed, \(failures) failed")
 exit(failures == 0 ? 0 : 1)

@@ -17,6 +17,12 @@ export const routes: Routes = [
     path: 'recordings',
     loadComponent: () => import('./pages/recordings/recordings.page').then((m) => m.RecordingsPage),
   },
+  {
+    // «Διαχείριση ηχογραφήσεων» (ClickUp 1amndjntq9a, PR 3): the picked folder, from the index.
+    path: 'recordings/manage',
+    loadComponent: () =>
+      import('./pages/recordings-manager/recordings-manager.page').then((m) => m.RecordingsManagerPage),
+  },
   ...pocRoutes,
   {
     path: '**',

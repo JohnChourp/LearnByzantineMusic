@@ -1,0 +1,114 @@
+package com.johnchourp.learnbyzantinemusic.app.files
+
+import android.net.Uri
+import com.getcapacitor.JSArray
+import com.getcapacitor.JSObject
+import com.getcapacitor.Plugin
+import com.getcapacitor.PluginCall
+import com.getcapacitor.PluginMethod
+import com.getcapacitor.annotation.CapacitorPlugin
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
+import org.json.JSONObject
+
+/**
+ * The recordings folder for the manager (ClickUp 1amndjntq9a, PR 3); its TypeScript side is
+ * `src/app/audio/native/recording-files.ts`, and the iPhone's is `ios/App/App/RecordingFilesPlugin.swift`.
+ *
+ * Every call runs on one background thread, in the order it came: a scan never sees a rename half done, and SAF's
+ * slow providers never hold the WebView's thread.
+ */
+@CapacitorPlugin(name = "RecordingFiles")
+class RecordingFilesPlugin : Plugin() {
+    private val worker: ExecutorService = Executors.newSingleThreadExecutor()
+
+    override fun handleOnDestroy() {
+        worker.shutdown()
+        super.handleOnDestroy()
+    }
+
+    @PluginMethod
+    fun scan(call: PluginCall) = run(call) {
+        val result = RecordingFileOps.scan(context, uriOf(call, "rootUri") ?: return@run reject(call))
+        val entries = JSArray()
+        result.entries.forEach { entry ->
+            entries.put(
+                JSObject()
+                    .put("uri", entry.uri.toString())
+                    .put("parentUri", entry.parentUri.toString())
+                    .put("relativePath", entry.relativePath)
+                    .put("name", entry.name)
+                    .put("isDirectory", entry.isDirectory)
+                    .put("mimeType", entry.mimeType ?: JSONObject.NULL)
+                    .put("lastModified", entry.lastModified),
+            )
+        }
+        call.resolve(
+            JSObject()
+                .put("readable", result.readable)
+                .put("rootDocUri", result.rootDocUri.toString())
+                .put("rootName", result.rootName ?: JSONObject.NULL)
+                .put("entries", entries)
+                .put("errors", result.errors),
+        )
+    }
+
+    @PluginMethod
+    fun createFolder(call: PluginCall) = run(call) {
+        val parent = uriOf(call, "parentUri") ?: return@run reject(call)
+        call.resolve(JSObject().put("created", RecordingFileOps.createFolder(context, parent, call.getString("name") ?: "")))
+    }
+
+    @PluginMethod
+    fun rename(call: PluginCall) = run(call) {
+        val uri = uriOf(call, "uri") ?: return@run reject(call)
+        val parent = uriOf(call, "parentUri") ?: return@run reject(call)
+        val name = call.getString("name") ?: return@run reject(call)
+        val outcome = if (call.getBoolean("isDirectory", false) == true) {
+            RecordingFileOps.renameFolder(context, uri, parent, name)
+        } else {
+            RecordingFileOps.renameFileWithFallback(context, uri, parent, name)
+        }
+        val answer = JSObject().put("outcome", outcome.name)
+        if (outcome == RenameOutcome.SUCCESS) RecordingFileOps.findInFolder(context, parent, name)?.let { answer.putInfo(it) }
+        call.resolve(answer)
+    }
+
+    @PluginMethod
+    fun move(call: PluginCall) = run(call) {
+        val uri = uriOf(call, "uri") ?: return@run reject(call)
+        val parent = uriOf(call, "parentUri") ?: return@run reject(call)
+        val target = uriOf(call, "targetUri") ?: return@run reject(call)
+        val moved = RecordingFileOps.move(context, uri, parent, target)
+        val answer = JSObject().put("moved", moved != null)
+        moved?.let { answer.putInfo(it) }
+        call.resolve(answer)
+    }
+
+    @PluginMethod
+    fun delete(call: PluginCall) = run(call) {
+        val uri = uriOf(call, "uri") ?: return@run reject(call)
+        call.resolve(JSObject().put("outcome", RecordingFileOps.delete(context, uri).name))
+    }
+
+    private fun run(call: PluginCall, body: () -> Unit) {
+        worker.execute {
+            try {
+                body()
+            } catch (error: Exception) {
+                call.reject(error.message ?: "RecordingFiles failed", error)
+            }
+        }
+    }
+
+    private fun uriOf(call: PluginCall, key: String): Uri? =
+        call.getString(key)?.takeIf { it.isNotBlank() }?.let(Uri::parse)
+
+    private fun reject(call: PluginCall) = call.reject("A uri or name is missing", "BAD_ARGUMENTS")
+
+    private fun JSObject.putInfo(info: DocumentInfo) {
+        put("uri", info.uri.toString())
+        put("mimeType", info.mimeType ?: JSONObject.NULL)
+        put("lastModified", info.lastModified)
+    }
+}

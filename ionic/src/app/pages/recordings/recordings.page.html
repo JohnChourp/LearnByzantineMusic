@@ -115,6 +115,15 @@
 
   <section class="recordings-section" aria-labelledby="recordings-recent-title" data-testid="recordings-recent">
     <h2 class="lbm-title-medium" id="recordings-recent-title">{{ 'recordings_recent_title' | transloco }}</h2>
+    <ion-button
+      fill="outline"
+      data-testid="recordings-open-manager"
+      [disabled]="!folderInfo()?.usable"
+      (click)="openManager()"
+    >
+      <ion-icon slot="start" name="folder-open"></ion-icon>
+      {{ 'recordings_manage_open' | transloco }}
+    </ion-button>
     @if (recent().length === 0) {
     <p class="lbm-body-medium">{{ 'recordings_list_empty' | transloco }}</p>
     <p class="lbm-body-medium">{{ 'recordings_empty_hint' | transloco }}</p>

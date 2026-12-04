@@ -98,3 +98,45 @@ export function recentEntries(
 ): OwnedRecordingEntry[] {
   return newestFirst(entries.filter((entry) => entry.rootUri === rootUri)).slice(0, Math.max(1, limit));
 }
+
+/** `remove`: the list without [uri]. */
+export function removeEntry(entries: readonly OwnedRecordingEntry[], uri: string): OwnedRecordingEntry[] {
+  return entries.filter((entry) => entry.uri !== uri);
+}
+
+/** Where a tracked recording is after a rename or a move. */
+export interface MovedRecording {
+  uri: string;
+  name: string;
+  mimeType: string | null;
+  parentUri: string;
+  relativePath: string;
+  updatedTs: number;
+}
+
+/**
+ * `updateIfTracked`: the entry of [sourceUri], if the list has one, takes the recording's new place; one already at
+ * the new uri gives way to it. A recording the list does not track leaves the list as it is.
+ */
+export function updateIfTracked(
+  entries: readonly OwnedRecordingEntry[],
+  sourceUri: string,
+  moved: MovedRecording,
+): OwnedRecordingEntry[] {
+  const current = entries.find((entry) => entry.uri === sourceUri);
+  if (current === undefined) return [...entries];
+  const slash = moved.relativePath.lastIndexOf('/');
+  const parentRelativePath = slash < 0 ? '' : moved.relativePath.slice(0, slash);
+  const replacement: OwnedRecordingEntry = {
+    ...current,
+    uri: moved.uri,
+    name: moved.name,
+    mimeType: moved.mimeType,
+    parentUri: moved.parentUri,
+    relativePath: moved.relativePath,
+    parentRelativePath: parentRelativePath.trim() === '' ? '/' : `/${parentRelativePath}`,
+    updatedTs: moved.updatedTs,
+  };
+  const others = entries.filter((entry) => entry.uri !== sourceUri && entry.uri !== replacement.uri);
+  return newestFirst([replacement, ...others]).slice(0, MAX_OWNED_ENTRIES);
+}
