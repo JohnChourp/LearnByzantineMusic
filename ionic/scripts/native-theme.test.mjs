@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { pngSize, readPalettes, shapeStroke, vectorToSvg, xmlColor } from './native-theme.mjs';
+import { pngSize, readPalettes, readVersionName, shapeStroke, vectorToSvg, xmlColor } from './native-theme.mjs';
 
 const kotlin = (fields, palettes) => `data class LbmPalette(
 ${fields.map((f) => `    val ${f},`).join('\n')}
@@ -62,4 +62,13 @@ test('turns a one-path vector into SVG and refuses anything richer', () => {
     () => vectorToSvg(vector('android:fillColor="#54606E" android:pathData="M0,0"', '<group>'), 'a.xml'),
     /single path/,
   );
+});
+
+test('reads the one native versionName, and refuses none or two', () => {
+  assert.equal(
+    readVersionName('    defaultConfig {\n        versionName = "1.19.3"\n        versionNameSuffix = "-x"'),
+    '1.19.3',
+  );
+  assert.throws(() => readVersionName('versionCode = 3'), /0 versionName/);
+  assert.throws(() => readVersionName('versionName = "1"\nversionName = "2"'), /2 versionName/);
 });

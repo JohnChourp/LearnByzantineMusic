@@ -1,0 +1,199 @@
+import { type Locator, type Page, expect, test } from '@playwright/test';
+
+// The size of the letters, the touch targets, the labels and the safe areas (ClickUp 1amndjntq98).
+const PREFIX = 'CapacitorStorage.';
+const TOUCH_TARGET = 48;
+
+async function openShowcase(page: Page, saved: Record<string, string> = {}): Promise<void> {
+  await page.addInitScript(
+    ([prefix, values]) => {
+      localStorage.setItem(`${prefix}app_language_onboarding_completed`, 'true');
+      for (const [key, value] of Object.entries(values)) localStorage.setItem(`${prefix}${key}`, value);
+    },
+    [PREFIX, saved] as const,
+  );
+  await page.goto('/showcase');
+  await expect(page.getByTestId('showcase-search')).toBeVisible();
+}
+
+/**
+ * Where a finger lands: the points [TOUCH_TARGET] / 2 px around the control's centre, minus half a pixel, each
+ * hit-tested. The control must own every one of them, whatever it looks like.
+ */
+async function missedPoints(control: Locator): Promise<string[]> {
+  await control.scrollIntoViewIfNeeded();
+  return control.evaluate((element, reach) => {
+    const box = element.getBoundingClientRect();
+    const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];
+    // A control cut off by a row that scrolls sideways is short of its reach too.
+    if (box.left < 0 || box.right > innerWidth) return ['cut off'];
+    const r = reach / 2 - 0.5;
+    const points: [string, number, number][] = [
+      ['top', x, y - r],
+      ['bottom', x, y + r],
+      ['left', x - r, y],
+      ['right', x + r, y],
+    ];
+    return points
+      .filter(([, px, py]) => {
+        const hit = document.elementFromPoint(px, py);
+        return !(hit && (hit === element || element.contains(hit)));
+      })
+      .map(([side]) => side);
+  }, TOUCH_TARGET);
+}
+
+async function expectTouchTargets(controls: Locator): Promise<void> {
+  const all = await controls.all();
+  expect(all.length).toBeGreaterThan(0);
+  const short: string[] = [];
+  for (const control of all) {
+    const missed = await missedPoints(control);
+    if (missed.length > 0) {
+      const name = (await control.getAttribute('data-testid')) ?? (await control.innerText()).trim();
+      short.push(`${name}: ${missed.join(', ')}`);
+    }
+  }
+  expect(short).toEqual([]);
+}
+
+test('the saved size of the letters sizes the page, and the showcase changes and keeps it', async ({ page }) => {
+  await openShowcase(page, { app_font_step: '100' });
+  await expect(page.locator('html')).toHaveCSS('font-size', '19.2px');
+  // headlineMedium is 26 sp: 26 × 1.2.
+  await expect(page.locator('.home-hero__title')).toHaveCSS('font-size', '31.2px');
+  // The native spacing in px, not Ionic's heading margins.
+  await expect(page.locator('.home-hero__title')).toHaveCSS('margin-bottom', '0px');
+  await expect(page.locator('.section-header__title').first()).toHaveCSS('margin-top', '0px');
+
+  await page
+    .getByTestId('showcase-font')
+    .locator('ion-segment-button', { hasText: /^\s*20%\s*$/ })
+    .click();
+  await expect(page.locator('html')).toHaveCSS('font-size', '12.8px');
+  expect(await page.evaluate((key) => localStorage.getItem(key), `${PREFIX}app_font_step`)).toBe('20');
+});
+
+test('every control is at least 48 × 48 px to touch, at the smallest letters too', async ({ page }) => {
+  await openShowcase(page, { app_font_step: '20' });
+  await expectTouchTargets(
+    page.locator('ion-back-button, ion-segment-button, button.quantity-info__toggle, ion-button'),
+  );
+
+  await page.goto('/');
+  await expect(page.getByTestId('open-showcase')).toBeVisible();
+  // Named for where it goes, on Ionic's inner link (a routerLink), which a screen reader reads.
+  await expect(page.getByTestId('open-showcase').getByRole('link', { name: 'Προεπισκόπηση' })).toBeVisible();
+  await expectTouchTargets(page.locator('ion-button'));
+});
+
+test('a press on a button reaches its own link, under the reach around it', async ({ page }) => {
+  await page.addInitScript(
+    (prefix) => localStorage.setItem(`${prefix}app_language_onboarding_completed`, 'true'),
+    PREFIX,
+  );
+  await page.goto('/');
+  await expect(page.getByTestId('open-showcase')).toBeVisible();
+  // A button with a plain link: only Ionic's inner <a> follows it.
+  await page.evaluate(() => {
+    const button = document.createElement('ion-button');
+    button.setAttribute('href', '#lbm-link-probe');
+    button.setAttribute('data-testid', 'link-probe');
+    button.textContent = 'probe';
+    document.querySelector('ion-content')?.append(button);
+  });
+  const probe = page.getByTestId('link-probe');
+  await expect(probe).toBeVisible();
+  const centre = await probe.evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    // The topmost element there, inside the button: its inner link, not the reach around it.
+    const [top] = element.shadowRoot?.elementsFromPoint(box.left + box.width / 2, box.top + box.height / 2) ?? [];
+    return top?.closest('.button-native')?.tagName ?? top?.tagName ?? 'nothing';
+  });
+  expect(centre).toBe('A');
+  await probe.click();
+  await expect(page).toHaveURL(/#lbm-link-probe$/);
+});
+
+test('the language dialog buttons are 48 px to touch', async ({ page }) => {
+  await page.addInitScript((prefix) => localStorage.setItem(`${prefix}app_font_step`, '20'), PREFIX);
+  await page.goto('/');
+  const buttons = page.locator('ion-alert .alert-button');
+  await expect(buttons.first()).toBeVisible();
+  await expectTouchTargets(buttons);
+});
+
+test('every image and control is named for a screen reader', async ({ page }) => {
+  await openShowcase(page);
+  const images = await page.locator('ion-content img').all();
+  expect(images).toHaveLength(6);
+  for (const image of images) await expect(image).toHaveAttribute('alt', /^Νεύμα: \S/);
+  await expect(page.locator('img[alt="Νεύμα: Ίσον"]')).toHaveCount(1);
+
+  const controls = [...(await page.getByRole('button').all()), ...(await page.getByRole('tab').all())];
+  expect(controls.length).toBeGreaterThanOrEqual(10);
+  for (const control of controls) await expect(control).toHaveAccessibleName(/\S/);
+
+  // The search row has nothing behind it yet: it says so rather than ignore a press.
+  await expect(page.getByTestId('showcase-search')).toHaveAttribute('aria-disabled', 'true');
+  for (const heading of await page.locator('.showcase-settings h2').all()) {
+    await expect(heading).toHaveCSS('margin-bottom', '0px');
+  }
+
+  // The decorative icons are hidden from it, themselves or by what holds them, as the native ones have no
+  // contentDescription.
+  expect(await page.locator('ion-content ion-icon').count()).toBeGreaterThan(10);
+  const spokenIcons = await page
+    .locator('ion-content ion-icon:not([aria-hidden="true"]):not([aria-hidden="true"] *)')
+    .count();
+  expect(spokenIcons).toBe(0);
+});
+
+test('the quantity characters card says whether it is open', async ({ page }) => {
+  await openShowcase(page);
+  const toggle = page.getByTestId('quantity-info-toggle');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#quantity-info-body')).toBeVisible();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('#quantity-info-body')).toBeHidden();
+});
+
+test('the page keeps clear of a notch and a home indicator', async ({ page }) => {
+  await openShowcase(page);
+  await page.evaluate(() => {
+    document.documentElement.style.setProperty('--ion-safe-area-top', '40px');
+    document.documentElement.style.setProperty('--ion-safe-area-bottom', '30px');
+  });
+  await expect(page.locator('ion-header ion-toolbar')).toHaveCSS('padding-top', '40px');
+  await expect(page.locator('.home-column')).toHaveCSS('padding-bottom', '46px');
+});
+
+test('the theme chosen on the showcase is painted and kept', async ({ page }) => {
+  await openShowcase(page);
+  await page.getByTestId('showcase-theme').locator('ion-segment-button').nth(1).click();
+  await expect(page.locator('html')).toHaveClass(/lbm-theme-dark/);
+  expect(await page.evaluate((key) => localStorage.getItem(key), `${PREFIX}app_theme_mode`)).toBe('dark');
+});
+
+test('every setting option fits its button at the largest letters', async ({ page }) => {
+  await openShowcase(page, { app_font_step: '100' });
+  const options = page.locator('.showcase-settings ion-segment-button');
+  await options.first().scrollIntoViewIfNeeded();
+  const cut = await options.evaluateAll((buttons) =>
+    buttons
+      .map((button) => {
+        const label = button.querySelector('ion-label');
+        if (!label) return `${button.textContent?.trim()}: no label`;
+        const [outer, inner] = [button.getBoundingClientRect(), label.getBoundingClientRect()];
+        const clipped =
+          label.scrollHeight > label.clientHeight + 1 ||
+          label.scrollWidth > label.clientWidth + 1 ||
+          inner.top < outer.top - 0.5 ||
+          inner.bottom > outer.bottom + 0.5;
+        return clipped ? (label.textContent ?? '').trim() : '';
+      })
+      .filter((text) => text !== ''),
+  );
+  expect(cut).toEqual([]);
+});

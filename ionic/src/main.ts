@@ -7,6 +7,7 @@ import { AppComponent } from './app/app.component';
 import { routes } from './app/app.routes';
 import { LanguageFlow } from './app/i18n/language-flow';
 import { provideAppTransloco } from './app/i18n/transloco';
+import { AppFontScale } from './app/settings/app-font-scale';
 import { AppTheme } from './app/settings/app-theme';
 
 bootstrapApplication(AppComponent, {
@@ -20,5 +21,7 @@ bootstrapApplication(AppComponent, {
     provideAppInitializer(() => inject(LanguageFlow).applySavedLanguage()),
     // The saved theme too, as BaseActivity applies it before anything inflates.
     provideAppInitializer(() => inject(AppTheme).applySaved()),
+    // And the saved size of the letters, as BaseActivity wraps its context with it.
+    provideAppInitializer(() => inject(AppFontScale).applySaved()),
   ],
 });

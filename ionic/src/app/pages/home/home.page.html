@@ -6,6 +6,9 @@
 
 <ion-content class="ion-padding">
   <p data-testid="skeleton-note">Ionic + Angular + Capacitor</p>
+  <ion-button data-testid="open-showcase" routerLink="/showcase">
+    {{ 'settings_font_size_preview_label' | transloco }}
+  </ion-button>
   @if (showAudioPoc) {
   <ion-button data-testid="open-audio-poc" routerLink="/poc/audio">PoC ήχου</ion-button>
   }
