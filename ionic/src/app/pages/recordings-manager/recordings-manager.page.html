@@ -1,0 +1,133 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button data-testid="manager-back" [attr.aria-label]="'recordings_manage_back' | transloco" (click)="back()">
+        <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>{{ 'recordings_manage_open' | transloco }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <p class="lbm-body-medium manager-subtitle">{{ 'recordings_manage_subtitle' | transloco }}</p>
+
+  @if (!available) {
+  <p class="lbm-body-medium" data-testid="manager-unavailable">{{ 'recordings_select_folder_first' | transloco }}</p>
+  } @else { @if (problem(); as key) {
+  <p class="lbm-body-medium manager-problem" data-testid="manager-problem" role="status">{{ key | transloco }}</p>
+  } @if (rootUri() !== null) {
+  <div class="manager-bar">
+    <p class="lbm-title-small manager-breadcrumb" data-testid="manager-breadcrumb">
+      {{ 'recordings_manage_breadcrumb_template' | transloco: { args: [rootName() ?? ('recordings_manage_root_label' |
+      transloco), breadcrumb()] } }}
+    </p>
+    <ion-button
+      fill="clear"
+      size="small"
+      data-testid="manager-up"
+      [disabled]="currentPath() === ''"
+      [attr.aria-label]="'recordings_manage_back' | transloco"
+      (click)="up()"
+    >
+      <ion-icon slot="icon-only" name="arrow-up"></ion-icon>
+    </ion-button>
+    <ion-button fill="outline" size="small" data-testid="manager-create-folder" (click)="createFolder()">
+      <ion-icon slot="start" name="folder-open"></ion-icon>
+      {{ 'recordings_manage_create_folder' | transloco }}
+    </ion-button>
+  </div>
+
+  <ion-searchbar
+    data-testid="manager-search"
+    [placeholder]="'recordings_search_label' | transloco"
+    [value]="search()"
+    [debounce]="0"
+    (ionInput)="onSearch($event.detail.value)"
+  ></ion-searchbar>
+
+  <div class="manager-controls">
+    <ion-select
+      data-testid="manager-sort"
+      interface="popover"
+      [label]="'recordings_sort_label' | transloco"
+      [value]="sort()"
+      (ionChange)="setSort($event.detail.value)"
+    >
+      @for (option of sorts; track option.value) {
+      <ion-select-option [value]="option.value">{{ option.key | transloco }}</ion-select-option>
+      }
+    </ion-select>
+    <ion-segment data-testid="manager-filter" [value]="filter()" (ionChange)="setFilter($any($event.detail.value))">
+      @for (option of filters; track option.value) {
+      <ion-segment-button [value]="option.value">
+        <ion-label>{{ option.key | transloco }}</ion-label>
+      </ion-segment-button>
+      }
+    </ion-segment>
+  </div>
+
+  @if (indexing() && !loaded()) {
+  <p class="lbm-body-medium" data-testid="manager-loading" role="status">
+    {{ 'recordings_manage_status_loading' | transloco }}
+  </p>
+  } @else if (loaded() && items().length === 0) {
+  <p class="lbm-body-medium" data-testid="manager-empty">{{ 'recordings_manage_empty' | transloco }}</p>
+  }
+
+  <ion-list data-testid="manager-list">
+    @for (item of items(); track item.uri) {
+    <ion-item [button]="item.type === 'FOLDER'" [detail]="false" (click)="open(item)">
+      <ion-icon slot="start" aria-hidden="true" [name]="item.type === 'FOLDER' ? 'folder' : 'musical-notes'"></ion-icon>
+      <ion-label>
+        <h3 class="manager-name">{{ item.name }}</h3>
+        <p>
+          {{ (item.type === 'FOLDER' ? 'recordings_manage_item_folder_label' : 'recordings_manage_item_audio_label') |
+          transloco }}
+        </p>
+      </ion-label>
+      <ion-button
+        slot="end"
+        fill="clear"
+        [attr.aria-label]="'recordings_action_menu' | transloco"
+        (click)="$event.stopPropagation(); actions(item)"
+      >
+        <ion-icon slot="icon-only" name="ellipsis-vertical"></ion-icon>
+      </ion-button>
+    </ion-item>
+    }
+  </ion-list>
+  <ion-infinite-scroll [disabled]="!hasMore()" (ionInfinite)="loadMore($event)">
+    <ion-infinite-scroll-content></ion-infinite-scroll-content>
+  </ion-infinite-scroll>
+  } }
+
+  <ion-modal [isOpen]="moving() !== null" (didDismiss)="closeMove()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>{{ 'recordings_action_move_short' | transloco }}</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="closeMove()">{{ 'recordings_delete_cancel_button' | transloco }}</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding">
+        <ion-searchbar
+          data-testid="manager-move-search"
+          [placeholder]="'recordings_manage_move_target_search_label' | transloco"
+          [value]="moveSearch()"
+          (ionInput)="moveSearch.set($event.detail.value ?? '')"
+        ></ion-searchbar>
+        <ion-list data-testid="manager-move-targets">
+          @for (target of moveChoices(); track target.uri) {
+          <ion-item [button]="true" [detail]="false" (click)="moveTo(target)">
+            <ion-icon slot="start" aria-hidden="true" name="folder"></ion-icon>
+            <ion-label>{{ target.displayPath }}</ion-label>
+          </ion-item>
+          }
+        </ion-list>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+</ion-content>

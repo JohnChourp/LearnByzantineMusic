@@ -1,0 +1,345 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+
+import type { RecorderPlugin } from '../audio/native/recorder';
+import type { FolderScan, RecordingFilesPlugin } from '../audio/native/recording-files';
+import {
+  OWNED_RECORDINGS_KEY,
+  type OwnedRecordingEntry,
+  decodeOwnedRecordings,
+  encodeOwnedRecordings,
+} from '../logic/recordings/owned-recordings';
+import type { IndexRow, ManagerListItem, SqlQuery } from '../logic/recordings/recordings-index';
+import type { KeyValueStore } from '../settings/app-language';
+
+import { AppRecordings } from './app-recordings';
+import { AppRecordingsIndex, REINDEX_THROTTLE_MS, type IndexTable } from './app-recordings-index';
+
+const ROOT = 'content://tree/root';
+const ROOT_DOC = `${ROOT}/document/root`;
+
+function memoryStore(initial: Record<string, string> = {}): KeyValueStore & { values: Record<string, string> } {
+  const values = { ...initial };
+  return {
+    values,
+    get: async ({ key }) => ({ value: values[key] ?? null }),
+    set: async ({ key, value }) => {
+      values[key] = value;
+    },
+  };
+}
+
+function owned(name: string): OwnedRecordingEntry {
+  return {
+    rootUri: ROOT,
+    uri: `${ROOT_DOC}/${name}`,
+    name,
+    mimeType: 'audio/flac',
+    parentUri: ROOT_DOC,
+    relativePath: name,
+    parentRelativePath: '/',
+    createdTs: 10,
+    updatedTs: 10,
+  };
+}
+
+function audio(name: string, parentUri = ROOT_DOC, relativePath = name): ManagerListItem {
+  return {
+    type: 'AUDIO_FILE',
+    name,
+    uri: `${ROOT_DOC}/${name}`,
+    parentUri,
+    mimeType: 'audio/flac',
+    relativePath,
+    createdTs: 0,
+    updatedTs: 0,
+  };
+}
+
+/** A scan the test lets finish when it wants, and a table that records what was written. */
+function parts() {
+  const scans: { rootUri: string; finish: (scan: FolderScan) => void }[] = [];
+  const files = {
+    scan: ({ rootUri }: { rootUri: string }) =>
+      new Promise<FolderScan>((finish) => {
+        scans.push({ rootUri, finish });
+      }),
+    createFolder: vi.fn(async () => ({ created: true })),
+    rename: vi.fn(),
+    move: vi.fn(),
+    delete: vi.fn(),
+  };
+  const writes: { rootUri: string; rows: readonly IndexRow[] }[] = [];
+  const answers = { rows: [] as Record<string, unknown>[] };
+  const table: IndexTable = {
+    query: async (_query: SqlQuery) => answers.rows,
+    replaceRoot: async (rootUri, rows) => {
+      writes.push({ rootUri, rows });
+    },
+  };
+  return { files, scans, writes, table, answers };
+}
+
+function readable(entries: FolderScan['entries'] = []): FolderScan {
+  return { readable: true, rootDocUri: ROOT_DOC, rootName: 'Recordings', entries, errors: 0 };
+}
+
+async function settle(): Promise<void> {
+  for (let i = 0; i < 10; i++) await Promise.resolve();
+}
+
+function setUp(store = memoryStore()) {
+  TestBed.configureTestingModule({ providers: [provideRouter([])] });
+  const recordings = TestBed.inject(AppRecordings);
+  recordings.useParts({ store, recorder: {} as RecorderPlugin, native: true });
+  const index = TestBed.inject(AppRecordingsIndex);
+  const fake = parts();
+  let clock = 100_000;
+  index.useParts({ files: fake.files as unknown as RecordingFilesPlugin, table: fake.table, now: () => clock });
+  return { index, store, ...fake, advance: (ms: number) => (clock += ms) };
+}
+
+/** The index and the manager's changes (ClickUp 1amndjntq9a, PR 3). */
+describe('the recordings index service', () => {
+  it('runs one scan at a time: an ask meanwhile is queued once, and later asks join it', async () => {
+    const { index, scans, writes } = setUp();
+
+    const first = index.reindex(ROOT, true);
+    await settle();
+    const second = index.reindex(ROOT, true);
+    const third = index.reindex(ROOT, true);
+    await settle();
+    expect(scans).toHaveLength(1);
+    expect(third).toBe(second);
+    expect(index.indexing()).toBe(true);
+
+    scans[0].finish(readable());
+    await first;
+    await settle();
+    expect(scans).toHaveLength(2);
+    scans[1].finish(readable());
+    await second;
+    await settle();
+    expect(writes).toHaveLength(2);
+    expect(index.indexing()).toBe(false);
+  });
+
+  it('skips an ask within the throttle unless forced', async () => {
+    const { index, scans, advance } = setUp();
+    const first = index.reindex(ROOT);
+    await settle();
+    scans[0].finish(readable());
+    await first;
+
+    advance(REINDEX_THROTTLE_MS - 1);
+    expect(await index.reindex(ROOT)).toBeNull();
+    const forced = index.reindex(ROOT, true);
+    await settle();
+    expect(scans).toHaveLength(2);
+    scans[1].finish(readable());
+    expect((await forced)?.readable).toBe(true);
+  });
+
+  it('writes the scan as rows of the root, and leaves them alone when the folder cannot be read', async () => {
+    const { index, scans, writes } = setUp();
+    const versionBefore = index.version();
+    const run = index.reindex(ROOT, true);
+    await settle();
+    scans[0].finish(
+      readable([
+        {
+          uri: `${ROOT_DOC}/a.flac`,
+          parentUri: ROOT_DOC,
+          relativePath: 'a.flac',
+          name: 'a.flac',
+          isDirectory: false,
+          mimeType: 'audio/flac',
+          lastModified: 5,
+        },
+        {
+          uri: `${ROOT_DOC}/x.txt`,
+          parentUri: ROOT_DOC,
+          relativePath: 'x.txt',
+          name: 'x.txt',
+          isDirectory: false,
+          mimeType: 'text/plain',
+          lastModified: 5,
+        },
+      ]),
+    );
+    expect(await run).toEqual({
+      readable: true,
+      rootDocUri: ROOT_DOC,
+      rootName: 'Recordings',
+      indexedItems: 1,
+      errors: 0,
+    });
+    expect(writes[0].rows.map((row) => row.name)).toEqual(['a.flac']);
+    expect(index.version()).toBe(versionBefore + 1);
+
+    const lost = index.reindex(ROOT, true);
+    await settle();
+    scans[1].finish({ ...readable(), readable: false, errors: 1 });
+    expect((await lost)?.readable).toBe(false);
+    expect(writes).toHaveLength(1);
+  });
+
+  it('follows a renamed recording in the list, forgets a vanished one, and scans after each', async () => {
+    const store = memoryStore({ [OWNED_RECORDINGS_KEY]: encodeOwnedRecordings([owned('a.flac'), owned('b.flac')]) });
+    const { index, files, scans } = setUp(store);
+    files.rename.mockResolvedValueOnce({
+      outcome: 'SUCCESS',
+      uri: `${ROOT_DOC}/c.flac`,
+      mimeType: null,
+      lastModified: 77,
+    });
+
+    const renamed = index.rename(ROOT, audio('a.flac'), 'c.flac');
+    await settle();
+    scans[0].finish(readable());
+    expect(await renamed).toBe('SUCCESS');
+    expect(files.rename).toHaveBeenCalledWith({
+      rootUri: ROOT,
+      uri: `${ROOT_DOC}/a.flac`,
+      parentUri: ROOT_DOC,
+      name: 'c.flac',
+      isDirectory: false,
+    });
+    let list = decodeOwnedRecordings(store.values[OWNED_RECORDINGS_KEY]);
+    expect(list.map((entry) => [entry.name, entry.uri, entry.updatedTs, entry.mimeType])).toContainEqual([
+      'c.flac',
+      `${ROOT_DOC}/c.flac`,
+      77,
+      'audio/flac',
+    ]);
+
+    files.rename.mockResolvedValueOnce({ outcome: 'REMOVED' });
+    const removed = index.rename(ROOT, audio('b.flac'), 'd.flac');
+    await settle();
+    scans[1].finish(readable());
+    expect(await removed).toBe('REMOVED');
+    list = decodeOwnedRecordings(store.values[OWNED_RECORDINGS_KEY]);
+    expect(list.map((entry) => entry.name)).toEqual(['c.flac']);
+  });
+
+  it('refuses a move to where the item is, or of a folder into itself, without touching the folder', async () => {
+    const { index, files } = setUp();
+    expect(await index.move(ROOT, audio('a.flac'), { uri: ROOT_DOC, relativePath: '', displayPath: '/' })).toBe(
+      'SAME_PARENT',
+    );
+    const folder: ManagerListItem = { ...audio('A'), type: 'FOLDER', relativePath: 'A' };
+    expect(await index.move(ROOT, folder, { uri: `${ROOT_DOC}/A/B`, relativePath: 'A/B', displayPath: '/A/B' })).toBe(
+      'BLOCKED_SELF_OR_DESCENDANT',
+    );
+    expect(files.move).not.toHaveBeenCalled();
+  });
+
+  it('moves a tracked recording in the list with the folder, and keeps it when a delete fails', async () => {
+    const store = memoryStore({ [OWNED_RECORDINGS_KEY]: encodeOwnedRecordings([owned('a.flac')]) });
+    const { index, files, scans } = setUp(store);
+    files.move.mockResolvedValueOnce({ moved: true, uri: `${ROOT_DOC}/Hymn/a.flac`, lastModified: 50 });
+
+    const moved = index.move(ROOT, audio('a.flac'), {
+      uri: `${ROOT_DOC}/Hymn`,
+      relativePath: 'Hymn',
+      displayPath: '/Hymn',
+    });
+    await settle();
+    scans[0].finish(readable());
+    expect(await moved).toBe('SUCCESS');
+    const [entry] = decodeOwnedRecordings(store.values[OWNED_RECORDINGS_KEY]);
+    expect([entry.uri, entry.parentUri, entry.relativePath, entry.parentRelativePath]).toEqual([
+      `${ROOT_DOC}/Hymn/a.flac`,
+      `${ROOT_DOC}/Hymn`,
+      'Hymn/a.flac',
+      '/Hymn',
+    ]);
+
+    files.delete.mockResolvedValueOnce({ outcome: 'FAILED' });
+    const failed = index.delete(ROOT, { ...audio('a.flac'), uri: entry.uri });
+    await settle();
+    scans[1].finish(readable());
+    expect(await failed).toBe('FAILED');
+    expect(decodeOwnedRecordings(store.values[OWNED_RECORDINGS_KEY])).toHaveLength(1);
+
+    files.delete.mockResolvedValueOnce({ outcome: 'REMOVED' });
+    const gone = index.delete(ROOT, { ...audio('a.flac'), uri: entry.uri });
+    await settle();
+    scans[2].finish(readable());
+    expect(await gone).toBe('REMOVED');
+    expect(decodeOwnedRecordings(store.values[OWNED_RECORDINGS_KEY])).toEqual([]);
+  });
+
+  it('reports a change even when the scan after it fails', async () => {
+    const { index, scans } = setUp();
+    const created = index.createFolder(ROOT, ROOT_DOC, 'New');
+    await settle();
+    scans[0].finish(Promise.reject(new Error('gone')) as unknown as FolderScan);
+    expect(await created).toBe(true);
+  });
+
+  it('gives an ask for another folder its own scan, never the queued one of the first', async () => {
+    const { index, scans } = setUp();
+    const first = index.reindex(ROOT, true);
+    await settle();
+    const queued = index.reindex(ROOT, true);
+    const other = index.reindex('content://tree/other', true);
+    expect(other).not.toBe(queued);
+
+    scans[0].finish(readable());
+    await first;
+    await settle();
+    scans[1].finish(readable());
+    await queued;
+    await settle();
+    expect(scans.map((scan) => scan.rootUri)).toEqual([ROOT, ROOT, 'content://tree/other']);
+    scans[2].finish({ ...readable(), rootDocUri: 'other-doc' });
+    expect((await other)?.rootDocUri).toBe('other-doc');
+  });
+
+  it('counts the throttle from the end of a slow scan too', async () => {
+    const { index, scans, advance } = setUp();
+    const slow = index.reindex(ROOT);
+    await settle();
+    advance(REINDEX_THROTTLE_MS + 1_000);
+    scans[0].finish(readable());
+    await slow;
+    advance(REINDEX_THROTTLE_MS - 1);
+    expect(await index.reindex(ROOT)).toBeNull();
+    advance(1);
+    const later = index.reindex(ROOT);
+    await settle();
+    expect(scans).toHaveLength(2);
+    scans[1].finish(readable());
+    await later;
+  });
+
+  it("moves the tracked recordings of a renamed folder to their new places, and drops a deleted folder's", async () => {
+    const inA = { ...owned('x.flac'), uri: `${ROOT_DOC}/A/x.flac`, relativePath: 'A/x.flac', parentRelativePath: '/A' };
+    const store = memoryStore({ [OWNED_RECORDINGS_KEY]: encodeOwnedRecordings([inA, owned('top.flac')]) });
+    const { index, files, scans, answers } = setUp(store);
+    files.rename.mockResolvedValueOnce({ outcome: 'SUCCESS', uri: `${ROOT_DOC}/C`, mimeType: null, lastModified: 1 });
+    answers.rows = [
+      { docUri: `${ROOT_DOC}/C/x.flac`, parentUri: `${ROOT_DOC}/C`, relativePath: 'C/x.flac', updatedTs: 9 },
+    ];
+    const folderA: ManagerListItem = { ...audio('A'), type: 'FOLDER', relativePath: 'A' };
+
+    const renamed = index.rename(ROOT, folderA, 'C');
+    await settle();
+    scans[0].finish(readable());
+    expect(await renamed).toBe('SUCCESS');
+    let list = decodeOwnedRecordings(store.values[OWNED_RECORDINGS_KEY]);
+    expect(list.map((entry) => [entry.uri, entry.relativePath, entry.parentRelativePath])).toEqual([
+      [`${ROOT_DOC}/C/x.flac`, 'C/x.flac', '/C'],
+      [`${ROOT_DOC}/top.flac`, 'top.flac', '/'],
+    ]);
+
+    files.delete.mockResolvedValueOnce({ outcome: 'SUCCESS' });
+    const deleted = index.delete(ROOT, { ...folderA, name: 'C', uri: `${ROOT_DOC}/C`, relativePath: 'C' });
+    await settle();
+    scans[1].finish(readable());
+    expect(await deleted).toBe('SUCCESS');
+    list = decodeOwnedRecordings(store.values[OWNED_RECORDINGS_KEY]);
+    expect(list.map((entry) => entry.relativePath)).toEqual(['top.flac']);
+  });
+});

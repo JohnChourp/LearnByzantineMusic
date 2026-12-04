@@ -98,3 +98,96 @@ export function recentEntries(
 ): OwnedRecordingEntry[] {
   return newestFirst(entries.filter((entry) => entry.rootUri === rootUri)).slice(0, Math.max(1, limit));
 }
+
+/** `remove`: the list without [uri]. */
+export function removeEntry(entries: readonly OwnedRecordingEntry[], uri: string): OwnedRecordingEntry[] {
+  return entries.filter((entry) => entry.uri !== uri);
+}
+
+/** Where a tracked recording is after a rename or a move. */
+export interface MovedRecording {
+  uri: string;
+  name: string;
+  mimeType: string | null;
+  parentUri: string;
+  relativePath: string;
+  updatedTs: number;
+}
+
+/**
+ * `updateIfTracked`: the entry of [sourceUri], if the list has one, takes the recording's new place; one already at
+ * the new uri gives way to it. A recording the list does not track leaves the list as it is.
+ */
+export function updateIfTracked(
+  entries: readonly OwnedRecordingEntry[],
+  sourceUri: string,
+  moved: MovedRecording,
+): OwnedRecordingEntry[] {
+  const current = entries.find((entry) => entry.uri === sourceUri);
+  if (current === undefined) return [...entries];
+  const slash = moved.relativePath.lastIndexOf('/');
+  const parentRelativePath = slash < 0 ? '' : moved.relativePath.slice(0, slash);
+  const replacement: OwnedRecordingEntry = {
+    ...current,
+    uri: moved.uri,
+    name: moved.name,
+    mimeType: moved.mimeType,
+    parentUri: moved.parentUri,
+    relativePath: moved.relativePath,
+    parentRelativePath: parentRelativePath.trim() === '' ? '/' : `/${parentRelativePath}`,
+    updatedTs: moved.updatedTs,
+  };
+  const others = entries.filter((entry) => entry.uri !== sourceUri && entry.uri !== replacement.uri);
+  return newestFirst([replacement, ...others]).slice(0, MAX_OWNED_ENTRIES);
+}
+
+function isUnder(entry: OwnedRecordingEntry, rootUri: string, folderPath: string): boolean {
+  return entry.rootUri === rootUri && entry.relativePath.startsWith(`${folderPath}/`);
+}
+
+/** The list without the recordings of the folder [folderPath] of [rootUri], at any depth: the folder is gone. */
+export function removeUnderFolder(
+  entries: readonly OwnedRecordingEntry[],
+  rootUri: string,
+  folderPath: string,
+): OwnedRecordingEntry[] {
+  return entries.filter((entry) => !isUnder(entry, rootUri, folderPath));
+}
+
+/** Where a recording is in the index after its folder was renamed or moved. */
+export interface IndexedPlace {
+  uri: string;
+  parentUri: string;
+  updatedTs: number;
+}
+
+/**
+ * The recordings of the folder [oldPath] after the folder became [newPath] (a rename or a move): each one takes the
+ * place the index now has at its new path. One the index does not have (the scan failed) is left as it was. The
+ * native app left them all at their old place, so their uris no longer opened anything (review of PR 3).
+ */
+export function relinkUnderFolder(
+  entries: readonly OwnedRecordingEntry[],
+  rootUri: string,
+  oldPath: string,
+  newPath: string,
+  placeOf: (relativePath: string) => IndexedPlace | undefined,
+): OwnedRecordingEntry[] {
+  let list = [...entries];
+  for (const entry of entries) {
+    if (!isUnder(entry, rootUri, oldPath)) continue;
+    const rest = entry.relativePath.slice(oldPath.length + 1);
+    const relativePath = newPath === '' ? rest : `${newPath}/${rest}`;
+    const place = placeOf(relativePath);
+    if (place === undefined) continue;
+    list = updateIfTracked(list, entry.uri, {
+      uri: place.uri,
+      name: entry.name,
+      mimeType: entry.mimeType,
+      parentUri: place.parentUri,
+      relativePath,
+      updatedTs: place.updatedTs,
+    });
+  }
+  return list;
+}

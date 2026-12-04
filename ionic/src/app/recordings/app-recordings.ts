@@ -94,6 +94,24 @@ export class AppRecordings {
     return run;
   }
 
+  /**
+   * Changes the «πρόσφατες» list after the manager renamed, moved or deleted a recording, in turn with the drains,
+   * so neither writes over the other. Never throws: the folder already changed, and the list only follows it.
+   */
+  updateOwned(transform: (entries: OwnedRecordingEntry[]) => OwnedRecordingEntry[]): Promise<void> {
+    const run = this.draining.then(async () => {
+      try {
+        const list = transform(await this.ownedEntries());
+        await this.store.set({ key: OWNED_RECORDINGS_KEY, value: encodeOwnedRecordings(list) });
+        this.listVersion.update((version) => version + 1);
+      } catch (error) {
+        console.error('The recordings list could not follow the change in the folder.', error);
+      }
+    });
+    this.draining = run;
+    return run;
+  }
+
   async ownedEntries(): Promise<OwnedRecordingEntry[]> {
     return decodeOwnedRecordings((await this.store.get({ key: OWNED_RECORDINGS_KEY })).value);
   }

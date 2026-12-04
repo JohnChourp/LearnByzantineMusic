@@ -1,0 +1,150 @@
+import Foundation
+
+// The manager's work on the user's folder on the iPhone (ClickUp 1amndjntq9a, PR 3): the Android
+// `RecordingFileOps.kt` over `FileManager`, with the same outcomes. Only Foundation, so the Mac runs its tests
+// (`RecorderCoreTests/main.swift`); `RecordingFilesPlugin.swift` opens the folder's bookmark around each call.
+
+enum FileRenameOutcome: String { case SUCCESS, NAME_EXISTS, REMOVED, FAILED }
+
+enum FileDeleteOutcome: String { case SUCCESS, REMOVED, FAILED }
+
+struct ScannedFile {
+    let url: URL
+    let parent: URL
+    let relativePath: String
+    let name: String
+    let isDirectory: Bool
+    let mimeType: String?
+    let lastModified: Int64
+
+    var json: [String: Any] {
+        [
+            "uri": url.absoluteString,
+            "parentUri": parent.absoluteString,
+            "relativePath": relativePath,
+            "name": name,
+            "isDirectory": isDirectory,
+            "mimeType": mimeType ?? NSNull(),
+            "lastModified": lastModified,
+        ]
+    }
+}
+
+struct FolderScanResult {
+    let readable: Bool
+    let entries: [ScannedFile]
+    let errors: Int
+}
+
+struct RecordingFileOps {
+    /// The file system's own move and delete; the tests swap in ones that refuse, as awkward providers do on Android.
+    var moveItem: (URL, URL) throws -> Void = { try FileManager.default.moveItem(at: $0, to: $1) }
+    var removeItem: (URL) throws -> Void = { try FileManager.default.removeItem(at: $0) }
+    private let manager = FileManager.default
+
+    /// Every folder and file below [root], breadth first, hidden ones left out. Each URL is built from its folder's,
+    /// so a child's `parentUri` is always its folder's `uri`, and the root's children have the root's.
+    func scan(root: URL) -> FolderScanResult {
+        guard isDirectory(root), manager.isReadableFile(atPath: root.path) else {
+            return FolderScanResult(readable: false, entries: [], errors: 1)
+        }
+        var entries: [ScannedFile] = []
+        var errors = 0
+        var queue: [(URL, String)] = [(root, "")]
+        while !queue.isEmpty {
+            let (folder, folderPath) = queue.removeFirst()
+            guard let names = try? manager.contentsOfDirectory(atPath: folder.path) else {
+                errors += 1
+                continue
+            }
+            for name in names.sorted() where !name.hasPrefix(".") {
+                let directory = isDirectory(folder.appendingPathComponent(name))
+                let url = folder.appendingPathComponent(name, isDirectory: directory)
+                let relativePath = folderPath.isEmpty ? name : "\(folderPath)/\(name)"
+                entries.append(ScannedFile(
+                    url: url, parent: folder, relativePath: relativePath, name: name, isDirectory: directory,
+                    mimeType: directory ? nil : Self.mimeType(of: name), lastModified: lastModified(url)))
+                if directory { queue.append((url, relativePath)) }
+            }
+        }
+        return FolderScanResult(readable: true, entries: entries, errors: errors)
+    }
+
+    /// False for a blank name, a name already there, or a folder that cannot take it.
+    func createFolder(parent: URL, rawName: String) -> Bool {
+        let name = Self.sanitizeName(rawName)
+        guard !name.isEmpty, isDirectory(parent), !has(parent, name) else { return false }
+        return (try? manager.createDirectory(at: parent.appendingPathComponent(name, isDirectory: true),
+                                             withIntermediateDirectories: false)) != nil
+    }
+
+    /// The Android rename, in the same order: the folder, then a taken name, then a vanished source. A file the
+    /// system will not move is copied under the new name and the source deleted; if the source stays, the copy goes,
+    /// so no duplicate is left. A folder is never copied.
+    func rename(source: URL, parent: URL, name: String, isFolder: Bool) -> (FileRenameOutcome, URL?) {
+        guard isDirectory(parent) else { return (.FAILED, nil) }
+        if has(parent, name) { return (.NAME_EXISTS, nil) }
+        var sourceIsDirectory: ObjCBool = false
+        guard manager.fileExists(atPath: source.path, isDirectory: &sourceIsDirectory),
+              sourceIsDirectory.boolValue == isFolder
+        else { return (.REMOVED, nil) }
+        let target = parent.appendingPathComponent(name, isDirectory: isFolder)
+        if (try? moveItem(source, target)) != nil { return (.SUCCESS, target) }
+        if isFolder { return (.FAILED, nil) }
+        guard (try? manager.copyItem(at: source, to: target)) != nil else {
+            try? removeItem(target)
+            return (.FAILED, nil)
+        }
+        guard (try? removeItem(source)) != nil else {
+            try? removeItem(target)
+            return (.FAILED, nil)
+        }
+        return (.SUCCESS, target)
+    }
+
+    func delete(_ url: URL) -> FileDeleteOutcome {
+        guard manager.fileExists(atPath: url.path) else { return .REMOVED }
+        if (try? removeItem(url)) != nil { return .SUCCESS }
+        return manager.fileExists(atPath: url.path) ? .FAILED : .REMOVED
+    }
+
+    /// Into [targetFolder] under the same name; nil when something there has it already, as Android's provider.
+    func move(_ source: URL, into targetFolder: URL) -> URL? {
+        guard isDirectory(targetFolder), manager.fileExists(atPath: source.path) else { return nil }
+        let name = source.lastPathComponent
+        guard !has(targetFolder, name) else { return nil }
+        let target = targetFolder.appendingPathComponent(name, isDirectory: isDirectory(source))
+        return (try? moveItem(source, target)) != nil ? target : nil
+    }
+
+    func lastModified(_ url: URL) -> Int64 {
+        let date = (try? manager.attributesOfItem(atPath: url.path))?[.modificationDate] as? Date
+        return date.map { Int64($0.timeIntervalSince1970 * 1000) } ?? 0
+    }
+
+    /// Whether [url] is [root] or inside it: the plugin touches nothing outside the picked folder.
+    static func contains(root: URL, _ url: URL) -> Bool {
+        let base = root.standardizedFileURL.resolvingSymlinksInPath().path
+        let path = url.standardizedFileURL.resolvingSymlinksInPath().path
+        return path == base || path.hasPrefix(base.hasSuffix("/") ? base : base + "/")
+    }
+
+    static func sanitizeName(_ raw: String) -> String {
+        raw.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: "/", with: "_")
+    }
+
+    static func mimeType(of name: String) -> String? {
+        let ext = (name as NSString).pathExtension.lowercased()
+        return RecordingFormat.allCases.first { $0.fileExtension == ext }?.mimeType
+    }
+
+    /// A name exactly as listed, as Android's `findFile`: a change of case only is not a taken name.
+    private func has(_ folder: URL, _ name: String) -> Bool {
+        ((try? manager.contentsOfDirectory(atPath: folder.path)) ?? []).contains(name)
+    }
+
+    private func isDirectory(_ url: URL) -> Bool {
+        var directory: ObjCBool = false
+        return manager.fileExists(atPath: url.path, isDirectory: &directory) && directory.boolValue
+    }
+}

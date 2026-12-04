@@ -39,8 +39,8 @@ export const RECORDINGS_BACK_BUTTON_PRIORITY = 10;
 
 /**
  * «Ηχογραφήσεις», ported from the native `RecordingsActivity` (ClickUp 1amndjntq9a, PR 2a): the folder, the format,
- * the recorder with its timer, the recordings kept in the app, and the last 10 of mine. Managing, playing, sharing
- * and analysing them come in PR 3 and PR 4.
+ * the recorder with its timer, the recordings kept in the app, and the last 10 of mine. Managing them is the
+ * «Διαχείριση ηχογραφήσεων» page (PR 3); playing, sharing and analysing them come in PR 4.
  *
  * The page only shows the native session and forwards taps: leaving it, or the WebView going away, stops nothing.
  * Opened for a hymn, the route's `folder` (sub-folders joined by `/`), `matchPrefix` and `label` say where the
@@ -293,6 +293,11 @@ export class RecordingsPage implements OnInit, OnDestroy {
       this.transloco.translate('recordings_delete_cancel_button'),
     );
     if (confirmed) void this.recordings.plugin.deletePending({ id: recording.id });
+  }
+
+  /** «Διαχείριση ηχογραφήσεων»: the picked folder's recordings and sub-folders (PR 3). */
+  openManager(): void {
+    void this.nav.navigateForward('/recordings/manage');
   }
 
   /** Back: with a recording running, stop and save, discard, or stay (the native exit dialog). */

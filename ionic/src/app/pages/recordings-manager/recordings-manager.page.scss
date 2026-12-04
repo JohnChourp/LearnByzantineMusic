@@ -1,0 +1,36 @@
+:where(p, h3) {
+  margin: 0;
+}
+
+.manager-subtitle {
+  margin-bottom: 12px;
+  color: var(--lbm-text-secondary);
+}
+
+.manager-problem {
+  margin-bottom: 12px;
+}
+
+.manager-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.manager-breadcrumb {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.manager-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.manager-name {
+  overflow-wrap: anywhere;
+}
