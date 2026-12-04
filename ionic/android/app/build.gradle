@@ -1,4 +1,5 @@
 apply plugin: 'com.android.application'
+apply plugin: 'org.jetbrains.kotlin.android'
 
 android {
     namespace = "com.johnchourp.learnbyzantinemusic.app"
@@ -34,6 +35,13 @@ android {
     }
 }
 
+// The recorder's Kotlin targets the Java level Capacitor sets (capacitor.build.gradle).
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21
+    }
+}
+
 // Release builds stay off until subtask 13 (1amndjntq9j). This project has the native app's applicationId but
 // not its versionCode (64 and up) or its signing, so a release build could neither update the native install nor
 // go to Google Play. Subtask 13 takes the version from the release scripts and removes this guard.
@@ -56,7 +64,12 @@ dependencies {
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
+    // The recorder (ClickUp 1amndjntq9a): the native app's session runs on coroutines and writes through SAF.
+    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:$kotlinxCoroutinesVersion"
+    implementation "androidx.documentfile:documentfile:$androidxDocumentFileVersion"
     testImplementation "junit:junit:$junitVersion"
+    // Android's org.json is a stub on the JVM; the recorder's sidecar tests need the real one, as in the native app.
+    testImplementation "org.json:json:20240303"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
     implementation project(':capacitor-cordova-android-plugins')

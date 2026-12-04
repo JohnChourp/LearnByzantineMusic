@@ -90,7 +90,7 @@ export function encodeSidecar(meta: RecordingMeta): string {
  * nothing. (The `org.json` library of the JVM unit tests reads a `null` as nothing; the phone is what
  * counts.) The native writer never writes `null`, so this matters only for a file edited by hand.
  */
-function optString(value: unknown): string {
+export function optString(value: unknown): string {
   if (value === undefined) return '';
   if (value === null) return 'null';
   return typeof value === 'string' ? value : typeof value === 'object' ? JSON.stringify(value) : String(value);

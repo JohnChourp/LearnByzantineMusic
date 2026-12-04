@@ -24,6 +24,8 @@
     <!-- The Ionic app (ClickUp 1amndjntq99): its own file of this phone's keys, the keys of the files above
          (app-prefs.ts, DEVICE_GROUP), and the recordings index in SQLite with its companion files. -->
     <exclude domain="sharedpref" path="lbm_device.xml" />
+    <!-- The recorder's queue of finished saves (ClickUp 1amndjntq9a): recording URIs of this phone's folder. -->
+    <exclude domain="sharedpref" path="recorder_native.xml" />
     <exclude domain="database" path="recordings_indexSQLite.db" />
     <exclude domain="database" path="recordings_indexSQLite.db-wal" />
     <exclude domain="database" path="recordings_indexSQLite.db-shm" />

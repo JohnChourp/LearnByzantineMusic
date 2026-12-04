@@ -43,7 +43,13 @@ const steps = [
   ['unit tests', 'npm', ['run', 'test:unit'], ionicDir],
   ['web build', 'npm', ['run', 'build'], ionicDir],
   ['cap sync', 'npx', ['cap', 'sync'], ionicDir],
-  ['android debug build', './gradlew', ['--no-daemon', '--max-workers=1', 'assembleDebug'], join(ionicDir, 'android')],
+  // assembleDebug and testDebugUnitTest in one run: the recorder's JVM tests (ClickUp 1amndjntq9a) are in the gate.
+  [
+    'android debug build and unit tests',
+    './gradlew',
+    ['--no-daemon', '--max-workers=1', 'assembleDebug', 'testDebugUnitTest'],
+    join(ionicDir, 'android'),
+  ],
 ];
 if (!args.has('--skip-ios')) {
   steps.push([
