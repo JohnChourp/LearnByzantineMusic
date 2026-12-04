@@ -4,6 +4,8 @@ import { expect, test } from '@playwright/test';
 // sounds and is timed, the metronome runs on the audio clock, and the results export as JSON. The real
 // numbers come from the phones; this only proves the page works end to end.
 test('the audio PoC opens from home, plays, times and exports', async ({ page }) => {
+  // The first-launch language choice is done (ClickUp 1amndjntq98); it is tested in app.spec.ts.
+  await page.addInitScript(() => localStorage.setItem('CapacitorStorage.app_language_onboarding_completed', 'true'));
   await page.goto('/');
   await page.getByTestId('open-audio-poc').click();
   await expect(page.getByTestId('poc-platform')).toBeVisible();

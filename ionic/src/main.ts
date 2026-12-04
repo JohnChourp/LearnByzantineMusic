@@ -1,9 +1,12 @@
+import { inject, provideAppInitializer } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { RouteReuseStrategy, provideRouter, withComponentInputBinding } from '@angular/router';
 import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular';
 
 import { AppComponent } from './app/app.component';
 import { routes } from './app/app.routes';
+import { LanguageFlow } from './app/i18n/language-flow';
+import { provideAppTransloco } from './app/i18n/transloco';
 
 bootstrapApplication(AppComponent, {
   providers: [
@@ -11,5 +14,8 @@ bootstrapApplication(AppComponent, {
     // Material look on Android and on the iPhone alike (decision 9 of subtask 00: same look as the native app).
     provideIonicAngular({ mode: 'md' }),
     provideRouter(routes, withComponentInputBinding()),
+    provideAppTransloco(),
+    // The saved language before the first screen, as the native BaseActivity sets the locale before it inflates.
+    provideAppInitializer(() => inject(LanguageFlow).applySavedLanguage()),
   ],
 });

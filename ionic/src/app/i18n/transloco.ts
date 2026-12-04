@@ -1,0 +1,68 @@
+import { type EnvironmentProviders, Injectable, isDevMode } from '@angular/core';
+import {
+  type Translation,
+  type TranslocoLoader,
+  type TranslocoTranspiler,
+  type TranspileParams,
+  provideTransloco,
+  provideTranslocoTranspiler,
+} from '@jsverse/transloco';
+
+import { LANGUAGE_ENGLISH, LANGUAGE_GREEK } from '../settings/app-language';
+
+import { androidString, pluralQuantity } from './android-format';
+
+/**
+ * The texts ship inside the app, as the native resources do: each language is its own lazily loaded chunk,
+ * generated from `strings.xml` by `scripts/convert-strings.mjs`, so nothing is fetched over the network.
+ */
+@Injectable({ providedIn: 'root' })
+export class BundledStringsLoader implements TranslocoLoader {
+  getTranslation(lang: string): Promise<Translation> {
+    return lang === LANGUAGE_ENGLISH
+      ? import('./strings/en.json').then((m) => m.default)
+      : import('./strings/el.json').then((m) => m.default);
+  }
+}
+
+/**
+ * Android's formatting instead of Transloco's `{{ }}`: `translate(key, { args: [a, b] })` is
+ * `getString(id, a, b)`, and `translate(key)` is `getString(id)`, which leaves the text as it is.
+ */
+@Injectable({ providedIn: 'root' })
+export class AndroidFormatTranspiler implements TranslocoTranspiler {
+  transpile({ value, params }: TranspileParams): unknown {
+    if (typeof value !== 'string') {
+      return value;
+    }
+    const args = params?.['args'];
+    return androidString(value, Array.isArray(args) ? args : undefined);
+  }
+}
+
+/** The key of the quantity of the `<plurals>` [key] that Android picks for [count]. */
+export function pluralKey(key: string, count: number): string {
+  return `${key}.${pluralQuantity(count)}`;
+}
+
+/** `getQuantityString(id, count, count)`, the way the native screens call it: the count is also the argument. */
+export function pluralParams(count: number): { args: [number] } {
+  return { args: [count] };
+}
+
+export function provideAppTransloco(): EnvironmentProviders[] {
+  return [
+    ...provideTransloco({
+      config: {
+        availableLangs: [LANGUAGE_GREEK, LANGUAGE_ENGLISH],
+        defaultLang: LANGUAGE_GREEK,
+        fallbackLang: LANGUAGE_GREEK,
+        reRenderOnLangChange: true,
+        prodMode: !isDevMode(),
+        missingHandler: { logMissingKey: true, useFallbackTranslation: false, allowEmpty: false },
+      },
+      loader: BundledStringsLoader,
+    }),
+    provideTranslocoTranspiler(AndroidFormatTranspiler),
+  ];
+}

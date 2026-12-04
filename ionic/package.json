@@ -12,7 +12,7 @@
     "build": "ng build",
     "build:poc": "npm run build:worklets && ng build --configuration development && npx cap sync",
     "watch": "ng build --watch --configuration development",
-    "lint": "npm run eslint && npm run typecheck:e2e && npm run typecheck:worklets && npm run prettier -- --check",
+    "lint": "npm run eslint && npm run typecheck:e2e && npm run typecheck:worklets && npm run prettier -- --check && npm run i18n:check",
     "lint:fix": "npm run eslint -- --fix && npm run prettier -- --write",
     "eslint": "ng lint --max-warnings 0",
     "prettier": "prettier \"**/*.{ts,html}\"",
@@ -25,7 +25,9 @@
     "android:open": "npx cap open android",
     "ios:open": "npx cap open ios",
     "verify:local": "node ./scripts/verify-local.mjs",
-    "typecheck:worklets": "tsc -p tsconfig.worklets.json"
+    "typecheck:worklets": "tsc -p tsconfig.worklets.json",
+    "i18n": "node ./scripts/convert-strings.mjs",
+    "i18n:check": "node ./scripts/convert-strings.mjs --check && node --test scripts/convert-strings.test.mjs"
   },
   "prettier": "@ionic/prettier-config",
   "dependencies": {
@@ -39,7 +41,9 @@
     "@capacitor/app": "8.1.2",
     "@capacitor/core": "8.6.2",
     "@capacitor/ios": "8.6.2",
+    "@capacitor/preferences": "8.0.1",
     "@ionic/angular": "9.0.13",
+    "@jsverse/transloco": "8.4.0",
     "ionicons": "^8.1.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
