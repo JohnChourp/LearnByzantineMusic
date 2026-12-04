@@ -1,4 +1,5 @@
 import { DOCUMENT, Injectable, inject } from '@angular/core';
+import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { Preferences } from '@capacitor/preferences';
 
 import { PALETTES, type PaletteName, paletteVariables } from '../theme/palette';
@@ -21,6 +22,13 @@ export const THEME_MODES: readonly AppThemeMode[] = ['light', 'dark', 'high_cont
 export const DEFAULT_THEME_MODE: AppThemeMode = 'light';
 export const LEGACY_FOLLOW_DEVICE = 'system';
 export const THEME_MODE_KEY = 'app_theme_mode';
+
+/**
+ * The page ground of the theme last painted, kept in the WebView's own storage, which a script in `index.html`
+ * reads synchronously, before any style loads: the device's preferences can only be read once the app runs, and
+ * until then a dark theme would start on a white page. The native app avoids that flash with `values-night`.
+ */
+export const PAGE_GROUND_HINT_KEY = 'lbm-theme-page-ground';
 
 /** The class on `<html>` for each mode, for styles that differ by more than a colour. */
 export const THEME_CLASSES: Readonly<Record<AppThemeMode, string>> = {
@@ -89,14 +97,35 @@ export class AppTheme {
     return mode;
   }
 
-  /** Paints [mode]: the palette's CSS variables, the mode's class and the browser's own colour scheme. */
+  /**
+   * Paints [mode]: the palette's CSS variables, the mode's class, the page ground under the system bars, the
+   * browser's own colour scheme and, on a phone, the system bars' icons, as the native `paintSystemBars` does.
+   */
   apply(mode: AppThemeMode): void {
+    const palette = PALETTES[paletteName(mode)];
     const root = this.document.documentElement;
-    for (const [name, value] of Object.entries(paletteVariables(PALETTES[paletteName(mode)]))) {
+    for (const [name, value] of Object.entries(paletteVariables(palette))) {
       root.style.setProperty(name, value);
     }
     root.classList.remove(...Object.values(THEME_CLASSES));
     root.classList.add(THEME_CLASSES[mode]);
     root.style.colorScheme = isDarkMode(mode) ? 'dark' : 'light';
+    root.style.backgroundColor = palette.pageBg;
+    try {
+      this.document.defaultView?.localStorage.setItem(PAGE_GROUND_HINT_KEY, palette.pageBg);
+    } catch {
+      // Without the hint the next launch only starts on the default ground; the theme itself is painted.
+    }
+    void this.paintSystemBars(isDarkMode(mode));
+  }
+
+  /** Light icons on a dark theme, dark icons on the light one, on both bars. */
+  private async paintSystemBars(dark: boolean): Promise<void> {
+    if (!Capacitor.isNativePlatform()) return;
+    try {
+      await SystemBars.setStyle({ style: dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light });
+    } catch (error) {
+      console.error('The system bars could not be styled.', error);
+    }
   }
 }

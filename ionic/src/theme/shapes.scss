@@ -1,4 +1,5 @@
 // The native XML shape drawables (ClickUp 1amndjntq98), as classes on the palette's colours. 1 dp is 1 CSS px.
+@use 'native-colors' as native;
 
 // `first_mode_theory_card_bg`.
 .lbm-card {
@@ -7,17 +8,17 @@
   border-radius: 20px;
 }
 
-// `first_mode_theory_callout_bg`. Its border has no palette token (no Compose surface draws one): these are
+// `first_mode_theory_callout_bg`. Its border has no palette token (no Compose surface draws one): it is
 // `first_mode_theory_callout_border` of `values/colors.xml` and, for both dark themes, of `values-night`.
 .lbm-callout {
   background: var(--lbm-primary-container);
-  border: 1px solid #e0ba88;
+  border: 1px solid native.$callout-border-light;
   border-radius: 16px;
 }
 
 .lbm-theme-dark .lbm-callout,
 .lbm-theme-high-contrast .lbm-callout {
-  border-color: #6b563c;
+  border-color: native.$callout-border-night;
 }
 
 // `first_mode_theory_hero_bg`: Android's angle 315 runs from the top left to the bottom right.
@@ -30,6 +31,6 @@
 // `eight_modes_spinner_bg`, the search field of the pages menu: the card's colour with its own blue stroke.
 .lbm-search-field {
   background: var(--lbm-surface);
-  border: 1px solid #97b9e8;
+  border: 1px solid native.$search-field-stroke;
   border-radius: 8px;
 }

@@ -14,6 +14,9 @@ export type ColorToken = { [K in keyof LbmPalette]: LbmPalette[K] extends string
 
 export const PALETTES: Readonly<Record<PaletteName, LbmPalette>> = palettes;
 
+/** A colour as its three channels, 0–255, not rounded: what a contrast ratio is measured on. */
+export type Rgb = readonly [number, number, number];
+
 /** `#RRGGBB` as its three channels, 0–255. */
 export function rgb(hex: string): [number, number, number] {
   const match = /^#([0-9A-Fa-f]{2})([0-9A-Fa-f]{2})([0-9A-Fa-f]{2})$/.exec(hex);
@@ -21,7 +24,7 @@ export function rgb(hex: string): [number, number, number] {
   return [parseInt(match[1], 16), parseInt(match[2], 16), parseInt(match[3], 16)];
 }
 
-function toHex(channels: readonly number[]): string {
+export function toHex(channels: readonly number[]): string {
   return `#${channels.map((c) => Math.round(c).toString(16).padStart(2, '0').toUpperCase()).join('')}`;
 }
 
@@ -37,6 +40,32 @@ export function ionicTint(hex: string): string {
 /** `brownSoft` → `--lbm-brown-soft`. */
 export function tokenVariable(token: string): string {
   return `--lbm-${token.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
+}
+
+/** [from] moved toward [to] by [amount] (0–1), each channel rounded: Ionic's `mix`. */
+function mix(from: string, to: string, amount: number): string {
+  const [a, b] = [rgb(from), rgb(to)];
+  return toHex(a.map((c, i) => c + (b[i] - c) * amount));
+}
+
+/** The steps Ionic's own components draw with, 50 to 950. */
+export const IONIC_STEPS: readonly number[] = Array.from({ length: 19 }, (_, i) => (i + 1) * 50);
+
+/**
+ * Ionic's stepped colours for [text] on [background], as its colour generator makes them: a text step is the
+ * text moved toward the background by step/1000, a background step the reverse. Ionic's components read these
+ * (an alert's title is text step 150, its message step 450), and left unset they fall back to greys made for
+ * black text on white.
+ */
+export function ionicSteps(text: string, background: string): Record<string, string> {
+  const steps: Record<string, string> = {};
+  for (const step of IONIC_STEPS) {
+    steps[`--ion-text-color-step-${step}`] = mix(text, background, step / 1000);
+    steps[`--ion-background-color-step-${step}`] = mix(background, text, step / 1000);
+    // The older name of the background steps, which some components still read first.
+    steps[`--ion-color-step-${step}`] = steps[`--ion-background-color-step-${step}`];
+  }
+  return steps;
 }
 
 function ionicColor(name: string, color: string, contrast: string): Record<string, string> {
@@ -75,21 +104,22 @@ export function paletteVariables(palette: LbmPalette): Record<string, string> {
     '--ion-toolbar-background': palette.surface,
     '--ion-toolbar-color': palette.textPrimary,
     '--ion-border-color': palette.outline,
+    ...ionicSteps(palette.textPrimary, palette.pageBg),
   };
 }
 
-/** WCAG 2.1 relative luminance, with the native `Wcag`'s own constants. */
-export function luminance(hex: string): number {
+/** WCAG 2.1 relative luminance, with the native `Wcag`'s own constants, on unrounded channels as Compose. */
+export function luminance(color: string | Rgb): number {
   const channel = (c: number) => {
     const v = c / 255;
     return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
   };
-  const [r, g, b] = rgb(hex);
+  const [r, g, b] = typeof color === 'string' ? rgb(color) : color;
   return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
 }
 
 /** WCAG 2.1 contrast ratio, from 1 to 21. */
-export function contrast(a: string, b: string): number {
+export function contrast(a: string | Rgb, b: string | Rgb): number {
   const [la, lb] = [luminance(a), luminance(b)];
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
@@ -97,10 +127,13 @@ export function contrast(a: string, b: string): number {
 /** WCAG AA for normal-size text. */
 export const TEXT_AA = 4.5;
 
-/** [color] at [alpha] over the opaque [background], flattened to the colour that reaches the screen. */
-export function compositeOver(color: string, alpha: number, background: string): string {
+/**
+ * [color] at [alpha] over the opaque [background], flattened, with float channels as Compose's `compositeOver`:
+ * the native contrast tests measure this unrounded colour, so the specs do too.
+ */
+export function compositeOver(color: string, alpha: number, background: string): Rgb {
   const [front, back] = [rgb(color), rgb(background)];
-  return toHex(front.map((c, i) => c * alpha + back[i] * (1 - alpha)));
+  return [0, 1, 2].map((i) => front[i] * alpha + back[i] * (1 - alpha)) as unknown as Rgb;
 }
 
 /** The four kinds of day of the Ημερολόγιο, as the native `CalendarCelebrationType`. */
@@ -122,8 +155,8 @@ export interface CelebrationColors {
   accent: string;
   title: string;
   description: string;
-  /** The badge's fill: the accent at {@link BADGE_TINT_ALPHA} over the card. */
-  badgeFill: string;
+  /** The badge's fill: the accent at {@link BADGE_TINT_ALPHA} over the card, unrounded; `toHex` to paint it. */
+  badgeFill: Rgb;
 }
 
 /** `celebrationColors`: one card type in one palette. A normal day's badge reads in the secondary text. */

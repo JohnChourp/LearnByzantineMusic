@@ -1,7 +1,8 @@
-// The font the native app ships, `res/font/noto_sans_byzantine_music.ttf`, copied by `scripts/native-theme.mjs`.
+// The font the native app ships, `res/font/noto_sans_byzantine_music.ttf`, copied by `scripts/native-theme.mjs`. A
+// relative URL: the build bundles the file and finds it whatever the base href.
 @font-face {
   font-family: 'Noto Sans Byzantine Music';
-  src: url('/assets/fonts/noto_sans_byzantine_music.ttf') format('truetype');
+  src: url('../assets/fonts/noto_sans_byzantine_music.ttf') format('truetype');
   font-display: swap;
   unicode-range: U+1D000-1D0FF;
 }

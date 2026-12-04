@@ -5,6 +5,14 @@
     <title>LearnByzantineMusic</title>
 
     <base href="/" />
+    <!-- The ground of the theme last painted, before any style loads, so a dark theme never starts white
+         (AppTheme, PAGE_GROUND_HINT_KEY; ClickUp 1amndjntq98). -->
+    <script>
+      try {
+        var ground = localStorage.getItem('lbm-theme-page-ground');
+        if (/^#[0-9A-Fa-f]{6}$/.test(ground || '')) document.documentElement.style.backgroundColor = ground;
+      } catch (e) {}
+    </script>
 
     <meta name="color-scheme" content="light dark" />
     <meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1.0" />

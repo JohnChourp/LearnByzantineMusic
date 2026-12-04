@@ -64,3 +64,20 @@ test('«Όπως η συσκευή» of an older version becomes, once, what the
   await page.reload();
   await expect(page.locator('html')).toHaveClass(/lbm-theme-dark/);
 });
+
+test('a dark theme starts on its own ground and draws dialogs in its own text colours', async ({ page }) => {
+  // The first launch's language dialog, in the dark theme.
+  await page.addInitScript((prefix) => localStorage.setItem(`${prefix}app_theme_mode`, 'dark'), PREFIX);
+  await page.goto('/');
+  const selection = page.locator('ion-alert.lbm-language-selection');
+  await expect(selection.locator('.alert-title')).toHaveCSS('color', rgbOf(palettes.dark.textPrimary));
+  await expect(selection.locator('.alert-message')).toHaveCSS('color', rgbOf(palettes.dark.textSecondary));
+  await expect(selection.locator('.alert-wrapper')).toHaveCSS('background-color', rgbOf(palettes.dark.surface));
+
+  // The ground is kept for the next launch, which paints it before any style loads.
+  expect(await page.evaluate(() => localStorage.getItem('lbm-theme-page-ground'))).toBe(palettes.dark.pageBg);
+  await page.route('**/*.css', (route) => route.abort());
+  await page.route('**/*.js', (route) => route.abort());
+  await page.reload();
+  await expect(page.locator('html')).toHaveCSS('background-color', rgbOf(palettes.dark.pageBg));
+});

@@ -1,0 +1,9 @@
+// The native `AlertDialog`'s text: the title in the primary text colour, the message in the secondary one, in
+// every theme (ClickUp 1amndjntq98). Ionic's own greys for them are steps of the text colour, which are fainter.
+ion-alert .alert-head .alert-title {
+  color: var(--lbm-text-primary);
+}
+
+ion-alert .alert-wrapper .alert-message {
+  color: var(--lbm-text-secondary);
+}

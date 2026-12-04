@@ -7,12 +7,14 @@
 //   `src/app/theme/drawables.json` lists each one with its density and size in pixels: a `drawable` image is
 //   1 dp per pixel (mdpi), a `drawable-nodpi` one is never scaled.
 // - The font `res/font/noto_sans_byzantine_music.ttf` is copied to `src/assets/fonts/`.
+// - The colours the XML shapes use outside the palette become `src/theme/_native-colors.scss`, and the vector
+//   `ic_arrow_drop_down_24` becomes `src/assets/icons/ic_arrow_drop_down_24.svg`.
 //
 //   node scripts/native-theme.mjs           write all of it
 //   node scripts/native-theme.mjs --check   write nothing; fail when anything differs from the native sources
 //
-// The XML drawables are not copied: the four shapes are CSS classes (`src/theme/shapes.scss`), the drop-down
-// arrow is an SVG, and the launcher and notification icons belong to the platform projects.
+// The four XML shapes are CSS classes (`src/theme/shapes.scss`) on those colours; the launcher and notification
+// icons belong to the platform projects.
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,6 +26,9 @@ const paletteFile = join(appDir, 'java', 'com', 'johnchourp', 'learnbyzantinemus
 const themeDir = join(ionicDir, 'src', 'app', 'theme');
 const drawablesDir = join(ionicDir, 'src', 'assets', 'drawables');
 const fontsDir = join(ionicDir, 'src', 'assets', 'fonts');
+const iconsDir = join(ionicDir, 'src', 'assets', 'icons');
+const nativeColorsFile = join(ionicDir, 'src', 'theme', '_native-colors.scss');
+const VECTORS = ['ic_arrow_drop_down_24'];
 const FONT = 'noto_sans_byzantine_music.ttf';
 const PALETTES = ['light', 'dark', 'highContrast'];
 const DENSITIES = [
@@ -66,6 +71,45 @@ export function readPalettes(kotlin) {
   return palettes;
 }
 
+/** `<color name="[name]">` of a `colors.xml`, as `#RRGGBB`; an opaque one only. */
+export function xmlColor(xml, name, file) {
+  const value = new RegExp(`<color name="${name}">#([0-9A-Fa-f]{8})</color>`).exec(xml)?.[1];
+  if (!value) throw new Error(`${file}: no colour ${name}`);
+  if (value.slice(0, 2).toUpperCase() !== 'FF') throw new Error(`${file}: ${name} is not opaque`);
+  return `#${value.slice(2).toUpperCase()}`;
+}
+
+/** The literal stroke colour of a shape drawable, as `#RRGGBB`. */
+export function shapeStroke(xml, file) {
+  const value = /<stroke[^>]*android:color="#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})"/.exec(xml)?.[1];
+  if (!value) throw new Error(`${file}: no literal stroke colour`);
+  if (value.length === 8 && value.slice(0, 2).toUpperCase() !== 'FF') throw new Error(`${file}: a translucent stroke`);
+  return `#${value.slice(-6).toUpperCase()}`;
+}
+
+/** A vector drawable of one filled path as SVG; anything richer is refused rather than drawn wrong. */
+export function vectorToSvg(xml, file) {
+  const attr = (name) => new RegExp(`android:${name}="([^"]*)"`).exec(xml)?.[1];
+  const [width, height, viewportWidth, viewportHeight] = ['width', 'height', 'viewportWidth', 'viewportHeight'].map(
+    (name) => attr(name),
+  );
+  const paths = [...xml.matchAll(/<path\b([^>]*)\/>/g)].map(([, attributes]) => attributes);
+  if (paths.length !== 1 || /<(group|clip-path|gradient)\b/.test(xml)) throw new Error(`${file}: not a single path`);
+  const fill = /android:fillColor="#([0-9A-Fa-f]{6})"/.exec(paths[0])?.[1];
+  const data = /android:pathData="([^"]*)"/.exec(paths[0])?.[1];
+  if (!fill || !data || /android:(strokeColor|fillAlpha|fillType)=/.test(paths[0])) {
+    throw new Error(`${file}: the path is not a plain opaque fill`);
+  }
+  if (![width, height].every((v) => /^\d+dp$/.test(v ?? '')) || !viewportWidth || !viewportHeight) {
+    throw new Error(`${file}: no size in dp or no viewport`);
+  }
+  return (
+    `<!-- Generated from res/drawable/${file.split('/').pop()} by scripts/native-theme.mjs. -->\n` +
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${parseInt(width, 10)}" height="${parseInt(height, 10)}" ` +
+    `viewBox="0 0 ${viewportWidth} ${viewportHeight}"><path fill="#${fill.toUpperCase()}" d="${data}"/></svg>\n`
+  );
+}
+
 /** Width and height of a PNG, from its IHDR chunk. */
 export function pngSize(bytes, file) {
   const signature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
@@ -103,8 +147,30 @@ function main() {
   outputs.push([join(themeDir, 'drawables.json'), Buffer.from(`${JSON.stringify(index, null, 2)}\n`)]);
   outputs.push([join(fontsDir, FONT), readFileSync(join(resDir, 'font', FONT))]);
 
+  for (const name of VECTORS) {
+    const file = join(resDir, 'drawable', `${name}.xml`);
+    outputs.push([join(iconsDir, `${name}.svg`), Buffer.from(vectorToSvg(readFileSync(file, 'utf8'), file))]);
+  }
+  const lightColors = join(resDir, 'values', 'colors.xml');
+  const nightColors = join(resDir, 'values-night', 'colors.xml');
+  const spinner = join(resDir, 'drawable', 'eight_modes_spinner_bg.xml');
+  const calloutBorder = 'first_mode_theory_callout_border';
+  outputs.push([
+    nativeColorsFile,
+    Buffer.from(
+      [
+        '// Generated by scripts/native-theme.mjs from the native resources; do not edit.',
+        '// The colours the XML shapes use that the palette has no token for (src/theme/shapes.scss).',
+        `$callout-border-light: ${xmlColor(readFileSync(lightColors, 'utf8'), calloutBorder, lightColors)};`,
+        `$callout-border-night: ${xmlColor(readFileSync(nightColors, 'utf8'), calloutBorder, nightColors)};`,
+        `$search-field-stroke: ${shapeStroke(readFileSync(spinner, 'utf8'), spinner)};`,
+        '',
+      ].join('\n'),
+    ),
+  ]);
+
   const problems = [];
-  for (const dir of [drawablesDir, fontsDir]) {
+  for (const dir of [drawablesDir, fontsDir, iconsDir]) {
     let present = [];
     try {
       present = readdirSync(dir);
@@ -139,7 +205,7 @@ function main() {
   }
   console.log(
     `${check ? 'Checked' : 'Wrote'} ${PALETTES.length} palettes of ${Object.keys(palettes.light).length} tokens, ` +
-      `${Object.keys(index).length} drawables and the font.`,
+      `${Object.keys(index).length} drawables, ${VECTORS.length} vector, the shapes' colours and the font.`,
   );
 }
 

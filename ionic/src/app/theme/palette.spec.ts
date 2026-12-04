@@ -2,12 +2,14 @@ import {
   CELEBRATION_TYPES,
   type LbmPalette,
   PALETTES,
+  type Rgb,
   type PaletteName,
   TEXT_AA,
   celebrationColors,
   compositeOver,
   contrast,
   ionicShade,
+  ionicSteps,
   ionicTint,
   luminance,
   paletteVariables,
@@ -46,8 +48,11 @@ function genusPairs(p: LbmPalette): [string, string, string][] {
   ];
 }
 
+/** A described pair of colours: text, then what it sits on. */
+type Pair = [string, string | Rgb, string | Rgb];
+
 /** Every pair below [threshold], described; empty when all of them pass. */
-function failures(pairs: [string, string, string][], threshold = TEXT_AA): string[] {
+function failures(pairs: Pair[], threshold = TEXT_AA): string[] {
   return pairs
     .map(([what, a, b]) => [what, contrast(a, b)] as const)
     .filter(([, ratio]) => ratio < threshold)
@@ -140,7 +145,7 @@ describe('the palettes', () => {
 describe('the calendar celebration cards', () => {
   it('are readable in every palette', () => {
     const pairs = palettes.flatMap(([name, p]) =>
-      CELEBRATION_TYPES.flatMap((type): [string, string, string][] => {
+      CELEBRATION_TYPES.flatMap((type): Pair[] => {
         const c = celebrationColors(type, p);
         return [
           [`${name}/${type}: title on card`, c.title, c.background],
@@ -197,6 +202,22 @@ describe('the CSS variables of a palette', () => {
   it('makes shades and tints as Ionic does', () => {
     expect(ionicShade('#3880FF')).toBe('#3171E0');
     expect(ionicTint('#3880FF')).toBe('#4C8DFF');
-    expect(compositeOver('#000000', 0.5, '#FFFFFF')).toBe('#808080');
+    expect(compositeOver('#000000', 0.5, '#FFFFFF')).toEqual([127.5, 127.5, 127.5]);
+  });
+
+  it('makes the stepped colours as Ionic does, so its components follow the palette', () => {
+    // Ionic's own md dark palette: white text on #121212.
+    const steps = ionicSteps('#FFFFFF', '#121212');
+    expect(steps['--ion-text-color-step-50']).toBe('#F3F3F3');
+    expect(steps['--ion-text-color-step-150']).toBe('#DBDBDB');
+    expect(steps['--ion-background-color-step-50']).toBe('#1E1E1E');
+    expect(steps['--ion-color-step-50']).toBe('#1E1E1E');
+    expect(Object.keys(steps)).toHaveLength(57);
+
+    // An alert's title is text step 150 on the overlay: readable in every palette.
+    for (const [name, p] of palettes) {
+      const title = paletteVariables(p)['--ion-text-color-step-150'];
+      expect(contrast(title, p.surface), name).toBeGreaterThanOrEqual(TEXT_AA);
+    }
   });
 });

@@ -7,6 +7,7 @@ import {
   AppTheme,
   DEFAULT_THEME_MODE,
   LEGACY_FOLLOW_DEVICE,
+  PAGE_GROUND_HINT_KEY,
   THEME_CLASSES,
   THEME_MODES,
   THEME_MODE_KEY,
@@ -106,12 +107,15 @@ describe('AppTheme', () => {
     expect(root.style.getPropertyValue('--lbm-page-bg')).toBe(PALETTES.highContrast.pageBg);
     expect(root.style.getPropertyValue('--ion-background-color')).toBe(PALETTES.highContrast.pageBg);
     expect(root.style.colorScheme).toBe('dark');
+    expect(root.style.backgroundColor).toBe('rgb(0, 0, 0)');
+    expect(localStorage.getItem(PAGE_GROUND_HINT_KEY)).toBe(PALETTES.highContrast.pageBg);
 
     theme.apply('light');
     expect(root.classList.contains(THEME_CLASSES.high_contrast)).toBe(false);
     expect(root.classList.contains(THEME_CLASSES.light)).toBe(true);
     expect(root.style.getPropertyValue('--lbm-page-bg')).toBe(PALETTES.light.pageBg);
     expect(root.style.colorScheme).toBe('light');
+    expect(localStorage.getItem(PAGE_GROUND_HINT_KEY)).toBe(PALETTES.light.pageBg);
   });
 
   it('starts light when the saved theme cannot be read', async () => {
