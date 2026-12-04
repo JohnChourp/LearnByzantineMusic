@@ -45,3 +45,15 @@ test('the first launch asks for a language and confirms it in that language', as
   await expect(page.locator('ion-alert')).toHaveCount(0);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });
+
+// «Ηχογραφήσεις» (ClickUp 1amndjntq9a): opened from the home; the browser has no recorder, and says so.
+test('the recordings page opens from the home and does not record in a browser', async ({ page }) => {
+  await page.addInitScript((key) => localStorage.setItem(key, 'true'), ONBOARDING_DONE);
+  await page.goto('/');
+  await page.getByTestId('open-recordings').click();
+  await expect(page.locator('app-recordings ion-title')).toHaveText('Ηχογραφήσεις');
+  await expect(page.getByTestId('recordings-unavailable')).toBeVisible();
+  await expect(page.getByTestId('recordings-start')).toHaveCount(0);
+  await page.getByTestId('recordings-back').click();
+  await expect(page.getByTestId('skeleton-note')).toBeVisible();
+});

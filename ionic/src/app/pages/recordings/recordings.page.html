@@ -1,0 +1,135 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button
+        data-testid="recordings-back"
+        [attr.aria-label]="'recordings_manage_back' | transloco"
+        (click)="back()"
+      >
+        <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>{{ 'recordings_page_title' | transloco }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <p class="lbm-body-medium recordings-subtitle">{{ 'recordings_subtitle' | transloco }}</p>
+
+  @if (!available) {
+  <!-- The iPhone records with PR 2b; the browser of the tests never does. -->
+  <p class="lbm-body-medium" data-testid="recordings-unavailable">{{ 'recordings_error_start' | transloco }}</p>
+  } @else {
+  <section class="recordings-section" aria-labelledby="recordings-folder-title">
+    <h2 class="lbm-title-medium" id="recordings-folder-title">{{ 'recordings_section_folder' | transloco }}</h2>
+    <p class="lbm-body-medium" data-testid="recordings-folder">
+      @if (folderInfo()?.usable) { {{ 'recordings_folder_status_ready' | transloco }} @if (folderInfo()?.name) { · {{
+      folderInfo()?.name }} } } @else { {{ 'recordings_folder_status_missing' | transloco }} }
+    </p>
+    <ion-button fill="outline" data-testid="recordings-choose-folder" [disabled]="active()" (click)="chooseFolder()">
+      <ion-icon slot="start" name="folder-open"></ion-icon>
+      {{ 'recordings_change_folder' | transloco }}
+    </ion-button>
+    <ion-select
+      data-testid="recordings-format"
+      interface="popover"
+      [label]="'recordings_format_label' | transloco"
+      [value]="format()"
+      [disabled]="active()"
+      (ionChange)="chooseFormat($event.detail.value)"
+    >
+      @for (option of formats; track option.name) {
+      <ion-select-option [value]="option.name">{{ option.labelKey | transloco }}</ion-select-option>
+      }
+    </ion-select>
+  </section>
+
+  <section class="recordings-section" aria-labelledby="recordings-record-title">
+    <h2 class="lbm-title-medium" id="recordings-record-title">{{ 'recordings_section_record' | transloco }}</h2>
+    @if (targetLabel()) {
+    <p class="lbm-body-medium" data-testid="recordings-target">
+      {{ 'recordings_target_template' | transloco: { args: [targetLabel()] } }}
+    </p>
+    }
+    <p
+      class="lbm-headline-medium recordings-elapsed"
+      data-testid="recordings-elapsed"
+      role="timer"
+      [attr.aria-label]="'recordings_recording_elapsed_content_description' | transloco"
+    >
+      @if (phase() === 'RECORDING') {
+      <span
+        class="recordings-dot"
+        [attr.aria-label]="'recordings_recording_indicator_content_description' | transloco"
+      ></span>
+      } {{ elapsed() }}
+    </p>
+    <p class="lbm-body-medium" data-testid="recordings-status" aria-live="polite">{{ text(status()) }}</p>
+    <div class="recordings-controls">
+      @if (!capturing()) {
+      <ion-button data-testid="recordings-start" [disabled]="active()" (click)="start()">
+        <ion-icon slot="start" name="mic"></ion-icon>
+        {{ 'recordings_start' | transloco }}
+      </ion-button>
+      } @else { @if (phase() === 'RECORDING') {
+      <ion-button fill="outline" data-testid="recordings-pause" (click)="pause()">
+        <ion-icon slot="start" name="pause"></ion-icon>
+        {{ 'recordings_pause' | transloco }}
+      </ion-button>
+      } @else {
+      <ion-button fill="outline" data-testid="recordings-resume" (click)="resume()">
+        <ion-icon slot="start" name="play"></ion-icon>
+        {{ 'recordings_resume' | transloco }}
+      </ion-button>
+      }
+      <ion-button data-testid="recordings-stop" (click)="stop()">
+        <ion-icon slot="start" name="stop"></ion-icon>
+        {{ 'recordings_stop' | transloco }}
+      </ion-button>
+      }
+    </div>
+  </section>
+
+  @if (pending().length > 0) {
+  <section class="recordings-section" aria-labelledby="recordings-pending-title" data-testid="recordings-pending">
+    <h2 class="lbm-title-medium" id="recordings-pending-title">{{ 'recordings_pending_title' | transloco }}</h2>
+    <p class="lbm-body-medium">{{ 'recordings_pending_hint' | transloco }}</p>
+    <ul class="recordings-list">
+      @for (recording of pending(); track recording.id) {
+      <li class="recordings-row">
+        <div class="recordings-row__text">
+          <span class="lbm-body-large">{{ recording.baseName }}</span>
+          <span class="lbm-body-medium">{{ pendingCaption(recording) }}</span>
+        </div>
+        <ion-button fill="clear" [disabled]="recording.busy" (click)="savePending(recording)">
+          {{ 'recordings_pending_save' | transloco }}
+        </ion-button>
+        <ion-button fill="clear" color="danger" [disabled]="recording.busy" (click)="deletePending(recording)">
+          {{ 'recordings_action_delete_short' | transloco }}
+        </ion-button>
+      </li>
+      }
+    </ul>
+  </section>
+  }
+
+  <section class="recordings-section" aria-labelledby="recordings-recent-title" data-testid="recordings-recent">
+    <h2 class="lbm-title-medium" id="recordings-recent-title">{{ 'recordings_recent_title' | transloco }}</h2>
+    @if (recent().length === 0) {
+    <p class="lbm-body-medium">{{ 'recordings_list_empty' | transloco }}</p>
+    <p class="lbm-body-medium">{{ 'recordings_empty_hint' | transloco }}</p>
+    } @else {
+    <ul class="recordings-list">
+      @for (entry of recent(); track entry.uri) {
+      <li class="recordings-row">
+        <div class="recordings-row__text">
+          <span class="lbm-body-large">{{ entry.name }}</span>
+          <span class="lbm-body-medium">{{ entry.parentRelativePath }}</span>
+        </div>
+      </li>
+      }
+    </ul>
+    }
+  </section>
+  }
+</ion-content>

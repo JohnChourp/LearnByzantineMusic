@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The recorder's notification and toasts (ClickUp 1amndjntq9a), copied from the native app's strings.xml. -->
+<resources>
+    <string name="recordings_notification_channel_name">Ηχογράφηση</string>
+    <string name="recordings_notification_channel_description">Η ηχογράφηση σε εξέλιξη, με Παύση και Στάση.</string>
+    <string name="recordings_notification_recording">Ηχογράφηση…</string>
+    <string name="recordings_notification_paused">Ηχογράφηση σε παύση</string>
+    <string name="recordings_notification_stop">Στάση</string>
+    <string name="recordings_pause">Παύση</string>
+    <string name="recordings_resume">Συνέχεια</string>
+    <string name="recordings_status_saving">Αποθήκευση ηχογράφησης...</string>
+    <string name="recordings_status_saved_template">Ηχογράφηση αποθηκεύτηκε: %1$s</string>
+    <string name="recordings_saved_ok">Η ηχογράφηση αποθηκεύτηκε επιτυχώς.</string>
+    <string name="recordings_error_start">Αποτυχία εκκίνησης ηχογράφησης.</string>
+    <string name="recordings_error_save">Αποτυχία αποθήκευσης ηχογράφησης.</string>
+    <string name="recordings_saved_as_wav_template">Η μετατροπή σε %1$s απέτυχε — αποθηκεύτηκε ως WAV: %2$s</string>
+    <string name="recordings_kept_in_app">Ο φάκελος δεν είναι διαθέσιμος — η ηχογράφηση κρατήθηκε στην εφαρμογή.</string>
+    <string name="recordings_target_template">Για τον ύμνο: %1$s</string>
+</resources>

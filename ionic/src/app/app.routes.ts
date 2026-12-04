@@ -12,6 +12,11 @@ export const routes: Routes = [
     path: 'showcase',
     loadComponent: () => import('./pages/showcase/showcase.page').then((m) => m.ShowcasePage),
   },
+  {
+    // «Ηχογραφήσεις» (ClickUp 1amndjntq9a); a hymn opens it with ?folder=&matchPrefix=&label=.
+    path: 'recordings',
+    loadComponent: () => import('./pages/recordings/recordings.page').then((m) => m.RecordingsPage),
+  },
   ...pocRoutes,
   {
     path: '**',
