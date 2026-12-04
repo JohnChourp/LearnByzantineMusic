@@ -25,10 +25,12 @@ export function practisedToday(practised: ReadonlySet<string>, today: LocalDate)
 
 /** The longest run of consecutive days there has ever been. */
 export function bestStreak(practised: ReadonlySet<string>): number {
-  const days = [...practised].flatMap((key) => {
-    const date = parseLocalDate(key);
-    return date == null ? [] : [toEpochDay(date)];
-  }).sort((a, b) => a - b);
+  const days = [...practised]
+    .flatMap((key) => {
+      const date = parseLocalDate(key);
+      return date == null ? [] : [toEpochDay(date)];
+    })
+    .sort((a, b) => a - b);
   let best = 0;
   let run = 0;
   let previous: number | null = null;

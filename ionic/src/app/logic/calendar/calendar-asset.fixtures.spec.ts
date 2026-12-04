@@ -5,7 +5,12 @@ import { resolve } from 'node:path';
 import fixture from '../fixtures/calendar-asset-digest.json';
 import { fixtureMismatches } from '../testing/fixture-match';
 
-import { type CalendarCelebration, type CalendarReadingText, CalendarRepository, parseCalendarDataset } from './celebrations';
+import {
+  type CalendarCelebration,
+  type CalendarReadingText,
+  CalendarRepository,
+  parseCalendarDataset,
+} from './celebrations';
 
 /**
  * The shipped εορτολόγιο (`app/src/main/assets`) read by the port: the same days, readings and month
@@ -20,7 +25,9 @@ describe('the shipped εορτολόγιο against the Kotlin digest', () => {
   const dataset = parseCalendarDataset(bytes.toString('utf8'));
   const sha256 = (value: string | Buffer) => createHash('sha256').update(value).digest('hex');
   const celebration = (c: CalendarCelebration) =>
-    [c.title, c.type, String(c.isOfficialNonWorking), String(c.isHalfDay), c.description, String(c.priority)].join('\u001f');
+    [c.title, c.type, String(c.isOfficialNonWorking), String(c.isHalfDay), c.description, String(c.priority)].join(
+      '\u001f',
+    );
   const reading = (r: CalendarReadingText) => [r.id, r.reference, r.textAncient, r.textModern].join('\u001f');
 
   it('reads the asset the digest was made from', () => {

@@ -13,7 +13,14 @@ import {
   MelodyTempo,
   clampBpm,
 } from './melody-sequence';
-import { type PlannedNoteEvent, guideGain, planMelody, planRound, roundLength, totalDurationMillis } from './playback-planner';
+import {
+  type PlannedNoteEvent,
+  guideGain,
+  planMelody,
+  planRound,
+  roundLength,
+  totalDurationMillis,
+} from './playback-planner';
 import { TIMING_RULES_HELP, beatsLabel } from './trainer-helpers';
 import { trainerNote } from './trainer-note';
 import { noteOf, noteRow, scaleOfKey } from './trainer.testing';
@@ -67,8 +74,13 @@ describe('the melody sequence and its playback plan against the Kotlin fixtures'
         rounds: [0, 1, 2, 7].map((round) => {
           const planned = planRound(sequence, tempo, round, frequencyOf);
           return [
-            planned.index, planned.startMillis, planned.melodyEndMillis, planned.endMillis, planned.guideGain,
-            events(planned.notes), planned.ticks.map((t) => [t.startMillis, t.downbeat]),
+            planned.index,
+            planned.startMillis,
+            planned.melodyEndMillis,
+            planned.endMillis,
+            planned.guideGain,
+            events(planned.notes),
+            planned.ticks.map((t) => [t.startMillis, t.downbeat]),
           ];
         }),
       };
@@ -77,7 +89,11 @@ describe('the melody sequence and its playback plan against the Kotlin fixtures'
   });
 
   it('prints lengths and the timing rules as the native help does', () => {
-    const labels = data.labels.map(([ticks]) => [ticks, beatsLabel(Number(ticks), ','), beatsLabel(Number(ticks), '.')]);
+    const labels = data.labels.map(([ticks]) => [
+      ticks,
+      beatsLabel(Number(ticks), ','),
+      beatsLabel(Number(ticks), '.'),
+    ]);
     expect(labels).toEqual(data.labels);
     const rules = TIMING_RULES_HELP;
     expect([rules.defaultLength, rules.gorgonNote, rules.gorgonTakes, rules.klasmaAdds]).toEqual(data.timingRules);

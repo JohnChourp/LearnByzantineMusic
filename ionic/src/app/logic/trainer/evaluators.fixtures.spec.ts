@@ -41,8 +41,13 @@ describe('the trainer evaluators against the Kotlin fixtures', () => {
 
   it('keeps the native defaults', () => {
     expect([
-      DEFAULT_MIN_STABLE_FRAMES, DEFAULT_ONSET_TOLERANCE_MILLIS, DEFAULT_DURATION_TOLERANCE_RATIO,
-      DEFAULT_MIN_DURATION_TOLERANCE_MILLIS, RHYTHM_COUNTDOWN_SECONDS, SLOW_MEDIAN_MS, DEFAULT_TRACE_WINDOW_MILLIS,
+      DEFAULT_MIN_STABLE_FRAMES,
+      DEFAULT_ONSET_TOLERANCE_MILLIS,
+      DEFAULT_DURATION_TOLERANCE_RATIO,
+      DEFAULT_MIN_DURATION_TOLERANCE_MILLIS,
+      RHYTHM_COUNTDOWN_SECONDS,
+      SLOW_MEDIAN_MS,
+      DEFAULT_TRACE_WINDOW_MILLIS,
     ]).toEqual(data.defaults);
   });
 
@@ -65,10 +70,15 @@ describe('the trainer evaluators against the Kotlin fixtures', () => {
 
   it('judges the rhythm exercise frame by frame as the native evaluator', () => {
     const runs = data.rhythm.map((run) => {
-      const plan: PlannedNoteEvent[] = (run.plan as Row[]).map(([index, phthong, frequencyHz, startMillis, durationMillis]) => ({
-        index: Number(index), phthong: phthong as PhthongName, frequencyHz: Number(frequencyHz),
-        startMillis: Number(startMillis), durationMillis: Number(durationMillis),
-      }));
+      const plan: PlannedNoteEvent[] = (run.plan as Row[]).map(
+        ([index, phthong, frequencyHz, startMillis, durationMillis]) => ({
+          index: Number(index),
+          phthong: phthong as PhthongName,
+          frequencyHz: Number(frequencyHz),
+          startMillis: Number(startMillis),
+          durationMillis: Number(durationMillis),
+        }),
+      );
       const evaluator = new RhythmTimingEvaluator(plan, run.requirePitch);
       const verdict = (v: ReturnType<RhythmTimingEvaluator['finish']>) =>
         v && [v.noteIndex, v.matched, v.onsetErrorMillis, v.durationErrorMillis];
@@ -95,8 +105,14 @@ describe('the trainer evaluators against the Kotlin fixtures', () => {
         const f = evaluator.onFrame(frequency, at);
         return [
           f.targetIndex,
-          f.reading && [phthongRow(f.reading.target.phthong), phthongRow(f.reading.nearest.phthong), f.reading.offsetMoria],
-          f.onTarget, f.heldMillis, f.advanced,
+          f.reading && [
+            phthongRow(f.reading.target.phthong),
+            phthongRow(f.reading.nearest.phthong),
+            f.reading.offsetMoria,
+          ],
+          f.onTarget,
+          f.heldMillis,
+          f.advanced,
         ];
       });
       const result = evaluator.result();
@@ -104,8 +120,20 @@ describe('the trainer evaluators against the Kotlin fixtures', () => {
         ...run,
         targets: targets.map(stepRow),
         results,
-        end: [evaluator.isComplete, evaluator.currentIndex, evaluator.skips, evaluator.cursor.index, evaluator.cursor.round],
-        run: [result.noteCount, result.skips, result.lockMillis, medianLockMillis(result.lockMillis), waitModeStars(result)],
+        end: [
+          evaluator.isComplete,
+          evaluator.currentIndex,
+          evaluator.skips,
+          evaluator.cursor.index,
+          evaluator.cursor.round,
+        ],
+        run: [
+          result.noteCount,
+          result.skips,
+          result.lockMillis,
+          medianLockMillis(result.lockMillis),
+          waitModeStars(result),
+        ],
       };
     });
     expect(fixtureMismatches(runs, data.wait, { absolute: 1e-9 })).toEqual([]);
@@ -117,14 +145,18 @@ describe('the trainer evaluators against the Kotlin fixtures', () => {
       const step = stepOn(ladder.steps, target as Row);
       const reading = readTarget(step, ladder, Number(frequency));
       return [
-        key, stepRow(step), frequency,
+        key,
+        stepRow(step),
+        frequency,
         reading && [stepRow(reading.nearest), reading.offsetMoria, isOnTarget(reading, 3), isOnTarget(reading, 1)],
       ];
     });
     expect(fixtureMismatches(readings, data.readings, { absolute: 1e-9 })).toEqual([]);
     expect(data.medians.map(([lock]) => [lock, medianLockMillis(lock as number[])])).toEqual(data.medians);
     const stars = data.stars.map(([noteCount, skips, lockMillis]) => [
-      noteCount, skips, lockMillis,
+      noteCount,
+      skips,
+      lockMillis,
       waitModeStars({ noteCount: Number(noteCount), skips: Number(skips), lockMillis: lockMillis as number[] }),
     ]);
     expect(stars).toEqual(data.stars);
@@ -133,10 +165,13 @@ describe('the trainer evaluators against the Kotlin fixtures', () => {
   it('moves the practice cursor and keeps the voice trace as the native helpers', () => {
     const scripts = data.cursor.map(([count]) => {
       let cursor = PracticeCursor.start(Number(count));
-      return [count, ...Array.from({ length: 8 }, () => {
-        cursor = cursor.advance();
-        return [cursor.index, cursor.round, cursor.current, cursor.isOnLastNote];
-      })];
+      return [
+        count,
+        ...Array.from({ length: 8 }, () => {
+          cursor = cursor.advance();
+          return [cursor.index, cursor.round, cursor.current, cursor.isOnLastNote];
+        }),
+      ];
     });
     expect(scripts).toEqual(data.cursor);
     const at = data.cursorAt.map(([count, round, index]) => {

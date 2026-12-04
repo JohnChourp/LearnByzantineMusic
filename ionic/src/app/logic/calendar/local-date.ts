@@ -91,9 +91,7 @@ export function sameYearMonth(a: YearMonth, b: YearMonth): boolean {
 export function toEpochDay(date: LocalDate): number {
   const { year: y, month: m } = date;
   let total = 365 * y;
-  total += y >= 0
-    ? div(y + 3, 4) - div(y + 99, 100) + div(y + 399, 400)
-    : -(div(y, -4) - div(y, -100) + div(y, -400));
+  total += y >= 0 ? div(y + 3, 4) - div(y + 99, 100) + div(y + 399, 400) : -(div(y, -4) - div(y, -100) + div(y, -400));
   total += div(367 * m - 362, 12) + date.day - 1;
   if (m > 2) {
     total -= isLeapYear(y) ? 1 : 2;
@@ -148,8 +146,16 @@ export function floorMod(value: number, divisor: number): number {
 }
 
 function isValidDate(year: number, month: number, day: number): boolean {
-  return Number.isInteger(year) && Math.abs(year) <= MAX_YEAR && Number.isInteger(month) && month >= 1
-    && month <= 12 && Number.isInteger(day) && day >= 1 && day <= lengthOfMonth(year, month);
+  return (
+    Number.isInteger(year) &&
+    Math.abs(year) <= MAX_YEAR &&
+    Number.isInteger(month) &&
+    month >= 1 &&
+    month <= 12 &&
+    Number.isInteger(day) &&
+    day >= 1 &&
+    day <= lengthOfMonth(year, month)
+  );
 }
 
 /** The year of a match, or null where Java's strict sign rule or range refuses it. */

@@ -7,7 +7,14 @@ import reminderFixture from '../fixtures/practice-reminder.json';
 import summaryFixture from '../fixtures/practice-summary.json';
 import { fixtureMismatches } from '../testing/fixture-match';
 
-import { NO_TONE_FALLBACK, type PracticeStep, type SessionMove, dailySessionPlan, onEndSession, onNextStep } from './daily-session';
+import {
+  NO_TONE_FALLBACK,
+  type PracticeStep,
+  type SessionMove,
+  dailySessionPlan,
+  onEndSession,
+  onNextStep,
+} from './daily-session';
 import {
   EMPTY_PRACTICE_LOG,
   MAX_SESSION_MINUTES,
@@ -32,7 +39,14 @@ function rows(log: PracticeLog): Row[] {
 }
 
 function logOf(fixtureRows: readonly (readonly unknown[])[]): PracticeLog {
-  return { days: new Map(fixtureRows.map(([key, sessions, minutes]) => [String(key), { sessions: Number(sessions), minutes: Number(minutes) }])) };
+  return {
+    days: new Map(
+      fixtureRows.map(([key, sessions, minutes]) => [
+        String(key),
+        { sessions: Number(sessions), minutes: Number(minutes) },
+      ]),
+    ),
+  };
 }
 
 function date(text: string) {
@@ -56,7 +70,12 @@ describe('practice against the Kotlin fixtures', () => {
       return [day, minutes, rows(log), [...practisedDays(log)].sort((a, b) => compareDates(date(a), date(b)))];
     });
     expect(fixtureMismatches(records, logFixture.data.records)).toEqual([]);
-    const [fullRows, added, wrappedRows, wrappedDays] = logFixture.data.wrap as [unknown[][], number, unknown[][], string[]];
+    const [fullRows, added, wrappedRows, wrappedDays] = logFixture.data.wrap as [
+      unknown[][],
+      number,
+      unknown[][],
+      string[],
+    ];
     const wrapped = recordPractice(logOf(fullRows), date('2026-09-20'), added);
     expect(fixtureMismatches([rows(wrapped), [...practisedDays(wrapped)]], [wrappedRows, wrappedDays])).toEqual([]);
     const minutes = logFixture.data.sessionMinutes.map(([elapsed]) => [elapsed, sessionMinutes(elapsed)]);
@@ -86,12 +105,16 @@ describe('practice against the Kotlin fixtures', () => {
     expect(PRACTICE_WEEK_DAYS).toBe(summaryFixture.data.weekDays);
     const actual = summaryFixture.data.cases.map(([fixtureRows, today]) => {
       const summary = practiceSummary(logOf(fixtureRows as unknown[][]), date(String(today)));
-      return [fixtureRows, today, [
-        summary.streak,
-        summary.practisedToday,
-        summary.bestStreak,
-        summary.week.map((bar) => [formatLocalDate(bar.date), bar.minutes, bar.sessions]),
-      ]];
+      return [
+        fixtureRows,
+        today,
+        [
+          summary.streak,
+          summary.practisedToday,
+          summary.bestStreak,
+          summary.week.map((bar) => [formatLocalDate(bar.date), bar.minutes, bar.sessions]),
+        ],
+      ];
     });
     expect(fixtureMismatches(actual, summaryFixture.data.cases)).toEqual([]);
   });
@@ -100,15 +123,27 @@ describe('practice against the Kotlin fixtures', () => {
     const before = logOf(completionFixture.data.before);
     const actual = completionFixture.data.cases.map(([startedAt, now, zone]) => {
       const today = localDateAt(Number(now), String(zone));
-      return [startedAt, now, zone, formatLocalDate(today), rows(completeSession(before, today, Number(startedAt), Number(now)))];
+      return [
+        startedAt,
+        now,
+        zone,
+        formatLocalDate(today),
+        rows(completeSession(before, today, Number(startedAt), Number(now))),
+      ];
     });
     expect(fixtureMismatches(actual, completionFixture.data.cases)).toEqual([]);
   });
 
   it('reminds only when switched on and not practised today', () => {
     const { hour, minute } = DEFAULT_REMINDER_TIME;
-    expect(`${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`).toBe(reminderFixture.data.defaultTime);
-    const actual = reminderFixture.data.shouldNotify.map(([enabled, practised]) => [enabled, practised, shouldNotifyPractice(enabled, practised)]);
+    expect(`${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`).toBe(
+      reminderFixture.data.defaultTime,
+    );
+    const actual = reminderFixture.data.shouldNotify.map(([enabled, practised]) => [
+      enabled,
+      practised,
+      shouldNotifyPractice(enabled, practised),
+    ]);
     expect(fixtureMismatches(actual, reminderFixture.data.shouldNotify)).toEqual([]);
   });
 
@@ -126,9 +161,18 @@ describe('practice against the Kotlin fixtures', () => {
     };
     const move = (m: SessionMove): unknown => (m.kind === 'GoTo' ? ['GoTo', m.index] : m.kind);
     expect(NO_TONE_FALLBACK.name).toBe(sessionFixture.data.noToneFallback);
-    const plans = sessionFixture.data.plans.map(([tone, lesson]) => [tone, lesson, dailySessionPlan(tone as number | null, lesson as string | null).map(step)]);
+    const plans = sessionFixture.data.plans.map(([tone, lesson]) => [
+      tone,
+      lesson,
+      dailySessionPlan(tone as number | null, lesson as string | null).map(step),
+    ]);
     expect(fixtureMismatches(plans, sessionFixture.data.plans)).toEqual([]);
-    const moves = sessionFixture.data.moves.map(([index, count]) => [index, count, move(onNextStep(Number(index), Number(count))), move(onEndSession(Number(index), Number(count)))]);
+    const moves = sessionFixture.data.moves.map(([index, count]) => [
+      index,
+      count,
+      move(onNextStep(Number(index), Number(count))),
+      move(onEndSession(Number(index), Number(count))),
+    ]);
     expect(fixtureMismatches(moves, sessionFixture.data.moves)).toEqual([]);
   });
 });

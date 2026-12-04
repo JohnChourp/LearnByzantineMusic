@@ -140,9 +140,17 @@ export class RhythmTimingEvaluator {
     const note = this.plan[noteIndex];
     const onsetError = onsetMillis - note.startMillis;
     const durationError = offsetMillis - onsetMillis - note.durationMillis;
-    const allowance = Math.max(this.minDurationToleranceMillis, Math.trunc(note.durationMillis * this.durationToleranceRatio));
+    const allowance = Math.max(
+      this.minDurationToleranceMillis,
+      Math.trunc(note.durationMillis * this.durationToleranceRatio),
+    );
     const timingOk = Math.abs(onsetError) <= this.onsetToleranceMillis && Math.abs(durationError) <= allowance;
     const pitchOk = !this.requirePitch || phthong === note.phthong;
-    return { noteIndex, matched: timingOk && pitchOk, onsetErrorMillis: onsetError, durationErrorMillis: durationError };
+    return {
+      noteIndex,
+      matched: timingOk && pitchOk,
+      onsetErrorMillis: onsetError,
+      durationErrorMillis: durationError,
+    };
   }
 }

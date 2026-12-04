@@ -14,7 +14,11 @@ describe('the learning path against the Kotlin fixtures', () => {
   it('keeps the steps in order and finds each one', () => {
     expect(fixtureMismatches(LEARNING_PATH_STEP_IDS, fixture.data.stepIds)).toEqual([]);
     expect(LEARNING_PATH_STEP_IDS.length).toBe(fixture.data.size);
-    const probes = fixture.data.probes.map(([id]) => [id, isLearningPathStep(String(id)), learningStepPosition(String(id))]);
+    const probes = fixture.data.probes.map(([id]) => [
+      id,
+      isLearningPathStep(String(id)),
+      learningStepPosition(String(id)),
+    ]);
     expect(fixtureMismatches(probes, fixture.data.probes)).toEqual([]);
   });
 

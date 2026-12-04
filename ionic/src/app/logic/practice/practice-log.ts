@@ -32,7 +32,10 @@ export function recordPractice(log: PracticeLog, date: LocalDate, minutes: numbe
   const before = log.days.get(key) ?? { sessions: 0, minutes: 0 };
   const days = new Map(log.days);
   // Kotlin adds Ints: past 2147483647 a count wraps to negative, and the port wraps the same way.
-  days.set(key, { sessions: (before.sessions + 1) | 0, minutes: (before.minutes + clamp(minutes, 0, MAX_SESSION_MINUTES)) | 0 });
+  days.set(key, {
+    sessions: (before.sessions + 1) | 0,
+    minutes: (before.minutes + clamp(minutes, 0, MAX_SESSION_MINUTES)) | 0,
+  });
   return { days };
 }
 
@@ -49,7 +52,12 @@ export function sessionMinutes(elapsedMillis: number): number {
  * The native `PracticeCalendar.complete`: [log] with one more session that started at [startedAtMillis]
  * and ends at [nowMillis], counted for [today], the device's date at [nowMillis] ([localDateAt]).
  */
-export function completeSession(log: PracticeLog, today: LocalDate, startedAtMillis: number, nowMillis: number): PracticeLog {
+export function completeSession(
+  log: PracticeLog,
+  today: LocalDate,
+  startedAtMillis: number,
+  nowMillis: number,
+): PracticeLog {
   return recordPractice(log, today, sessionMinutes(nowMillis - startedAtMillis));
 }
 

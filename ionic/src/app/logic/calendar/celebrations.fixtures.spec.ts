@@ -17,10 +17,20 @@ import { type LocalDate, formatLocalDate as iso, formatYearMonth, parseLocalDate
  * same days and readings, fail with the same messages, and answer every query the same way.
  */
 describe('the εορτολόγιο dataset against the Kotlin fixtures', () => {
-  const celebration = (c: CalendarCelebration) =>
-    [c.title, c.type, c.isOfficialNonWorking, c.isHalfDay, c.description, c.priority];
+  const celebration = (c: CalendarCelebration) => [
+    c.title,
+    c.type,
+    c.isOfficialNonWorking,
+    c.isHalfDay,
+    c.description,
+    c.priority,
+  ];
   const reading = (r: CalendarReadingText) => [r.id, r.reference, r.textAncient, r.textModern];
-  const date = (text: string): LocalDate => parseLocalDate(text) ?? (() => { throw new Error(text); })();
+  const date = (text: string): LocalDate =>
+    parseLocalDate(text) ??
+    (() => {
+      throw new Error(text);
+    })();
 
   it('keeps the «no entry» celebration', () => {
     expect(fixtureMismatches(celebration(DEFAULT_NORMAL_DAY_CELEBRATION), fixture.data.fallback)).toEqual([]);
@@ -32,7 +42,13 @@ describe('the εορτολόγιο dataset against the Kotlin fixtures', () => {
       throw new Error('no parsed case in the fixture');
     }
     const dates = queries.celebrations.map(([d]) => date(String(d)));
-    const months = queries.coverage.map(([m]) => parseYearMonth(String(m)) ?? (() => { throw new Error(String(m)); })());
+    const months = queries.coverage.map(
+      ([m]) =>
+        parseYearMonth(String(m)) ??
+        (() => {
+          throw new Error(String(m));
+        })(),
+    );
     const ids = [...new Set(queries.readingById.map(([, id]) => String(id)))];
 
     const actual = fixture.data.cases.map((c) => {
@@ -43,7 +59,11 @@ describe('the εορτολόγιο dataset against the Kotlin fixtures', () => {
         const repository = CalendarRepository.fromDataset(dataset);
         result = {
           days: [...dataset.celebrationsByDate].map(([d, list]) => [d, list.map(celebration)]),
-          readings: [...dataset.readingsByDate].map(([d, day]) => [d, day.apostle.map(reading), day.gospel.map(reading)]),
+          readings: [...dataset.readingsByDate].map(([d, day]) => [
+            d,
+            day.apostle.map(reading),
+            day.gospel.map(reading),
+          ]),
           queries: {
             celebrations: dates.map((d) => [iso(d), repository.celebrations(d).map(celebration)]),
             hasSpecial: dates.map((d) => [iso(d), repository.hasSpecialCelebration(d)]),
@@ -52,11 +72,17 @@ describe('the εορτολόγιο dataset against the Kotlin fixtures', () => {
               const day = repository.dayReadings(d);
               return [iso(d), day.apostle.map(reading), day.gospel.map(reading)];
             }),
-            readingById: dates.flatMap((d) => ids.map((id) => {
-              const found = repository.readingById(d, id);
-              return [iso(d), id, found ? reading(found) : null];
-            })),
-            coverage: months.map((m) => [formatYearMonth(m), repository.monthCoverage(m), repository.readingsCoverage(m)]),
+            readingById: dates.flatMap((d) =>
+              ids.map((id) => {
+                const found = repository.readingById(d, id);
+                return [iso(d), id, found ? reading(found) : null];
+              }),
+            ),
+            coverage: months.map((m) => [
+              formatYearMonth(m),
+              repository.monthCoverage(m),
+              repository.readingsCoverage(m),
+            ]),
           },
         };
       } catch (e) {

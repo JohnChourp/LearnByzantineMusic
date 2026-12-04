@@ -10,9 +10,23 @@ import { javaParseDouble, optInt, parseOrgJson } from './org-json';
 describe('org.json as Android reads it', () => {
   it('reads text numbers the way Double.parseDouble does, cast to int', () => {
     const cases: [string, number][] = [
-      ['3', 3], [' 3', 3], ['\t4\n', 4], ['+5', 5], ['.5', 0], ['5.', 5], ['5d', 5], ['7.9f', 7], ['-2.5', -2],
-      ['1e1', 10], ['2.5E-1', 0], ['NaN', 0], ['-Infinity', -(2 ** 31)], ['1e10', 2 ** 31 - 1],
-      ['0x1p3', 8], ['0x.8p1', 1], ['-0x10P0', -16],
+      ['3', 3],
+      [' 3', 3],
+      ['\t4\n', 4],
+      ['+5', 5],
+      ['.5', 0],
+      ['5.', 5],
+      ['5d', 5],
+      ['7.9f', 7],
+      ['-2.5', -2],
+      ['1e1', 10],
+      ['2.5E-1', 0],
+      ['NaN', 0],
+      ['-Infinity', -(2 ** 31)],
+      ['1e10', 2 ** 31 - 1],
+      ['0x1p3', 8],
+      ['0x.8p1', 1],
+      ['-0x10P0', -16],
     ];
     const actual = cases.map(([text]) => [text, optInt({ value: text }, 'value', -1)]);
     expect(actual).toEqual(cases);
@@ -26,7 +40,12 @@ describe('org.json as Android reads it', () => {
   });
 
   it('casts numbers to int, truncating and saturating', () => {
-    const cases: [number, number][] = [[2.9, 2], [-2.9, -2], [3e9, 2 ** 31 - 1], [-3e9, -(2 ** 31)]];
+    const cases: [number, number][] = [
+      [2.9, 2],
+      [-2.9, -2],
+      [3e9, 2 ** 31 - 1],
+      [-3e9, -(2 ** 31)],
+    ];
     expect(cases.map(([value]) => [value, optInt({ value }, 'value', -1)])).toEqual(cases);
     expect(optInt({ value: true }, 'value', -1)).toBe(-1);
     expect(optInt({}, 'value', -1)).toBe(-1);
