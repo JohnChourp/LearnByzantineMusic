@@ -12,7 +12,7 @@
     "build": "ng build",
     "build:poc": "npm run build:worklets && ng build --configuration development && npx cap sync",
     "watch": "ng build --watch --configuration development",
-    "lint": "npm run eslint && npm run typecheck:e2e && npm run typecheck:worklets && npm run prettier -- --check && npm run i18n:check",
+    "lint": "npm run eslint && npm run typecheck:e2e && npm run typecheck:worklets && npm run prettier -- --check && npm run i18n:check && npm run theme:check",
     "lint:fix": "npm run eslint -- --fix && npm run prettier -- --write",
     "eslint": "ng lint --max-warnings 0",
     "prettier": "prettier \"**/*.{ts,html}\"",
@@ -27,7 +27,9 @@
     "verify:local": "node ./scripts/verify-local.mjs",
     "typecheck:worklets": "tsc -p tsconfig.worklets.json",
     "i18n": "node ./scripts/convert-strings.mjs",
-    "i18n:check": "node ./scripts/convert-strings.mjs --check && node --test scripts/convert-strings.test.mjs"
+    "i18n:check": "node ./scripts/convert-strings.mjs --check && node --test scripts/convert-strings.test.mjs",
+    "theme": "node ./scripts/native-theme.mjs",
+    "theme:check": "node ./scripts/native-theme.mjs --check && node --test scripts/native-theme.test.mjs"
   },
   "prettier": "@ionic/prettier-config",
   "dependencies": {
