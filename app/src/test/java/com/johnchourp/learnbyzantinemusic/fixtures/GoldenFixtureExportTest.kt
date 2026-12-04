@@ -83,6 +83,20 @@ class GoldenFixtureExportTest {
         }
     }
 
+    @Test
+    fun exportsThePracticeFixtures() {
+        assumeTrue("set -P$PROPERTY=<dir> to export the fixtures", outputDir != null)
+        val dir = outputDir!!
+        dir.mkdirs()
+        write(dir, "practice-log.json", PracticeFixtures.log())
+        write(dir, "practice-codec.json", PracticeFixtures.codec())
+        write(dir, "practice-summary.json", PracticeFixtures.summaries())
+        write(dir, "practice-completion.json", PracticeFixtures.completions())
+        write(dir, "practice-reminder.json", PracticeFixtures.reminder())
+        write(dir, "practice-daily-session.json", PracticeFixtures.dailySession())
+        write(dir, "learning-path.json", PracticeFixtures.learningPath())
+    }
+
     private fun write(dir: File, name: String, value: Any) {
         File(dir, name).writeText(FixtureJson.write(mapOf("source" to SOURCE, "data" to value)), Charsets.UTF_8)
     }

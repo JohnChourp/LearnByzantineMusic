@@ -1,3 +1,4 @@
+import { type JsonObject, isJsonObject, optArray, optBoolean, optInt, optObject, optString } from '../json/org-json';
 import { kotlinTrim } from '../text/kotlin-text';
 
 import {
@@ -146,13 +147,11 @@ export function parseCalendarDataset(rawJson: string): ParsedCalendarDataset {
   } catch (error) {
     throw new CalendarDatasetJsonError(error instanceof Error ? error.message : String(error));
   }
-  if (!isObject(root)) {
+  if (!isJsonObject(root)) {
     throw new CalendarDatasetJsonError('the dataset is not a JSON object');
   }
   return { celebrationsByDate: parseCelebrations(root), readingsByDate: parseReadings(root) };
 }
-
-type JsonObject = Record<string, unknown>;
 
 function parseCelebrations(root: JsonObject): Map<string, readonly CalendarCelebration[]> {
   const days = optObject(root, 'days');
@@ -175,7 +174,7 @@ function parseReadings(root: JsonObject): Map<string, CalendarDayReadings> {
   }
   return sortedByDate(Object.entries(readings).map(([key, value]) => {
     const date = parseDateKey(key);
-    if (!isObject(value)) {
+    if (!isJsonObject(value)) {
       throw new CalendarDatasetError(`Readings for ${key} must be an object.`);
     }
     validateForbiddenReadingFields(value);
@@ -189,7 +188,7 @@ function parseReadings(root: JsonObject): Map<string, CalendarDayReadings> {
 
 function parseCelebrationEntries(entries: readonly unknown[]): CalendarCelebration[] {
   const result = entries.map((entry, index): CalendarCelebration => {
-    if (!isObject(entry)) {
+    if (!isJsonObject(entry)) {
       throw new CalendarDatasetError(`Entry at index ${index} is not a JSON object.`);
     }
     const title = kotlinTrim(optString(entry, 'title', ''));
@@ -214,7 +213,7 @@ function parseCelebrationEntries(entries: readonly unknown[]): CalendarCelebrati
 
 function parseReadingEntries(entries: readonly unknown[] | null): CalendarReadingText[] {
   return (entries ?? []).map((entry, index) => {
-    if (!isObject(entry)) {
+    if (!isJsonObject(entry)) {
       throw new CalendarDatasetError(`Reading entry at index ${index} is not a JSON object.`);
     }
     validateForbiddenReadingFields(entry);
@@ -264,52 +263,4 @@ function coverage(month: YearMonth, byDate: ReadonlyMap<string, unknown>): Calen
     }
   }
   return covered === 0 ? 'NONE' : covered >= days ? 'COMPLETE' : 'PARTIAL';
-}
-
-function isObject(value: unknown): value is JsonObject {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function optObject(source: JsonObject, key: string): JsonObject | null {
-  const value = source[key];
-  return isObject(value) ? value : null;
-}
-
-function optArray(source: JsonObject, key: string): readonly unknown[] | null {
-  const value = source[key];
-  return Array.isArray(value) ? value : null;
-}
-
-/** `org.json` `optString`: the fallback for an absent or null value, any other value as text. */
-function optString(source: JsonObject, key: string, fallback: string): string {
-  const value = source[key];
-  if (value == null) {
-    return fallback;
-  }
-  return typeof value === 'string' ? value : typeof value === 'object' ? JSON.stringify(value) : String(value);
-}
-
-/** `org.json` `optBoolean`: a boolean, or the text `true` / `false` in any case. */
-function optBoolean(source: JsonObject, key: string, fallback: boolean): boolean {
-  const value = source[key];
-  if (typeof value === 'boolean') {
-    return value;
-  }
-  if (typeof value === 'string') {
-    const lower = value.toLowerCase();
-    return lower === 'true' ? true : lower === 'false' ? false : fallback;
-  }
-  return fallback;
-}
-
-/** `org.json` `optInt`: a number or numeric text, truncated toward zero like Java's `intValue()`. */
-function optInt(source: JsonObject, key: string, fallback: number): number {
-  const value = source[key];
-  const number = typeof value === 'number' ? value
-    : typeof value === 'string' && /^-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(value) ? Number(value)
-      : Number.NaN;
-  if (Number.isNaN(number)) {
-    return fallback;
-  }
-  return Math.min(2 ** 31 - 1, Math.max(-(2 ** 31), Math.trunc(number)));
 }
