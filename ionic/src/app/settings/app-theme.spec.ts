@@ -12,6 +12,7 @@ import {
   THEME_MODES,
   THEME_MODE_KEY,
   isDarkMode,
+  pageDrawnBehindSystemBars,
   paletteName,
   resolveThemeMode,
   themeModeFromStored,
@@ -63,6 +64,19 @@ describe('the theme choice', () => {
     expect(PALETTES[paletteName('light')]).toBe(PALETTES.light);
     expect(PALETTES[paletteName('dark')]).toBe(PALETTES.dark);
     expect(PALETTES[paletteName('high_contrast')]).toBe(PALETTES.highContrast);
+  });
+});
+
+describe('the system bars', () => {
+  const webView = (version: string) =>
+    `Mozilla/5.0 (Linux; Android 15; Pixel 7 Build/AP4A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/${version} Mobile Safari/537.36`;
+
+  it('have the page behind them on iOS, and on Android from Chromium 140', () => {
+    expect(pageDrawnBehindSystemBars('ios', undefined)).toBe(true);
+    expect(pageDrawnBehindSystemBars('android', webView('140.0.7339.0'))).toBe(true);
+    expect(pageDrawnBehindSystemBars('android', webView('124.0.6367.219'))).toBe(false);
+    expect(pageDrawnBehindSystemBars('android', 'no version')).toBe(false);
+    expect(pageDrawnBehindSystemBars('web', webView('150.0.0.0'))).toBe(false);
   });
 });
 

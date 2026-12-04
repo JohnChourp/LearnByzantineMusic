@@ -58,6 +58,19 @@ export function paletteName(mode: AppThemeMode): PaletteName {
   return mode === 'high_contrast' ? 'highContrast' : mode;
 }
 
+/** The first Chromium version whose Android WebView Capacitor 8 draws edge to edge, under the system bars. */
+export const EDGE_TO_EDGE_CHROMIUM = 140;
+
+/**
+ * Whether the page is drawn behind the system bars: always on iOS; on Android only from Chromium
+ * {@link EDGE_TO_EDGE_CHROMIUM}, with `viewport-fit=cover` (`index.html`), as Capacitor's `SystemBars` documents.
+ */
+export function pageDrawnBehindSystemBars(platform: string, userAgent: string | undefined): boolean {
+  if (platform === 'ios') return true;
+  const chromium = Number(/Chrome\/(\d+)\./.exec(userAgent ?? '')?.[1] ?? 0);
+  return platform === 'android' && chromium >= EDGE_TO_EDGE_CHROMIUM;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AppTheme {
   private readonly document = inject(DOCUMENT);
@@ -119,11 +132,19 @@ export class AppTheme {
     void this.paintSystemBars(isDarkMode(mode));
   }
 
-  /** Light icons on a dark theme, dark icons on the light one, on both bars. */
+  /**
+   * Light icons on a dark theme, dark icons on the light one, on both bars, wherever the page is drawn behind
+   * them. Where it is not (an Android WebView older than Chromium 140, which Capacitor embeds below the bars),
+   * the bars keep the window's light ground, and light icons there would vanish: they stay dark.
+   */
   private async paintSystemBars(dark: boolean): Promise<void> {
     if (!Capacitor.isNativePlatform()) return;
+    const behindBars = pageDrawnBehindSystemBars(
+      Capacitor.getPlatform(),
+      this.document.defaultView?.navigator.userAgent,
+    );
     try {
-      await SystemBars.setStyle({ style: dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light });
+      await SystemBars.setStyle({ style: dark && behindBars ? SystemBarsStyle.Dark : SystemBarsStyle.Light });
     } catch (error) {
       console.error('The system bars could not be styled.', error);
     }

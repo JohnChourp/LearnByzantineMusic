@@ -73,6 +73,9 @@ test('a dark theme starts on its own ground and draws dialogs in its own text co
   await expect(selection.locator('.alert-title')).toHaveCSS('color', rgbOf(palettes.dark.textPrimary));
   await expect(selection.locator('.alert-message')).toHaveCSS('color', rgbOf(palettes.dark.textSecondary));
   await expect(selection.locator('.alert-wrapper')).toHaveCSS('background-color', rgbOf(palettes.dark.surface));
+  // Focused for screen readers, as Ionic does, without the ring the native dialog does not have.
+  await expect(selection.locator('.alert-wrapper')).toBeFocused();
+  await expect(selection.locator('.alert-wrapper')).toHaveCSS('outline-style', 'none');
 
   // The ground is kept for the next launch, which paints it before any style loads.
   expect(await page.evaluate(() => localStorage.getItem('lbm-theme-page-ground'))).toBe(palettes.dark.pageBg);
