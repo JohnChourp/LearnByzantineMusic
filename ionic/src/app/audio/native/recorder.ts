@@ -4,7 +4,8 @@ import type { OwnedRecordingEntry } from '../../logic/recordings/owned-recording
 
 /**
  * The native recorder (ClickUp 1amndjntq9a): on Android the native app's own recording session, foreground service
- * and saver (`android/.../recorder/RecorderPlugin.kt`); iOS follows in PR 2b. The recording belongs to the app's
+ * and saver (`android/.../recorder/RecorderPlugin.kt`); on iOS `ios/App/App/RecorderPlugin.swift` over the same
+ * session in Swift (`RecorderCore.swift`). The recording belongs to the app's
  * process, not to a page: leaving the page or reloading the WebView neither stops nor deletes it.
  */
 export type RecorderPhase = 'IDLE' | 'RECORDING' | 'PAUSED' | 'SAVING' | 'ERROR';

@@ -2,9 +2,10 @@ import Capacitor
 import UIKit
 
 /// The bridge view controller with the app's own plugins registered (Capacitor's way for local
-/// plugins): today the native ison of gate subtask 02 (ClickUp 1amndjntq96).
+/// plugins): the native ison of gate subtask 02 (ClickUp 1amndjntq96) and the recorder (1amndjntq9a).
 class MainViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(IsonPlayerPlugin())
+        bridge?.registerPluginInstance(RecorderPlugin())
     }
 }

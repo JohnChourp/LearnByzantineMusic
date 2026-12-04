@@ -10,6 +10,8 @@
 		A9D0A4356368FB509424A3F6 /* MainViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D1EA546701BFBB355E50F8A /* MainViewController.swift */; };
 		BDF1FE4716E0D6847499AE54 /* IsonPlayerPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84F1AF4BEC18CDFD8692462C /* IsonPlayerPlugin.swift */; };
 		D808F46D7B2AD64CD829C3D0 /* IsonTone.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E028A2D4C9FDB0ADD90D8FE /* IsonTone.swift */; };
+		77555CFB26AB473098F8488B /* RecorderPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 188B1F295DF74121AB00F970 /* RecorderPlugin.swift */; };
+		2294B3365CA64672840CDC7F /* RecorderCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E739B124BF23483B9DB53D18 /* RecorderCore.swift */; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
 		4D22ABE92AF431CB00220026 /* CapApp-SPM in Frameworks */ = {isa = PBXBuildFile; productRef = 4D22ABE82AF431CB00220026 /* CapApp-SPM */; };
 		50379B232058CBB4000EE86E /* capacitor.config.json in Resources */ = {isa = PBXBuildFile; fileRef = 50379B222058CBB4000EE86E /* capacitor.config.json */; };
@@ -25,6 +27,8 @@
 		0D1EA546701BFBB355E50F8A /* MainViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewController.swift; sourceTree = "<group>"; };
 		84F1AF4BEC18CDFD8692462C /* IsonPlayerPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IsonPlayerPlugin.swift; sourceTree = "<group>"; };
 		8E028A2D4C9FDB0ADD90D8FE /* IsonTone.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IsonTone.swift; sourceTree = "<group>"; };
+		188B1F295DF74121AB00F970 /* RecorderPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecorderPlugin.swift; sourceTree = "<group>"; };
+		E739B124BF23483B9DB53D18 /* RecorderCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecorderCore.swift; sourceTree = "<group>"; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
 		50379B222058CBB4000EE86E /* capacitor.config.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = capacitor.config.json; sourceTree = "<group>"; };
 		504EC3041FED79650016851F /* App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = App.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -76,6 +80,8 @@
 				0D1EA546701BFBB355E50F8A /* MainViewController.swift */,
 				84F1AF4BEC18CDFD8692462C /* IsonPlayerPlugin.swift */,
 				8E028A2D4C9FDB0ADD90D8FE /* IsonTone.swift */,
+				188B1F295DF74121AB00F970 /* RecorderPlugin.swift */,
+				E739B124BF23483B9DB53D18 /* RecorderCore.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
@@ -172,6 +178,8 @@
 				A9D0A4356368FB509424A3F6 /* MainViewController.swift in Sources */,
 				BDF1FE4716E0D6847499AE54 /* IsonPlayerPlugin.swift in Sources */,
 				D808F46D7B2AD64CD829C3D0 /* IsonTone.swift in Sources */,
+				77555CFB26AB473098F8488B /* RecorderPlugin.swift in Sources */,
+				2294B3365CA64672840CDC7F /* RecorderCore.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

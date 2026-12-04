@@ -52,13 +52,34 @@ const steps = [
   ],
 ];
 if (!args.has('--skip-ios')) {
+  // The iPhone recorder's core on the Mac (ClickUp 1amndjntq9a): compiled into the ignored App/build, then run.
+  const coreTests = join('App', 'build', 'recorder-core-tests');
+  steps.push([
+    'ios recorder core tests',
+    'sh',
+    [
+      '-c',
+      `mkdir -p App/build && swiftc -o ${coreTests} App/App/RecorderCore.swift App/RecorderCoreTests/main.swift && ${coreTests}`,
+    ],
+    join(ionicDir, 'ios'),
+  ]);
   steps.push([
     'ios simulator build',
     'xcodebuild',
     [
-      '-project', 'App.xcodeproj', '-scheme', 'App', '-configuration', 'Debug',
-      '-destination', 'generic/platform=iOS Simulator', '-jobs', '1', '-quiet',
-      'CODE_SIGNING_ALLOWED=NO', 'build',
+      '-project',
+      'App.xcodeproj',
+      '-scheme',
+      'App',
+      '-configuration',
+      'Debug',
+      '-destination',
+      'generic/platform=iOS Simulator',
+      '-jobs',
+      '1',
+      '-quiet',
+      'CODE_SIGNING_ALLOWED=NO',
+      'build',
     ],
     join(ionicDir, 'ios', 'App'),
   ]);

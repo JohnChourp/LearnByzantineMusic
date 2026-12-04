@@ -55,10 +55,10 @@ function fakeRecorder(queue: FinishedSave[]) {
   return { recorder, listeners, acked };
 }
 
-function service(store: KeyValueStore, recorder: RecorderPlugin, android = true): AppRecordings {
+function service(store: KeyValueStore, recorder: RecorderPlugin, native = true): AppRecordings {
   TestBed.configureTestingModule({ providers: [provideRouter([])] });
   const recordings = TestBed.inject(AppRecordings);
-  recordings.useParts({ store, recorder, android });
+  recordings.useParts({ store, recorder, native });
   return recordings;
 }
 
