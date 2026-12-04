@@ -1,4 +1,13 @@
-import { type JsonObject, isJsonObject, optArray, optBoolean, optInt, optObject, optString, parseOrgJson } from '../json/org-json';
+import {
+  type JsonObject,
+  isJsonObject,
+  optArray,
+  optBoolean,
+  optInt,
+  optObject,
+  optString,
+  parseOrgJson,
+} from '../json/org-json';
 import { kotlinTrim } from '../text/kotlin-text';
 
 import {
@@ -65,9 +74,13 @@ export class CalendarDatasetJsonError extends Error {
   override readonly name = 'CalendarDatasetJsonError';
 }
 
-const TYPES: readonly CalendarCelebrationType[] = ['public_holiday', 'half_holiday', 'religious_observance', 'normal_day'];
+const TYPES: readonly CalendarCelebrationType[] = [
+  'public_holiday',
+  'half_holiday',
+  'religious_observance',
+  'normal_day',
+];
 const FORBIDDEN_READING_KEYS: readonly string[] = ['source', 'source_url', 'source_label', 'url', 'domain'];
-
 
 export const DEFAULT_NORMAL_DAY_CELEBRATION: CalendarCelebration = {
   title: 'Δεν υπάρχει καταχωρημένη εορτή',
@@ -158,13 +171,15 @@ function parseCelebrations(root: JsonObject): Map<string, readonly CalendarCeleb
   if (days == null) {
     throw new CalendarDatasetError('Missing required field: days');
   }
-  return sortedByDate(Object.entries(days).map(([key, value]) => {
-    const date = parseDateKey(key);
-    if (!Array.isArray(value)) {
-      throw new CalendarDatasetError(`Day ${key} must contain a JSON array.`);
-    }
-    return [date, parseCelebrationEntries(value)] as const;
-  }));
+  return sortedByDate(
+    Object.entries(days).map(([key, value]) => {
+      const date = parseDateKey(key);
+      if (!Array.isArray(value)) {
+        throw new CalendarDatasetError(`Day ${key} must contain a JSON array.`);
+      }
+      return [date, parseCelebrationEntries(value)] as const;
+    }),
+  );
 }
 
 function parseReadings(root: JsonObject): Map<string, CalendarDayReadings> {
@@ -172,18 +187,20 @@ function parseReadings(root: JsonObject): Map<string, CalendarDayReadings> {
   if (readings == null) {
     return new Map();
   }
-  return sortedByDate(Object.entries(readings).map(([key, value]) => {
-    const date = parseDateKey(key);
-    if (!isJsonObject(value)) {
-      throw new CalendarDatasetError(`Readings for ${key} must be an object.`);
-    }
-    validateForbiddenReadingFields(value);
-    const day: CalendarDayReadings = {
-      apostle: parseReadingEntries(optArray(value, 'apostle')),
-      gospel: parseReadingEntries(optArray(value, 'gospel')),
-    };
-    return [date, day] as const;
-  }));
+  return sortedByDate(
+    Object.entries(readings).map(([key, value]) => {
+      const date = parseDateKey(key);
+      if (!isJsonObject(value)) {
+        throw new CalendarDatasetError(`Readings for ${key} must be an object.`);
+      }
+      validateForbiddenReadingFields(value);
+      const day: CalendarDayReadings = {
+        apostle: parseReadingEntries(optArray(value, 'apostle')),
+        gospel: parseReadingEntries(optArray(value, 'gospel')),
+      };
+      return [date, day] as const;
+    }),
+  );
 }
 
 function parseCelebrationEntries(entries: readonly unknown[]): CalendarCelebration[] {
@@ -246,7 +263,9 @@ function parseDateKey(value: string): LocalDate {
 }
 
 function sortedByDate<T>(entries: readonly (readonly [LocalDate, T])[]): Map<string, T> {
-  return new Map([...entries].sort(([a], [b]) => compareDates(a, b)).map(([date, value]) => [formatLocalDate(date), value]));
+  return new Map(
+    [...entries].sort(([a], [b]) => compareDates(a, b)).map(([date, value]) => [formatLocalDate(date), value]),
+  );
 }
 
 /** Kotlin's `sortedBy`: stable, so entries of equal priority keep their order. */

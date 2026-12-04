@@ -57,9 +57,12 @@ export function decodePracticeLog(text: string | null | undefined): PracticeLog 
     }
     const key = formatLocalDate(date);
     const before = days.get(key);
-    days.set(key, before == null
-      ? { sessions, minutes }
-      : { sessions: (before.sessions + sessions) | 0, minutes: (before.minutes + minutes) | 0 }); // Kotlin's Int sum
+    days.set(
+      key,
+      before == null
+        ? { sessions, minutes }
+        : { sessions: (before.sessions + sessions) | 0, minutes: (before.minutes + minutes) | 0 },
+    ); // Kotlin's Int sum
   }
   return { days };
 }

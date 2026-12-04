@@ -1,6 +1,11 @@
 import { readLadderPitch } from '../modes/ladder-pitch-mirror';
 import { DIATONIC, type ModeScaleDefinition, scaleOf } from '../modes/scales';
-import { BASE_SHIFT_DEFAULT_MORIA, BASE_SHIFT_MAX_MORIA, BASE_SHIFT_MIN_MORIA, combinedBaseShift } from '../music/base-shift';
+import {
+  BASE_SHIFT_DEFAULT_MORIA,
+  BASE_SHIFT_MAX_MORIA,
+  BASE_SHIFT_MIN_MORIA,
+  combinedBaseShift,
+} from '../music/base-shift';
 import type { Mode } from '../music/mode';
 import type { ModeLadder } from '../music/mode-ladder';
 import { Phthong } from '../music/phthong';
@@ -33,7 +38,10 @@ export class TrainerScale {
     /** The voice's global shift, added on top — «Διατονικός» included. */
     readonly globalShiftMoria = BASE_SHIFT_DEFAULT_MORIA,
   ) {
-    for (const [what, shift] of [['base', baseShiftMoria], ['global', globalShiftMoria]] as const) {
+    for (const [what, shift] of [
+      ['base', baseShiftMoria],
+      ['global', globalShiftMoria],
+    ] as const) {
       if (!(shift >= BASE_SHIFT_MIN_MORIA && shift <= BASE_SHIFT_MAX_MORIA)) {
         throw new Error(`${what} shift ${shift} is outside ${BASE_SHIFT_MIN_MORIA}..${BASE_SHIFT_MAX_MORIA}`);
       }
@@ -93,7 +101,9 @@ export class TrainerScale {
       return null;
     }
     const reading = readLadderPitch(this.ladder, this.foldIntoLadder(frequency));
-    return reading ? { phthong: reading.step.phthong.name, deviationMoria: reading.deviationMoria, frequencyHz: frequency } : null;
+    return reading
+      ? { phthong: reading.step.phthong.name, deviationMoria: reading.deviationMoria, frequencyHz: frequency }
+      : null;
   }
 
   private foldIntoLadder(frequency: number): number {

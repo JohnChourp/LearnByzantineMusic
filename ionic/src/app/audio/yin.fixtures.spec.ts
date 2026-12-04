@@ -41,7 +41,9 @@ describe('YIN against the Kotlin fixtures', () => {
     for (const [kind, size, a, b, rate, probes, ...expected] of fixture.data.cases) {
       const samples = signal(String(kind), Number(size), Number(a), Number(b));
       expect([samples[0], samples[samples.length >> 1], samples[samples.length - 1]]).toEqual(probes as number[]);
-      const actual = [YIN_DEFAULT_THRESHOLD, 0.05, 0.6].map((threshold) => detectPitch(samples, Number(rate), threshold));
+      const actual = [YIN_DEFAULT_THRESHOLD, 0.05, 0.6].map((threshold) =>
+        detectPitch(samples, Number(rate), threshold),
+      );
       expect(actual, `${kind} ${size} ${a} ${b} @ ${rate}`).toEqual(expected as number[]);
     }
   });

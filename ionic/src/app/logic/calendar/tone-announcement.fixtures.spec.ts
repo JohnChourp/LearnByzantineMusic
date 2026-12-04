@@ -50,7 +50,9 @@ describe('the vespers announcement against the Kotlin fixtures', () => {
 
   it('reads the device clock in local time', () => {
     const saturdayNoon = new Date(2026, 5, 27, 12, 0, 0);
-    expect(toneAnnouncementNow(saturdayNoon)).toEqual(toneAnnouncementAt(localDate(2026, 6, 27), VESPERS_SECOND_OF_DAY));
+    expect(toneAnnouncementNow(saturdayNoon)).toEqual(
+      toneAnnouncementAt(localDate(2026, 6, 27), VESPERS_SECOND_OF_DAY),
+    );
     const justBefore = new Date(2026, 5, 27, 11, 59, 59, 999);
     expect(toneAnnouncementNow(justBefore).fromVespers).toBeNull();
   });

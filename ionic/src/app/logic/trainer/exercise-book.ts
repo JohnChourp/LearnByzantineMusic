@@ -76,7 +76,10 @@ export class ExerciseBook {
     if (this.storedCount >= MAX_EXERCISES) {
       return { kind: 'Full' };
     }
-    return { kind: 'Done', book: this.copyWith([...this.exercises, { name: clean, savedAtMillis: nowMillis, melody }]) };
+    return {
+      kind: 'Done',
+      book: this.copyWith([...this.exercises, { name: clean, savedAtMillis: nowMillis, melody }]),
+    };
   }
 
   rename(from: string, to: string): ExerciseChange {

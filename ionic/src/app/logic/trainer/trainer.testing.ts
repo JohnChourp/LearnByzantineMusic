@@ -18,7 +18,13 @@ export type NoteRow = readonly [string, number, number, readonly string[], strin
 export type ScaleKey = readonly [string | null, number, number];
 
 export function noteRow(note: TrainerNote): NoteRow {
-  return [note.phthong, note.octaveShift, note.baseDurationBeats, [...note.signs].map((sign) => sign.id).sort(), note.syllable];
+  return [
+    note.phthong,
+    note.octaveShift,
+    note.baseDurationBeats,
+    [...note.signs].map((sign) => sign.id).sort(),
+    note.syllable,
+  ];
 }
 
 export function noteOf(row: readonly unknown[]): TrainerNote {

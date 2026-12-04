@@ -4,7 +4,12 @@ import { lengthOfMonth, localDate } from './local-date';
 /** `CalendarMonthCoverageTest`'s hand-built repositories, through `CalendarRepository.of`. */
 describe('a repository built from dates', () => {
   const feast: CalendarCelebration = {
-    title: 'x', type: 'religious_observance', isOfficialNonWorking: false, isHalfDay: false, description: '', priority: 0,
+    title: 'x',
+    type: 'religious_observance',
+    isOfficialNonWorking: false,
+    isHalfDay: false,
+    description: '',
+    priority: 0,
   };
   const covering = (...days: [number, number, number][]) =>
     CalendarRepository.of(days.map(([y, m, d]) => [localDate(y, m, d), [feast]] as const));

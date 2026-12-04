@@ -33,7 +33,9 @@ describe('the ear trainer against the Kotlin fixtures', () => {
     expect(DEFAULT_EAR_TRAINER_LEVEL.key).toBe(data.default);
     expect(data.fromKey.map(([key]) => [key, earTrainerLevelFromKey(key)?.key ?? null])).toEqual(data.fromKey);
     const questions = data.questions.map(([level, previous, index]) => [
-      level, previous, index,
+      level,
+      previous,
+      index,
       nextEarTrainerMode(earTrainerLevelFromKey(String(level))!, modeFromKey(previous as string | null), (until) => {
         expect(Number(index)).toBeLessThan(until);
         return Number(index);
@@ -55,15 +57,20 @@ describe('the ear trainer against the Kotlin fixtures', () => {
     let scores = EMPTY_EAR_TRAINER_SCORES;
     for (const [key, correct, perMode, text] of data.records) {
       scores = recordAnswer(scores, modeOf(String(key)), Boolean(correct));
-      expect(MODES.map((m) => [scoreOf(scores, m).answered, scoreOf(scores, m).correct])).toEqual(perMode as number[][]);
+      expect(MODES.map((m) => [scoreOf(scores, m).answered, scoreOf(scores, m).correct])).toEqual(
+        perMode as number[][],
+      );
       expect(JSON.parse(encodeEarTrainerScores(scores))).toEqual(JSON.parse(String(text)));
     }
     const decoded = data.decode.map(([text]) => {
       const read = decodeEarTrainerScores(text as string | null);
-      return [text, MODES.map((m) => {
-        const score = read.get(m.name);
-        return score ? [score.answered, score.correct] : null;
-      })];
+      return [
+        text,
+        MODES.map((m) => {
+          const score = read.get(m.name);
+          return score ? [score.answered, score.correct] : null;
+        }),
+      ];
     });
     expect(fixtureMismatches(decoded, data.decode)).toEqual([]);
   });

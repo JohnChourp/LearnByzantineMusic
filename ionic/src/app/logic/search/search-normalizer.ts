@@ -17,5 +17,9 @@ export function normalizeSearchText(value: string): string {
  * so the theory search can run it one character at a time and keep an index back to the source.
  */
 export function normalizeSearchTextUntrimmed(value: string): string {
-  return value.toLowerCase().normalize('NFD').replace(/\p{Mn}+/gu, '').replaceAll('ς', 'σ');
+  return value
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/\p{Mn}+/gu, '')
+    .replaceAll('ς', 'σ');
 }

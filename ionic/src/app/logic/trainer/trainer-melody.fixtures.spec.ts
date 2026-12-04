@@ -3,7 +3,13 @@ import exercisesFixture from '../fixtures/trainer-exercises.json';
 import { parseTypedJson } from '../json/typed-json';
 import { fixtureMismatches } from '../testing/fixture-match';
 
-import { EXERCISES_SCHEMA_VERSION, ExerciseBook, type ExerciseChange, MAX_EXERCISES, MAX_NAME_LENGTH } from './exercise-book';
+import {
+  EXERCISES_SCHEMA_VERSION,
+  ExerciseBook,
+  type ExerciseChange,
+  MAX_EXERCISES,
+  MAX_NAME_LENGTH,
+} from './exercise-book';
 import { MELODY_SCHEMA_VERSION, decodeMelodyString, encodeMelodyString, withLiveShift } from './trainer-melody';
 import { melodyOf, melodyRow } from './trainer.testing';
 
@@ -43,7 +49,8 @@ describe('the stored exercises beyond the fixtures', () => {
   const melody = '{"schemaVersion":1,"bpm":80,"notes":[]}';
 
   it('writes a stored savedAt back exactly, and sorts on it', () => {
-    const raw = `{"schemaVersion":1,"exercises":[{"name":"a","savedAt":9007199254740993,"melody":${melody}},` +
+    const raw =
+      `{"schemaVersion":1,"exercises":[{"name":"a","savedAt":9007199254740993,"melody":${melody}},` +
       `{"name":"b","savedAt":9007199254740992,"melody":${melody}}]}`;
     const book = ExerciseBook.decode(raw);
     expect(book.exercises.map((e) => e.name)).toEqual(['a', 'b']);
@@ -53,7 +60,9 @@ describe('the stored exercises beyond the fixtures', () => {
   });
 
   it('reads a list with a raw tab in a name instead of losing it', () => {
-    const book = ExerciseBook.decode(`{"schemaVersion":1,"exercises":[{"name":"a\tb","savedAt":1,"melody":${melody}}]}`);
+    const book = ExerciseBook.decode(
+      `{"schemaVersion":1,"exercises":[{"name":"a\tb","savedAt":1,"melody":${melody}}]}`,
+    );
     expect(book.exercises.map((e) => e.name)).toEqual(['a\tb']);
   });
 });
@@ -62,7 +71,10 @@ describe('the stored exercises beyond the fixtures', () => {
 describe('the stored melody and exercises against the Kotlin fixtures', () => {
   it('reads every stored melody as the native codec does', () => {
     expect(MELODY_SCHEMA_VERSION).toBe(codecFixture.data.schemaVersion);
-    const decoded = codecFixture.data.decode.map(([text]) => [text, melodyRow(decodeMelodyString(text as string | null))]);
+    const decoded = codecFixture.data.decode.map(([text]) => [
+      text,
+      melodyRow(decodeMelodyString(text as string | null)),
+    ]);
     expect(fixtureMismatches(decoded, codecFixture.data.decode)).toEqual([]);
   });
 
@@ -72,7 +84,11 @@ describe('the stored melody and exercises against the Kotlin fixtures', () => {
       expect(fixtureMismatches(JSON.parse(text), JSON.parse(String(kotlinText)))).toEqual([]);
       expect(fixtureMismatches(melodyRow(decodeMelodyString(text)), roundTrip)).toEqual([]);
       const [top, ...notes] = keyOrder(text);
-      expect(top).toEqual(top.includes('mode') ? ['schemaVersion', 'bpm', 'mode', 'baseShift', 'notes'] : ['schemaVersion', 'bpm', 'notes']);
+      expect(top).toEqual(
+        top.includes('mode')
+          ? ['schemaVersion', 'bpm', 'mode', 'baseShift', 'notes']
+          : ['schemaVersion', 'bpm', 'notes'],
+      );
       notes.forEach((keys) => expect(['phthong', 'octave', 'length']).toEqual(keys.slice(0, 3)));
     }
   });
@@ -93,7 +109,11 @@ describe('the stored melody and exercises against the Kotlin fixtures', () => {
       const normalized = text === null ? null : ExerciseBook.normalized(String(text));
       return [text, bookRow(ExerciseBook.decode(text as string | null)), parsed(normalized)];
     });
-    const expected = data.decode.map(([text, row, normalized]) => [text, fixtureBook(row as unknown[]), parsed(normalized)]);
+    const expected = data.decode.map(([text, row, normalized]) => [
+      text,
+      fixtureBook(row as unknown[]),
+      parsed(normalized),
+    ]);
     expect(fixtureMismatches(decoded, expected)).toEqual([]);
   });
 
@@ -101,8 +121,14 @@ describe('the stored melody and exercises against the Kotlin fixtures', () => {
     const data = exercisesFixture.data;
     const melody = melodyOf(data.melody as unknown[]);
     let book = ExerciseBook.decode(
-      '{"schemaVersion":1,"exercises":[{"name":"Αρχή","savedAt":10,"melody":' + MELODY + '},' +
-        '{"name":"Τέλος","savedAt":20,"melody":' + MELODY + '},{"name":"Τέλος","savedAt":30,"melody":' + MELODY + '}]}',
+      '{"schemaVersion":1,"exercises":[{"name":"Αρχή","savedAt":10,"melody":' +
+        MELODY +
+        '},' +
+        '{"name":"Τέλος","savedAt":20,"melody":' +
+        MELODY +
+        '},{"name":"Τέλος","savedAt":30,"melody":' +
+        MELODY +
+        '}]}',
     );
     const kind = (change: ExerciseChange): string => {
       if (change.kind === 'Done') {
@@ -128,7 +154,9 @@ describe('the stored melody and exercises against the Kotlin fixtures', () => {
     const full = ExerciseBook.decode(String(data.decode[data.decode.length - 1][0]));
     expect(full.saveAs('one more', melody, 1).kind).toBe(data.full);
     const newer = ExerciseBook.decode(String(data.decode[8][0]));
-    expect([newer.saveAs('b', melody, 1).kind, newer.rename('α', 'b').kind, newer.delete('α').kind]).toEqual(data.newer);
+    expect([newer.saveAs('b', melody, 1).kind, newer.rename('α', 'b').kind, newer.delete('α').kind]).toEqual(
+      data.newer,
+    );
     expect(() => newer.encode()).toThrowError();
   });
 });

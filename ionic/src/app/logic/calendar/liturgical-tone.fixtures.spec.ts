@@ -34,7 +34,9 @@ describe('Pascha and the tone cycle against the Kotlin fixtures', () => {
   it('gives every day of 1900 … 2100 the native kind and tone', () => {
     const actual = toneFixture.data.years.map(([year]) => {
       const first = localDate(Number(year), 1, 1);
-      const codes = Array.from({ length: lengthOfYear(Number(year)) }, (_, i) => toneCode(resolveTone(plusDays(first, i))));
+      const codes = Array.from({ length: lengthOfYear(Number(year)) }, (_, i) =>
+        toneCode(resolveTone(plusDays(first, i))),
+      );
       return [year, codes.join('')];
     });
     expect(fixtureMismatches(actual, toneFixture.data.years)).toEqual([]);

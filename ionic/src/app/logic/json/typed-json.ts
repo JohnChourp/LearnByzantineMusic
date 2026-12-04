@@ -111,7 +111,14 @@ export function parseTypedJson(text: string): TypedJson {
 
 const NUMBER = /-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/y;
 const ESCAPES: Readonly<Record<string, string>> = {
-  '"': '"', '\\': '\\', '/': '/', b: '\b', f: '\f', n: '\n', r: '\r', t: '\t',
+  '"': '"',
+  '\\': '\\',
+  '/': '/',
+  b: '\b',
+  f: '\f',
+  n: '\n',
+  r: '\r',
+  t: '\t',
 };
 
 class Parser {
@@ -144,7 +151,11 @@ class Parser {
     if (char === '"') {
       return this.string();
     }
-    for (const [word, value] of [['true', true], ['false', false], ['null', null]] as const) {
+    for (const [word, value] of [
+      ['true', true],
+      ['false', false],
+      ['null', null],
+    ] as const) {
       if (this.text.startsWith(word, this.at)) {
         this.at += word.length;
         return value;
@@ -250,7 +261,9 @@ class Parser {
  * characters as `\u00xx`, numbers by `JSONObject.numberToString`. A plain `number` is written as the
  * `double` it is; for a whole number that is the same text as an `int` or a `long`.
  */
-export function writeAndroidJson(value: TypedJson | number | readonly unknown[] | ReadonlyMap<string, unknown>): string {
+export function writeAndroidJson(
+  value: TypedJson | number | readonly unknown[] | ReadonlyMap<string, unknown>,
+): string {
   if (value === null) {
     return 'null';
   }

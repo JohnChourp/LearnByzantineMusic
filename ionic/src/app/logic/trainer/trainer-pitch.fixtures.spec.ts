@@ -6,7 +6,13 @@ import { fixtureMismatches } from '../testing/fixture-match';
 
 import { DIATONIC_MORIA_FROM_NI, nearestPhthong, pitchTableFrequencyHz } from './pitch-table';
 import { MAX_SYLLABLE_LENGTH, cleanSyllable, noteFrequencyHz, notePitch, trainerNote } from './trainer-note';
-import { MAX_NOTE_OCTAVE, MIN_NOTE_OCTAVE, TRAINER_LOWEST_OCTAVE, TRAINER_OCTAVES, TrainerScale } from './trainer-scale';
+import {
+  MAX_NOTE_OCTAVE,
+  MIN_NOTE_OCTAVE,
+  TRAINER_LOWEST_OCTAVE,
+  TRAINER_OCTAVES,
+  TrainerScale,
+} from './trainer-scale';
 import { type ScaleKey, matchRow, scaleKey, scaleOfKey, stepRow } from './trainer.testing';
 
 /** `TrainerNoteTest`, `TrainerPitchTableTest` and `TrainerScale*Test`: notes, the fixed table and the scale. */
@@ -37,7 +43,13 @@ describe('trainer notes and pitch against the Kotlin fixtures', () => {
     expect(PHTHONG_NAMES.map((name) => [name, DIATONIC_MORIA_FROM_NI[name]])).toEqual(notes.diatonicMoria);
     const frequencies = notes.frequencies.map(([name, octave]) => {
       const note = trainerNote(name as PhthongName, Number(octave));
-      return [name, octave, pitchTableFrequencyHz(name as PhthongName, Number(octave)), noteFrequencyHz(note), notePitch(note).label];
+      return [
+        name,
+        octave,
+        pitchTableFrequencyHz(name as PhthongName, Number(octave)),
+        noteFrequencyHz(note),
+        notePitch(note).label,
+      ];
     });
     expect(fixtureMismatches(frequencies, notes.frequencies)).toEqual([]);
     const nearest = notes.nearest.map(([frequency]) => [frequency, matchRow(nearestPhthong(Number(frequency)))]);
@@ -52,7 +64,12 @@ describe('trainer notes and pitch against the Kotlin fixtures', () => {
     expect([MIN_NOTE_OCTAVE, MAX_NOTE_OCTAVE, TRAINER_LOWEST_OCTAVE, TRAINER_OCTAVES]).toEqual(data.constants);
     const built = data.construct.map(([key, shift, global]) => {
       try {
-        return [key, shift, global, new TrainerScale(modeFromKey(key as string | null), Number(shift), Number(global)).ladderShiftMoria];
+        return [
+          key,
+          shift,
+          global,
+          new TrainerScale(modeFromKey(key as string | null), Number(shift), Number(global)).ladderShiftMoria,
+        ];
       } catch {
         return [key, shift, global, null];
       }

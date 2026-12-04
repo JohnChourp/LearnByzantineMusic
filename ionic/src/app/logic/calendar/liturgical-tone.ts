@@ -41,13 +41,19 @@ export function resolveTone(date: LocalDate): WeeklyToneResult {
   // the date's own year is the only one that can own it.
   const daysFromPascha = daysBetween(paschaDate(date.year), date);
   const kind: LiturgicalToneKind =
-    daysFromPascha >= -7 && daysFromPascha <= -1 ? 'HOLY_WEEK'
-      : daysFromPascha >= 0 && daysFromPascha <= 6 ? 'BRIGHT_WEEK_DAY'
-        : daysFromPascha >= 49 && daysFromPascha <= 55 ? 'PENTECOST_WEEK'
+    daysFromPascha >= -7 && daysFromPascha <= -1
+      ? 'HOLY_WEEK'
+      : daysFromPascha >= 0 && daysFromPascha <= 6
+        ? 'BRIGHT_WEEK_DAY'
+        : daysFromPascha >= 49 && daysFromPascha <= 55
+          ? 'PENTECOST_WEEK'
           : 'WEEKLY';
-  const toneIndex = kind === 'WEEKLY'
-    ? floorMod(Math.trunc(daysBetween(cycleStartForDate(date), weekStart) / 7), MODES.length)
-    : kind === 'BRIGHT_WEEK_DAY' ? BRIGHT_WEEK_DAY_TONES[daysFromPascha] : null;
+  const toneIndex =
+    kind === 'WEEKLY'
+      ? floorMod(Math.trunc(daysBetween(cycleStartForDate(date), weekStart) / 7), MODES.length)
+      : kind === 'BRIGHT_WEEK_DAY'
+        ? BRIGHT_WEEK_DAY_TONES[daysFromPascha]
+        : null;
   return {
     selectedDate: date,
     weekStart,

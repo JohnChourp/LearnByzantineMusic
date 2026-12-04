@@ -73,7 +73,9 @@ export function decodeEarTrainerScores(text: string | null | undefined): EarTrai
     const before = byMode.get(mode.name);
     byMode.set(
       mode.name,
-      before ? { answered: (before.answered + answered) | 0, correct: (before.correct + correct) | 0 } : { answered, correct },
+      before
+        ? { answered: (before.answered + answered) | 0, correct: (before.correct + correct) | 0 }
+        : { answered, correct },
     );
   }
   return byMode;

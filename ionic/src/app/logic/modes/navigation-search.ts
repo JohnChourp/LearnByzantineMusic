@@ -28,7 +28,10 @@ export function buildNavigationEntries(
   texts: TopicTexts,
 ): NavigationEntry[] {
   const byKey = new Map(THEORY_TOPICS.map((t) => [t.key as string, t]));
-  const ordered = orderByFavorites(THEORY_TOPICS.map((t) => t.key), favorites).map((key) => byKey.get(key) as TheoryTopic);
+  const ordered = orderByFavorites(
+    THEORY_TOPICS.map((t) => t.key),
+    favorites,
+  ).map((key) => byKey.get(key) as TheoryTopic);
   return [
     { key: HOME_ENTRY_KEY, title: homeTitle, searchableText: homeSearchParts.join(' '), topicKey: null },
     ...ordered.map((topic) => {

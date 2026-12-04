@@ -1,10 +1,26 @@
-import { JavaNumber, javaDoubleToString, javaNumberToString, parseTypedJson, parseTypedObject, writeAndroidJson } from './typed-json';
+import {
+  JavaNumber,
+  javaDoubleToString,
+  javaNumberToString,
+  parseTypedJson,
+  parseTypedObject,
+  writeAndroidJson,
+} from './typed-json';
 
 /** Android's `org.json` behaviour the typed reader and writer keep (ClickUp 1amndjntq97). */
 describe('typed JSON, the Android org.json way', () => {
   it('reads each number as the Java type Android gives it', () => {
-    const kinds = ['1', '-0', '2147483647', '2147483648', '-2147483649', '9223372036854775807', '9223372036854775808', '1.0', '1e0']
-      .map((literal) => (parseTypedJson(literal) as JavaNumber).kind);
+    const kinds = [
+      '1',
+      '-0',
+      '2147483647',
+      '2147483648',
+      '-2147483649',
+      '9223372036854775807',
+      '9223372036854775808',
+      '1.0',
+      '1e0',
+    ].map((literal) => (parseTypedJson(literal) as JavaNumber).kind);
     expect(kinds).toEqual(['int', 'int', 'int', 'long', 'long', 'long', 'double', 'double', 'double']);
     expect((parseTypedJson('4294967376') as JavaNumber).toInt()).toBe(80);
     expect((parseTypedJson('3000000000') as JavaNumber).toInt()).toBe(-1294967296);
@@ -32,7 +48,9 @@ describe('typed JSON, the Android org.json way', () => {
   });
 
   it('writes what Android writes', () => {
-    const value = parseTypedJson('{"s":"a/\\"\\\\\\u0001\\t\\n","n":[1,1.0,1.5,1e2,-0.0,1e-5,1e20,12345678.9,0.001,9223372036854775807],"x":null,"t":true}');
+    const value = parseTypedJson(
+      '{"s":"a/\\"\\\\\\u0001\\t\\n","n":[1,1.0,1.5,1e2,-0.0,1e-5,1e20,12345678.9,0.001,9223372036854775807],"x":null,"t":true}',
+    );
     expect(writeAndroidJson(value)).toBe(
       '{"s":"a\\/\\"\\\\\\u0001\\t\\n","n":[1,1,1.5,100,-0,1.0E-5,1.0E20,1.23456789E7,0.001,9223372036854775807],"x":null,"t":true}',
     );

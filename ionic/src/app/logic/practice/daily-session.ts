@@ -14,9 +14,7 @@ export type PracticeStep =
   | { readonly kind: 'NextLesson'; readonly minutes: 1; readonly lessonId: string };
 
 export type SessionMove =
-  | { readonly kind: 'GoTo'; readonly index: number }
-  | { readonly kind: 'Complete' }
-  | { readonly kind: 'Quit' };
+  { readonly kind: 'GoTo'; readonly index: number } | { readonly kind: 'Complete' } | { readonly kind: 'Quit' };
 
 /** The mode of the two ison steps in a week that has no tone of its own. */
 export const NO_TONE_FALLBACK: Mode = MODES.find((m) => m.name === 'FIRST') as Mode;

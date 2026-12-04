@@ -45,7 +45,11 @@ describe('«Ψάλλε μαζί» and the ison against the Kotlin fixtures', () 
     expect([0, 1, 2, 3, 4].map(guidePercent)).toEqual(data.guidePercent);
     const volumes = data.volumes.map(([melody, ison, metronome]) => {
       try {
-        const v = singAlongVolumes((melody as number | null) ?? Number.NaN, Number(ison), (metronome as number | null) ?? Number.NaN);
+        const v = singAlongVolumes(
+          (melody as number | null) ?? Number.NaN,
+          Number(ison),
+          (metronome as number | null) ?? Number.NaN,
+        );
         return [melody, ison, metronome, [v.melody, v.ison, v.metronome]];
       } catch {
         return [melody, ison, metronome, null];
@@ -70,10 +74,14 @@ describe('«Ψάλλε μαζί» and the ison against the Kotlin fixtures', () 
         dominants: isonDominants(mode).map(phthongRow),
         choices: shifts.map((shift) => {
           const choices = isonChoices(mode, modeLadder(mode, shift));
-          return choices && [
-            phthongRow(choices.base), choices.dominants.map(phthongRow), choices.others.map(phthongRow),
-            allIsonChoices(choices).map(phthongRow),
-          ];
+          return (
+            choices && [
+              phthongRow(choices.base),
+              choices.dominants.map(phthongRow),
+              choices.others.map(phthongRow),
+              allIsonChoices(choices).map(phthongRow),
+            ]
+          );
         }),
         trainerChoices: short(isonChoices(mode, new TrainerScale(mode).ladder)),
         smallChoices: short(isonChoices(mode, small)),
@@ -84,7 +92,9 @@ describe('«Ψάλλε μαζί» and the ison against the Kotlin fixtures', () 
     });
     expect(fixtureMismatches(rows, data.ison)).toEqual([]);
     const labels = data.labels.map(([names, frequencies, base]) => [
-      names, frequencies, base,
+      names,
+      frequencies,
+      base,
       isonBaseLabelIndex(names as string[], String(base)),
       isonFrequencyHz(names as string[], frequencies as number[], String(base)),
     ]);
