@@ -148,3 +148,45 @@ Notes:
   with the notifications plugin, so that rule comes with the reminder screen, not here.
 - The day a session counts for is `localDateAt(now)`, the device's date in its own time zone (`Intl`), read at
   every call as the native `PracticeCalendar` does.
+
+## PR 5: trainers
+
+TypeScript in `src/app/logic/trainer/`, `src/app/logic/eartrainer/` and `src/app/logic/modes/ison-drone.ts`.
+`src/app/audio/yin.ts` now rounds as the native detector does. The new `src/app/logic/json/typed-json.ts` reads and
+writes JSON the Android `org.json` way for the stored melody and exercises.
+
+| Kotlin test | TypeScript coverage | Notes |
+| --- | --- | --- |
+| `trainer/TrainerNoteTest`, `SyllableLineTest`, `TrainerPitchTableTest`, `TrainerPitchMatchTest`, `PitchMatchCarriesItsFrequencyTest` | `trainer/trainer-pitch.fixtures.spec.ts` | 25 syllables and every UTF-16 unit the cleaner reads as a gap; the fixed table and 302 nearest matches |
+| `trainer/TrainerScale*Test`, `TrainerModeTest`, `TrainerBaseShiftTest` | `trainer/trainer-pitch.fixtures.spec.ts` | 51 scales (every mode, three shifts, two global shifts): the ladder, every note's pitch, 42 sung pitches each; the shifts it refuses |
+| `trainer/MelodySequenceTest`, `TrainerInputRulesTest`, `MelodyTempoTest`, `MelodyTotalIsTheSumOfItsNotesTest`, `MelodyPlaybackPlannerTest`, `SingAlongRoundsTest`, `SingAlongTicksTest`, `SingAlongGuideGainTest`, `TimingRulesHelpTextTest` | `trainer/melody-sequence.fixtures.spec.ts` | 80 seeded melodies: durations, problems, the γοργόν and length rules, normalising, the plan on both tables and four rounds of the loop; the tempo range; length labels |
+| `trainer/TrainerMelodyCodecTest`, `TrainerMelodyRefusesRestsTest`, `TrainerMelodyRestoreTest`, `TrainerSyllablesStorageTest` | `trainer/trainer-melody.fixtures.spec.ts` | 74 stored texts and 22 melodies written back, the live shift |
+| `trainer/ExerciseBookTest` | `trainer/trainer-melody.fixtures.spec.ts` | 17 stored lists (unreadable entries kept, newer format, a full list), 18 changes in a row |
+| `trainer/PitchGreeningEvaluatorTest`, `RhythmTimingEvaluatorTest`, `ComboPitchGateTest`, `WaitMode*Test`, `PracticeCursorTest`, `VoiceTraceTest` | `trainer/evaluators.fixtures.spec.ts` | 40 voice checks, 40 rhythm runs and 30 waiting runs fed seeded frames; 72 target readings; the stars |
+| `trainer/SingAlongIsonTest`, `modes/IsonChoicesTest`, `modes/IsonDroneTest` | `trainer/sing-along.fixtures.spec.ts` | the ison of every scale, the picker of every mode on five shifts and two other ladders, the held rung |
+| `trainer/YinPitchDetectorTest` | `audio/yin.fixtures.spec.ts` | 23 signals (saw, triangle, square, noise, too short, out of range), three thresholds, bit for bit |
+| `eartrainer/EarTrainerQuestionsTest`, `EarTrainerPhraseTest`, `EarTrainerScoresCodecTest` | `eartrainer/ear-trainer.fixtures.spec.ts` | every question each level can draw, the phrase of every mode, 40 answers recorded and 13 stored texts |
+| `trainer/TrainerPitchEngine`, `MelodySequencePlayer`, the stores, `EarTrainerLearningDataTest`, `modes/Ison*` services | — | microphone, audio output, preferences and the settings file belong to the screens and the audio plugin |
+
+Notes:
+
+- The stored melody is strict about Java number types: `schemaVersion` must be the `int` 1 (`1.0` and `1e0` are
+  refused), and where Kotlin calls `toInt()` a `long` keeps its low 32 bits (`4294967376` is 80 χρόνοι per
+  minute) while a `double` saturates. `JSON.parse` cannot tell these apart, so `json/typed-json.ts` reads each
+  number as Android's `JSONTokener` types it, keeps an object's keys in their order (`JSON.parse` moves
+  integer-like keys first) and writes back as Android does (`\/`, `\u00xx`, `numberToString`). An exercise that
+  cannot be read is written back in that form, as Android would. `json/typed-json.spec.ts` checks it.
+- The fixtures leave out what the JVM's `org.json:json` reads differently from Android: decimals become
+  `BigDecimal` there, a leading byte-order mark is an error there, and huge literals become `BigInteger`.
+- A note's length is a Kotlin `Float`, so lengths, the voice trace's x and the volumes go through
+  `Math.fround`; YIN subtracts its 32-bit samples and returns its estimate as 32-bit floats too.
+- Kotlin's `log2` is `ln(x) / ln 2`, so `moriaFromNi` (`audio/tuning.ts`) computes it that way rather than with
+  `Math.log2`: a voice exactly on the edge of a tolerance (2.5000000000000284 μόρια against 2.5) then falls on the
+  same side as in the native app.
+- Kotlin's `trim()` and `isWhitespace()` take every Unicode space (no-break ones included), unlike Java's
+  `String.trim`; exercise names and syllables use that set (`kotlinTrim`). Names compare as Java's
+  `equalsIgnoreCase`, one UTF-16 unit at a time.
+- `Random` comes in as a function, `nextEarTrainerMode(level, previous, randomInt)`, so the spec picks every
+  choice the native draw can make.
+- The ear trainer's scores are read with `json/org-json.ts`, as the practice log is; counts past 32 bits are
+  still read differently there, and no stored score has them.
