@@ -1,0 +1,314 @@
+{
+  "all_right": {
+    "file": "assets/drawables/all_right.png",
+    "density": "mdpi",
+    "width": 115,
+    "height": 29
+  },
+  "apostrophe": {
+    "file": "assets/drawables/apostrophe.png",
+    "density": "mdpi",
+    "width": 68,
+    "height": 42
+  },
+  "argo": {
+    "file": "assets/drawables/argo.png",
+    "density": "mdpi",
+    "width": 31,
+    "height": 25
+  },
+  "diargo": {
+    "file": "assets/drawables/diargo.png",
+    "density": "mdpi",
+    "width": 37,
+    "height": 41
+  },
+  "diatonic_filamentous_testimonial_ni": {
+    "file": "assets/drawables/diatonic_filamentous_testimonial_ni.png",
+    "density": "mdpi",
+    "width": 61,
+    "height": 107
+  },
+  "diatonic_filamentous_testimonial_zo": {
+    "file": "assets/drawables/diatonic_filamentous_testimonial_zo.png",
+    "density": "mdpi",
+    "width": 60,
+    "height": 108
+  },
+  "diatonic_intermediates_testimonial_bou": {
+    "file": "assets/drawables/diatonic_intermediates_testimonial_bou.png",
+    "density": "mdpi",
+    "width": 48,
+    "height": 97
+  },
+  "diatonic_intermediates_testimonial_di": {
+    "file": "assets/drawables/diatonic_intermediates_testimonial_di.png",
+    "density": "mdpi",
+    "width": 54,
+    "height": 104
+  },
+  "diatonic_intermediates_testimonial_ga": {
+    "file": "assets/drawables/diatonic_intermediates_testimonial_ga.png",
+    "density": "mdpi",
+    "width": 60,
+    "height": 95
+  },
+  "diatonic_intermediates_testimonial_ke": {
+    "file": "assets/drawables/diatonic_intermediates_testimonial_ke.png",
+    "density": "mdpi",
+    "width": 32,
+    "height": 96
+  },
+  "diatonic_intermediates_testimonial_ni": {
+    "file": "assets/drawables/diatonic_intermediates_testimonial_ni.png",
+    "density": "mdpi",
+    "width": 53,
+    "height": 96
+  },
+  "diatonic_intermediates_testimonial_pa": {
+    "file": "assets/drawables/diatonic_intermediates_testimonial_pa.png",
+    "density": "mdpi",
+    "width": 35,
+    "height": 95
+  },
+  "digital": {
+    "file": "assets/drawables/digital.png",
+    "density": "mdpi",
+    "width": 141,
+    "height": 36
+  },
+  "digorgo": {
+    "file": "assets/drawables/digorgo.png",
+    "density": "mdpi",
+    "width": 56,
+    "height": 37
+  },
+  "disimos": {
+    "file": "assets/drawables/disimos.png",
+    "density": "nodpi",
+    "width": 451,
+    "height": 46
+  },
+  "double_dots": {
+    "file": "assets/drawables/double_dots.png",
+    "density": "mdpi",
+    "width": 44,
+    "height": 14
+  },
+  "embroideries": {
+    "file": "assets/drawables/embroideries.png",
+    "density": "mdpi",
+    "width": 60,
+    "height": 29
+  },
+  "embroidery": {
+    "file": "assets/drawables/embroidery.png",
+    "density": "mdpi",
+    "width": 30,
+    "height": 28
+  },
+  "flyer": {
+    "file": "assets/drawables/flyer.png",
+    "density": "mdpi",
+    "width": 107,
+    "height": 37
+  },
+  "fraction": {
+    "file": "assets/drawables/fraction.png",
+    "density": "mdpi",
+    "width": 56,
+    "height": 21
+  },
+  "gorgo": {
+    "file": "assets/drawables/gorgo.png",
+    "density": "mdpi",
+    "width": 31,
+    "height": 22
+  },
+  "gorgo_presented": {
+    "file": "assets/drawables/gorgo_presented.png",
+    "density": "mdpi",
+    "width": 46,
+    "height": 22
+  },
+  "heavy": {
+    "file": "assets/drawables/heavy.png",
+    "density": "mdpi",
+    "width": 59,
+    "height": 90
+  },
+  "heavy_double_dots": {
+    "file": "assets/drawables/heavy_double_dots.png",
+    "density": "mdpi",
+    "width": 82,
+    "height": 89
+  },
+  "heavy_simple_dot": {
+    "file": "assets/drawables/heavy_simple_dot.png",
+    "density": "mdpi",
+    "width": 59,
+    "height": 89
+  },
+  "heavy_triple_dots": {
+    "file": "assets/drawables/heavy_triple_dots.png",
+    "density": "mdpi",
+    "width": 109,
+    "height": 90
+  },
+  "high": {
+    "file": "assets/drawables/high.png",
+    "density": "mdpi",
+    "width": 50,
+    "height": 65
+  },
+  "intercom": {
+    "file": "assets/drawables/intercom.png",
+    "density": "mdpi",
+    "width": 118,
+    "height": 33
+  },
+  "ison": {
+    "file": "assets/drawables/ison.png",
+    "density": "mdpi",
+    "width": 157,
+    "height": 46
+  },
+  "lesson1_exercise_1": {
+    "file": "assets/drawables/lesson1_exercise_1.png",
+    "density": "mdpi",
+    "width": 1080,
+    "height": 331
+  },
+  "lesson5_continuous_slight_example": {
+    "file": "assets/drawables/lesson5_continuous_slight_example.png",
+    "density": "nodpi",
+    "width": 935,
+    "height": 163
+  },
+  "link": {
+    "file": "assets/drawables/link.png",
+    "density": "mdpi",
+    "width": 117,
+    "height": 32
+  },
+  "low": {
+    "file": "assets/drawables/low.png",
+    "density": "mdpi",
+    "width": 95,
+    "height": 60
+  },
+  "oligon": {
+    "file": "assets/drawables/oligon.png",
+    "density": "mdpi",
+    "width": 651,
+    "height": 82
+  },
+  "phthongs_staircase": {
+    "file": "assets/drawables/phthongs_staircase.png",
+    "density": "nodpi",
+    "width": 1000,
+    "height": 500
+  },
+  "presented_bottom_digorgo": {
+    "file": "assets/drawables/presented_bottom_digorgo.png",
+    "density": "mdpi",
+    "width": 71,
+    "height": 36
+  },
+  "presented_gorgo": {
+    "file": "assets/drawables/presented_gorgo.png",
+    "density": "mdpi",
+    "width": 46,
+    "height": 22
+  },
+  "presented_middle_digorgo": {
+    "file": "assets/drawables/presented_middle_digorgo.png",
+    "density": "mdpi",
+    "width": 56,
+    "height": 37
+  },
+  "presented_top_digorgo": {
+    "file": "assets/drawables/presented_top_digorgo.png",
+    "density": "mdpi",
+    "width": 70,
+    "height": 36
+  },
+  "simple_dot": {
+    "file": "assets/drawables/simple_dot.png",
+    "density": "mdpi",
+    "width": 17,
+    "height": 14
+  },
+  "slight": {
+    "file": "assets/drawables/slight.png",
+    "density": "mdpi",
+    "width": 107,
+    "height": 37
+  },
+  "slight_apostrophe": {
+    "file": "assets/drawables/slight_apostrophe.png",
+    "density": "mdpi",
+    "width": 244,
+    "height": 106
+  },
+  "slight_continuous": {
+    "file": "assets/drawables/slight_continuous.png",
+    "density": "mdpi",
+    "width": 159,
+    "height": 37
+  },
+  "tetrasimos": {
+    "file": "assets/drawables/tetrasimos.png",
+    "density": "nodpi",
+    "width": 719,
+    "height": 38
+  },
+  "triargo": {
+    "file": "assets/drawables/triargo.png",
+    "density": "mdpi",
+    "width": 56,
+    "height": 37
+  },
+  "trigorgo": {
+    "file": "assets/drawables/trigorgo.png",
+    "density": "mdpi",
+    "width": 80,
+    "height": 39
+  },
+  "triple_dots": {
+    "file": "assets/drawables/triple_dots.png",
+    "density": "mdpi",
+    "width": 72,
+    "height": 15
+  },
+  "trisimos": {
+    "file": "assets/drawables/trisimos.png",
+    "density": "nodpi",
+    "width": 656,
+    "height": 46
+  },
+  "underflow": {
+    "file": "assets/drawables/underflow.png",
+    "density": "mdpi",
+    "width": 30,
+    "height": 28
+  },
+  "vaccum": {
+    "file": "assets/drawables/vaccum.png",
+    "density": "mdpi",
+    "width": 221,
+    "height": 50
+  },
+  "vaccum_simple": {
+    "file": "assets/drawables/vaccum_simple.png",
+    "density": "mdpi",
+    "width": 129,
+    "height": 29
+  },
+  "yfen": {
+    "file": "assets/drawables/yfen.png",
+    "density": "mdpi",
+    "width": 116,
+    "height": 34
+  }
+}

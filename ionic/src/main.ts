@@ -7,6 +7,7 @@ import { AppComponent } from './app/app.component';
 import { routes } from './app/app.routes';
 import { LanguageFlow } from './app/i18n/language-flow';
 import { provideAppTransloco } from './app/i18n/transloco';
+import { AppTheme } from './app/settings/app-theme';
 
 bootstrapApplication(AppComponent, {
   providers: [
@@ -17,5 +18,7 @@ bootstrapApplication(AppComponent, {
     provideAppTransloco(),
     // The saved language before the first screen, as the native BaseActivity sets the locale before it inflates.
     provideAppInitializer(() => inject(LanguageFlow).applySavedLanguage()),
+    // The saved theme too, as BaseActivity applies it before anything inflates.
+    provideAppInitializer(() => inject(AppTheme).applySaved()),
   ],
 });

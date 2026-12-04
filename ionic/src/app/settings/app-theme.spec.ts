@@ -1,0 +1,141 @@
+import { TestBed } from '@angular/core/testing';
+
+import { PALETTES } from '../theme/palette';
+
+import { LANGUAGE_ONBOARDING_COMPLETED_KEY } from './app-language';
+import {
+  AppTheme,
+  DEFAULT_THEME_MODE,
+  LEGACY_FOLLOW_DEVICE,
+  PAGE_GROUND_HINT_KEY,
+  THEME_CLASSES,
+  THEME_MODES,
+  THEME_MODE_KEY,
+  isDarkMode,
+  pageDrawnBehindSystemBars,
+  paletteName,
+  resolveThemeMode,
+  themeModeFromStored,
+} from './app-theme';
+
+/** The native `AppThemeModeTest` (ClickUp 1amndjntq98), and the theme painted on the page. */
+describe('the theme choice', () => {
+  it('is light, dark or high contrast, spelled as the native app stores it', () => {
+    expect(THEME_MODES).toEqual(['light', 'dark', 'high_contrast']);
+    expect(LEGACY_FOLLOW_DEVICE).toBe('system');
+    expect(THEME_MODE_KEY).toBe('app_theme_mode');
+  });
+
+  it('ignores the device once the user has chosen', () => {
+    for (const mode of THEME_MODES) {
+      for (const systemIsDark of [true, false]) {
+        for (const appInUse of [true, false]) {
+          expect(resolveThemeMode(mode, systemIsDark, appInUse)).toBe(mode);
+        }
+      }
+    }
+    expect(isDarkMode('dark')).toBe(true);
+    expect(isDarkMode('high_contrast')).toBe(true);
+    expect(isDarkMode('light')).toBe(false);
+  });
+
+  it('keeps what the device shows now for who followed it, or never chose in an app in use', () => {
+    expect(resolveThemeMode('system', true, true)).toBe('dark');
+    expect(resolveThemeMode('system', false, true)).toBe('light');
+    expect(resolveThemeMode('system', true, false)).toBe('dark');
+    expect(resolveThemeMode(null, true, true)).toBe('dark');
+    expect(resolveThemeMode(null, false, true)).toBe('light');
+  });
+
+  it('starts a new install light, whatever the device shows', () => {
+    expect(resolveThemeMode(null, true, false)).toBe('light');
+    expect(resolveThemeMode(null, false, false)).toBe('light');
+    expect(DEFAULT_THEME_MODE).toBe('light');
+  });
+
+  it('falls back to light on an unknown stored value', () => {
+    expect(themeModeFromStored(null)).toBe('light');
+    expect(themeModeFromStored('')).toBe('light');
+    expect(resolveThemeMode('midnight', true, true)).toBe('light');
+    for (const mode of THEME_MODES) expect(themeModeFromStored(mode)).toBe(mode);
+  });
+
+  it('paints each mode with its own palette', () => {
+    expect(PALETTES[paletteName('light')]).toBe(PALETTES.light);
+    expect(PALETTES[paletteName('dark')]).toBe(PALETTES.dark);
+    expect(PALETTES[paletteName('high_contrast')]).toBe(PALETTES.highContrast);
+  });
+});
+
+describe('the system bars', () => {
+  const webView = (version: string) =>
+    `Mozilla/5.0 (Linux; Android 15; Pixel 7 Build/AP4A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/${version} Mobile Safari/537.36`;
+
+  it('have the page behind them on iOS, and on Android from Chromium 140', () => {
+    expect(pageDrawnBehindSystemBars('ios', undefined)).toBe(true);
+    expect(pageDrawnBehindSystemBars('android', webView('140.0.7339.0'))).toBe(true);
+    expect(pageDrawnBehindSystemBars('android', webView('124.0.6367.219'))).toBe(false);
+    expect(pageDrawnBehindSystemBars('android', 'no version')).toBe(false);
+    expect(pageDrawnBehindSystemBars('web', webView('150.0.0.0'))).toBe(false);
+  });
+});
+
+describe('AppTheme', () => {
+  let values: Map<string, string>;
+  let theme: AppTheme;
+
+  beforeEach(() => {
+    values = new Map();
+    theme = TestBed.inject(AppTheme);
+    theme.useStore({
+      get: ({ key }) => Promise.resolve({ value: values.get(key) ?? null }),
+      set: ({ key, value }) => {
+        values.set(key, value);
+        return Promise.resolve();
+      },
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('stores light on a new install', async () => {
+    await expect(theme.savedMode()).resolves.toBe('light');
+    expect(values.get(THEME_MODE_KEY)).toBe('light');
+  });
+
+  it('settles a legacy value once, with the device as it is now', async () => {
+    values.set(THEME_MODE_KEY, 'system');
+    values.set(LANGUAGE_ONBOARDING_COMPLETED_KEY, 'true');
+    vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
+    await expect(theme.savedMode()).resolves.toBe('dark');
+    expect(values.get(THEME_MODE_KEY)).toBe('dark');
+  });
+
+  it('paints the saved mode on the page, and nothing of the mode before it', async () => {
+    values.set(THEME_MODE_KEY, 'high_contrast');
+    await theme.applySaved();
+    const root = document.documentElement;
+    expect(root.classList.contains(THEME_CLASSES.high_contrast)).toBe(true);
+    expect(root.style.getPropertyValue('--lbm-page-bg')).toBe(PALETTES.highContrast.pageBg);
+    expect(root.style.getPropertyValue('--ion-background-color')).toBe(PALETTES.highContrast.pageBg);
+    expect(root.style.colorScheme).toBe('dark');
+    expect(root.style.backgroundColor).toBe('rgb(0, 0, 0)');
+    expect(localStorage.getItem(PAGE_GROUND_HINT_KEY)).toBe(PALETTES.highContrast.pageBg);
+
+    theme.apply('light');
+    expect(root.classList.contains(THEME_CLASSES.high_contrast)).toBe(false);
+    expect(root.classList.contains(THEME_CLASSES.light)).toBe(true);
+    expect(root.style.getPropertyValue('--lbm-page-bg')).toBe(PALETTES.light.pageBg);
+    expect(root.style.colorScheme).toBe('light');
+    expect(localStorage.getItem(PAGE_GROUND_HINT_KEY)).toBe(PALETTES.light.pageBg);
+  });
+
+  it('starts light when the saved theme cannot be read', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    theme.useStore({ get: () => Promise.reject(new Error('store')), set: () => Promise.resolve() });
+    await expect(theme.applySaved()).resolves.toBe('light');
+    expect(document.documentElement.classList.contains(THEME_CLASSES.light)).toBe(true);
+  });
+});
