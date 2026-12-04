@@ -1,5 +1,5 @@
 import { compareDates, formatLocalDate, parseLocalDate } from '../calendar/local-date';
-import { isJsonObject, optArray, optInt, optString } from '../json/org-json';
+import { isJsonObject, optArray, optInt, optString, parseOrgJson } from '../json/org-json';
 import { kotlinTrim } from '../text/kotlin-text';
 
 import { EMPTY_PRACTICE_LOG, type PracticeDay, type PracticeLog } from './practice-log';
@@ -36,7 +36,7 @@ export function decodePracticeLog(text: string | null | undefined): PracticeLog 
   }
   let root: unknown;
   try {
-    root = JSON.parse(text);
+    root = parseOrgJson(text);
   } catch {
     return EMPTY_PRACTICE_LOG;
   }
@@ -57,7 +57,9 @@ export function decodePracticeLog(text: string | null | undefined): PracticeLog 
     }
     const key = formatLocalDate(date);
     const before = days.get(key);
-    days.set(key, before == null ? { sessions, minutes } : { sessions: before.sessions + sessions, minutes: before.minutes + minutes });
+    days.set(key, before == null
+      ? { sessions, minutes }
+      : { sessions: (before.sessions + sessions) | 0, minutes: (before.minutes + minutes) | 0 }); // Kotlin's Int sum
   }
   return { days };
 }

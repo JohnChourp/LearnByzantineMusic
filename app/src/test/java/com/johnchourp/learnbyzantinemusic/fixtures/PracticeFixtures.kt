@@ -43,9 +43,13 @@ internal object PracticeFixtures {
             119_999L, 120_000L, 299_500L, 1_740_000L, 1_799_999L, 1_800_000L, 1_800_001L, 1_860_000L,
             86_400_000L, 1_000_000_000_000L,
         )
+        // Kotlin's Int sums wrap past 2147483647; the port must wrap the same way.
+        val full = PracticeLog(mapOf(LocalDate.parse("2026-09-20") to com.johnchourp.learnbyzantinemusic.practice.PracticeDay(Int.MAX_VALUE, Int.MAX_VALUE - 10)))
+        val wrapped = full.record(LocalDate.parse("2026-09-20"), 30)
         return linkedMapOf(
             "maxSessionMinutes" to PracticeLog.MAX_SESSION_MINUTES,
             "records" to steps,
+            "wrap" to listOf(log(full), 30, log(wrapped), wrapped.practisedDays.map { it.toString() }),
             "sessionMinutes" to elapsedMillis.map { listOf(it, PracticeLog.sessionMinutes(Duration.ofMillis(it))) },
         )
     }
@@ -68,6 +72,7 @@ internal object PracticeFixtures {
             """{"days":[1,"2026-09-20",null,[],{"date":20260920,"sessions":1,"minutes":1},{"date":null,"sessions":1,"minutes":1},{"sessions":1,"minutes":1},{"date":" 2026-09-20","sessions":1,"minutes":1}]}""",
             """  {"days":[{"date":"2026-09-20","sessions":1,"minutes":5}]}  """,
             """{"schemaVersion":1,"days":[{"date":"2026-09-20","sessions":2147483647,"minutes":0},{"date":"2026-09-21","sessions":-2147483648,"minutes":0}]}""",
+            """{"schemaVersion":1,"days":[{"date":"2026-09-20","sessions":2147483647,"minutes":2147483647},{"date":"2026-09-20","sessions":1,"minutes":2}]}""",
         )
         val logs = listOf(
             PracticeLog(),

@@ -1,4 +1,4 @@
-import { type JsonObject, isJsonObject, optArray, optBoolean, optInt, optObject, optString } from '../json/org-json';
+import { type JsonObject, isJsonObject, optArray, optBoolean, optInt, optObject, optString, parseOrgJson } from '../json/org-json';
 import { kotlinTrim } from '../text/kotlin-text';
 
 import {
@@ -143,7 +143,7 @@ export class CalendarRepository {
 export function parseCalendarDataset(rawJson: string): ParsedCalendarDataset {
   let root: unknown;
   try {
-    root = JSON.parse(rawJson);
+    root = parseOrgJson(rawJson);
   } catch (error) {
     throw new CalendarDatasetJsonError(error instanceof Error ? error.message : String(error));
   }

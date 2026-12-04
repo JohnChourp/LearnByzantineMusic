@@ -125,7 +125,7 @@ TypeScript in `src/app/logic/practice/` and `src/app/logic/learning/`. The `org.
 
 | Kotlin test | TypeScript coverage | Notes |
 | --- | --- | --- |
-| `practice/PracticeLogCodecTest` | `practice/practice.fixtures.spec.ts` | 19 stored texts (bad dates, negative or text counts, other types, the same day twice, a newer schema) and 3 logs written back |
+| `practice/PracticeLogCodecTest` | `practice/practice.fixtures.spec.ts`, `json/org-json.spec.ts` | 20 stored texts (bad dates, negative or text counts, other types, the same day twice, a newer schema) and 3 logs written back |
 | `practice/PracticeStreakTest`, `practice/PracticeWeekTest` | `practice/practice.fixtures.spec.ts` | streak, best run and the weekly chart for 103 logs and days, year and February ends included |
 | — | `practice/practice.fixtures.spec.ts` | recording a session (minutes 0 … 30), how long a session counts for, and the day it counts for on 5 clocks and time zones |
 | `practice/DailySessionTest` | `practice/practice.fixtures.spec.ts` | the plan for every tone and none, with and without a next lesson; every move |
@@ -138,9 +138,12 @@ Notes:
 - The stored text must match Android's byte for byte, because the «Δεδομένα μάθησης» file imports it only in
   the form the app writes. The JVM's `org.json:json` keeps no key order of its own, so the spec compares
   `encode` as parsed JSON and checks the key order `PracticeLogCodec.encode` writes, which Android keeps.
-- The JVM's and Android's `org.json` differ on duplicate keys, integers past 32 bits and non-standard JSON
-  (single quotes, comments); no fixture uses them. `JSON.parse` rejects the non-standard forms and keeps the
-  last of duplicate keys, where the native app reads an empty log.
+- Where the JVM's `org.json:json` (the exporter) and Android's `org.json` differ, `json/org-json.ts` follows
+  Android, and `json/org-json.spec.ts` checks it, since no fixture can: a leading byte-order mark is skipped,
+  text counts are read with Java's `Double.parseDouble` (`" 3"`, `"+5"`, `"5d"`), and of a key given twice the
+  last value wins, as in `JSON.parse` (the JVM library throws instead). Integer literals past 32 bits and
+  non-standard JSON (single quotes, comments) are still read differently; the app never writes them.
+- Counts add up as Kotlin `Int`s: past 2,147,483,647 they wrap to negative, in the port too (`| 0`).
 - `PracticeReminderPolicy.nextReminderAt` schedules Android's WorkManager. The Ionic app schedules the reminder
   with the notifications plugin, so that rule comes with the reminder screen, not here.
 - The day a session counts for is `localDateAt(now)`, the device's date in its own time zone (`Intl`), read at

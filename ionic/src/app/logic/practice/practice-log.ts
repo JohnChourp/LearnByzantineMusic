@@ -31,7 +31,8 @@ export function recordPractice(log: PracticeLog, date: LocalDate, minutes: numbe
   const key = formatLocalDate(date);
   const before = log.days.get(key) ?? { sessions: 0, minutes: 0 };
   const days = new Map(log.days);
-  days.set(key, { sessions: before.sessions + 1, minutes: before.minutes + clamp(minutes, 0, MAX_SESSION_MINUTES) });
+  // Kotlin adds Ints: past 2147483647 a count wraps to negative, and the port wraps the same way.
+  days.set(key, { sessions: (before.sessions + 1) | 0, minutes: (before.minutes + clamp(minutes, 0, MAX_SESSION_MINUTES)) | 0 });
   return { days };
 }
 

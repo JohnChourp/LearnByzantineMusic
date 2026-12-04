@@ -56,6 +56,9 @@ describe('practice against the Kotlin fixtures', () => {
       return [day, minutes, rows(log), [...practisedDays(log)].sort((a, b) => compareDates(date(a), date(b)))];
     });
     expect(fixtureMismatches(records, logFixture.data.records)).toEqual([]);
+    const [fullRows, added, wrappedRows, wrappedDays] = logFixture.data.wrap as [unknown[][], number, unknown[][], string[]];
+    const wrapped = recordPractice(logOf(fullRows), date('2026-09-20'), added);
+    expect(fixtureMismatches([rows(wrapped), [...practisedDays(wrapped)]], [wrappedRows, wrappedDays])).toEqual([]);
     const minutes = logFixture.data.sessionMinutes.map(([elapsed]) => [elapsed, sessionMinutes(elapsed)]);
     expect(fixtureMismatches(minutes, logFixture.data.sessionMinutes)).toEqual([]);
   });
