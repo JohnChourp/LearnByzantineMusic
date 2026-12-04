@@ -22,6 +22,7 @@ import com.johnchourp.learnbyzantinemusic.music.TimeSign
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import java.io.File
+import java.util.Locale
 
 /**
  * Writes the golden fixtures the Ionic port is tested against (ClickUp `1amndjntq97`): every value in
@@ -59,6 +60,27 @@ class GoldenFixtureExportTest {
         write(dir, "calendar-opening.json", CalendarFixtures.opening())
         write(dir, "calendar-dataset.json", CalendarFixtures.dataset())
         write(dir, "calendar-asset-digest.json", CalendarFixtures.assetDigest())
+    }
+
+    @Test
+    fun exportsTheSearchFixtures() {
+        assumeTrue("set -P$PROPERTY=<dir> to export the fixtures", outputDir != null)
+        val dir = outputDir!!
+        dir.mkdirs()
+        // SearchNormalizer lowercases in the default locale; Locale.ROOT is what JavaScript's toLowerCase does,
+        // and it keeps the fixtures the same on every machine (a Turkish default would turn `I` into `ı`).
+        val defaultLocale = Locale.getDefault()
+        Locale.setDefault(Locale.ROOT)
+        try {
+            write(dir, "search-normalizer.json", SearchFixtures.normalizer())
+            write(dir, "search-theory.json", SearchFixtures.theorySearch())
+            write(dir, "search-notes.json", SearchFixtures.notes())
+            write(dir, "search-navigation.json", SearchFixtures.navigation())
+            write(dir, "search-links.json", SearchFixtures.links())
+            write(dir, "search-menu-entries.json", SearchFixtures.menuEntries())
+        } finally {
+            Locale.setDefault(defaultLocale)
+        }
     }
 
     private fun write(dir: File, name: String, value: Any) {

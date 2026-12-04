@@ -83,23 +83,39 @@ object EightModesNavigation {
             addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         }
 
-    fun entries(context: Context): List<NavigationEntry> {
-        val homeTitle = context.getString(R.string.eight_modes_navigation_home_menu_title)
-        val homeSearchText = listOf(
-            context.getString(R.string.eight_modes_navigation_home_title),
-            context.getString(R.string.eight_modes_page_title),
-            context.getString(R.string.eight_modes_page_subtitle),
-            context.getString(R.string.eight_modes_current_mode_title)
-        ).joinToString(" ")
+    fun entries(context: Context): List<NavigationEntry> =
+        buildEntries(
+            homeTitle = context.getString(R.string.eight_modes_navigation_home_menu_title),
+            homeSearchParts = listOf(
+                context.getString(R.string.eight_modes_navigation_home_title),
+                context.getString(R.string.eight_modes_page_title),
+                context.getString(R.string.eight_modes_page_subtitle),
+                context.getString(R.string.eight_modes_current_mode_title)
+            ),
+            favorites = TheoryTopicFavorites.favorites(context).toSet(),
+            text = context::getString
+        )
+
+    /**
+     * The menu rows from their texts, without Android, so the Ionic port can be tested against it
+     * (ClickUp `1amndjntq97`): the home row, then the pages, starred first. A row searches its title
+     * and body; a page with no body yet searches its title and a space.
+     */
+    internal fun buildEntries(
+        homeTitle: String,
+        homeSearchParts: List<String>,
+        favorites: Set<String>,
+        text: (Int) -> String
+    ): List<NavigationEntry> {
         return listOf(
             NavigationEntry(
                 key = HOME_ENTRY_KEY,
                 title = homeTitle,
-                searchableText = homeSearchText
+                searchableText = homeSearchParts.joinToString(" ")
             )
-        ) + orderedTopics(context).map { topic ->
-            val bodyText = if (topic.bodyRes == 0) "" else context.getString(topic.bodyRes)
-            val title = context.getString(topic.titleRes)
+        ) + orderedTopics(favorites).map { topic ->
+            val bodyText = if (topic.bodyRes == 0) "" else text(topic.bodyRes)
+            val title = text(topic.titleRes)
             NavigationEntry(
                 key = topic.key,
                 title = title,
@@ -113,8 +129,7 @@ object EightModesNavigation {
      * Catalog topics with the starred ones first (ClickUp `869f4tphx`). Ordering only — nothing is
      * hidden, so a page is always reachable whether or not it is starred.
      */
-    private fun orderedTopics(context: Context): List<TheoryTopic> {
-        val favorites = TheoryTopicFavorites.favorites(context).toSet()
+    private fun orderedTopics(favorites: Set<String>): List<TheoryTopic> {
         if (favorites.isEmpty()) return TheoryTopicCatalog.topics
         val byKey = TheoryTopicCatalog.topics.associateBy { it.key }
         return TheoryTopicFavorites

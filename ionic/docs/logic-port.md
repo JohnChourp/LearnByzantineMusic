@@ -86,3 +86,34 @@ Notes:
   read as text, a duplicate key, text after the JSON). No case uses those; the build-time schema refuses them.
 - The month grid, the tone label and the coverage notice are built in `WeeklyModeCalendarActivity`: they move
   with the calendar screen.
+
+## PR 3: theory search
+
+TypeScript in `src/app/logic/search/`, `src/app/logic/notes/` and `src/app/logic/modes/`. The theory pages' texts
+are only test inputs here: the exporter reads them from `strings.xml` (both languages, escapes decoded). The pages
+themselves come with i18n (04).
+
+| Kotlin test | TypeScript coverage | Notes |
+| --- | --- | --- |
+| `search/OneSearchNormalizerTest` | `search/search.fixtures.spec.ts` | every BMP character alone (a hash, plus 1,200 Latin and Greek ones listed), 237 texts trimmed and untrimmed; the source scan is Kotlin-only |
+| `modes/TheorySearchTest` | `search/search.fixtures.spec.ts` | 67 texts × 139 queries: match and highlight ranges |
+| `notes/NotesSearchTest` | `search/search.fixtures.spec.ts` | 69 notes, 141 queries, the title–body seam |
+| `modes/TheoryTopicCatalogTest` | `modes/theory-topics.fixtures.spec.ts`, `modes/theory-topic-links.fixtures.spec.ts` | keys, paths (279 cases), the links in 266 texts with each linked page excluded in turn |
+| `modes/TheoryTopicFavoritesTest` | `modes/theory-topics.fixtures.spec.ts` | the order for all 128 sets of stars; storing them belongs to the preferences, with the screens |
+| — | `modes/theory-topics.fixtures.spec.ts` | the pages menu: its rows built from each language's strings with 4 sets of stars (`EightModesNavigation.buildEntries`, which `entries(context)` now calls), and its filter over 139 queries |
+| `modes/ModeTheoryCatalogTest` | — | string resources of the eight modes' pages: with i18n (04) |
+
+Notes:
+
+- `String.toLowerCase` and `normalize('NFD')` follow the Unicode version of the JavaScript engine; the fixtures
+  follow the exporting JVM's (JDK 21). The 1,454 BMP code points that JVM does not define are left out of the hash:
+  on 36 of them Node already folds case or drops a mark. Lone surrogates are left out too. Android's own runtime
+  has yet another Unicode version; none of these characters appears in the app's texts.
+- The native search lowercases in the device's locale (`Locale.getDefault()`), JavaScript's `toLowerCase` in
+  none. They differ only in Turkish, Azerbaijani and Lithuanian, where native `I` becomes `ı`; the Ionic app
+  lowercases the same in every locale. The exporter writes the search fixtures under `Locale.ROOT`, so they are
+  the same on every machine.
+- The links' patterns are Java regexes. In JavaScript `\s` is written as Java's ASCII class, and `i` also takes
+  `İ` and `ı`, as Java's case-insensitive match does.
+- `trim()` is Kotlin's, not JavaScript's, in `src/app/logic/text/kotlin-text.ts`: it keeps U+FEFF and drops
+  U+001C … U+001F.
