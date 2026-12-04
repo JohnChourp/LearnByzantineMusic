@@ -17,7 +17,8 @@ export interface PreferencesApi {
  *
  * Capacitor's `Preferences` reads one group at a time, chosen by `configure`, so every read and write of either
  * file goes through one queue here that selects the group first. Nothing else in the app calls `Preferences`
- * directly: a call between another one's `configure` and its read would reach the wrong file.
+ * directly, and ESLint refuses an import of it anywhere else: a call between another one's `configure` and its read
+ * would reach the wrong file.
  */
 @Injectable({ providedIn: 'root' })
 export class AppPrefStores {

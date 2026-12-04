@@ -7,7 +7,7 @@ import { AppComponent } from './app/app.component';
 import { routes } from './app/app.routes';
 import { LanguageFlow } from './app/i18n/language-flow';
 import { provideAppTransloco } from './app/i18n/transloco';
-import { LegacyMigration } from './app/prefs/legacy-migration';
+import { LegacyMigration, MIGRATION_START_TIMEOUT_MS } from './app/prefs/legacy-migration';
 import { AppFontScale } from './app/settings/app-font-scale';
 import { AppTheme } from './app/settings/app-theme';
 
@@ -24,7 +24,7 @@ bootstrapApplication(AppComponent, {
       const theme = inject(AppTheme);
       const fonts = inject(AppFontScale);
       // First the native app's data, on the first launch after the update from Google Play: what the rest reads.
-      return migration.runOnce().then(() =>
+      return migration.runWithin(MIGRATION_START_TIMEOUT_MS).then(() =>
         Promise.all([
           // The saved language before the first screen, as the native BaseActivity sets the locale before it inflates.
           language.applySavedLanguage(),

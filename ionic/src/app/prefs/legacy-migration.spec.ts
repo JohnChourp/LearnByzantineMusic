@@ -5,10 +5,12 @@ import { NOTES_SCHEMA, RECORDINGS_INDEX_SCHEMA, type DatabaseSchema, type RowSin
 
 import type { LegacyDataPlugin, LegacyEntry } from './legacy-data';
 import {
+  LEGACY_MIGRATION_FAILURES_KEY,
   LEGACY_MIGRATION_KEY,
   LegacyMigration,
   TABLE_PAGE_SIZE,
   encodeLegacyValue,
+  migratedValue,
   type MigrationReport,
 } from './legacy-migration';
 
@@ -156,7 +158,8 @@ describe('the move of the native app data', () => {
     const report = await migration.runOnce();
 
     expect(plugin.asked).toHaveLength(12);
-    expect(Object.fromEntries(settings.values)).toEqual({
+    const { [LEGACY_MIGRATION_KEY]: marker, ...moved } = Object.fromEntries(settings.values);
+    expect(moved).toEqual({
       app_font_step: '80',
       app_language_code: 'en',
       app_language_onboarding_completed: 'true',
@@ -183,7 +186,10 @@ describe('the move of the native app data', () => {
       rows: { notes: 2, recordings_index: 0 },
       folderGrants: { recordings_folder_tree_uri: true, notes_folder_tree_uri: false },
     });
-    expect(JSON.parse(device.values.get(LEGACY_MIGRATION_KEY)!)).toMatchObject({ outcome: 'moved', keysCopied: 13 });
+    // In the settings file, which backups keep with the data; never in the file they leave out.
+    expect(JSON.parse(marker)).toMatchObject({ outcome: 'moved', keysCopied: 13 });
+    expect(device.values.has(LEGACY_MIGRATION_KEY)).toBe(false);
+    expect(device.values.has(LEGACY_MIGRATION_FAILURES_KEY)).toBe(false);
   });
 
   it('runs once: a second launch reads nothing and changes nothing', async () => {
@@ -200,7 +206,7 @@ describe('the move of the native app data', () => {
   it('after a move cut short, runs whole again and changes nothing it already did', async () => {
     useInstall(v1193(), { fail: { at: 'table' } });
     await expect(migration.runOnce()).resolves.toMatchObject({ outcome: 'failed', error: 'Error: table' });
-    expect(device.values.has(LEGACY_MIGRATION_KEY)).toBe(false);
+    expect(settings.values.has(LEGACY_MIGRATION_KEY)).toBe(false);
     expect(settings.values.get('app_font_step')).toBe('80');
 
     useInstall(v1193());
@@ -209,14 +215,83 @@ describe('the move of the native app data', () => {
     expect(sink.tables.get('notes')!.size).toBe(2);
   });
 
-  it('keeps what this app already holds, a key or a note', async () => {
-    settings.values.set('app_theme_mode', 'high_contrast');
+  it('after a failed move, the native values win over the defaults the first screens saved', async () => {
+    useInstall(v1193(), { fail: { at: 'preferences' } });
+    await migration.runOnce();
+    // What the app saves while the move has failed: the light theme, and the wizard's Greek.
+    settings.values.set('app_theme_mode', 'light');
+    settings.values.set('app_language_code', 'el');
+    settings.values.set('app_language_onboarding_completed', 'true');
+
+    useInstall(v1193());
+    const report = await migration.runOnce();
+    expect(settings.values.get('app_theme_mode')).toBe('dark');
+    expect(settings.values.get('app_language_code')).toBe('en');
+    expect(report).toMatchObject({ outcome: 'moved', keysCopied: 12, keysKept: 1 });
+  });
+
+  it('keeps a note already there by its id', async () => {
     await sink.insertOrIgnore(NOTES_SCHEMA, [['n1', 'Νεότερη', 'x', 1, 99]]);
     useInstall(v1193());
     const report = await migration.runOnce();
-    expect(settings.values.get('app_theme_mode')).toBe('high_contrast');
     expect(sink.tables.get('notes')!.get('n1')).toEqual(['n1', 'Νεότερη', 'x', 1, 99]);
-    expect(report).toMatchObject({ keysKept: 1, keysCopied: 12, rows: { notes: 1 } });
+    expect(report).toMatchObject({ rows: { notes: 1 } });
+  });
+
+  it('never moves again once this app backup, marker and all, is restored beside the native files', async () => {
+    settings.values.set(LEGACY_MIGRATION_KEY, '{"outcome":"moved"}');
+    const plugin = useInstall(v1193());
+    await expect(migration.runOnce()).resolves.toMatchObject({ outcome: 'already-done' });
+    expect(plugin.asked).toEqual([]);
+    expect(sink.tables.size).toBe(0);
+  });
+
+  it('records MP3 and opus as m4a, as decision 3 of subtask 00 says, and keeps the other formats', async () => {
+    const entry = (value: string): LegacyEntry => ({ key: 'recordings_output_format', type: 'STRING', value });
+    expect(migratedValue(entry('MP3'))).toBe('M4A');
+    expect(migratedValue(entry('OPUS'))).toBe('M4A');
+    expect(migratedValue(entry('WAV'))).toBe('WAV');
+    expect(migratedValue({ key: 'other', type: 'STRING', value: 'MP3' })).toBe('MP3');
+
+    const install = v1193();
+    install.files['learn_byzantine_music_recordings'] = [entry('OPUS')];
+    useInstall(install);
+    await migration.runOnce();
+    expect(device.values.get('recordings_output_format')).toBe('M4A');
+  });
+
+  it('counts each failed attempt, for a screen to tell', async () => {
+    useInstall(v1193(), { fail: { at: 'table' } });
+    await migration.runOnce();
+    await migration.runOnce();
+    await expect(migration.failures()).resolves.toMatchObject({ count: 2, lastError: 'Error: table' });
+
+    useInstall(v1193());
+    await expect(migration.runOnce()).resolves.toMatchObject({ outcome: 'moved' });
+    expect(settings.values.has(LEGACY_MIGRATION_KEY)).toBe(true);
+  });
+
+  it('lets the app start when the move takes too long, and the move still completes', async () => {
+    vi.useFakeTimers();
+    try {
+      let release!: () => void;
+      const plugin = source(v1193());
+      const slow: LegacyDataPlugin = {
+        ...plugin,
+        readPreferences: (options) =>
+          new Promise((resolve) => (release = () => resolve(plugin.readPreferences(options)))),
+      };
+      migration.useParts({ source: slow, settings, device, sink, android: true });
+      const started = migration.runWithin(10_000);
+      await vi.advanceTimersByTimeAsync(10_000);
+      await expect(started).resolves.toMatchObject({ outcome: 'timed-out' });
+
+      release();
+      await vi.runAllTimersAsync();
+      expect(settings.values.has(LEGACY_MIGRATION_KEY)).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('reads a long table page by page, and moves the recordings index too', async () => {
@@ -255,7 +330,7 @@ describe('the move of the native app data', () => {
     install.tables['notes.db/notes'].columns = NOTE_COLUMNS.slice(0, 4);
     useInstall(install);
     await expect(migration.runOnce()).resolves.toMatchObject({ outcome: 'failed' });
-    expect(device.values.has(LEGACY_MIGRATION_KEY)).toBe(false);
+    expect(settings.values.has(LEGACY_MIGRATION_KEY)).toBe(false);
   });
 
   it('on a fresh install, moves nothing and marks the move done', async () => {
@@ -263,7 +338,7 @@ describe('the move of the native app data', () => {
     const report = await migration.runOnce();
     expect(report).toMatchObject({ outcome: 'moved', keysCopied: 0, rows: { notes: 0, recordings_index: 0 } });
     expect(report.folderGrants).toEqual({ recordings_folder_tree_uri: null, notes_folder_tree_uri: null });
-    expect(device.values.has(LEGACY_MIGRATION_KEY)).toBe(true);
+    expect(settings.values.has(LEGACY_MIGRATION_KEY)).toBe(true);
   });
 
   it('does nothing off Android, and never throws when the native files cannot be read', async () => {
@@ -274,5 +349,6 @@ describe('the move of the native app data', () => {
     useInstall(v1193(), { fail: { at: 'preferences' } });
     await expect(migration.runOnce()).resolves.toMatchObject({ outcome: 'failed', error: 'Error: preferences' });
     expect(settings.values.size).toBe(0);
+    await expect(migration.failures()).resolves.toMatchObject({ count: 1, lastError: 'Error: preferences' });
   });
 });
