@@ -244,7 +244,9 @@ class RecorderPlugin : Plugin(), RecordingSessions.Listener {
     private fun forwardOpenRequest(intent: Intent) {
         if (!intent.getBooleanExtra(RecordingNotification.EXTRA_OPEN_RECORDINGS, false)) return
         intent.removeExtra(RecordingNotification.EXTRA_OPEN_RECORDINGS)
-        notifyListeners("openRecordings", JSObject(), true)
+        // Reopened from recents after the process died, Android hands back the tap's original intent, extra and all:
+        // that was an old tap, already answered.
+        if (RecordingNotification.isFreshTap(intent.flags)) notifyListeners("openRecordings", JSObject(), true)
     }
 
     companion object {

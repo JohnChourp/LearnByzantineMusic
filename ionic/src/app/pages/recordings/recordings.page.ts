@@ -12,10 +12,12 @@ import {
   IonTitle,
   IonToolbar,
   NavController,
+  Platform,
 } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
 import { arrowBack, folderOpen, mic, pause, play, stop } from 'ionicons/icons';
+import type { Subscription } from 'rxjs';
 
 import type { FolderInfo, PendingRecording, RecorderState } from '../../audio/native/recorder';
 import type { OwnedRecordingEntry } from '../../logic/recordings/owned-recordings';
@@ -29,6 +31,11 @@ import {
   pendingCaption,
   sessionStatus,
 } from '../../recordings/recordings-view';
+
+/**
+ * Above Ionic's own back navigation (0) and below its overlays (100): an open alert closes first, as it always does.
+ */
+export const RECORDINGS_BACK_BUTTON_PRIORITY = 10;
 
 /**
  * «Ηχογραφήσεις», ported from the native `RecordingsActivity` (ClickUp 1amndjntq9a, PR 2a): the folder, the format,
@@ -65,6 +72,7 @@ export class RecordingsPage implements OnInit, OnDestroy {
   private readonly alerts = inject(AlertController);
   private readonly transloco = inject(TranslocoService);
   private readonly nav = inject(NavController);
+  private readonly platform = inject(Platform);
 
   readonly available = this.recordings.available;
   readonly formats = recordableFormats();
@@ -92,6 +100,10 @@ export class RecordingsPage implements OnInit, OnDestroy {
   private listeners: PluginListenerHandle[] = [];
   private ticker: ReturnType<typeof setInterval> | undefined;
   private stateReceivedAt = 0;
+  /** How many `state` events arrived: the first snapshot is applied only if none came before it. */
+  private stateEvents = 0;
+  private destroyed = false;
+  private systemBack: Subscription | undefined;
 
   constructor() {
     addIcons({ arrowBack, folderOpen, mic, pause, play, stop });
@@ -105,27 +117,63 @@ export class RecordingsPage implements OnInit, OnDestroy {
   async ngOnInit(): Promise<void> {
     if (!this.available) return;
     const recorder = this.recordings.plugin;
-    this.listeners.push(
-      await recorder.addListener('state', (state) => {
-        this.sawSessionChange.set(true);
-        this.applyState(state);
-        // A save is where a folder turns out gone or back: the folder line follows it.
-        if (state.phase === 'IDLE' || state.phase === 'ERROR') void this.refreshFolder();
-      }),
-    );
-    this.applyState(await recorder.getState());
+    const listener = await recorder.addListener('state', (state) => {
+      if (this.destroyed) return;
+      this.stateEvents += 1;
+      this.sawSessionChange.set(true);
+      this.applyState(state);
+      // A save is where a folder turns out gone or back: the folder line follows it.
+      if (state.phase === 'IDLE' || state.phase === 'ERROR') void this.refreshFolder();
+    });
+    // Closed while the listener was being added: nothing of it may outlive the page.
+    if (this.destroyed) {
+      void listener.remove();
+      return;
+    }
+    this.listeners.push(listener);
+    const eventsBefore = this.stateEvents;
+    const snapshot = await recorder.getState();
+    // A `state` event that came meanwhile is newer than this snapshot.
+    if (this.destroyed) return;
+    if (this.stateEvents === eventsBefore) this.applyState(snapshot);
     this.format.set((await this.recordings.format()).name);
     await this.refreshFolder();
     void this.recordings.drainFinishedSaves();
   }
 
   ngOnDestroy(): void {
+    this.destroyed = true;
+    this.releaseSystemBack();
     this.stopTicker();
     this.listeners.forEach((listener) => void listener.remove());
     this.listeners = [];
   }
 
+  /** Android's back button and gesture ask the same as the toolbar's arrow while a recording runs. */
+  ionViewDidEnter(): void {
+    this.systemBack ??= this.platform.backButton.subscribeWithPriority(
+      RECORDINGS_BACK_BUTTON_PRIORITY,
+      (processNextHandler) => {
+        if (this.capturing()) {
+          void this.back();
+        } else {
+          processNextHandler();
+        }
+      },
+    );
+  }
+
+  ionViewWillLeave(): void {
+    this.releaseSystemBack();
+  }
+
+  private releaseSystemBack(): void {
+    this.systemBack?.unsubscribe();
+    this.systemBack = undefined;
+  }
+
   private applyState(state: RecorderState): void {
+    if (this.destroyed) return;
     this.state.set(state);
     this.stateReceivedAt = Date.now();
     this.tick();
@@ -152,7 +200,14 @@ export class RecordingsPage implements OnInit, OnDestroy {
     const uri = await this.recordings.folderUri();
     const info = uri === null ? { usable: false } : await this.recordings.plugin.folderStatus();
     this.folderInfo.set(info);
+    // Under a save's outcome, not in its place: only what the user does next replaces that line.
     this.pageStatus.set({ key: info.usable ? 'recordings_ready' : 'recordings_select_folder_first', args: [] });
+  }
+
+  /** The answer to what the user just did: it takes the status line over from the last save's outcome. */
+  private say(key: string): void {
+    this.sawSessionChange.set(false);
+    this.pageStatus.set({ key, args: [] });
   }
 
   private async loadRecent(): Promise<void> {
@@ -170,22 +225,22 @@ export class RecordingsPage implements OnInit, OnDestroy {
 
   async chooseFolder(): Promise<void> {
     if (this.folderInfo()?.uri !== undefined && !(await this.confirm('recordings_change_folder_confirm'))) {
-      this.pageStatus.set({ key: 'recordings_folder_change_canceled', args: [] });
+      this.say('recordings_folder_change_canceled');
       return;
     }
     try {
       const picked = await this.recordings.plugin.pickFolder();
       if (picked.cancelled || picked.uri === undefined) {
         if (this.folderInfo()?.uri !== undefined) {
-          this.pageStatus.set({ key: 'recordings_folder_change_canceled', args: [] });
+          this.say('recordings_folder_change_canceled');
         }
         return;
       }
       await this.recordings.setFolderUri(picked.uri);
       this.folderInfo.set(picked);
-      this.pageStatus.set({ key: 'recordings_folder_selected', args: [] });
+      this.say('recordings_folder_selected');
     } catch {
-      this.pageStatus.set({ key: 'recordings_folder_permission_error', args: [] });
+      this.say('recordings_folder_permission_error');
     }
   }
 
@@ -196,22 +251,21 @@ export class RecordingsPage implements OnInit, OnDestroy {
 
   async start(): Promise<void> {
     if (!this.folderInfo()?.usable) {
-      this.pageStatus.set({ key: 'recordings_select_folder_first', args: [] });
+      this.say('recordings_select_folder_first');
       return;
     }
     const folder = this.folder();
     try {
-      await this.recordings.plugin.start({
+      const { started } = await this.recordings.plugin.start({
         folderSegments: folder ? folder.split('/').filter((segment) => segment !== '') : [],
         matchPrefix: this.matchPrefix() ?? null,
         label: this.label() ?? null,
       });
+      // Refused (another recording, or a save of one, is still running): say so rather than nothing.
+      if (!started) this.say('recordings_error_start');
     } catch (error) {
       const code = (error as { code?: string }).code;
-      this.pageStatus.set({
-        key: code === 'MIC_DENIED' ? 'recordings_microphone_permission_required' : 'recordings_error_start',
-        args: [],
-      });
+      this.say(code === 'MIC_DENIED' ? 'recordings_microphone_permission_required' : 'recordings_error_start');
     }
   }
 

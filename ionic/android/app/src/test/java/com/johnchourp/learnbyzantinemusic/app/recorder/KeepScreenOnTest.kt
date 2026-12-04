@@ -51,4 +51,18 @@ class KeepScreenOnTest {
             rig.close()
         }
     }
+
+    /** The native test read RecordingsActivity; here the plugin applies the rule, for as long as the WebView lives. */
+    @Test
+    fun thePluginAppliesTheRuleFromTheSessionState() {
+        val code = File(
+            "src/main/java/com/johnchourp/learnbyzantinemusic/app/recorder/RecorderPlugin.kt",
+        ).readText()
+        assertTrue("the rule comes from the session's state", code.contains("keepScreenOn(it.keepsScreenOn)"))
+        assertTrue(code.contains("addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)"))
+        assertTrue(
+            "and is lifted again once the recording is over",
+            code.contains("clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)"),
+        )
+    }
 }

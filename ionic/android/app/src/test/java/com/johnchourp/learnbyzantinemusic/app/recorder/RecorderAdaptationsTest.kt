@@ -72,4 +72,15 @@ class RecorderAdaptationsTest {
         assertNull(FinishedSaves.creationLikeTimestamp("take_20261204_090507.flac"))
         assertNull(FinishedSaves.creationLikeTimestamp("recording_20261340_090507.flac"))
     }
+
+    /** A tap opens the page; the same intent restored from recents after the process died does not, again. */
+    @Test
+    fun onlyAFreshTapOpensTheRecordingsPage() {
+        assertTrue(RecordingNotification.isFreshTap(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+        assertFalse(
+            RecordingNotification.isFreshTap(
+                android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY,
+            ),
+        )
+    }
 }

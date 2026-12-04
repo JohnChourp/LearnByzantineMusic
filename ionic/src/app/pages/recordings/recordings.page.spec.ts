@@ -1,0 +1,179 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { AlertController, NavController, Platform } from '@ionic/angular';
+import { TranslocoService } from '@jsverse/transloco';
+
+import type { RecorderState } from '../../audio/native/recorder';
+import { AppRecordings } from '../../recordings/app-recordings';
+
+import { RECORDINGS_BACK_BUTTON_PRIORITY, RecordingsPage } from './recordings.page';
+
+function state(phase: RecorderState['phase'], extra: Partial<RecorderState> = {}): RecorderState {
+  return { phase, elapsedMs: 0, running: phase === 'RECORDING', target: null, lastEvent: null, pending: [], ...extra };
+}
+
+/** The page against a stand-in recorder whose `addListener` and `getState` resolve when the test says. */
+function setUp() {
+  let stateListener: ((state: RecorderState) => void) | undefined;
+  const removed = vi.fn(async () => undefined);
+  let resolveListener: () => void = () => undefined;
+  let resolveState: (state: RecorderState) => void = () => undefined;
+  const plugin = {
+    addListener: vi.fn((_event: string, listener: (state: RecorderState) => void) => {
+      stateListener = listener;
+      return new Promise((resolve) => (resolveListener = () => resolve({ remove: removed })));
+    }),
+    getState: vi.fn(() => new Promise<RecorderState>((resolve) => (resolveState = resolve))),
+    folderStatus: vi.fn(async () => ({ uri: 'content://tree/root', usable: true })),
+    start: vi.fn(async () => ({ started: true, foregroundService: true })),
+    stop: vi.fn(async () => ({ stopping: true })),
+    discard: vi.fn(async () => ({ discarded: true })),
+  };
+  const recordings = {
+    available: true,
+    plugin,
+    listVersion: signal(0),
+    recent: vi.fn(async () => []),
+    format: vi.fn(async () => ({ name: 'FLAC' })),
+    folderUri: vi.fn(async () => 'content://tree/root'),
+    drainFinishedSaves: vi.fn(async () => undefined),
+  };
+  const alerts: { role: string }[] = [];
+  let alertRole = 'cancel';
+  let backHandler: ((next: () => void) => void) | undefined;
+  const unsubscribe = vi.fn();
+  const nav = { back: vi.fn() };
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: AppRecordings, useValue: recordings },
+      {
+        provide: AlertController,
+        useValue: {
+          create: async () => ({
+            present: async () => undefined,
+            onDidDismiss: async () => {
+              alerts.push({ role: alertRole });
+              return { role: alertRole };
+            },
+          }),
+        },
+      },
+      { provide: TranslocoService, useValue: { translate: (key: string) => key } },
+      { provide: NavController, useValue: nav },
+      {
+        provide: Platform,
+        useValue: {
+          backButton: {
+            subscribeWithPriority: vi.fn((priority: number, handler: (next: () => void) => void) => {
+              expect(priority).toBe(RECORDINGS_BACK_BUTTON_PRIORITY);
+              backHandler = handler;
+              return { unsubscribe };
+            }),
+          },
+        },
+      },
+    ],
+  });
+  const page = TestBed.runInInjectionContext(() => new RecordingsPage());
+  return {
+    page,
+    plugin,
+    removed,
+    nav,
+    alerts,
+    unsubscribe,
+    setAlertRole: (role: string) => (alertRole = role),
+    emit: (next: RecorderState) => stateListener?.(next),
+    resolveListener: () => resolveListener(),
+    resolveState: (next: RecorderState) => resolveState(next),
+    pressSystemBack: () => {
+      const next = vi.fn();
+      backHandler?.(next);
+      return next;
+    },
+  };
+}
+
+/** ngOnInit up to the end, with the plugin answering at once. */
+async function opened(rig: ReturnType<typeof setUp>, initial: RecorderState): Promise<void> {
+  const init = rig.page.ngOnInit();
+  await vi.waitFor(() => expect(rig.plugin.addListener).toHaveBeenCalled());
+  rig.resolveListener();
+  await vi.waitFor(() => expect(rig.plugin.getState).toHaveBeenCalled());
+  rig.resolveState(initial);
+  await init;
+}
+
+describe('RecordingsPage', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("asks before leaving when Android's back is pressed while recording, and steps aside otherwise", async () => {
+    const rig = setUp();
+    await opened(rig, state('RECORDING'));
+    rig.page.ionViewDidEnter();
+
+    rig.setAlertRole('save');
+    const passedOn = rig.pressSystemBack();
+    await vi.waitFor(() => expect(rig.nav.back).toHaveBeenCalled());
+    expect(passedOn).not.toHaveBeenCalled();
+    expect(rig.alerts).toEqual([{ role: 'save' }]);
+    expect(rig.plugin.stop).toHaveBeenCalled();
+
+    rig.emit(state('IDLE'));
+    expect(rig.pressSystemBack()).toHaveBeenCalled();
+
+    rig.page.ionViewWillLeave();
+    expect(rig.unsubscribe).toHaveBeenCalled();
+    rig.page.ngOnDestroy();
+  });
+
+  it('leaves no listener or ticker behind when closed while the listener is being added', async () => {
+    vi.useFakeTimers();
+    try {
+      const rig = setUp();
+      const init = rig.page.ngOnInit();
+      await vi.waitFor(() => expect(rig.plugin.addListener).toHaveBeenCalled());
+      rig.page.ngOnDestroy();
+      rig.resolveListener();
+      await init;
+      expect(rig.removed).toHaveBeenCalled();
+      expect(rig.plugin.getState).not.toHaveBeenCalled();
+      rig.emit(state('RECORDING', { elapsedMs: 1000 }));
+      expect(rig.page.state()).toBeNull();
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('keeps a state event that came while the first snapshot was on its way', async () => {
+    const rig = setUp();
+    const init = rig.page.ngOnInit();
+    await vi.waitFor(() => expect(rig.plugin.addListener).toHaveBeenCalled());
+    rig.resolveListener();
+    await vi.waitFor(() => expect(rig.plugin.getState).toHaveBeenCalled());
+    rig.emit(state('PAUSED'));
+    rig.resolveState(state('RECORDING'));
+    await init;
+    expect(rig.page.phase()).toBe('PAUSED');
+    rig.page.ngOnDestroy();
+  });
+
+  it("shows what the user does next in place of the last save's outcome", async () => {
+    const rig = setUp();
+    await opened(rig, state('IDLE'));
+    rig.emit(state('IDLE', { lastEvent: { kind: 'saved', fileName: 'a.flac', fellBackFrom: null } }));
+    expect(rig.page.status().key).toBe('recordings_status_saved_template');
+    // The folder line follows the save; let that check finish first.
+    await vi.waitFor(() => expect(rig.plugin.folderStatus).toHaveBeenCalledTimes(2));
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(rig.page.status().key).toBe('recordings_status_saved_template');
+
+    rig.plugin.start.mockResolvedValueOnce({ started: false, foregroundService: false });
+    await rig.page.start();
+    expect(rig.page.status()).toEqual({ key: 'recordings_error_start', args: [] });
+    rig.page.ngOnDestroy();
+  });
+});
