@@ -1,0 +1,260 @@
+// The native home's parts (`HomeComponents.kt`, ClickUp 1amndjntq98), 1 dp as 1 CSS px and every letter in rem:
+// the showcase shows them now, and the home of subtask 07 is built of them.
+
+// Compose's 2 dp elevation, softly, in every theme.
+$elevation-2: 0 1px 3px rgb(0 0 0 / 0.18), 0 1px 2px rgb(0 0 0 / 0.12);
+
+// `HomeHeroHeader`.
+.home-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 26px 20px;
+  background: linear-gradient(to bottom, var(--lbm-hero-start), var(--lbm-hero-end));
+  border-radius: 0 0 28px 28px;
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.16);
+  text-align: center;
+}
+
+.home-hero__badge {
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  background: var(--lbm-brown);
+  color: #fff;
+  font-size: 34px;
+  animation: hero-pulse 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes hero-pulse {
+  from {
+    transform: scale(0.96);
+  }
+
+  to {
+    transform: scale(1.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-hero__badge {
+    animation: none;
+  }
+}
+
+.home-hero__title {
+  // The heading's whole spacing: Ionic's typography gives every h1 a 20 px top and 10 px bottom margin.
+  margin: 14px 0 0;
+  color: var(--lbm-text-primary);
+}
+
+.home-hero__subtitle {
+  margin-top: 6px;
+  color: var(--lbm-text-secondary);
+}
+
+.home-column {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  // Above the iPhone's home indicator once scrolled to the end; Ionic pads only the header and the footer.
+  padding: 0 16px calc(16px + var(--ion-safe-area-bottom, 0px));
+}
+
+// `HomeSearchRow`.
+.home-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  margin-bottom: 6px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--lbm-surface);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.14);
+  color: var(--lbm-text-secondary);
+
+  ion-icon {
+    flex: none;
+    font-size: 20px;
+    color: var(--lbm-brown);
+  }
+}
+
+.home-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+// `SectionHeader`.
+.section-header {
+  padding: 10px 0 2px 4px;
+}
+
+.section-header__title {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--lbm-text-primary);
+}
+
+.section-header__bar {
+  flex: none;
+  width: 4px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--lbm-brown-soft);
+}
+
+.section-header__subtitle {
+  margin-top: 2px;
+  padding-left: 12px;
+  color: var(--lbm-text-secondary);
+}
+
+.tiles {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+// `NavTile`.
+.nav-tile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--lbm-surface);
+  box-shadow: $elevation-2;
+  color: var(--lbm-text-primary);
+
+  &[data-accent='gold'] {
+    --tile-container: var(--lbm-accent-gold-container);
+    --tile-content: var(--lbm-accent-gold-content);
+  }
+
+  &[data-accent='blue'] {
+    --tile-container: var(--lbm-accent-blue-container);
+    --tile-content: var(--lbm-accent-blue-content);
+  }
+
+  &[data-accent='purple'] {
+    --tile-container: var(--lbm-accent-purple-container);
+    --tile-content: var(--lbm-accent-purple-content);
+  }
+
+  &[data-accent='brown'] {
+    --tile-container: var(--lbm-accent-brown-container);
+    --tile-content: var(--lbm-accent-brown-content);
+  }
+}
+
+.nav-tile__badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--tile-container);
+  color: var(--tile-content);
+  font-size: 26px;
+}
+
+.nav-tile__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.nav-tile__subtitle {
+  color: var(--lbm-text-secondary);
+}
+
+.nav-tile__chevron {
+  flex: none;
+  font-size: 24px;
+  color: var(--lbm-text-secondary);
+}
+
+// `QuantityVoicesInfoCard`.
+.quantity-info {
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--lbm-primary-container);
+  box-shadow: $elevation-2;
+  color: var(--lbm-text-primary);
+}
+
+.quantity-info__toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  margin: -8px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+
+  span {
+    flex: 1;
+  }
+
+  ion-icon {
+    flex: none;
+    font-size: 24px;
+    color: var(--lbm-brown);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--lbm-brown);
+    outline-offset: 2px;
+  }
+}
+
+.quantity-info__chevron {
+  transition: transform 0.2s ease;
+}
+
+.quantity-info__chevron--open {
+  transform: rotate(180deg);
+}
+
+.quantity-info__definition {
+  margin-top: 20px;
+  color: var(--lbm-text-secondary);
+}
+
+.quantity-info__voices {
+  margin-top: 12px;
+}
+
+// `VoiceRow`.
+.voice-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0;
+}
+
+.voice-row__label {
+  flex: none;
+  width: 88px;
+  padding: 6px 0;
+  border-radius: 8px;
+  background: var(--lbm-surface);
+  color: var(--lbm-brown);
+  font-weight: 600;
+  text-align: center;
+}

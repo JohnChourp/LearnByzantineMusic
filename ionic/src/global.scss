@@ -30,5 +30,8 @@
  * and `AppTheme` paints the chosen palette's colours as CSS variables before the first screen.
  */
 @import './theme/fonts.scss';
+@import './theme/typography.scss';
 @import './theme/shapes.scss';
+@import './theme/home-parts.scss';
 @import './theme/overlays.scss';
+@import './theme/a11y.scss';

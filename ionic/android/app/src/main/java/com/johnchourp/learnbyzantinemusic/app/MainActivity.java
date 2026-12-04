@@ -9,5 +9,8 @@ public class MainActivity extends BridgeActivity {
         // The app's own plugins register before the bridge starts (Capacitor's rule for local plugins).
         registerPlugin(IsonPlayerPlugin.class);
         super.onCreate(savedInstanceState);
+        // The size of the letters is the app's own setting (AppFontScale), which replaces the device's font size
+        // as the native BaseActivity does: the WebView would otherwise multiply the page by the system's scale.
+        getBridge().getWebView().getSettings().setTextZoom(100);
     }
 }

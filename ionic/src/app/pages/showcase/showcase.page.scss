@@ -1,0 +1,58 @@
+// What only the showcase has; the home's own parts are global (`src/theme/home-parts.scss`).
+
+// The browser's own spacing, cleared with no weight of its own, so the parts' spacing always wins over it.
+:where(ul, dl, dd) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:where(h1, h2, p) {
+  margin: 0;
+}
+
+.neumes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+// `SimpleNeumeFrame`: black ink on a white frame, in every theme.
+.neume-frame {
+  display: grid;
+  place-items: center;
+  height: 56px;
+  border: 1px solid var(--lbm-outline);
+  border-radius: 14px;
+  background: #fff;
+
+  img {
+    display: block;
+  }
+}
+
+// `PoweredByFooter`.
+.home-footer {
+  padding: 8px 0;
+  color: var(--lbm-text-secondary);
+  text-align: center;
+}
+
+.showcase-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  color: var(--lbm-text-primary);
+}
+
+// Every option in view, side by side: Ionic's own 90 px minimum would scroll five of them off a phone.
+.showcase-settings ion-segment-button {
+  min-width: 48px;
+  --padding-start: 4px;
+  --padding-end: 4px;
+}
+
+.showcase-settings__option {
+  white-space: normal;
+}

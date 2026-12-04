@@ -1,0 +1,129 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/" data-testid="showcase-back"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ 'app_name' | transloco }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <header class="home-hero">
+    <div class="home-hero__badge" aria-hidden="true">
+      <ion-icon name="musical-note"></ion-icon>
+    </div>
+    <h1 class="lbm-headline-medium home-hero__title">{{ 'learn_byzantine_music' | transloco }}</h1>
+    <p class="lbm-body-medium home-hero__subtitle">{{ 'home_subtitle' | transloco }}</p>
+  </header>
+
+  <div class="home-column">
+    <div class="home-search" data-testid="showcase-search">
+      <ion-icon name="search" aria-hidden="true"></ion-icon>
+      <span class="lbm-body-medium">{{ 'home_search_theory_hint' | transloco }}</span>
+    </div>
+
+    @for (section of sections; track section.title) {
+    <section class="home-section" [attr.aria-labelledby]="'section-' + section.title">
+      <div class="section-header">
+        <h2 class="lbm-title-medium section-header__title" [id]="'section-' + section.title">
+          <span class="section-header__bar" aria-hidden="true"></span>{{ section.title | transloco }}
+        </h2>
+        @if (section.subtitle) {
+        <p class="lbm-body-medium section-header__subtitle">{{ section.subtitle | transloco }}</p>
+        }
+      </div>
+
+      @if (section.quantityInfo) {
+      <div class="quantity-info">
+        <button
+          type="button"
+          class="quantity-info__toggle"
+          data-testid="quantity-info-toggle"
+          [attr.aria-expanded]="quantityInfoOpen()"
+          aria-controls="quantity-info-body"
+          (click)="toggleQuantityInfo()"
+        >
+          <ion-icon name="information-circle" aria-hidden="true"></ion-icon>
+          <span class="lbm-title-medium">{{ 'quantity_characters' | transloco }}</span>
+          <ion-icon
+            name="chevron-down"
+            aria-hidden="true"
+            class="quantity-info__chevron"
+            [class.quantity-info__chevron--open]="quantityInfoOpen()"
+          ></ion-icon>
+        </button>
+        <div id="quantity-info-body" [hidden]="!quantityInfoOpen()">
+          <p class="lbm-body-medium quantity-info__definition">{{ 'quantity_characters_definition' | transloco }}</p>
+          <dl class="quantity-info__voices">
+            @for (voice of voices; track voice[0]) {
+            <div class="voice-row">
+              <dt class="lbm-label-large voice-row__label">{{ voice[0] | transloco }}</dt>
+              <dd class="lbm-body-medium voice-row__value">{{ voice[1] | transloco }}</dd>
+            </div>
+            }
+          </dl>
+        </div>
+      </div>
+      }
+
+      <ul class="tiles">
+        @for (tile of section.tiles; track tile.title) {
+        <li class="nav-tile" [attr.data-accent]="tile.accent">
+          <span class="nav-tile__badge" aria-hidden="true"><ion-icon [name]="tile.icon"></ion-icon></span>
+          <span class="nav-tile__text">
+            <span class="lbm-title-medium nav-tile__title">{{ tile.title | transloco }}</span>
+            <span class="lbm-body-medium nav-tile__subtitle">{{ tile.subtitle | transloco }}</span>
+          </span>
+          <ion-icon name="chevron-forward" aria-hidden="true" class="nav-tile__chevron"></ion-icon>
+        </li>
+        }
+      </ul>
+    </section>
+    }
+
+    <ul class="neumes" data-testid="showcase-neumes">
+      @for (neume of neumes; track neume.name) {
+      <li class="neume-frame">
+        <img
+          [src]="neume.file"
+          [width]="neume.width"
+          [height]="neume.height"
+          [alt]="'cd_neume' | transloco: { args: [neume.name | transloco] }"
+        />
+      </li>
+      }
+    </ul>
+
+    <p class="lbm-body-medium home-footer">{{ 'powered_by_version' | transloco: { args: [nativeVersion] } }}</p>
+
+    <section class="showcase-settings lbm-card" aria-labelledby="showcase-theme-label">
+      <h2 class="lbm-title-medium" id="showcase-theme-label">{{ 'settings_theme_label' | transloco }}</h2>
+      <ion-segment
+        data-testid="showcase-theme"
+        aria-labelledby="showcase-theme-label"
+        [value]="themeMode()"
+        (ionChange)="chooseTheme($event.detail.value)"
+      >
+        @for (mode of themeModes; track mode) {
+        <ion-segment-button [value]="mode">
+          <ion-label class="showcase-settings__option">{{ themeLabels[mode] | transloco }}</ion-label>
+        </ion-segment-button>
+        }
+      </ion-segment>
+
+      <h2 class="lbm-title-medium" id="showcase-font-label">{{ 'settings_font_size_label' | transloco }}</h2>
+      <ion-segment
+        data-testid="showcase-font"
+        aria-labelledby="showcase-font-label"
+        [value]="fontStep()"
+        (ionChange)="chooseFontStep($event.detail.value)"
+      >
+        @for (step of fontSteps; track step) {
+        <ion-segment-button [value]="step">
+          <ion-label>{{ 'settings_font_size_value' | transloco: { args: [step] } }}</ion-label>
+        </ion-segment-button>
+        }
+      </ion-segment>
+    </section>
+  </div>
+</ion-content>

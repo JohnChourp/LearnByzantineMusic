@@ -1,0 +1,27 @@
+// What a finger and a screen reader need (ClickUp 1amndjntq98), on Android and the iPhone alike.
+//
+// - Every control is at least 48 × 48 CSS px to touch, Material's 48 dp, which is more than the iPhone's 44 pt.
+//   Ionic's md buttons are 36 px tall and its dialog buttons 40 px (32 px at the smallest letters), so a button
+//   reaches further than it looks, as a native Material button does: its look does not change.
+// - The screen is portrait only (`AndroidManifest.xml`, `Info.plist`), as `BaseActivity` locks it. The notch and
+//   the system bars are Ionic's: `ion-header`, `ion-content` and `ion-footer` pad themselves by
+//   `--ion-safe-area-*`, so a page built of them needs nothing more.
+
+$touch-target: 48px;
+
+ion-button {
+  position: relative;
+  min-width: $touch-target;
+}
+
+// The reach beyond the drawn button: a press there is a press on the button.
+ion-button::after {
+  content: '';
+  position: absolute;
+  inset: calc((100% - max(100%, #{$touch-target})) / 2) 0;
+}
+
+ion-alert .alert-button {
+  min-width: $touch-target;
+  min-height: $touch-target;
+}

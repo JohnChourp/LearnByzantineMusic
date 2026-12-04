@@ -1,0 +1,29 @@
+// The native `LbmTypography` (ClickUp 1amndjntq98), in rem: 1 sp is 1/16 rem, so the letters follow the size the
+// user chose (`AppFontScale` sizes the root), as sp follow the native font scale.
+@use 'sass:math';
+
+@mixin type($size, $line, $weight) {
+  font-size: math.div($size, 16) * 1rem;
+  line-height: math.div($line, 16) * 1rem;
+  font-weight: $weight;
+}
+
+.lbm-headline-medium {
+  @include type(26, 32, 700);
+}
+
+.lbm-title-large {
+  @include type(20, 26, 600);
+}
+
+.lbm-title-medium {
+  @include type(17, 22, 600);
+}
+
+.lbm-body-medium {
+  @include type(15, 20, 400);
+}
+
+.lbm-label-large {
+  @include type(14, 18, 500);
+}
