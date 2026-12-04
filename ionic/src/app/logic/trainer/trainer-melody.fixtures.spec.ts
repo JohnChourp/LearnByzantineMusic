@@ -1,6 +1,6 @@
 import codecFixture from '../fixtures/trainer-codec.json';
 import exercisesFixture from '../fixtures/trainer-exercises.json';
-import { isTypedObject, parseTypedJson } from '../json/typed-json';
+import { parseTypedJson } from '../json/typed-json';
 import { fixtureMismatches } from '../testing/fixture-match';
 
 import { EXERCISES_SCHEMA_VERSION, ExerciseBook, type ExerciseChange, MAX_EXERCISES, MAX_NAME_LENGTH } from './exercise-book';
@@ -27,10 +27,9 @@ function fixtureBook(row: readonly unknown[]): unknown[] {
 function keyOrder(text: string): string[][] {
   const orders: string[][] = [];
   const walk = (value: unknown): void => {
-    if (isTypedObject(value as never)) {
-      const map = value as Map<string, unknown>;
-      orders.push([...map.keys()]);
-      map.forEach(walk);
+    if (value instanceof Map) {
+      orders.push([...value.keys()] as string[]);
+      value.forEach(walk);
     } else if (Array.isArray(value)) {
       value.forEach(walk);
     }
@@ -38,6 +37,26 @@ function keyOrder(text: string): string[][] {
   walk(parseTypedJson(text));
   return orders;
 }
+
+/** What no fixture shows: a `long` past 53 bits and a raw tab, both of which Android keeps. */
+describe('the stored exercises beyond the fixtures', () => {
+  const melody = '{"schemaVersion":1,"bpm":80,"notes":[]}';
+
+  it('writes a stored savedAt back exactly, and sorts on it', () => {
+    const raw = `{"schemaVersion":1,"exercises":[{"name":"a","savedAt":9007199254740993,"melody":${melody}},` +
+      `{"name":"b","savedAt":9007199254740992,"melody":${melody}}]}`;
+    const book = ExerciseBook.decode(raw);
+    expect(book.exercises.map((e) => e.name)).toEqual(['a', 'b']);
+    expect(book.encode()).toContain('"savedAt":9007199254740993,');
+    const renamed = book.rename('b', 'c');
+    expect(renamed.kind === 'Done' && renamed.book.encode()).toContain('"name":"c","savedAt":9007199254740992,');
+  });
+
+  it('reads a list with a raw tab in a name instead of losing it', () => {
+    const book = ExerciseBook.decode(`{"schemaVersion":1,"exercises":[{"name":"a\tb","savedAt":1,"melody":${melody}}]}`);
+    expect(book.exercises.map((e) => e.name)).toEqual(['a\tb']);
+  });
+});
 
 /** `TrainerMelodyCodecTest`, `TrainerSyllablesStorageTest`, `ExerciseBookTest`: the stored melody and exercises. */
 describe('the stored melody and exercises against the Kotlin fixtures', () => {

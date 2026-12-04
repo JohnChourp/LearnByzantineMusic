@@ -11,8 +11,10 @@
  *   twice the last value wins, in the first one's place;
  * - one leading byte-order mark is skipped.
  *
- * The grammar is standard JSON. Android also takes single quotes, comments, unquoted words and text
- * after the value; no stored value has them, so here they are errors, as with `parseOrgJson`.
+ * The grammar is standard JSON, except that a string may hold a raw control character, as Android's
+ * `JSONTokener.nextString` takes one: a hand-edited list with a tab in a name must not read as empty and
+ * then be saved over. Android also takes single quotes, comments, unquoted words and text after the
+ * value; no stored value has them, so here they are errors, as with `parseOrgJson`.
  */
 export type TypedJson = null | boolean | string | JavaNumber | TypedJson[] | TypedObject;
 export type TypedObject = Map<string, TypedJson>;
@@ -221,9 +223,6 @@ class Parser {
       }
       if (char === '"') {
         return result;
-      }
-      if (char < ' ') {
-        this.fail('control character in a string');
       }
       if (char !== '\\') {
         result += char;

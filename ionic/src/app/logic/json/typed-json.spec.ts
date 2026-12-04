@@ -26,6 +26,11 @@ describe('typed JSON, the Android org.json way', () => {
     expect(parseTypedObject('')).toBeNull();
   });
 
+  it('takes a raw control character inside a string, as Android does', () => {
+    expect(parseTypedObject('{"name":"a\tb\u0001"}')?.get('name')).toBe('a\tb\u0001');
+    expect(writeAndroidJson(parseTypedJson('"a\tb\u0001"'))).toBe('"a\\tb\\u0001"');
+  });
+
   it('writes what Android writes', () => {
     const value = parseTypedJson('{"s":"a/\\"\\\\\\u0001\\t\\n","n":[1,1.0,1.5,1e2,-0.0,1e-5,1e20,12345678.9,0.001,9223372036854775807],"x":null,"t":true}');
     expect(writeAndroidJson(value)).toBe(

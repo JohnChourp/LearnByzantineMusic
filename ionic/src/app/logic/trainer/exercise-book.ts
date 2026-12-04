@@ -15,6 +15,11 @@ export interface TrainerExercise {
   readonly name: string;
   readonly savedAtMillis: number;
   readonly melody: TrainerMelody;
+  /**
+   * The stored `savedAt` exactly, as the Java `long` it was read as. A JS number holds 53 bits, so this is
+   * what is written back and sorted on; absent for an exercise saved here.
+   */
+  readonly savedAtLong?: bigint;
 }
 
 /** What happened to a change asked of an {@link ExerciseBook}. */
@@ -117,7 +122,7 @@ export class ExerciseBook {
       (exercise) =>
         new Map<string, TypedJson>([
           ['name', exercise.name],
-          ['savedAt', JavaNumber.ofLiteral(String(Math.trunc(exercise.savedAtMillis)))],
+          ['savedAt', JavaNumber.ofLiteral(savedAtOf(exercise).toString())],
           ['melody', encodeMelody(exercise.melody)],
         ]),
     );
@@ -193,14 +198,24 @@ function decodeExercise(json: TypedObject): TrainerExercise | null {
     return null;
   }
   const melody = decodeMelody(json.get('melody'));
-  return melody === null ? null : { name, savedAtMillis: Number(savedAt.toLong()), melody };
+  const savedAtLong = savedAt.toLong();
+  return melody === null ? null : { name, savedAtMillis: Number(savedAtLong), melody, savedAtLong };
+}
+
+/** The `long` the native app keeps for [exercise]: the stored one, or the time it was saved here. */
+function savedAtOf(exercise: TrainerExercise): bigint {
+  return exercise.savedAtLong ?? BigInt(Math.trunc(exercise.savedAtMillis));
 }
 
 /** Newest first, then by name in UTF-16 order, as the native `compareByDescending … thenBy` sorts. */
 function newestFirst(exercises: readonly TrainerExercise[]): TrainerExercise[] {
   return [...exercises].sort(
-    (a, b) => b.savedAtMillis - a.savedAtMillis || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0),
+    (a, b) => compareBigInt(savedAtOf(b), savedAtOf(a)) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0),
   );
+}
+
+function compareBigInt(a: bigint, b: bigint): number {
+  return a < b ? -1 : a > b ? 1 : 0;
 }
 
 /**
