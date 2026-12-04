@@ -61,6 +61,18 @@ class GoldenFixtureExportTest {
         write(dir, "calendar-asset-digest.json", CalendarFixtures.assetDigest())
     }
 
+    @Test
+    fun exportsTheSearchFixtures() {
+        assumeTrue("set -P$PROPERTY=<dir> to export the fixtures", outputDir != null)
+        val dir = outputDir!!
+        dir.mkdirs()
+        write(dir, "search-normalizer.json", SearchFixtures.normalizer())
+        write(dir, "search-theory.json", SearchFixtures.theorySearch())
+        write(dir, "search-notes.json", SearchFixtures.notes())
+        write(dir, "search-navigation.json", SearchFixtures.navigation())
+        write(dir, "search-links.json", SearchFixtures.links())
+    }
+
     private fun write(dir: File, name: String, value: Any) {
         File(dir, name).writeText(FixtureJson.write(mapOf("source" to SOURCE, "data" to value)), Charsets.UTF_8)
     }

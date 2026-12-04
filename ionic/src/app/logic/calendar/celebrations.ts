@@ -1,3 +1,5 @@
+import { kotlinTrim } from '../text/kotlin-text';
+
 import {
   type LocalDate,
   type YearMonth,
@@ -65,7 +67,6 @@ export class CalendarDatasetJsonError extends Error {
 const TYPES: readonly CalendarCelebrationType[] = ['public_holiday', 'half_holiday', 'religious_observance', 'normal_day'];
 const FORBIDDEN_READING_KEYS: readonly string[] = ['source', 'source_url', 'source_label', 'url', 'domain'];
 
-const UNICODE_SPACE = /^[\p{Zs}\p{Zl}\p{Zp}]$/u;
 
 export const DEFAULT_NORMAL_DAY_CELEBRATION: CalendarCelebration = {
   title: 'Δεν υπάρχει καταχωρημένη εορτή',
@@ -263,25 +264,6 @@ function coverage(month: YearMonth, byDate: ReadonlyMap<string, unknown>): Calen
     }
   }
   return covered === 0 ? 'NONE' : covered >= days ? 'COMPLETE' : 'PARTIAL';
-}
-
-/** Kotlin's `String.trim()`: Unicode space separators, line and paragraph separators, and ASCII 9–13, 28–31. */
-function kotlinTrim(value: string): string {
-  const chars = [...value];
-  let start = 0;
-  let end = chars.length;
-  while (start < end && isKotlinWhitespace(chars[start])) {
-    start++;
-  }
-  while (end > start && isKotlinWhitespace(chars[end - 1])) {
-    end--;
-  }
-  return chars.slice(start, end).join('');
-}
-
-function isKotlinWhitespace(char: string): boolean {
-  const code = char.charCodeAt(0);
-  return (code >= 9 && code <= 13) || (code >= 28 && code <= 31) || UNICODE_SPACE.test(char);
 }
 
 function isObject(value: unknown): value is JsonObject {
