@@ -36,10 +36,14 @@ function decodeEntities(text, where) {
   });
 }
 
+// aapt2 collapses ASCII whitespace only (`isspace`): a no-break, thin or narrow no-break space, U+2028 or U+FEFF
+// stays as it is, which a JS `\s` would turn into a plain space (checked with aapt2 36.1.0).
+const ASCII_WHITESPACE = /^[ \t\n\r\f\v]$/;
+
 /**
  * aapt2's `StringBuilder`: a backslash escapes the next character (`\n`, `\t`, `\uXXXX`, anything else as
  * itself), an unescaped `"` starts or ends a quoted run, and outside quotes every run of whitespace becomes one
- * space, with none left at either end.
+ * space, with none left at either end (ASCII whitespace only).
  */
 function processValue(raw, where) {
   if (/<[^>]*>/.test(raw)) throw new Error(`${where}: markup inside a value is not supported`);
@@ -49,7 +53,7 @@ function processValue(raw, where) {
   let pendingSpace = false;
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
-    if (!quoted && /\s/.test(c) && c !== ' ') {
+    if (!quoted && ASCII_WHITESPACE.test(c)) {
       pendingSpace = out.length > 0;
       continue;
     }
@@ -91,7 +95,8 @@ export function readStrings(xml, file) {
   for (const match of body.matchAll(element)) {
     const [whole, kind, tag = '', inner, stray] = match;
     if (whole.startsWith('<!--')) continue;
-    if (stray !== undefined) throw new Error(`${file}: unexpected content near ${body.slice(match.index, match.index + 60)}`);
+    if (stray !== undefined)
+      throw new Error(`${file}: unexpected content near ${body.slice(match.index, match.index + 60)}`);
     const name = attribute(tag, 'name');
     if (!name) throw new Error(`${file}: a <${kind}> without a name`);
     if (attribute(tag, 'formatted') !== undefined) throw new Error(`${file}: ${name} has formatted=, not supported`);
@@ -153,7 +158,9 @@ export function languageProblems(el, en) {
 
 function main() {
   const check = process.argv.includes('--check');
-  const strings = Object.fromEntries(LANGUAGES.map(([lang, file]) => [lang, readStrings(readFileSync(file, 'utf8'), file)]));
+  const strings = Object.fromEntries(
+    LANGUAGES.map(([lang, file]) => [lang, readStrings(readFileSync(file, 'utf8'), file)]),
+  );
   const problems = languageProblems(strings.el, strings.en);
   if (problems.length > 0) {
     console.error(`The two languages differ:\n${problems.map((p) => `  ${p}`).join('\n')}`);
@@ -180,7 +187,9 @@ function main() {
   }
   if (stale > 0) process.exit(1);
   const plurals = Object.values(strings.el).filter((v) => typeof v !== 'string').length;
-  console.log(`${check ? 'Checked' : 'Wrote'} el and en: ${Object.keys(strings.el).length - plurals} strings and ${plurals} plurals each.`);
+  console.log(
+    `${check ? 'Checked' : 'Wrote'} el and en: ${Object.keys(strings.el).length - plurals} strings and ${plurals} plurals each.`,
+  );
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) main();

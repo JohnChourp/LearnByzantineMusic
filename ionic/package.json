@@ -27,7 +27,7 @@
     "verify:local": "node ./scripts/verify-local.mjs",
     "typecheck:worklets": "tsc -p tsconfig.worklets.json",
     "i18n": "node ./scripts/convert-strings.mjs",
-    "i18n:check": "node ./scripts/convert-strings.mjs --check"
+    "i18n:check": "node ./scripts/convert-strings.mjs --check && node --test scripts/convert-strings.test.mjs"
   },
   "prettier": "@ionic/prettier-config",
   "dependencies": {
