@@ -100,7 +100,7 @@ themselves come with i18n (04).
 | `notes/NotesSearchTest` | `search/search.fixtures.spec.ts` | 69 notes, 141 queries, the title–body seam |
 | `modes/TheoryTopicCatalogTest` | `modes/theory-topics.fixtures.spec.ts`, `modes/theory-topic-links.fixtures.spec.ts` | keys, paths (279 cases), the links in 266 texts with each linked page excluded in turn |
 | `modes/TheoryTopicFavoritesTest` | `modes/theory-topics.fixtures.spec.ts` | the order for all 128 sets of stars; storing them belongs to the preferences, with the screens |
-| — | `modes/theory-topics.fixtures.spec.ts` | the pages menu filter over 139 queries |
+| — | `modes/theory-topics.fixtures.spec.ts` | the pages menu: its rows built from each language's strings with 4 sets of stars (`EightModesNavigation.buildEntries`, which `entries(context)` now calls), and its filter over 139 queries |
 | `modes/ModeTheoryCatalogTest` | — | string resources of the eight modes' pages: with i18n (04) |
 
 Notes:
@@ -109,6 +109,10 @@ Notes:
   follow the exporting JVM's (JDK 21). The 1,454 BMP code points that JVM does not define are left out of the hash:
   on 36 of them Node already folds case or drops a mark. Lone surrogates are left out too. Android's own runtime
   has yet another Unicode version; none of these characters appears in the app's texts.
+- The native search lowercases in the device's locale (`Locale.getDefault()`), JavaScript's `toLowerCase` in
+  none. They differ only in Turkish, Azerbaijani and Lithuanian, where native `I` becomes `ı`; the Ionic app
+  lowercases the same in every locale. The exporter writes the search fixtures under `Locale.ROOT`, so they are
+  the same on every machine.
 - The links' patterns are Java regexes. In JavaScript `\s` is written as Java's ASCII class, and `i` also takes
   `İ` and `ı`, as Java's case-insensitive match does.
 - `trim()` is Kotlin's, not JavaScript's, in `src/app/logic/text/kotlin-text.ts`: it keeps U+FEFF and drops

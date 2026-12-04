@@ -1,5 +1,6 @@
 package com.johnchourp.learnbyzantinemusic.fixtures
 
+import com.johnchourp.learnbyzantinemusic.R
 import com.johnchourp.learnbyzantinemusic.modes.EightModesNavigation
 import com.johnchourp.learnbyzantinemusic.modes.TheorySearch
 import com.johnchourp.learnbyzantinemusic.modes.TheoryTopicCatalog
@@ -138,6 +139,43 @@ internal object SearchFixtures {
         )
     }
 
+    /**
+     * The real menu rows, from each language's strings, for several sets of stars: [EightModesNavigation.buildEntries]
+     * is what `entries(context)` calls. Each topic's title and body (null for a page with no body) go with them.
+     */
+    fun menuEntries(): Map<String, Any> {
+        val keys = TheoryTopicCatalog.topics.map { it.key }
+        val starSets = listOf(emptySet(), setOf(keys[5]), setOf(keys[6], keys[0]), keys.toSet())
+        val homeParts = listOf(
+            R.string.eight_modes_navigation_home_title,
+            R.string.eight_modes_page_title,
+            R.string.eight_modes_page_subtitle,
+            R.string.eight_modes_current_mode_title,
+        )
+        val names = R.string::class.java.fields.associate { it.getInt(null) to it.name }
+        return linkedMapOf(
+            "languages" to listOf("values", "values-en").map { folder ->
+                val strings = strings(folder)
+                val text = { id: Int -> strings[names.getValue(id)] ?: error("${names[id]} missing in $folder") }
+                linkedMapOf(
+                    "folder" to folder,
+                    "homeTitle" to text(R.string.eight_modes_navigation_home_menu_title),
+                    "homeSearchParts" to homeParts.map(text),
+                    "topics" to TheoryTopicCatalog.topics.map { topic ->
+                        listOf(topic.key, text(topic.titleRes), if (topic.bodyRes == 0) null else text(topic.bodyRes))
+                    },
+                    "entries" to starSets.map { stars ->
+                        listOf(
+                            keys.filter { it in stars },
+                            EightModesNavigation.buildEntries(text(R.string.eight_modes_navigation_home_menu_title), homeParts.map(text), stars, text)
+                                .map { listOf(it.key, it.title, it.searchableText, it.topicKey) },
+                        )
+                    },
+                )
+            },
+        )
+    }
+
     /** Every text with no page excluded, then with each page it links to excluded in turn. */
     fun links(): Map<String, Any> {
         val texts = corpus() + LINK_EDGE_TEXTS
@@ -167,13 +205,18 @@ internal object SearchFixtures {
     private fun corpus(): List<String> {
         val names = Regex("""^(theory_topic_|mode_theory_summary_|mode_theory_modulations_|eight_modes_)""")
         val strings = listOf("values", "values-en").flatMap { folder ->
-            Regex("""<string name="([^"]+)"[^>]*>(.*?)</string>""", RegexOption.DOT_MATCHES_ALL)
-                .findAll(resource(folder))
-                .filter { names.containsMatchIn(it.groupValues[1]) }
-                .map { androidText(it.groupValues[1], it.groupValues[2]) }
-                .toList()
+            strings(folder).filterKeys { names.containsMatchIn(it) }.values
         }
         return (strings + EDGE_TEXTS).distinct()
+    }
+
+    /** The theory-related strings of a resource folder, by name, decoded as Android hands them over. */
+    private fun strings(folder: String): Map<String, String> {
+        val names = Regex("""^(theory_topic_|mode_theory_summary_|mode_theory_modulations_|eight_modes_)""")
+        return Regex("""<string name="([^"]+)"[^>]*>(.*?)</string>""", RegexOption.DOT_MATCHES_ALL)
+            .findAll(resource(folder))
+            .filter { names.containsMatchIn(it.groupValues[1]) }
+            .associate { it.groupValues[1] to androidText(it.groupValues[1], it.groupValues[2]) }
     }
 
     /** The texts searched against every query: the theory pages' titles and bodies, then the edge texts. */
