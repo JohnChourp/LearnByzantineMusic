@@ -17,10 +17,11 @@
   </header>
 
   <div class="home-column">
-    <div class="home-search" data-testid="showcase-search">
+    <!-- The native row opens the theory search, which comes in a later subtask: until then it is shown unavailable. -->
+    <button type="button" class="home-search" data-testid="showcase-search" aria-disabled="true">
       <ion-icon name="search" aria-hidden="true"></ion-icon>
       <span class="lbm-body-medium">{{ 'home_search_theory_hint' | transloco }}</span>
-    </div>
+    </button>
 
     @for (section of sections; track section.title) {
     <section class="home-section" [attr.aria-labelledby]="'section-' + section.title">

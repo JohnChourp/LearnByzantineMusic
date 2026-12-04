@@ -9,15 +9,22 @@
 
 $touch-target: 48px;
 
+// A button of its own layer, so its reach (below) can sit under the drawn button. Ionic's md button is 36 px tall
+// and reaches 6 px above and below; 6 px margins, not Ionic's 4, keep two stacked buttons' reaches from overlapping.
 ion-button {
   position: relative;
+  isolation: isolate;
   min-width: $touch-target;
+  margin-top: 6px;
+  margin-bottom: 6px;
 }
 
-// The reach beyond the drawn button: a press there is a press on the button.
+// The reach beyond the drawn button: a press there is a press on the button. It lies under the button itself, so
+// a press on the button still reaches Ionic's inner `<button>` or `<a>`: a link opens.
 ion-button::after {
   content: '';
   position: absolute;
+  z-index: -1;
   inset: calc((100% - max(100%, #{$touch-target})) / 2) 0;
 }
 

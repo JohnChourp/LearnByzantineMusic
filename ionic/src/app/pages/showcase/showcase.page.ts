@@ -31,6 +31,7 @@ import {
 import { AppFontScale, DEFAULT_FONT_STEP, FONT_STEPS } from '../../settings/app-font-scale';
 import { AppTheme, type AppThemeMode, THEME_MODES } from '../../settings/app-theme';
 import drawables from '../../theme/drawables.json';
+import nativeApp from '../../theme/native-app.json';
 
 /** The accents of the native `TileAccent` that the home's first sections use. */
 type TileAccent = 'gold' | 'blue' | 'purple' | 'brown';
@@ -147,12 +148,14 @@ export class ShowcasePage {
   readonly themeModes = THEME_MODES;
   readonly themeLabels = THEME_LABELS;
   readonly fontSteps = FONT_STEPS;
-  /** The native app this page is set beside. */
-  readonly nativeVersion = '1.19.3';
+  /** The native app this page is set beside, from its Gradle script (`scripts/native-theme.mjs`). */
+  readonly nativeVersion = nativeApp.versionName;
 
   readonly quantityInfoOpen = signal(true);
   readonly themeMode = signal<AppThemeMode>('light');
   readonly fontStep = signal(DEFAULT_FONT_STEP);
+  private themeChosen = false;
+  private fontStepChosen = false;
 
   constructor() {
     addIcons({
@@ -169,8 +172,13 @@ export class ShowcasePage {
       trendingDown,
       trendingUp,
     });
-    void this.theme.savedMode().then((mode) => this.themeMode.set(mode));
-    void this.fonts.savedStep().then((step) => this.fontStep.set(step));
+    // What is saved, unless the user has already chosen here before the read finished.
+    void this.theme.savedMode().then((mode) => {
+      if (!this.themeChosen) this.themeMode.set(mode);
+    });
+    void this.fonts.savedStep().then((step) => {
+      if (!this.fontStepChosen) this.fontStep.set(step);
+    });
   }
 
   toggleQuantityInfo(): void {
@@ -180,6 +188,7 @@ export class ShowcasePage {
   async chooseTheme(value: unknown): Promise<void> {
     const mode = THEME_MODES.find((m) => m === value);
     if (!mode) return;
+    this.themeChosen = true;
     this.themeMode.set(mode);
     this.theme.apply(mode);
     await this.theme.save(mode);
@@ -188,6 +197,7 @@ export class ShowcasePage {
   async chooseFontStep(value: unknown): Promise<void> {
     const step = FONT_STEPS.find((s) => String(s) === String(value));
     if (step === undefined) return;
+    this.fontStepChosen = true;
     this.fontStep.set(step);
     this.fonts.apply(step);
     await this.fonts.save(step);

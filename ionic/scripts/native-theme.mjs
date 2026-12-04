@@ -9,6 +9,8 @@
 // - The font `res/font/noto_sans_byzantine_music.ttf` is copied to `src/assets/fonts/`.
 // - The colours the XML shapes use outside the palette become `src/theme/_native-colors.scss`, and the vector
 //   `ic_arrow_drop_down_24` becomes `src/assets/icons/ic_arrow_drop_down_24.svg`.
+// - The native `versionName` of `app/build.gradle.kts` becomes `src/app/theme/native-app.json`, for the version the
+//   home's footer shows.
 //
 //   node scripts/native-theme.mjs           write all of it
 //   node scripts/native-theme.mjs --check   write nothing; fail when anything differs from the native sources
@@ -22,6 +24,7 @@ import { fileURLToPath } from 'node:url';
 const ionicDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const appDir = join(ionicDir, '..', 'app', 'src', 'main');
 const resDir = join(appDir, 'res');
+const gradleFile = join(ionicDir, '..', 'app', 'build.gradle.kts');
 const paletteFile = join(appDir, 'java', 'com', 'johnchourp', 'learnbyzantinemusic', 'ui', 'theme', 'LbmPalette.kt');
 const themeDir = join(ionicDir, 'src', 'app', 'theme');
 const drawablesDir = join(ionicDir, 'src', 'assets', 'drawables');
@@ -69,6 +72,13 @@ export function readPalettes(kotlin) {
     palettes[name] = palette;
   }
   return palettes;
+}
+
+/** The one `versionName = "…"` of the native app's Gradle script. */
+export function readVersionName(gradle) {
+  const names = [...gradle.matchAll(/^\s*versionName\s*=\s*"([^"]+)"/gm)].map(([, name]) => name);
+  if (names.length !== 1) throw new Error(`build.gradle.kts: ${names.length} versionName lines, not one`);
+  return names[0];
 }
 
 /** `<color name="[name]">` of a `colors.xml`, as `#RRGGBB`; an opaque one only. */
@@ -137,6 +147,8 @@ function main() {
   const outputs = [];
   const palettes = readPalettes(readFileSync(paletteFile, 'utf8'));
   outputs.push([join(themeDir, 'palettes.json'), Buffer.from(`${JSON.stringify(palettes, null, 2)}\n`)]);
+  const versionName = readVersionName(readFileSync(gradleFile, 'utf8'));
+  outputs.push([join(themeDir, 'native-app.json'), Buffer.from(`${JSON.stringify({ versionName }, null, 2)}\n`)]);
 
   const index = {};
   for (const [file, { density, path }] of nativeDrawables()) {
@@ -205,7 +217,8 @@ function main() {
   }
   console.log(
     `${check ? 'Checked' : 'Wrote'} ${PALETTES.length} palettes of ${Object.keys(palettes.light).length} tokens, ` +
-      `${Object.keys(index).length} drawables, ${VECTORS.length} vector, the shapes' colours and the font.`,
+      `${Object.keys(index).length} drawables, ${VECTORS.length} vector, the shapes' colours, the font and ` +
+      `version ${versionName}.`,
   );
 }
 

@@ -82,7 +82,37 @@ test('every control is at least 48 × 48 px to touch, at the smallest letters to
 
   await page.goto('/');
   await expect(page.getByTestId('open-showcase')).toBeVisible();
+  // Named for where it goes, on Ionic's inner link (a routerLink), which a screen reader reads.
+  await expect(page.getByTestId('open-showcase').getByRole('link', { name: 'Προεπισκόπηση' })).toBeVisible();
   await expectTouchTargets(page.locator('ion-button'));
+});
+
+test('a press on a button reaches its own link, under the reach around it', async ({ page }) => {
+  await page.addInitScript(
+    (prefix) => localStorage.setItem(`${prefix}app_language_onboarding_completed`, 'true'),
+    PREFIX,
+  );
+  await page.goto('/');
+  await expect(page.getByTestId('open-showcase')).toBeVisible();
+  // A button with a plain link: only Ionic's inner <a> follows it.
+  await page.evaluate(() => {
+    const button = document.createElement('ion-button');
+    button.setAttribute('href', '#lbm-link-probe');
+    button.setAttribute('data-testid', 'link-probe');
+    button.textContent = 'probe';
+    document.querySelector('ion-content')?.append(button);
+  });
+  const probe = page.getByTestId('link-probe');
+  await expect(probe).toBeVisible();
+  const centre = await probe.evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    // The topmost element there, inside the button: its inner link, not the reach around it.
+    const [top] = element.shadowRoot?.elementsFromPoint(box.left + box.width / 2, box.top + box.height / 2) ?? [];
+    return top?.closest('.button-native')?.tagName ?? top?.tagName ?? 'nothing';
+  });
+  expect(centre).toBe('A');
+  await probe.click();
+  await expect(page).toHaveURL(/#lbm-link-probe$/);
 });
 
 test('the language dialog buttons are 48 px to touch', async ({ page }) => {
@@ -103,6 +133,12 @@ test('every image and control is named for a screen reader', async ({ page }) =>
   const controls = [...(await page.getByRole('button').all()), ...(await page.getByRole('tab').all())];
   expect(controls.length).toBeGreaterThanOrEqual(10);
   for (const control of controls) await expect(control).toHaveAccessibleName(/\S/);
+
+  // The search row has nothing behind it yet: it says so rather than ignore a press.
+  await expect(page.getByTestId('showcase-search')).toHaveAttribute('aria-disabled', 'true');
+  for (const heading of await page.locator('.showcase-settings h2').all()) {
+    await expect(heading).toHaveCSS('margin-bottom', '0px');
+  }
 
   // The decorative icons are hidden from it, themselves or by what holds them, as the native ones have no
   // contentDescription.
@@ -138,4 +174,26 @@ test('the theme chosen on the showcase is painted and kept', async ({ page }) =>
   await page.getByTestId('showcase-theme').locator('ion-segment-button').nth(1).click();
   await expect(page.locator('html')).toHaveClass(/lbm-theme-dark/);
   expect(await page.evaluate((key) => localStorage.getItem(key), `${PREFIX}app_theme_mode`)).toBe('dark');
+});
+
+test('every setting option fits its button at the largest letters', async ({ page }) => {
+  await openShowcase(page, { app_font_step: '100' });
+  const options = page.locator('.showcase-settings ion-segment-button');
+  await options.first().scrollIntoViewIfNeeded();
+  const cut = await options.evaluateAll((buttons) =>
+    buttons
+      .map((button) => {
+        const label = button.querySelector('ion-label');
+        if (!label) return `${button.textContent?.trim()}: no label`;
+        const [outer, inner] = [button.getBoundingClientRect(), label.getBoundingClientRect()];
+        const clipped =
+          label.scrollHeight > label.clientHeight + 1 ||
+          label.scrollWidth > label.clientWidth + 1 ||
+          inner.top < outer.top - 0.5 ||
+          inner.bottom > outer.bottom + 0.5;
+        return clipped ? (label.textContent ?? '').trim() : '';
+      })
+      .filter((text) => text !== ''),
+  );
+  expect(cut).toEqual([]);
 });

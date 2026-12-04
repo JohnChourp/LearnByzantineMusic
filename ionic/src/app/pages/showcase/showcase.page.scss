@@ -1,6 +1,7 @@
 // What only the showcase has; the home's own parts are global (`src/theme/home-parts.scss`).
 
-// The browser's own spacing, cleared with no weight of its own, so the parts' spacing always wins over it.
+// The browser's own spacing, cleared with no weight of its own, so the parts' spacing always wins over it. Ionic's
+// typography gives h1 and h2 margins of its own, which outweigh this: a heading sets its spacing itself.
 :where(ul, dl, dd) {
   margin: 0;
   padding: 0;
@@ -44,6 +45,10 @@
   gap: 8px;
   padding: 16px;
   color: var(--lbm-text-primary);
+
+  h2 {
+    margin: 8px 0 0;
+  }
 }
 
 // Every option in view, side by side: Ionic's own 90 px minimum would scroll five of them off a phone.

@@ -7,7 +7,8 @@ import { pocRoutes } from '../../poc.routes';
 
 /**
  * Placeholder home of the skeleton (subtask 01, 1amndjntq95). The real home, with its six sections in teaching
- * order, comes over from the native `MainActivity` in subtask 07; until then it links to the showcase of its look.
+ * order, comes over from the native `MainActivity` in subtask 07; until then it links to the showcase of its look,
+ * named «Προεπισκόπηση» with the native string for a preview.
  */
 @Component({
   selector: 'app-home',
