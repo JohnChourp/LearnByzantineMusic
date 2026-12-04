@@ -14,8 +14,9 @@ export function frequencyHz(moriaFromNi: number): number {
   return NI_BASE_HZ * ratioForMoria(moriaFromNi);
 }
 
+/** Kotlin's `log2` is `ln(x) / ln 2`, not a correctly rounded `log2`: the same here, so a pitch on the edge of a tolerance falls the same side. */
 export function moriaFromNi(frequency: number): number {
-  return MORIA_PER_OCTAVE * Math.log2(frequency / NI_BASE_HZ);
+  return MORIA_PER_OCTAVE * (Math.log(frequency / NI_BASE_HZ) / Math.LN2);
 }
 
 export function moriaToCents(moria: number): number {

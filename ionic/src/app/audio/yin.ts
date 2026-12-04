@@ -1,7 +1,8 @@
 /**
  * Monophonic pitch estimate with YIN (de Cheveigné & Kawahara, 2002), ported line for line from the
  * native `YinPitchDetector` with the same threshold and singing range. Returns Hz, or -1 when there is
- * no confident pitch (silence, noise, out of range).
+ * no confident pitch (silence, noise, out of range). The native code subtracts the 32-bit samples as
+ * `Float` and returns a `Float`, so both are rounded with `Math.fround` here.
  */
 export const YIN_DEFAULT_THRESHOLD = 0.15;
 export const YIN_MIN_FREQUENCY_HZ = 70;
@@ -17,7 +18,7 @@ export function detectPitch(samples: Float32Array, sampleRate: number, threshold
   for (let tau = 0; tau < half; tau++) {
     let sum = 0;
     for (let i = 0; i < half; i++) {
-      const delta = samples[i] - samples[i + tau];
+      const delta = Math.fround(samples[i] - samples[i + tau]);
       sum += delta * delta;
     }
     yin[tau] = sum;
@@ -58,7 +59,7 @@ export function detectPitch(samples: Float32Array, sampleRate: number, threshold
   if (frequency < YIN_MIN_FREQUENCY_HZ || frequency > YIN_MAX_FREQUENCY_HZ) {
     return -1;
   }
-  return frequency;
+  return Math.fround(frequency);
 }
 
 function parabolicInterpolation(yin: Float64Array, tau: number): number {

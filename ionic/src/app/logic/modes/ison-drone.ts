@@ -1,0 +1,119 @@
+import type { Mode, ModeName } from '../music/mode';
+import type { LadderStep, ModeLadder } from '../music/mode-ladder';
+import { PHTHONG_NAMES, Phthong, type PhthongName } from '../music/phthong';
+
+import { modeLadder } from './scales';
+
+/**
+ * The ison of each ήχος, ported from the native `modes/IsonDrone` (ClickUp 1amndjntq97): the base it is
+ * held on, the dominants offered next to it, the other φθόγγοι, and the rung it sounds at on a ladder.
+ */
+export interface IsonChoices {
+  readonly base: Phthong;
+  readonly dominants: readonly Phthong[];
+  readonly others: readonly Phthong[];
+}
+
+export function allIsonChoices(choices: IsonChoices): Phthong[] {
+  return [choices.base, ...choices.dominants, ...choices.others];
+}
+
+const p = (name: PhthongName, octave = 0): Phthong => new Phthong(name, octave);
+
+const BASES: Readonly<Record<ModeName, Phthong>> = {
+  FIRST: p('PA'),
+  SECOND: p('DI'),
+  THIRD: p('GA'),
+  FOURTH: p('DI'),
+  PLAGAL_FIRST: p('KE'),
+  PLAGAL_SECOND: p('NI'),
+  VARYS: p('ZO'),
+  PLAGAL_FOURTH: p('NI'),
+};
+
+const DOMINANTS: Readonly<Record<ModeName, readonly Phthong[]>> = {
+  FIRST: [p('PA'), p('DI'), p('GA')],
+  SECOND: [p('PA'), p('DI'), p('VOU'), p('ZO')],
+  THIRD: [p('PA'), p('GA'), p('KE')],
+  FOURTH: [p('VOU'), p('DI'), p('PA'), p('ZO')],
+  PLAGAL_FIRST: [p('KE'), p('NI', 1), p('PA'), p('DI')],
+  PLAGAL_SECOND: [p('DI'), p('VOU'), p('PA'), p('ZO')],
+  VARYS: [p('GA'), p('DI'), p('ZO')],
+  PLAGAL_FOURTH: [p('NI'), p('VOU'), p('DI'), p('GA')],
+};
+
+/** The φθόγγος the ison is held on by default. */
+export function isonBase(mode: Mode): Phthong {
+  return BASES[mode.name];
+}
+
+/** The mode's dominants, in the order the chips show them. */
+export function isonDominants(mode: Mode): readonly Phthong[] {
+  return DOMINANTS[mode.name];
+}
+
+/**
+ * The chips of the ison picker on [ladder]: the base, its dominants that are on the ladder, then each
+ * other φθόγγος at its rung nearest the base (the lower one on a tie), lowest first. Null when the base
+ * itself is not on the ladder.
+ */
+export function isonChoices(mode: Mode, ladder: ModeLadder): IsonChoices | null {
+  const base = isonBase(mode);
+  const baseStep = ladder.stepFor(base);
+  if (!baseStep) {
+    return null;
+  }
+  const distance = (step: LadderStep): number => Math.abs(step.moriaFromNi - baseStep.moriaFromNi);
+  const nearestRung = (name: PhthongName): LadderStep | null =>
+    ladder.steps
+      .filter((step) => step.phthong.name === name)
+      .reduce<LadderStep | null>((best, step) => {
+        if (best === null) {
+          return step;
+        }
+        const order = distance(step) - distance(best) || step.moriaFromNi - best.moriaFromNi;
+        return order < 0 ? step : best;
+      }, null);
+  const dominants = isonDominants(mode)
+    .filter((phthong) => !phthong.equals(base))
+    .flatMap((phthong) => {
+      const step = ladder.stepFor(phthong);
+      return step ? [step.phthong] : [];
+    });
+  const taken = new Set<PhthongName>([...dominants.map((phthong) => phthong.name), base.name]);
+  const others = PHTHONG_NAMES.filter((name) => !taken.has(name))
+    .flatMap((name) => {
+      const step = nearestRung(name);
+      return step ? [step] : [];
+    })
+    .sort((a, b) => a.moriaFromNi - b.moriaFromNi)
+    .map((step) => step.phthong);
+  return { base, dominants, others };
+}
+
+/** What the ison should hold: a mode, its shift, and the chosen φθόγγος (null: the base). */
+export interface IsonRequest {
+  readonly mode: Mode;
+  readonly baseShiftMoria: number;
+  readonly choice?: Phthong | null;
+}
+
+/** The rung the ison sounds at on the mode's ladder, or null when the choice is not on it. */
+export function heldIson(request: IsonRequest): LadderStep | null {
+  return modeLadder(request.mode, request.baseShiftMoria).stepFor(request.choice ?? isonBase(request.mode));
+}
+
+/** Index of [basePhthong] in the diagram's labels, top to bottom; -1 when absent. */
+export function isonBaseLabelIndex(phthongsTopToBottom: readonly string[], basePhthong: string): number {
+  return phthongsTopToBottom.indexOf(basePhthong);
+}
+
+/** The diagram's frequency for [basePhthong], or null when it has none. */
+export function isonFrequencyHz(
+  phthongsTopToBottom: readonly string[],
+  frequenciesTopToBottom: readonly number[],
+  basePhthong: string,
+): number | null {
+  const index = isonBaseLabelIndex(phthongsTopToBottom, basePhthong);
+  return index >= 0 && index < frequenciesTopToBottom.length ? frequenciesTopToBottom[index] : null;
+}
