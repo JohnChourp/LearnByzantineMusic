@@ -1,0 +1,282 @@
+import Foundation
+
+// The iPhone recorder's core (`App/RecorderCore.swift`), run on the Mac (ClickUp 1amndjntq9a, PR 2b):
+//   swiftc -o <out> ios/App/App/RecorderCore.swift ios/App/RecorderCoreTests/main.swift && <out>
+// `scripts/verify-local.mjs` runs it; the Android recorder's JVM tests cover the same rules there.
+
+var failures = 0
+var passed = 0
+
+func check(_ condition: @autoclosure () -> Bool, _ message: String, line: Int = #line) {
+    if condition() {
+        passed += 1
+    } else {
+        failures += 1
+        print("FAIL line \(line): \(message)")
+    }
+}
+
+func scratch() -> URL {
+    let dir = FileManager.default.temporaryDirectory.appendingPathComponent("recorder-core-\(UUID().uuidString)")
+    try! FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    return dir
+}
+
+func pcm(ms: Int) -> Data {
+    let samples = WavFormat.sampleRate * ms / 1000
+    var data = Data(capacity: samples * 2)
+    for index in 0..<samples {
+        let value = Int16(sin(Double(index) * 2 * .pi * 440 / Double(WavFormat.sampleRate)) * 8000)
+        withUnsafeBytes(of: value.littleEndian) { data.append(contentsOf: $0) }
+    }
+    return data
+}
+
+/// A microphone that writes what the test feeds it.
+final class FakeCapture: CaptureHandle {
+    let writer: CaptureWriter
+    var paused = false
+    var halted = false
+    var failPause = false
+    let onFailure: () -> Void
+
+    init(wav: URL, onFailure: @escaping () -> Void) throws {
+        writer = try CaptureWriter(wav: wav)
+        self.onFailure = onFailure
+    }
+
+    func feed(_ data: Data) {
+        if !paused, !halted { _ = writer.append(data) }
+    }
+
+    func setPaused(_ paused: Bool) throws {
+        if failPause, !paused { throw CocoaError(.featureUnsupported) }
+        self.paused = paused
+    }
+
+    func halt() {
+        halted = true
+        writer.close()
+    }
+}
+
+final class Rig {
+    let root = scratch()
+    lazy var folder = root.appendingPathComponent("Picked", isDirectory: true)
+    lazy var pending = PendingStore(dir: root.appendingPathComponent("recordings_pending"))
+    lazy var captureDir = root.appendingPathComponent("recordings_capture")
+    let defaults: UserDefaults
+    var format: RecordingFormat = .WAV
+    var folderUsable = true
+    var transcodeWorks = true
+    var now = 0
+    var captures: [FakeCapture] = []
+    /// The folder's grant: open from `openSink` until the session closes the sink.
+    var accessOpen = false
+    var filesWhenClosed: [Int] = []
+    var states: [(SessionState, [PendingRecording], Set<String>)] = []
+    var finished: [[String: Any]] = []
+    lazy var session: RecorderSession = {
+        let saver = RecordingSaver(
+            transcode: { [unowned self] source, output, format in
+                transcodeWorks && AudioTranscoder.transcode(source, output, format)
+            },
+            pending: pending, workDir: root.appendingPathComponent("work"))
+        let session = RecorderSession(
+            captureDir: captureDir, pending: pending, saver: saver, finishedSaves: FinishedSaves(defaults: defaults),
+            openCapture: { [unowned self] wav, onFailure in
+                let capture = try FakeCapture(wav: wav, onFailure: onFailure)
+                captures.append(capture)
+                return capture
+            },
+            openSink: { [unowned self] meta in
+                guard folderUsable,
+                      let sink = FolderSink.open(rootUri: "file:///picked", root: folder, target: meta.target)
+                else { return nil }
+                accessOpen = true
+                sink.onClose = { [unowned self] in
+                    check(accessOpen, "the grant is let go of once")
+                    accessOpen = false
+                    filesWhenClosed.append(files(in: folder).count)
+                }
+                return sink
+            },
+            selectedFormat: { [unowned self] in format },
+            clock: { [unowned self] in now },
+            wallClock: { Date(timeIntervalSince1970: 1_796_400_000) })
+        session.onFinishedSave = { [unowned self] entry in finished.append(entry) }
+        session.onChange = { [unowned self] state, pending, busy in states.append((state, pending, busy)) }
+        return session
+    }()
+
+    init() {
+        defaults = UserDefaults(suiteName: "recorder-core-\(UUID().uuidString)")!
+        try! FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    }
+
+    func files(in dir: URL) -> [String] {
+        ((try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []).sorted()
+    }
+
+    func record(ms: Int, target: RecordingTarget = RecordingTarget()) {
+        check(session.start(target), "starts")
+        captures.last!.feed(pcm(ms: ms))
+        check(session.stop(), "stops")
+        session.drain()
+    }
+}
+
+// MARK: Formats and names
+
+check(RecordingFormat.forRecording(nil) == .FLAC, "nothing stored records FLAC")
+check(RecordingFormat.forRecording("wav") == .WAV, "stored names are case-insensitive")
+check(RecordingFormat.forRecording("MP3") == .M4A && RecordingFormat.forRecording("OPUS") == .M4A,
+      "MP3 and opus record as M4A")
+check(RecordingFormat.forRecording("ogg") == .FLAC, "unknown records FLAC")
+check(RecordingTarget.matchesPrefix("01 Άγιος", "01 ") && RecordingTarget.matchesPrefix("01", "01 "),
+      "a prefix matches a renamed folder and the bare code")
+check(!RecordingTarget.matchesPrefix("011", "01 ") && !RecordingTarget.matchesPrefix("x", "  "), "but not others")
+check(RecordingTarget.pickFolder(["01 old", "01 new"], segment: "01 new", prefix: "01 ", name: { $0 }) == "01 new",
+      "an exact name wins over a prefix")
+check(FinishedSaves.creationLikeTimestamp("recording_20261204_163652.wav") != nil, "a recording name has a time")
+check(FinishedSaves.creationLikeTimestamp("take.wav") == nil, "another name has none")
+check(WavFormat.durationMs(pcmBytes: WavFormat.bytesPerSecond * 3) == 3000, "3 s of PCM is 3000 ms")
+
+// MARK: A recording into the folder
+
+do {
+    let rig = Rig()
+    rig.record(ms: 1000)
+    check(rig.session.state.phase == .IDLE, "saved ends in IDLE")
+    check(!rig.accessOpen && rig.filesWhenClosed == [1], "the folder's grant lasts until the file is written")
+    let names = rig.files(in: rig.folder)
+    check(names == ["recording_20261204_100000.wav"] || names.count == 1, "one WAV in the folder: \(names)")
+    check(rig.files(in: rig.captureDir).isEmpty, "the capture is gone once verified")
+    check(rig.finished.count == 1, "one finished save queued")
+    let entry = rig.finished.first ?? [:]
+    check(entry["rootUri"] as? String == "file:///picked" && entry["parentRelativePath"] as? String == "/",
+          "the entry names the root")
+    check(FinishedSaves(defaults: rig.defaults).list().count == 1, "and stays queued until acknowledged")
+    FinishedSaves(defaults: rig.defaults).ack([entry["id"] as? String ?? ""])
+    check(FinishedSaves(defaults: rig.defaults).list().isEmpty, "acknowledged, it leaves the queue")
+    let wav = rig.folder.appendingPathComponent(names.first ?? "")
+    check(WavFormat.fileLength(wav) == WavFormat.headerSize + WavFormat.bytesPerSecond, "the whole second is there")
+    rig.record(ms: 200)
+    check(rig.files(in: rig.folder).count == 2, "a second save the same second gets its own name")
+}
+
+// MARK: Formats encode, or fall back to WAV
+
+for format in [RecordingFormat.FLAC, .AAC, .M4A] {
+    let rig = Rig()
+    rig.format = format
+    rig.record(ms: 1500)
+    let names = rig.files(in: rig.folder)
+    check(names.count == 1 && names[0].hasSuffix(".\(format.fileExtension)"), "\(format) saved: \(names)")
+    if case let .saved(_, fellBackFrom)? = rig.session.state.lastEvent {
+        check(fellBackFrom == nil, "\(format) did not fall back")
+    } else {
+        check(false, "\(format) ended saved")
+    }
+}
+
+do {
+    let rig = Rig()
+    rig.format = .FLAC
+    rig.transcodeWorks = false
+    rig.record(ms: 500)
+    check(rig.files(in: rig.folder).first?.hasSuffix(".wav") == true, "a failed transcode saves the WAV")
+    check(rig.session.state.lastEvent == .saved(fileName: rig.files(in: rig.folder).first ?? "", fellBackFrom: .FLAC),
+          "and says it fell back from FLAC")
+}
+
+// MARK: The folder cannot take it: kept in the app, saved later
+
+do {
+    let rig = Rig()
+    rig.folderUsable = false
+    rig.record(ms: 800, target: RecordingTarget(folderSegments: ["Ύμνοι", "01 Νέος"], matchPrefix: "01 ", label: "Ύμνος"))
+    check(rig.session.state.phase == .ERROR, "kept in the app ends in ERROR")
+    let kept = rig.session.pendingRecordings
+    check(kept.count == 1 && kept.first?.meta.target.label == "Ύμνος", "one pending, with its hymn")
+    check(kept.first?.durationMs == 800, "its duration: \(kept.first?.durationMs ?? -1)")
+    check(rig.files(in: rig.folder).isEmpty, "nothing half-written in the folder")
+    try! FileManager.default.createDirectory(
+        at: rig.folder.appendingPathComponent("Ύμνοι/01 Παλιός", isDirectory: true), withIntermediateDirectories: true)
+    rig.folderUsable = true
+    check(rig.session.savePending(kept[0].id), "save accepted")
+    check(!rig.session.savePending(kept[0].id), "a second tap while it runs is refused")
+    rig.session.drain()
+    check(rig.session.pendingRecordings.isEmpty, "saved, it leaves the pending list")
+    check(rig.states.last.map { $0.1.isEmpty && $0.2.isEmpty } == true,
+          "the last news is the save's, not the earlier «busy»")
+    check(rig.files(in: rig.folder.appendingPathComponent("Ύμνοι/01 Παλιός")).count == 1,
+          "into the renamed hymn folder, found by its prefix")
+    check(rig.session.state.phase == .IDLE, "and the error clears")
+}
+
+do {
+    let rig = Rig()
+    rig.folderUsable = false
+    rig.record(ms: 300)
+    let id = rig.session.pendingRecordings.first?.id ?? ""
+    check(rig.session.deletePending(id), "delete accepted")
+    rig.session.drain()
+    check(rig.session.pendingRecordings.isEmpty && rig.files(in: rig.pending.dir).isEmpty, "deleted, audio and sidecar")
+}
+
+// MARK: Pause, resume, discard, failures
+
+do {
+    let rig = Rig()
+    check(rig.session.start(RecordingTarget()), "starts")
+    check(!rig.session.start(RecordingTarget()), "a second start is refused")
+    rig.now = 1000
+    rig.session.pause()
+    check(rig.session.state.phase == .PAUSED && rig.session.state.elapsedBeforeMs == 1000, "paused at 1 s")
+    rig.captures[0].feed(pcm(ms: 500))
+    rig.now = 5000
+    check(rig.session.state.elapsedMs(at: rig.now) == 1000, "the timer stands while paused")
+    rig.captures[0].failPause = true
+    check(!rig.session.resume() && rig.session.state.phase == .PAUSED, "no microphone: it stays paused")
+    rig.captures[0].failPause = false
+    check(rig.session.resume() && rig.session.state.phase == .RECORDING, "resumed")
+    check(rig.session.discard(), "discarded")
+    rig.session.drain()
+    check(rig.session.state == SessionState() && rig.files(in: rig.captureDir).isEmpty, "nothing left of it")
+    check(rig.files(in: rig.folder).isEmpty, "and nothing saved")
+}
+
+do {
+    let rig = Rig()
+    check(rig.session.start(RecordingTarget()), "starts")
+    rig.captures[0].feed(pcm(ms: 400))
+    rig.captures[0].onFailure()
+    rig.session.drain()
+    check(rig.session.state.phase == .IDLE && rig.files(in: rig.folder).count == 1,
+          "a microphone failure stops and saves what was captured")
+}
+
+// MARK: A process that died mid-recording
+
+do {
+    let rig = Rig()
+    try! FileManager.default.createDirectory(at: rig.captureDir, withIntermediateDirectories: true)
+    let orphan = rig.captureDir.appendingPathComponent("capture_1.wav")
+    FileManager.default.createFile(atPath: orphan.path, contents: WavFormat.header(pcmBytes: 0) + pcm(ms: 600))
+    RecordingFiles.writeMeta(orphan, RecordingMeta(target: RecordingTarget(label: "Ύμνος")))
+    let empty = rig.captureDir.appendingPathComponent("capture_2.wav")
+    FileManager.default.createFile(atPath: empty.path, contents: WavFormat.header(pcmBytes: 0))
+    rig.session.recoverOrphans()
+    rig.session.drain()
+    let kept = rig.session.pendingRecordings
+    check(kept.count == 1 && kept[0].meta.target.label == "Ύμνος" && kept[0].durationMs == 600,
+          "the orphan joins the pending list with its hymn")
+    check(kept.first?.meta.baseName?.hasPrefix("recording_") == true, "named by when it was written")
+    check(rig.files(in: rig.captureDir).isEmpty, "the empty capture is dropped, the other moved")
+    let header = (try? Data(contentsOf: kept[0].wav))?.prefix(44) ?? Data()
+    check(header == WavFormat.header(pcmBytes: WavFormat.bytesPerSecond * 600 / 1000), "its header was rewritten")
+}
+
+print("RecorderCore: \(passed) passed, \(failures) failed")
+exit(failures == 0 ? 0 : 1)

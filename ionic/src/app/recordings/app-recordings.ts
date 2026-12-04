@@ -37,7 +37,7 @@ export class AppRecordings {
   private store: KeyValueStore = inject(AppPrefStores).device;
   private readonly router = inject(Router);
   private recorder: RecorderPlugin = Recorder;
-  private isAndroid = (): boolean => Capacitor.getPlatform() === 'android';
+  private isNative = (): boolean => Capacitor.isNativePlatform();
   /** Drains run one after another, so two never read the list at once. */
   private draining: Promise<unknown> = Promise.resolve();
   private started = false;
@@ -46,15 +46,15 @@ export class AppRecordings {
   readonly listVersion = signal(0);
 
   /** For tests: the store, the plugin and the platform. */
-  useParts(parts: { store: KeyValueStore; recorder: RecorderPlugin; android: boolean }): void {
+  useParts(parts: { store: KeyValueStore; recorder: RecorderPlugin; native: boolean }): void {
     this.store = parts.store;
     this.recorder = parts.recorder;
-    this.isAndroid = () => parts.android;
+    this.isNative = () => parts.native;
   }
 
-  /** Whether this phone records: Android now, the iPhone with PR 2b. */
+  /** Whether this device records: Android and the iPhone, not the browser. */
   get available(): boolean {
-    return this.isAndroid();
+    return this.isNative();
   }
 
   get plugin(): RecorderPlugin {

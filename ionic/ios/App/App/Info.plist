@@ -44,7 +44,7 @@
     </dict>
 	</dict>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Το μικρόφωνο ακούει τη φωνή σου για να δείξει τον φθόγγο που ψάλλεις.</string>
+	<string>Το μικρόφωνο ακούει τη φωνή σου για να δείξει τον φθόγγο που ψάλλεις και για να ηχογραφείς τις ασκήσεις σου.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>
