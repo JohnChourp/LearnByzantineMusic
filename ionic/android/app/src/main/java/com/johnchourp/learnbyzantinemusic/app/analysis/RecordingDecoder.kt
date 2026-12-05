@@ -17,6 +17,9 @@ import java.nio.ByteOrder
 /** The recording could not be read at all: no access, or it is gone. Told apart from a file that does not decode. */
 class RecordingNotReadableException(message: String, cause: Throwable? = null) : IOException(message, cause)
 
+/** The decode was stopped ([RecordingDecoder.decodeToWav]'s `isCancelled`): the analysis was left. */
+class DecodeCancelledException : IOException("decode_cancelled")
+
 /** A decoded recording: a mono 16-bit WAV at [RecordingDecoder.SAMPLE_RATE], and how many samples it holds. */
 data class DecodedRecording(val file: File, val samples: Long)
 
@@ -43,8 +46,17 @@ object RecordingDecoder {
 
     fun cacheDirectory(context: Context): File = File(context.cacheDir, CACHE_DIRECTORY)
 
-    /** Returns the decoded WAV; the caller removes it. Blocking: call off the main thread. */
-    fun decodeToWav(context: Context, uri: Uri, displayName: String, now: Long = System.currentTimeMillis()): DecodedRecording {
+    /**
+     * Returns the decoded WAV; the caller removes it. Blocking: call off the main thread. Stops with
+     * [DecodeCancelledException] as soon as [isCancelled] says so, while copying or decoding.
+     */
+    fun decodeToWav(
+        context: Context,
+        uri: Uri,
+        displayName: String,
+        now: Long = System.currentTimeMillis(),
+        isCancelled: () -> Boolean = { false },
+    ): DecodedRecording {
         val workDir = cacheDirectory(context).apply { mkdirs() }
         workDir.listFiles()?.filter { now - it.lastModified() > STALE_AFTER_MS }?.forEach { runCatching { it.delete() } }
         val extension = displayName.substringAfterLast('.', "").lowercase().takeIf { it.matches(Regex("[a-z0-9]{1,5}")) } ?: "audio"
@@ -53,7 +65,7 @@ object RecordingDecoder {
         try {
             val copied = try {
                 context.contentResolver.openInputStream(uri)?.use { input ->
-                    source.outputStream().use { input.copyTo(it) }
+                    source.outputStream().use { output -> copy(input, output, isCancelled) }
                 }
             } catch (denied: SecurityException) {
                 throw RecordingNotReadableException("recording_not_readable", denied)
@@ -65,12 +77,14 @@ object RecordingDecoder {
                 // The app's own WAVs are 16-bit PCM and are read directly. Any other WAV (8/24/32-bit, float) still
                 // decodes, through Android's decoder.
                 try {
-                    decodeWav(source, output)
+                    decodeWav(source, output, isCancelled)
+                } catch (cancelled: DecodeCancelledException) {
+                    throw cancelled
                 } catch (notSixteenBit: IOException) {
-                    decodeWithMediaCodec(source, output)
+                    decodeWithMediaCodec(source, output, isCancelled)
                 }
             } else {
-                decodeWithMediaCodec(source, output)
+                decodeWithMediaCodec(source, output, isCancelled)
             }
             if (written <= 0L) throw IOException("decode_failed:no_audio")
             return DecodedRecording(output, written)
@@ -82,13 +96,24 @@ object RecordingDecoder {
         }
     }
 
-    private fun decodeWav(source: File, output: File): Long =
+    private fun copy(input: java.io.InputStream, output: java.io.OutputStream, isCancelled: () -> Boolean) {
+        val buffer = ByteArray(64 * 1024)
+        while (true) {
+            if (isCancelled()) throw DecodeCancelledException()
+            val read = input.read(buffer)
+            if (read < 0) return
+            output.write(buffer, 0, read)
+        }
+    }
+
+    private fun decodeWav(source: File, output: File, isCancelled: () -> Boolean): Long =
         source.inputStream().buffered().use { input ->
             val reader = WavPcmReader.open(input)
             val resampler = PcmResampler(reader.sampleRate, SAMPLE_RATE)
             MonoWavWriter(output, SAMPLE_RATE).use { writer ->
                 val chunk = FloatArray(4_096)
                 while (true) {
+                    if (isCancelled()) throw DecodeCancelledException()
                     val read = reader.read(chunk)
                     if (read < 0) break
                     writer.write(resampler.process(chunk, read))
@@ -97,7 +122,7 @@ object RecordingDecoder {
             }
         }
 
-    private fun decodeWithMediaCodec(source: File, output: File): Long {
+    private fun decodeWithMediaCodec(source: File, output: File, isCancelled: () -> Boolean): Long {
         val extractor = MediaExtractor()
         try {
             extractor.setDataSource(source.absolutePath)
@@ -116,7 +141,7 @@ object RecordingDecoder {
                 codec.configure(inputFormat, null, null, 0)
                 codec.start()
                 return MonoWavWriter(output, SAMPLE_RATE).use { writer ->
-                    pump(extractor, codec, inputFormat, writer)
+                    pump(extractor, codec, inputFormat, writer, isCancelled)
                     writer.samplesWritten
                 }
             } finally {
@@ -128,7 +153,13 @@ object RecordingDecoder {
         }
     }
 
-    private fun pump(extractor: MediaExtractor, codec: MediaCodec, inputFormat: MediaFormat, writer: MonoWavWriter) {
+    private fun pump(
+        extractor: MediaExtractor,
+        codec: MediaCodec,
+        inputFormat: MediaFormat,
+        writer: MonoWavWriter,
+        isCancelled: () -> Boolean,
+    ) {
         val info = MediaCodec.BufferInfo()
         var pcm = PcmLayout.from(inputFormat)
         var resampler = PcmResampler(pcm.sampleRate, SAMPLE_RATE)
@@ -136,6 +167,7 @@ object RecordingDecoder {
         var inputDone = false
         var idleRounds = 0
         while (true) {
+            if (isCancelled()) throw DecodeCancelledException()
             var progressed = false
             if (!inputDone) {
                 val inputIndex = codec.dequeueInputBuffer(TIMEOUT_US)

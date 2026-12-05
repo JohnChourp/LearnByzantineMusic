@@ -4,7 +4,7 @@ import { INITIAL_ANALYSIS_STATE, type AnalysisState, withExpected, withNotes } f
 import { SungNote } from './phthong-segmenter';
 import { ANALYSIS_SAMPLE_RATE, analyzeSamples } from './pitch-track';
 import { MelodyComparison } from './sequence-aligner';
-import { WAV_CHUNK_FRAMES, analyzeWav, monoSamples, wavLayout } from './wav-pcm';
+import { WAV_CHUNK_FRAMES, WavPitchStream, analyzeWav, monoSamples, wavLayout } from './wav-pcm';
 
 function sung(...phthongs: PhthongName[]): SungNote[] {
   return phthongs.map((phthong, i) => new SungNote(phthong, 0, i * 500, i * 500 + 400, 0, 0));
@@ -132,5 +132,38 @@ describe('the decoded WAV', () => {
     expect(track.frames).toEqual(inMemory.frames);
     expect(track.frames.some((frame) => Math.abs(frame.frequencyHz - 220) < 2)).toBe(true);
     expect(progress.at(-1)).toBeGreaterThan(0.9);
+  });
+
+  it('tracks a WAV that arrives in pieces of any size exactly as one held whole', () => {
+    const frames = WAV_CHUNK_FRAMES + 3_001;
+    const left = Array.from({ length: frames }, (_, i) =>
+      Math.round(10_000 * Math.sin((2 * Math.PI * 196 * i) / ANALYSIS_SAMPLE_RATE)),
+    );
+    const right = left.map((value) => Math.round(value / 2));
+    const bytes = new Uint8Array(wav(ANALYSIS_SAMPLE_RATE, [left, right], { extra: true }));
+    const whole = analyzeWav(bytes.buffer);
+
+    // Odd sizes: the header, a pad byte and frames are split across pieces.
+    const progress: number[] = [];
+    const stream = new WavPitchStream(null, (fraction) => progress.push(fraction));
+    for (let at = 0, size = 7; at < bytes.byteLength; at += size, size = (size * 3) % 997 || 5) {
+      stream.push(bytes.subarray(at, at + size));
+    }
+
+    expect(stream.finish().frames).toEqual(whole.frames);
+    expect(progress.at(-1)).toBeGreaterThan(0.9);
+  });
+
+  it('reads a streaming size to the end with the frames the decoder wrote, and refuses a WAV it never gets', () => {
+    const tone = Array.from({ length: 3_000 }, (_, i) => Math.round(8_000 * Math.sin(i / 9)));
+    const bytes = new Uint8Array(wav(ANALYSIS_SAMPLE_RATE, [tone], { dataSize: 0xffffffff }));
+    const stream = new WavPitchStream(tone.length);
+    stream.push(bytes);
+    expect(stream.finish().durationMs).toBe(analyzeWav(bytes.buffer).durationMs);
+
+    const empty = new WavPitchStream();
+    empty.push(new Uint8Array(4));
+    expect(() => empty.finish()).toThrow('not_a_riff_file');
+    expect(() => new WavPitchStream().push(new Uint8Array(16))).toThrow('not_a_riff_file');
   });
 });

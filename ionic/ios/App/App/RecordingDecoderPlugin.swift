@@ -9,13 +9,13 @@ import Foundation
 /// - The source is read inside the picked folder's bookmark, as the player's copy.
 /// - `AVAudioFile` + `AVAudioConverter` (downmixed to mono, resampled) in chunks, on a background queue: the whole
 ///   recording is never held in memory. No audio at all is a failed decode, as natively.
-/// - Errors are rejections, never a crash: `NOT_READABLE` (no access, or the file cannot be opened) or
-///   `DECODE_FAILED`.
+/// - Errors are rejections, never a crash: `NOT_READABLE` (no access, or the file is gone), `DECODE_FAILED` (a file
+///   that is there but does not decode, as on Android) or `CANCELLED` (`cancel({ id })`, the analysis was left).
 @objc(RecordingDecoderPlugin)
 public class RecordingDecoderPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "RecordingDecoderPlugin"
     public let jsName = "RecordingDecoder"
-    public let pluginMethods: [CAPPluginMethod] = ["decode", "discard"]
+    public let pluginMethods: [CAPPluginMethod] = ["decode", "cancel", "discard"]
         .map { CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise) }
 
     static let sampleRate = 22_050
@@ -25,10 +25,20 @@ public class RecordingDecoderPlugin: CAPPlugin, CAPBridgedPlugin {
     private static let chunkFrames: AVAudioFrameCount = 4_096
 
     private let worker = DispatchQueue(label: "recording-decoder", qos: .userInitiated)
+    /// Decodes asked to stop, by id; read by the decode between two chunks, so it is guarded by its own lock.
+    private var cancelled = Set<String>()
+    private let cancelledLock = NSLock()
 
     private enum DecodeError: Error {
         case notReadable
+        case cancelled
         case failed(String)
+    }
+
+    private func isCancelled(_ id: String) -> Bool {
+        cancelledLock.lock()
+        defer { cancelledLock.unlock() }
+        return cancelled.contains(id)
     }
 
     @objc func decode(_ call: CAPPluginCall) {
@@ -36,15 +46,23 @@ public class RecordingDecoderPlugin: CAPPlugin, CAPBridgedPlugin {
             return call.reject("A uri is missing", "BAD_ARGUMENTS")
         }
         let rootUri = call.getString("rootUri")
+        let id = call.getString("id") ?? ""
         worker.async {
+            defer {
+                self.cancelledLock.lock()
+                self.cancelled.remove(id)
+                self.cancelledLock.unlock()
+            }
             do {
                 let dir = try Self.workDir()
                 RecordingFileOps().pruneStale(in: dir, olderThan: Self.staleAfter)
                 let output = dir.appendingPathComponent("pcm_\(UUID().uuidString).wav")
                 let samples = try Self.withAccess(to: source, rootUri: rootUri) { readable in
-                    try Self.decode(readable, to: output)
+                    try Self.decode(readable, to: output) { self.isCancelled(id) }
                 }
                 call.resolve(["path": output.absoluteString, "sampleRate": Self.sampleRate, "samples": samples])
+            } catch DecodeError.cancelled {
+                call.reject("decode_cancelled", "CANCELLED")
             } catch DecodeError.notReadable {
                 call.reject("The recording cannot be read", "NOT_READABLE")
             } catch DecodeError.failed(let reason) {
@@ -53,6 +71,16 @@ public class RecordingDecoderPlugin: CAPPlugin, CAPBridgedPlugin {
                 call.reject("The recording cannot be decoded: \(error.localizedDescription)", "DECODE_FAILED")
             }
         }
+    }
+
+    /// Marks [id] stopped at once (not queued behind it): the decode notices it between two chunks.
+    @objc func cancel(_ call: CAPPluginCall) {
+        if let id = call.getString("id"), !id.isEmpty {
+            cancelledLock.lock()
+            cancelled.insert(id)
+            cancelledLock.unlock()
+        }
+        call.resolve()
     }
 
     @objc func discard(_ call: CAPPluginCall) {
@@ -89,12 +117,15 @@ public class RecordingDecoderPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     /// Writes [source] to [output] as mono 16-bit PCM at [sampleRate]; the frames written. Removes [output] on failure.
-    private static func decode(_ source: URL, to output: URL) throws -> Int {
+    private static func decode(_ source: URL, to output: URL, isCancelled: () -> Bool) throws -> Int {
+        if isCancelled() { throw DecodeError.cancelled }
         let file: AVAudioFile
         do {
             file = try AVAudioFile(forReading: source)
         } catch {
-            throw DecodeError.notReadable
+            // Only a file that is gone or closed to the app cannot be read; one that is there but in a format this
+            // iPhone cannot open (Ogg Opus, a damaged header) does not decode, as on Android.
+            throw Self.isUnreadable(error, at: source) ? DecodeError.notReadable : DecodeError.failed(error.localizedDescription)
         }
         let inputFormat = file.processingFormat
         guard let outputFormat = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: Double(sampleRate),
@@ -118,6 +149,7 @@ public class RecordingDecoderPlugin: CAPPlugin, CAPBridgedPlugin {
             var ended = false
             var readFailed = false
             while true {
+                if isCancelled() { throw DecodeError.cancelled }
                 converted.frameLength = 0
                 var conversionError: NSError?
                 let status = converter.convert(to: converted, error: &conversionError) { _, inputStatus in
@@ -160,5 +192,13 @@ public class RecordingDecoderPlugin: CAPPlugin, CAPBridgedPlugin {
             throw error is DecodeError ? error : DecodeError.failed(error.localizedDescription)
         }
         return written
+    }
+
+    /// True when [source] is missing or the app may not read it, as opposed to a file that is there but undecodable.
+    private static func isUnreadable(_ error: Error, at source: URL) -> Bool {
+        if !FileManager.default.isReadableFile(atPath: source.path) { return true }
+        let nsError = error as NSError
+        guard nsError.domain == NSCocoaErrorDomain else { return false }
+        return [NSFileNoSuchFileError, NSFileReadNoSuchFileError, NSFileReadNoPermissionError].contains(nsError.code)
     }
 }

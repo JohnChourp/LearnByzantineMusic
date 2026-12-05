@@ -5,6 +5,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import type { PitchTrack } from '../../logic/recordings/analysis/pitch-track';
 import { ExerciseBook } from '../../logic/trainer/exercise-book';
 import { AnalysisSettingsStore } from '../../recordings/analysis/analysis-settings-store';
+import { firstFrameAt } from '../../recordings/analysis/pitch-diagram';
 import { AnalysisAborted, RecordingAnalyzer } from '../../recordings/analysis/recording-analyzer';
 
 import { RecordingAnalysisPage, analysisClock } from './recording-analysis.page';
@@ -19,7 +20,7 @@ function steady(hz: number, seconds: number): PitchTrack {
 function setUp(options: { stored?: Record<string, string>; track?: () => Promise<PitchTrack> } = {}) {
   const stored: Record<string, string> = { ...options.stored };
   const settings = {
-    modeKey: vi.fn(async (context: string) => stored[`${context}|mode`] ?? null),
+    modeKey: vi.fn(async (context: string): Promise<string | null> => stored[`${context}|mode`] ?? null),
     startPhthong: vi.fn(async (context: string) => (stored[`${context}|start`] as never) ?? null),
     expected: vi.fn(async (context: string) => (stored[`${context}|expected`]?.split(',') ?? []) as never),
     saveExpected: vi.fn(async () => undefined),
@@ -124,6 +125,30 @@ describe('RecordingAnalysisPage', () => {
 
     expect(signal?.aborted).toBe(true);
     expect(page.state().status).toBe('DECODING');
+  });
+
+  it('decodes nothing when the page closes while its settings are still read', async () => {
+    let settle: (value: string | null) => void = () => undefined;
+    const { page, fixture, settings, analyzer } = setUp();
+    settings.modeKey.mockImplementation(() => new Promise<string | null>((resolve) => (settle = resolve)));
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(settings.modeKey).toHaveBeenCalled());
+
+    fixture.destroy();
+    settle(null);
+    await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(analyzer.track).not.toHaveBeenCalled();
+    expect(page.state().status).toBe('DECODING');
+  });
+
+  it('finds the first frame of a window by its time', () => {
+    const frames = [0, 10, 20, 30].map((timeMs) => ({ timeMs }));
+    expect(firstFrameAt(frames, -5)).toBe(0);
+    expect(firstFrameAt(frames, 10)).toBe(1);
+    expect(firstFrameAt(frames, 11)).toBe(2);
+    expect(firstFrameAt(frames, 31)).toBe(4);
   });
 
   it('writes times as m:ss', () => {

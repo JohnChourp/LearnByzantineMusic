@@ -125,6 +125,8 @@ export class RecordingAnalysisPage implements OnInit, OnDestroy {
       this.settings.startPhthong(this.contextKey),
       this.settings.expected(this.contextKey),
     ]).catch(() => [null, null, []] as const);
+    // Left while the settings were read: nothing is decoded for a page that is gone.
+    if (this.destroyed) return;
     const mode = resolveAnalysisMode(storedMode, this.mode());
     this.state.update((it) =>
       withExpected(
@@ -229,7 +231,7 @@ export class RecordingAnalysisPage implements OnInit, OnDestroy {
 
   private async analyze(): Promise<void> {
     const uri = this.uri();
-    if (!uri) return;
+    if (!uri || this.destroyed) return;
     this.run?.abort();
     const run = new AbortController();
     this.run = run;
