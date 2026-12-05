@@ -107,6 +107,8 @@ public class BackgroundIsonPlugin: CAPPlugin, CAPBridgedPlugin {
                            name: AVAudioSession.routeChangeNotification, object: nil)
         center.addObserver(self, selector: #selector(interrupted(_:)),
                            name: AVAudioSession.interruptionNotification, object: nil)
+        center.addObserver(self, selector: #selector(engineReconfigured(_:)),
+                           name: .AVAudioEngineConfigurationChange, object: engine)
     }
 
     @objc func play(_ call: CAPPluginCall) {
@@ -119,10 +121,14 @@ public class BackgroundIsonPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
+    /// Silences a sounding ison and takes it off the lock screen; a paused one keeps its play, as Android's
+    /// stopped notification keeps «Αναπαραγωγή».
     @objc func stop(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
-            if self.request != nil { self.pause() }
-            self.clearLockScreen()
+            if self.request != nil {
+                self.pause()
+                self.clearLockScreen()
+            }
             call.resolve()
         }
     }
@@ -160,9 +166,13 @@ public class BackgroundIsonPlugin: CAPPlugin, CAPBridgedPlugin {
             do {
                 try start(next)
             } catch {
+                // The page plays the ison itself on the refusal; a silence published here would turn it off there.
                 request = nil
+                stopEngine()
+                timeUp?.invalidate()
+                timeUp = nil
+                clearLockScreen()
                 CAPLog.print("BackgroundIson: could not start: \(error.localizedDescription)")
-                publish()
                 return false
             }
             if before == nil { scheduleTimeUp() }
@@ -313,6 +323,20 @@ public class BackgroundIsonPlugin: CAPPlugin, CAPBridgedPlugin {
         guard raw.flatMap(AVAudioSession.RouteChangeReason.init(rawValue:)) == .oldDeviceUnavailable else { return }
         DispatchQueue.main.async {
             if self.request != nil { self.pause() }
+        }
+    }
+
+    /// A new output (headphones in, a Bluetooth speaker) stops the engine: it starts again on the same ison, or
+    /// waits paused if it cannot, rather than sit silent while it shows as playing.
+    @objc private func engineReconfigured(_ notification: Notification) {
+        DispatchQueue.main.async {
+            guard let current = self.request else { return }
+            do {
+                try self.start(current)
+            } catch {
+                CAPLog.print("BackgroundIson: could not restart: \(error.localizedDescription)")
+                self.pause()
+            }
         }
     }
 

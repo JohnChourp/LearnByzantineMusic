@@ -572,6 +572,8 @@ export class EightModesPage implements OnDestroy {
   private followBackground(playing: BackgroundIsonRequest | null): void {
     if (playing === this.backgroundSeen || !this.loaded) return;
     this.backgroundSeen = playing;
+    // A refused service reports silence as it goes: the page plays the ison itself, so that is not a «Στάση».
+    if (!playing && this.backgroundRefused()) return;
     this.backgroundHolds = backgroundKey(playing);
     if (!this.backgroundOwns()) return;
     if (!playing) {
@@ -685,9 +687,13 @@ export class EightModesPage implements OnDestroy {
   }
 }
 
-/** What tells two background requests apart: the mode, the φθόγγος held, its pitch and the timbre. */
+/**
+ * What tells two background requests apart: the mode, the φθόγγος held, its pitch, the timbre, and the words of the
+ * notification, so a new language reaches it too.
+ */
 function backgroundKey(request: BackgroundIsonRequest | null): string {
   if (!request) return 'off';
   const held = request.choices[request.index];
-  return `${request.modeKey}|${request.index}|${held?.frequencyHz.toFixed(3) ?? ''}|${request.timbre}`;
+  const words = `${request.modeName}|${request.texts.playing}`;
+  return `${request.modeKey}|${request.index}|${held?.frequencyHz.toFixed(3) ?? ''}|${request.timbre}|${words}`;
 }

@@ -20,8 +20,20 @@ internal class IsonStream {
 
     private var run: Run? = null
 
-    fun start(frequencyHz: Double, timbre: String) {
+    /** False when the platform would not give it a track: nothing sounds, and the caller hands the ison back. */
+    fun start(frequencyHz: Double, timbre: String): Boolean {
         stop()
+        return try {
+            open(frequencyHz, timbre)
+            true
+        } catch (failure: RuntimeException) {
+            Log.w(TAG, "the ison's AudioTrack could not start", failure)
+            stop()
+            false
+        }
+    }
+
+    private fun open(frequencyHz: Double, timbre: String) {
         val minBuffer = AudioTrack.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT)
         val track = AudioTrack.Builder()
             .setAudioAttributes(
@@ -42,6 +54,7 @@ internal class IsonStream {
             .build()
         val next = Run(track, IsonTone(frequencyHz, timbre, SAMPLE_RATE))
         run = next
+        // A track that will not play is released by [stop], which [start] calls on the failure.
         track.play()
         next.thread = Thread({
             val buffer = ShortArray(1024)

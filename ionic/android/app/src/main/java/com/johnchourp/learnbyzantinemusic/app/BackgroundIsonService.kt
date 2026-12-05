@@ -24,6 +24,7 @@ import android.util.Log
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import org.json.JSONObject
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * «Συνέχισε στο παρασκήνιο» (ClickUp 1amndjntq9b, PR 6b), ported from the native `IsonPlaybackService`: the ison
@@ -83,6 +84,7 @@ class BackgroundIsonService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         lastStartId = startId
+        if (intent?.action == ACTION_PLAY) handled.incrementAndGet()
         when (intent?.action) {
             ACTION_PLAY -> {
                 val call = intent.getStringExtra(EXTRA_CALL)
@@ -102,7 +104,8 @@ class BackgroundIsonService : Service() {
         runCatching { unregisterReceiver(becomingNoisy) }
         stream.stop()
         publish(null)
-        active = false
+        // Not while a play the page sent is still on its way: it starts the next instance, which must stay stoppable.
+        if (handled.get() == plays.get()) active = false
         super.onDestroy()
     }
 
@@ -110,20 +113,20 @@ class BackgroundIsonService : Service() {
         val now = SystemClock.elapsedRealtime()
         val sound = ison.play(call.request, call.timbre, now)
         val promoted = inForeground
-        if (!(promoted || goForeground(call))) {
-            ison.stop()
-            listener?.refused()
-            finish()
-            return
-        }
+        if (!(promoted || goForeground(call))) return refuse()
         last = call
-        if (promoted) show(notification(call, playing = true))
-        val hz = call.request.held.frequencyHz
-        when (sound) {
-            BackgroundIsonState.Sound.START -> stream.start(hz, call.timbre)
-            BackgroundIsonState.Sound.RETUNE -> if (!stream.retune(hz)) stream.start(hz, call.timbre)
-            BackgroundIsonState.Sound.STOP, BackgroundIsonState.Sound.NONE -> Unit
+        if (promoted) {
+            // A new language renames the channel too.
+            ensureChannel(call.texts)
+            show(notification(call, playing = true))
         }
+        val hz = call.request.held.frequencyHz
+        val sounding = when (sound) {
+            BackgroundIsonState.Sound.START -> stream.start(hz, call.timbre)
+            BackgroundIsonState.Sound.RETUNE -> stream.retune(hz) || stream.start(hz, call.timbre)
+            BackgroundIsonState.Sound.STOP, BackgroundIsonState.Sound.NONE -> true
+        }
+        if (!sounding) return refuse()
         publish(call)
         scheduleTimeUp(now)
     }
@@ -133,8 +136,9 @@ class BackgroundIsonService : Service() {
         // A button of a notification that has just stopped: nothing to move, so the service goes.
         val request = ison.request ?: return finish()
         val call = (last ?: return finish()).copy(request = request)
-        if (sound == BackgroundIsonState.Sound.RETUNE && !stream.retune(request.held.frequencyHz)) {
-            stream.start(request.held.frequencyHz, call.timbre)
+        val hz = request.held.frequencyHz
+        if (sound == BackgroundIsonState.Sound.RETUNE && !stream.retune(hz) && !stream.start(hz, call.timbre)) {
+            return refuse()
         }
         last = call
         show(notification(call, playing = true))
@@ -152,6 +156,13 @@ class BackgroundIsonService : Service() {
         inForeground = false
         show(notification(call, playing = false))
         stopSelf(lastStartId)
+    }
+
+    /** The platform would not let it play: the page plays the ison itself, and the service goes. */
+    private fun refuse() {
+        ison.stop()
+        listener?.refused()
+        finish()
     }
 
     /** Silence, no notification, no service. */
@@ -315,6 +326,10 @@ class BackgroundIsonService : Service() {
         @Volatile
         private var active = false
 
+        /** Every [play] the page sent, counted before it reaches an instance, and those an instance received. */
+        private val plays = AtomicInteger()
+        private val handled = AtomicInteger()
+
         private fun publish(call: BackgroundIsonCall?) {
             playing = call
             listener?.changed(call)
@@ -323,14 +338,17 @@ class BackgroundIsonService : Service() {
         /** From the visible page: starts the ison or moves it. False when it could not even start. */
         fun play(context: Context, call: JSONObject): Boolean =
             try {
+                plays.incrementAndGet()
+                active = true
                 context.startService(
                     Intent(context, BackgroundIsonService::class.java)
                         .setAction(ACTION_PLAY)
                         .putExtra(EXTRA_CALL, call.toString()),
                 )
-                active = true
                 true
             } catch (failure: RuntimeException) {
+                // [active] stays as it was: a stop then only reaches a service that may still be there.
+                plays.decrementAndGet()
                 Log.w(TAG, "could not start the ison service; the page plays it instead", failure)
                 false
             }

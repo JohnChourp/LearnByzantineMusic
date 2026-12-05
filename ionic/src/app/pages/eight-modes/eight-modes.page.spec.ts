@@ -400,8 +400,16 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
       page.setDrone(true);
       TestBed.tick();
       expect(ison.hold).toHaveBeenLastCalledWith(null, 'CLEAN');
+      // The service sounds it, then fails (a new timbre it cannot start).
+      background.playing.set(background.play.mock.lastCall![0]);
+      TestBed.tick();
       background.refusals.next();
       TestBed.tick();
+      expect(ison.hold).toHaveBeenLastCalledWith(page.isonState()!.held.frequencyHz, 'CLEAN');
+      // The refused service then reports silence as it goes: the ison stays on, here.
+      background.playing.set(null);
+      TestBed.tick();
+      expect(page.droneOn()).toBe(true);
       expect(ison.hold).toHaveBeenLastCalledWith(page.isonState()!.held.frequencyHz, 'CLEAN');
     });
 
