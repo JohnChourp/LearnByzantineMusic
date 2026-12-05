@@ -1,10 +1,12 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { Subject } from 'rxjs';
 
 import type { RecorderState } from '../audio/native/recorder';
 import type { AudioPlayerListener } from '../logic/recordings/player-controller';
 
 import { AppRecordings } from './app-recordings';
+import { AppRecordingsIndex, type GoneItem } from './app-recordings-index';
 import { PLAYER_TICK_MS, type PlayerSource, RecordingPlayerSession, type SessionPlayer } from './player-session';
 
 /** A bridge player: [native] is where the device is, and [positionMs] only learns it on [refresh]. */
@@ -71,8 +73,13 @@ function setUp(available = false) {
       getState: vi.fn(async () => recorderState('IDLE')),
     },
   };
+  const index = { gone: new Subject<GoneItem>() };
   TestBed.configureTestingModule({
-    providers: [{ provide: AppRecordings, useValue: recordings }, RecordingPlayerSession],
+    providers: [
+      { provide: AppRecordings, useValue: recordings },
+      { provide: AppRecordingsIndex, useValue: index },
+      RecordingPlayerSession,
+    ],
   });
   const session = TestBed.inject(RecordingPlayerSession);
   const players: BridgePlayer[] = [];
@@ -83,7 +90,7 @@ function setUp(available = false) {
       return player;
     },
   });
-  return { session, players, recorder: (state: RecorderState) => stateListener?.(state) };
+  return { session, players, index, recorder: (state: RecorderState) => stateListener?.(state) };
 }
 
 describe('RecordingPlayerSession', () => {
@@ -144,6 +151,13 @@ describe('RecordingPlayerSession', () => {
 
     session.open(SOURCE);
     session.forget({ type: 'AUDIO_FILE', uri: SOURCE.uri, relativePath: SOURCE.relativePath });
+    expect(session.openUri).toBeNull();
+  });
+
+  it('lets go of a recording another page renamed, moved or deleted', () => {
+    const { session, index } = setUp();
+    session.open(SOURCE);
+    index.gone.next({ type: 'FOLDER', uri: 'content://doc/Hymn', relativePath: 'Hymn' });
     expect(session.openUri).toBeNull();
   });
 

@@ -1,4 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
+import { Subject } from 'rxjs';
 
 import {
   RecordingFiles,
@@ -56,6 +57,9 @@ export interface IndexOutcome {
 
 export type MoveOutcome = Exclude<MoveCheck, 'ALLOWED'> | 'SUCCESS' | 'FAILED';
 
+/** A recording or folder that is no longer where it was: renamed, moved or deleted. */
+export type GoneItem = Pick<ManagerListItem, 'type' | 'uri' | 'relativePath'>;
+
 /**
  * The recordings index and the manager's changes to the folder (ClickUp 1amndjntq9a, PR 3), from the native
  * `RecordingsRepository` and `RecordingsManagerViewModel`.
@@ -102,6 +106,8 @@ export class AppRecordingsIndex {
   readonly version = signal(0);
   /** A scan is running or queued. */
   readonly indexing = signal(false);
+  /** Every rename, move or delete that took an item away from its place: each page's player lets go of it. */
+  readonly gone = new Subject<GoneItem>();
 
   /** For tests: the plugin, the table and the clock. */
   useParts(parts: { files: RecordingFilesPlugin; table: IndexTable; now?: () => number }): void {
@@ -222,6 +228,7 @@ export class AppRecordingsIndex {
         await this.recordings.updateOwned((entries) => removeEntry(entries, item.uri));
       }
     }
+    if (answer.outcome === 'SUCCESS' || answer.outcome === 'REMOVED') this.leave(item);
     return answer.outcome;
   }
 
@@ -250,7 +257,9 @@ export class AppRecordingsIndex {
         }),
       );
     }
-    return answer.moved ? 'SUCCESS' : 'FAILED';
+    if (!answer.moved) return 'FAILED';
+    this.leave(item);
+    return 'SUCCESS';
   }
 
   /** Deletes [item]; a recording that is gone, by this or before it, leaves the list, and so do a folder's. */
@@ -263,8 +272,13 @@ export class AppRecordingsIndex {
           ? removeUnderFolder(entries, rootUri, item.relativePath)
           : removeEntry(entries, item.uri),
       );
+      this.leave(item);
     }
     return outcome;
+  }
+
+  private leave(item: ManagerListItem): void {
+    this.gone.next({ type: item.type, uri: item.uri, relativePath: item.relativePath });
   }
 
   /** The recordings of a renamed or moved folder take their places in the index, read after the scan. */

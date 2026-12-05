@@ -33,6 +33,8 @@ export interface AudioPlayerListener {
   onPrepared(durationMs: number): void;
   onError(): void;
   onCompletion(): void;
+  /** The player stopped by itself (the iPhone's route change or interruption): it now waits, paused. */
+  onInterrupted(): void;
 }
 
 export type PlayerPhase = 'EMPTY' | 'LOADING' | 'PAUSED' | 'PLAYING' | 'FAILED';
@@ -311,6 +313,10 @@ export class PlayerController<S> {
       },
       onError: () => {
         if (this.player === owner) this.fail();
+      },
+      onInterrupted: () => {
+        if (this.player !== owner || this.current.phase !== 'PLAYING') return;
+        this.update((it) => ({ ...it, phase: 'PAUSED', positionMs: owner.positionMs }));
       },
       onCompletion: () => {
         if (this.player !== owner) return;

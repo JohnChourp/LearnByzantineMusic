@@ -344,11 +344,10 @@ export class RecordingsPage implements OnInit, OnDestroy {
       );
       if (!shared) await this.dialogs.toast('recordings_share_failed');
     } else if (data === 'rename') {
-      const outcome = await this.dialogs.rename(entry.rootUri, item);
-      if (outcome === 'SUCCESS' || outcome === 'REMOVED') this.player.forget(item);
+      // The player lets go of it through `AppRecordingsIndex.gone`.
+      await this.dialogs.rename(entry.rootUri, item, () => !this.destroyed);
     } else if (data === 'delete') {
-      const outcome = await this.dialogs.delete(entry.rootUri, item);
-      if (outcome !== null && outcome !== 'FAILED') this.player.forget(item);
+      await this.dialogs.delete(entry.rootUri, item, () => !this.destroyed);
     }
   }
 

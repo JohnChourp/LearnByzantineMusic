@@ -62,8 +62,15 @@ export class RecordingDialogs {
     return role === 'confirm' ? (data?.values.name ?? '') : null;
   }
 
-  /** Asks for the new name and renames [item]; null when nothing was renamed (cancelled, invalid or unchanged). */
-  async rename(rootUri: string, item: ManagerListItem): Promise<RenameOutcome | null> {
+  /**
+   * Asks for the new name and renames [item]; null when nothing was renamed (cancelled, invalid or unchanged).
+   * The outcome is said only while [shown]: a page left meanwhile says nothing on the next one.
+   */
+  async rename(
+    rootUri: string,
+    item: ManagerListItem,
+    shown: () => boolean = () => true,
+  ): Promise<RenameOutcome | null> {
     const typed = await this.askText(
       this.text('recordings_rename_confirm_title'),
       this.text('recordings_rename_confirm_message', item.name),
@@ -79,19 +86,24 @@ export class RecordingDialogs {
     }
     if (target === item.name) return null;
     const outcome = await this.index.rename(rootUri, item, target).catch(() => 'FAILED' as const);
-    await this.toast(
-      {
-        SUCCESS: 'recordings_renamed_ok',
-        NAME_EXISTS: 'recordings_error_rename_name_exists',
-        REMOVED: 'recordings_manage_error_entry_removed',
-        FAILED: 'recordings_error_rename',
-      }[outcome],
-    );
+    if (shown())
+      await this.toast(
+        {
+          SUCCESS: 'recordings_renamed_ok',
+          NAME_EXISTS: 'recordings_error_rename_name_exists',
+          REMOVED: 'recordings_manage_error_entry_removed',
+          FAILED: 'recordings_error_rename',
+        }[outcome],
+      );
     return outcome;
   }
 
-  /** Asks, then deletes [item]; null when cancelled. */
-  async delete(rootUri: string, item: ManagerListItem): Promise<DeleteOutcome | null> {
+  /** Asks, then deletes [item]; null when cancelled. The outcome is said only while [shown], as for [rename]. */
+  async delete(
+    rootUri: string,
+    item: ManagerListItem,
+    shown: () => boolean = () => true,
+  ): Promise<DeleteOutcome | null> {
     const folder = item.type === 'FOLDER';
     const confirmed = await this.ask(
       this.text(folder ? 'recordings_manage_delete_folder_confirm_title' : 'recordings_delete_confirm_title'),
@@ -103,13 +115,14 @@ export class RecordingDialogs {
     );
     if (!confirmed) return null;
     const outcome = await this.index.delete(rootUri, item).catch(() => 'FAILED' as const);
-    await this.toast(
-      {
-        SUCCESS: 'recordings_deleted_ok',
-        REMOVED: 'recordings_manage_error_entry_removed',
-        FAILED: 'recordings_error_delete',
-      }[outcome],
-    );
+    if (shown())
+      await this.toast(
+        {
+          SUCCESS: 'recordings_deleted_ok',
+          REMOVED: 'recordings_manage_error_entry_removed',
+          FAILED: 'recordings_error_delete',
+        }[outcome],
+      );
     return outcome;
   }
 }

@@ -13,8 +13,11 @@ import Foundation
 /// - The position is the node's own frame count from where it was last scheduled. A seek reschedules; a
 ///   generation number ignores the completion of a schedule that was replaced.
 ///
-/// Each player has a `playerId` from TypeScript, and its events (`prepared`, `error`, `completion`) carry it. Every
-/// call runs on the main queue; only the copy runs on a background one.
+/// - A route change (headphones out, Bluetooth gone) stops the engine, and an interruption (a call) silences it: the
+///   player then pauses where it was and says so (`interrupted`), so the card does not show it playing.
+///
+/// Each player has a `playerId` from TypeScript, and its events (`prepared`, `error`, `completion`, `interrupted`)
+/// carry it. Every call runs on the main queue; only the copy runs on a background one.
 @objc(RecordingPlayerPlugin)
 public class RecordingPlayerPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "RecordingPlayerPlugin"
@@ -31,6 +34,10 @@ public class RecordingPlayerPlugin: CAPPlugin, CAPBridgedPlugin {
               source.isFileURL
         else { return call.reject("A playerId or uri is missing", "BAD_ARGUMENTS") }
         let rootUri = call.getString("rootUri")
+        // The player's own events, held weakly: the player lives in this plugin, and must not keep it.
+        let notify: (String, Int?) -> Void = { [weak self] name, positionMs in
+            self?.event(name, id, positionMs: positionMs)
+        }
         DispatchQueue.main.async {
             self.releasePlayer(id)
             // Holds the place while the copy is made: a release meanwhile removes it, and the copy is then dropped.
@@ -44,9 +51,11 @@ public class RecordingPlayerPlugin: CAPPlugin, CAPBridgedPlugin {
                         if let copy { try? FileManager.default.removeItem(at: copy) }
                         return
                     }
-                    guard let copy, let durationMs = pending.load(copy, onCompletion: { [weak self] in
-                        self?.event("completion", id)
-                    }) else {
+                    guard let copy, let durationMs = pending.load(
+                        copy,
+                        onCompletion: { notify("completion", nil) },
+                        onInterrupted: { positionMs in notify("interrupted", positionMs) }
+                    ) else {
                         self.players[id] = nil
                         if let copy { try? FileManager.default.removeItem(at: copy) }
                         return self.event("error", id)
@@ -101,9 +110,8 @@ public class RecordingPlayerPlugin: CAPPlugin, CAPBridgedPlugin {
     private func withPlayer(_ call: CAPPluginCall, _ body: @escaping (EnginePlayer) -> Void) {
         guard let id = call.getString("playerId") else { return call.reject("A playerId is missing", "BAD_ARGUMENTS") }
         DispatchQueue.main.async {
-            guard let player = self.players[id], player.isLoaded else {
-                return call.resolve(["applied": false, "positionMs": 0])
-            }
+            // No `positionMs`: TypeScript keeps the last one it read.
+            guard let player = self.players[id], player.isLoaded else { return call.resolve(["applied": false]) }
             body(player)
         }
     }
@@ -112,9 +120,10 @@ public class RecordingPlayerPlugin: CAPPlugin, CAPBridgedPlugin {
         players.removeValue(forKey: id)?.release()
     }
 
-    private func event(_ name: String, _ id: String, durationMs: Int? = nil) {
+    private func event(_ name: String, _ id: String, durationMs: Int? = nil, positionMs: Int? = nil) {
         var data: [String: Any] = ["playerId": id]
         if let durationMs { data["durationMs"] = durationMs }
+        if let positionMs { data["positionMs"] = positionMs }
         notifyListeners(name, data: data)
     }
 
@@ -147,19 +156,36 @@ final class EnginePlayer {
     private var file: AVAudioFile?
     private var url: URL?
     private var onCompletion: () -> Void = {}
+    private var onInterrupted: (Int) -> Void = { _ in }
+    private var observers: [NSObjectProtocol] = []
     /// Where the current schedule starts, in the file's frames; the position while paused.
     private var startFrame: AVAudioFramePosition = 0
+    /// The last frame read while playing: a stopped engine has no render time to read it from.
+    private var lastFrame: AVAudioFramePosition = 0
     private var playing = false
     private var generation = 0
 
     var isLoaded: Bool { file != nil }
 
     /// Opens [url] and wires the engine; the duration in ms, or nil when the file cannot be decoded.
-    func load(_ url: URL, onCompletion: @escaping () -> Void) -> Int? {
+    func load(_ url: URL, onCompletion: @escaping () -> Void, onInterrupted: @escaping (Int) -> Void) -> Int? {
         guard let file = try? AVAudioFile(forReading: url), file.length > 0 else { return nil }
         self.file = file
         self.url = url
         self.onCompletion = onCompletion
+        self.onInterrupted = onInterrupted
+        let center = NotificationCenter.default
+        observers = [
+            center.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { [weak self] _ in
+                self?.stoppedByItself()
+            },
+            center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) {
+                [weak self] note in
+                let type = (note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt)
+                    .flatMap(AVAudioSession.InterruptionType.init(rawValue:))
+                if type == .began { self?.stoppedByItself() }
+            },
+        ]
         engine.attach(node)
         engine.attach(timePitch)
         engine.connect(node, to: timePitch, format: file.processingFormat)
@@ -213,6 +239,8 @@ final class EnginePlayer {
     }
 
     func release() {
+        observers.forEach(NotificationCenter.default.removeObserver)
+        observers = []
         generation += 1
         node.stop()
         engine.stop()
@@ -222,15 +250,27 @@ final class EnginePlayer {
         url = nil
     }
 
-    /// The node counts the frames it has played since it was scheduled: speed changes how fast, not what.
+    /// The node counts the frames it has played since it was scheduled: speed changes how fast, not what. Without a
+    /// render time (the engine stopped) it is the last frame read.
     private var currentFrame: AVAudioFramePosition {
-        guard playing, let renderTime = node.lastRenderTime, let playerTime = node.playerTime(forNodeTime: renderTime)
-        else { return startFrame }
-        return startFrame + max(0, playerTime.sampleTime)
+        guard playing else { return startFrame }
+        guard engine.isRunning, let renderTime = node.lastRenderTime,
+              let playerTime = node.playerTime(forNodeTime: renderTime)
+        else { return max(startFrame, lastFrame) }
+        lastFrame = startFrame + max(0, playerTime.sampleTime)
+        return lastFrame
+    }
+
+    /// The engine stopped, or the session was interrupted: paused where it was, and TypeScript is told.
+    private func stoppedByItself() {
+        guard playing, file != nil else { return }
+        pause()
+        onInterrupted(positionMs)
     }
 
     private func schedule(from frame: AVAudioFramePosition) {
         guard let file else { return }
+        lastFrame = frame
         generation += 1
         let mine = generation
         let count = AVAudioFrameCount(max(0, file.length - frame))

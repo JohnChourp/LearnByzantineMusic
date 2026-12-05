@@ -136,9 +136,12 @@ class RecordingPlayerPlugin : Plugin() {
         }
     }
 
-    /** A call on a released or unknown player is not an error: the TypeScript side may be one step behind. */
+    /**
+     * A call on a released or unknown player is not an error: the TypeScript side may be one step behind. It gets no
+     * `positionMs`, and keeps the last one it read.
+     */
     private fun withPlayer(call: PluginCall, body: (MediaPlayer) -> Unit) = onMain(call) { id ->
         val player = players[id]
-        if (player == null) call.resolve(JSObject().put("applied", false).put("positionMs", 0)) else body(player)
+        if (player == null) call.resolve(JSObject().put("applied", false)) else body(player)
     }
 }

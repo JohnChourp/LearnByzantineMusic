@@ -91,15 +91,28 @@ class RecordingFilesPlugin : Plugin() {
         call.resolve(JSObject().put("outcome", RecordingFileOps.delete(context, uri).name))
     }
 
-    /** Another app opens the recording, through the chooser (PR 4a). Resolves `{ opened }`. */
+    /**
+     * Another app opens the recording, through the chooser (PR 4a): the document first, then a copy, made only when no
+     * app takes the document. Resolves `{ opened }`.
+     */
     @PluginMethod
     fun openExternally(call: PluginCall) = run(call) {
         val uri = uriOf(call, "uri") ?: return@run reject(call)
         val name = call.getString("name") ?: return@run reject(call)
-        val cached = runCatching { RecordingOpener.cachedCopy(activity, uri, name) }.getOrNull()
+        val mimeType = call.getString("mimeType")
+        val title = call.getString("title") ?: ""
+        val opened = { value: Boolean -> call.resolve(JSObject().put("opened", value)) }
         activity.runOnUiThread {
-            val opened = RecordingOpener.openWithChooser(activity, uri, cached, name, call.getString("mimeType"), call.getString("title") ?: "")
-            call.resolve(JSObject().put("opened", opened))
+            if (RecordingOpener.openWithChooser(activity, uri, name, mimeType, title)) return@runOnUiThread opened(true)
+            val queued = runCatching {
+                worker.execute {
+                    val cached = runCatching { RecordingOpener.cachedCopy(activity, uri, name) }.getOrNull()
+                    activity.runOnUiThread {
+                        opened(cached != null && RecordingOpener.openWithChooser(activity, cached, name, mimeType, title))
+                    }
+                }
+            }
+            if (queued.isFailure) opened(false)
         }
     }
 

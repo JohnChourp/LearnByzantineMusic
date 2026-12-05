@@ -16,7 +16,8 @@ import java.util.Locale
  *
  * **Sharing never offers the folder's own URI**, only a copy in the app's cache behind its FileProvider: the app a
  * user shares to may keep the URI, and a SAF tree URI would carry a handle to the whole folder. Opening may try the
- * real document first, as natively, since the chooser there is a short-lived view grant.
+ * real document first, as natively, since the chooser there is a short-lived view grant; the copy is made only when
+ * no app takes the document.
  */
 internal object RecordingOpener {
     private const val OPEN_CACHE_DIRECTORY = "byz_recordings_open"
@@ -26,16 +27,16 @@ internal object RecordingOpener {
     fun cachedCopy(activity: Activity, sourceUri: Uri, fileName: String): Uri =
         FileProvider.getUriForFile(activity, "${activity.packageName}.fileprovider", copyToOpenCache(activity, sourceUri, fileName))
 
-    /** Tries the document, then the copy, each with its own MIME type and then the generic audio one. Main thread. */
-    fun openWithChooser(activity: Activity, sourceUri: Uri, cachedUri: Uri?, fileName: String, mimeType: String?, title: String): Boolean {
+    /**
+     * Offers [target] to the apps that can view it, with its own MIME type and then the generic audio one; false when
+     * none can, so the caller tries the copy next. Main thread.
+     */
+    fun openWithChooser(activity: Activity, target: Uri, fileName: String, mimeType: String?, title: String): Boolean {
         val mimes = linkedSetOf<String>().apply {
             resolveMimeType(fileName, mimeType)?.takeIf { it.isNotBlank() }?.let(::add)
             add("audio/*")
         }
-        listOfNotNull(sourceUri, cachedUri).distinct().forEach { target ->
-            mimes.forEach { mime -> if (tryOpenChooser(activity, target, mime, title)) return true }
-        }
-        return false
+        return mimes.any { mime -> tryOpenChooser(activity, target, mime, title) }
     }
 
     /** The share sheet with the cached copy only. Main thread. */
@@ -60,7 +61,10 @@ internal object RecordingOpener {
             addFlags(Intent.FLAG_GRANT_PREFIX_URI_PERMISSION)
             clipData = ClipData.newRawUri("recording", target)
         }
+        // A chooser opens even when no app can take the intent, so it alone says nothing: the handlers do (the
+        // manifest's <queries> makes them visible).
         val handlers = runCatching { activity.packageManager.queryIntentActivities(view, 0) }.getOrDefault(emptyList())
+        if (handlers.isEmpty()) return false
         handlers.forEach { info ->
             runCatching { activity.grantUriPermission(info.activityInfo.packageName, target, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
         }

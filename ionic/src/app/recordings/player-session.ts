@@ -14,6 +14,7 @@ import {
 } from '../logic/recordings/player-controller';
 
 import { AppRecordings } from './app-recordings';
+import { AppRecordingsIndex } from './app-recordings-index';
 import { isActive } from './recordings-view';
 
 /** A recording to play, open or share: where it is, and what to call it. */
@@ -43,6 +44,7 @@ export const PLAYER_TICK_MS = 40;
  *   the recording, position, loop and tuning stay, and play prepares it again where it was.
  * - The bridge's position is read again before each tick, each loop mark and each pause, so the synchronous
  *   [PlayerController] sees where the native player is.
+ * - A recording renamed, moved or deleted on any page ([AppRecordingsIndex.gone]) is let go of on every page.
  */
 @Injectable()
 export class RecordingPlayerSession {
@@ -71,7 +73,11 @@ export class RecordingPlayerSession {
   );
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.destroy());
+    const gone = inject(AppRecordingsIndex).gone.subscribe((item) => this.forget(item));
+    inject(DestroyRef).onDestroy(() => {
+      gone.unsubscribe();
+      this.destroy();
+    });
   }
 
   /** For tests: the player factory and the files plugin. */

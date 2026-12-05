@@ -71,6 +71,11 @@ class FakeAudioPlayer implements AudioPlayer {
     this.isPlaying = false;
     this.listener?.onCompletion();
   }
+
+  interrupt(): void {
+    this.isPlaying = false;
+    this.listener?.onInterrupted();
+  }
 }
 
 class PlayerRig {
@@ -123,6 +128,19 @@ describe('the player around the page', () => {
     expect(rig.state.positionMs).toBe(23_000);
     expect(rig.state.tuning.speed).toBe(Math.fround(0.7));
     expect(loopOf(rig.state)).toEqual(new LoopRegion(20_000, 25_000));
+  });
+
+  it('waits, paused where it stopped, when the player stops by itself', () => {
+    const rig = new PlayerRig().playingAt(20_000);
+    rig.player.position = 21_500;
+
+    rig.player.interrupt();
+
+    expect(rig.state.phase).toBe('PAUSED');
+    expect(rig.state.positionMs).toBe(21_500);
+    rig.controller.play();
+    expect(rig.players).toHaveLength(1);
+    expect(rig.player.isPlaying).toBe(true);
   });
 
   it('prepares a fresh player where it was on the next play', () => {

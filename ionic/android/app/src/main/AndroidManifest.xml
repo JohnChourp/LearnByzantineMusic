@@ -12,6 +12,15 @@
     <!-- The recorder (ClickUp 1amndjntq9a): RecordingService keeps a recording going with the screen off. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
 
+    <!-- «Άνοιγμα σε άλλη εφαρμογή» (ClickUp 1amndjntq9a, PR 4a): the apps that view audio are visible from Android 11,
+         so the recording is offered to the chooser only when one of them can take it. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:mimeType="audio/*" />
+        </intent>
+    </queries>
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"

@@ -359,16 +359,14 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
   async rename(item: ManagerListItem): Promise<void> {
     const root = this.rootUri();
     if (root === null) return;
-    const outcome = await this.dialogs.rename(root, item);
-    // The player lets go of a recording that is no longer where it was.
-    if (outcome === 'SUCCESS' || outcome === 'REMOVED') this.player.forget(item);
+    // The player lets go of a recording that is no longer where it was (`AppRecordingsIndex.gone`).
+    await this.dialogs.rename(root, item, () => !this.destroyed);
   }
 
   async delete(item: ManagerListItem): Promise<void> {
     const root = this.rootUri();
     if (root === null) return;
-    const outcome = await this.dialogs.delete(root, item);
-    if (outcome !== null && outcome !== 'FAILED') this.player.forget(item);
+    await this.dialogs.delete(root, item, () => !this.destroyed);
   }
 
   async chooseMoveTarget(item: ManagerListItem): Promise<void> {
@@ -396,7 +394,6 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
     );
     if (!confirmed) return;
     const outcome = await this.index.move(root, item, target).catch(() => 'FAILED' as const);
-    if (outcome === 'SUCCESS') this.player.forget(item);
     await this.toast(
       {
         SUCCESS: 'recordings_manage_move_success',
