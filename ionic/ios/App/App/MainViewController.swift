@@ -10,5 +10,6 @@ class MainViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(RecorderPlugin())
         bridge?.registerPluginInstance(RecordingFilesPlugin())
         bridge?.registerPluginInstance(RecordingPlayerPlugin())
+        bridge?.registerPluginInstance(RecordingDecoderPlugin())
     }
 }

@@ -46,7 +46,7 @@ export const RECORDINGS_BACK_BUTTON_PRIORITY = 10;
  * «Ηχογραφήσεις», ported from the native `RecordingsActivity` (ClickUp 1amndjntq9a, PR 2a): the folder, the format,
  * the recorder with its timer, the recordings kept in the app, and the last 10 of mine. Managing them is the
  * «Διαχείριση ηχογραφήσεων» page (PR 3). One of mine plays in the page's player when tapped, and its menu opens,
- * shares, renames or deletes it (PR 4a); analysing it comes in PR 4b.
+ * analyses, shares, renames or deletes it (PR 4a, PR 4b).
  *
  * The page only shows the native session and forwards taps: leaving it, or the WebView going away, stops nothing.
  * Opened for a hymn, the route's `folder` (sub-folders joined by `/`), `matchPrefix` and `label` say where the
@@ -320,12 +320,22 @@ export class RecordingsPage implements OnInit, OnDestroy {
     this.player.open(sourceOf(entry));
   }
 
-  /** The recent row's menu, as natively: open, share, rename, delete (analysis comes in PR 4b). */
+  /** «Ανάλυση φθόγγων» of a recording of mine (PR 4b): its own settings, as natively from this list. */
+  analyze(entry: OwnedRecordingEntry): void {
+    // Nothing plays behind the analysis.
+    void this.player.pause();
+    void this.nav.navigateForward('/recordings/analysis', {
+      queryParams: { uri: entry.uri, rootUri: entry.rootUri, name: entry.name },
+    });
+  }
+
+  /** The recent row's menu, as natively: open, analyse, share, rename, delete. */
   async recentActions(entry: OwnedRecordingEntry): Promise<void> {
     const sheet = await this.sheets.create({
       header: entry.name,
       buttons: [
         { text: this.transloco.translate('recordings_action_open_short'), data: 'open' },
+        { text: this.transloco.translate('recordings_action_analyze_short'), data: 'analyze' },
         { text: this.transloco.translate('recordings_action_share'), data: 'share' },
         { text: this.transloco.translate('recordings_action_rename_short'), data: 'rename' },
         { text: this.transloco.translate('recordings_action_delete_short'), role: 'destructive', data: 'delete' },
@@ -337,6 +347,8 @@ export class RecordingsPage implements OnInit, OnDestroy {
     const item = itemOf(entry);
     if (data === 'open') {
       this.play(entry);
+    } else if (data === 'analyze') {
+      this.analyze(entry);
     } else if (data === 'share') {
       const shared = await this.player.share(
         sourceOf(entry),

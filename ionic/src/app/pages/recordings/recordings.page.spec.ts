@@ -45,7 +45,7 @@ function setUp() {
   let alertRole = 'cancel';
   let backHandler: ((next: () => void) => void) | undefined;
   const unsubscribe = vi.fn();
-  const nav = { back: vi.fn() };
+  const nav = { back: vi.fn(), navigateForward: vi.fn(async () => true) };
   const player = {
     state: signal(EMPTY_PLAYER_STATE),
     start: vi.fn(async () => undefined),
@@ -55,6 +55,7 @@ function setUp() {
     open: vi.fn(),
     forget: vi.fn(),
     share: vi.fn(async () => true),
+    pause: vi.fn(async () => undefined),
   };
   const dialogs = { toast: vi.fn(async () => undefined), rename: vi.fn(), delete: vi.fn() };
   TestBed.configureTestingModule({
@@ -232,6 +233,25 @@ describe('RecordingsPage', () => {
       name: 'a.flac',
       mimeType: 'audio/flac',
       relativePath: 'a.flac',
+    });
+  });
+
+  it('opens the analysis of a recent recording of mine, pausing the player', () => {
+    const rig = setUp();
+    rig.page.analyze({
+      rootUri: 'content://tree/root',
+      uri: 'content://doc/a.flac',
+      name: 'a.flac',
+      mimeType: 'audio/flac',
+      parentUri: 'content://doc/root',
+      relativePath: 'a.flac',
+      parentRelativePath: '',
+      createdTs: 1,
+      updatedTs: 1,
+    });
+    expect(rig.player.pause).toHaveBeenCalled();
+    expect(rig.nav.navigateForward).toHaveBeenCalledWith('/recordings/analysis', {
+      queryParams: { uri: 'content://doc/a.flac', rootUri: 'content://tree/root', name: 'a.flac' },
     });
   });
 });

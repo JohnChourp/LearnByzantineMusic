@@ -1,0 +1,145 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button data-testid="analysis-back" [attr.aria-label]="'recordings_manage_back' | transloco" (click)="back()">
+        <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>{{ 'analysis_title' | transloco }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @let s = state();
+  <p class="lbm-body-medium analysis-name" data-testid="analysis-name">{{ s.recordingName }}</p>
+
+  <section class="lbm-card analysis-card" aria-labelledby="analysis-scale-title">
+    <h2 class="lbm-title-medium" id="analysis-scale-title">{{ 'analysis_scale_title' | transloco }}</h2>
+    <p class="lbm-label-large">{{ 'analysis_mode_label' | transloco }}</p>
+    <div class="analysis-chips analysis-chips--scroll" data-testid="analysis-modes">
+      @for (mode of modes; track mode.key) {
+      <button
+        type="button"
+        class="analysis-chip"
+        [class.analysis-chip--on]="mode.key === s.mode.key"
+        [attr.aria-pressed]="mode.key === s.mode.key"
+        (click)="selectMode(mode)"
+      >
+        {{ modeName(mode) | transloco }}
+      </button>
+      }
+    </div>
+    <p class="lbm-label-large">{{ 'analysis_start_label' | transloco }}</p>
+    <div class="analysis-chips analysis-chips--scroll" data-testid="analysis-starts">
+      @for (phthong of phthongs; track phthong) {
+      <button
+        type="button"
+        class="analysis-chip"
+        [class.analysis-chip--on]="phthong === s.startPhthong"
+        [attr.aria-pressed]="phthong === s.startPhthong"
+        (click)="selectStart(phthong)"
+      >
+        {{ display[phthong].displayName }}
+      </button>
+      }
+    </div>
+    <p class="lbm-body-medium analysis-hint">{{ 'analysis_scale_hint' | transloco }}</p>
+  </section>
+
+  <div class="analysis-status" data-testid="analysis-status" role="status">
+    @switch (s.status) { @case ('DECODING') {
+    <p class="lbm-body-medium analysis-hint">{{ 'analysis_status_decoding' | transloco }}</p>
+    <ion-progress-bar type="indeterminate"></ion-progress-bar>
+    } @case ('ANALYZING') {
+    <p class="lbm-body-medium analysis-hint">{{ 'analysis_status_analyzing' | transloco }}</p>
+    <ion-progress-bar [value]="s.progress"></ion-progress-bar>
+    } @case ('FAILED') {
+    <p class="lbm-body-medium analysis-failed">{{ 'analysis_status_failed' | transloco }}</p>
+    <ion-button fill="clear" data-testid="analysis-retry" (click)="retry()"
+      >{{ 'analysis_retry' | transloco }}</ion-button
+    >
+    } @case ('NO_PITCH') {
+    <p class="lbm-body-medium analysis-hint">{{ 'analysis_status_no_pitch' | transloco }}</p>
+    } }
+  </div>
+
+  @if (s.status === 'READY') {
+  <section class="lbm-card analysis-card" aria-labelledby="analysis-sung-title" data-testid="analysis-sung">
+    <h2 class="lbm-title-medium" id="analysis-sung-title">{{ 'analysis_sung_title' | transloco }}</h2>
+    <p class="lbm-body-medium analysis-hint">
+      {{ text('analysis_sung_summary', s.notes.length, clock(s.track?.durationMs ?? 0), inTune(), inTuneMoria) }}
+    </p>
+    <div class="analysis-chips">
+      @for (note of s.notes; track $index) {
+      <span class="analysis-note" [class]="note.isInTune ? 'tone-match' : 'tone-wrong'">{{ label(note.degree) }}</span>
+      }
+    </div>
+  </section>
+
+  @if (s.track && s.niHz !== null) {
+  <section class="lbm-card analysis-card" aria-labelledby="analysis-diagram-title">
+    <h2 class="lbm-title-medium" id="analysis-diagram-title">{{ 'analysis_diagram_title' | transloco }}</h2>
+    <app-pitch-diagram
+      [track]="s.track"
+      [notes]="s.notes"
+      [niHz]="s.niHz"
+      [positions]="positions()"
+      [description]="text('analysis_diagram_cd', s.notes.length)"
+    ></app-pitch-diagram>
+    <p class="lbm-body-medium analysis-hint">{{ 'analysis_diagram_legend' | transloco }}</p>
+  </section>
+  }
+
+  <section class="lbm-card analysis-card" aria-labelledby="analysis-compare-title" data-testid="analysis-compare">
+    <h2 class="lbm-title-medium" id="analysis-compare-title">{{ 'analysis_compare_title' | transloco }}</h2>
+    <p class="lbm-body-medium analysis-hint">{{ 'analysis_compare_hint' | transloco }}</p>
+    <div class="analysis-chips">
+      @for (phthong of phthongs; track phthong) {
+      <ion-button class="ion-text-capitalize" fill="outline" size="small" (click)="addExpected(phthong)"
+        >{{ display[phthong].displayName }}</ion-button
+      >
+      }
+      <ion-button
+        fill="clear"
+        data-testid="analysis-backspace"
+        [disabled]="s.expected.length === 0"
+        [attr.aria-label]="'analysis_compare_backspace' | transloco"
+        (click)="removeLastExpected()"
+      >
+        <ion-icon slot="icon-only" name="backspace-outline"></ion-icon>
+      </ion-button>
+    </div>
+    <ion-button fill="clear" data-testid="analysis-exercises" (click)="openExercises()">
+      {{ 'analysis_compare_from_exercises' | transloco }}
+    </ion-button>
+    @if (s.expected.length === 0) {
+    <p class="lbm-body-medium analysis-hint">{{ 'analysis_compare_empty' | transloco }}</p>
+    } @else {
+    <p class="lbm-label-large">{{ text('analysis_compare_expected', s.expected.length) }}</p>
+    <div class="analysis-chips" data-testid="analysis-expected">
+      @for (phthong of s.expected; track $index) {
+      <span class="analysis-note tone-plain">{{ display[phthong].displayName }}</span>
+      }
+    </div>
+    <ion-button fill="clear" (click)="clearExpected()">{{ 'analysis_compare_clear' | transloco }}</ion-button>
+    } @if (s.comparison; as comparison) {
+    <p
+      class="lbm-title-medium analysis-score"
+      data-testid="analysis-score"
+      [class]="comparison.alignment.accuracy >= 0.8 ? 'tone-match' : 'tone-wrong'"
+    >
+      {{ text( 'analysis_compare_score', comparison.alignment.matches, comparison.alignment.expectedCount,
+      percent(comparison.alignment.accuracy) ) }}
+    </p>
+    @if (comparison.alignment.extras > 0) {
+    <p class="lbm-body-medium analysis-hint">{{ text('analysis_compare_extras', comparison.alignment.extras) }}</p>
+    }
+    <div class="analysis-chips" data-testid="analysis-steps">
+      @for (step of steps(); track $index) {
+      <span class="analysis-note" [class]="'tone-' + step.tone">{{ step.text }}</span>
+      }
+    </div>
+    }
+  </section>
+  }
+</ion-content>

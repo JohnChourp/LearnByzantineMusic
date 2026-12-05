@@ -165,6 +165,39 @@ struct RecordingFileOps {
         return ext.isEmpty ? "\(base)_\(stamp)" : "\(base)_\(stamp).\(ext)"
     }
 
+    /// A 44-byte RIFF header of a mono 16-bit PCM WAV with [samples] frames at [sampleRate] (the analysis's decoded
+    /// file, PR 4b; the native `MonoWavWriter`).
+    static func monoWavHeader(sampleRate: Int, samples: Int) -> Data {
+        let dataBytes = UInt32(clamping: samples * 2)
+        var header = Data()
+        func append<T: FixedWidthInteger>(_ value: T) { withUnsafeBytes(of: value.littleEndian) { header.append(contentsOf: $0) } }
+        header.append(contentsOf: Array("RIFF".utf8))
+        append(UInt32(36) &+ dataBytes)
+        header.append(contentsOf: Array("WAVEfmt ".utf8))
+        append(UInt32(16))
+        append(UInt16(1)) // PCM
+        append(UInt16(1)) // mono
+        append(UInt32(sampleRate))
+        append(UInt32(sampleRate * 2)) // byte rate
+        append(UInt16(2)) // block align
+        append(UInt16(16)) // bits per sample
+        header.append(contentsOf: Array("data".utf8))
+        append(dataBytes)
+        return header
+    }
+
+    /// Removes the files in [dir] last changed more than [age] before [now]: left behind by an analysis that never
+    /// finished. Their count.
+    @discardableResult
+    func pruneStale(in dir: URL, olderThan age: TimeInterval, now: Date = Date()) -> Int {
+        let files = (try? manager.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
+        var removed = 0
+        for file in files where now.timeIntervalSince(modified(file)) > age {
+            if (try? manager.removeItem(at: file)) != nil { removed += 1 }
+        }
+        return removed
+    }
+
     private func modified(_ url: URL) -> Date {
         (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast
     }

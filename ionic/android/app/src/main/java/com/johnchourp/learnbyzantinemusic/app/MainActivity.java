@@ -2,6 +2,7 @@ package com.johnchourp.learnbyzantinemusic.app;
 
 import android.os.Bundle;
 import com.getcapacitor.BridgeActivity;
+import com.johnchourp.learnbyzantinemusic.app.analysis.RecordingDecoderPlugin;
 import com.johnchourp.learnbyzantinemusic.app.files.RecordingFilesPlugin;
 import com.johnchourp.learnbyzantinemusic.app.player.RecordingPlayerPlugin;
 import com.johnchourp.learnbyzantinemusic.app.recorder.RecorderPlugin;
@@ -15,6 +16,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(RecorderPlugin.class);
         registerPlugin(RecordingFilesPlugin.class);
         registerPlugin(RecordingPlayerPlugin.class);
+        registerPlugin(RecordingDecoderPlugin.class);
         super.onCreate(savedInstanceState);
         // The size of the letters is the app's own setting (AppFontScale), which replaces the device's font size
         // as the native BaseActivity does: the WebView would otherwise multiply the page by the system's scale.

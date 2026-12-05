@@ -1,0 +1,91 @@
+// The native `LessonCard`s are the shared `.lbm-card`; chips and notes as the native screen (ClickUp 1amndjntq9a, PR 4b).
+:where(h2, p) {
+  margin: 0 0 8px;
+}
+
+.analysis-name,
+.analysis-hint {
+  color: var(--lbm-text-secondary);
+}
+
+.analysis-card {
+  margin-bottom: 14px;
+  padding: 12px 16px;
+}
+
+.analysis-status {
+  margin-bottom: 14px;
+}
+
+.analysis-failed {
+  color: var(--lbm-accent-crimson-content);
+}
+
+.analysis-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.analysis-chips--scroll {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+
+.analysis-chip {
+  flex: none;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--lbm-outline);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--lbm-text-primary);
+  font: inherit;
+}
+
+.analysis-chip--on {
+  border-color: var(--lbm-brown);
+  background: var(--lbm-primary-container);
+  font-weight: 600;
+}
+
+.analysis-note {
+  padding: 5px 10px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.tone-match {
+  color: var(--lbm-accent-green-content);
+}
+
+.tone-wrong {
+  color: var(--lbm-accent-orange-content);
+}
+
+.analysis-note.tone-match {
+  background: var(--lbm-accent-green-container);
+}
+
+.analysis-note.tone-wrong {
+  background: var(--lbm-accent-orange-container);
+}
+
+.tone-plain,
+.tone-missing,
+.tone-extra {
+  background: var(--lbm-surface-variant);
+}
+
+.tone-plain {
+  color: var(--lbm-text-primary);
+}
+
+.tone-missing {
+  color: var(--lbm-accent-crimson-content);
+}
+
+.tone-extra {
+  color: var(--lbm-text-secondary);
+}
