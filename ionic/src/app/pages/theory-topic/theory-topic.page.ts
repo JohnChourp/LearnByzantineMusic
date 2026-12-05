@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
-import { IonContent, NavController } from '@ionic/angular';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { IonContent, IonRouterOutlet, NavController } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 
 import { theoryTextPieces } from '../../logic/modes/theory-text-segments';
@@ -29,6 +30,7 @@ export class TheoryTopicPage {
   private readonly favorites = inject(TheoryFavorites);
   private readonly navigation = inject(TheoryNavigation);
   private readonly nav = inject(NavController);
+  private readonly outlet = inject(IonRouterOutlet, { optional: true });
 
   readonly key = input<string>();
   readonly path = input<string>();
@@ -67,7 +69,7 @@ export class TheoryTopicPage {
   });
 
   constructor() {
-    this.transloco.langChanges$.subscribe((lang) => this.lang.set(lang));
+    this.transloco.langChanges$.pipe(takeUntilDestroyed()).subscribe((lang) => this.lang.set(lang));
     effect(() => {
       const key = this.topic().key;
       this.favorite.set(null);
@@ -86,8 +88,10 @@ export class TheoryTopicPage {
     void this.navigation.showMenu(this.topic().key);
   }
 
+  /** `finish()`: the screen under it, or the home when there is none (a page opened first, after a reload). */
   back(): void {
-    void this.nav.back();
+    if (this.outlet?.canGoBack()) void this.nav.back();
+    else void this.nav.navigateRoot('/', { animationDirection: 'back' });
   }
 
   openLink(topicKey: string): void {

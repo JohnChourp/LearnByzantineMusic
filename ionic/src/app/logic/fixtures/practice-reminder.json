@@ -1,7 +1,12 @@
 {
-  "source":"GoldenFixtureExportTest (Kotlin); regenerate, never edit by hand",
-  "data":{
-    "defaultTime":"19:00",
-    "shouldNotify":[[false,false,false],[false,true,false],[true,false,true],[true,true,false]]
+  "source": "GoldenFixtureExportTest (Kotlin); regenerate, never edit by hand",
+  "data": {
+    "defaultTime": "19:00",
+    "shouldNotify": [
+      [false, false, false],
+      [false, true, false],
+      [true, false, true],
+      [true, true, false]
+    ]
   }
 }

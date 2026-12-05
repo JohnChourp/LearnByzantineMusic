@@ -85,6 +85,8 @@ export class HomePage implements OnDestroy {
   });
 
   private resume: Promise<PluginListenerHandle> | null = null;
+  /** How many steps were marked done: a read of the steps started before one is out of date. */
+  private marks = 0;
 
   constructor() {
     addIcons({
@@ -125,6 +127,7 @@ export class HomePage implements OnDestroy {
   }
 
   async refresh(): Promise<void> {
+    const marksBefore = this.marks;
     try {
       this.tone.set(toneAnnouncementNow());
     } catch (error) {
@@ -138,7 +141,8 @@ export class HomePage implements OnDestroy {
         return null;
       }),
     ]);
-    this.completed.set(completed);
+    // A lesson opened while this read was queued has already set a newer set: this one is older.
+    if (this.marks === marksBefore) this.completed.set(completed);
     this.practice.set(practice);
   }
 
@@ -148,7 +152,10 @@ export class HomePage implements OnDestroy {
       await this.comingSoon.show();
       return;
     }
-    if (isLearningPathStep(tile.id)) this.completed.set(await this.progress.markCompleted(tile.id));
+    if (isLearningPathStep(tile.id)) {
+      this.marks += 1;
+      this.completed.set(await this.progress.markCompleted(tile.id));
+    }
     await this.nav.navigateForward(tile.route);
   }
 

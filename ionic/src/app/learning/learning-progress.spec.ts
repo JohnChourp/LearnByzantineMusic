@@ -53,3 +53,27 @@ describe('TheoryFavorites', () => {
     expect(store.values[FAVORITE_TOPIC_IDS_KEY]).toBe('["gone","octave_diapason"]');
   });
 });
+
+describe('quick changes of a set', () => {
+  it('never lose one to another: a double tap on the star ends where it started', async () => {
+    const store = memoryStore();
+    const favorites = TestBed.inject(TheoryFavorites);
+    favorites.useStore(store);
+
+    const [first, second] = await Promise.all([favorites.toggle('trochos'), favorites.toggle('trochos')]);
+    expect([first, second]).toEqual([true, false]);
+    expect(store.values[FAVORITE_TOPIC_IDS_KEY]).toBe('[]');
+  });
+
+  it('keep both steps opened at once, and a read sees them', async () => {
+    const store = memoryStore();
+    const progress = TestBed.inject(LearningProgress);
+    progress.useStore(store);
+
+    const marked = Promise.all([progress.markCompleted('ascents'), progress.markCompleted('time')]);
+    const read = progress.completedSteps();
+    await marked;
+    expect([...(await read)].sort()).toEqual(['ascents', 'time']);
+    expect(store.values[LEARNING_COMPLETED_STEP_IDS_KEY]).toBe('["ascents","time"]');
+  });
+});

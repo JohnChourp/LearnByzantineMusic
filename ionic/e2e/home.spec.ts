@@ -90,9 +90,18 @@ test('the theory search finds a page, opens it lit, stars it and follows its lin
   await expect(shown.getByTestId('theory-topic-title')).toHaveText('Τροχός');
 });
 
-test('a hub page has no body card', async ({ page }) => {
+test('a hub page has no body card, and back from a first page goes home', async ({ page }) => {
   await openHome(page);
   await page.goto('/theory/scale');
   await expect(page.getByTestId('theory-topic-title')).toHaveText('Κλίμαξ');
   await expect(page.getByTestId('theory-topic-body')).toHaveCount(0);
+  await page.getByTestId('theory-topic-back').click();
+  await expect(page.getByTestId('home-search')).toBeVisible();
+});
+
+test('a double tap on the search opens one menu', async ({ page }) => {
+  await openHome(page);
+  await page.getByTestId('home-search').dblclick();
+  await expect(page.locator('.pages-menu__row').first()).toBeVisible();
+  await expect(page.locator('ion-modal')).toHaveCount(1);
 });

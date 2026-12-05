@@ -1,20 +1,19 @@
-import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { shouldLeaveApp } from './app.component';
 
-import { AppComponent } from './app.component';
-import { LanguageFlow } from './i18n/language-flow';
+/** Android's back on the home (ClickUp 1amndjntq9b), and not over a dialog (review of PR 210). */
+describe('shouldLeaveApp', () => {
+  afterEach(() => document.body.replaceChildren());
 
-describe('AppComponent', () => {
-  it('creates the app shell', async () => {
-    await TestBed.configureTestingModule({
-      imports: [AppComponent],
-      providers: [
-        provideRouter([]),
-        { provide: LanguageFlow, useValue: { maybeShowOnboarding: async () => undefined } },
-      ],
-    }).compileComponents();
+  it('leaves from the first page only', () => {
+    expect(shouldLeaveApp(false, document)).toBe(true);
+    expect(shouldLeaveApp(true, document)).toBe(false);
+  });
 
-    const fixture = TestBed.createComponent(AppComponent);
-    expect(fixture.componentInstance).toBeTruthy();
+  it('stays while a dialog is shown, not once it is hidden', () => {
+    const alert = document.createElement('ion-alert');
+    document.body.append(alert);
+    expect(shouldLeaveApp(false, document)).toBe(false);
+    alert.classList.add('overlay-hidden');
+    expect(shouldLeaveApp(false, document)).toBe(true);
   });
 });

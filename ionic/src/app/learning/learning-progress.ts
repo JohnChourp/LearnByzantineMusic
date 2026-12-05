@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 
 import { isLearningPathStep } from '../logic/learning/learning-path';
 import { AppPrefStores } from '../prefs/pref-stores';
-import { readStringSet, writeStringSet } from '../prefs/string-set';
+import { readStringSet, updateStringSet } from '../prefs/string-set';
 import type { KeyValueStore } from '../settings/app-language';
 
 /** The native `AppPrefs.LearningCompletedStepIds`. */
@@ -26,11 +26,11 @@ export class LearningProgress {
   }
 
   /** Records [stepId] as done and gives the steps done; an id not on the path is ignored, as natively. */
-  async markCompleted(stepId: string): Promise<Set<string>> {
-    const completed = await this.completedSteps();
-    if (!isLearningPathStep(stepId) || completed.has(stepId)) return completed;
-    completed.add(stepId);
-    await writeStringSet(this.store, LEARNING_COMPLETED_STEP_IDS_KEY, completed);
-    return completed;
+  markCompleted(stepId: string): Promise<Set<string>> {
+    return updateStringSet(this.store, LEARNING_COMPLETED_STEP_IDS_KEY, (completed) => {
+      const write = isLearningPathStep(stepId) && !completed.has(stepId);
+      if (write) completed.add(stepId);
+      return { write, result: new Set(completed) };
+    });
   }
 }

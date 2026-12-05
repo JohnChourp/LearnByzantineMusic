@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 
 import { THEORY_TOPICS, isKnownTopicKey } from '../logic/modes/theory-topics';
 import { AppPrefStores } from '../prefs/pref-stores';
-import { readStringSet, writeStringSet } from '../prefs/string-set';
+import { readStringSet, updateStringSet } from '../prefs/string-set';
 import type { KeyValueStore } from '../settings/app-language';
 
 /** The native `AppPrefs.FavoriteTopicIds`. */
@@ -35,10 +35,10 @@ export class TheoryFavorites {
   /** Flips the star and gives its new state; an unknown key is refused and stays unstarred. */
   async toggle(topicKey: string): Promise<boolean> {
     if (!isKnownTopicKey(topicKey)) return false;
-    const stored = await readStringSet(this.store, FAVORITE_TOPIC_IDS_KEY);
-    if (stored.has(topicKey)) stored.delete(topicKey);
-    else stored.add(topicKey);
-    await writeStringSet(this.store, FAVORITE_TOPIC_IDS_KEY, stored);
-    return stored.has(topicKey);
+    return updateStringSet(this.store, FAVORITE_TOPIC_IDS_KEY, (stored) => {
+      if (stored.has(topicKey)) stored.delete(topicKey);
+      else stored.add(topicKey);
+      return { write: true, result: stored.has(topicKey) };
+    });
   }
 }
