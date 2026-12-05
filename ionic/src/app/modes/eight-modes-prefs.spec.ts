@@ -8,6 +8,8 @@ import {
   GLOBAL_BASE_SHIFT_KEY,
   SELECTED_MODE_KEY,
   SELECTED_TIMBRE_KEY,
+  TOUR_SHOWN_KEY,
+  VOICE_RANGE_OFFERED_KEY,
   baseShiftKey,
 } from './eight-modes-prefs';
 
@@ -36,6 +38,8 @@ describe('EightModesPrefs (native EightModesActivity)', () => {
     expect(names).toContain(SELECTED_MODE_KEY);
     expect(names).toContain(SELECTED_TIMBRE_KEY);
     expect(names).toContain(GLOBAL_BASE_SHIFT_KEY);
+    expect(names).toContain(VOICE_RANGE_OFFERED_KEY);
+    expect(names).toContain(TOUR_SHOWN_KEY);
     expect(names).toContain('mode_base_shift_moria_<modeKey>');
     expect(baseShiftKey('plagal_second')).toBe('mode_base_shift_moria_plagal_second');
   });
@@ -65,5 +69,14 @@ describe('EightModesPrefs (native EightModesActivity)', () => {
   it('falls back to the clean timbre on a name it does not know', async () => {
     const { prefs: p } = prefs({ [SELECTED_TIMBRE_KEY]: 'LOUD' });
     expect(await p.savedTimbre()).toBe('CLEAN');
+  });
+
+  it('keeps the first-run flags as the native booleans', async () => {
+    const { prefs: p, data } = prefs({ [VOICE_RANGE_OFFERED_KEY]: 'true' });
+    expect(await p.voiceTestOffered()).toBe(true);
+    expect(await p.tourShown()).toBe(false);
+    await p.markTourShown();
+    expect(data[TOUR_SHOWN_KEY]).toBe('true');
+    expect(await p.tourShown()).toBe(true);
   });
 });

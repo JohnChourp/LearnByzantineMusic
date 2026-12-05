@@ -100,7 +100,11 @@ public class TouchTonePlayerPlugin: CAPPlugin, CAPBridgedPlugin {
         if source != nil, engine.isRunning { return }
         shutDown()
         let session = AVAudioSession.sharedInstance()
-        try session.setCategory(.playback, mode: .default)
+        // «Πού είμαι» may hold the microphone through the WebView (play and record): resetting the
+        // category to playback would end its capture.
+        if session.category != .playback, session.category != .playAndRecord {
+            try session.setCategory(.playback, mode: .default)
+        }
         try session.setActive(true)
         let format = engine.outputNode.inputFormat(forBus: 0)
         let rate = format.sampleRate > 0 ? format.sampleRate : 48_000

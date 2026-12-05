@@ -290,3 +290,17 @@
   font-size: 0.875rem;
   line-height: 1.25rem;
 }
+
+.mirror__hint {
+  margin: 8px 0 0;
+}
+
+// The first-run tour: the stop outlined, the panel at the bottom, and room to scroll the last stop clear of it.
+.tour-target {
+  outline: 2px solid var(--lbm-brown);
+  outline-offset: 0;
+}
+
+.lesson-column {
+  padding-bottom: var(--tour-room, 0);
+}
