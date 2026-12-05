@@ -1,0 +1,89 @@
+<ion-content class="lesson-page">
+  <app-lesson-hero title="phthongs_names" subtitle="phthongs_names_subtitle" icon="musical-note" />
+
+  <div class="lesson-column">
+    <section class="lesson-card lesson-appear" style="--appear-delay: 60ms" data-testid="phthongs-origin">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'phthongs_origin_title' | transloco }}</h2>
+      <p class="lbm-body-medium lesson-text">{{ 'phthongs_origin_intro' | transloco }}</p>
+      <ul class="origin">
+        @for (item of letters; track item.name) {
+        <li class="origin__chip">
+          <span class="lbm-label-large origin__letter">{{ item.letter }}</span>
+          <ion-icon name="arrow-forward" aria-hidden="true"></ion-icon>
+          <span class="lbm-title-medium">{{ item.name | transloco }}</span>
+        </li>
+        }
+      </ul>
+    </section>
+
+    <section class="lesson-card lesson-appear" style="--appear-delay: 140ms">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'phthongs_octave_title' | transloco }}</h2>
+      <div class="lesson-scroll-row octave" data-testid="phthongs-octave">
+        <span class="lbm-title-large octave__ellipsis" aria-hidden="true">…</span>
+        @for (name of octave; track $index) {
+        <button
+          type="button"
+          class="lesson-chip lbm-title-medium octave__chip"
+          [attr.aria-pressed]="selectedOctave() === $index"
+          (click)="selectedOctave.set($index)"
+        >
+          {{ name | transloco }}
+        </button>
+        }
+        <span class="lbm-title-large octave__ellipsis" aria-hidden="true">…</span>
+      </div>
+      <p class="lbm-body-medium lesson-text octave__explainer">{{ 'phthongs_octave_explainer' | transloco }}</p>
+    </section>
+
+    <section class="lesson-card lesson-appear" style="--appear-delay: 220ms">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'phthongs_staircase_title' | transloco }}</h2>
+      <p class="lbm-body-medium lesson-text">{{ 'phthongs_staircase_hint' | transloco }}</p>
+      <div class="staircase__controls">
+        <button
+          type="button"
+          class="staircase__play"
+          data-testid="staircase-play"
+          [attr.aria-label]="(playing() ? 'phthongs_staircase_pause' : 'phthongs_staircase_play') | transloco"
+          (click)="togglePlay()"
+        >
+          <ion-icon [name]="playing() ? 'pause' : 'play'" aria-hidden="true"></ion-icon>
+        </button>
+        <ion-icon
+          class="staircase__direction"
+          [name]="ascending() ? 'trending-up' : 'trending-down'"
+          aria-hidden="true"
+        ></ion-icon>
+        <span class="lbm-title-medium" data-testid="staircase-direction">
+          {{ (ascending() ? 'phthongs_ascending' : 'phthongs_descending') | transloco }}
+        </span>
+      </div>
+      <div class="staircase" data-testid="staircase">
+        @for (tread of treads; track tread.position) {
+        <button
+          type="button"
+          class="staircase__tread"
+          [style.margin-inline-start.px]="tread.position * 20"
+          [attr.aria-pressed]="tread.position === step()"
+          [attr.data-position]="tread.position"
+          (click)="tapTread(tread.position)"
+        >
+          <span class="lbm-label-large staircase__number">{{ tread.position + 1 }}</span>
+          <span class="lbm-title-medium">{{ tread.name | transloco }}</span>
+        </button>
+        }
+      </div>
+      <figure class="staircase__figure">
+        <span class="lesson-framed"><img [src]="staircaseImage" [alt]="'cd_phthongs_staircase' | transloco" /></span>
+        <figcaption class="lbm-body-medium lesson-text">
+          {{ 'phthongs_staircase_image_caption' | transloco }}
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="lesson-card lesson-appear" style="--appear-delay: 300ms">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'exercise_1' | transloco }}</h2>
+      <p class="lbm-body-medium lesson-text">{{ 'phthongs_exercise_hint' | transloco }}</p>
+      <span class="lesson-framed exercise"><img [src]="exerciseImage" [alt]="'cd_exercise_1' | transloco" /></span>
+    </section>
+  </div>
+</ion-content>

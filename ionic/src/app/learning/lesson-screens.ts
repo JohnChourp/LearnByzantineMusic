@@ -10,14 +10,14 @@ export interface LessonScreen {
 }
 
 export const LESSON_SCREENS: Readonly<Record<string, LessonScreen>> = {
-  phthongs_names: { title: 'phthongs_names', route: null },
+  phthongs_names: { title: 'phthongs_names', route: '/lessons/phthongs-names' },
   duotrioquatro: { title: 'duotrioquatro', route: null },
   ascents: { title: 'ascents', route: null },
   descents: { title: 'descents', route: null },
   climbing_compositions: { title: 'climbing_compositions', route: null },
-  quality: { title: 'quality', route: null },
+  quality: { title: 'quality', route: '/lessons/quality' },
   time: { title: 'time', route: null },
-  testimonies: { title: 'testimonies', route: null },
+  testimonies: { title: 'testimonies', route: '/lessons/testimonies' },
   eight_modes: { title: 'eight_modes_open', route: null },
 };
 

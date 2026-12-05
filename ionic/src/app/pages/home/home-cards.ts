@@ -6,6 +6,7 @@ import {
   nextLearningStepId,
 } from '../../logic/learning/learning-path';
 import { modeOfToneIndex } from '../../logic/music/mode';
+import { modeNameKey } from '../../logic/music/mode-resources';
 import type { PracticeSummary } from '../../logic/practice/practice-summary';
 
 import { type HomeSection, type HomeTile, homeTile } from './home-sections';
@@ -52,9 +53,8 @@ const HEADLINES: Readonly<Record<ToneAnnouncement['today']['kind'], string>> = {
   PENTECOST_WEEK: 'weekly_mode_calendar_tone_none_pentecost_week',
 };
 
-/** `ModeResources.nameRes`: `mode_first` … `mode_plagal_fourth`. */
 function toneName(toneIndex: number | null): string | null {
-  return toneIndex === null ? null : `mode_${modeOfToneIndex(toneIndex).key}`;
+  return toneIndex === null ? null : modeNameKey(modeOfToneIndex(toneIndex));
 }
 
 export function weeklyToneCard(announcement: ToneAnnouncement): WeeklyToneCard {

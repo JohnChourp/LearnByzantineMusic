@@ -1,0 +1,53 @@
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { IonIcon, IonRouterOutlet, NavController } from '@ionic/angular';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { addIcons } from 'ionicons';
+import { arrowBack } from 'ionicons/icons';
+
+/**
+ * The head of every lesson page, ported from the native `LessonHero` (`ui/components/LessonScaffold.kt`, ClickUp
+ * 1amndjntq9b): a rounded gradient, back, a pulsing badge, the title and the subtitle. Back returns to the page below,
+ * or to the home when the lesson opened first, as the native `finish()` returns to the screen under it.
+ */
+@Component({
+  selector: 'app-lesson-hero',
+  standalone: true,
+  imports: [IonIcon, TranslocoPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <header class="lesson-hero">
+      <div class="lesson-hero__row">
+        <button
+          type="button"
+          class="lesson-hero__back"
+          data-testid="lesson-back"
+          [attr.aria-label]="'action_back' | transloco"
+          (click)="back()"
+        >
+          <ion-icon name="arrow-back" aria-hidden="true"></ion-icon>
+        </button>
+      </div>
+      <div class="lesson-hero__badge" aria-hidden="true"><ion-icon [name]="icon()"></ion-icon></div>
+      <h1 class="lbm-headline-medium lesson-hero__title" data-testid="lesson-title">{{ title() | transloco }}</h1>
+      <p class="lbm-body-medium lesson-hero__subtitle">{{ subtitle() | transloco }}</p>
+    </header>
+  `,
+})
+export class LessonHeroComponent {
+  /** String keys, and an ionicon in place of the native Material icon. */
+  readonly title = input.required<string>();
+  readonly subtitle = input.required<string>();
+  readonly icon = input.required<string>();
+
+  private readonly nav = inject(NavController);
+  private readonly outlet = inject(IonRouterOutlet, { optional: true });
+
+  constructor() {
+    addIcons({ arrowBack });
+  }
+
+  back(): void {
+    if (this.outlet?.canGoBack()) void this.nav.back();
+    else void this.nav.navigateRoot('/', { animationDirection: 'back' });
+  }
+}

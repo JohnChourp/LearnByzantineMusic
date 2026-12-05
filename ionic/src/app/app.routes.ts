@@ -13,6 +13,19 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/theory-topic/theory-topic.page').then((m) => m.TheoryTopicPage),
   },
   {
+    // The lessons of the theory (ClickUp 1amndjntq9b), each the page of a home tile.
+    path: 'lessons/phthongs-names',
+    loadComponent: () => import('./pages/lessons/phthongs-names/phthongs-names.page').then((m) => m.PhthongsNamesPage),
+  },
+  {
+    path: 'lessons/testimonies',
+    loadComponent: () => import('./pages/lessons/testimonies/testimonies.page').then((m) => m.TestimoniesPage),
+  },
+  {
+    path: 'lessons/quality',
+    loadComponent: () => import('./pages/lessons/quality/quality.page').then((m) => m.QualityPage),
+  },
+  {
     // The look of subtask 04 (ClickUp 1amndjntq98) in one page, to set beside the native app.
     path: 'showcase',
     loadComponent: () => import('./pages/showcase/showcase.page').then((m) => m.ShowcasePage),

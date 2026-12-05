@@ -27,3 +27,16 @@
 .lbm-label-large {
   @include type(14, 18, 500);
 }
+
+// The Material 3 defaults the native theme leaves as they are, which the lesson pages use (ClickUp 1amndjntq9b).
+.lbm-headline-small {
+  @include type(24, 32, 400);
+}
+
+.lbm-title-small {
+  @include type(14, 20, 500);
+}
+
+.lbm-label-medium {
+  @include type(12, 16, 500);
+}
