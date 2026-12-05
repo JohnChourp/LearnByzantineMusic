@@ -1,4 +1,10 @@
-import { type Box, MENU_VERTICAL_MARGIN_PX, dropdownMenuPosition, visibleWindow } from './dropdown-menu';
+import {
+  type Box,
+  MENU_VERTICAL_MARGIN_PX,
+  dropdownMenuPosition,
+  placeDropdownMenu,
+  visibleWindow,
+} from './dropdown-menu';
 
 /** A phone's window under a 24 px status bar: 412 × 867. */
 const WINDOW: Box = { left: 0, top: 24, width: 412, height: 867 };
@@ -50,6 +56,46 @@ describe('visibleWindow', () => {
     } finally {
       document.documentElement.style.removeProperty('--ion-safe-area-top');
       document.documentElement.style.removeProperty('--ion-safe-area-bottom');
+    }
+  });
+});
+
+describe('placeDropdownMenu', () => {
+  it('moves the menu above the field once its items turn out taller than the room under it, until it closes', () => {
+    const rect = (top: number, height: number) => ({ left: 0, top, width: 280, height }) as DOMRect;
+    const popover = document.createElement('ion-popover');
+    const content = document.createElement('div');
+    content.className = 'popover-content';
+    popover.attachShadow({ mode: 'open' }).append(content);
+    document.body.append(popover);
+    const anchor = document.createElement('button');
+    anchor.getBoundingClientRect = () => rect(window.innerHeight - 300, 48);
+    let menuHeight = 0;
+    content.getBoundingClientRect = () => rect(0, menuHeight);
+    let resized: (() => void) | undefined;
+    const disconnect = vi.fn();
+    const original = window.ResizeObserver;
+    window.ResizeObserver = class {
+      constructor(callback: () => void) {
+        resized = callback;
+      }
+      observe(): void {}
+      unobserve(): void {}
+      disconnect = disconnect;
+    } as unknown as typeof ResizeObserver;
+    try {
+      placeDropdownMenu(popover, anchor);
+      // Empty at willPresent: it fits under the field.
+      expect(popover.style.getPropertyValue('--lbm-menu-top')).toBe(`${window.innerHeight - 252}px`);
+      menuHeight = 420;
+      resized?.();
+      const top = parseFloat(popover.style.getPropertyValue('--lbm-menu-top'));
+      expect(top + 420).toBeLessThanOrEqual(window.innerHeight - MENU_VERTICAL_MARGIN_PX);
+      popover.dispatchEvent(new Event('ionPopoverWillDismiss'));
+      expect(disconnect).toHaveBeenCalled();
+    } finally {
+      window.ResizeObserver = original;
+      popover.remove();
     }
   });
 });

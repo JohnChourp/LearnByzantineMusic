@@ -59,17 +59,26 @@ export function visibleWindow(doc: Document): Box {
 /**
  * Puts an `ion-popover.lbm-dropdown-menu` where [dropdownMenuPosition] says, once its content is there (its
  * `willPresent`): Ionic's own placement covers the field when the menu does not fit under it, and spans the field's
- * width. The place goes to `theme/controls.scss` as `--lbm-menu-left` / `--lbm-menu-top`.
+ * width. The place goes to `theme/controls.scss` as `--lbm-menu-left` / `--lbm-menu-top`. At `willPresent` the
+ * items may not be laid out yet, so the menu is placed again each time its size changes until it starts to close:
+ * a menu that only later turns out taller than the room under the field moves above it, as native does.
  */
 export function placeDropdownMenu(popover: HTMLElement, anchor: Element): void {
   const content = popover.shadowRoot?.querySelector('.popover-content');
   if (!content) return;
-  const size = content.getBoundingClientRect();
-  const { left, top } = dropdownMenuPosition(
-    anchor.getBoundingClientRect(),
-    size,
-    visibleWindow(popover.ownerDocument),
-  );
-  popover.style.setProperty('--lbm-menu-left', `${left}px`);
-  popover.style.setProperty('--lbm-menu-top', `${top}px`);
+  const place = () => {
+    const { left, top } = dropdownMenuPosition(
+      anchor.getBoundingClientRect(),
+      content.getBoundingClientRect(),
+      visibleWindow(popover.ownerDocument),
+    );
+    popover.style.setProperty('--lbm-menu-left', `${left}px`);
+    popover.style.setProperty('--lbm-menu-top', `${top}px`);
+  };
+  place();
+  const view = popover.ownerDocument.defaultView;
+  if (!view?.ResizeObserver) return;
+  const observer = new view.ResizeObserver(place);
+  observer.observe(content);
+  popover.addEventListener('ionPopoverWillDismiss', () => observer.disconnect(), { once: true });
 }
