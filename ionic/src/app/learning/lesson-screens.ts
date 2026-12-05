@@ -12,6 +12,9 @@ export interface LessonScreen {
 /** The «8 Ήχοι» page; the home's tone card opens it on a mode with `?mode=<key>`. */
 export const EIGHT_MODES_ROUTE = '/lessons/eight-modes';
 
+/** `?ison=` for an opening that sounds the ison on its base: the launcher shortcut «Ίσο» (ClickUp 1amndjntq9b, PR 7). */
+export const ISON_AT_BASE = 'base';
+
 export const LESSON_SCREENS: Readonly<Record<string, LessonScreen>> = {
   phthongs_names: { title: 'phthongs_names', route: '/lessons/phthongs-names' },
   duotrioquatro: { title: 'duotrioquatro', route: '/lessons/duotrioquatro' },

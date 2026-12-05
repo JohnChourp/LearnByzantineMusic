@@ -6,6 +6,7 @@ import { IonApp, IonRouterOutlet, NavController, Platform } from '@ionic/angular
 import { BackgroundIson } from './audio/background-ison';
 import { LanguageFlow } from './i18n/language-flow';
 import { EIGHT_MODES_ROUTE } from './learning/lesson-screens';
+import { AppShortcuts } from './shortcuts/app-shortcuts';
 
 /**
  * Whether back leaves the app: on the first page only, and not while a dialog is up. Ionic hands back to an overlay
@@ -31,6 +32,7 @@ export class AppComponent implements OnInit {
   private readonly platform = inject(Platform);
   private readonly backgroundIson = inject(BackgroundIson);
   private readonly nav = inject(NavController);
+  private readonly shortcuts = inject(AppShortcuts);
   private readonly outlet = viewChild.required(IonRouterOutlet);
 
   ngOnInit(): void {
@@ -44,6 +46,8 @@ export class AppComponent implements OnInit {
       if (open.play && open.index >= 0) queryParams['ison'] = String(open.index);
       void this.nav.navigateForward(EIGHT_MODES_ROUTE, { queryParams });
     });
+    // The app icon's shortcuts «Νέα ηχογράφηση» and «Ίσο» (ClickUp 1amndjntq9b, PR 7).
+    this.shortcuts.connect();
     // Android's back on the home leaves the app, as on the native one (ClickUp 1amndjntq9b): since Android 12 a
     // launcher activity is moved to the back rather than finished, and that is what minimizing does.
     if (Capacitor.getPlatform() === 'android') {

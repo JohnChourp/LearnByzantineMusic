@@ -27,6 +27,7 @@ import { PageIson } from '../../audio/page-ison';
 import { PitchMirror } from '../../audio/pitch-mirror';
 import type { ToneTimbreName } from '../../audio/tone-voice';
 import { TouchTones } from '../../audio/touch-tones';
+import { ISON_AT_BASE } from '../../learning/lesson-screens';
 import { LessonHeroComponent } from '../../lessons/lesson-hero.component';
 import { APICHIMA_SPEED_MS, apichimaFrequencies, playableApichima } from '../../logic/modes/apichima';
 import { choiceAt, indexOfChoice, isonChoicesByPitch } from '../../logic/modes/background-ison';
@@ -122,9 +123,12 @@ const TOUR_PANEL_MARGIN_PX = 12;
 })
 export class EightModesPage implements OnDestroy {
   readonly mode = input<string>();
-  /** The notification's «Αναπαραγωγή»: the index of the φθόγγος to sound again, in [isonByPitch]. */
+  /**
+   * The ison to sound on opening: the notification's «Αναπαραγωγή» gives the index of its φθόγγος in [isonByPitch],
+   * and the launcher shortcut «Ίσο» gives [ISON_AT_BASE], the base of the mode shown.
+   */
   readonly ison = input<string>();
-  /** When the notification opened the page: a new value is a new opening of a page already there. */
+  /** When the notification or a shortcut opened the page: a new value is a new opening of a page already there. */
   readonly opened = input<string>();
 
   private readonly prefs = inject(EightModesPrefs);
@@ -595,7 +599,10 @@ export class EightModesPage implements OnDestroy {
     this.droneOn.set(true);
   }
 
-  /** The notification's way in: the page on [modeKey], and with [isonIndex], that φθόγγος sounding again. */
+  /**
+   * The notification's or the shortcut's way in: the page on [modeKey], and with [isonIndex], that φθόγγος sounding
+   * again, or the base for [ISON_AT_BASE].
+   */
   private applyOpening(modeKey: string | undefined, isonIndex: string | undefined): void {
     const index = eightModesIndexOf(modeKey);
     if (index !== null && index !== this.selected()) {
@@ -605,7 +612,8 @@ export class EightModesPage implements OnDestroy {
     }
     if (isonIndex === undefined) return;
     const base = this.isonState()?.choices.base;
-    const choice = base ? choiceAt(this.isonByPitch(), base, Number(isonIndex)) : undefined;
+    const choice =
+      isonIndex !== ISON_AT_BASE && base ? choiceAt(this.isonByPitch(), base, Number(isonIndex)) : undefined;
     this.isonChoice.set(choice ?? null);
     this.droneOn.set(true);
   }
@@ -654,8 +662,10 @@ export class EightModesPage implements OnDestroy {
       savedKey = key;
       this.inBackground.set(inBackground);
       over = inBackground && this.backgroundAvailable ? sounding : null;
-      // Opened to sound the ison, or over a background ison: nothing shows by itself over it, and nothing is marked.
-      const show = nextFirstRun(offered, tourShown, this.ison() !== undefined || over !== null);
+      // Opened to sound the ison, by a notification or a shortcut (silent during a recording), or over a background
+      // ison: nothing shows by itself over it, and nothing is marked.
+      const busy = this.ison() !== undefined || this.opened() !== undefined || over !== null;
+      const show = nextFirstRun(offered, tourShown, busy);
       // The voice test's offer waits for subtask 08 (see the class comment); its flag stays unset meanwhile.
       tour = show === 'TOUR' || (show === 'VOICE_TEST_OFFER' && !tourShown);
       this.timbre.set(timbre);
