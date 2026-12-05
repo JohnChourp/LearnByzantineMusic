@@ -1,0 +1,103 @@
+// What only «Δίσημος, Τρίσημος, Τετράσημος» has (`DuotrioquatroScreen.kt`); its shared parts are global.
+
+.number {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--lbm-brown);
+  color: #fff;
+  font-weight: 700;
+}
+
+.legend {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.legend__badge {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 14px 6px;
+  border-radius: 14px;
+  background: var(--lbm-primary-container);
+  text-align: center;
+}
+
+.legend__name {
+  margin-top: 8px;
+  color: var(--lbm-text-primary);
+  font-weight: 600;
+}
+
+.selector {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.selector__chip {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 4px;
+  font-weight: 600;
+}
+
+.pulse {
+  margin-top: 20px;
+}
+
+.diagram {
+  margin-top: 20px;
+}
+
+.caption {
+  margin-top: 8px;
+  text-align: center;
+}
+
+.groupings {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.grouping__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.grouping__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.grouping__name {
+  color: var(--lbm-text-primary);
+  font-weight: 700;
+}
+
+.grouping__diagram {
+  margin-top: 12px;
+}
+
+.tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+
+  ion-icon {
+    flex: none;
+    font-size: 22px;
+    color: var(--lbm-brown-soft);
+  }
+}

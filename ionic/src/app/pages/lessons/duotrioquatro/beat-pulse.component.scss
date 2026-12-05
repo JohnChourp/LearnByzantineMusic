@@ -1,0 +1,153 @@
+// The metronome of «Δίσημος, Τρίσημος, Τετράσημος» (`BeatPulse.kt`, ClickUp 1amndjntq9b).
+
+:host {
+  display: block;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.play {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--lbm-brown);
+  color: #fff;
+
+  ion-icon {
+    font-size: 26px;
+  }
+}
+
+.head__counter {
+  flex: 1;
+  color: var(--lbm-text-primary);
+  font-weight: 600;
+}
+
+.hand {
+  flex: none;
+}
+
+.hand__track {
+  fill: none;
+  stroke: var(--lbm-outline);
+  stroke-width: 2;
+}
+
+.hand__thesis {
+  fill: var(--lbm-measure-bar);
+}
+
+.hand__mark {
+  fill: var(--lbm-brown-soft);
+}
+
+.hand__dot {
+  fill: var(--lbm-brown);
+}
+
+.tempo {
+  margin-top: 10px;
+}
+
+.slider {
+  --bar-background: var(--lbm-primary-container);
+  --bar-background-active: var(--lbm-brown);
+  --knob-background: var(--lbm-brown);
+  padding: 0;
+}
+
+// The χρόνοι as note-cells between two crimson measure bars, like the red bars of the diagrams.
+.cells {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.bar {
+  flex: none;
+  width: 3px;
+  height: 60px;
+  border-radius: 2px;
+  background: var(--lbm-measure-bar);
+}
+
+.cell {
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 4px;
+  border: 1.5px solid var(--lbm-outline);
+  border-radius: 14px;
+  background: var(--lbm-surface);
+  color: var(--lbm-text-primary);
+  font-family: inherit;
+  font-weight: 700;
+  transition:
+    background-color 0.3s,
+    color 0.3s,
+    border-color 0.3s,
+    transform 0.3s;
+
+  ion-icon {
+    font-size: 16px;
+    color: var(--lbm-brown-soft);
+  }
+}
+
+.cell--active {
+  border-color: var(--lbm-brown);
+  background: var(--lbm-brown);
+  color: #fff;
+  transform: translateY(-6px) scale(1.12);
+
+  ion-icon {
+    color: #fff;
+  }
+}
+
+.options {
+  margin-top: 12px;
+}
+
+.option {
+  display: block;
+  padding: 6px 0;
+  --track-background-checked: var(--lbm-brown);
+}
+
+.option__label,
+.option__hint {
+  display: block;
+  white-space: normal;
+}
+
+.option__label {
+  color: var(--lbm-text-primary);
+  font-weight: 600;
+}
+
+.option.toggle-disabled .option__label {
+  color: var(--lbm-text-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell {
+    transition: none;
+  }
+}
