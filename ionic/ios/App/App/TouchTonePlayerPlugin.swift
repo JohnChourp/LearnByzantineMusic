@@ -98,7 +98,9 @@ public class TouchTonePlayerPlugin: CAPPlugin, CAPBridgedPlugin {
     /// On [queue].
     private func open() throws {
         if source != nil, engine.isRunning { return }
-        shutDown()
+        // A reopen keeps the session: the WebView's microphone or the page's ison may be running through it,
+        // and deactivating a session with running I/O stops it.
+        shutDown(releasingSession: false)
         let session = AVAudioSession.sharedInstance()
         // «Πού είμαι» may hold the microphone through the WebView (play and record): resetting the
         // category to playback would end its capture.
@@ -143,8 +145,8 @@ public class TouchTonePlayerPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     /// On [queue]. The session is handed back to the music the user was listening to, unless the ison
-    /// still sounds through it.
-    private func shutDown() {
+    /// still sounds through it or the engine is only being reopened ([releasingSession] false).
+    private func shutDown(releasingSession: Bool = true) {
         let wasOpen = source != nil
         if engine.isRunning {
             engine.stop()
@@ -157,7 +159,7 @@ public class TouchTonePlayerPlugin: CAPPlugin, CAPBridgedPlugin {
         current = nil
         fading.removeAll()
         os_unfair_lock_unlock(&lock)
-        if wasOpen, !IsonPlayerPlugin.isSounding {
+        if releasingSession, wasOpen, !IsonPlayerPlugin.isSounding {
             try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         }
     }
