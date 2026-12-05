@@ -18,6 +18,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(RecordingFilesPlugin.class);
         registerPlugin(RecordingPlayerPlugin.class);
         registerPlugin(RecordingDecoderPlugin.class);
+        registerPlugin(TouchTonePlayerPlugin.class);
         super.onCreate(savedInstanceState);
         // The size of the letters is the app's own setting (AppFontScale), which replaces the device's font size
         // as the native BaseActivity does: the WebView would otherwise multiply the page by the system's scale.

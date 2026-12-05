@@ -29,7 +29,12 @@
       }
       <div class="home-card__actions">
         @if (tone.openModeKey) {
-        <button type="button" class="home-button" data-testid="home-tone-open-modes" (click)="later()">
+        <button
+          type="button"
+          class="home-button"
+          data-testid="home-tone-open-modes"
+          (click)="openEightModes(tone.openModeKey)"
+        >
           {{ 'home_weekly_tone_open_eight_modes' | transloco }}
         </button>
         }

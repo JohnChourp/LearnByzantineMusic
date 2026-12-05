@@ -55,6 +55,14 @@ final class IsonTone {
 
     /// Writes `count` float samples at `level` (0 … 1) of the ison amplitude.
     func render(into out: UnsafeMutablePointer<Float>, count: Int, level: Double) {
+        for i in 0..<count {
+            out[i] = Float(max(-1, min(1, next() * level)))
+        }
+    }
+
+    /// The next sample, at the ison amplitude with its attack, for a player that mixes it with others:
+    /// the touch tones fade one out under the next (`TouchTonePlayerPlugin`).
+    func next() -> Double {
         let requested = requestedHz
         if requested != glideToHz {
             glideFromHz = currentHz
@@ -62,26 +70,24 @@ final class IsonTone {
             glideSample = 0
         }
         let twoPi = 2 * Double.pi
-        for i in 0..<count {
-            if glideSample < glideSamples {
-                glideSample += 1
-                currentHz = glideSample == glideSamples
-                    ? glideToHz
-                    : glideFromHz * pow(glideToHz / glideFromHz, Double(glideSample) / Double(glideSamples))
-                increment = twoPi * currentHz / sampleRate
-            }
-            let vibrato = vibratoDepthCents <= 0 ? 1 : pow(2, sin(vibratoPhase) * vibratoDepthCents / 1200)
-            phase += increment * vibrato
-            if phase >= twoPi { phase -= twoPi }
-            var mixed = 0.0
-            for harmonic in harmonics {
-                mixed += sin(phase * harmonic.multiplier) * harmonic.gain
-            }
-            let attack = sampleCounter < attackSamples ? Double(sampleCounter) / Double(attackSamples) : 1
-            out[i] = Float(max(-1, min(1, mixed / harmonicGainSum * IsonTone.amplitude * level * attack)))
-            sampleCounter += 1
-            vibratoPhase += vibratoIncrement
-            if vibratoPhase >= twoPi { vibratoPhase -= twoPi }
+        if glideSample < glideSamples {
+            glideSample += 1
+            currentHz = glideSample == glideSamples
+                ? glideToHz
+                : glideFromHz * pow(glideToHz / glideFromHz, Double(glideSample) / Double(glideSamples))
+            increment = twoPi * currentHz / sampleRate
         }
+        let vibrato = vibratoDepthCents <= 0 ? 1 : pow(2, sin(vibratoPhase) * vibratoDepthCents / 1200)
+        phase += increment * vibrato
+        if phase >= twoPi { phase -= twoPi }
+        var mixed = 0.0
+        for harmonic in harmonics {
+            mixed += sin(phase * harmonic.multiplier) * harmonic.gain
+        }
+        let attack = sampleCounter < attackSamples ? Double(sampleCounter) / Double(attackSamples) : 1
+        sampleCounter += 1
+        vibratoPhase += vibratoIncrement
+        if vibratoPhase >= twoPi { vibratoPhase -= twoPi }
+        return mixed / harmonicGainSum * IsonTone.amplitude * attack
     }
 }

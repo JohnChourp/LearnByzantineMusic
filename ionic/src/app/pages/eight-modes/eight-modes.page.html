@@ -1,0 +1,247 @@
+<ion-content class="lesson-page">
+  <app-lesson-hero
+    heading="eight_modes_page_title"
+    subheading="eight_modes_page_subtitle"
+    icon="library"
+    menuLabel="eight_modes_navigation_menu_content_description"
+    (menuClick)="openMenu()"
+  />
+
+  @if (selected() !== null) { @let current = row(); @let genus = accent();
+  <div class="lesson-column">
+    <section class="lesson-card lesson-appear" style="--appear-delay: 60ms" data-testid="modes-genus-legend">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'eight_modes_genus_legend_title' | transloco }}</h2>
+      <div class="legend">
+        @for (g of genera; track g) { @let a = genusAccent(g);
+        <span
+          class="lbm-label-large genus-chip legend__chip"
+          data-testid="modes-genus"
+          [class]="'accent-' + a.accent"
+          [class.genus-chip--current]="g === scale().genus"
+        >
+          <span class="legend__dot" aria-hidden="true"></span>{{ a.name | transloco }}
+        </span>
+        }
+      </div>
+    </section>
+
+    <section class="lesson-card lesson-appear" style="--appear-delay: 120ms" data-testid="modes-picker-card">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'eight_modes_selector_label' | transloco }}</h2>
+      <p class="lbm-body-small lesson-text">{{ 'eight_modes_mode_selector_hint' | transloco }}</p>
+      <button
+        type="button"
+        class="picker"
+        data-testid="modes-picker"
+        [class]="'accent-' + genus.accent"
+        [attr.aria-label]="(current.selectorName | transloco) + ', ' + ('eight_modes_open_selector' | transloco)"
+        (click)="openPicker($event)"
+      >
+        <span class="picker__text">
+          <span class="lbm-title-medium picker__name">{{ current.selectorName | transloco }}</span>
+          <span class="lbm-body-small lesson-text">{{ current.selectorGenus | transloco }}</span>
+        </span>
+        <ion-icon name="caret-down" aria-hidden="true"></ion-icon>
+      </button>
+      <ion-popover
+        class="modes-picker-popover"
+        size="cover"
+        [isOpen]="pickerOpen()"
+        [event]="pickerEvent"
+        (didDismiss)="pickerOpen.set(false)"
+      >
+        <ng-template>
+          <div class="options" role="listbox">
+            @for (option of modes; track option.mode.key; let i = $index) {
+            <button
+              type="button"
+              role="option"
+              class="lbm-body-medium option"
+              data-testid="modes-option"
+              [class]="'accent-' + genusOf(option).accent"
+              [class.option--selected]="i === selected()"
+              [attr.aria-selected]="i === selected()"
+              (click)="pick(i)"
+            >
+              <span class="option__dot" aria-hidden="true"></span>
+              {{ 'eight_modes_mode_option_template' | transloco: { args: [option.selectorName | transloco,
+              option.selectorGenus | transloco] } }}
+            </button>
+            }
+          </div>
+        </ng-template>
+      </ion-popover>
+    </section>
+
+    <section class="lesson-card lesson-appear" style="--appear-delay: 180ms" data-testid="modes-scale-card">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'eight_modes_scale_card_title' | transloco }}</h2>
+      <p class="hint">
+        <ion-icon name="hand-left" aria-hidden="true"></ion-icon>
+        <span class="lbm-body-medium lesson-text">{{ 'eight_modes_scale_card_hint' | transloco }}</span>
+      </p>
+      <p
+        class="lbm-body-small readout"
+        data-testid="modes-readout"
+        aria-live="polite"
+        [class.readout--playing]="nowPlaying() !== null"
+      >
+        @if (nowPlaying(); as label) { {{ 'eight_modes_scale_now_playing' | transloco: { args: [label] } }} } @else { {{
+        'eight_modes_scale_moria_legend' | transloco }} }
+      </p>
+      <app-scale-ladder
+        class="ladder"
+        [labels]="ladder().labels"
+        [intervals]="intervals()"
+        [tonics]="tonics()"
+        [accent]="genus.accent"
+        [activeIndex]="activeIndex()"
+        (active)="touch($event)"
+        (pulse)="pulse($event)"
+      />
+    </section>
+
+    <section class="lesson-card lesson-appear" style="--appear-delay: 240ms" data-testid="modes-timbre-card">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'eight_modes_timbre_selector_label' | transloco }}</h2>
+      <p class="lbm-body-small lesson-text">{{ 'eight_modes_timbre_selector_hint' | transloco }}</p>
+      <div class="timbres">
+        @for (option of timbres; track option.timbre) {
+        <button
+          type="button"
+          class="lbm-label-large lesson-chip timbres__chip"
+          data-testid="modes-timbre"
+          [attr.aria-pressed]="option.timbre === timbre()"
+          (click)="chooseTimbre(option.timbre)"
+        >
+          {{ option.label | transloco }}
+        </button>
+        }
+      </div>
+    </section>
+
+    <section class="lesson-card lesson-appear" style="--appear-delay: 300ms" data-testid="modes-shift-card">
+      @let shiftText = ownShift() === 0 ? ('eight_modes_base_shift_default_value' | transloco) :
+      ('eight_modes_base_shift_value_template' | transloco: { args: [ownShift()] });
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'eight_modes_base_shift_title' | transloco }}</h2>
+      <p class="lbm-body-small lesson-text">{{ 'eight_modes_base_shift_hint' | transloco }}</p>
+      <div class="shift">
+        <span class="lbm-label-large shift__value" data-testid="modes-shift-value">{{ shiftText }}</span>
+        <button
+          type="button"
+          class="lbm-label-large shift__reset"
+          data-testid="modes-shift-reset"
+          (click)="resetShift()"
+        >
+          <ion-icon name="refresh" aria-hidden="true"></ion-icon>
+          {{ 'eight_modes_base_shift_reset' | transloco }}
+        </button>
+      </div>
+      <ion-range
+        class="shift__slider"
+        data-testid="modes-shift-slider"
+        [min]="minShift"
+        [max]="maxShift"
+        [step]="1"
+        [snaps]="false"
+        [value]="ownShift()"
+        [attr.aria-label]="'eight_modes_base_shift_title' | transloco"
+        [attr.aria-valuetext]="shiftText"
+        (ionInput)="moveShift($event.detail.value)"
+        (ionChange)="moveShift($event.detail.value)"
+      />
+      <div class="lbm-body-small lesson-text shift__ends">
+        <span>{{ 'eight_modes_base_shift_lower' | transloco }}</span>
+        <span>{{ 'eight_modes_base_shift_higher' | transloco }}</span>
+      </div>
+      @if (globalShift() !== 0) {
+      <p class="lbm-body-small shift__global" data-testid="modes-global-shift">
+        {{ 'voice_global_shift_note' | transloco: { args: [globalShift()] } }}
+      </p>
+      }
+    </section>
+
+    <section class="lesson-card lesson-appear" style="--appear-delay: 360ms" data-testid="modes-details">
+      @let t = theory();
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'eight_modes_current_mode_title' | transloco }}</h2>
+      <div class="details__head">
+        <span class="lbm-title-large details__name" data-testid="modes-details-name"
+          >{{ modeName(current) | transloco }}</span
+        >
+        <span class="lbm-label-large genus-chip genus-chip--badge" [class]="'accent-' + genus.accent"
+          >{{ genus.name | transloco }}</span
+        >
+      </div>
+
+      <ng-container
+        *ngTemplateOutlet="
+            section;
+            context: {
+              n: 1,
+              title: 'mode_theory_section_apichima',
+              body: current.apichimaAlternative
+                ? (current.apichima | transloco) + ' / ' + (current.apichimaAlternative | transloco)
+                : (current.apichima | transloco)
+            }
+          "
+      />
+      <ng-container
+        *ngTemplateOutlet="
+            section;
+            context: {
+              n: 2,
+              title: 'mode_theory_section_syllables_phthongs',
+              body:
+                current.apichimaAlternative && current.apichimaAlternativeSyllables
+                  ? ('mode_theory_primary_alternative_template'
+                    | transloco
+                      : {
+                          args: [
+                            current.apichima | transloco,
+                            current.apichimaSyllables | transloco,
+                            current.apichimaAlternative | transloco,
+                            current.apichimaAlternativeSyllables | transloco
+                          ]
+                        })
+                  : (current.apichimaSyllables | transloco)
+            }
+          "
+      />
+      @for (style of t.styleRows; track style.styleName; let i = $index) {
+      <div class="section" data-testid="modes-details-section">
+        <ng-container *ngTemplateOutlet="header; context: { n: i + 3, title: style.styleName }" />
+        @for (field of styleFields; track field) {
+        <div class="field">
+          <span class="lbm-body-small field__label">{{ field | transloco }}</span>
+          <app-linked-theory-text
+            class="field__value"
+            [text]="(field === 'mode_theory_field_system' ? style.system : style.dominantsCadences) | transloco"
+          />
+        </div>
+        }
+      </div>
+      }
+      <ng-container
+        *ngTemplateOutlet="section; context: { n: 6, title: 'mode_theory_section_modulations', body: t.modulations | transloco }"
+      />
+      <ng-container
+        *ngTemplateOutlet="section; context: { n: 7, title: 'mode_theory_section_attractions', body: t.attractions | transloco }"
+      />
+      <ng-container
+        *ngTemplateOutlet="section; context: { n: 8, title: 'mode_theory_section_phthores', body: t.phthores | transloco }"
+      />
+    </section>
+  </div>
+  }
+</ion-content>
+
+<ng-template #header let-n="n" let-title="title">
+  <h3 class="section__header">
+    <span class="lbm-label-medium section__number" aria-hidden="true">{{ n }}</span>
+    <span class="lbm-title-small section__title">{{ title | transloco }}</span>
+  </h3>
+</ng-template>
+
+<ng-template #section let-n="n" let-title="title" let-body="body">
+  <div class="section" data-testid="modes-details-section">
+    <ng-container *ngTemplateOutlet="header; context: { n, title }" />
+    <app-linked-theory-text class="lbm-body-medium section__body" [text]="body" />
+  </div>
+</ng-template>

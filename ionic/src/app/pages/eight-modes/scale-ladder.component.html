@@ -1,0 +1,53 @@
+@if (valid()) {
+  <div class="ladder" [style.height.px]="totalHeight()">
+    <div class="cells" aria-hidden="true">
+      @for (cell of cells(); track $index) {
+        <span class="cell lbm-title-medium" [style.top.px]="cell.top" [style.height.px]="cell.height">{{
+          cell.moria
+        }}</span>
+      }
+      @for (y of tonicLines(); track $index) {
+        <span class="line line--tonic" [style.top.px]="y"></span>
+      }
+      @if (activeIndex() >= 0 && activeIndex() < centres().length) {
+        <span
+          class="line line--active"
+          data-testid="ladder-active-line"
+          [style.top.px]="centres()[activeIndex()]"
+        ></span>
+      }
+    </div>
+    <div
+      class="pills"
+      data-testid="ladder-pills"
+      (pointerdown)="down($event)"
+      (pointermove)="move($event)"
+      (pointerup)="up($event)"
+      (pointercancel)="up($event)"
+      (lostpointercapture)="up($event)"
+      (contextmenu)="$event.preventDefault()"
+    >
+      @for (label of labels(); track $index; let i = $index) {
+        @let moria = moriaFromBase()[i];
+        <button
+          type="button"
+          class="pill lbm-title-medium"
+          data-testid="ladder-pill"
+          [class.pill--tonic]="tonics().has(i)"
+          [class.pill--active]="i === activeIndex()"
+          [style.top.px]="centres()[i] - pillHeight / 2"
+          [attr.aria-label]="
+            tonics().has(i)
+              ? ('cd_eight_modes_base_note_pill' | transloco: { args: [label] })
+              : moria !== null
+                ? ('cd_eight_modes_note_pill_moria' | transloco: { args: [label, moria] })
+                : ('cd_eight_modes_note_pill' | transloco: { args: [label] })
+          "
+          (click)="activate($event, i)"
+        >
+          {{ label }}
+        </button>
+      }
+    </div>
+  </div>
+}
