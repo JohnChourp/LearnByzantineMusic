@@ -61,8 +61,9 @@ export class BeatPulseComponent implements OnDestroy {
   readonly bpm = signal(DEFAULT_BPM);
   readonly activeBeat = signal(1);
   readonly options = signal<MetronomeOptions>(DEFAULT_METRONOME_OPTIONS);
-  readonly effective = computed(() => effectiveOptions(this.options(), this.vibrator.available));
-  readonly showsVibration = showsVibrationOptions(this.vibrator);
+  /** Whether the device has a vibrator: absent until it answers, so a stored «Σιωπηλά» never mutes it meanwhile. */
+  readonly canVibrate = signal(false);
+  readonly effective = computed(() => effectiveOptions(this.options(), this.canVibrate()));
   readonly beats = computed(() => beatNumbers(this.grouping()));
   readonly phase = signal(0);
 
@@ -75,6 +76,12 @@ export class BeatPulseComponent implements OnDestroy {
   );
   readonly hand = computed(() => this.at(this.phase()));
 
+  /** The stored switches, read once; [choose] waits for them so a quick first tap keeps the other two. */
+  private readonly saved = this.prefs.savedOptions().then(
+    (options) => this.options.set(options),
+    () => undefined,
+  );
+  private tempoMoved = false;
   private run?: BeatMetronomeRun;
   private session = 0;
   private frame = 0;
@@ -87,8 +94,11 @@ export class BeatPulseComponent implements OnDestroy {
   constructor() {
     addIcons({ musicalNote, pause, play });
     document.addEventListener('visibilitychange', this.visibilityChanged);
-    void this.prefs.savedBpm().then((bpm) => this.bpm.set(bpm));
-    void this.prefs.savedOptions().then((options) => this.options.set(options));
+    void this.vibrator.detect().then(() => this.canVibrate.set(showsVibrationOptions(this.vibrator)));
+    // A tempo the learner already moved is not taken back by a late read.
+    void this.prefs.savedBpm().then((bpm) => {
+      if (!this.tempoMoved) this.bpm.set(bpm);
+    });
 
     // The highlighted beat goes back to the θέση whenever the grouping changes.
     effect(() => {
@@ -107,25 +117,30 @@ export class BeatPulseComponent implements OnDestroy {
   ngOnDestroy(): void {
     document.removeEventListener('visibilitychange', this.visibilityChanged);
     this.stop();
-    this.endRun();
   }
 
   toggle(): void {
     this.playing.update((playing) => !playing);
   }
 
-  /** Stops it, as leaving the page does. */
+  /**
+   * Stops it, as leaving the page does: the run ends here and now, its queued clicks cut, not when the effects next
+   * run (in a hidden page that can be a second away, with the phone buzzing in a pocket).
+   */
   stop(): void {
+    this.session++;
+    this.endRun();
     this.playing.set(false);
   }
 
-  /** A tap on a cell stops the metronome and lights that χρόνος. */
+  /** A tap on a cell stops the metronome and lights that χρόνος; no queued beat can light another after it. */
   pick(beat: number): void {
-    this.playing.set(false);
+    this.stop();
     this.activeBeat.set(beat);
   }
 
   moveTempo(value: unknown): void {
+    this.tempoMoved = true;
     this.bpm.set(clampBpm(Number(value)));
   }
 
@@ -134,9 +149,11 @@ export class BeatPulseComponent implements OnDestroy {
   }
 
   choose(change: Partial<MetronomeOptions>): void {
-    const options = { ...this.options(), ...change };
-    this.options.set(options);
-    void this.prefs.saveOptions(options);
+    void this.saved.then(() => {
+      const options = { ...this.options(), ...change };
+      this.options.set(options);
+      void this.prefs.saveOptions(options);
+    });
   }
 
   private at(phase: number): { x: number; y: number } {

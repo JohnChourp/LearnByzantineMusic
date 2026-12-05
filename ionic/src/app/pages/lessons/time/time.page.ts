@@ -9,7 +9,7 @@ import { MetronomePrefs } from '../../../audio/metronome-prefs';
 import { TimeExamplePlayer } from '../../../audio/time-example-player';
 import { LessonHeroComponent } from '../../../lessons/lesson-hero.component';
 import { NeumeStackComponent } from '../../../lessons/neume-stack.component';
-import { revealSchedule } from '../../../logic/motion/fast-out-slow-in';
+import { type RevealSchedule, revealSchedule } from '../../../logic/motion/fast-out-slow-in';
 import type { RhythmCue } from '../../../logic/music/rhythm-timeline';
 import { neumeNameKey } from '../../../logic/theory/neume';
 import type { NeumeForm } from '../../../logic/theory/neume-form';
@@ -24,6 +24,17 @@ import {
   timeTileWidth,
 } from '../../../logic/theory/time-characters';
 import { equationCues, exampleTempo, rhythmBeatCount, rowCues } from '../../../logic/theory/time-example-playback';
+
+/**
+ * The reveal of each equation's «=» and reading, as the native tween: 260 ms and 150 more for each term after the «=».
+ */
+const REVEALS = new Map<TimeEquation, RevealSchedule>(
+  TIME_CARDS.flatMap((card) => card.equations).map((equation) => {
+    const equalsAt = equation.terms.findIndex((term) => term.isEquals);
+    const after = Math.max(1, equation.terms.length - equalsAt - 1);
+    return [equation, revealSchedule(260 + after * 150, after)];
+  }),
+);
 
 /** Which example sounds, which of its notes (−1 before the first) and which χρόνος is counted. */
 interface Listening {
@@ -57,6 +68,9 @@ export class TimePage implements OnDestroy {
   readonly now = signal<Listening | null>(null);
 
   readonly tileWidth = timeTileWidth;
+
+  /** Counts starts and stops, so a start still reading the tempo knows when it was overtaken. */
+  private request = 0;
 
   private readonly visibilityChanged = (): void => {
     // Home, another app, the power button: the example stops, nothing sounds in the background.
@@ -102,10 +116,11 @@ export class TimePage implements OnDestroy {
     return equation.terms.findIndex((term) => term.isEquals);
   }
 
-  /** The reveal of the «=» and the reading, as the native tween: 260 ms and 150 more for each term after the «=». */
-  schedule(equation: TimeEquation): ReturnType<typeof revealSchedule> {
-    const after = Math.max(1, equation.terms.length - this.equalsAt(equation) - 1);
-    return revealSchedule(260 + after * 150, after);
+  /** The reveal of the «=» and the reading, worked out once per equation: the template asks on every change. */
+  schedule(equation: TimeEquation): RevealSchedule {
+    const schedule = REVEALS.get(equation);
+    if (!schedule) throw new Error('an equation the page does not show');
+    return schedule;
   }
 
   formOf(form: NeumeForm | undefined): NeumeForm {
@@ -118,7 +133,8 @@ export class TimePage implements OnDestroy {
       this.stop();
       return;
     }
-    await this.listen(row, rowCues(row, exampleTempo(await this.prefs.savedBpm(), false)));
+    const bpm = await this.tempo(false);
+    if (bpm !== null) await this.listen(row, rowCues(row, bpm));
   }
 
   async toggleEquation(equation: TimeEquation): Promise<void> {
@@ -126,16 +142,29 @@ export class TimePage implements OnDestroy {
       this.stop();
       return;
     }
-    await this.listen(equation, equationCues(equation, exampleTempo(await this.prefs.savedBpm(), false)));
+    const bpm = await this.tempo(false);
+    if (bpm !== null) await this.listen(equation, equationCues(equation, bpm));
   }
 
   async slow(equation: TimeEquation): Promise<void> {
-    await this.listen(equation, equationCues(equation, exampleTempo(await this.prefs.savedBpm(), true)));
+    const bpm = await this.tempo(true);
+    if (bpm !== null) await this.listen(equation, equationCues(equation, bpm));
   }
 
   stop(): void {
+    this.request++;
     this.player.stop();
     this.now.set(null);
+  }
+
+  /**
+   * The tempo for a start asked for now, or null when a stop (leaving the page, the screen going off) or another start
+   * came while the saved tempo was being read: that start is dropped, so nothing plays after the page is gone.
+   */
+  private async tempo(slow: boolean): Promise<number | null> {
+    const request = ++this.request;
+    const saved = await this.prefs.savedBpm();
+    return request === this.request ? exampleTempo(saved, slow) : null;
   }
 
   private async listen(example: TimeEquation | TimeSymbolRow, cues: RhythmCue[]): Promise<void> {

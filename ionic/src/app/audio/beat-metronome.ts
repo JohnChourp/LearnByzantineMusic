@@ -13,14 +13,26 @@ import {
   performBeat,
 } from './metronome-beats';
 import { beatsDue } from './metronome-schedule';
+import { DeviceVibrator } from './native/device-vibrator';
 
 /**
  * The metronome's vibration through `@capacitor/haptics` (ClickUp 1amndjntq9b, owner decision): a heavy impact on the
- * θέση and a light one on the άρσεις, the clearest strong / light difference both platforms give. Every phone the app
- * runs on natively can vibrate; in a browser it is there only where the page may vibrate.
+ * θέση and a light one on the άρσεις, the clearest strong / light difference both platforms give.
+ *
+ * Whether there is anything to feel is asked, not assumed, as the native `DeviceBeatVibrator` does: an Android tablet
+ * or an iPad has no vibrator, and there «Σιωπηλά» would leave a metronome that neither sounds nor vibrates. Until
+ * [detect] answers it counts as absent, the safe side.
  */
 export class HapticBeatVibrator implements BeatVibrator {
-  readonly available = Capacitor.isNativePlatform() || typeof globalThis.navigator?.vibrate === 'function';
+  available = false;
+
+  constructor(private readonly hasVibrator: () => Promise<boolean> = deviceHasVibrator) {}
+
+  /** Asks the device once; a failed question counts as no vibrator. */
+  async detect(): Promise<boolean> {
+    this.available = await this.hasVibrator().catch(() => false);
+    return this.available;
+  }
 
   pulse(strength: BeatStrength): void {
     // A failed pulse is a missed beat, never a broken lesson.
@@ -28,6 +40,12 @@ export class HapticBeatVibrator implements BeatVibrator {
       () => undefined,
     );
   }
+}
+
+/** The app's own `DeviceVibrator` plugin on a phone; in a browser, whether the page may vibrate at all. */
+async function deviceHasVibrator(): Promise<boolean> {
+  if (Capacitor.isNativePlatform()) return (await DeviceVibrator.hasVibrator()).value;
+  return typeof globalThis.navigator?.vibrate === 'function';
 }
 
 /**

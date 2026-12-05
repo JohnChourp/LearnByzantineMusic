@@ -11,6 +11,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         // The app's own plugins register before the bridge starts (Capacitor's rule for local plugins).
+        registerPlugin(DeviceVibratorPlugin.class);
         registerPlugin(IsonPlayerPlugin.class);
         registerPlugin(LegacyDataPlugin.class);
         registerPlugin(RecorderPlugin.class);
