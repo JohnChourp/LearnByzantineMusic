@@ -79,9 +79,10 @@
   font: inherit;
   text-align: start;
 
+  // `ArrowDropDown` at Material's 24 dp.
   ion-icon {
     flex: none;
-    font-size: 20px;
+    font-size: 24px;
   }
 }
 
@@ -95,19 +96,20 @@
   font-weight: 700;
 }
 
+// Material 3's `DropdownMenu` (its surface in `theme/controls.scss`): 8 px above and below the items.
 .options {
   display: flex;
   flex-direction: column;
   padding: 8px 0;
-  background: var(--lbm-surface);
 }
 
+// `DropdownMenuItem`: 48 px, 12 px in, the leading dot at the start of its 24 px slot, 12 px before the text.
 .option {
   display: flex;
   align-items: center;
   gap: 12px;
   min-height: 48px;
-  padding: 0 16px;
+  padding: 0 12px;
   border: 0;
   background: none;
   color: var(--accent-content);
@@ -123,6 +125,7 @@
   flex: none;
   width: 12px;
   height: 12px;
+  margin-inline-end: 12px;
   border-radius: 50%;
   background: var(--accent-content);
 }
@@ -205,14 +208,9 @@
   }
 }
 
+// The native `Slider` with its own inactive colour, the outline, and a dot on each of its steps.
 .shift__slider {
   --bar-background: var(--lbm-outline);
-  --bar-background-active: var(--lbm-brown);
-  --knob-background: var(--lbm-brown);
-  // A finger wide, as Material's 48 dp slider.
-  min-height: 48px;
-  padding-top: 0;
-  padding-bottom: 0;
 }
 
 .shift__ends {
@@ -297,8 +295,9 @@
 
 // The first-run tour: the stop outlined, the panel at the bottom, and room to scroll the last stop clear of it.
 .tour-target {
+  // Inside the card's edge, as the native `border`.
   outline: 2px solid var(--lbm-brown);
-  outline-offset: 0;
+  outline-offset: -2px;
 }
 
 .lesson-column {

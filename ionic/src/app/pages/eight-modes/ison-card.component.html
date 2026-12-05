@@ -21,6 +21,7 @@
 </ion-toggle>
 @if (ison) {
   <button
+    #isonField
     type="button"
     class="ison-selector"
     data-testid="modes-ison-selector"
@@ -39,12 +40,14 @@
         ? ('eight_modes_ison_selector_base_value' | transloco: { args: [ison.held.phthong.label] })
         : ison.held.phthong.label
     }}</span>
-    <ion-icon name="caret-down" aria-hidden="true"></ion-icon>
+    <ion-icon name="md-arrow-drop-down" aria-hidden="true"></ion-icon>
   </button>
   <ion-popover
-    class="modes-picker-popover"
+    class="lbm-dropdown-menu"
     [isOpen]="menuOpen()"
     [event]="menuEvent"
+    [showBackdrop]="false"
+    (willPresent)="placeMenu($event, isonField)"
     (didDismiss)="menuOpen.set(false)"
   >
     <ng-template>
@@ -83,12 +86,12 @@
         <button
           type="button"
           role="menuitem"
-          class="lbm-body-large ison-menu__item"
+          class="lbm-label-large ison-menu__item ison-menu__reset"
           data-testid="modes-ison-reset"
           [disabled]="ison.onBase"
           (click)="choose(null)"
         >
-          <ion-icon name="refresh" aria-hidden="true"></ion-icon>
+          <ion-icon name="md-restore" aria-hidden="true"></ion-icon>
           {{ 'eight_modes_ison_reset_to_base' | transloco: { args: [ison.choices.base.label] } }}
         </button>
       </div>

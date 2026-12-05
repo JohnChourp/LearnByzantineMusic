@@ -32,3 +32,25 @@ ion-modal.lbm-pages-menu {
   --border-style: solid;
   --border-color: var(--lbm-outline);
 }
+
+// The language dialogs (`MainActivity.showLanguageSelectionDialog` / `showLanguageConfirmationDialog`): the framework
+// `AlertDialog` of the light `Theme.Material`, not the app's palette. White with square corners, 27 px from the screen's
+// sides, #212121 text and the theme accent on its uppercase buttons (#008577, as measured on the native app).
+:root:not(.lbm-theme-dark, .lbm-theme-high-contrast) ion-alert:is(.lbm-language-selection, .lbm-language-confirmation) {
+  --background: #fff;
+  --width: calc(100% - 54px);
+  --max-width: 560px;
+
+  .alert-wrapper {
+    border-radius: 2px;
+  }
+
+  .alert-head .alert-title,
+  .alert-wrapper .alert-message {
+    color: #212121;
+  }
+
+  .alert-button {
+    color: #008577;
+  }
+}

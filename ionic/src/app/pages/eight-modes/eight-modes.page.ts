@@ -14,10 +14,8 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Capacitor, type PluginListenerHandle } from '@capacitor/core';
-import { IonContent, IonIcon, IonPopover, IonRange, IonToggle } from '@ionic/angular';
+import { IonContent, IonIcon, IonPopover, IonRange, IonRippleEffect, IonToggle } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { addIcons } from 'ionicons';
-import { caretDown, handLeft, library, refresh } from 'ionicons/icons';
 import { firstValueFrom } from 'rxjs';
 
 import { BackgroundIson } from '../../audio/background-ison';
@@ -59,6 +57,8 @@ import { EightModesPrefs } from '../../modes/eight-modes-prefs';
 import { LinkedTheoryTextComponent } from '../../modes/linked-theory-text.component';
 import { TheoryNavigation } from '../../modes/theory-navigation';
 import { LANGUAGE_GREEK } from '../../settings/app-language';
+import { placeDropdownMenu } from '../../theme/dropdown-menu';
+import { registerMaterialIcons } from '../../theme/material-icons';
 
 import { ApichimaPlayerComponent } from './apichima-player.component';
 import { IsonCardComponent, type IsonState } from './ison-card.component';
@@ -69,7 +69,10 @@ import { TourPanelComponent } from './tour-panel.component';
 /** How long a screen reader's activation of a pill sounds its tone. */
 const PULSE_MS = 650;
 
-/** The tour panel's gap from the screen's edge, kept clear below each stop too. */
+/**
+ * The tour panel's gap from the screen's edge. Each stop is kept clear of the panel and of the same gap above it, as
+ * the native panel's measured height includes its 12 dp padding on both sides.
+ */
 const TOUR_PANEL_MARGIN_PX = 12;
 
 /**
@@ -106,6 +109,7 @@ const TOUR_PANEL_MARGIN_PX = 12;
     IonIcon,
     IonPopover,
     IonRange,
+    IonRippleEffect,
     IonToggle,
     NgTemplateOutlet,
     TranslocoPipe,
@@ -164,7 +168,7 @@ export class EightModesPage implements OnDestroy {
   readonly globalShift = signal(BASE_SHIFT_DEFAULT_MORIA);
   readonly activeIndex = signal(-1);
   readonly pickerOpen = signal(false);
-  /** The tap that opened the picker: the popover hangs under the field it came from, as wide. */
+  /** The tap that opened the picker; the menu hangs under the field as Material's `DropdownMenu` places it. */
   pickerEvent?: Event;
 
   /** The ison is wanted; it sounds only while the page is shown ([shown]). */
@@ -310,7 +314,7 @@ export class EightModesPage implements OnDestroy {
   };
 
   constructor() {
-    addIcons({ caretDown, handLeft, library, refresh });
+    registerMaterialIcons();
     document.addEventListener('visibilitychange', this.visibilityChanged);
     // The ison's pitch is derived, never stored: a new mode, shift, choice or timbre moves it in place, so it can
     // never keep sounding the previous mode's note.
@@ -376,6 +380,11 @@ export class EightModesPage implements OnDestroy {
   openPicker(event: Event): void {
     this.pickerEvent = event;
     this.pickerOpen.set(true);
+  }
+
+  /** The picker's menu, under its [field] (`placeDropdownMenu`). */
+  placeMenu(event: Event, field: HTMLElement): void {
+    placeDropdownMenu(event.target as HTMLElement, field);
   }
 
   pick(index: number): void {
@@ -632,7 +641,7 @@ export class EightModesPage implements OnDestroy {
     );
     const content = this.content();
     if (!panel || !target || !content) return;
-    this.tourPanelHeight.set(panel.offsetHeight + TOUR_PANEL_MARGIN_PX);
+    this.tourPanelHeight.set(panel.offsetHeight + 2 * TOUR_PANEL_MARGIN_PX);
     const scroller = await content.getScrollElement();
     const view = scroller.getBoundingClientRect();
     const box = target.getBoundingClientRect();

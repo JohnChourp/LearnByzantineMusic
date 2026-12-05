@@ -58,10 +58,8 @@
   margin-top: 10px;
 }
 
+// Material 3's default slider colours (`theme/controls.scss`), as the native `Slider` here sets none.
 .slider {
-  --bar-background: var(--lbm-primary-container);
-  --bar-background-active: var(--lbm-brown);
-  --knob-background: var(--lbm-brown);
   padding: 0;
 }
 

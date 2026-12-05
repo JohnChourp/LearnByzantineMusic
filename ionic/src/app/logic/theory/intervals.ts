@@ -264,7 +264,7 @@ export const INTERVAL_LESSONS: Readonly<Record<Direction, IntervalLesson>> = {
   UP: {
     direction: 'UP',
     prefix: 'ascents',
-    icon: 'trending-up',
+    icon: 'md-trending-up',
     leapsTitle: 'transcendent_ascents',
     leapLabel: 'cd_leaping_neume',
     characters: ASCENT_CHARACTERS,
@@ -275,7 +275,7 @@ export const INTERVAL_LESSONS: Readonly<Record<Direction, IntervalLesson>> = {
   DOWN: {
     direction: 'DOWN',
     prefix: 'descents',
-    icon: 'trending-down',
+    icon: 'md-trending-down',
     leapsTitle: 'transcendent_descents',
     leapLabel: 'cd_leaping_descent',
     characters: DESCENT_CHARACTERS,

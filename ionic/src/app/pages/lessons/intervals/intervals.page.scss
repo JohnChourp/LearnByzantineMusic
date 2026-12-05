@@ -1,7 +1,9 @@
 // What only «Ανιόντες» and «Κατιόντες» have; their shared parts are global (`src/theme/lesson-parts.scss`).
 
+// The colour switches at once, as on the native page (no fade between two chips).
 .chip {
   font-weight: 600;
+  transition: none;
 }
 
 .chips {
@@ -68,6 +70,8 @@
   border: 3px solid var(--lbm-surface);
   border-radius: 50%;
   background: var(--lbm-brown);
+  // Compose draws the ring over the dot, whose edge shows as a hairline around it.
+  box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--lbm-brown) 45%, transparent);
 }
 
 .ladder--down {
@@ -91,6 +95,7 @@
   align-items: center;
   height: var(--rung);
   color: var(--lbm-text-secondary);
+  font-weight: 400;
 }
 
 .ladder__label--lit {

@@ -53,7 +53,9 @@ ion-content {
   padding: 16px;
   border-radius: 18px;
   background: var(--lbm-primary-container);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.18), 0 1px 2px rgb(0 0 0 / 0.12);
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 0.18),
+    0 1px 2px rgb(0 0 0 / 0.12);
   color: var(--lbm-text-primary);
 }
 
@@ -93,7 +95,8 @@ ion-content {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 0 8px;
+  // `FlowRow` spaces its buttons 8 dp apart, measured from their 48 dp touch targets: 16 px between the pills.
+  gap: 8px;
   margin-top: 8px;
 }
 
@@ -119,24 +122,51 @@ ion-content {
   }
 }
 
+// Material 3's `OutlinedButton` on the native scheme, which leaves these two to the library: the text in
+// `onSurfaceVariant` (the palette's secondary text) and the border in the default `outlineVariant`.
 .home-button--outlined {
   background: transparent;
-  box-shadow: inset 0 0 0 1px var(--lbm-outline);
-  color: var(--lbm-brown);
+  box-shadow: inset 0 0 0 1px var(--lbm-m3-outline-variant);
+  color: var(--lbm-text-secondary);
 }
 
-// `LinearProgressIndicator`: 6 px, the brown on the outline.
+// `LinearProgressIndicator` of Material 3 (1.4): 6 px, the brown, a 4 px gap, the rest of the track on the outline, and
+// the 4 px stop dot at its end.
 .home-progress {
+  position: relative;
   height: 6px;
   margin-top: 12px;
-  overflow: hidden;
-  border-radius: 3px;
-  background: var(--lbm-outline);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 3px;
+    background: var(--lbm-outline);
+    transition: left 0.3s ease;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--lbm-brown);
+  }
+}
+
+.home-progress--started::before {
+  left: calc(var(--progress) + 4px);
 }
 
 .home-progress__fill {
-  display: block;
-  height: 100%;
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--progress, 0);
+  border-radius: 3px;
   background: var(--lbm-brown);
   transition: width 0.3s ease;
 }

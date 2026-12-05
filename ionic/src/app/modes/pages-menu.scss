@@ -30,6 +30,11 @@ ion-content {
   &::placeholder {
     color: var(--lbm-text-secondary);
   }
+
+  // Focused, the native field keeps its blue border and shows only the cursor, with no ring of its own.
+  &:focus {
+    outline: none;
+  }
 }
 
 .pages-menu__rows {
