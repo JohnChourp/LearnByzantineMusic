@@ -15,6 +15,7 @@
 		20D542D9EE55C350D9E8CB75 /* RecordingFilesPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE40C18B193A6BBE6B492FE3 /* RecordingFilesPlugin.swift */; };
 		3E5F975336C81A3B9D0CBCED /* RecordingFileOps.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA0B020243C0BB2D46A09320 /* RecordingFileOps.swift */; };
 		AFBDAA0AE491D69454301B19 /* RecordingPlayerPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8E85ECB2E6E55F5D7678678 /* RecordingPlayerPlugin.swift */; };
+		836E745CB38FECEAE3D4BEB6 /* RecordingDecoderPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22BF7B7911C733964A64DD9E /* RecordingDecoderPlugin.swift */; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
 		4D22ABE92AF431CB00220026 /* CapApp-SPM in Frameworks */ = {isa = PBXBuildFile; productRef = 4D22ABE82AF431CB00220026 /* CapApp-SPM */; };
 		50379B232058CBB4000EE86E /* capacitor.config.json in Resources */ = {isa = PBXBuildFile; fileRef = 50379B222058CBB4000EE86E /* capacitor.config.json */; };
@@ -35,6 +36,7 @@
 		EE40C18B193A6BBE6B492FE3 /* RecordingFilesPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingFilesPlugin.swift; sourceTree = "<group>"; };
 		BA0B020243C0BB2D46A09320 /* RecordingFileOps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingFileOps.swift; sourceTree = "<group>"; };
 		D8E85ECB2E6E55F5D7678678 /* RecordingPlayerPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingPlayerPlugin.swift; sourceTree = "<group>"; };
+		22BF7B7911C733964A64DD9E /* RecordingDecoderPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingDecoderPlugin.swift; sourceTree = "<group>"; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
 		50379B222058CBB4000EE86E /* capacitor.config.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = capacitor.config.json; sourceTree = "<group>"; };
 		504EC3041FED79650016851F /* App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = App.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -91,6 +93,7 @@
 				EE40C18B193A6BBE6B492FE3 /* RecordingFilesPlugin.swift */,
 				BA0B020243C0BB2D46A09320 /* RecordingFileOps.swift */,
 				D8E85ECB2E6E55F5D7678678 /* RecordingPlayerPlugin.swift */,
+				22BF7B7911C733964A64DD9E /* RecordingDecoderPlugin.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
@@ -192,6 +195,7 @@
 				20D542D9EE55C350D9E8CB75 /* RecordingFilesPlugin.swift in Sources */,
 				3E5F975336C81A3B9D0CBCED /* RecordingFileOps.swift in Sources */,
 				AFBDAA0AE491D69454301B19 /* RecordingPlayerPlugin.swift in Sources */,
+				836E745CB38FECEAE3D4BEB6 /* RecordingDecoderPlugin.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

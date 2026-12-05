@@ -23,6 +23,13 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./pages/recordings-manager/recordings-manager.page').then((m) => m.RecordingsManagerPage),
   },
+  {
+    // «Ανάλυση φθόγγων» (ClickUp 1amndjntq9a, PR 4b): `uri`, `rootUri` and `name` say which recording; `context` and
+    // `mode`, the settings it shares and the mode it opens on.
+    path: 'recordings/analysis',
+    loadComponent: () =>
+      import('./pages/recording-analysis/recording-analysis.page').then((m) => m.RecordingAnalysisPage),
+  },
   ...pocRoutes,
   {
     path: '**',

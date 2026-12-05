@@ -405,5 +405,27 @@ do { // The cached copy for the player, opening and sharing (PR 4a).
     check(ops.cachedCopy(of: root.appendingPathComponent("gone.flac"), in: caches, folder: "open") == nil, "a gone file has no copy")
 }
 
+do { // The analysis's decoded WAV and its cache (PR 4b).
+    let header = RecordingFileOps.monoWavHeader(sampleRate: 22_050, samples: 1_000)
+    func u32(_ at: Int) -> UInt32 { header[at..<at + 4].enumerated().reduce(0) { $0 | UInt32($1.element) << (8 * $1.offset) } }
+    func u16(_ at: Int) -> UInt16 { UInt16(header[at]) | UInt16(header[at + 1]) << 8 }
+    check(header.count == 44 && String(decoding: header[0..<4], as: UTF8.self) == "RIFF"
+          && String(decoding: header[8..<16], as: UTF8.self) == "WAVEfmt " && String(decoding: header[36..<40], as: UTF8.self) == "data",
+          "the WAV header has its RIFF, fmt and data marks")
+    check(u32(4) == 2_036 && u32(16) == 16 && u16(20) == 1 && u16(22) == 1 && u32(24) == 22_050 && u32(28) == 44_100
+          && u16(32) == 2 && u16(34) == 16 && u32(40) == 2_000,
+          "mono 16-bit PCM at 22050 Hz, with its sizes in little-endian")
+    let dir = scratch()
+    let now = Date(timeIntervalSince1970: 1_700_000_000)
+    let manager = FileManager.default
+    for (name, age) in [("old.wav", 3_700.0), ("new.wav", 60.0)] {
+        let file = dir.appendingPathComponent(name)
+        try! Data("x".utf8).write(to: file)
+        try! manager.setAttributes([.modificationDate: now.addingTimeInterval(-age)], ofItemAtPath: file.path)
+    }
+    check(RecordingFileOps().pruneStale(in: dir, olderThan: 3_600, now: now) == 1 && listing(dir) == ["new.wav"],
+          "only decoded files older than an hour are removed")
+}
+
 print("RecorderCore: \(passed) passed, \(failures) failed")
 exit(failures == 0 ? 0 : 1)

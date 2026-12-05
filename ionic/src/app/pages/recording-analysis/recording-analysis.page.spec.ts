@@ -1,0 +1,133 @@
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { ActionSheetController, AlertController, NavController } from '@ionic/angular';
+import { TranslocoService } from '@jsverse/transloco';
+
+import type { PitchTrack } from '../../logic/recordings/analysis/pitch-track';
+import { ExerciseBook } from '../../logic/trainer/exercise-book';
+import { AnalysisSettingsStore } from '../../recordings/analysis/analysis-settings-store';
+import { AnalysisAborted, RecordingAnalyzer } from '../../recordings/analysis/recording-analyzer';
+
+import { RecordingAnalysisPage, analysisClock } from './recording-analysis.page';
+
+/** [seconds] of one steady pitch: the segmenter finds one note on it. */
+function steady(hz: number, seconds: number): PitchTrack {
+  const hopMs = 10;
+  const frames = Array.from({ length: (seconds * 1000) / hopMs }, (_, i) => ({ timeMs: i * hopMs, frequencyHz: hz }));
+  return { frames, hopMs, durationMs: seconds * 1000 };
+}
+
+function setUp(options: { stored?: Record<string, string>; track?: () => Promise<PitchTrack> } = {}) {
+  const stored: Record<string, string> = { ...options.stored };
+  const settings = {
+    modeKey: vi.fn(async (context: string) => stored[`${context}|mode`] ?? null),
+    startPhthong: vi.fn(async (context: string) => (stored[`${context}|start`] as never) ?? null),
+    expected: vi.fn(async (context: string) => (stored[`${context}|expected`]?.split(',') ?? []) as never),
+    saveExpected: vi.fn(async () => undefined),
+    saveScale: vi.fn(async () => undefined),
+    exercises: vi.fn(async () => ExerciseBook.EMPTY),
+  };
+  const analyzer = { track: vi.fn(options.track ?? (async () => steady(220, 2))) };
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: AnalysisSettingsStore, useValue: settings },
+      { provide: RecordingAnalyzer, useValue: analyzer },
+      { provide: ActionSheetController, useValue: { create: vi.fn() } },
+      { provide: AlertController, useValue: { create: vi.fn() } },
+      { provide: NavController, useValue: { back: vi.fn() } },
+      { provide: TranslocoService, useValue: { translate: (key: string) => key } },
+    ],
+  });
+  TestBed.overrideComponent(RecordingAnalysisPage, { set: { template: '' } });
+  const fixture = TestBed.createComponent(RecordingAnalysisPage);
+  fixture.componentRef.setInput('uri', 'content://doc/a.flac');
+  fixture.componentRef.setInput('rootUri', 'content://tree/root');
+  fixture.componentRef.setInput('name', 'a.flac');
+  return { page: fixture.componentInstance, fixture, settings, analyzer };
+}
+
+/** The page as Angular starts it (ngOnInit on the first check), once its analysis has ended. */
+async function settled(fixture: ComponentFixture<RecordingAnalysisPage>, page: RecordingAnalysisPage): Promise<void> {
+  fixture.detectChanges();
+  await vi.waitFor(() => expect(['READY', 'NO_PITCH', 'FAILED']).toContain(page.state().status));
+}
+
+describe('RecordingAnalysisPage', () => {
+  it('opens on what the recording stored, analyses it and finds what was sung', async () => {
+    const { page, fixture, analyzer } = setUp({
+      stored: { 'recording:content://doc/a.flac|mode': 'fourth', 'recording:content://doc/a.flac|expected': 'PA,VOU' },
+    });
+    await settled(fixture, page);
+
+    expect(analyzer.track).toHaveBeenCalledWith(
+      { rootUri: 'content://tree/root', uri: 'content://doc/a.flac', name: 'a.flac' },
+      expect.any(Function),
+      expect.any(AbortSignal),
+    );
+    const state = page.state();
+    expect(state.mode.key).toBe('fourth');
+    expect(state.status).toBe('READY');
+    expect(state.notes.length).toBeGreaterThan(0);
+    expect(state.expected).toEqual(['PA', 'VOU']);
+    expect(state.comparison).not.toBeNull();
+  });
+
+  it('keeps the scale and the melody it is given, for its context', async () => {
+    const { page, fixture, settings } = setUp();
+    await settled(fixture, page);
+
+    page.selectMode(page.modes[2]);
+    expect(page.state().startPhthong).not.toBeNull();
+    expect(settings.saveScale).toHaveBeenLastCalledWith(
+      'recording:content://doc/a.flac',
+      'third',
+      page.state().startPhthong,
+    );
+    page.addExpected('GA');
+    page.addExpected('DI');
+    page.removeLastExpected();
+    expect(settings.saveExpected).toHaveBeenLastCalledWith('recording:content://doc/a.flac', ['GA']);
+    expect(page.state().comparison?.expected).toEqual(['GA']);
+  });
+
+  it('says a recording failed, and tries again on retry', async () => {
+    let fail = true;
+    const { page, fixture, analyzer } = setUp({
+      track: async () => {
+        if (fail) throw new Error('DECODE_FAILED');
+        return steady(220, 2);
+      },
+    });
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    await settled(fixture, page);
+    expect(page.state().status).toBe('FAILED');
+
+    fail = false;
+    page.retry();
+    await vi.waitFor(() => expect(page.state().status).toBe('READY'));
+    expect(analyzer.track).toHaveBeenCalledTimes(2);
+  });
+
+  it('stops the analysis when the page closes, and shows no failure for it', async () => {
+    let signal: AbortSignal | undefined;
+    const { page, fixture } = setUp({
+      track: (...args: unknown[]) =>
+        new Promise((_, reject) => {
+          signal = args[2] as AbortSignal;
+          signal.addEventListener('abort', () => reject(new AnalysisAborted()));
+        }),
+    });
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(signal).toBeDefined());
+
+    fixture.destroy();
+    await fixture.whenStable();
+
+    expect(signal?.aborted).toBe(true);
+    expect(page.state().status).toBe('DECODING');
+  });
+
+  it('writes times as m:ss', () => {
+    expect(analysisClock(0)).toBe('0:00');
+    expect(analysisClock(65_400)).toBe('1:05');
+  });
+});

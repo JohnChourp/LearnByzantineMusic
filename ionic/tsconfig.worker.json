@@ -1,0 +1,10 @@
+/* Type-checks the Web Workers (`*.worker.ts`): the worker scope, not the DOM (ClickUp 1amndjntq9a, PR 4b). */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/worker",
+    "lib": ["es2022", "webworker"],
+    "types": []
+  },
+  "include": ["src/**/*.worker.ts"]
+}
