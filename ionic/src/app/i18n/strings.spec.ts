@@ -1,4 +1,5 @@
 import { formatAndroid } from './android-format';
+import { PORT_STRINGS } from './port-strings';
 import el from './strings/el.json';
 import en from './strings/en.json';
 
@@ -50,5 +51,15 @@ describe('the app texts from strings.xml', () => {
     expect(el['weekly_mode_calendar_celebration_extra_row']).toBe('• %1$s\n %2$s');
     expect(en['duotrio_tip_body']).toContain('"1-2" for disimos');
     expect(el['analysis_steps_up']).toEqual({ one: '%d σκαλί πάνω', other: '%d σκαλιά πάνω' });
+  });
+});
+
+describe('the texts of the port itself', () => {
+  it('are in both languages and never stand in for a native key', () => {
+    expect(Object.keys(PORT_STRINGS.en)).toEqual(Object.keys(PORT_STRINGS.el));
+    for (const key of Object.keys(PORT_STRINGS.el)) {
+      expect(key).toMatch(/^port_/);
+      expect(key in el).toBe(false);
+    }
   });
 });

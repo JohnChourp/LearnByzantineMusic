@@ -8,6 +8,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/home/home.page').then((m) => m.HomePage),
   },
   {
+    // A theory page under «8 Ήχοι» (ClickUp 1amndjntq9b): ?path= is the trail that led here, ?q= the search.
+    path: 'theory/:key',
+    loadComponent: () => import('./pages/theory-topic/theory-topic.page').then((m) => m.TheoryTopicPage),
+  },
+  {
     // The look of subtask 04 (ClickUp 1amndjntq98) in one page, to set beside the native app.
     path: 'showcase',
     loadComponent: () => import('./pages/showcase/showcase.page').then((m) => m.ShowcasePage),

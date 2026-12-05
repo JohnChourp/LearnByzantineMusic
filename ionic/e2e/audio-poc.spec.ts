@@ -3,11 +3,11 @@ import { expect, test } from '@playwright/test';
 // The audio PoC of subtask 02 (ClickUp 1amndjntq96) in desktop Chromium: the worklets load, a touch
 // sounds and is timed, the metronome runs on the audio clock, and the results export as JSON. The real
 // numbers come from the phones; this only proves the page works end to end.
-test('the audio PoC opens from home, plays, times and exports', async ({ page }) => {
+test('the audio PoC opens, plays, times and exports', async ({ page }) => {
   // The first-launch language choice is done (ClickUp 1amndjntq98); it is tested in app.spec.ts.
   await page.addInitScript(() => localStorage.setItem('CapacitorStorage.app_language_onboarding_completed', 'true'));
-  await page.goto('/');
-  await page.getByTestId('open-audio-poc').click();
+  // Debug builds only, and not from the home, which is the native one (ClickUp 1amndjntq9b).
+  await page.goto('/poc/audio');
   await expect(page.getByTestId('poc-platform')).toBeVisible();
 
   // The first press starts the audio, whose output clock has no valid timestamp yet, so it records no

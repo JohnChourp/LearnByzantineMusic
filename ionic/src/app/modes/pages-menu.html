@@ -1,0 +1,36 @@
+<ion-content>
+  <div class="pages-menu">
+    <h2 class="pages-menu__title" id="pages-menu-title">{{ 'eight_modes_navigation_menu_title' | transloco }}</h2>
+    <input
+      type="text"
+      class="lbm-search-field pages-menu__search"
+      data-testid="pages-menu-search"
+      enterkeyhint="search"
+      [attr.aria-label]="'eight_modes_navigation_search_hint' | transloco"
+      [placeholder]="'eight_modes_navigation_search_hint' | transloco"
+      [value]="query()"
+      (input)="search($any($event.target).value)"
+    />
+    <ul class="pages-menu__rows" aria-labelledby="pages-menu-title">
+      @for (entry of visible(); track entry.key) {
+      <li>
+        <button
+          type="button"
+          class="pages-menu__row"
+          [class.pages-menu__row--selected]="isSelected(entry)"
+          [attr.aria-current]="isSelected(entry) ? 'page' : null"
+          [attr.data-testid]="'pages-menu-row-' + entry.key"
+          (click)="choose(entry)"
+        >
+          @if (isSelected(entry)) { {{ 'eight_modes_navigation_selected_template' | transloco: { args: [entry.title] }
+          }} } @else { {{ entry.title }} }
+        </button>
+      </li>
+      } @empty {
+      <li class="pages-menu__empty" data-testid="pages-menu-empty">
+        {{ 'eight_modes_navigation_no_results' | transloco }}
+      </li>
+      }
+    </ul>
+  </div>
+</ion-content>

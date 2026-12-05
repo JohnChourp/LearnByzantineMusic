@@ -1,0 +1,29 @@
+/**
+ * Each lesson's title and page, by its home-tile id (the ids of `LEARNING_PATH_STEP_IDS`), ported from the native
+ * `LessonScreens` (ClickUp 1amndjntq9b): the home and the daily session read it here, so they never disagree about
+ * which page a lesson is. A null route is a page that a later PR of subtask 07 brings: until then it says «σύντομα».
+ */
+export interface LessonScreen {
+  /** The string key of its title. */
+  readonly title: string;
+  readonly route: string | null;
+}
+
+export const LESSON_SCREENS: Readonly<Record<string, LessonScreen>> = {
+  phthongs_names: { title: 'phthongs_names', route: null },
+  duotrioquatro: { title: 'duotrioquatro', route: null },
+  ascents: { title: 'ascents', route: null },
+  descents: { title: 'descents', route: null },
+  climbing_compositions: { title: 'climbing_compositions', route: null },
+  quality: { title: 'quality', route: null },
+  time: { title: 'time', route: null },
+  testimonies: { title: 'testimonies', route: null },
+  eight_modes: { title: 'eight_modes_open', route: null },
+};
+
+/** The lesson [id]; an unknown id is a bug, so it throws. */
+export function lessonScreen(id: string): LessonScreen {
+  const lesson = LESSON_SCREENS[id];
+  if (!lesson) throw new Error(`No lesson "${id}"`);
+  return lesson;
+}
