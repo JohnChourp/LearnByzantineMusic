@@ -3,7 +3,7 @@ import { Capacitor } from '@capacitor/core';
 import { ModalController, NavController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 
-import { ComingSoon } from '../coming-soon';
+import { EIGHT_MODES_ROUTE } from '../learning/lesson-screens';
 import { buildNavigationEntries } from '../logic/modes/navigation-search';
 import { pathForMenuTopic } from '../logic/modes/theory-topics';
 
@@ -28,7 +28,6 @@ export class TheoryNavigation {
   private readonly nav = inject(NavController);
   private readonly transloco = inject(TranslocoService);
   private readonly favorites = inject(TheoryFavorites);
-  private readonly comingSoon = inject(ComingSoon);
   /** The menu being opened or shown, till it closes. */
   private menu: Promise<void> | null = null;
 
@@ -73,8 +72,7 @@ export class TheoryNavigation {
     if (role !== 'choose' || !data) return;
     const topicKey = data.entry.topicKey ?? null;
     if (topicKey === null) {
-      // The «8 Ήχοι» page comes in PR 5 of subtask 07.
-      if (canOpenEightModesHome) await this.comingSoon.show();
+      if (canOpenEightModesHome) await this.nav.navigateForward(EIGHT_MODES_ROUTE);
       return;
     }
     if (topicKey === selectedTopicKey) return;

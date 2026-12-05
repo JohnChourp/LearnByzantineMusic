@@ -32,6 +32,7 @@ import {
 
 import { ComingSoon } from '../../coming-soon';
 import { LearningProgress } from '../../learning/learning-progress';
+import { EIGHT_MODES_ROUTE } from '../../learning/lesson-screens';
 import { type ToneAnnouncement, toneAnnouncementNow } from '../../logic/calendar/tone-announcement';
 import { isLearningPathStep } from '../../logic/learning/learning-path';
 import type { PracticeSummary } from '../../logic/practice/practice-summary';
@@ -164,7 +165,12 @@ export class HomePage implements OnDestroy {
     void this.navigation.showMenu(null, true);
   }
 
-  /** The tone card's buttons and the day's session: their screens come later in subtask 07 and after it. */
+  /** «Άνοιξε στους 8 Ήχους»: the page on the tone of the week, for this opening only (it saves no mode). */
+  openEightModes(modeKey: string): void {
+    void this.nav.navigateForward(EIGHT_MODES_ROUTE, { queryParams: { mode: modeKey } });
+  }
+
+  /** The Anastasimatarion and the day's session: their screens come later in subtask 07 and after it. */
   later(): void {
     void this.comingSoon.show();
   }

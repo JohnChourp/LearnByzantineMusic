@@ -37,10 +37,10 @@ test('the home shows the tone of the week, the day’s practice and where the pa
 });
 
 test('a screen of a later subtask says «Σύντομα» and counts nothing done', async ({ page }) => {
-  // «8 Ήχοι» comes last in subtask 07, so this tile stays «Σύντομα» the longest.
+  // Every lesson has its page now; the practice tools come in later subtasks.
   await openHome(page);
-  await expect(page.getByTestId('home-tile-eight_modes')).toContainText('Σύντομα');
-  await page.getByTestId('home-tile-eight_modes').click();
+  await expect(page.getByTestId('home-tile-melody_trainer')).toContainText('Σύντομα');
+  await page.getByTestId('home-tile-melody_trainer').click();
   await expect(page.locator('ion-toast')).toContainText('Σύντομα');
   expect(await page.evaluate((key) => localStorage.getItem(key), `${PREFIX}learning_completed_step_ids`)).toBeNull();
   await expect(page.getByTestId('home-path-step')).toHaveText('Βήμα 1 από 9');

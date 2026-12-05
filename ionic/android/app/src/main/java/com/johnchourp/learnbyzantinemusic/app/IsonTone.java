@@ -67,38 +67,46 @@ final class IsonTone {
 
     /** Writes the next {@code out.length} 16-bit samples at {@code level} (0 … 1) of the ison amplitude. */
     void render(short[] out, double level) {
+        double amplitude = Short.MAX_VALUE * level;
+        for (int i = 0; i < out.length; i++) {
+            double value = next() * amplitude;
+            out[i] = (short) Math.max(Short.MIN_VALUE, Math.min(Short.MAX_VALUE, Math.round(value)));
+        }
+    }
+
+    /**
+     * The next sample, at the ison amplitude ({@link #AMPLITUDE}) with its attack, for a player that mixes it with
+     * others: the touch tones fade one out under the next ({@code TouchTonePlayerPlugin}).
+     */
+    double next() {
         double requested = requestedHz;
         if (requested != glideToHz) {
             glideFromHz = currentHz;
             glideToHz = requested;
             glideSample = 0;
         }
-        double amplitude = Short.MAX_VALUE * AMPLITUDE * level;
-        for (int i = 0; i < out.length; i++) {
-            if (glideSample < glideSamples) {
-                glideSample++;
-                currentHz = glideSample == glideSamples
-                        ? glideToHz
-                        : glideFromHz * Math.pow(glideToHz / glideFromHz, (double) glideSample / glideSamples);
-                increment = TWO_PI * currentHz / sampleRate;
-            }
-            double vibrato = vibratoDepthCents <= 0 ? 1 : Math.pow(2, Math.sin(vibratoPhase) * vibratoDepthCents / 1200);
-            phase += increment * vibrato;
-            if (phase >= TWO_PI) {
-                phase -= TWO_PI;
-            }
-            double mixed = 0;
-            for (double[] h : harmonics) {
-                mixed += Math.sin(phase * h[0]) * h[1];
-            }
-            double attack = sampleCounter < attackSamples ? (double) sampleCounter / attackSamples : 1;
-            double value = mixed / harmonicGainSum * amplitude * attack;
-            out[i] = (short) Math.max(Short.MIN_VALUE, Math.min(Short.MAX_VALUE, Math.round(value)));
-            sampleCounter++;
-            vibratoPhase += vibratoIncrement;
-            if (vibratoPhase >= TWO_PI) {
-                vibratoPhase -= TWO_PI;
-            }
+        if (glideSample < glideSamples) {
+            glideSample++;
+            currentHz = glideSample == glideSamples
+                    ? glideToHz
+                    : glideFromHz * Math.pow(glideToHz / glideFromHz, (double) glideSample / glideSamples);
+            increment = TWO_PI * currentHz / sampleRate;
         }
+        double vibrato = vibratoDepthCents <= 0 ? 1 : Math.pow(2, Math.sin(vibratoPhase) * vibratoDepthCents / 1200);
+        phase += increment * vibrato;
+        if (phase >= TWO_PI) {
+            phase -= TWO_PI;
+        }
+        double mixed = 0;
+        for (double[] h : harmonics) {
+            mixed += Math.sin(phase * h[0]) * h[1];
+        }
+        double attack = sampleCounter < attackSamples ? (double) sampleCounter / attackSamples : 1;
+        sampleCounter++;
+        vibratoPhase += vibratoIncrement;
+        if (vibratoPhase >= TWO_PI) {
+            vibratoPhase -= TWO_PI;
+        }
+        return mixed / harmonicGainSum * AMPLITUDE * attack;
     }
 }
