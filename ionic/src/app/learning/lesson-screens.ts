@@ -12,9 +12,9 @@ export interface LessonScreen {
 export const LESSON_SCREENS: Readonly<Record<string, LessonScreen>> = {
   phthongs_names: { title: 'phthongs_names', route: '/lessons/phthongs-names' },
   duotrioquatro: { title: 'duotrioquatro', route: null },
-  ascents: { title: 'ascents', route: null },
-  descents: { title: 'descents', route: null },
-  climbing_compositions: { title: 'climbing_compositions', route: null },
+  ascents: { title: 'ascents', route: '/lessons/ascents' },
+  descents: { title: 'descents', route: '/lessons/descents' },
+  climbing_compositions: { title: 'climbing_compositions', route: '/lessons/climbing-compositions' },
   quality: { title: 'quality', route: '/lessons/quality' },
   time: { title: 'time', route: null },
   testimonies: { title: 'testimonies', route: '/lessons/testimonies' },

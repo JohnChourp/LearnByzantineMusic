@@ -26,6 +26,20 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/lessons/quality/quality.page').then((m) => m.QualityPage),
   },
   {
+    path: 'lessons/ascents',
+    loadComponent: () => import('./pages/lessons/intervals/intervals.page').then((m) => m.IntervalsPage),
+    data: { direction: 'UP' },
+  },
+  {
+    path: 'lessons/descents',
+    loadComponent: () => import('./pages/lessons/intervals/intervals.page').then((m) => m.IntervalsPage),
+    data: { direction: 'DOWN' },
+  },
+  {
+    path: 'lessons/climbing-compositions',
+    loadComponent: () => import('./pages/lessons/climbing/climbing.page').then((m) => m.ClimbingPage),
+  },
+  {
     // The look of subtask 04 (ClickUp 1amndjntq98) in one page, to set beside the native app.
     path: 'showcase',
     loadComponent: () => import('./pages/showcase/showcase.page').then((m) => m.ShowcasePage),

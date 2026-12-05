@@ -1,7 +1,7 @@
 import { type Page, expect, test } from '@playwright/test';
 
-// The lessons of subtask 07's PR 2 (ClickUp 1amndjntq9b), against the native `PhthongsNamesScreen`,
-// `TestimoniesScreen` and `QualityScreen`.
+// The lessons of subtask 07 (ClickUp 1amndjntq9b), against the native `PhthongsNamesScreen`, `TestimoniesScreen`,
+// `QualityScreen` (PR 2), `AscentsScreen`, `DescentsScreen` and `ClimbingCompositionsScreen` (PR 3).
 const PREFIX = 'CapacitorStorage.';
 
 async function seed(page: Page): Promise<void> {
@@ -109,12 +109,104 @@ test('«Ποιότητος» has the eight signs, their highlighted glyphs, and 
   await expect(lesson.getByTestId('quality-sign-ENDOFONON').getByTestId('quality-nasal-hint')).toBeVisible();
 });
 
+test('«Ανιόντες» opens from its tile; the ladder climbs by the picked character, and each leap shows its forms', async ({
+  page,
+}) => {
+  await seed(page);
+  await page.goto('/');
+  await page.getByTestId('home-tile-ascents').click();
+  const lesson = page.locator('app-intervals');
+  await expect(lesson.getByTestId('lesson-title')).toHaveText('Ανιόντες');
+  expect(await page.evaluate((key) => localStorage.getItem(key), `${PREFIX}learning_completed_step_ids`)).toContain(
+    'ascents',
+  );
+
+  // The Ολίγον first: +1.
+  const characters = lesson.getByTestId('interval-characters').locator('button');
+  await expect(characters).toHaveText(['Ίσον', 'Ολίγον', 'Πεταστή', 'Κεντήματα', 'Κέντημα', 'Υψηλή']);
+  await expect(characters.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await expect(lesson.getByTestId('interval-caption')).toHaveText('Το «Ολίγον» ανεβάζει τη φωνή κατά +1 φωνή.');
+
+  // The Υψηλή lifts the marker four rungs; the Ίσον keeps the same φωνή.
+  await characters.nth(5).click();
+  await expect(lesson.getByTestId('interval-caption')).toHaveText('Το «Υψηλή» ανεβάζει τη φωνή κατά +4 φωνές.');
+  await expect(lesson.locator('.ladder__label--lit')).toHaveCount(5);
+  await expect(lesson.getByTestId('interval-marker')).toHaveAttribute('style', /--at: 185px/);
+  await characters.nth(0).click();
+  await expect(lesson.getByTestId('interval-caption')).toHaveText('Το «Ίσον» κρατάει την ίδια φωνή.');
+  await expect(lesson.locator('.ladder__label--lit')).toHaveCount(1);
+
+  // Six simple characters, the Ίσον with a 0 badge.
+  await expect(lesson.locator('.simple__badge')).toHaveText(['0', '+1', '+1', '+1', '+2', '+4']);
+  await expect(lesson.getByRole('img', { name: 'Νεύμα: Υψηλή' })).toBeVisible();
+
+  // +2 has three forms, the others two, each named for a screen reader.
+  const leaps = lesson.getByTestId('interval-leaps').locator('button');
+  await expect(leaps).toHaveCount(13);
+  await expect(lesson.getByTestId('interval-leap-form')).toHaveCount(3);
+  await leaps.nth(12).click();
+  await expect(lesson.getByTestId('interval-leap-value')).toHaveText('+14 φωνές');
+  await expect(lesson.getByTestId('interval-leap-form')).toHaveCount(2);
+  await expect(lesson.locator('.leaps__base')).toHaveText(['με Ολίγον', 'με Πεταστή']);
+  await expect(lesson.getByRole('img', { name: 'Νεύματα για ανάβαση +14 φωνές' })).toHaveCount(2);
+});
+
+test('«Κατιόντες» drops from the start, and each fall has one form', async ({ page }) => {
+  await seed(page);
+  await page.goto('/lessons/descents');
+  const lesson = page.locator('app-intervals');
+  await expect(lesson.getByTestId('lesson-title')).toHaveText('Κατιόντες');
+  await expect(lesson.locator('.ladder__label').first()).toHaveText('Αφετηρία');
+  await expect(lesson.getByTestId('interval-caption')).toHaveText('Το «Απόστροφος» κατεβάζει τη φωνή κατά -1 φωνή.');
+
+  await lesson.getByTestId('interval-characters').locator('button').nth(3).click();
+  await expect(lesson.getByTestId('interval-caption')).toHaveText('Το «Χαμηλή» κατεβάζει τη φωνή κατά -4 φωνές.');
+  await expect(lesson.locator('.ladder__label--lit')).toHaveCount(5);
+  await expect(lesson.locator('.simple__badge')).toHaveText(['-1', '-2', '-2', '-4']);
+
+  const leaps = lesson.getByTestId('interval-leaps').locator('button');
+  await expect(leaps).toHaveCount(11);
+  await leaps.nth(10).click();
+  await expect(lesson.getByTestId('interval-leap-value')).toHaveText('-12 φωνές');
+  await expect(lesson.getByTestId('interval-leap-form')).toHaveCount(1);
+  await expect(lesson.getByRole('img', { name: 'Νεύματα για κατάβαση -12 φωνές' })).toBeVisible();
+});
+
+test('«Συνθέσεις ανάβασης»: the legend, eleven compositions that open into their neumes, and the δίγοργον in thirds', async ({
+  page,
+}) => {
+  await seed(page);
+  await page.goto('/lessons/climbing-compositions');
+  const lesson = page.locator('app-climbing');
+  await expect(lesson.getByTestId('lesson-title')).toHaveText('Συνθέσεις ανάβασης');
+  await expect(lesson.getByTestId('climbing-legend').locator('li')).toHaveCount(9);
+  await expect(lesson.getByRole('img', { name: 'Νεύμα: Δίγοργον' })).toBeVisible();
+  await expect(lesson.getByTestId('climbing-simple').getByTestId('climbing-row')).toHaveCount(5);
+  await expect(lesson.getByTestId('climbing-gorgo').getByTestId('climbing-row')).toHaveCount(5);
+  await expect(lesson.getByTestId('climbing-digorgo').getByTestId('climbing-row')).toHaveCount(1);
+  await expect(lesson.getByTestId('climbing-timing').locator('.timing__chip')).toHaveText(['⅓', '⅔', '⅓', '⅓', '⅓']);
+
+  // The reveal runs again on a fresh diagram: by the section's replay and by a key on the row.
+  const gorgo = lesson.getByTestId('climbing-gorgo');
+  const equals = gorgo.getByTestId('climbing-equals').first();
+  const mark = () => equals.evaluate((el) => el.setAttribute('data-old', ''));
+  await mark();
+  await gorgo.getByTestId('climbing-replay').click();
+  await expect(equals).not.toHaveAttribute('data-old');
+  await mark();
+  await gorgo.getByTestId('climbing-row').first().press('Enter');
+  await expect(equals).not.toHaveAttribute('data-old');
+});
+
 test('the lesson controls are a finger wide', async ({ page }) => {
   await seed(page);
   for (const [path, selector] of [
     ['/lessons/phthongs-names', 'app-phthongs-names button'],
     ['/lessons/testimonies', 'app-testimonies .column, app-testimonies [data-testid="lesson-back"]'],
     ['/lessons/quality', 'app-quality button'],
+    ['/lessons/ascents', 'app-intervals button'],
+    ['/lessons/descents', 'app-intervals button'],
+    ['/lessons/climbing-compositions', 'app-climbing button'],
   ] as const) {
     await page.goto(path);
     for (const control of await page.locator(selector).all()) {
