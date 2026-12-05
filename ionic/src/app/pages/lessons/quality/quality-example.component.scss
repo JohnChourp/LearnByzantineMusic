@@ -34,11 +34,6 @@
   color: var(--lbm-accent-green-content);
 }
 
-.example__diagram {
-  // The «=» shows in the first third of the reveal and part i in its i-th share of it, as the native tween.
-  --ease: cubic-bezier(0.4, 0, 0.2, 1);
-}
-
 .example__tile {
   display: flex;
   flex: none;
@@ -55,12 +50,14 @@
   color: var(--lbm-text-secondary);
 }
 
+// The «=» shows by ⅓ of the eased reveal and part i between its i-th and next share, as the native tween
+// (`revealSchedule` gives the moments).
 .example__equals {
   flex: none;
   padding: 0 10px;
   color: var(--lbm-brown);
   font-weight: 700;
-  animation: equals calc(var(--reveal-ms) / 3) var(--ease) both;
+  animation: equals var(--equals-ms) linear both;
 }
 
 @keyframes equals {
@@ -71,8 +68,7 @@
 }
 
 .example__part {
-  animation: part calc(var(--reveal-ms) / var(--parts)) var(--ease) calc(var(--reveal-ms) * var(--part) / var(--parts))
-    both;
+  animation: part var(--part-ms) linear var(--part-delay) both;
 }
 
 @keyframes part {

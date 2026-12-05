@@ -1,0 +1,140 @@
+<ion-content class="lesson-page">
+  <app-lesson-hero [heading]="p" [subheading]="p + '_subtitle'" [icon]="lesson.icon" />
+
+  <div class="lesson-column">
+    <section class="lesson-card lesson-appear" style="--appear-delay: 60ms">
+      <h2 class="lbm-title-medium lesson-card__title">{{ p + '_concept_title' | transloco }}</h2>
+      <p class="lbm-body-medium lesson-text">{{ p + '_concept_body' | transloco }}</p>
+    </section>
+
+    <section class="lesson-card lesson-appear" style="--appear-delay: 140ms">
+      <h2 class="lbm-title-medium lesson-card__title">{{ p + '_interactive_title' | transloco }}</h2>
+      <p class="lbm-body-medium lesson-text">{{ p + '_interactive_hint' | transloco }}</p>
+      <div class="lesson-scroll-row chips chips--first" data-testid="interval-characters">
+        @for (c of lesson.characters; track c.neume) {
+        <button
+          type="button"
+          class="lesson-chip lbm-title-medium chip"
+          [attr.aria-pressed]="picked() === c"
+          (click)="pick(c)"
+        >
+          {{ name(c.neume) | transloco }}
+        </button>
+        }
+      </div>
+      <div class="ladder" [class.ladder--down]="!up" [style.--rung.px]="rungPx" data-testid="interval-ladder">
+        <div class="ladder__rail" aria-hidden="true" [style.height.px]="trackPx">
+          <span class="ladder__guide"></span>
+          <span class="ladder__fill" [style.height.px]="fillPx()"></span>
+          @for (level of rungs; track level) {
+          <span class="ladder__tick" [class.ladder__tick--lit]="lit(level)" [style.--at.px]="tickAt(level)"></span>
+          }
+          <span class="ladder__marker" data-testid="interval-marker" [style.--at.px]="markerAt()"></span>
+        </div>
+        <ul class="ladder__labels" [style.height.px]="trackPx">
+          @for (level of rungs; track level) {
+          <li class="lbm-title-medium ladder__label" [class.ladder__label--lit]="lit(level)">
+            {{ rungLabel(level) | transloco }}
+          </li>
+          }
+        </ul>
+      </div>
+      <p class="lbm-body-medium lesson-text caption" data-testid="interval-caption">
+        {{ caption() | transloco: { args: [name(picked().neume) | transloco, label(picked().voices) | transloco] } }}
+      </p>
+      <button type="button" class="lbm-label-large replay" data-testid="interval-replay" (click)="run()">
+        <ion-icon name="refresh" aria-hidden="true"></ion-icon>{{ p + '_replay' | transloco }}
+      </button>
+    </section>
+
+    <section class="lesson-card lesson-appear" style="--appear-delay: 220ms">
+      <h2 class="lbm-title-medium lesson-card__title">{{ p + '_simple_title' | transloco }}</h2>
+      <p class="lbm-body-medium lesson-text">{{ p + '_simple_intro' | transloco }}</p>
+      <ul class="simple" data-testid="interval-simple">
+        @for (c of lesson.characters; track c.neume) {
+        <li>
+          <div class="simple__head">
+            <span class="lbm-title-medium simple__badge" [class.simple__badge--zero]="c.voices === 0"
+              >{{ badge(c.voices) }}</span
+            >
+            <span class="lbm-title-medium simple__name">{{ name(c.neume) | transloco }}</span>
+            <span class="lbm-title-medium simple__voices">{{ label(c.voices) | transloco }}</span>
+          </div>
+          @if (c.definition; as definition) {
+          <p class="lbm-body-medium lesson-text simple__definition">{{ definition | transloco }}</p>
+          }
+          <span class="simple__frame">
+            <img
+              [src]="src(c.neume)"
+              [alt]="description(c.neume) | transloco: { args: [name(c.neume) | transloco] }"
+              [style.width.px]="c.width * 2"
+              [style.height.px]="c.height * 2"
+            />
+          </span>
+        </li>
+        }
+      </ul>
+    </section>
+
+    <section class="lesson-card lesson-appear" style="--appear-delay: 300ms">
+      <h2 class="lbm-title-medium lesson-card__title">{{ lesson.leapsTitle | transloco }}</h2>
+      <p class="lbm-body-medium lesson-text">{{ p + '_leaping_intro' | transloco }}</p>
+      <p class="lbm-label-large leaps__label leaps__label--pick">{{ p + '_leaping_pick' | transloco }}</p>
+      <div class="lesson-scroll-row chips" data-testid="interval-leaps">
+        @for (l of lesson.leaps; track l.voices) {
+        <button
+          type="button"
+          class="lesson-chip lbm-title-medium chip"
+          [attr.aria-pressed]="leapIndex() === $index"
+          (click)="leapIndex.set($index)"
+        >
+          {{ (up ? '+' : '-') + l.voices }}
+        </button>
+        }
+      </div>
+      @let current = leap(); @for (run of [leapIndex()]; track run) {
+      <div class="meter" aria-hidden="true">
+        <span class="meter__fill" [style.--to]="current.voices / lesson.leapMax"></span>
+      </div>
+      }
+      <span class="lbm-title-medium meter__value" data-testid="interval-leap-value"
+        >{{ label(current.voices) | transloco }}</span
+      >
+      <p class="lbm-label-large leaps__label">{{ p + '_leaping_forms_title' | transloco }}</p>
+      @if (up) {
+      <div class="lesson-scroll-row leaps__forms">
+        @for (f of current.forms; track $index) {
+        <div class="leaps__form leaps__form--fixed" data-testid="interval-leap-form">
+          <span class="leaps__paper">
+            <app-neume-stack
+              [form]="f"
+              [label]="lesson.leapLabel | transloco: { args: [label(current.voices) | transloco] }"
+            />
+          </span>
+          <span class="lbm-label-large lesson-text leaps__base"
+            >{{ 'ascents_base' | transloco: { args: [base(f) | transloco] } }}</span
+          >
+        </div>
+        }
+      </div>
+      } @else {
+      <div class="leaps__form" data-testid="interval-leap-form">
+        <span class="leaps__paper">
+          <app-neume-stack
+            [form]="current.forms[0]"
+            [label]="lesson.leapLabel | transloco: { args: [label(current.voices) | transloco] }"
+          />
+        </span>
+      </div>
+      }
+    </section>
+
+    <section class="lesson-card lesson-appear" style="--appear-delay: 380ms">
+      <h2 class="lbm-title-medium lesson-card__title">{{ p + '_tip_title' | transloco }}</h2>
+      <p class="tip">
+        <ion-icon name="sparkles" aria-hidden="true"></ion-icon>
+        <span class="lbm-body-medium lesson-text">{{ p + '_tip_body' | transloco }}</span>
+      </p>
+    </section>
+  </div>
+</ion-content>

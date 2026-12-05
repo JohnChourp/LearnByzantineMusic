@@ -1,0 +1,61 @@
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { IonContent, IonIcon } from '@ionic/angular';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { addIcons } from 'ionicons';
+import { barChart, refresh, sparkles } from 'ionicons/icons';
+
+import { LessonHeroComponent } from '../../../lessons/lesson-hero.component';
+import {
+  CLIMBING_LEGEND,
+  DIGORGO_COMPOSITIONS,
+  DIGORGO_TIMING_COMBINED,
+  DIGORGO_TIMING_PARTS,
+  GORGO_COMPOSITIONS,
+  SIMPLE_COMPOSITIONS,
+} from '../../../logic/theory/climbing-compositions';
+import { NEUMES, NEUME_KIND_DESCRIPTION, type Neume, neumeNameKey } from '../../../logic/theory/neume';
+import drawables from '../../../theme/drawables.json';
+
+import { ClimbingRowComponent } from './climbing-row.component';
+
+/**
+ * «Συνθέσεις ανάβασης», ported from the native `ClimbingCompositionsScreen` (ClickUp 1amndjntq9b): what a composition is,
+ * a legend of every sign, then the base compositions, the γοργόν and the δίγοργον, each written character opening into
+ * the simpler neumes it is read as, the δίγοργον's timing strip, and a tip. The native «Stairs» icon has no ionicon;
+ * the rising bars stand in for it.
+ */
+@Component({
+  selector: 'app-climbing',
+  standalone: true,
+  imports: [IonContent, IonIcon, TranslocoPipe, LessonHeroComponent, ClimbingRowComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './climbing.page.html',
+  styleUrl: './climbing.page.scss',
+})
+export class ClimbingPage {
+  readonly legend = CLIMBING_LEGEND;
+  readonly simple = SIMPLE_COMPOSITIONS;
+  readonly gorgo = GORGO_COMPOSITIONS;
+  readonly digorgo = DIGORGO_COMPOSITIONS;
+  readonly timingCombined = DIGORGO_TIMING_COMBINED;
+  readonly timingParts = DIGORGO_TIMING_PARTS;
+
+  readonly gorgoReplay = signal(0);
+  readonly digorgoReplay = signal(0);
+
+  constructor() {
+    addIcons({ barChart, refresh, sparkles });
+  }
+
+  name(neume: Neume): string {
+    return neumeNameKey(neume);
+  }
+
+  description(neume: Neume): string {
+    return NEUME_KIND_DESCRIPTION[NEUMES[neume].kind];
+  }
+
+  src(neume: Neume): string {
+    return (drawables as Record<string, { file: string }>)[NEUMES[neume].drawable].file;
+  }
+}
