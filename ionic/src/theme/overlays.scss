@@ -21,3 +21,14 @@ ion-alert .alert-wrapper .alert-input {
 ion-alert .alert-wrapper:focus {
   outline: none;
 }
+
+// The pages menu (`EightModesNavigation.showMenu`): a dialog of 94 % × 82 % of the screen, with 18 px corners and the
+// card's border.
+ion-modal.lbm-pages-menu {
+  --width: 94%;
+  --height: 82%;
+  --border-radius: 18px;
+  --border-width: 1px;
+  --border-style: solid;
+  --border-color: var(--lbm-outline);
+}

@@ -11,17 +11,19 @@ import {
 import { LANGUAGE_ENGLISH, LANGUAGE_GREEK } from '../settings/app-language';
 
 import { androidString, pluralQuantity } from './android-format';
+import { PORT_STRINGS } from './port-strings';
 
 /**
  * The texts ship inside the app, as the native resources do: each language is its own lazily loaded chunk,
- * generated from `strings.xml` by `scripts/convert-strings.mjs`, so nothing is fetched over the network.
+ * generated from `strings.xml` by `scripts/convert-strings.mjs`, so nothing is fetched over the network. The few
+ * texts of the port itself (`port-strings.ts`) are added to them.
  */
 @Injectable({ providedIn: 'root' })
 export class BundledStringsLoader implements TranslocoLoader {
-  getTranslation(lang: string): Promise<Translation> {
+  async getTranslation(lang: string): Promise<Translation> {
     return lang === LANGUAGE_ENGLISH
-      ? import('./strings/en.json').then((m) => m.default)
-      : import('./strings/el.json').then((m) => m.default);
+      ? { ...(await import('./strings/en.json')).default, ...PORT_STRINGS.en }
+      : { ...(await import('./strings/el.json')).default, ...PORT_STRINGS.el };
   }
 }
 

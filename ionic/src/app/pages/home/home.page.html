@@ -1,16 +1,154 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-title>LearnByzantineMusic</ion-title>
-  </ion-toolbar>
-</ion-header>
+<ion-content>
+  <header class="home-hero home-hero--top">
+    <div class="home-hero__badge" aria-hidden="true">
+      <ion-icon name="musical-note"></ion-icon>
+    </div>
+    <h1 class="lbm-headline-medium home-hero__title">{{ 'learn_byzantine_music' | transloco }}</h1>
+    <p class="lbm-body-medium home-hero__subtitle">{{ 'home_subtitle' | transloco }}</p>
+  </header>
 
-<ion-content class="ion-padding">
-  <p data-testid="skeleton-note">Ionic + Angular + Capacitor</p>
-  <ion-button data-testid="open-showcase" routerLink="/showcase">
-    {{ 'settings_font_size_preview_label' | transloco }}
-  </ion-button>
-  <ion-button data-testid="open-recordings" routerLink="/recordings">{{ 'recordings_open' | transloco }}</ion-button>
-  @if (showAudioPoc) {
-  <ion-button data-testid="open-audio-poc" routerLink="/poc/audio">PoC ήχου</ion-button>
-  }
+  <div class="home-column home-appear">
+    <button type="button" class="home-search" data-testid="home-search" (click)="openSearch()">
+      <ion-icon name="search" aria-hidden="true"></ion-icon>
+      <span class="lbm-body-medium">{{ 'home_search_theory_hint' | transloco }}</span>
+    </button>
+
+    @if (weeklyTone(); as tone) {
+    <section class="home-card" data-testid="home-weekly-tone">
+      <div class="home-card__head">
+        <ion-icon name="musical-note" aria-hidden="true"></ion-icon>
+        <h2 class="lbm-title-medium home-card__title">
+          @if (tone.headlineTone; as toneKey) { {{ tone.headline | transloco: { args: [toneKey | transloco] } }} } @else
+          { {{ tone.headline | transloco }} }
+        </h2>
+      </div>
+      @if (tone.vespersTone; as vespers) {
+      <p class="lbm-body-large home-card__line">
+        {{ 'home_weekly_tone_from_vespers' | transloco: { args: [vespers | transloco] } }}
+      </p>
+      }
+      <div class="home-card__actions">
+        @if (tone.openModeKey) {
+        <button type="button" class="home-button" data-testid="home-tone-open-modes" (click)="later()">
+          {{ 'home_weekly_tone_open_eight_modes' | transloco }}
+        </button>
+        }
+        <button
+          type="button"
+          class="home-button home-button--outlined"
+          data-testid="home-tone-anastasimatarion"
+          (click)="later()"
+        >
+          {{ 'anastasimatarion_title' | transloco }}
+        </button>
+      </div>
+    </section>
+    } @if (practice()) {
+    <section class="home-card" data-testid="home-daily-practice">
+      <div class="home-card__head">
+        <ion-icon name="body" aria-hidden="true"></ion-icon>
+        <h2 class="lbm-title-medium home-card__title">{{ 'practice_daily_title' | transloco }}</h2>
+      </div>
+      <p class="lbm-body-medium home-card__subtitle">{{ 'practice_daily_subtitle' | transloco }}</p>
+      @if (practiceLine(); as line) {
+      <p class="lbm-body-large home-card__line" data-testid="home-practice-status">
+        {{ line.key | transloco: { args: [line.streak] } }}
+      </p>
+      }
+      <div class="home-card__actions">
+        <button type="button" class="home-button" data-testid="home-practice-start" (click)="later()">
+          {{ 'learning_path_start' | transloco }}
+        </button>
+      </div>
+    </section>
+    } @if (learningPath(); as path) {
+    <section class="home-card" data-testid="home-learning-path">
+      <div class="home-card__head">
+        <ion-icon name="school" aria-hidden="true"></ion-icon>
+        <h2 class="lbm-title-medium home-card__title">{{ 'learning_path_title' | transloco }}</h2>
+        <span class="lbm-label-large home-card__step" data-testid="home-path-step">
+          {{ 'learning_path_step' | transloco: { args: [path.stepNumber, path.totalSteps] } }}
+        </span>
+      </div>
+      <p class="lbm-body-large home-card__line" data-testid="home-path-next">{{ path.next.title | transloco }}</p>
+      <div
+        class="home-progress"
+        role="progressbar"
+        aria-valuemin="0"
+        [attr.aria-valuemax]="path.totalSteps"
+        [attr.aria-valuenow]="path.completedCount"
+        [attr.aria-label]="'learning_path_title' | transloco"
+      >
+        <span class="home-progress__fill" [style.width.%]="(100 * path.completedCount) / path.totalSteps"></span>
+      </div>
+      <div class="home-card__actions">
+        <button type="button" class="home-button" data-testid="home-path-continue" (click)="open(path.next)">
+          <ion-icon name="play" aria-hidden="true"></ion-icon>
+          {{ (path.completedCount === 0 ? 'learning_path_start' : 'learning_path_continue') | transloco }}
+        </button>
+      </div>
+    </section>
+    } @for (section of sections; track section.title) {
+    <div class="section-header">
+      <h2 class="lbm-title-medium section-header__title" [id]="'section-' + section.title">
+        <span class="section-header__bar" aria-hidden="true"></span>{{ section.title | transloco }}
+      </h2>
+      @if (section.subtitle) {
+      <p class="lbm-body-medium section-header__subtitle">{{ section.subtitle | transloco }}</p>
+      }
+    </div>
+
+    @if (section.quantityInfo) {
+    <div class="quantity-info">
+      <button
+        type="button"
+        class="quantity-info__toggle"
+        data-testid="quantity-info-toggle"
+        [attr.aria-expanded]="quantityInfoOpen()"
+        aria-controls="quantity-info-body"
+        (click)="toggleQuantityInfo()"
+      >
+        <ion-icon name="information-circle" aria-hidden="true"></ion-icon>
+        <span class="lbm-title-medium">{{ 'quantity_characters' | transloco }}</span>
+        <ion-icon
+          name="chevron-down"
+          aria-hidden="true"
+          class="quantity-info__chevron"
+          [class.quantity-info__chevron--open]="quantityInfoOpen()"
+        ></ion-icon>
+      </button>
+      <div id="quantity-info-body" [hidden]="!quantityInfoOpen()">
+        <p class="lbm-body-medium quantity-info__definition">{{ 'quantity_characters_definition' | transloco }}</p>
+        <dl class="quantity-info__voices">
+          @for (voice of voices; track voice[0]) {
+          <div class="voice-row">
+            <dt class="lbm-label-large voice-row__label">{{ voice[0] | transloco }}</dt>
+            <dd class="lbm-body-medium voice-row__value">{{ voice[1] | transloco }}</dd>
+          </div>
+          }
+        </dl>
+      </div>
+    </div>
+    } @for (tile of section.tiles; track tile.id) {
+    <button
+      type="button"
+      class="nav-tile"
+      [attr.data-accent]="tile.accent"
+      [attr.data-testid]="'home-tile-' + tile.id"
+      (click)="open(tile)"
+    >
+      <span class="nav-tile__badge" aria-hidden="true"><ion-icon [name]="tile.icon"></ion-icon></span>
+      <span class="nav-tile__text">
+        <span class="lbm-title-medium nav-tile__title">{{ tile.title | transloco }}</span>
+        <span class="lbm-body-medium nav-tile__subtitle">{{ tile.subtitle | transloco }}</span>
+        @if (tile.route === null) {
+        <span class="lbm-label-large nav-tile__soon">{{ 'port_coming_soon' | transloco }}</span>
+        }
+      </span>
+      <ion-icon name="chevron-forward" aria-hidden="true" class="nav-tile__chevron"></ion-icon>
+    </button>
+    } }
+
+    <p class="lbm-body-medium home-footer">{{ 'powered_by_version' | transloco: { args: [version] } }}</p>
+  </div>
 </ion-content>

@@ -72,6 +72,7 @@ $elevation-2: 0 1px 3px rgb(0 0 0 / 0.18), 0 1px 2px rgb(0 0 0 / 0.12);
   text-align: start;
   align-items: center;
   gap: 10px;
+  min-height: 48px;
   margin-top: 14px;
   margin-bottom: 6px;
   padding: 12px 14px;
@@ -131,9 +132,13 @@ $elevation-2: 0 1px 3px rgb(0 0 0 / 0.18), 0 1px 2px rgb(0 0 0 / 0.12);
   gap: 10px;
 }
 
-// `NavTile`.
+// `NavTile`; on the home a button, in the showcase a list item.
 .nav-tile {
   display: flex;
+  width: 100%;
+  border: 0;
+  font: inherit;
+  text-align: start;
   align-items: center;
   gap: 14px;
   padding: 14px;
@@ -160,6 +165,16 @@ $elevation-2: 0 1px 3px rgb(0 0 0 / 0.18), 0 1px 2px rgb(0 0 0 / 0.12);
   &[data-accent='brown'] {
     --tile-container: var(--lbm-accent-brown-container);
     --tile-content: var(--lbm-accent-brown-content);
+  }
+
+  &[data-accent='orange'] {
+    --tile-container: var(--lbm-accent-orange-container);
+    --tile-content: var(--lbm-accent-orange-content);
+  }
+
+  &[data-accent='green'] {
+    --tile-container: var(--lbm-accent-green-container);
+    --tile-content: var(--lbm-accent-green-content);
   }
 }
 

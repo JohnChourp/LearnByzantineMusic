@@ -81,10 +81,12 @@ test('every control is at least 48 × 48 px to touch, at the smallest letters to
   );
 
   await page.goto('/');
-  await expect(page.getByTestId('open-showcase')).toBeVisible();
-  // Named for where it goes, on Ionic's inner link (a routerLink), which a screen reader reads.
-  await expect(page.getByTestId('open-showcase').getByRole('link', { name: 'Προεπισκόπηση' })).toBeVisible();
-  await expectTouchTargets(page.locator('ion-button'));
+  await expect(page.getByTestId('home-search')).toBeVisible();
+  await expectTouchTargets(page.locator('.home-search, .home-button, button.quantity-info__toggle, button.nav-tile'));
+
+  await page.goto('/theory/trochos');
+  await expect(page.getByTestId('theory-topic-title')).toBeVisible();
+  await expectTouchTargets(page.locator('.theory-topic__actions button'));
 });
 
 test('a press on a button reaches its own link, under the reach around it', async ({ page }) => {
@@ -93,7 +95,7 @@ test('a press on a button reaches its own link, under the reach around it', asyn
     PREFIX,
   );
   await page.goto('/');
-  await expect(page.getByTestId('open-showcase')).toBeVisible();
+  await expect(page.getByTestId('home-search')).toBeVisible();
   // A button with a plain link: only Ionic's inner <a> follows it.
   await page.evaluate(() => {
     const button = document.createElement('ion-button');
@@ -104,6 +106,7 @@ test('a press on a button reaches its own link, under the reach around it', asyn
   });
   const probe = page.getByTestId('link-probe');
   await expect(probe).toBeVisible();
+  await probe.scrollIntoViewIfNeeded();
   const centre = await probe.evaluate((element) => {
     const box = element.getBoundingClientRect();
     // The topmost element there, inside the button: its inner link, not the reach around it.

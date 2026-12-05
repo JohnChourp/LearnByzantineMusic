@@ -1,0 +1,98 @@
+import { type Page, expect, test } from '@playwright/test';
+
+// The home and the theory pages (ClickUp 1amndjntq9b), against the native `MainActivity`, `EightModesNavigation`
+// and `TheoryTopicActivity`.
+const PREFIX = 'CapacitorStorage.';
+
+async function openHome(page: Page, saved: Record<string, string> = {}): Promise<void> {
+  await page.addInitScript(
+    ([prefix, values]) => {
+      if (sessionStorage.getItem('seeded')) return;
+      sessionStorage.setItem('seeded', 'yes');
+      localStorage.setItem(`${prefix}app_language_onboarding_completed`, 'true');
+      for (const [key, value] of Object.entries(values)) localStorage.setItem(`${prefix}${key}`, value);
+    },
+    [PREFIX, saved] as const,
+  );
+  await page.goto('/');
+  await expect(page.getByTestId('home-search')).toBeVisible();
+}
+
+test('the home shows the tone of the week, the day’s practice and where the path stands', async ({ page }) => {
+  await openHome(page, { learning_completed_step_ids: '["phthongs_names","time"]' });
+
+  await expect(page.getByTestId('home-weekly-tone')).toBeVisible();
+  await expect(page.getByTestId('home-daily-practice')).toContainText('Πεντάλεπτο της ημέρας');
+  // No practice yet: no streak line.
+  await expect(page.getByTestId('home-practice-status')).toHaveCount(0);
+
+  // Jumped ahead to «Χρόνος»: the next step is the second, and two are done.
+  await expect(page.getByTestId('home-path-step')).toHaveText('Βήμα 2 από 9');
+  await expect(page.getByTestId('home-path-next')).toHaveText('Δίσημος, Τρίσημος, Τετράσημος');
+  await expect(page.locator('.home-progress')).toHaveAttribute('aria-valuenow', '2');
+  await expect(page.getByTestId('home-path-continue')).toContainText('Συνέχεια');
+
+  await expect(page.locator('button.nav-tile')).toHaveCount(17);
+  await expect(page.locator('.home-footer')).toHaveText(/^poweredby JohnChourp v\.\d+\.\d+\.\d+$/);
+});
+
+test('a screen of a later subtask says «Σύντομα» and counts nothing done', async ({ page }) => {
+  await openHome(page);
+  await expect(page.getByTestId('home-tile-ascents')).toContainText('Σύντομα');
+  await page.getByTestId('home-tile-ascents').click();
+  await expect(page.locator('ion-toast')).toContainText('Σύντομα');
+  expect(await page.evaluate((key) => localStorage.getItem(key), `${PREFIX}learning_completed_step_ids`)).toBeNull();
+  await expect(page.getByTestId('home-path-step')).toHaveText('Βήμα 1 από 9');
+});
+
+test('the theory search finds a page, opens it lit, stars it and follows its links', async ({ page }) => {
+  await openHome(page);
+  await page.getByTestId('home-search').click();
+  const search = page.getByTestId('pages-menu-search');
+  await expect(search).toBeFocused();
+  await expect(page.locator('.pages-menu__row')).toHaveCount(8);
+
+  await search.fill('ζζζ');
+  await expect(page.getByTestId('pages-menu-empty')).toHaveText('Δεν βρέθηκε σελίδα');
+  // Without its accents, as the native search.
+  await search.fill('σχημα τροχου');
+  await expect(page.locator('.pages-menu__row')).toHaveText(['Τροχός']);
+  await page.getByTestId('pages-menu-row-trochos').click();
+
+  // The page on top: during a transition the one under it is still there.
+  const shown = page.locator('app-theory-topic').last();
+  await expect(shown.getByTestId('theory-topic-title')).toHaveText('Τροχός');
+  await expect(shown.getByTestId('theory-topic-breadcrumb')).toHaveText('8 Ήχοι -> Τροχός');
+  await expect(shown.getByTestId('theory-topic-body').locator('mark')).toHaveText(['σχήμα τροχού']);
+
+  const star = shown.getByTestId('theory-topic-favorite');
+  await expect(star).toHaveText('☆');
+  await star.click();
+  await expect(star).toHaveText('★');
+  await expect(star).toHaveAttribute('aria-label', 'Αφαίρεση από τα αγαπημένα');
+  expect(await page.evaluate((key) => localStorage.getItem(key), `${PREFIX}favorite_topic_ids`)).toBe('["trochos"]');
+
+  // Starred first, after the «8 Ήχοι» row, and ticked as the page it was opened on.
+  await shown.getByTestId('theory-topic-menu').click();
+  await expect(page.locator('.pages-menu__row').nth(1)).toHaveText('✓ Τροχός');
+  // Its own row closes the menu and stays.
+  await page.locator('.pages-menu__row').nth(1).click();
+  await expect(page.locator('ion-modal')).toHaveCount(0);
+  await expect(shown.getByTestId('theory-topic-title')).toHaveText('Τροχός');
+
+  // A link goes one level deeper; back returns.
+  await shown.getByTestId('theory-topic-body').locator('[data-topic=pentachord_trochos]').click();
+  await expect(shown.getByTestId('theory-topic-title')).toHaveText('Το πεντάχορδον σύστημα ή τροχός');
+  await expect(shown.getByTestId('theory-topic-breadcrumb')).toHaveText(
+    '8 Ήχοι -> Τροχός -> Το πεντάχορδον σύστημα ή τροχός',
+  );
+  await shown.getByTestId('theory-topic-back').click();
+  await expect(shown.getByTestId('theory-topic-title')).toHaveText('Τροχός');
+});
+
+test('a hub page has no body card', async ({ page }) => {
+  await openHome(page);
+  await page.goto('/theory/scale');
+  await expect(page.getByTestId('theory-topic-title')).toHaveText('Κλίμαξ');
+  await expect(page.getByTestId('theory-topic-body')).toHaveCount(0);
+});
