@@ -1,7 +1,8 @@
 import { type Page, expect, test } from '@playwright/test';
 
 // The lessons of subtask 07 (ClickUp 1amndjntq9b), against the native `PhthongsNamesScreen`, `TestimoniesScreen`,
-// `QualityScreen` (PR 2), `AscentsScreen`, `DescentsScreen` and `ClimbingCompositionsScreen` (PR 3).
+// `QualityScreen` (PR 2), `AscentsScreen`, `DescentsScreen` and `ClimbingCompositionsScreen` (PR 3), `TimeScreen` and
+// `DuotrioquatroScreen` (PR 4).
 const PREFIX = 'CapacitorStorage.';
 
 async function seed(page: Page): Promise<void> {
@@ -198,6 +199,72 @@ test('«Συνθέσεις ανάβασης»: the legend, eleven compositions t
   await expect(equals).not.toHaveAttribute('data-old');
 });
 
+test('«Χαρακτήρες Χρόνου» opens from its tile; every example plays, lights its notes and stops', async ({ page }) => {
+  await seed(page);
+  await page.goto('/');
+  await page.getByTestId('home-tile-time').click();
+  const lesson = page.locator('app-time');
+  await expect(lesson.getByTestId('lesson-title')).toHaveText('Χαρακτήρες Χρόνου');
+  await expect(lesson.getByTestId('time-intro').getByTestId('time-symbol-row')).toHaveCount(4);
+  await expect(lesson.getByTestId('time-pauses').getByTestId('time-symbol-row')).toHaveCount(3);
+  await expect(lesson.getByTestId('time-card')).toHaveCount(8);
+  await expect(lesson.getByTestId('time-equation')).toHaveCount(11);
+  await expect(lesson.getByRole('img', { name: 'Νεύμα: Κλάσμα' })).toBeVisible();
+
+  // Γοργόν: ½ ½ = 1 χρόνο. «Άκου» turns into «Σταμάτα», lights the sounding note, and ends on its own.
+  const gorgo = lesson.getByTestId('time-card').first();
+  await expect(gorgo.locator('.chip')).toHaveText(['½', '½', '1 χρόνο']);
+  const listen = gorgo.getByTestId('time-listen');
+  await listen.click();
+  await expect(listen).toHaveAttribute('aria-pressed', 'true');
+  await expect(listen).toContainText('Σταμάτα');
+  await expect(gorgo.locator('.tile--lit')).toHaveCount(1);
+  await expect(listen).toContainText('Άκου', { timeout: 5000 });
+  await expect(gorgo.locator('.tile--lit')).toHaveCount(0);
+
+  // One example at a time: a row's «Άκου» stops the equation, and «Σταμάτα» stops the row.
+  await listen.click();
+  const klasma = lesson.getByTestId('time-row-listen').first();
+  await klasma.click();
+  await expect(listen).toHaveAttribute('aria-pressed', 'false');
+  await expect(klasma).toHaveAttribute('aria-label', 'Σταμάτα');
+  await klasma.click();
+  await expect(klasma).toHaveAttribute('aria-label', /^Άκου: /);
+});
+
+test('«Δίσημος, Τρίσημος, Τετράσημος»: the metronome counts the chosen grouping and keeps its switches', async ({
+  page,
+}) => {
+  await seed(page);
+  await page.goto('/');
+  await page.getByTestId('home-tile-duotrioquatro').click();
+  const lesson = page.locator('app-duotrioquatro');
+  await expect(lesson.getByTestId('lesson-title')).toHaveText('Δίσημος, Τρίσημος, Τετράσημος');
+  await expect(lesson.getByTestId('duotrio-concept').locator('.legend__badge')).toHaveCount(3);
+  await expect(lesson.getByTestId('duotrio-groupings').getByRole('img')).toHaveCount(3);
+
+  // Δίσημος first, two cells; Τρίσημος makes three, with the θέση lit.
+  await expect(lesson.getByTestId('beat-cell')).toHaveCount(2);
+  await lesson.getByTestId('duotrio-grouping').nth(1).click();
+  await expect(lesson.getByTestId('beat-cell')).toHaveCount(3);
+  await expect(lesson.getByTestId('beat-counter')).toHaveText('Χρόνος 1 από 3');
+  await expect(lesson.getByTestId('beat-tempo')).toHaveText('Ταχύτητα: 80 χτύποι/λεπτό');
+
+  // Playing, it counts on; a tap on a cell stops it on that χρόνος.
+  await lesson.getByTestId('beat-play').click();
+  await expect(lesson.getByTestId('beat-play')).toHaveAttribute('aria-label', 'Παύση');
+  await expect(lesson.getByTestId('beat-counter')).toHaveText('Χρόνος 2 από 3', { timeout: 5000 });
+  await lesson.getByTestId('beat-cell').nth(2).click();
+  await expect(lesson.getByTestId('beat-play')).toHaveAttribute('aria-label', 'Αναπαραγωγή');
+  await expect(lesson.getByTestId('beat-counter')).toHaveText('Χρόνος 3 από 3');
+
+  // «Πόδι» is kept under the native name.
+  await lesson.getByTestId('beat-foot').click();
+  await expect
+    .poll(() => page.evaluate((key) => localStorage.getItem(key), `${PREFIX}metronome_foot_mode`))
+    .toBe('true');
+});
+
 test('the lesson controls are a finger wide', async ({ page }) => {
   await seed(page);
   for (const [path, selector] of [
@@ -207,6 +274,8 @@ test('the lesson controls are a finger wide', async ({ page }) => {
     ['/lessons/ascents', 'app-intervals button'],
     ['/lessons/descents', 'app-intervals button'],
     ['/lessons/climbing-compositions', 'app-climbing button'],
+    ['/lessons/time', 'app-time button'],
+    ['/lessons/duotrioquatro', 'app-duotrioquatro button'],
   ] as const) {
     await page.goto(path);
     for (const control of await page.locator(selector).all()) {

@@ -97,15 +97,16 @@ export class AudioPocEngine {
     this.pitch?.port.postMessage({ type: 'onsetThreshold', value });
   }
 
-  /** Queues one metronome click at an exact context time. */
-  scheduleClick(time: number, downbeat: boolean): void {
+  /** Queues one metronome click at an exact context time; the source it returns can still be stopped. */
+  scheduleClick(time: number, downbeat: boolean): AudioBufferSourceNode | undefined {
     if (!this.context || !this.clickBuffers) {
-      return;
+      return undefined;
     }
     const source = this.context.createBufferSource();
     source.buffer = downbeat ? this.clickBuffers.downbeat : this.clickBuffers.beat;
     source.connect(this.context.destination);
     source.start(time);
+    return source;
   }
 
   /** Maps a context time (s) to `performance.now()` (ms) through the output timestamp. */

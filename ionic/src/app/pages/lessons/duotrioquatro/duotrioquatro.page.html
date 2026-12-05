@@ -1,0 +1,74 @@
+<ion-content class="lesson-page">
+  <app-lesson-hero heading="duotrioquatro" subheading="duotrio_subtitle" icon="stopwatch" />
+
+  <div class="lesson-column">
+    <section class="lesson-card lesson-appear" style="--appear-delay: 60ms" data-testid="duotrio-concept">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'duotrio_concept_title' | transloco }}</h2>
+      <p class="lbm-body-medium lesson-text">{{ 'duotrio_concept_body' | transloco }}</p>
+      <div class="legend">
+        @for (g of groupings; track g.id) {
+        <div class="legend__badge">
+          <span class="lbm-title-large number">{{ g.beats }}</span>
+          <span class="lbm-label-large legend__name">{{ g.name | transloco }}</span>
+          <span class="lbm-body-medium lesson-text legend__count"
+            >{{ 'duotrio_phthongs_count' | transloco: { args: [g.beats] } }}</span
+          >
+        </div>
+        }
+      </div>
+    </section>
+
+    <section class="lesson-card lesson-appear" style="--appear-delay: 140ms" data-testid="duotrio-interactive">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'duotrio_interactive_title' | transloco }}</h2>
+      <p class="lbm-body-medium lesson-text">{{ 'duotrio_interactive_hint' | transloco }}</p>
+      <div class="selector">
+        @for (g of groupings; track g.id) {
+        <button
+          type="button"
+          class="lbm-label-large lesson-chip selector__chip"
+          data-testid="duotrio-grouping"
+          [attr.aria-pressed]="g === selected()"
+          (click)="selected.set(g)"
+        >
+          {{ g.name | transloco }}
+        </button>
+        }
+      </div>
+      <app-beat-pulse class="pulse" [grouping]="selected()" />
+      <span class="lesson-framed diagram">
+        <img [src]="diagram(selected())" [alt]="selected().diagramDescription | transloco" />
+      </span>
+      <p class="lbm-body-medium lesson-text caption">
+        {{ 'duotrio_interactive_caption' | transloco: { args: [selected().name | transloco, selected().beats] } }}
+      </p>
+    </section>
+
+    <section class="lesson-card lesson-appear" style="--appear-delay: 220ms" data-testid="duotrio-groupings">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'duotrio_groupings_title' | transloco }}</h2>
+      <div class="groupings">
+        @for (g of groupings; track g.id) {
+        <div>
+          <div class="grouping__head">
+            <span class="lbm-title-large number">{{ g.beats }}</span>
+            <span class="grouping__text">
+              <span class="lbm-title-medium grouping__name">{{ g.name | transloco }}</span>
+              <span class="lbm-body-medium lesson-text">{{ g.definition | transloco }}</span>
+            </span>
+          </div>
+          <span class="lesson-framed grouping__diagram">
+            <img [src]="diagram(g)" [alt]="g.diagramDescription | transloco" />
+          </span>
+        </div>
+        }
+      </div>
+    </section>
+
+    <section class="lesson-card lesson-appear" style="--appear-delay: 300ms">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'duotrio_tip_title' | transloco }}</h2>
+      <p class="tip">
+        <ion-icon name="sparkles" aria-hidden="true"></ion-icon>
+        <span class="lbm-body-medium lesson-text">{{ 'duotrio_tip_body' | transloco }}</span>
+      </p>
+    </section>
+  </div>
+</ion-content>

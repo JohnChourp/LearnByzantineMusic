@@ -40,6 +40,14 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/lessons/climbing/climbing.page').then((m) => m.ClimbingPage),
   },
   {
+    path: 'lessons/time',
+    loadComponent: () => import('./pages/lessons/time/time.page').then((m) => m.TimePage),
+  },
+  {
+    path: 'lessons/duotrioquatro',
+    loadComponent: () => import('./pages/lessons/duotrioquatro/duotrioquatro.page').then((m) => m.DuotrioquatroPage),
+  },
+  {
     // The look of subtask 04 (ClickUp 1amndjntq98) in one page, to set beside the native app.
     path: 'showcase',
     loadComponent: () => import('./pages/showcase/showcase.page').then((m) => m.ShowcasePage),

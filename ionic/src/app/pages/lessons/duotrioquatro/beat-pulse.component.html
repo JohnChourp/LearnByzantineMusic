@@ -1,0 +1,104 @@
+<div class="head">
+  <button
+    type="button"
+    class="play"
+    data-testid="beat-play"
+    [attr.aria-label]="(playing() ? 'duotrio_pause' : 'duotrio_play') | transloco"
+    (click)="toggle()"
+  >
+    <ion-icon [name]="playing() ? 'pause' : 'play'" aria-hidden="true"></ion-icon>
+  </button>
+  <span class="lbm-title-medium head__counter" data-testid="beat-counter">
+    {{ 'duotrio_beat_counter' | transloco: { args: [activeBeat(), grouping().beats] } }}
+  </span>
+  <svg
+    class="hand"
+    role="img"
+    data-testid="beat-hand"
+    viewBox="0 0 56 56"
+    width="56"
+    height="56"
+    [attr.aria-label]="'duotrio_hand_cd' | transloco"
+  >
+    <circle class="hand__track" cx="28" cy="28" r="20" />
+    @for (mark of marks(); track $index) {
+      <circle
+        [class]="mark.thesis ? 'hand__thesis' : 'hand__mark'"
+        [attr.cx]="mark.x"
+        [attr.cy]="mark.y"
+        [attr.r]="mark.thesis ? 4 : 2.5"
+      />
+    }
+    <circle class="hand__dot" r="6" [attr.cx]="hand().x" [attr.cy]="hand().y" />
+  </svg>
+</div>
+
+<p class="lbm-body-medium lesson-text tempo" data-testid="beat-tempo">
+  {{ 'duotrio_tempo_label' | transloco: { args: [bpm()] } }}
+</p>
+<ion-range
+  class="slider"
+  data-testid="beat-slider"
+  [min]="minBpm"
+  [max]="maxBpm"
+  [step]="1"
+  [value]="bpm()"
+  [attr.aria-label]="'duotrio_tempo_label' | transloco: { args: [bpm()] }"
+  (ionInput)="moveTempo($event.detail.value)"
+  (ionChange)="saveTempo()"
+/>
+
+<div class="cells">
+  <span class="bar" aria-hidden="true"></span>
+  @for (beat of beats(); track beat) {
+    <button
+      type="button"
+      class="cell"
+      data-testid="beat-cell"
+      [class.cell--active]="beat === activeBeat()"
+      [attr.aria-pressed]="beat === activeBeat()"
+      [attr.aria-label]="'duotrio_beat_cell_cd' | transloco: { args: [beat] }"
+      (click)="pick(beat)"
+    >
+      <ion-icon name="musical-note" aria-hidden="true"></ion-icon>
+      <span class="lbm-label-large" aria-hidden="true">{{ beat }}</span>
+    </button>
+  }
+  <span class="bar" aria-hidden="true"></span>
+</div>
+
+<div class="options">
+  @if (canVibrate()) {
+    <ion-toggle
+      class="option"
+      justify="space-between"
+      data-testid="beat-vibrate"
+      [checked]="options().vibrate"
+      (ionChange)="choose({ vibrate: $event.detail.checked })"
+    >
+      <span class="lbm-body-large option__label">{{ 'duotrio_vibration_label' | transloco }}</span>
+      <span class="lbm-body-small lesson-text option__hint">{{ 'duotrio_vibration_hint' | transloco }}</span>
+    </ion-toggle>
+    <ion-toggle
+      class="option"
+      justify="space-between"
+      data-testid="beat-silent"
+      [checked]="effective().silent"
+      [disabled]="!effective().vibrate"
+      (ionChange)="choose({ silent: $event.detail.checked })"
+    >
+      <span class="lbm-body-large option__label">{{ 'duotrio_silent_label' | transloco }}</span>
+      <span class="lbm-body-small lesson-text option__hint">{{ 'duotrio_silent_hint' | transloco }}</span>
+    </ion-toggle>
+  }
+  <ion-toggle
+    class="option"
+    justify="space-between"
+    data-testid="beat-foot"
+    [checked]="options().foot"
+    (ionChange)="choose({ foot: $event.detail.checked })"
+  >
+    <span class="lbm-body-large option__label">{{ 'duotrio_foot_label' | transloco }}</span>
+    <span class="lbm-body-small lesson-text option__hint">{{ 'duotrio_foot_hint' | transloco }}</span>
+  </ion-toggle>
+</div>
