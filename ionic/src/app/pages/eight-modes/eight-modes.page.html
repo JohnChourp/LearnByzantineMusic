@@ -118,7 +118,14 @@
       data-tour="ison"
       [class.tour-target]="isTourStop('ison')"
     >
-      <app-ison-card [ison]="isonState()" [on]="droneOn()" (toggled)="setDrone($event)" (chosen)="chooseIson($event)" />
+      <app-ison-card
+        [ison]="isonState()"
+        [on]="droneOn()"
+        [background]="backgroundAvailable ? inBackground() : null"
+        (toggled)="setDrone($event)"
+        (chosen)="chooseIson($event)"
+        (backgroundChanged)="setInBackground($event)"
+      />
     </section>
 
     <section

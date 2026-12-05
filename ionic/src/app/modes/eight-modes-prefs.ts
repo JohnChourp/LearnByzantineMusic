@@ -11,6 +11,7 @@ export const SELECTED_TIMBRE_KEY = 'selected_tone_timbre';
 export const GLOBAL_BASE_SHIFT_KEY = 'global_base_shift_moria';
 export const VOICE_RANGE_OFFERED_KEY = 'voice_range_offered';
 export const TOUR_SHOWN_KEY = 'eight_modes_tour_shown';
+export const ISON_IN_BACKGROUND_KEY = 'ison_in_background';
 
 /** `mode_base_shift_moria_<modeKey>`: renaming a mode key would silently reset a user's «Μεταφορά βάσης». */
 export function baseShiftKey(modeKey: string): string {
@@ -70,6 +71,15 @@ export class EightModesPrefs {
 
   async markTourShown(): Promise<void> {
     await this.store.set({ key: TOUR_SHOWN_KEY, value: 'true' });
+  }
+
+  /** «Συνέχισε στο παρασκήνιο»; off until turned on. */
+  async isonInBackground(): Promise<boolean> {
+    return this.flag(ISON_IN_BACKGROUND_KEY);
+  }
+
+  async saveIsonInBackground(on: boolean): Promise<void> {
+    await this.store.set({ key: ISON_IN_BACKGROUND_KEY, value: String(on) });
   }
 
   /** The voice's global shift from «Βρες τη φωνή σου»; 0 until one is accepted. */

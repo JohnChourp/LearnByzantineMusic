@@ -95,3 +95,17 @@
     </ng-template>
   </ion-popover>
 }
+@if (background() !== null) {
+  <ion-toggle
+    class="lesson-switch ison-background"
+    justify="space-between"
+    data-testid="modes-ison-background"
+    [checked]="background()"
+    (ionChange)="backgroundChanged.emit($event.detail.checked)"
+  >
+    <span class="lesson-switch__label ison-background__text">
+      <span class="lbm-body-medium ison-background__label">{{ 'eight_modes_ison_background_label' | transloco }}</span>
+      <span class="lbm-body-small">{{ 'eight_modes_ison_background_hint' | transloco }}</span>
+    </span>
+  </ion-toggle>
+}

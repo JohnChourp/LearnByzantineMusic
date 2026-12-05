@@ -159,7 +159,7 @@ public class TouchTonePlayerPlugin: CAPPlugin, CAPBridgedPlugin {
         current = nil
         fading.removeAll()
         os_unfair_lock_unlock(&lock)
-        if releasingSession, wasOpen, !IsonPlayerPlugin.isSounding {
+        if releasingSession, wasOpen, !IsonPlayerPlugin.isSounding, !BackgroundIsonPlugin.isSounding {
             try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         }
     }
