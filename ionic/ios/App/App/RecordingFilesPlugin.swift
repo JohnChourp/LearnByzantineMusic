@@ -1,5 +1,6 @@
 import Capacitor
 import Foundation
+import UIKit
 
 /// The recordings folder for the manager on the iPhone (ClickUp 1amndjntq9a, PR 3): the same `RecordingFiles`
 /// plugin as on Android (`src/app/audio/native/recording-files.ts`), over `RecordingFileOps.swift`.
@@ -10,7 +11,7 @@ import Foundation
 public class RecordingFilesPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "RecordingFilesPlugin"
     public let jsName = "RecordingFiles"
-    public let pluginMethods: [CAPPluginMethod] = ["scan", "createFolder", "rename", "move", "delete"]
+    public let pluginMethods: [CAPPluginMethod] = ["scan", "createFolder", "rename", "move", "delete", "openExternally", "share"]
         .map { CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise) }
 
     private let worker = DispatchQueue(label: "recording-files")
@@ -69,6 +70,39 @@ public class RecordingFilesPlugin: CAPPlugin, CAPBridgedPlugin {
         guard let uri = call.getString("uri") else { return reject(call) }
         inFolder(call, [uri]) { urls in
             call.resolve(["outcome": self.ops.delete(urls[0]).rawValue])
+        }
+    }
+
+    /// Another app opens the recording (PR 4a). The iPhone has no "open with" for a file in a picked folder, so it is
+    /// the share sheet with a copy, as sharing: its "Open in…" apps are there. Resolves `{ opened }`.
+    @objc func openExternally(_ call: CAPPluginCall) {
+        presentShareSheet(call, answerKey: "opened")
+    }
+
+    /// The share sheet with a copy of the recording in the caches, never the folder itself (PR 4a). Resolves `{ shared }`.
+    @objc func share(_ call: CAPPluginCall) {
+        presentShareSheet(call, answerKey: "shared")
+    }
+
+    private func presentShareSheet(_ call: CAPPluginCall, answerKey: String) {
+        guard let uri = call.getString("uri") else { return reject(call) }
+        inFolder(call, [uri]) { urls in
+            let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+            guard let copy = self.ops.cachedCopy(of: urls[0], in: caches, folder: "byz_recordings_open") else {
+                return call.resolve([answerKey: false])
+            }
+            DispatchQueue.main.async {
+                guard let presenter = self.bridge?.viewController else { return call.resolve([answerKey: false]) }
+                let sheet = UIActivityViewController(activityItems: [copy], applicationActivities: nil)
+                // On the iPad the sheet is a popover, and needs a place to point from: the middle of the screen.
+                if let popover = sheet.popoverPresentationController {
+                    popover.sourceView = presenter.view
+                    popover.sourceRect = CGRect(x: presenter.view.bounds.midX, y: presenter.view.bounds.midY, width: 0, height: 0)
+                    popover.permittedArrowDirections = []
+                }
+                presenter.present(sheet, animated: true)
+                call.resolve([answerKey: true])
+            }
         }
     }
 

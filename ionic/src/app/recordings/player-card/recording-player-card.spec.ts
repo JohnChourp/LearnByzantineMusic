@@ -1,0 +1,80 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { ToastController } from '@ionic/angular';
+import { TranslocoService } from '@jsverse/transloco';
+
+import { EMPTY_PLAYER_STATE } from '../../logic/recordings/player-controller';
+import type { RecordingPlayerSession } from '../player-session';
+
+import { RecordingPlayerCardComponent, playerClock } from './recording-player-card';
+
+const input = (value: number) => new CustomEvent('ionInput', { detail: { value } });
+
+function setUp() {
+  const toasts: string[] = [];
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: TranslocoService, useValue: { translate: (key: string) => key, getActiveLang: () => 'el' } },
+      {
+        provide: ToastController,
+        useValue: {
+          create: async ({ message }: { message: string }) => ({ present: async () => toasts.push(message) }),
+        },
+      },
+    ],
+  });
+  const session = {
+    state: signal({ ...EMPTY_PLAYER_STATE, phase: 'PLAYING' as const, durationMs: 9_000, title: 'a.flac' }),
+    seekTo: vi.fn(),
+    setSpeed: vi.fn(),
+    setShift: vi.fn(),
+    markLoopEnd: vi.fn(async () => 'TOO_SHORT' as const),
+  };
+  const fixture = TestBed.createComponent(RecordingPlayerCardComponent);
+  fixture.componentRef.setInput('session', session as unknown as RecordingPlayerSession);
+  return { card: fixture.componentInstance, session, toasts };
+}
+
+describe('RecordingPlayerCardComponent', () => {
+  it("ignores the range's own input as the player moves it, and follows a held knob", () => {
+    const { card, session } = setUp();
+    // ion-range sends ionInput for every change of its value, the ticks' included: not a drag.
+    card.onInput('position', input(23));
+    expect(card.dragPosition()).toBeNull();
+
+    card.onKnobStart('position');
+    card.onInput('position', input(4_000));
+    expect(card.dragPosition()).toBe(4_000);
+    card.onChange('position', new CustomEvent('ionChange', { detail: { value: 4_200 } }));
+    expect(session.seekTo).toHaveBeenCalledWith(4_200);
+    expect(card.dragPosition()).toBeNull();
+    card.onInput('position', input(4_240));
+    expect(card.dragPosition()).toBeNull();
+  });
+
+  it('snaps speed to 0.05× and shift to whole μόρια, applied on release', () => {
+    const { card, session } = setUp();
+    card.onKnobStart('speed');
+    card.onInput('speed', input(0.731));
+    expect(card.dragSpeed()).toBe(0.75);
+    card.onKnobEnd('speed');
+    expect(card.dragSpeed()).toBeNull();
+    expect(session.setSpeed).not.toHaveBeenCalled();
+
+    card.onChange('shift', new CustomEvent('ionChange', { detail: { value: -2.6 } }));
+    expect(session.setShift).toHaveBeenCalledWith(-3);
+  });
+
+  it('says why a loop mark was refused', async () => {
+    const { card, toasts } = setUp();
+    await card.markLoopEnd();
+    expect(toasts).toEqual(['recordings_player_loop_too_short']);
+  });
+
+  it('writes the clock as m:ss, and h:mm:ss past an hour', () => {
+    expect(playerClock(9_993)).toBe('0:09');
+    expect(playerClock(61_000)).toBe('1:01');
+    expect(playerClock(3_723_000)).toBe('1:02:03');
+    expect(playerClock(-5)).toBe('0:00');
+  });
+});

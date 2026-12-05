@@ -238,6 +238,8 @@ describe('the recordings index service', () => {
     const store = memoryStore({ [OWNED_RECORDINGS_KEY]: encodeOwnedRecordings([owned('a.flac')]) });
     const { index, files, scans } = setUp(store);
     files.move.mockResolvedValueOnce({ moved: true, uri: `${ROOT_DOC}/Hymn/a.flac`, lastModified: 50 });
+    const gone: string[] = [];
+    index.gone.subscribe((item) => gone.push(item.uri));
 
     const moved = index.move(ROOT, audio('a.flac'), {
       uri: `${ROOT_DOC}/Hymn`,
@@ -263,11 +265,13 @@ describe('the recordings index service', () => {
     expect(decodeOwnedRecordings(store.values[OWNED_RECORDINGS_KEY])).toHaveLength(1);
 
     files.delete.mockResolvedValueOnce({ outcome: 'REMOVED' });
-    const gone = index.delete(ROOT, { ...audio('a.flac'), uri: entry.uri });
+    const removed = index.delete(ROOT, { ...audio('a.flac'), uri: entry.uri });
     await settle();
     scans[2].finish(readable());
-    expect(await gone).toBe('REMOVED');
+    expect(await removed).toBe('REMOVED');
     expect(decodeOwnedRecordings(store.values[OWNED_RECORDINGS_KEY])).toEqual([]);
+    // Every page's player hears of the move and the delete, never of the failed delete.
+    expect(gone).toEqual([audio('a.flac').uri, entry.uri]);
   });
 
   it('reports a change even when the scan after it fails', async () => {

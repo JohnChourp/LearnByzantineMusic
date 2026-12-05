@@ -4,7 +4,10 @@ import { AlertController, NavController, Platform } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 
 import type { RecorderState } from '../../audio/native/recorder';
+import { EMPTY_PLAYER_STATE } from '../../logic/recordings/player-controller';
 import { AppRecordings } from '../../recordings/app-recordings';
+import { RecordingPlayerSession } from '../../recordings/player-session';
+import { RecordingDialogs } from '../../recordings/recording-dialogs';
 
 import { RECORDINGS_BACK_BUTTON_PRIORITY, RecordingsPage } from './recordings.page';
 
@@ -43,9 +46,22 @@ function setUp() {
   let backHandler: ((next: () => void) => void) | undefined;
   const unsubscribe = vi.fn();
   const nav = { back: vi.fn() };
+  const player = {
+    state: signal(EMPTY_PLAYER_STATE),
+    start: vi.fn(async () => undefined),
+    suspend: vi.fn(async () => undefined),
+    hold: vi.fn(),
+    releaseHold: vi.fn(),
+    open: vi.fn(),
+    forget: vi.fn(),
+    share: vi.fn(async () => true),
+  };
+  const dialogs = { toast: vi.fn(async () => undefined), rename: vi.fn(), delete: vi.fn() };
   TestBed.configureTestingModule({
     providers: [
       { provide: AppRecordings, useValue: recordings },
+      { provide: RecordingPlayerSession, useValue: player },
+      { provide: RecordingDialogs, useValue: dialogs },
       {
         provide: AlertController,
         useValue: {
@@ -78,6 +94,7 @@ function setUp() {
   return {
     page,
     plugin,
+    player,
     removed,
     nav,
     alerts,
@@ -175,5 +192,46 @@ describe('RecordingsPage', () => {
     await rig.page.start();
     expect(rig.page.status()).toEqual({ key: 'recordings_error_start', args: [] });
     rig.page.ngOnDestroy();
+  });
+
+  it('holds the player before a recording starts, lets it go when the start is refused, and suspends it on leaving', async () => {
+    const rig = setUp();
+    await opened(rig, state('IDLE'));
+    await vi.waitFor(() => expect(rig.page.folderInfo()?.usable).toBe(true));
+    expect(rig.player.start).toHaveBeenCalled();
+
+    await rig.page.start();
+    expect(rig.player.hold).toHaveBeenCalledTimes(1);
+    expect(rig.player.releaseHold).not.toHaveBeenCalled();
+
+    rig.plugin.start.mockResolvedValueOnce({ started: false, foregroundService: false });
+    await rig.page.start();
+    expect(rig.player.releaseHold).toHaveBeenCalledTimes(1);
+
+    rig.page.ionViewWillLeave();
+    expect(rig.player.suspend).toHaveBeenCalled();
+    rig.page.ngOnDestroy();
+  });
+
+  it('plays a recent recording of mine in the player', () => {
+    const rig = setUp();
+    rig.page.play({
+      rootUri: 'content://tree/root',
+      uri: 'content://doc/a.flac',
+      name: 'a.flac',
+      mimeType: 'audio/flac',
+      parentUri: 'content://doc/root',
+      relativePath: 'a.flac',
+      parentRelativePath: '',
+      createdTs: 1,
+      updatedTs: 1,
+    });
+    expect(rig.player.open).toHaveBeenCalledWith({
+      rootUri: 'content://tree/root',
+      uri: 'content://doc/a.flac',
+      name: 'a.flac',
+      mimeType: 'audio/flac',
+      relativePath: 'a.flac',
+    });
   });
 });

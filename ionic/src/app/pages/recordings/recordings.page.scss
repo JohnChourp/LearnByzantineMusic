@@ -52,3 +52,14 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+// A recent recording opens in the player when tapped (PR 4a): the whole text is the button, looking as before.
+.recordings-row__open {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}

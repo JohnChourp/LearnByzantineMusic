@@ -1,7 +1,6 @@
 import { Component, type OnDestroy, type OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
 import {
   ActionSheetController,
-  AlertController,
   IonButton,
   IonButtons,
   IonContent,
@@ -22,7 +21,6 @@ import {
   IonToolbar,
   NavController,
   Platform,
-  ToastController,
   type InfiniteScrollCustomEvent,
 } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -41,11 +39,12 @@ import {
   displayPath,
   moveCandidates,
   parentPathOf,
-  renameStartText,
-  renameTarget,
 } from '../../logic/recordings/recordings-index';
 import { AppRecordings } from '../../recordings/app-recordings';
 import { AppRecordingsIndex } from '../../recordings/app-recordings-index';
+import { RecordingPlayerCardComponent } from '../../recordings/player-card/recording-player-card';
+import { RecordingPlayerSession } from '../../recordings/player-session';
+import { RecordingDialogs } from '../../recordings/recording-dialogs';
 
 /** Rows read at a time, as Paging3's page in the native manager; more come as the list is scrolled. */
 export const MANAGER_PAGE_SIZE = 60;
@@ -57,7 +56,7 @@ export const MANAGER_BACK_BUTTON_PRIORITY = 10;
 /**
  * «Διαχείριση ηχογραφήσεων», ported from the native `RecordingsManagerActivity` (ClickUp 1amndjntq9a, PR 3): the
  * picked folder's sub-folders and recordings from the index, with search, sort and filter, a new folder, and
- * rename, move and delete. Playing a recording comes in PR 4 with the player.
+ * rename, move and delete. A recording plays in the page's own player (PR 4a), whose card is above the list.
  *
  * Back goes up a folder first, and leaves the page from the top one, as the native back did.
  */
@@ -85,17 +84,19 @@ export const MANAGER_BACK_BUTTON_PRIORITY = 10;
     IonInfiniteScrollContent,
     IonModal,
     TranslocoPipe,
+    RecordingPlayerCardComponent,
   ],
+  providers: [RecordingPlayerSession],
 })
 export class RecordingsManagerPage implements OnInit, OnDestroy {
   private readonly recordings = inject(AppRecordings);
   private readonly index = inject(AppRecordingsIndex);
-  private readonly alerts = inject(AlertController);
+  private readonly dialogs = inject(RecordingDialogs);
   private readonly sheets = inject(ActionSheetController);
-  private readonly toasts = inject(ToastController);
   private readonly transloco = inject(TranslocoService);
   private readonly nav = inject(NavController);
   private readonly platform = inject(Platform);
+  readonly player = inject(RecordingPlayerSession);
 
   readonly available = this.recordings.available;
   readonly sorts = MANAGER_SORTS;
@@ -154,6 +155,7 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
 
   async ngOnInit(): Promise<void> {
     if (!this.available) return;
+    void this.player.start();
     const root = await this.recordings.folderUri();
     if (root === null) {
       this.problem.set('recordings_select_folder_first');
@@ -177,6 +179,8 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
 
   ionViewWillLeave(): void {
     this.releaseSystemBack();
+    // Nothing plays on a page that is not shown.
+    void this.player.suspend();
   }
 
   private releaseSystemBack(): void {
@@ -264,10 +268,26 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
     this.filter.set(value);
   }
 
+  /** A folder opens in the list; a recording, in the player. */
   open(item: ManagerListItem): void {
-    if (item.type !== 'FOLDER') return;
+    if (item.type !== 'FOLDER') {
+      this.play(item);
+      return;
+    }
     this.currentPath.set(item.relativePath);
     this.currentUri.set(item.uri);
+  }
+
+  private play(item: ManagerListItem): void {
+    const root = this.rootUri();
+    if (root === null) return;
+    this.player.open({
+      rootUri: root,
+      uri: item.uri,
+      name: item.name,
+      mimeType: item.mimeType,
+      relativePath: item.relativePath,
+    });
   }
 
   /**
@@ -298,6 +318,7 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
     const sheet = await this.sheets.create({
       header: item.name,
       buttons: [
+        ...(item.type === 'FOLDER' ? [] : [{ text: this.text('recordings_action_open_short'), data: 'open' }]),
         { text: this.text('recordings_action_rename_short'), data: 'rename' },
         { text: this.text('recordings_action_move_short'), data: 'move' },
         { text: this.text('recordings_action_delete_short'), role: 'destructive', data: 'delete' },
@@ -306,7 +327,8 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
     });
     await sheet.present();
     const { data } = await sheet.onDidDismiss<string>();
-    if (data === 'rename') await this.rename(item);
+    if (data === 'open') this.play(item);
+    else if (data === 'rename') await this.rename(item);
     else if (data === 'move') await this.chooseMoveTarget(item);
     else if (data === 'delete') await this.delete(item);
   }
@@ -315,7 +337,7 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
     const root = this.rootUri();
     const parent = this.currentUri();
     if (root === null || parent === null) return;
-    const typed = await this.askText(
+    const typed = await this.dialogs.askText(
       this.text('recordings_manage_create_folder_title'),
       null,
       '',
@@ -337,52 +359,14 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
   async rename(item: ManagerListItem): Promise<void> {
     const root = this.rootUri();
     if (root === null) return;
-    const typed = await this.askText(
-      this.text('recordings_rename_confirm_title'),
-      this.text('recordings_rename_confirm_message', item.name),
-      renameStartText(item),
-      this.text('recordings_rename_input_hint'),
-      this.text('recordings_rename_confirm_button'),
-    );
-    if (typed === null) return;
-    const target = renameTarget(item, typed);
-    if (target === null) {
-      await this.toast('recordings_rename_invalid_name');
-      return;
-    }
-    if (target === item.name) return;
-    const outcome = await this.index.rename(root, item, target).catch(() => 'FAILED' as const);
-    await this.toast(
-      {
-        SUCCESS: 'recordings_renamed_ok',
-        NAME_EXISTS: 'recordings_error_rename_name_exists',
-        REMOVED: 'recordings_manage_error_entry_removed',
-        FAILED: 'recordings_error_rename',
-      }[outcome],
-    );
+    // The player lets go of a recording that is no longer where it was (`AppRecordingsIndex.gone`).
+    await this.dialogs.rename(root, item, () => !this.destroyed);
   }
 
   async delete(item: ManagerListItem): Promise<void> {
     const root = this.rootUri();
     if (root === null) return;
-    const folder = item.type === 'FOLDER';
-    const confirmed = await this.ask(
-      this.text(folder ? 'recordings_manage_delete_folder_confirm_title' : 'recordings_delete_confirm_title'),
-      this.text(
-        folder ? 'recordings_manage_delete_folder_confirm_message' : 'recordings_delete_confirm_message',
-        item.name,
-      ),
-      this.text('recordings_delete_confirm_button'),
-    );
-    if (!confirmed) return;
-    const outcome = await this.index.delete(root, item).catch(() => 'FAILED' as const);
-    await this.toast(
-      {
-        SUCCESS: 'recordings_deleted_ok',
-        REMOVED: 'recordings_manage_error_entry_removed',
-        FAILED: 'recordings_error_delete',
-      }[outcome],
-    );
+    await this.dialogs.delete(root, item, () => !this.destroyed);
   }
 
   async chooseMoveTarget(item: ManagerListItem): Promise<void> {
@@ -403,7 +387,7 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
     const root = this.rootUri();
     this.moving.set(null);
     if (item === null || root === null) return;
-    const confirmed = await this.ask(
+    const confirmed = await this.dialogs.ask(
       this.text('recordings_manage_move_confirm_title'),
       this.text('recordings_manage_move_confirm_message', displayPath(item.relativePath), target.displayPath),
       this.text('recordings_manage_move_confirm_button'),
@@ -422,42 +406,6 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
 
   private async toast(key: string, ...args: unknown[]): Promise<void> {
     if (this.destroyed) return;
-    const toast = await this.toasts.create({ message: this.text(key, ...args), duration: 2000, position: 'bottom' });
-    await toast.present();
-  }
-
-  private async ask(header: string, message: string, ok: string): Promise<boolean> {
-    const alert = await this.alerts.create({
-      header,
-      message,
-      buttons: [
-        { text: this.text('recordings_delete_cancel_button'), role: 'cancel' },
-        { text: ok, role: 'confirm' },
-      ],
-    });
-    await alert.present();
-    return (await alert.onDidDismiss()).role === 'confirm';
-  }
-
-  /** A text box in an Ionic alert; null when cancelled. */
-  private async askText(
-    header: string,
-    message: string | null,
-    value: string,
-    placeholder: string,
-    ok: string,
-  ): Promise<string | null> {
-    const alert = await this.alerts.create({
-      header,
-      ...(message === null ? {} : { message }),
-      inputs: [{ name: 'name', type: 'text', value, placeholder }],
-      buttons: [
-        { text: this.text('recordings_rename_cancel_button'), role: 'cancel' },
-        { text: ok, role: 'confirm' },
-      ],
-    });
-    await alert.present();
-    const { role, data } = await alert.onDidDismiss<{ values: { name?: string } }>();
-    return role === 'confirm' ? (data?.values.name ?? '') : null;
+    await this.dialogs.toast(key, ...args);
   }
 }

@@ -1,0 +1,77 @@
+// The native `LessonCard` around the player is the shared `.lbm-card` (ClickUp 1amndjntq9a, PR 4a).
+:host {
+  display: block;
+  scroll-margin-top: 8px;
+}
+
+:where(h2, p) {
+  margin: 0;
+}
+
+.player-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 24px;
+  padding: 12px 16px;
+}
+
+.player-card__head,
+.player-card__transport,
+.player-card__loop,
+.player-card__value,
+.player-card__footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.player-card__head ion-icon {
+  color: var(--ion-color-primary);
+}
+
+.player-card__title,
+.player-card__loop-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.player-card__title {
+  white-space: nowrap;
+}
+
+.player-card__loop-text,
+.player-card__note {
+  color: var(--lbm-text-secondary);
+}
+
+.player-card__play {
+  --padding-start: 0;
+  --padding-end: 0;
+  width: 52px;
+  height: 52px;
+}
+
+.player-card__clock {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.player-card__value span:first-child {
+  flex: 1;
+}
+
+.player-card__number {
+  font-weight: 600;
+  color: var(--ion-color-primary);
+}
+
+.player-card__error {
+  color: var(--ion-color-danger);
+}
+
+.player-card__spacer {
+  flex: 1;
+}
