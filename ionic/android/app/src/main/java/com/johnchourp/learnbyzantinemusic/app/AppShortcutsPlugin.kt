@@ -10,6 +10,7 @@ import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
+import com.johnchourp.learnbyzantinemusic.app.recorder.RecordingNotification
 import org.json.JSONObject
 
 /**
@@ -66,11 +67,14 @@ class AppShortcutsPlugin : Plugin() {
             .build()
     }
 
-    /** Read once, then cleared, so a recreation does not open the page again. */
+    /**
+     * Read once, then cleared, so a recreation does not open the page again. Reopened from recents after the
+     * process died, Android hands back the shortcut's original intent, extra and all: that was an old tap.
+     */
     private fun readShortcut(intent: Intent?) {
         val id = intent?.getStringExtra(EXTRA_SHORTCUT) ?: return
         intent.removeExtra(EXTRA_SHORTCUT)
-        notifyListeners("open", JSObject().put("id", id), true)
+        if (RecordingNotification.isFreshTap(intent.flags)) notifyListeners("open", JSObject().put("id", id), true)
     }
 
     companion object {

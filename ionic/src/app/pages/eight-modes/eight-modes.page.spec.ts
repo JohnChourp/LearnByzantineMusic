@@ -1,4 +1,4 @@
-import { ElementRef, signal } from '@angular/core';
+import { ElementRef, type WritableSignal, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
 import { Subject, of } from 'rxjs';
@@ -10,6 +10,7 @@ import { PitchMirror } from '../../audio/pitch-mirror';
 import { TouchTones } from '../../audio/touch-tones';
 import greek from '../../i18n/strings/el.json';
 import { ISON_AT_BASE } from '../../learning/lesson-screens';
+import { choiceAt } from '../../logic/modes/background-ison';
 import { isonBase } from '../../logic/modes/ison-drone';
 import { modeLadder, scaleOf } from '../../logic/modes/scales';
 import { modeOf } from '../../logic/music/mode';
@@ -76,7 +77,11 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
     initial: Record<string, string> = {},
     mode?: string,
     phone: { available?: boolean; current?: BackgroundIsonRequest | null; isonAt?: string } = {},
-  ): Promise<{ page: EightModesPage; data: Record<string, string> }> {
+  ): Promise<{
+    page: EightModesPage;
+    data: Record<string, string>;
+    inputs: { ison: WritableSignal<string | undefined>; opened: WritableSignal<string | undefined> };
+  }> {
     opened?.ngOnDestroy();
     vi.clearAllMocks();
     TestBed.resetTestingModule();
@@ -102,9 +107,10 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
     const page = TestBed.runInInjectionContext(() => new EightModesPage());
     opened = page;
     (page as unknown as { mode: () => string | undefined }).mode = signal(mode);
-    (page as unknown as { ison: () => string | undefined }).ison = signal(phone.isonAt);
+    const inputs = { ison: signal(phone.isonAt), opened: signal<string | undefined>(undefined) };
+    Object.assign(page, inputs);
     await vi.waitFor(() => expect(page.selected()).not.toBeNull());
-    return { page, data: store.data };
+    return { page, data: store.data, inputs };
   }
 
   afterEach(() => TestBed.resetTestingModule());
@@ -491,6 +497,22 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
       expect(page.isonChoice()).toBeNull();
       expect(page.isonState()!.held.phthong.label).toBe(page.isonState()!.choices.base.label);
       expect(page.touring()).toBe(false);
+    });
+
+    it('the shortcut «Ίσο» on a page already open moves the ison back to the base and sounds it', async () => {
+      const { page, inputs } = await open({ [SELECTED_MODE_KEY]: 'varys', [TOUR_SHOWN_KEY]: 'true' });
+      TestBed.tick();
+      const base = page.isonState()!.choices.base;
+      page.isonChoice.set(choiceAt(page.isonByPitch(), base, 1) ?? null);
+      expect(page.isonChoice()).not.toBeNull();
+      expect(page.droneOn()).toBe(false);
+      inputs.ison.set(ISON_AT_BASE);
+      inputs.opened.set('1');
+      TestBed.tick();
+      expect(page.row().mode.key).toBe('varys');
+      expect(page.droneOn()).toBe(true);
+      expect(page.isonChoice()).toBeNull();
+      expect(page.isonState()!.held.phthong.label).toBe(base.label);
     });
 
     it('«Αναπαραγωγή» opens the page sounding the same φθόγγος again', async () => {

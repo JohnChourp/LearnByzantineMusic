@@ -3,12 +3,17 @@ import { NavController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 
 import type { AppShortcutsPlugin } from '../audio/native/app-shortcuts';
+import type { RecorderPhase } from '../audio/native/recorder';
 import { EIGHT_MODES_ROUTE, ISON_AT_BASE } from '../learning/lesson-screens';
+import { AppRecordings } from '../recordings/app-recordings';
 
 import { AppShortcuts, ISON_SHORTCUT, NEW_RECORDING_SHORTCUT } from './app-shortcuts';
 
 describe('AppShortcuts', () => {
-  function setUp(available = true): {
+  function setUp(
+    available = true,
+    phase: RecorderPhase = 'IDLE',
+  ): {
     service: AppShortcuts;
     native: { publish: ReturnType<typeof vi.fn>; addListener: ReturnType<typeof vi.fn> };
     nav: { navigateForward: ReturnType<typeof vi.fn> };
@@ -24,10 +29,12 @@ describe('AppShortcuts', () => {
     };
     const nav = { navigateForward: vi.fn(() => Promise.resolve(true)) };
     const transloco = { translate: (key: string) => `«${key}»` };
+    const recordings = { available: true, plugin: { getState: () => Promise.resolve({ phase }) } };
     TestBed.configureTestingModule({
       providers: [
         { provide: NavController, useValue: nav },
         { provide: TranslocoService, useValue: transloco },
+        { provide: AppRecordings, useValue: recordings },
       ],
     });
     const service = TestBed.inject(AppShortcuts);
@@ -54,25 +61,35 @@ describe('AppShortcuts', () => {
     });
   });
 
-  it('«Ίσο» opens «8 Ήχοι» sounding the ison on its base, as a new opening', () => {
+  it('«Ίσο» opens «8 Ήχοι» sounding the ison on its base, as a new opening', async () => {
     const { service, nav, choose } = setUp();
     service.connect();
     choose(ISON_SHORTCUT);
+    await vi.waitFor(() => expect(nav.navigateForward).toHaveBeenCalled());
     expect(nav.navigateForward).toHaveBeenCalledWith(EIGHT_MODES_ROUTE, {
       queryParams: { ison: ISON_AT_BASE, opened: expect.any(String) },
     });
   });
 
-  it('«Νέα ηχογράφηση» opens «Ηχογραφήσεις» and starts nothing', () => {
+  it.each<RecorderPhase>(['RECORDING', 'PAUSED'])(
+    '«Ίσο» during a recording (%s) opens «8 Ήχοι» silent, so the ison is not recorded',
+    async (phase) => {
+      const { service, nav } = setUp(true, phase);
+      await service.open(ISON_SHORTCUT);
+      expect(nav.navigateForward).toHaveBeenCalledWith(EIGHT_MODES_ROUTE, { queryParams: {} });
+    },
+  );
+
+  it('«Νέα ηχογράφηση» opens «Ηχογραφήσεις» and starts nothing', async () => {
     const { service, nav, choose } = setUp();
     service.connect();
     choose(NEW_RECORDING_SHORTCUT);
-    expect(nav.navigateForward).toHaveBeenCalledWith('/recordings');
+    await vi.waitFor(() => expect(nav.navigateForward).toHaveBeenCalledWith('/recordings'));
   });
 
-  it('an unknown shortcut opens nothing', () => {
+  it('an unknown shortcut opens nothing', async () => {
     const { service, nav } = setUp();
-    service.open('old_shortcut');
+    await service.open('old_shortcut');
     expect(nav.navigateForward).not.toHaveBeenCalled();
   });
 

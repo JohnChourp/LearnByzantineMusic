@@ -5,6 +5,8 @@ import { TranslocoService } from '@jsverse/transloco';
 
 import { type AppShortcutItem, type AppShortcutsPlugin, AppShortcutsNative } from '../audio/native/app-shortcuts';
 import { EIGHT_MODES_ROUTE, ISON_AT_BASE } from '../learning/lesson-screens';
+import { AppRecordings } from '../recordings/app-recordings';
+import { isCapturing } from '../recordings/recordings-view';
 
 /** The native shortcut ids, kept so a launcher that pinned one still finds it. */
 export const NEW_RECORDING_SHORTCUT = 'new_recording';
@@ -27,6 +29,7 @@ const SHORTCUTS = [
  * - «Νέα ηχογράφηση» opens «Ηχογραφήσεις» ready to record. It does not start recording by itself: a long-press that
  *   began capturing audio would be a surprise, and the microphone may still need asking for.
  * - «Ίσο» opens «8 Ήχοι» on the last mode and its base shift, with the ison sounding on its base. It only plays.
+ *   While a recording runs it opens the page silent: the microphone would take the ison into the recording.
  *
  * They are published at every start, in the language shown: changing it starts the app again.
  */
@@ -35,6 +38,7 @@ export class AppShortcuts {
   private readonly zone = inject(NgZone);
   private readonly nav = inject(NavController);
   private readonly transloco = inject(TranslocoService);
+  private readonly recordings = inject(AppRecordings);
   /** The plugin; replaced in tests. */
   native: AppShortcutsPlugin = AppShortcutsNative;
   available = Capacitor.isNativePlatform();
@@ -42,7 +46,9 @@ export class AppShortcuts {
   /** Publishes the shortcuts and opens the page of the one chosen, once for the app's life. */
   connect(): void {
     if (!this.available) return;
-    void this.native.addListener('open', (event) => this.zone.run(() => this.open(event.id))).catch(() => undefined);
+    void this.native
+      .addListener('open', (event) => this.zone.run(() => void this.open(event.id)))
+      .catch(() => undefined);
     void this.native.publish({ items: this.items() }).catch(() => undefined);
   }
 
@@ -52,13 +58,24 @@ export class AppShortcuts {
   }
 
   /** The page of shortcut [id]; an unknown id (an older version's) opens nothing. */
-  open(id: string): void {
+  async open(id: string): Promise<void> {
     if (id === NEW_RECORDING_SHORTCUT) {
-      void this.nav.navigateForward('/recordings');
+      await this.nav.navigateForward('/recordings');
     } else if (id === ISON_SHORTCUT) {
-      void this.nav.navigateForward(EIGHT_MODES_ROUTE, {
-        queryParams: { ison: ISON_AT_BASE, opened: String(Date.now()) },
-      });
+      const queryParams: Record<string, string> = (await this.recording())
+        ? {}
+        : { ison: ISON_AT_BASE, opened: String(Date.now()) };
+      await this.nav.navigateForward(EIGHT_MODES_ROUTE, { queryParams });
+    }
+  }
+
+  /** Whether a recording is being captured (recording or paused); a state that cannot be read counts as none. */
+  private async recording(): Promise<boolean> {
+    if (!this.recordings.available) return false;
+    try {
+      return isCapturing((await this.recordings.plugin.getState()).phase);
+    } catch {
+      return false;
     }
   }
 }

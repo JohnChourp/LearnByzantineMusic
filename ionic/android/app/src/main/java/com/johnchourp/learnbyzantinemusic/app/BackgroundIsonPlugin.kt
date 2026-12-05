@@ -11,6 +11,7 @@ import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
 import com.getcapacitor.annotation.Permission
 import com.getcapacitor.annotation.PermissionCallback
+import com.johnchourp.learnbyzantinemusic.app.recorder.RecordingNotification
 import org.json.JSONObject
 
 /**
@@ -97,7 +98,10 @@ class BackgroundIsonPlugin : Plugin(), BackgroundIsonService.Listener {
         notifyListeners("refused", JSObject())
     }
 
-    /** The notification's way in: read once, then cleared, so a recreation does not open the page again. */
+    /**
+     * The notification's way in: read once, then cleared, so a recreation does not open the page again. Reopened
+     * from recents after the process died, Android hands back the tap's original intent: that was an old tap.
+     */
     private fun readOpen(intent: Intent?) {
         val modeKey = intent?.getStringExtra(BackgroundIsonService.EXTRA_OPEN_MODE) ?: return
         val event = JSObject()
@@ -107,7 +111,7 @@ class BackgroundIsonPlugin : Plugin(), BackgroundIsonService.Listener {
         intent.removeExtra(BackgroundIsonService.EXTRA_OPEN_MODE)
         intent.removeExtra(BackgroundIsonService.EXTRA_OPEN_INDEX)
         intent.removeExtra(BackgroundIsonService.EXTRA_OPEN_PLAY)
-        notifyListeners("open", event, true)
+        if (RecordingNotification.isFreshTap(intent.flags)) notifyListeners("open", event, true)
     }
 
     private fun toJs(call: BackgroundIsonCall?): Any =
