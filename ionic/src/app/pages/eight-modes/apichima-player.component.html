@@ -1,0 +1,36 @@
+<!-- «Άκου το απήχημα»: both buttons share one enabled state, and the syllables light as they sound. -->
+@if (steps().length > 0) {
+  <div class="apichima" data-testid="modes-apichima">
+    <div class="apichima__buttons">
+      <button
+        type="button"
+        class="lbm-label-large apichima__play"
+        data-testid="modes-apichima-play"
+        [disabled]="!playable()"
+        (click)="toggled.emit()"
+      >
+        <ion-icon [name]="index() >= 0 ? 'stop' : 'play'" aria-hidden="true"></ion-icon>
+        {{ (index() >= 0 ? 'eight_modes_apichima_stop' : 'eight_modes_apichima_play_short') | transloco }}
+      </button>
+      <button
+        type="button"
+        class="lbm-label-large apichima__slow"
+        data-testid="modes-apichima-slow"
+        [disabled]="!playable()"
+        (click)="slow.emit()"
+      >
+        {{ 'eight_modes_apichima_play_slow' | transloco }}
+      </button>
+    </div>
+    <p class="apichima__syllables" aria-hidden="true">
+      @for (step of steps(); track $index) {
+        <span
+          class="lbm-body-large apichima__syllable"
+          data-testid="modes-apichima-syllable"
+          [class.apichima__syllable--active]="$index === index()"
+          >{{ step.syllable }}</span
+        >
+      }
+    </p>
+  </div>
+}

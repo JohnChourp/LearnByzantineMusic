@@ -1,4 +1,4 @@
-<ion-content class="lesson-page">
+<ion-content class="lesson-page" [style.--tour-room]="tourPanelHeight() + 'px'">
   <app-lesson-hero
     heading="eight_modes_page_title"
     subheading="eight_modes_page_subtitle"
@@ -25,7 +25,13 @@
       </div>
     </section>
 
-    <section class="lesson-card lesson-appear" style="--appear-delay: 120ms" data-testid="modes-picker-card">
+    <section
+      class="lesson-card lesson-appear"
+      style="--appear-delay: 120ms"
+      data-testid="modes-picker-card"
+      data-tour="mode"
+      [class.tour-target]="isTourStop('mode')"
+    >
       <h2 class="lbm-title-medium lesson-card__title">{{ 'eight_modes_selector_label' | transloco }}</h2>
       <p class="lbm-body-small lesson-text">{{ 'eight_modes_mode_selector_hint' | transloco }}</p>
       <button
@@ -72,7 +78,13 @@
       </ion-popover>
     </section>
 
-    <section class="lesson-card lesson-appear" style="--appear-delay: 180ms" data-testid="modes-scale-card">
+    <section
+      class="lesson-card lesson-appear"
+      style="--appear-delay: 180ms"
+      data-testid="modes-scale-card"
+      data-tour="diagram"
+      [class.tour-target]="isTourStop('diagram')"
+    >
       <h2 class="lbm-title-medium lesson-card__title">{{ 'eight_modes_scale_card_title' | transloco }}</h2>
       <p class="hint">
         <ion-icon name="hand-left" aria-hidden="true"></ion-icon>
@@ -97,6 +109,48 @@
         (active)="touch($event)"
         (pulse)="pulse($event)"
       />
+    </section>
+
+    <section
+      class="lesson-card lesson-appear"
+      style="--appear-delay: 210ms"
+      data-testid="modes-ison-card"
+      data-tour="ison"
+      [class.tour-target]="isTourStop('ison')"
+    >
+      <app-ison-card [ison]="isonState()" [on]="droneOn()" (toggled)="setDrone($event)" (chosen)="chooseIson($event)" />
+    </section>
+
+    <section
+      class="lesson-card lesson-appear"
+      style="--appear-delay: 225ms"
+      data-testid="modes-mirror-card"
+      data-tour="mirror"
+      [class.tour-target]="isTourStop('mirror')"
+    >
+      @let message = mirrorMessage();
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'eight_modes_mirror_card_title' | transloco }}</h2>
+      <ion-toggle
+        class="lesson-switch"
+        justify="space-between"
+        data-testid="modes-mirror-toggle"
+        [checked]="listening()"
+        (ionChange)="setListening($event.detail.checked)"
+      >
+        <span
+          class="lbm-body-medium lesson-switch__label"
+          data-testid="modes-mirror-message"
+          aria-live="polite"
+          [class.lesson-switch__label--on]="listening()"
+          [class.lesson-switch__label--in-tune]="listening() && message.inTune"
+          >{{ message.key | transloco: { args: message.args ?? [] } }}</span
+        >
+      </ion-toggle>
+      @if (speakerIsonHint()) {
+      <p class="lbm-body-small lesson-text mirror__hint" data-testid="modes-mirror-speaker-hint">
+        {{ 'eight_modes_mirror_speaker_ison_hint' | transloco }}
+      </p>
+      }
     </section>
 
     <section class="lesson-card lesson-appear" style="--appear-delay: 240ms" data-testid="modes-timbre-card">
@@ -229,6 +283,17 @@
       />
     </section>
   </div>
+  } @if (touring()) { @let stop = tourStops[tourStep()];
+  <app-tour-panel
+    slot="fixed"
+    #tourPanel
+    [step]="tourStep()"
+    [total]="tourStops.length"
+    [title]="stop.title"
+    [text]="stop.text"
+    (next)="tourNext()"
+    (skip)="endTour()"
+  />
   }
 </ion-content>
 
@@ -243,5 +308,18 @@
   <div class="section" data-testid="modes-details-section">
     <ng-container *ngTemplateOutlet="header; context: { n, title }" />
     <app-linked-theory-text class="lbm-body-medium section__body" [text]="body" />
+    @if (n === 1) {
+    <ng-container *ngTemplateOutlet="apichimaPlayer" />
+    }
   </div>
+</ng-template>
+
+<ng-template #apichimaPlayer>
+  <app-apichima-player
+    [steps]="apichimaSteps()"
+    [playable]="apichimaTones() !== null"
+    [index]="apichimaIndex()"
+    (toggled)="toggleApichima()"
+    (slow)="playApichima('SLOW')"
+  />
 </ng-template>

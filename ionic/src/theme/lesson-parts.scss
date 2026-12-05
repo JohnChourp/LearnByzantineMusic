@@ -1,7 +1,9 @@
 // The parts every lesson page shares (`ui/components/LessonScaffold.kt`, `LessonChip.kt`, `LbmMotion.kt` and
 // `NeumeStack.kt`, ClickUp 1amndjntq9b), 1 dp as 1 CSS px and every letter in rem.
 
-$lesson-elevation-2: 0 1px 3px rgb(0 0 0 / 0.18), 0 1px 2px rgb(0 0 0 / 0.12);
+$lesson-elevation-2:
+  0 1px 3px rgb(0 0 0 / 0.18),
+  0 1px 2px rgb(0 0 0 / 0.12);
 $lesson-ease: cubic-bezier(0.4, 0, 0.2, 1);
 
 .lesson-page {
@@ -210,4 +212,27 @@ $lesson-ease: cubic-bezier(0.4, 0, 0.2, 1);
   .lesson-appear {
     animation: none;
   }
+}
+
+// A switch beside what it does now, as the native cards' Row with a Switch (the 8 Ήχοι ison and «Πού είμαι»).
+.lesson-switch {
+  display: block;
+  margin-top: 4px;
+  --track-background-checked: var(--lbm-brown);
+}
+
+.lesson-switch__label {
+  display: block;
+  padding-right: 12px;
+  color: var(--lbm-text-secondary);
+  white-space: normal;
+}
+
+.lesson-switch__label--on {
+  color: var(--lbm-brown);
+  font-weight: 600;
+}
+
+.lesson-switch__label--in-tune {
+  color: var(--lbm-accent-green-content);
 }
