@@ -1,0 +1,137 @@
+// What only «Ονόματα Φθόγγων» has; its shared parts are global (`src/theme/lesson-parts.scss`).
+
+.origin {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.origin__chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--lbm-primary-container);
+  color: var(--lbm-text-primary);
+
+  ion-icon {
+    font-size: 16px;
+    color: var(--lbm-text-secondary);
+  }
+}
+
+.origin__letter {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--lbm-brown);
+  color: #fff;
+  font-weight: 700;
+}
+
+// Native spacing: 6 px on each side of every chip, and only 6 between Ζω and the Νη that closes the octave.
+.octave__chip {
+  margin-inline: 6px;
+
+  &:last-of-type {
+    margin-inline-start: 0;
+  }
+}
+
+.octave__ellipsis {
+  flex: none;
+  color: var(--lbm-text-secondary);
+  font-weight: 400;
+}
+
+.octave .octave__chip {
+  padding: 10px 14px;
+}
+
+.octave__explainer {
+  margin-top: 12px;
+}
+
+.staircase__controls {
+  display: flex;
+  align-items: center;
+  margin: 14px 0;
+  color: var(--lbm-text-primary);
+}
+
+.staircase__play {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-inline-end: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: var(--lbm-brown);
+  color: #fff;
+  font-size: 26px;
+}
+
+.staircase__direction {
+  margin-inline-end: 6px;
+  font-size: 24px;
+  color: var(--lbm-brown-soft);
+}
+
+.staircase {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.staircase__tread {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--lbm-outline);
+  border-radius: 12px;
+  background: var(--lbm-surface);
+  color: var(--lbm-text-primary);
+  font-family: inherit;
+  text-align: start;
+  transition:
+    background-color 0.3s,
+    color 0.3s,
+    border-color 0.3s,
+    transform 0.3s;
+
+  &[aria-pressed='true'] {
+    border-color: var(--lbm-brown);
+    background: var(--lbm-brown);
+    color: #fff;
+    transform: translateY(-4px) scale(1.03);
+
+    .staircase__number {
+      color: #fff;
+    }
+  }
+}
+
+.staircase__number {
+  color: var(--lbm-text-secondary);
+}
+
+.staircase__figure {
+  margin: 16px 0 0;
+
+  figcaption {
+    margin-top: 8px;
+    text-align: center;
+  }
+}
+
+.exercise {
+  margin-top: 14px;
+}

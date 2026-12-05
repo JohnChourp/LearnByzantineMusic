@@ -1,0 +1,90 @@
+// One worked example of «Ποιότητος» (`QualityScreen.kt`'s `ExampleRow`, ClickUp 1amndjntq9b).
+
+:host {
+  display: block;
+}
+
+.example {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 0;
+  border-radius: 14px;
+  outline-offset: 2px;
+}
+
+.tone {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--lbm-accent-crimson-container);
+  color: var(--lbm-accent-crimson-content);
+  font-weight: 700;
+
+  ion-icon {
+    font-size: 16px;
+  }
+}
+
+.tone--do {
+  background: var(--lbm-accent-green-container);
+  color: var(--lbm-accent-green-content);
+}
+
+.example__diagram {
+  // The «=» shows in the first third of the reveal and part i in its i-th share of it, as the native tween.
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.example__tile {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: 0 8px;
+  border: 1px solid var(--lbm-outline);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.example__dot {
+  flex: none;
+  padding: 0 4px;
+  color: var(--lbm-text-secondary);
+}
+
+.example__equals {
+  flex: none;
+  padding: 0 10px;
+  color: var(--lbm-brown);
+  font-weight: 700;
+  animation: equals calc(var(--reveal-ms) / 3) var(--ease) both;
+}
+
+@keyframes equals {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+.example__part {
+  animation: part calc(var(--reveal-ms) / var(--parts)) var(--ease) calc(var(--reveal-ms) * var(--part) / var(--parts))
+    both;
+}
+
+@keyframes part {
+  from {
+    opacity: 0;
+    transform: translateX(-22px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .example__equals,
+  .example__part {
+    animation: none;
+  }
+}

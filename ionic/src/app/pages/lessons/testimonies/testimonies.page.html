@@ -1,0 +1,70 @@
+<ion-content class="lesson-page">
+  <app-lesson-hero heading="testimonials" subheading="testimonies_subtitle" icon="location" />
+
+  <div class="lesson-column">
+    <section class="lesson-card lesson-appear" style="--appear-delay: 60ms">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'testimonies_definition_title' | transloco }}</h2>
+      <p class="lbm-body-medium lesson-text">{{ 'testimonials_definition' | transloco }}</p>
+    </section>
+
+    <section class="lesson-card not-sung lesson-appear" style="--appear-delay: 120ms">
+      <span class="not-sung__badge" aria-hidden="true"><ion-icon name="volume-mute"></ion-icon></span>
+      <p class="lbm-body-medium not-sung__text">{{ 'testimonies_not_sung_note' | transloco }}</p>
+    </section>
+
+    <section class="lesson-card lesson-appear" style="--appear-delay: 180ms">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'testimonies_examples_title' | transloco }}</h2>
+      <p class="lbm-body-medium lesson-text">{{ 'matching_testimonials_definition' | transloco }}</p>
+      <p class="lbm-body-medium lesson-text caption">{{ 'testimonies_table_caption' | transloco }}</p>
+
+      <div class="lesson-scroll-row columns" data-testid="testimonies-row">
+        @for (item of row; track item.phthong; let i = $index, last = $last) {
+        <button
+          type="button"
+          class="column lesson-appear"
+          [style.--appear-delay.ms]="240 + i * 60"
+          [attr.aria-pressed]="selected() === i"
+          [attr.data-testid]="'testimony-' + i"
+          (click)="toggle(i)"
+        >
+          <span class="lbm-title-medium">{{ item.phthong | transloco }}</span>
+          <span class="tile" [class.tile--settle]="last">
+            <img [src]="src(item)" [alt]="item.contentDescription | transloco" />
+          </span>
+        </button>
+        }
+      </div>
+
+      <div class="detail" [class.detail--open]="selected() >= 0" [attr.aria-hidden]="selected() < 0">
+        <div class="detail__clip">
+          @if (shown(); as item) {
+          <div class="detail__card" data-testid="testimony-detail">
+            <span class="tile tile--large"><img [src]="src(item)" [alt]="item.contentDescription | transloco" /></span>
+            <div class="detail__text">
+              <h3 class="lbm-title-large">{{ item.phthong | transloco }}</h3>
+              @if (item.modes.length === 0) {
+              <p class="lbm-body-medium lesson-text">{{ item.contentDescription | transloco }}</p>
+              } @else {
+              <p class="lbm-title-small detail__label">{{ 'testimonies_modes_label' | transloco }}</p>
+              <ul>
+                @for (mode of item.modes; track mode.name) {
+                <li class="detail__mode" data-testid="testimony-mode">
+                  <span class="lbm-label-large mode-chip">{{ mode.name | transloco }}</span>
+                  <span class="lbm-body-medium lesson-text">{{ mode.description | transloco }}</span>
+                </li>
+                }
+              </ul>
+              }
+            </div>
+          </div>
+          }
+        </div>
+      </div>
+
+      <p class="octave-note">
+        <ion-icon name="location" aria-hidden="true"></ion-icon>
+        <span class="lbm-body-medium">{{ 'testimonies_octave_note' | transloco }}</span>
+      </p>
+    </section>
+  </div>
+</ion-content>
