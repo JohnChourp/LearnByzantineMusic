@@ -16,6 +16,7 @@ export const ISON_VOICE = 'ison';
 @Injectable({ providedIn: 'root' })
 export class PageIson {
   private readonly engine = inject(AudioPocEngine);
+  /** What the voice sounds now: set once its start is sent, so a pending start is never retuned. */
   private sounding: { frequency: number; timbre: ToneTimbreName } | null = null;
   /** Each change moves it, so a start still waiting for its context is dropped by a later change. */
   private session = 0;
@@ -28,18 +29,19 @@ export class PageIson {
       return;
     }
     const before = this.sounding;
-    this.sounding = { frequency, timbre };
     if (before && before.timbre === timbre) {
       if (before.frequency !== frequency) this.engine.retuneTone(ISON_VOICE, frequency);
+      this.sounding = { frequency, timbre };
       return;
     }
+    // A silent ison, or a new timbre: a start, which the latest change makes with its own pitch.
     void this.engine.ensureStarted().then(
       () => {
-        if (token === this.session) this.engine.startTone(ISON_VOICE, frequency, timbre);
+        if (token !== this.session) return;
+        this.engine.startTone(ISON_VOICE, frequency, timbre);
+        this.sounding = { frequency, timbre };
       },
-      () => {
-        if (token === this.session) this.sounding = null;
-      },
+      () => undefined,
     );
   }
 

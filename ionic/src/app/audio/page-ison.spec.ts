@@ -42,4 +42,15 @@ describe('PageIson', () => {
     await Promise.resolve();
     expect(engine.startTone).not.toHaveBeenCalled();
   });
+
+  it('starts a change made while the context starts on the latest pitch, never retuning a voice not yet started', async () => {
+    const { ison, engine } = setUp();
+    ison.hold(220, 'CLEAN');
+    ison.hold(247.5, 'CLEAN');
+    await vi.waitFor(() => expect(engine.startTone).toHaveBeenCalledWith(ISON_VOICE, 247.5, 'CLEAN'));
+    expect(engine.startTone).toHaveBeenCalledTimes(1);
+    expect(engine.retuneTone).not.toHaveBeenCalled();
+    ison.hold(264, 'CLEAN');
+    expect(engine.retuneTone).toHaveBeenCalledWith(ISON_VOICE, 264);
+  });
 });

@@ -159,6 +159,8 @@ export class EightModesPage implements OnDestroy {
   readonly onPhoneSpeaker = signal(false);
   /** The page is on screen: not left for another page, not hidden behind another app. */
   private readonly shown = signal(true);
+  /** The page is the one in front of the app's stack: a page left for another one stays hidden on the app's return. */
+  private active = true;
   /** The απήχημα's sounding step, or -1. */
   readonly apichimaIndex = signal(-1);
   readonly touring = signal(false);
@@ -228,7 +230,7 @@ export class EightModesPage implements OnDestroy {
     if (document.visibilityState === 'hidden') {
       this.silence();
       this.hide();
-    } else {
+    } else if (this.active) {
       this.show();
     }
   };
@@ -260,12 +262,14 @@ export class EightModesPage implements OnDestroy {
 
   /** Leaving the page: nothing keeps sounding, the native stream closes, and the microphone is released. */
   ionViewWillLeave(): void {
+    this.active = false;
     this.leave();
   }
 
   /** Back on the page: Settings may have found the voice, or reset it, while this page waited behind it. */
   ionViewWillEnter(): void {
     if (this.selected() !== null) void this.prefs.globalShift().then((moria) => this.globalShift.set(moria));
+    this.active = true;
     this.show();
   }
 
@@ -362,6 +366,8 @@ export class EightModesPage implements OnDestroy {
     if (!Number.isFinite(moria)) return;
     const key = this.row().mode.key;
     if (this.shifts()[key] === moria) return;
+    // The απήχημα's pitches were the old base's: it stops rather than sound them.
+    this.stopApichima();
     this.shifts.update((shifts) => ({ ...shifts, [key]: moria }));
     void this.prefs.saveBaseShift(key, moria);
   }

@@ -51,4 +51,20 @@ describe('PitchMirror', () => {
     expect(await started).toBe(false);
     expect(engine.stopMic).toHaveBeenCalledTimes(2);
   });
+
+  it('keeps the microphone a newer start is waiting for', async () => {
+    let open: () => void = () => undefined;
+    const opening = new Promise<void>((resolve) => (open = resolve));
+    const { mirror, engine, emit } = setUp(() => opening);
+    const first = mirror.start();
+    mirror.stop();
+    const second = mirror.start();
+    open();
+    expect(await first).toBe(false);
+    expect(await second).toBe(true);
+    // Only the stop's own release: the replaced start leaves the open microphone to the newer one.
+    expect(engine.stopMic).toHaveBeenCalledTimes(1);
+    emit({ type: 'pitch', contextTime: 0, frequency: 220, rms: 0.05 });
+    expect(mirror.heard()).toBe(220);
+  });
 });

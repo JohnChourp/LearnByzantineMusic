@@ -55,10 +55,14 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
   /** The flags of a page already past its first run, so the tour stays out of the way. */
   const seen = { [VOICE_RANGE_OFFERED_KEY]: 'true', [TOUR_SHOWN_KEY]: 'true' };
 
+  /** The page the last test opened: destroyed before the next, so its document listeners answer nothing. */
+  let opened: EightModesPage | undefined;
+
   async function open(
     initial: Record<string, string> = {},
     mode?: string,
   ): Promise<{ page: EightModesPage; data: Record<string, string> }> {
+    opened?.ngOnDestroy();
     vi.clearAllMocks();
     TestBed.resetTestingModule();
     mirror.heard.set(null);
@@ -76,6 +80,7 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
     const store = memoryStore({ ...seen, ...initial });
     TestBed.inject(EightModesPrefs).useStore(store);
     const page = TestBed.runInInjectionContext(() => new EightModesPage());
+    opened = page;
     (page as unknown as { mode: () => string | undefined }).mode = signal(mode);
     await vi.waitFor(() => expect(page.selected()).not.toBeNull());
     return { page, data: store.data };
@@ -207,6 +212,27 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
     expect(mirror.start).toHaveBeenCalledTimes(2);
   });
 
+  it('keeps the ison and the microphone off when the app returns while another page is in front', async () => {
+    const { page } = await open();
+    page.setDrone(true);
+    page.setListening(true);
+    TestBed.tick();
+    page.ionViewWillLeave();
+    TestBed.tick();
+    const visibility = vi.spyOn(document, 'visibilityState', 'get');
+    try {
+      visibility.mockReturnValue('hidden');
+      document.dispatchEvent(new Event('visibilitychange'));
+      visibility.mockReturnValue('visible');
+      document.dispatchEvent(new Event('visibilitychange'));
+      TestBed.tick();
+      expect(ison.hold).toHaveBeenLastCalledWith(null, 'CLEAN');
+      expect(mirror.start).toHaveBeenCalledTimes(1);
+    } finally {
+      visibility.mockRestore();
+    }
+  });
+
   it('«Πού είμαι» reads the voice in μόρια against the mode’s own ladder', async () => {
     const { page } = await open();
     expect(page.mirrorMessage().key).toBe('eight_modes_mirror_hint');
@@ -264,6 +290,12 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
       vi.advanceTimersByTime(1_099);
       expect(page.apichimaIndex()).toBe(0);
       page.pick(4);
+      expect(page.apichimaIndex()).toBe(-1);
+
+      // A new «Μεταφορά βάσης» stops it rather than sound the old base's pitches.
+      page.toggleApichima();
+      expect(page.apichimaIndex()).toBe(0);
+      page.moveShift(page.ownShift() + 4);
       expect(page.apichimaIndex()).toBe(-1);
     } finally {
       vi.useRealTimers();

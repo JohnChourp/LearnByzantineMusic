@@ -25,11 +25,15 @@ public class AudioRoutePlugin: CAPPlugin, CAPBridgedPlugin {
         call.resolve(["value": AudioRoutePlugin.playsFromPhoneSpeaker()])
     }
 
+    /// The notification comes on any thread: the main queue orders the reports and guards [lastReported].
     @objc private func routeChanged() {
-        let now = AudioRoutePlugin.playsFromPhoneSpeaker()
-        if lastReported == now { return }
-        lastReported = now
-        notifyListeners("change", data: ["onPhoneSpeaker": now])
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            let now = AudioRoutePlugin.playsFromPhoneSpeaker()
+            if self.lastReported == now { return }
+            self.lastReported = now
+            self.notifyListeners("change", data: ["onPhoneSpeaker": now])
+        }
     }
 
     private static func playsFromPhoneSpeaker() -> Bool {
