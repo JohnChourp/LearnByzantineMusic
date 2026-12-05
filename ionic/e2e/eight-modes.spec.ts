@@ -73,6 +73,11 @@ test('«8 Ήχοι» opens from its tile; the legend, the picker, the ladder to 
   await page.mouse.click(track.x + track.width * 0.75, track.y + track.height / 2);
   await expect(modes.getByTestId('modes-shift-value')).toHaveText(/^\+\d+ μόρια$/);
   const moved = (await modes.getByTestId('modes-shift-value').innerText()).replace(/\D/g, '');
+  // A screen reader hears the same text on the knob, not the bare number.
+  await expect(slider.locator('[role="slider"]')).toHaveAttribute(
+    'aria-valuetext',
+    await modes.getByTestId('modes-shift-value').innerText(),
+  );
   await expect.poll(() => stored(page, 'mode_base_shift_moria_second')).toBe(moved);
   await modes.getByTestId('modes-shift-reset').click();
   await expect(modes.getByTestId('modes-shift-value')).toHaveText('0 μόρια (προεπιλογή)');

@@ -10,6 +10,9 @@ import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
 
 /**
  * The 8 Ήχοι touch tones (ClickUp 1amndjntq9b, decision of gate 02: in the WebView a touch took ≈ 370 ms to sound).
@@ -27,7 +30,7 @@ public class TouchTonePlayerPlugin extends Plugin {
     private final Object lock = new Object();
     private Output output;
 
-    /** The open stream and what it sounds: the held tone, and the one fading out under it. */
+    /** The open stream and what it sounds: the held tone, and those still fading out under it. */
     private static final class Output {
         final AudioTrack track;
         final int sampleRate;
@@ -35,7 +38,8 @@ public class TouchTonePlayerPlugin extends Plugin {
         volatile boolean running = true;
         Thread thread;
         Voice current;
-        Voice fading;
+        /** Every released tone fades to its end: dropping one mid-fade would click on a fast drag. */
+        final List<Voice> fading = new ArrayList<>();
 
         Output(AudioTrack track, int sampleRate) {
             this.track = track;
@@ -101,7 +105,7 @@ public class TouchTonePlayerPlugin extends Plugin {
         shutDown();
     }
 
-    /** The held tone starts to fade out; a tone already fading under it is dropped (two at most). */
+    /** The held tone starts to fade out, under any still fading: each ends only at the end of its own fade. */
     private void release(Output out) {
         Voice held = out.current;
         out.current = null;
@@ -109,7 +113,7 @@ public class TouchTonePlayerPlugin extends Plugin {
             return;
         }
         held.step = held.gain / out.releaseSamples;
-        out.fading = held;
+        out.fading.add(held);
     }
 
     private Output open() {
@@ -150,8 +154,26 @@ public class TouchTonePlayerPlugin extends Plugin {
         return out;
     }
 
+    /**
+     * Feeds the track till the stream closes or the track dies (a route change can invalidate a low-latency track:
+     * {@code write} then fails). The thread releases its own track on the way out, so a stalled write never leaks it,
+     * and a dead stream is forgotten, so the next touch opens a fresh one instead of feeding nothing.
+     */
     private void stream(Output out) {
         Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO);
+        try {
+            feed(out);
+        } finally {
+            synchronized (lock) {
+                if (output == out) {
+                    output = null;
+                }
+            }
+            out.track.release();
+        }
+    }
+
+    private void feed(Output out) {
         short[] buffer = new short[CHUNK];
         while (out.running) {
             synchronized (lock) {
@@ -160,12 +182,12 @@ public class TouchTonePlayerPlugin extends Plugin {
                     if (out.current != null) {
                         value += out.current.tone.next();
                     }
-                    Voice fading = out.fading;
-                    if (fading != null) {
+                    for (Iterator<Voice> it = out.fading.iterator(); it.hasNext(); ) {
+                        Voice fading = it.next();
                         value += fading.tone.next() * fading.gain;
                         fading.gain -= fading.step;
                         if (fading.gain <= 0) {
-                            out.fading = null;
+                            it.remove();
                         }
                     }
                     buffer[i] = (short) Math.max(Short.MIN_VALUE, Math.min(Short.MAX_VALUE, Math.round(value * Short.MAX_VALUE)));
@@ -178,8 +200,8 @@ public class TouchTonePlayerPlugin extends Plugin {
     }
 
     /**
-     * Stops the stream. The track is stopped first, so a blocked write returns, and released only once its thread has
-     * finished, so no thread writes to a released track (as {@code IsonService.halt}).
+     * Stops the stream. The track is stopped, so a blocked write returns; its thread then releases it, so no thread
+     * ever writes to a released track (as {@code IsonService.halt}) and a thread slow to finish still frees it.
      */
     private void shutDown() {
         Output out;
@@ -196,18 +218,12 @@ public class TouchTonePlayerPlugin extends Plugin {
             out.track.flush();
             out.track.stop();
         } catch (IllegalStateException ignored) {
-            // Already stopped.
+            // Already stopped, or released by its thread.
         }
-        if (out.thread != null) {
-            try {
-                out.thread.join(500);
-            } catch (InterruptedException ignored) {
-                Thread.currentThread().interrupt();
-            }
-            if (out.thread.isAlive()) {
-                return;
-            }
+        try {
+            out.thread.join(500);
+        } catch (InterruptedException ignored) {
+            Thread.currentThread().interrupt();
         }
-        out.track.release();
     }
 }

@@ -32,6 +32,7 @@ import { EightModesPrefs } from '../../modes/eight-modes-prefs';
 import { LinkedTheoryTextComponent } from '../../modes/linked-theory-text.component';
 import { TheoryNavigation } from '../../modes/theory-navigation';
 
+import { RangeValueTextDirective } from './range-value-text.directive';
 import { ScaleLadderComponent } from './scale-ladder.component';
 
 /** How long a screen reader's activation of a pill sounds its tone. */
@@ -61,6 +62,7 @@ const PULSE_MS = 650;
     TranslocoPipe,
     LessonHeroComponent,
     LinkedTheoryTextComponent,
+    RangeValueTextDirective,
     ScaleLadderComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,

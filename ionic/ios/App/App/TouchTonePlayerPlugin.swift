@@ -31,11 +31,15 @@ public class TouchTonePlayerPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     private let engine = AVAudioEngine()
+    /// Opening and shutting the engine: the calls come on Capacitor's bridge queue, going to the background on main.
+    private let queue = DispatchQueue(label: "touch-tone-player")
     private var source: AVAudioSourceNode?
+    /// Read under [lock] too, by `releaseHeld`.
     private var sampleRate = 48_000.0
     private var lock = os_unfair_lock()
     private var current: Voice?
-    private var fading: Voice?
+    /// Every released tone fades to its end: dropping one mid-fade would click on a fast drag.
+    private var fading: [Voice] = []
 
     override public func load() {
         NotificationCenter.default.addObserver(self, selector: #selector(wentToBackground),
@@ -49,12 +53,15 @@ public class TouchTonePlayerPlugin: CAPPlugin, CAPBridgedPlugin {
         }
         let timbre = call.getString("timbre") ?? "CLEAN"
         do {
-            try open()
+            try queue.sync { try open() }
         } catch {
             call.reject("could not open the audio output: \(error.localizedDescription)")
             return
         }
-        let voice = Voice(IsonTone(frequencyHz: frequency, timbre: timbre, sampleRate: sampleRate))
+        os_unfair_lock_lock(&lock)
+        let rate = sampleRate
+        os_unfair_lock_unlock(&lock)
+        let voice = Voice(IsonTone(frequencyHz: frequency, timbre: timbre, sampleRate: rate))
         os_unfair_lock_lock(&lock)
         releaseHeld()
         current = voice
@@ -71,22 +78,24 @@ public class TouchTonePlayerPlugin: CAPPlugin, CAPBridgedPlugin {
 
     /// Closes the output: the page has left.
     @objc func close(_ call: CAPPluginCall) {
-        shutDown()
+        queue.sync { shutDown() }
         call.resolve()
     }
 
     @objc private func wentToBackground() {
-        shutDown()
+        queue.async { self.shutDown() }
     }
 
-    /// The held tone starts to fade out; a tone already fading under it is dropped. Under the lock.
+    /// The held tone starts to fade out, under any still fading: each ends only at the end of its own
+    /// fade. Under the lock.
     private func releaseHeld() {
         guard let held = current else { return }
         current = nil
         held.step = held.gain / max(1, sampleRate * TouchTonePlayerPlugin.releaseMs / 1000)
-        fading = held
+        fading.append(held)
     }
 
+    /// On [queue].
     private func open() throws {
         if source != nil, engine.isRunning { return }
         shutDown()
@@ -94,8 +103,11 @@ public class TouchTonePlayerPlugin: CAPPlugin, CAPBridgedPlugin {
         try session.setCategory(.playback, mode: .default)
         try session.setActive(true)
         let format = engine.outputNode.inputFormat(forBus: 0)
-        sampleRate = format.sampleRate > 0 ? format.sampleRate : 48_000
-        guard let mono = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1) else {
+        let rate = format.sampleRate > 0 ? format.sampleRate : 48_000
+        os_unfair_lock_lock(&lock)
+        sampleRate = rate
+        os_unfair_lock_unlock(&lock)
+        guard let mono = AVAudioFormat(standardFormatWithSampleRate: rate, channels: 1) else {
             throw NSError(domain: "TouchTonePlayer", code: 1)
         }
         let node = AVAudioSourceNode(format: mono) { [weak self] _, _, frameCount, bufferList in
@@ -116,17 +128,20 @@ public class TouchTonePlayerPlugin: CAPPlugin, CAPBridgedPlugin {
         os_unfair_lock_lock(&lock)
         for i in 0..<count {
             var value = current?.tone.next() ?? 0
-            if let voice = fading {
+            for voice in fading {
                 value += voice.tone.next() * voice.gain
                 voice.gain -= voice.step
-                if voice.gain <= 0 { fading = nil }
             }
+            if fading.contains(where: { $0.gain <= 0 }) { fading.removeAll { $0.gain <= 0 } }
             out[i] = Float(max(-1, min(1, value)))
         }
         os_unfair_lock_unlock(&lock)
     }
 
+    /// On [queue]. The session is handed back to the music the user was listening to, unless the ison
+    /// still sounds through it.
     private func shutDown() {
+        let wasOpen = source != nil
         if engine.isRunning {
             engine.stop()
         }
@@ -136,7 +151,10 @@ public class TouchTonePlayerPlugin: CAPPlugin, CAPBridgedPlugin {
         source = nil
         os_unfair_lock_lock(&lock)
         current = nil
-        fading = nil
+        fading.removeAll()
         os_unfair_lock_unlock(&lock)
+        if wasOpen, !IsonPlayerPlugin.isSounding {
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        }
     }
 }
