@@ -574,6 +574,8 @@ export class EightModesPage implements OnDestroy {
     this.backgroundSeen = playing;
     // A refused service reports silence as it goes: the page plays the ison itself, so that is not a «Στάση».
     if (!playing && this.backgroundRefused()) return;
+    // The service sounds a later request after all: the page falls silent again, so it never doubles it.
+    if (playing) this.backgroundRefused.set(false);
     this.backgroundHolds = backgroundKey(playing);
     if (!this.backgroundOwns()) return;
     if (!playing) {

@@ -24,7 +24,6 @@ import android.util.Log
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import org.json.JSONObject
-import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * «Συνέχισε στο παρασκήνιο» (ClickUp 1amndjntq9b, PR 6b), ported from the native `IsonPlaybackService`: the ison
@@ -62,6 +61,8 @@ class BackgroundIsonService : Service() {
     private var last: BackgroundIsonCall? = null
     private var inForeground = false
     private var lastStartId = 0
+    /** The channel's name and description as last set, so it is renamed only for a new language. */
+    private var channelWords: Pair<String, String>? = null
 
     private val becomingNoisy = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -84,7 +85,7 @@ class BackgroundIsonService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         lastStartId = startId
-        if (intent?.action == ACTION_PLAY) handled.incrementAndGet()
+        if (intent?.action == ACTION_PLAY) starts.received()
         when (intent?.action) {
             ACTION_PLAY -> {
                 val call = intent.getStringExtra(EXTRA_CALL)
@@ -105,7 +106,7 @@ class BackgroundIsonService : Service() {
         stream.stop()
         publish(null)
         // Not while a play the page sent is still on its way: it starts the next instance, which must stay stoppable.
-        if (handled.get() == plays.get()) active = false
+        if (starts.allReceived()) active = false
         super.onDestroy()
     }
 
@@ -206,7 +207,10 @@ class BackgroundIsonService : Service() {
 
     private fun ensureChannel(texts: IsonTexts) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val words = texts.channel to texts.channelDescription
+        if (words == channelWords) return
         val manager = getSystemService(NotificationManager::class.java) ?: return
+        channelWords = words
         val channel = NotificationChannel(CHANNEL_ID, texts.channel, NotificationManager.IMPORTANCE_LOW)
         channel.description = texts.channelDescription
         channel.setShowBadge(false)
@@ -326,9 +330,7 @@ class BackgroundIsonService : Service() {
         @Volatile
         private var active = false
 
-        /** Every [play] the page sent, counted before it reaches an instance, and those an instance received. */
-        private val plays = AtomicInteger()
-        private val handled = AtomicInteger()
+        private val starts = IsonStarts()
 
         private fun publish(call: BackgroundIsonCall?) {
             playing = call
@@ -338,7 +340,7 @@ class BackgroundIsonService : Service() {
         /** From the visible page: starts the ison or moves it. False when it could not even start. */
         fun play(context: Context, call: JSONObject): Boolean =
             try {
-                plays.incrementAndGet()
+                starts.sending()
                 active = true
                 context.startService(
                     Intent(context, BackgroundIsonService::class.java)
@@ -348,7 +350,7 @@ class BackgroundIsonService : Service() {
                 true
             } catch (failure: RuntimeException) {
                 // [active] stays as it was: a stop then only reaches a service that may still be there.
-                plays.decrementAndGet()
+                starts.notSent()
                 Log.w(TAG, "could not start the ison service; the page plays it instead", failure)
                 false
             }

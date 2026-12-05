@@ -413,6 +413,41 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
       expect(ison.hold).toHaveBeenLastCalledWith(page.isonState()!.held.frequencyHz, 'CLEAN');
     });
 
+    it('falls silent again when the service sounds a later request after a refusal', async () => {
+      const { page } = await open({ ison_in_background: 'true' }, undefined, onPhone);
+      page.setDrone(true);
+      TestBed.tick();
+      const sent = background.play.mock.lastCall![0];
+      background.refusals.next();
+      TestBed.tick();
+      expect(ison.hold).toHaveBeenLastCalledWith(page.isonState()!.held.frequencyHz, 'CLEAN');
+      // A newer request the page had sent meanwhile starts after all.
+      background.playing.set({ ...sent });
+      TestBed.tick();
+      expect(ison.hold).toHaveBeenLastCalledWith(null, 'CLEAN');
+      expect(page.droneOn()).toBe(true);
+    });
+
+    it('opened over the ison in another language, sends it the words of the language shown', async () => {
+      const first = await open({ ison_in_background: 'true' }, 'second', onPhone);
+      first.page.setDrone(true);
+      TestBed.tick();
+      const shown = background.play.mock.lastCall![0];
+      const sounding = {
+        ...shown,
+        modeName: 'Second mode',
+        texts: { ...shown.texts, playing: 'Holds %1$s' },
+      };
+
+      const { page } = await open({ ison_in_background: 'true' }, undefined, { available: true, current: sounding });
+      TestBed.tick();
+      expect(page.droneOn()).toBe(true);
+      const sent = background.play.mock.lastCall![0];
+      expect(sent.index).toBe(sounding.index);
+      expect(sent.modeName).toBe(shown.modeName);
+      expect(sent.texts.playing).toBe(shown.texts.playing);
+    });
+
     it('turned off, forgets the service and plays the ison here', async () => {
       const { page, data } = await open({ ison_in_background: 'true' }, undefined, onPhone);
       page.setDrone(true);

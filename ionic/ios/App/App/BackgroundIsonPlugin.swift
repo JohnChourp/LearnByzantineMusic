@@ -100,6 +100,8 @@ public class BackgroundIsonPlugin: CAPPlugin, CAPBridgedPlugin {
     private var last: IsonRequest?
     private var timeUp: Timer?
     private var commandsOn = false
+    /// Whether the engine last started on headphones or another output of their kind, not the phone itself.
+    private var startedOffPhone = false
 
     override public func load() {
         let center = NotificationCenter.default
@@ -208,7 +210,13 @@ public class BackgroundIsonPlugin: CAPPlugin, CAPBridgedPlugin {
         source = node
         self.tone = tone
         try engine.start()
+        startedOffPhone = Self.isOffPhone(session.currentRoute)
         Self.setSounding(true)
+    }
+
+    /// The route plays somewhere other than the phone's own speaker or earpiece.
+    private static func isOffPhone(_ route: AVAudioSessionRouteDescription) -> Bool {
+        route.outputs.contains { $0.portType != .builtInSpeaker && $0.portType != .builtInReceiver }
     }
 
     /// One φθόγγος up (> 0) or down (< 0) through the choices; at the ends it stays.
@@ -331,6 +339,11 @@ public class BackgroundIsonPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc private func engineReconfigured(_ notification: Notification) {
         DispatchQueue.main.async {
             guard let current = self.request else { return }
+            // The headphones came out: never a restart on the loudspeaker, whichever notice comes first.
+            if self.startedOffPhone, !Self.isOffPhone(AVAudioSession.sharedInstance().currentRoute) {
+                self.pause()
+                return
+            }
             do {
                 try self.start(current)
             } catch {
