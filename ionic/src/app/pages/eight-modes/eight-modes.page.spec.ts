@@ -9,6 +9,7 @@ import { PageIson } from '../../audio/page-ison';
 import { PitchMirror } from '../../audio/pitch-mirror';
 import { TouchTones } from '../../audio/touch-tones';
 import greek from '../../i18n/strings/el.json';
+import { ISON_AT_BASE } from '../../learning/lesson-screens';
 import { isonBase } from '../../logic/modes/ison-drone';
 import { modeLadder, scaleOf } from '../../logic/modes/scales';
 import { modeOf } from '../../logic/music/mode';
@@ -476,6 +477,20 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
       expect(page.isonState()!.held.phthong.label).toBe(sounding.choices[0].label);
       expect(page.touring()).toBe(false);
       expect(background.play).not.toHaveBeenCalled();
+    });
+
+    it('the shortcut «Ίσο» opens the last mode with the ison on its base, and no tour', async () => {
+      const { page } = await open(
+        { [SELECTED_MODE_KEY]: 'varys', [VOICE_RANGE_OFFERED_KEY]: 'true', [TOUR_SHOWN_KEY]: 'false' },
+        undefined,
+        { isonAt: ISON_AT_BASE },
+      );
+      TestBed.tick();
+      expect(page.row().mode.key).toBe('varys');
+      expect(page.droneOn()).toBe(true);
+      expect(page.isonChoice()).toBeNull();
+      expect(page.isonState()!.held.phthong.label).toBe(page.isonState()!.choices.base.label);
+      expect(page.touring()).toBe(false);
     });
 
     it('«Αναπαραγωγή» opens the page sounding the same φθόγγος again', async () => {
