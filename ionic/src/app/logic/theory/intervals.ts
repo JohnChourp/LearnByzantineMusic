@@ -285,6 +285,13 @@ export const INTERVAL_LESSONS: Readonly<Record<Direction, IntervalLesson>> = {
   },
 };
 
+/** The lesson of a route's `direction`; anything else is a bug in the routes, so it throws. */
+export function intervalLesson(direction: unknown): IntervalLesson {
+  if (direction !== 'UP' && direction !== 'DOWN')
+    throw new Error(`No interval lesson for direction ${String(direction)}`);
+  return INTERVAL_LESSONS[direction];
+}
+
 /** The largest move among a direction's simple characters: the top rung of its ladder. */
 export function maxVoices(characters: readonly IntervalCharacter[]): number {
   return Math.max(...characters.map((c) => c.voices));

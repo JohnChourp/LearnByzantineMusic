@@ -6,16 +6,14 @@
 
 .chips {
   gap: 8px;
-  // Room for the chips' rise, as the scroll row clips what leaves it.
-  margin: -6px 0;
-  padding: 6px 0;
 }
 
+// 14 px under the hint, as the native `Spacer`; the leap chips take the 8 px under their label.
 .chips--first {
-  margin-top: 8px;
+  margin-top: 14px;
 }
 
-// The ladder (`VoiceRiseLadder` / `VoiceDropLadder`): rungs 44 px apart; the marker climbs from the bottom going up and
+// The ladder (`VoiceRiseLadder` / `VoiceDropLadder`): rungs `--rung` apart (the page's `RUNG_PX`); the marker climbs from the bottom going up and
 // drops from the top going down.
 .ladder {
   display: flex;
@@ -91,7 +89,7 @@
   display: flex;
   flex: none;
   align-items: center;
-  height: 44px;
+  height: var(--rung);
   color: var(--lbm-text-secondary);
 }
 

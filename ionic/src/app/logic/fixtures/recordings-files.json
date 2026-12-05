@@ -1,15 +1,140 @@
 {
-  "source":"GoldenFixtureExportTest (Kotlin); regenerate, never edit by hand",
-  "data":{
-    "timestamps":[["recording_20240115_093000.flac",1705311000000],["recording_20240229_235959.wav",1709251199000],["recording_20230229_120000.m4a",1677585600000],["recording_20240431_000000.aac",1714435200000],["recording_20241301_000000.wav",null],["recording_20240100_000000.wav",null],["recording_20240132_000000.wav",null],["recording_20241231_240000.wav",1735689600000],["recording_20241231_240100.wav",null],["recording_20240101_236000.wav",null],["recording_20240101_235960.wav",null],["recording_00000101_000000.wav",null],["recording_00010101_000000.wav",-62135596800000],["recording_20240115_093000",null],["recording_20240115_093000.tar.gz",null],["Recording_20240115_093000.wav",null],["recording_20240115_093000.FLAC",1705311000000],["recording_2024011_093000.wav",null],["recording_99991231_235959.wav",253402300799000],["x recording_20240115_093000.wav",null]],
-    "parse":[["a.wav","a","wav"],["a.b.wav","a.b","wav"],[".wav",".wav",null],["a.","a.",null],["noext","noext",null],["","",null],[".",".",null],["..","..",null],["a..b","a.","b"],[" a .wav"," a ","wav"]],
-    "sanitize":[["  name  ","name"],["a/b","a_b"],["/","_"],["a//b ","a__b"],["\u0009χ/ψ\n","χ_ψ"],["",""]],
-    "baseNames":[[0,"recording_19700101_000000"],[1705311000000,"recording_20240115_093000"],[-1,"recording_19691231_235959"],[253402300799000,"recording_99991231_235959"],[951782400000,"recording_20000229_000000"]],
-    "sidecarNames":[["recording_1.wav","recording_1.json"],["a.b.wav","a.b.json"],["noext","noext.json"],[".wav",".json"]],
-    "matchesPrefix":[["01 Κύριε","01 ",true],["01","01 ",true],["01 ","01 ",true],["011","01 ",false],["1 Κύριε","01 ",false],[null,"01 ",false],["anything"," ",false],["anything","",false],["Ήχος Α΄","Ήχος Α΄",true],["Ήχος","Ήχος Α΄",false],["01","01",true],["01x","01",true]],
-    "pickFolder":{"folders":["Δοξαστικό","01 Κύριε ἐκέκραξα","02 Στιχηρά","01","Νέος"],"cases":[["Δοξαστικό",null,"Δοξαστικό"],["Δοξαστικό","01 ","Δοξαστικό"],["01 Ἄλλο","01 ","01 Κύριε ἐκέκραξα"],["02 Άλλο","02 ","02 Στιχηρά"],["03 Άλλο","03 ",null],["Νέος","05 ","Νέος"],["χ",null,null],["01","01 ","01"]]},
-    "written":[[{"folderSegments":[],"folderMatchPrefix":null,"label":null,"baseName":null},"{\"folder\":[],\"version\":1}"],[{"folderSegments":[],"folderMatchPrefix":null,"label":null,"baseName":"recording_20240115_093000"},"{\"folder\":[],\"version\":1,\"baseName\":\"recording_20240115_093000\"}"],[{"folderSegments":["Ήχος Α΄","01 Κύριε"],"folderMatchPrefix":"01 ","label":"Κύριε ἐκέκραξα","baseName":"recording_20240115_093000"},"{\"folder\":[\"Ήχος Α΄\",\"01 Κύριε\"],\"matchPrefix\":\"01 \",\"label\":\"Κύριε ἐκέκραξα\",\"version\":1,\"baseName\":\"recording_20240115_093000\"}"],[{"folderSegments":["a/b","\"q\"","\\"],"folderMatchPrefix":null,"label":"label \n","baseName":null},"{\"folder\":[\"a/b\",\"\\\"q\\\"\",\"\\\\\"],\"label\":\"label \\n\",\"version\":1}"]],
-    "read":[["{\"version\":1,\"baseName\":\"recording_1\",\"folder\":[\"A\",\"\",{\"x\":1},2,\"B\"],\"matchPrefix\":\"01 \",\"label\":\"L\"}",{"folderSegments":["A","{\"x\":1}","2","B"],"folderMatchPrefix":"01 ","label":"L","baseName":"recording_1"}],["{\"version\":1,\"folder\":\"notalist\",\"matchPrefix\":\"  \",\"label\":\"\"}",{"folderSegments":[],"folderMatchPrefix":null,"label":null,"baseName":null}],["{\"baseName\":\"recording_2\"}",{"folderSegments":[],"folderMatchPrefix":null,"label":null,"baseName":"recording_2"}],["{}",{"folderSegments":[],"folderMatchPrefix":null,"label":null,"baseName":null}],["[]",null],["not json",null],["{\"folder\":[\"Ήχος Α΄\"],\"label\":\"\\/ok\"}",{"folderSegments":["Ήχος Α΄"],"folderMatchPrefix":null,"label":"/ok","baseName":null}]],
-    "namedAt":[[{"folderSegments":[],"folderMatchPrefix":null,"label":null,"baseName":"recording_20240115_093000"}],[{"folderSegments":[],"folderMatchPrefix":null,"label":null,"baseName":"kept"}]]
+  "source": "GoldenFixtureExportTest (Kotlin); regenerate, never edit by hand",
+  "data": {
+    "timestamps": [
+      ["recording_20240115_093000.flac", 1705311000000],
+      ["recording_20240229_235959.wav", 1709251199000],
+      ["recording_20230229_120000.m4a", 1677585600000],
+      ["recording_20240431_000000.aac", 1714435200000],
+      ["recording_20241301_000000.wav", null],
+      ["recording_20240100_000000.wav", null],
+      ["recording_20240132_000000.wav", null],
+      ["recording_20241231_240000.wav", 1735689600000],
+      ["recording_20241231_240100.wav", null],
+      ["recording_20240101_236000.wav", null],
+      ["recording_20240101_235960.wav", null],
+      ["recording_00000101_000000.wav", null],
+      ["recording_00010101_000000.wav", -62135596800000],
+      ["recording_20240115_093000", null],
+      ["recording_20240115_093000.tar.gz", null],
+      ["Recording_20240115_093000.wav", null],
+      ["recording_20240115_093000.FLAC", 1705311000000],
+      ["recording_2024011_093000.wav", null],
+      ["recording_99991231_235959.wav", 253402300799000],
+      ["x recording_20240115_093000.wav", null]
+    ],
+    "parse": [
+      ["a.wav", "a", "wav"],
+      ["a.b.wav", "a.b", "wav"],
+      [".wav", ".wav", null],
+      ["a.", "a.", null],
+      ["noext", "noext", null],
+      ["", "", null],
+      [".", ".", null],
+      ["..", "..", null],
+      ["a..b", "a.", "b"],
+      [" a .wav", " a ", "wav"]
+    ],
+    "sanitize": [
+      ["  name  ", "name"],
+      ["a/b", "a_b"],
+      ["/", "_"],
+      ["a//b ", "a__b"],
+      ["\u0009χ/ψ\n", "χ_ψ"],
+      ["", ""]
+    ],
+    "baseNames": [
+      [0, "recording_19700101_000000"],
+      [1705311000000, "recording_20240115_093000"],
+      [-1, "recording_19691231_235959"],
+      [253402300799000, "recording_99991231_235959"],
+      [951782400000, "recording_20000229_000000"]
+    ],
+    "sidecarNames": [
+      ["recording_1.wav", "recording_1.json"],
+      ["a.b.wav", "a.b.json"],
+      ["noext", "noext.json"],
+      [".wav", ".json"]
+    ],
+    "matchesPrefix": [
+      ["01 Κύριε", "01 ", true],
+      ["01", "01 ", true],
+      ["01 ", "01 ", true],
+      ["011", "01 ", false],
+      ["1 Κύριε", "01 ", false],
+      [null, "01 ", false],
+      ["anything", " ", false],
+      ["anything", "", false],
+      ["Ήχος Α΄", "Ήχος Α΄", true],
+      ["Ήχος", "Ήχος Α΄", false],
+      ["01", "01", true],
+      ["01x", "01", true]
+    ],
+    "pickFolder": {
+      "folders": ["Δοξαστικό", "01 Κύριε ἐκέκραξα", "02 Στιχηρά", "01", "Νέος"],
+      "cases": [
+        ["Δοξαστικό", null, "Δοξαστικό"],
+        ["Δοξαστικό", "01 ", "Δοξαστικό"],
+        ["01 Ἄλλο", "01 ", "01 Κύριε ἐκέκραξα"],
+        ["02 Άλλο", "02 ", "02 Στιχηρά"],
+        ["03 Άλλο", "03 ", null],
+        ["Νέος", "05 ", "Νέος"],
+        ["χ", null, null],
+        ["01", "01 ", "01"]
+      ]
+    },
+    "written": [
+      [
+        { "folderSegments": [], "folderMatchPrefix": null, "label": null, "baseName": null },
+        "{\"folder\":[],\"version\":1}"
+      ],
+      [
+        { "folderSegments": [], "folderMatchPrefix": null, "label": null, "baseName": "recording_20240115_093000" },
+        "{\"folder\":[],\"version\":1,\"baseName\":\"recording_20240115_093000\"}"
+      ],
+      [
+        {
+          "folderSegments": ["Ήχος Α΄", "01 Κύριε"],
+          "folderMatchPrefix": "01 ",
+          "label": "Κύριε ἐκέκραξα",
+          "baseName": "recording_20240115_093000"
+        },
+        "{\"folder\":[\"Ήχος Α΄\",\"01 Κύριε\"],\"matchPrefix\":\"01 \",\"label\":\"Κύριε ἐκέκραξα\",\"version\":1,\"baseName\":\"recording_20240115_093000\"}"
+      ],
+      [
+        { "folderSegments": ["a/b", "\"q\"", "\\"], "folderMatchPrefix": null, "label": "label \n", "baseName": null },
+        "{\"folder\":[\"a/b\",\"\\\"q\\\"\",\"\\\\\"],\"label\":\"label \\n\",\"version\":1}"
+      ]
+    ],
+    "read": [
+      [
+        "{\"version\":1,\"baseName\":\"recording_1\",\"folder\":[\"A\",\"\",{\"x\":1},2,\"B\"],\"matchPrefix\":\"01 \",\"label\":\"L\"}",
+        {
+          "folderSegments": ["A", "{\"x\":1}", "2", "B"],
+          "folderMatchPrefix": "01 ",
+          "label": "L",
+          "baseName": "recording_1"
+        }
+      ],
+      [
+        "{\"version\":1,\"folder\":\"notalist\",\"matchPrefix\":\"  \",\"label\":\"\"}",
+        { "folderSegments": [], "folderMatchPrefix": null, "label": null, "baseName": null }
+      ],
+      [
+        "{\"baseName\":\"recording_2\"}",
+        { "folderSegments": [], "folderMatchPrefix": null, "label": null, "baseName": "recording_2" }
+      ],
+      ["{}", { "folderSegments": [], "folderMatchPrefix": null, "label": null, "baseName": null }],
+      ["[]", null],
+      ["not json", null],
+      [
+        "{\"folder\":[\"Ήχος Α΄\"],\"label\":\"\\/ok\"}",
+        { "folderSegments": ["Ήχος Α΄"], "folderMatchPrefix": null, "label": "/ok", "baseName": null }
+      ]
+    ],
+    "namedAt": [
+      [{ "folderSegments": [], "folderMatchPrefix": null, "label": null, "baseName": "recording_20240115_093000" }],
+      [{ "folderSegments": [], "folderMatchPrefix": null, "label": null, "baseName": "kept" }]
+    ]
   }
 }

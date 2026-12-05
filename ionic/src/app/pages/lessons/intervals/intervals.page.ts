@@ -9,10 +9,9 @@ import { LessonHeroComponent } from '../../../lessons/lesson-hero.component';
 import { NeumeStackComponent } from '../../../lessons/neume-stack.component';
 import { tween } from '../../../logic/motion/fast-out-slow-in';
 import {
-  type Direction,
-  INTERVAL_LESSONS,
   type IntervalCharacter,
   formBase,
+  intervalLesson,
   maxVoices,
   voicesLabelKey,
 } from '../../../logic/theory/intervals';
@@ -38,10 +37,11 @@ export const RUNG_PX = 44;
   styleUrl: './intervals.page.scss',
 })
 export class IntervalsPage {
-  readonly lesson = INTERVAL_LESSONS[inject(ActivatedRoute).snapshot.data['direction'] as Direction];
+  readonly lesson = intervalLesson(inject(ActivatedRoute).snapshot.data['direction']);
   readonly up = this.lesson.direction === 'UP';
   readonly p = this.lesson.prefix;
   readonly top = maxVoices(this.lesson.characters);
+  readonly rungPx = RUNG_PX;
   readonly trackPx = RUNG_PX * (this.top + 1);
   /** The rungs, as the labels list them: top down going up, the start first going down. */
   readonly rungs = Array.from({ length: this.top + 1 }, (_, i) => (this.up ? this.top - i : i));
@@ -70,6 +70,21 @@ export class IntervalsPage {
     const target = this.picked().voices;
     this.stopTween();
     this.stopTween = tween(0, target, 220 * (target + 1), (v) => this.reached.set(v));
+  }
+
+  /** Where the 10 px tick of [level] sits, from the ladder's start: the rung's middle. */
+  tickAt(level: number): number {
+    return RUNG_PX * level + RUNG_PX / 2 - 5;
+  }
+
+  /** Where the 26 px marker sits, from the ladder's start. */
+  markerAt(): number {
+    return RUNG_PX * this.reached() + RUNG_PX / 2 - 13;
+  }
+
+  /** The filled path, from the start to the marker's middle. */
+  fillPx(): number {
+    return RUNG_PX * this.reached() + RUNG_PX / 2;
   }
 
   lit(level: number): boolean {

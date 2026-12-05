@@ -9,6 +9,7 @@ import {
   LEAPING_DESCENTS,
   type Leap,
   formBase,
+  intervalLesson,
   maxVoices,
   voicesLabelKey,
 } from './intervals';
@@ -124,5 +125,14 @@ describe('the φωνές labels', () => {
   it('have none for a fall of 0 or past −12', () => {
     expect(() => voicesLabelKey('DOWN', 0)).toThrow();
     expect(() => voicesLabelKey('DOWN', 13)).toThrow();
+  });
+});
+
+describe('intervalLesson', () => {
+  it('gives the lesson of a route direction and refuses anything else', () => {
+    expect(intervalLesson('UP')).toBe(INTERVAL_LESSONS.UP);
+    expect(intervalLesson('DOWN')).toBe(INTERVAL_LESSONS.DOWN);
+    expect(() => intervalLesson('up')).toThrow(/direction up/);
+    expect(() => intervalLesson(undefined)).toThrow();
   });
 });

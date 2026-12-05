@@ -22,14 +22,14 @@
         </button>
         }
       </div>
-      <div class="ladder" [class.ladder--down]="!up" data-testid="interval-ladder">
+      <div class="ladder" [class.ladder--down]="!up" [style.--rung.px]="rungPx" data-testid="interval-ladder">
         <div class="ladder__rail" aria-hidden="true" [style.height.px]="trackPx">
           <span class="ladder__guide"></span>
-          <span class="ladder__fill" [style.height.px]="44 * reached() + 22"></span>
+          <span class="ladder__fill" [style.height.px]="fillPx()"></span>
           @for (level of rungs; track level) {
-          <span class="ladder__tick" [class.ladder__tick--lit]="lit(level)" [style.--at.px]="44 * level + 17"></span>
+          <span class="ladder__tick" [class.ladder__tick--lit]="lit(level)" [style.--at.px]="tickAt(level)"></span>
           }
-          <span class="ladder__marker" data-testid="interval-marker" [style.--at.px]="44 * reached() + 9"></span>
+          <span class="ladder__marker" data-testid="interval-marker" [style.--at.px]="markerAt()"></span>
         </div>
         <ul class="ladder__labels" [style.height.px]="trackPx">
           @for (level of rungs; track level) {

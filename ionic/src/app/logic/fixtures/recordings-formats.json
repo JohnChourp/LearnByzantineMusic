@@ -1,9 +1,53 @@
 {
-  "source":"GoldenFixtureExportTest (Kotlin); regenerate, never edit by hand",
-  "data":{
-    "entries":[["FLAC","flac","audio/flac",true],["MP3","mp3","audio/mpeg",false],["WAV","wav","audio/wav",true],["AAC","aac","audio/aac",true],["M4A","m4a","audio/mp4",true],["OPUS","opus","audio/ogg",false]],
-    "recordable":["FLAC","WAV","AAC","M4A"],
-    "forRecording":[[null,"FLAC"],["","FLAC"],[" ","FLAC"],["\u0009","FLAC"],["flac","FLAC"],["FLAC","FLAC"],["Flac","FLAC"],["mp3","M4A"],["MP3","M4A"],["wav","WAV"],["WAV","WAV"],["aac","AAC"],["m4a","M4A"],["M4A","M4A"],["opus","M4A"],["OPUS","M4A"],["ogg","FLAC"],["xyz","FLAC"],[" flac","FLAC"],["flac ","FLAC"],["mp4","FLAC"]],
-    "files":[["a.flac",true,"audio/flac"],["A.FLAC",true,"audio/flac"],["x.mp3",true,"audio/mpeg"],["x.opus",true,"audio/ogg"],["x.ogg",false,null],["noext",false,null],["",false,null],[".wav",true,"audio/wav"],["a.b.m4a",true,"audio/mp4"],["a. wav ",true,"audio/wav"],["a.wav.",false,null],["a.Aac",true,"audio/aac"],["x.MP4",false,null],["recording_20240115_093000.wav",true,"audio/wav"]]
+  "source": "GoldenFixtureExportTest (Kotlin); regenerate, never edit by hand",
+  "data": {
+    "entries": [
+      ["FLAC", "flac", "audio/flac", true],
+      ["MP3", "mp3", "audio/mpeg", false],
+      ["WAV", "wav", "audio/wav", true],
+      ["AAC", "aac", "audio/aac", true],
+      ["M4A", "m4a", "audio/mp4", true],
+      ["OPUS", "opus", "audio/ogg", false]
+    ],
+    "recordable": ["FLAC", "WAV", "AAC", "M4A"],
+    "forRecording": [
+      [null, "FLAC"],
+      ["", "FLAC"],
+      [" ", "FLAC"],
+      ["\u0009", "FLAC"],
+      ["flac", "FLAC"],
+      ["FLAC", "FLAC"],
+      ["Flac", "FLAC"],
+      ["mp3", "M4A"],
+      ["MP3", "M4A"],
+      ["wav", "WAV"],
+      ["WAV", "WAV"],
+      ["aac", "AAC"],
+      ["m4a", "M4A"],
+      ["M4A", "M4A"],
+      ["opus", "M4A"],
+      ["OPUS", "M4A"],
+      ["ogg", "FLAC"],
+      ["xyz", "FLAC"],
+      [" flac", "FLAC"],
+      ["flac ", "FLAC"],
+      ["mp4", "FLAC"]
+    ],
+    "files": [
+      ["a.flac", true, "audio/flac"],
+      ["A.FLAC", true, "audio/flac"],
+      ["x.mp3", true, "audio/mpeg"],
+      ["x.opus", true, "audio/ogg"],
+      ["x.ogg", false, null],
+      ["noext", false, null],
+      ["", false, null],
+      [".wav", true, "audio/wav"],
+      ["a.b.m4a", true, "audio/mp4"],
+      ["a. wav ", true, "audio/wav"],
+      ["a.wav.", false, null],
+      ["a.Aac", true, "audio/aac"],
+      ["x.MP4", false, null],
+      ["recording_20240115_093000.wav", true, "audio/wav"]
+    ]
   }
 }

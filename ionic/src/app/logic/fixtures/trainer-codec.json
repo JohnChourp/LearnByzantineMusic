@@ -1,9 +1,1270 @@
 {
-  "source":"GoldenFixtureExportTest (Kotlin); regenerate, never edit by hand",
-  "data":{
-    "schemaVersion":1,
-    "decode":[[null,null],["",null],["   ",null],["nope",null],["[]",null],["null",null],["{}",null],["[1,2]",null],["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[]}",[[],80,null,0,0]],["  {\"schemaVersion\":1,\"bpm\":80,\"notes\":[]}  ",[[],80,null,0,0]],["{\"schemaVersion\":2,\"bpm\":80,\"notes\":[]}",null],["{\"schemaVersion\":\"1\",\"bpm\":80,\"notes\":[]}",null],["{\"schemaVersion\":1.0,\"bpm\":80,\"notes\":[]}",null],["{\"schemaVersion\":1e0,\"bpm\":80,\"notes\":[]}",null],["{\"bpm\":80,\"notes\":[]}",null],["{\"schemaVersion\":1,\"notes\":[]}",null],["{\"schemaVersion\":1,\"bpm\":\"80\",\"notes\":[]}",null],["{\"schemaVersion\":1,\"bpm\":true,\"notes\":[]}",null],["{\"schemaVersion\":1,\"bpm\":null,\"notes\":[]}",null],["{\"schemaVersion\":1,\"bpm\":80.7,\"notes\":[]}",[[],80,null,0,0]],["{\"schemaVersion\":1,\"bpm\":10,\"notes\":[]}",[[],30,null,0,0]],["{\"schemaVersion\":1,\"bpm\":500,\"notes\":[]}",[[],240,null,0,0]],["{\"schemaVersion\":1,\"bpm\":4294967376,\"notes\":[]}",[[],80,null,0,0]],["{\"schemaVersion\":1,\"bpm\":-4294967216,\"notes\":[]}",[[],80,null,0,0]],["{\"schemaVersion\":1,\"bpm\":3000000000,\"notes\":[]}",[[],30,null,0,0]],["{\"schemaVersion\":1,\"bpm\":1e3,\"notes\":[]}",[[],240,null,0,0]],["{\"schemaVersion\":1,\"bpm\":-1e3,\"notes\":[]}",[[],30,null,0,0]],["{\"schemaVersion\":1,\"bpm\":97,\"mode\":\"second\",\"baseShift\":-4,\"notes\":[]}",[[],97,"second",-4,0]],["{\"schemaVersion\":1,\"bpm\":97,\"mode\":\"second\",\"notes\":[]}",[[],97,"second",0,0]],["{\"schemaVersion\":1,\"bpm\":97,\"mode\":null,\"baseShift\":-4,\"notes\":[]}",[[],97,null,0,0]],["{\"schemaVersion\":1,\"bpm\":97,\"baseShift\":10,\"notes\":[]}",[[],97,null,0,0]],["{\"schemaVersion\":1,\"bpm\":97,\"mode\":7,\"notes\":[]}",null],["{\"schemaVersion\":1,\"bpm\":97,\"mode\":\"SECOND\",\"notes\":[]}",null],["{\"schemaVersion\":1,\"bpm\":97,\"mode\":\"\",\"notes\":[]}",null],["{\"schemaVersion\":1,\"bpm\":97,\"mode\":\"varys\",\"baseShift\":99,\"notes\":[]}",[[],97,"varys",36,0]],["{\"schemaVersion\":1,\"bpm\":97,\"mode\":\"varys\",\"baseShift\":-99,\"notes\":[]}",[[],97,"varys",-36,0]],["{\"schemaVersion\":1,\"bpm\":97,\"mode\":\"varys\",\"baseShift\":\"5\",\"notes\":[]}",[[],97,"varys",0,0]],["{\"schemaVersion\":1,\"bpm\":97,\"mode\":\"varys\",\"baseShift\":4.9,\"notes\":[]}",[[],97,"varys",4,0]],["{\"schemaVersion\":1,\"bpm\":97,\"mode\":\"varys\",\"baseShift\":-4.9,\"notes\":[]}",[[],97,"varys",-4,0]],["{\"schemaVersion\":1,\"bpm\":97,\"mode\":\"varys\",\"baseShift\":4294967301,\"notes\":[]}",[[],97,"varys",5,0]],["{\"schemaVersion\":1,\"bpm\":97,\"mode\":\"plagal_fourth\",\"baseShift\":null,\"notes\":[]}",[[],97,"plagal_fourth",0,0]],["{\"schemaVersion\":1,\"bpm\":80}",null],["{\"schemaVersion\":1,\"bpm\":80,\"notes\":{}}",null],["{\"schemaVersion\":1,\"bpm\":80,\"notes\":null}",null],["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1}]}",[[["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null],["PA",0,1.0,[],null]],80,null,0,0]],["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1}]}",null],["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[1]}",null],["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[null]}",null],["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[\"PA\"]}",null],["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"pa\",\"octave\":0,\"length\":1}]}",null],["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"octave\":0,\"length\":1}]}",null],["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"ZO\",\"length\":1}]}",null],["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"ZO\",\"octave\":5,\"length\":1},{\"phthong\":\"NI\",\"octave\":-9,\"length\":1}]}",[[["ZO",1,1.0,[],null],["NI",-1,1.0,[],null]],80,null,0,0]],["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"ZO\",\"octave\":\"0\",\"length\":1}]}",null],["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"ZO\",\"octave\":0.9,\"length\":1},{\"phthong\":\"KE\",\"octave\":-1.9,\"length\":1}]}",[[["ZO",0,1.0,[],null],["KE",-1,1.0,[],null]],80,null,0,0]],["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"ZO\",\"octave\":4294967297,\"length\":1}]}",[[["ZO",1,1.0,[],null]],80,null,0,0]],["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"DI\",\"octave\":0}]}",null],["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"DI\",\"octave\":0,\"length\":0},{\"phthong\":\"DI\",\"octave\":0,\"length\":9},{\"phthong\":\"DI\",\"octave\":0,\"length\":1.25},{\"phthong\":\"DI\",\"octave\":0,\"length\":1.3},{\"phthong\":\"DI\",\"octave\":0,\"length\":-2}]}",[[["DI",0,0.5,[],null],["DI",0,4.0,[],null],["DI",0,1.25,[],null],["DI",0,1.2999999523162842,[],null],["DI",0,0.5,[],null]],80,null,0,0]],["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"DI\",\"octave\":0,\"length\":\"1\"}]}",null],["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"DI\",\"octave\":0,\"length\":1e400}]}",null],["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"DI\",\"octave\":0,\"length\":-1e400}]}",null],["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"DI\",\"octave\":0,\"length\":1e-400}]}",[[["DI",0,0.5,[],null]],80,null,0,0]],["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"NI\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1,\"signs\":[\"gorgo\"]}]}",[[["NI",0,1.0,[],null],["PA",0,1.0,["gorgo"],null]],80,null,0,0]],["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"NI\",\"octave\":0,\"length\":1,\"signs\":[\"gorgo\"]},{\"phthong\":\"PA\",\"octave\":0,\"length\":1,\"signs\":[\"fraction\",\"gorgo\",\"gorgo\"]}]}",[[["NI",0,1.0,[],null],["PA",0,1.0,["fraction","gorgo"],null]],80,null,0,0]],["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"NI\",\"octave\":0,\"length\":2,\"signs\":[\"digorgo\"]},{\"phthong\":\"PA\",\"octave\":0,\"length\":1,\"signs\":[\"argo\"]},{\"phthong\":\"VOU\",\"octave\":0,\"length\":1,\"signs\":[\"tripli\"]}]}",[[["NI",0,2.0,[],null],["PA",0,1.0,[],null],["VOU",0,1.0,["tripli"],null]],80,null,0,0]],["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"NI\",\"octave\":0,\"length\":1,\"signs\":[\"vareia_apli\"]}]}",null],["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"NI\",\"octave\":0,\"length\":1,\"signs\":[\"unknown\"]}]}",null],["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"NI\",\"octave\":0,\"length\":1,\"signs\":[1]}]}",null],["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"NI\",\"octave\":0,\"length\":1,\"signs\":[null]}]}",null],["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"NI\",\"octave\":0,\"length\":1,\"signs\":\"gorgo\"}]}",[[["NI",0,1.0,[],null]],80,null,0,0]],["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"NI\",\"octave\":0,\"length\":1,\"signs\":[]}]}",[[["NI",0,1.0,[],null]],80,null,0,0]],["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"NI\",\"octave\":0,\"length\":1,\"syllable\":\" Κυ  ρι\\n\"},{\"phthong\":\"PA\",\"octave\":0,\"length\":1,\"syllable\":5},{\"phthong\":\"VOU\",\"octave\":0,\"length\":1,\"syllable\":\"\"},{\"phthong\":\"GA\",\"octave\":0,\"length\":1,\"syllable\":\"αβγδεζηθικλμνξ\"}]}",[[["NI",0,1.0,[],"Κυ ρι"],["PA",0,1.0,[],null],["VOU",0,1.0,[],null],["GA",0,1.0,[],"αβγδεζηθικλμ"]],80,null,0,0]],["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"NI\",\"octave\":0,\"length\":1,\"syllable\":\"\\u0007\"}],\"extra\":{\"a\":[1,2]}}",[[["NI",0,1.0,[],null]],80,null,0,0]],["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"NI\",\"octave\":0,\"length\":1}]",null]],
-    "encode":[[[[],80,null,0,0],"{\"schemaVersion\":1,\"notes\":[],\"bpm\":80}",[[],80,null,0,0]],[[[["PA",0,1.0,[],"Κύ"],["VOU",-1,0.5,["fraction","gorgo"],"ρι"]],133,"second",-4,0],"{\"mode\":\"second\",\"schemaVersion\":1,\"notes\":[{\"octave\":0,\"syllable\":\"Κύ\",\"length\":1,\"phthong\":\"PA\"},{\"octave\":-1,\"signs\":[\"fraction\",\"gorgo\"],\"syllable\":\"ρι\",\"length\":0.5,\"phthong\":\"VOU\"}],\"baseShift\":-4,\"bpm\":133}",[[["PA",0,1.0,[],"Κύ"],["VOU",-1,0.5,["fraction","gorgo"],"ρι"]],133,"second",-4,0]],[[[["ZO",1,1.0,[],null],["ZO",1,4.0,["gorgo"],null],["PA",0,0.25,["fraction","gorgo"],null],["DI",-1,2.0,["fraction"],null],["VOU",1,1.0,["gorgo"],null]],138,null,0,0],"{\"schemaVersion\":1,\"notes\":[{\"octave\":1,\"length\":1,\"phthong\":\"ZO\"},{\"octave\":1,\"signs\":[\"gorgo\"],\"length\":4,\"phthong\":\"ZO\"},{\"octave\":0,\"signs\":[\"fraction\",\"gorgo\"],\"length\":0.25,\"phthong\":\"PA\"},{\"octave\":-1,\"signs\":[\"fraction\"],\"length\":2,\"phthong\":\"DI\"},{\"octave\":1,\"signs\":[\"gorgo\"],\"length\":1,\"phthong\":\"VOU\"}],\"bpm\":138}",[[["ZO",1,1.0,[],null],["ZO",1,4.0,["gorgo"],null],["PA",0,0.5,["fraction","gorgo"],null],["DI",-1,2.0,["fraction"],null],["VOU",1,1.0,["gorgo"],null]],138,null,0,0]],[[[["ZO",-1,1.0,["fraction"],"σον"],["VOU",-1,1.0,[],"Ἀλ λη"],["NI",0,1.5,[],null]],82,"first",13,0],"{\"mode\":\"first\",\"schemaVersion\":1,\"notes\":[{\"octave\":-1,\"signs\":[\"fraction\"],\"syllable\":\"σον\",\"length\":1,\"phthong\":\"ZO\"},{\"octave\":-1,\"syllable\":\"Ἀλ λη\",\"length\":1,\"phthong\":\"VOU\"},{\"octave\":0,\"length\":1.5,\"phthong\":\"NI\"}],\"baseShift\":13,\"bpm\":82}",[[["ZO",-1,1.0,["fraction"],"σον"],["VOU",-1,1.0,[],"Ἀλ λη"],["NI",0,1.5,[],null]],82,"first",13,0]],[[[["NI",-1,1.2999999523162842,["fraction"],null]],76,"second",13,0],"{\"mode\":\"second\",\"schemaVersion\":1,\"notes\":[{\"octave\":-1,\"signs\":[\"fraction\"],\"length\":1.2999999523162842,\"phthong\":\"NI\"}],\"baseShift\":13,\"bpm\":76}",[[["NI",-1,1.2999999523162842,["fraction"],null]],76,"second",13,0]],[[[["PA",1,1.0,["fraction"],null]],172,"fourth",-36,0],"{\"mode\":\"fourth\",\"schemaVersion\":1,\"notes\":[{\"octave\":1,\"signs\":[\"fraction\"],\"length\":1,\"phthong\":\"PA\"}],\"baseShift\":-36,\"bpm\":172}",[[["PA",1,1.0,["fraction"],null]],172,"fourth",-36,0]],[[[["DI",1,0.5,[],null],["ZO",-1,2.0,[],null],["ZO",1,4.0,["fraction","gorgo"],null]],88,"plagal_first",-36,0],"{\"mode\":\"plagal_first\",\"schemaVersion\":1,\"notes\":[{\"octave\":1,\"length\":0.5,\"phthong\":\"DI\"},{\"octave\":-1,\"length\":2,\"phthong\":\"ZO\"},{\"octave\":1,\"signs\":[\"fraction\",\"gorgo\"],\"length\":4,\"phthong\":\"ZO\"}],\"baseShift\":-36,\"bpm\":88}",[[["DI",1,0.5,[],null],["ZO",-1,2.0,[],null],["ZO",1,4.0,["fraction","gorgo"],null]],88,"plagal_first",-36,0]],[[[["DI",0,1.5,["fraction"],null],["NI",-1,3.0,["gorgo"],null],["GA",-1,1.0,["gorgo"],null]],143,"plagal_second",0,0],"{\"mode\":\"plagal_second\",\"schemaVersion\":1,\"notes\":[{\"octave\":0,\"signs\":[\"fraction\"],\"length\":1.5,\"phthong\":\"DI\"},{\"octave\":-1,\"signs\":[\"gorgo\"],\"length\":3,\"phthong\":\"NI\"},{\"octave\":-1,\"signs\":[\"gorgo\"],\"length\":1,\"phthong\":\"GA\"}],\"baseShift\":0,\"bpm\":143}",[[["DI",0,1.5,["fraction"],null],["NI",-1,3.0,["gorgo"],null],["GA",-1,1.0,["gorgo"],null]],143,"plagal_second",0,0]],[[[["PA",1,0.25,[],null],["NI",-1,3.0,["gorgo"],"ε λέ"],["NI",1,2.0,["gorgo"],null]],33,"varys",0,0],"{\"mode\":\"varys\",\"schemaVersion\":1,\"notes\":[{\"octave\":1,\"length\":0.25,\"phthong\":\"PA\"},{\"octave\":-1,\"signs\":[\"gorgo\"],\"syllable\":\"ε λέ\",\"length\":3,\"phthong\":\"NI\"},{\"octave\":1,\"signs\":[\"gorgo\"],\"length\":2,\"phthong\":\"NI\"}],\"baseShift\":0,\"bpm\":33}",[[["PA",1,0.5,[],null],["NI",-1,3.0,["gorgo"],"ε λέ"],["NI",1,2.0,["gorgo"],null]],33,"varys",0,0]],[[[["KE",0,1.0,["gorgo"],null],["VOU",-1,1.5,[],null],["DI",-1,4.0,[],null],["VOU",-1,1.2999999523162842,["gorgo"],"ε"],["GA",-1,1.0,[],null]],159,"plagal_fourth",13,0],"{\"mode\":\"plagal_fourth\",\"schemaVersion\":1,\"notes\":[{\"octave\":0,\"signs\":[\"gorgo\"],\"length\":1,\"phthong\":\"KE\"},{\"octave\":-1,\"length\":1.5,\"phthong\":\"VOU\"},{\"octave\":-1,\"length\":4,\"phthong\":\"DI\"},{\"octave\":-1,\"signs\":[\"gorgo\"],\"syllable\":\"ε\",\"length\":1.2999999523162842,\"phthong\":\"VOU\"},{\"octave\":-1,\"length\":1,\"phthong\":\"GA\"}],\"baseShift\":13,\"bpm\":159}",[[["KE",0,1.0,[],null],["VOU",-1,1.5,[],null],["DI",-1,4.0,[],null],["VOU",-1,1.2999999523162842,["gorgo"],"ε"],["GA",-1,1.0,[],null]],159,"plagal_fourth",13,0]],[[[["GA",-1,1.0,[],"ε"],["DI",0,1.2999999523162842,[],null],["DI",-1,1.0,["gorgo"],null],["KE",0,2.0,[],null],["GA",1,2.0,["fraction"],null]],108,"first",0,0],"{\"mode\":\"first\",\"schemaVersion\":1,\"notes\":[{\"octave\":-1,\"syllable\":\"ε\",\"length\":1,\"phthong\":\"GA\"},{\"octave\":0,\"length\":1.2999999523162842,\"phthong\":\"DI\"},{\"octave\":-1,\"signs\":[\"gorgo\"],\"length\":1,\"phthong\":\"DI\"},{\"octave\":0,\"length\":2,\"phthong\":\"KE\"},{\"octave\":1,\"signs\":[\"fraction\"],\"length\":2,\"phthong\":\"GA\"}],\"baseShift\":0,\"bpm\":108}",[[["GA",-1,1.0,[],"ε"],["DI",0,1.2999999523162842,[],null],["DI",-1,1.0,["gorgo"],null],["KE",0,2.0,[],null],["GA",1,2.0,["fraction"],null]],108,"first",0,0]],[[[["GA",0,1.0,[],null],["ZO",1,2.0,["gorgo"],"λού ϊ α"],["KE",1,0.25,["gorgo"],null]],183,"second",0,0],"{\"mode\":\"second\",\"schemaVersion\":1,\"notes\":[{\"octave\":0,\"length\":1,\"phthong\":\"GA\"},{\"octave\":1,\"signs\":[\"gorgo\"],\"syllable\":\"λού ϊ α\",\"length\":2,\"phthong\":\"ZO\"},{\"octave\":1,\"signs\":[\"gorgo\"],\"length\":0.25,\"phthong\":\"KE\"}],\"baseShift\":0,\"bpm\":183}",[[["GA",0,1.0,[],null],["ZO",1,2.0,["gorgo"],"λού ϊ α"],["KE",1,0.5,["gorgo"],null]],183,"second",0,0]],[[[["ZO",0,1.2999999523162842,[],null],["GA",1,1.5,[],null]],130,"third",13,0],"{\"mode\":\"third\",\"schemaVersion\":1,\"notes\":[{\"octave\":0,\"length\":1.2999999523162842,\"phthong\":\"ZO\"},{\"octave\":1,\"length\":1.5,\"phthong\":\"GA\"}],\"baseShift\":13,\"bpm\":130}",[[["ZO",0,1.2999999523162842,[],null],["GA",1,1.5,[],null]],130,"third",13,0]],[[[],68,"fourth",13,0],"{\"mode\":\"fourth\",\"schemaVersion\":1,\"notes\":[],\"baseShift\":13,\"bpm\":68}",[[],68,"fourth",13,0]],[[[["ZO",0,2.0,[],null],["PA",0,1.0,["gorgo"],null],["VOU",0,3.0,["fraction"],null],["ZO",0,2.0,[],"ρι"]],163,"plagal_second",-36,0],"{\"mode\":\"plagal_second\",\"schemaVersion\":1,\"notes\":[{\"octave\":0,\"length\":2,\"phthong\":\"ZO\"},{\"octave\":0,\"signs\":[\"gorgo\"],\"length\":1,\"phthong\":\"PA\"},{\"octave\":0,\"signs\":[\"fraction\"],\"length\":3,\"phthong\":\"VOU\"},{\"octave\":0,\"syllable\":\"ρι\",\"length\":2,\"phthong\":\"ZO\"}],\"baseShift\":-36,\"bpm\":163}",[[["ZO",0,2.0,[],null],["PA",0,1.0,["gorgo"],null],["VOU",0,3.0,["fraction"],null],["ZO",0,2.0,[],"ρι"]],163,"plagal_second",-36,0]],[[[["GA",1,0.25,[],null]],224,"varys",-36,0],"{\"mode\":\"varys\",\"schemaVersion\":1,\"notes\":[{\"octave\":1,\"length\":0.25,\"phthong\":\"GA\"}],\"baseShift\":-36,\"bpm\":224}",[[["GA",1,0.5,[],null]],224,"varys",-36,0]],[[[["NI",1,3.0,["fraction","gorgo"],null]],197,"plagal_fourth",0,0],"{\"mode\":\"plagal_fourth\",\"schemaVersion\":1,\"notes\":[{\"octave\":1,\"signs\":[\"fraction\",\"gorgo\"],\"length\":3,\"phthong\":\"NI\"}],\"baseShift\":0,\"bpm\":197}",[[["NI",1,3.0,["fraction"],null]],197,"plagal_fourth",0,0]],[[[["GA",-1,1.0,["fraction","gorgo"],null],["GA",-1,1.2999999523162842,[],null]],43,"first",-36,0],"{\"mode\":\"first\",\"schemaVersion\":1,\"notes\":[{\"octave\":-1,\"signs\":[\"fraction\",\"gorgo\"],\"length\":1,\"phthong\":\"GA\"},{\"octave\":-1,\"length\":1.2999999523162842,\"phthong\":\"GA\"}],\"baseShift\":-36,\"bpm\":43}",[[["GA",-1,1.0,["fraction"],null],["GA",-1,1.2999999523162842,[],null]],43,"first",-36,0]],[[[["GA",-1,1.5,[],null],["PA",0,1.5,[],null],["KE",-1,3.0,[],"ρι"]],56,"second",-36,0],"{\"mode\":\"second\",\"schemaVersion\":1,\"notes\":[{\"octave\":-1,\"length\":1.5,\"phthong\":\"GA\"},{\"octave\":0,\"length\":1.5,\"phthong\":\"PA\"},{\"octave\":-1,\"syllable\":\"ρι\",\"length\":3,\"phthong\":\"KE\"}],\"baseShift\":-36,\"bpm\":56}",[[["GA",-1,1.5,[],null],["PA",0,1.5,[],null],["KE",-1,3.0,[],"ρι"]],56,"second",-36,0]],[[[],79,"third",0,0],"{\"mode\":\"third\",\"schemaVersion\":1,\"notes\":[],\"baseShift\":0,\"bpm\":79}",[[],79,"third",0,0]],[[[["DI",1,3.0,["gorgo"],"ε λέ"],["NI",1,4.0,["gorgo"],null],["GA",-1,3.0,["gorgo"],null],["ZO",1,1.0,["gorgo"],null],["KE",-1,4.0,["fraction","gorgo"],null]],137,"fourth",0,0],"{\"mode\":\"fourth\",\"schemaVersion\":1,\"notes\":[{\"octave\":1,\"signs\":[\"gorgo\"],\"syllable\":\"ε λέ\",\"length\":3,\"phthong\":\"DI\"},{\"octave\":1,\"signs\":[\"gorgo\"],\"length\":4,\"phthong\":\"NI\"},{\"octave\":-1,\"signs\":[\"gorgo\"],\"length\":3,\"phthong\":\"GA\"},{\"octave\":1,\"signs\":[\"gorgo\"],\"length\":1,\"phthong\":\"ZO\"},{\"octave\":-1,\"signs\":[\"fraction\",\"gorgo\"],\"length\":4,\"phthong\":\"KE\"}],\"baseShift\":0,\"bpm\":137}",[[["DI",1,3.0,[],"ε λέ"],["NI",1,4.0,["gorgo"],null],["GA",-1,3.0,["gorgo"],null],["ZO",1,1.0,["gorgo"],null],["KE",-1,4.0,["fraction","gorgo"],null]],137,"fourth",0,0]],[[[["PA",1,0.25,["fraction"],null],["DI",1,1.0,["gorgo"],null],["VOU",0,1.0,["digorgo_dot_bottom"],null],["DI",1,1.0,["gorgo"],null]],214,"plagal_first",13,0],"{\"mode\":\"plagal_first\",\"schemaVersion\":1,\"notes\":[{\"octave\":1,\"signs\":[\"fraction\"],\"length\":0.25,\"phthong\":\"PA\"},{\"octave\":1,\"signs\":[\"gorgo\"],\"length\":1,\"phthong\":\"DI\"},{\"octave\":0,\"signs\":[\"digorgo_dot_bottom\"],\"length\":1,\"phthong\":\"VOU\"},{\"octave\":1,\"signs\":[\"gorgo\"],\"length\":1,\"phthong\":\"DI\"}],\"baseShift\":13,\"bpm\":214}",[[["PA",1,0.5,["fraction"],null],["DI",1,1.0,["gorgo"],null],["VOU",0,1.0,[],null],["DI",1,1.0,["gorgo"],null]],214,"plagal_first",13,0]]],
-    "liveShift":[[[[],80,null,0,0],null,[[],80,null,0,0]],[[[],80,null,0,0],0,[[],80,null,0,0]],[[[],80,null,0,0],-7,[[],80,null,0,0]],[[[],80,null,0,0],36,[[],80,null,0,0]],[[[],80,null,0,0],99,[[],80,null,0,0]],[[[],80,null,0,0],-99,[[],80,null,0,0]],[[[["PA",0,1.0,[],"Κύ"],["VOU",-1,0.5,["fraction","gorgo"],"ρι"]],133,"second",-4,0],null,[[["PA",0,1.0,[],"Κύ"],["VOU",-1,0.5,["fraction","gorgo"],"ρι"]],133,"second",-4,0]],[[[["PA",0,1.0,[],"Κύ"],["VOU",-1,0.5,["fraction","gorgo"],"ρι"]],133,"second",-4,0],0,[[["PA",0,1.0,[],"Κύ"],["VOU",-1,0.5,["fraction","gorgo"],"ρι"]],133,"second",0,0]],[[[["PA",0,1.0,[],"Κύ"],["VOU",-1,0.5,["fraction","gorgo"],"ρι"]],133,"second",-4,0],-7,[[["PA",0,1.0,[],"Κύ"],["VOU",-1,0.5,["fraction","gorgo"],"ρι"]],133,"second",-7,0]],[[[["PA",0,1.0,[],"Κύ"],["VOU",-1,0.5,["fraction","gorgo"],"ρι"]],133,"second",-4,0],36,[[["PA",0,1.0,[],"Κύ"],["VOU",-1,0.5,["fraction","gorgo"],"ρι"]],133,"second",36,0]],[[[["PA",0,1.0,[],"Κύ"],["VOU",-1,0.5,["fraction","gorgo"],"ρι"]],133,"second",-4,0],99,[[["PA",0,1.0,[],"Κύ"],["VOU",-1,0.5,["fraction","gorgo"],"ρι"]],133,"second",36,0]],[[[["PA",0,1.0,[],"Κύ"],["VOU",-1,0.5,["fraction","gorgo"],"ρι"]],133,"second",-4,0],-99,[[["PA",0,1.0,[],"Κύ"],["VOU",-1,0.5,["fraction","gorgo"],"ρι"]],133,"second",-36,0]],[[[["ZO",1,1.0,[],null],["ZO",1,4.0,["gorgo"],null],["PA",0,0.25,["fraction","gorgo"],null],["DI",-1,2.0,["fraction"],null],["VOU",1,1.0,["gorgo"],null]],138,null,0,0],null,[[["ZO",1,1.0,[],null],["ZO",1,4.0,["gorgo"],null],["PA",0,0.25,["fraction","gorgo"],null],["DI",-1,2.0,["fraction"],null],["VOU",1,1.0,["gorgo"],null]],138,null,0,0]],[[[["ZO",1,1.0,[],null],["ZO",1,4.0,["gorgo"],null],["PA",0,0.25,["fraction","gorgo"],null],["DI",-1,2.0,["fraction"],null],["VOU",1,1.0,["gorgo"],null]],138,null,0,0],0,[[["ZO",1,1.0,[],null],["ZO",1,4.0,["gorgo"],null],["PA",0,0.25,["fraction","gorgo"],null],["DI",-1,2.0,["fraction"],null],["VOU",1,1.0,["gorgo"],null]],138,null,0,0]],[[[["ZO",1,1.0,[],null],["ZO",1,4.0,["gorgo"],null],["PA",0,0.25,["fraction","gorgo"],null],["DI",-1,2.0,["fraction"],null],["VOU",1,1.0,["gorgo"],null]],138,null,0,0],-7,[[["ZO",1,1.0,[],null],["ZO",1,4.0,["gorgo"],null],["PA",0,0.25,["fraction","gorgo"],null],["DI",-1,2.0,["fraction"],null],["VOU",1,1.0,["gorgo"],null]],138,null,0,0]],[[[["ZO",1,1.0,[],null],["ZO",1,4.0,["gorgo"],null],["PA",0,0.25,["fraction","gorgo"],null],["DI",-1,2.0,["fraction"],null],["VOU",1,1.0,["gorgo"],null]],138,null,0,0],36,[[["ZO",1,1.0,[],null],["ZO",1,4.0,["gorgo"],null],["PA",0,0.25,["fraction","gorgo"],null],["DI",-1,2.0,["fraction"],null],["VOU",1,1.0,["gorgo"],null]],138,null,0,0]],[[[["ZO",1,1.0,[],null],["ZO",1,4.0,["gorgo"],null],["PA",0,0.25,["fraction","gorgo"],null],["DI",-1,2.0,["fraction"],null],["VOU",1,1.0,["gorgo"],null]],138,null,0,0],99,[[["ZO",1,1.0,[],null],["ZO",1,4.0,["gorgo"],null],["PA",0,0.25,["fraction","gorgo"],null],["DI",-1,2.0,["fraction"],null],["VOU",1,1.0,["gorgo"],null]],138,null,0,0]],[[[["ZO",1,1.0,[],null],["ZO",1,4.0,["gorgo"],null],["PA",0,0.25,["fraction","gorgo"],null],["DI",-1,2.0,["fraction"],null],["VOU",1,1.0,["gorgo"],null]],138,null,0,0],-99,[[["ZO",1,1.0,[],null],["ZO",1,4.0,["gorgo"],null],["PA",0,0.25,["fraction","gorgo"],null],["DI",-1,2.0,["fraction"],null],["VOU",1,1.0,["gorgo"],null]],138,null,0,0]],[[[["ZO",-1,1.0,["fraction"],"σον"],["VOU",-1,1.0,[],"Ἀλ λη"],["NI",0,1.5,[],null]],82,"first",13,0],null,[[["ZO",-1,1.0,["fraction"],"σον"],["VOU",-1,1.0,[],"Ἀλ λη"],["NI",0,1.5,[],null]],82,"first",13,0]],[[[["ZO",-1,1.0,["fraction"],"σον"],["VOU",-1,1.0,[],"Ἀλ λη"],["NI",0,1.5,[],null]],82,"first",13,0],0,[[["ZO",-1,1.0,["fraction"],"σον"],["VOU",-1,1.0,[],"Ἀλ λη"],["NI",0,1.5,[],null]],82,"first",0,0]],[[[["ZO",-1,1.0,["fraction"],"σον"],["VOU",-1,1.0,[],"Ἀλ λη"],["NI",0,1.5,[],null]],82,"first",13,0],-7,[[["ZO",-1,1.0,["fraction"],"σον"],["VOU",-1,1.0,[],"Ἀλ λη"],["NI",0,1.5,[],null]],82,"first",-7,0]],[[[["ZO",-1,1.0,["fraction"],"σον"],["VOU",-1,1.0,[],"Ἀλ λη"],["NI",0,1.5,[],null]],82,"first",13,0],36,[[["ZO",-1,1.0,["fraction"],"σον"],["VOU",-1,1.0,[],"Ἀλ λη"],["NI",0,1.5,[],null]],82,"first",36,0]],[[[["ZO",-1,1.0,["fraction"],"σον"],["VOU",-1,1.0,[],"Ἀλ λη"],["NI",0,1.5,[],null]],82,"first",13,0],99,[[["ZO",-1,1.0,["fraction"],"σον"],["VOU",-1,1.0,[],"Ἀλ λη"],["NI",0,1.5,[],null]],82,"first",36,0]],[[[["ZO",-1,1.0,["fraction"],"σον"],["VOU",-1,1.0,[],"Ἀλ λη"],["NI",0,1.5,[],null]],82,"first",13,0],-99,[[["ZO",-1,1.0,["fraction"],"σον"],["VOU",-1,1.0,[],"Ἀλ λη"],["NI",0,1.5,[],null]],82,"first",-36,0]],[[[["NI",-1,1.2999999523162842,["fraction"],null]],76,"second",13,0],null,[[["NI",-1,1.2999999523162842,["fraction"],null]],76,"second",13,0]],[[[["NI",-1,1.2999999523162842,["fraction"],null]],76,"second",13,0],0,[[["NI",-1,1.2999999523162842,["fraction"],null]],76,"second",0,0]],[[[["NI",-1,1.2999999523162842,["fraction"],null]],76,"second",13,0],-7,[[["NI",-1,1.2999999523162842,["fraction"],null]],76,"second",-7,0]],[[[["NI",-1,1.2999999523162842,["fraction"],null]],76,"second",13,0],36,[[["NI",-1,1.2999999523162842,["fraction"],null]],76,"second",36,0]],[[[["NI",-1,1.2999999523162842,["fraction"],null]],76,"second",13,0],99,[[["NI",-1,1.2999999523162842,["fraction"],null]],76,"second",36,0]],[[[["NI",-1,1.2999999523162842,["fraction"],null]],76,"second",13,0],-99,[[["NI",-1,1.2999999523162842,["fraction"],null]],76,"second",-36,0]],[[[["PA",1,1.0,["fraction"],null]],172,"fourth",-36,0],null,[[["PA",1,1.0,["fraction"],null]],172,"fourth",-36,0]],[[[["PA",1,1.0,["fraction"],null]],172,"fourth",-36,0],0,[[["PA",1,1.0,["fraction"],null]],172,"fourth",0,0]],[[[["PA",1,1.0,["fraction"],null]],172,"fourth",-36,0],-7,[[["PA",1,1.0,["fraction"],null]],172,"fourth",-7,0]],[[[["PA",1,1.0,["fraction"],null]],172,"fourth",-36,0],36,[[["PA",1,1.0,["fraction"],null]],172,"fourth",36,0]],[[[["PA",1,1.0,["fraction"],null]],172,"fourth",-36,0],99,[[["PA",1,1.0,["fraction"],null]],172,"fourth",36,0]],[[[["PA",1,1.0,["fraction"],null]],172,"fourth",-36,0],-99,[[["PA",1,1.0,["fraction"],null]],172,"fourth",-36,0]]]
+  "source": "GoldenFixtureExportTest (Kotlin); regenerate, never edit by hand",
+  "data": {
+    "schemaVersion": 1,
+    "decode": [
+      [null, null],
+      ["", null],
+      ["   ", null],
+      ["nope", null],
+      ["[]", null],
+      ["null", null],
+      ["{}", null],
+      ["[1,2]", null],
+      ["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[]}", [[], 80, null, 0, 0]],
+      ["  {\"schemaVersion\":1,\"bpm\":80,\"notes\":[]}  ", [[], 80, null, 0, 0]],
+      ["{\"schemaVersion\":2,\"bpm\":80,\"notes\":[]}", null],
+      ["{\"schemaVersion\":\"1\",\"bpm\":80,\"notes\":[]}", null],
+      ["{\"schemaVersion\":1.0,\"bpm\":80,\"notes\":[]}", null],
+      ["{\"schemaVersion\":1e0,\"bpm\":80,\"notes\":[]}", null],
+      ["{\"bpm\":80,\"notes\":[]}", null],
+      ["{\"schemaVersion\":1,\"notes\":[]}", null],
+      ["{\"schemaVersion\":1,\"bpm\":\"80\",\"notes\":[]}", null],
+      ["{\"schemaVersion\":1,\"bpm\":true,\"notes\":[]}", null],
+      ["{\"schemaVersion\":1,\"bpm\":null,\"notes\":[]}", null],
+      ["{\"schemaVersion\":1,\"bpm\":80.7,\"notes\":[]}", [[], 80, null, 0, 0]],
+      ["{\"schemaVersion\":1,\"bpm\":10,\"notes\":[]}", [[], 30, null, 0, 0]],
+      ["{\"schemaVersion\":1,\"bpm\":500,\"notes\":[]}", [[], 240, null, 0, 0]],
+      ["{\"schemaVersion\":1,\"bpm\":4294967376,\"notes\":[]}", [[], 80, null, 0, 0]],
+      ["{\"schemaVersion\":1,\"bpm\":-4294967216,\"notes\":[]}", [[], 80, null, 0, 0]],
+      ["{\"schemaVersion\":1,\"bpm\":3000000000,\"notes\":[]}", [[], 30, null, 0, 0]],
+      ["{\"schemaVersion\":1,\"bpm\":1e3,\"notes\":[]}", [[], 240, null, 0, 0]],
+      ["{\"schemaVersion\":1,\"bpm\":-1e3,\"notes\":[]}", [[], 30, null, 0, 0]],
+      ["{\"schemaVersion\":1,\"bpm\":97,\"mode\":\"second\",\"baseShift\":-4,\"notes\":[]}", [[], 97, "second", -4, 0]],
+      ["{\"schemaVersion\":1,\"bpm\":97,\"mode\":\"second\",\"notes\":[]}", [[], 97, "second", 0, 0]],
+      ["{\"schemaVersion\":1,\"bpm\":97,\"mode\":null,\"baseShift\":-4,\"notes\":[]}", [[], 97, null, 0, 0]],
+      ["{\"schemaVersion\":1,\"bpm\":97,\"baseShift\":10,\"notes\":[]}", [[], 97, null, 0, 0]],
+      ["{\"schemaVersion\":1,\"bpm\":97,\"mode\":7,\"notes\":[]}", null],
+      ["{\"schemaVersion\":1,\"bpm\":97,\"mode\":\"SECOND\",\"notes\":[]}", null],
+      ["{\"schemaVersion\":1,\"bpm\":97,\"mode\":\"\",\"notes\":[]}", null],
+      ["{\"schemaVersion\":1,\"bpm\":97,\"mode\":\"varys\",\"baseShift\":99,\"notes\":[]}", [[], 97, "varys", 36, 0]],
+      ["{\"schemaVersion\":1,\"bpm\":97,\"mode\":\"varys\",\"baseShift\":-99,\"notes\":[]}", [[], 97, "varys", -36, 0]],
+      ["{\"schemaVersion\":1,\"bpm\":97,\"mode\":\"varys\",\"baseShift\":\"5\",\"notes\":[]}", [[], 97, "varys", 0, 0]],
+      ["{\"schemaVersion\":1,\"bpm\":97,\"mode\":\"varys\",\"baseShift\":4.9,\"notes\":[]}", [[], 97, "varys", 4, 0]],
+      ["{\"schemaVersion\":1,\"bpm\":97,\"mode\":\"varys\",\"baseShift\":-4.9,\"notes\":[]}", [[], 97, "varys", -4, 0]],
+      [
+        "{\"schemaVersion\":1,\"bpm\":97,\"mode\":\"varys\",\"baseShift\":4294967301,\"notes\":[]}",
+        [[], 97, "varys", 5, 0]
+      ],
+      [
+        "{\"schemaVersion\":1,\"bpm\":97,\"mode\":\"plagal_fourth\",\"baseShift\":null,\"notes\":[]}",
+        [[], 97, "plagal_fourth", 0, 0]
+      ],
+      ["{\"schemaVersion\":1,\"bpm\":80}", null],
+      ["{\"schemaVersion\":1,\"bpm\":80,\"notes\":{}}", null],
+      ["{\"schemaVersion\":1,\"bpm\":80,\"notes\":null}", null],
+      [
+        "{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1}]}",
+        [
+          [
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["PA", 0, 1.0, [], null]
+          ],
+          80,
+          null,
+          0,
+          0
+        ]
+      ],
+      [
+        "{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1}]}",
+        null
+      ],
+      ["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[1]}", null],
+      ["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[null]}", null],
+      ["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[\"PA\"]}", null],
+      ["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"pa\",\"octave\":0,\"length\":1}]}", null],
+      ["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"octave\":0,\"length\":1}]}", null],
+      ["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"ZO\",\"length\":1}]}", null],
+      [
+        "{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"ZO\",\"octave\":5,\"length\":1},{\"phthong\":\"NI\",\"octave\":-9,\"length\":1}]}",
+        [
+          [
+            ["ZO", 1, 1.0, [], null],
+            ["NI", -1, 1.0, [], null]
+          ],
+          80,
+          null,
+          0,
+          0
+        ]
+      ],
+      ["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"ZO\",\"octave\":\"0\",\"length\":1}]}", null],
+      [
+        "{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"ZO\",\"octave\":0.9,\"length\":1},{\"phthong\":\"KE\",\"octave\":-1.9,\"length\":1}]}",
+        [
+          [
+            ["ZO", 0, 1.0, [], null],
+            ["KE", -1, 1.0, [], null]
+          ],
+          80,
+          null,
+          0,
+          0
+        ]
+      ],
+      [
+        "{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"ZO\",\"octave\":4294967297,\"length\":1}]}",
+        [[["ZO", 1, 1.0, [], null]], 80, null, 0, 0]
+      ],
+      ["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"DI\",\"octave\":0}]}", null],
+      [
+        "{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"DI\",\"octave\":0,\"length\":0},{\"phthong\":\"DI\",\"octave\":0,\"length\":9},{\"phthong\":\"DI\",\"octave\":0,\"length\":1.25},{\"phthong\":\"DI\",\"octave\":0,\"length\":1.3},{\"phthong\":\"DI\",\"octave\":0,\"length\":-2}]}",
+        [
+          [
+            ["DI", 0, 0.5, [], null],
+            ["DI", 0, 4.0, [], null],
+            ["DI", 0, 1.25, [], null],
+            ["DI", 0, 1.2999999523162842, [], null],
+            ["DI", 0, 0.5, [], null]
+          ],
+          80,
+          null,
+          0,
+          0
+        ]
+      ],
+      ["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"DI\",\"octave\":0,\"length\":\"1\"}]}", null],
+      ["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"DI\",\"octave\":0,\"length\":1e400}]}", null],
+      ["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"DI\",\"octave\":0,\"length\":-1e400}]}", null],
+      [
+        "{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"DI\",\"octave\":0,\"length\":1e-400}]}",
+        [[["DI", 0, 0.5, [], null]], 80, null, 0, 0]
+      ],
+      [
+        "{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"NI\",\"octave\":0,\"length\":1},{\"phthong\":\"PA\",\"octave\":0,\"length\":1,\"signs\":[\"gorgo\"]}]}",
+        [
+          [
+            ["NI", 0, 1.0, [], null],
+            ["PA", 0, 1.0, ["gorgo"], null]
+          ],
+          80,
+          null,
+          0,
+          0
+        ]
+      ],
+      [
+        "{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"NI\",\"octave\":0,\"length\":1,\"signs\":[\"gorgo\"]},{\"phthong\":\"PA\",\"octave\":0,\"length\":1,\"signs\":[\"fraction\",\"gorgo\",\"gorgo\"]}]}",
+        [
+          [
+            ["NI", 0, 1.0, [], null],
+            ["PA", 0, 1.0, ["fraction", "gorgo"], null]
+          ],
+          80,
+          null,
+          0,
+          0
+        ]
+      ],
+      [
+        "{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"NI\",\"octave\":0,\"length\":2,\"signs\":[\"digorgo\"]},{\"phthong\":\"PA\",\"octave\":0,\"length\":1,\"signs\":[\"argo\"]},{\"phthong\":\"VOU\",\"octave\":0,\"length\":1,\"signs\":[\"tripli\"]}]}",
+        [
+          [
+            ["NI", 0, 2.0, [], null],
+            ["PA", 0, 1.0, [], null],
+            ["VOU", 0, 1.0, ["tripli"], null]
+          ],
+          80,
+          null,
+          0,
+          0
+        ]
+      ],
+      [
+        "{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"NI\",\"octave\":0,\"length\":1,\"signs\":[\"vareia_apli\"]}]}",
+        null
+      ],
+      [
+        "{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"NI\",\"octave\":0,\"length\":1,\"signs\":[\"unknown\"]}]}",
+        null
+      ],
+      [
+        "{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"NI\",\"octave\":0,\"length\":1,\"signs\":[1]}]}",
+        null
+      ],
+      [
+        "{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"NI\",\"octave\":0,\"length\":1,\"signs\":[null]}]}",
+        null
+      ],
+      [
+        "{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"NI\",\"octave\":0,\"length\":1,\"signs\":\"gorgo\"}]}",
+        [[["NI", 0, 1.0, [], null]], 80, null, 0, 0]
+      ],
+      [
+        "{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"NI\",\"octave\":0,\"length\":1,\"signs\":[]}]}",
+        [[["NI", 0, 1.0, [], null]], 80, null, 0, 0]
+      ],
+      [
+        "{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"NI\",\"octave\":0,\"length\":1,\"syllable\":\" Κυ  ρι\\n\"},{\"phthong\":\"PA\",\"octave\":0,\"length\":1,\"syllable\":5},{\"phthong\":\"VOU\",\"octave\":0,\"length\":1,\"syllable\":\"\"},{\"phthong\":\"GA\",\"octave\":0,\"length\":1,\"syllable\":\"αβγδεζηθικλμνξ\"}]}",
+        [
+          [
+            ["NI", 0, 1.0, [], "Κυ ρι"],
+            ["PA", 0, 1.0, [], null],
+            ["VOU", 0, 1.0, [], null],
+            ["GA", 0, 1.0, [], "αβγδεζηθικλμ"]
+          ],
+          80,
+          null,
+          0,
+          0
+        ]
+      ],
+      [
+        "{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"NI\",\"octave\":0,\"length\":1,\"syllable\":\"\\u0007\"}],\"extra\":{\"a\":[1,2]}}",
+        [[["NI", 0, 1.0, [], null]], 80, null, 0, 0]
+      ],
+      ["{\"schemaVersion\":1,\"bpm\":80,\"notes\":[{\"phthong\":\"NI\",\"octave\":0,\"length\":1}]", null]
+    ],
+    "encode": [
+      [[[], 80, null, 0, 0], "{\"schemaVersion\":1,\"notes\":[],\"bpm\":80}", [[], 80, null, 0, 0]],
+      [
+        [
+          [
+            ["PA", 0, 1.0, [], "Κύ"],
+            ["VOU", -1, 0.5, ["fraction", "gorgo"], "ρι"]
+          ],
+          133,
+          "second",
+          -4,
+          0
+        ],
+        "{\"mode\":\"second\",\"schemaVersion\":1,\"notes\":[{\"octave\":0,\"syllable\":\"Κύ\",\"length\":1,\"phthong\":\"PA\"},{\"octave\":-1,\"signs\":[\"fraction\",\"gorgo\"],\"syllable\":\"ρι\",\"length\":0.5,\"phthong\":\"VOU\"}],\"baseShift\":-4,\"bpm\":133}",
+        [
+          [
+            ["PA", 0, 1.0, [], "Κύ"],
+            ["VOU", -1, 0.5, ["fraction", "gorgo"], "ρι"]
+          ],
+          133,
+          "second",
+          -4,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            ["ZO", 1, 1.0, [], null],
+            ["ZO", 1, 4.0, ["gorgo"], null],
+            ["PA", 0, 0.25, ["fraction", "gorgo"], null],
+            ["DI", -1, 2.0, ["fraction"], null],
+            ["VOU", 1, 1.0, ["gorgo"], null]
+          ],
+          138,
+          null,
+          0,
+          0
+        ],
+        "{\"schemaVersion\":1,\"notes\":[{\"octave\":1,\"length\":1,\"phthong\":\"ZO\"},{\"octave\":1,\"signs\":[\"gorgo\"],\"length\":4,\"phthong\":\"ZO\"},{\"octave\":0,\"signs\":[\"fraction\",\"gorgo\"],\"length\":0.25,\"phthong\":\"PA\"},{\"octave\":-1,\"signs\":[\"fraction\"],\"length\":2,\"phthong\":\"DI\"},{\"octave\":1,\"signs\":[\"gorgo\"],\"length\":1,\"phthong\":\"VOU\"}],\"bpm\":138}",
+        [
+          [
+            ["ZO", 1, 1.0, [], null],
+            ["ZO", 1, 4.0, ["gorgo"], null],
+            ["PA", 0, 0.5, ["fraction", "gorgo"], null],
+            ["DI", -1, 2.0, ["fraction"], null],
+            ["VOU", 1, 1.0, ["gorgo"], null]
+          ],
+          138,
+          null,
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            ["ZO", -1, 1.0, ["fraction"], "σον"],
+            ["VOU", -1, 1.0, [], "Ἀλ λη"],
+            ["NI", 0, 1.5, [], null]
+          ],
+          82,
+          "first",
+          13,
+          0
+        ],
+        "{\"mode\":\"first\",\"schemaVersion\":1,\"notes\":[{\"octave\":-1,\"signs\":[\"fraction\"],\"syllable\":\"σον\",\"length\":1,\"phthong\":\"ZO\"},{\"octave\":-1,\"syllable\":\"Ἀλ λη\",\"length\":1,\"phthong\":\"VOU\"},{\"octave\":0,\"length\":1.5,\"phthong\":\"NI\"}],\"baseShift\":13,\"bpm\":82}",
+        [
+          [
+            ["ZO", -1, 1.0, ["fraction"], "σον"],
+            ["VOU", -1, 1.0, [], "Ἀλ λη"],
+            ["NI", 0, 1.5, [], null]
+          ],
+          82,
+          "first",
+          13,
+          0
+        ]
+      ],
+      [
+        [[["NI", -1, 1.2999999523162842, ["fraction"], null]], 76, "second", 13, 0],
+        "{\"mode\":\"second\",\"schemaVersion\":1,\"notes\":[{\"octave\":-1,\"signs\":[\"fraction\"],\"length\":1.2999999523162842,\"phthong\":\"NI\"}],\"baseShift\":13,\"bpm\":76}",
+        [[["NI", -1, 1.2999999523162842, ["fraction"], null]], 76, "second", 13, 0]
+      ],
+      [
+        [[["PA", 1, 1.0, ["fraction"], null]], 172, "fourth", -36, 0],
+        "{\"mode\":\"fourth\",\"schemaVersion\":1,\"notes\":[{\"octave\":1,\"signs\":[\"fraction\"],\"length\":1,\"phthong\":\"PA\"}],\"baseShift\":-36,\"bpm\":172}",
+        [[["PA", 1, 1.0, ["fraction"], null]], 172, "fourth", -36, 0]
+      ],
+      [
+        [
+          [
+            ["DI", 1, 0.5, [], null],
+            ["ZO", -1, 2.0, [], null],
+            ["ZO", 1, 4.0, ["fraction", "gorgo"], null]
+          ],
+          88,
+          "plagal_first",
+          -36,
+          0
+        ],
+        "{\"mode\":\"plagal_first\",\"schemaVersion\":1,\"notes\":[{\"octave\":1,\"length\":0.5,\"phthong\":\"DI\"},{\"octave\":-1,\"length\":2,\"phthong\":\"ZO\"},{\"octave\":1,\"signs\":[\"fraction\",\"gorgo\"],\"length\":4,\"phthong\":\"ZO\"}],\"baseShift\":-36,\"bpm\":88}",
+        [
+          [
+            ["DI", 1, 0.5, [], null],
+            ["ZO", -1, 2.0, [], null],
+            ["ZO", 1, 4.0, ["fraction", "gorgo"], null]
+          ],
+          88,
+          "plagal_first",
+          -36,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            ["DI", 0, 1.5, ["fraction"], null],
+            ["NI", -1, 3.0, ["gorgo"], null],
+            ["GA", -1, 1.0, ["gorgo"], null]
+          ],
+          143,
+          "plagal_second",
+          0,
+          0
+        ],
+        "{\"mode\":\"plagal_second\",\"schemaVersion\":1,\"notes\":[{\"octave\":0,\"signs\":[\"fraction\"],\"length\":1.5,\"phthong\":\"DI\"},{\"octave\":-1,\"signs\":[\"gorgo\"],\"length\":3,\"phthong\":\"NI\"},{\"octave\":-1,\"signs\":[\"gorgo\"],\"length\":1,\"phthong\":\"GA\"}],\"baseShift\":0,\"bpm\":143}",
+        [
+          [
+            ["DI", 0, 1.5, ["fraction"], null],
+            ["NI", -1, 3.0, ["gorgo"], null],
+            ["GA", -1, 1.0, ["gorgo"], null]
+          ],
+          143,
+          "plagal_second",
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            ["PA", 1, 0.25, [], null],
+            ["NI", -1, 3.0, ["gorgo"], "ε λέ"],
+            ["NI", 1, 2.0, ["gorgo"], null]
+          ],
+          33,
+          "varys",
+          0,
+          0
+        ],
+        "{\"mode\":\"varys\",\"schemaVersion\":1,\"notes\":[{\"octave\":1,\"length\":0.25,\"phthong\":\"PA\"},{\"octave\":-1,\"signs\":[\"gorgo\"],\"syllable\":\"ε λέ\",\"length\":3,\"phthong\":\"NI\"},{\"octave\":1,\"signs\":[\"gorgo\"],\"length\":2,\"phthong\":\"NI\"}],\"baseShift\":0,\"bpm\":33}",
+        [
+          [
+            ["PA", 1, 0.5, [], null],
+            ["NI", -1, 3.0, ["gorgo"], "ε λέ"],
+            ["NI", 1, 2.0, ["gorgo"], null]
+          ],
+          33,
+          "varys",
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            ["KE", 0, 1.0, ["gorgo"], null],
+            ["VOU", -1, 1.5, [], null],
+            ["DI", -1, 4.0, [], null],
+            ["VOU", -1, 1.2999999523162842, ["gorgo"], "ε"],
+            ["GA", -1, 1.0, [], null]
+          ],
+          159,
+          "plagal_fourth",
+          13,
+          0
+        ],
+        "{\"mode\":\"plagal_fourth\",\"schemaVersion\":1,\"notes\":[{\"octave\":0,\"signs\":[\"gorgo\"],\"length\":1,\"phthong\":\"KE\"},{\"octave\":-1,\"length\":1.5,\"phthong\":\"VOU\"},{\"octave\":-1,\"length\":4,\"phthong\":\"DI\"},{\"octave\":-1,\"signs\":[\"gorgo\"],\"syllable\":\"ε\",\"length\":1.2999999523162842,\"phthong\":\"VOU\"},{\"octave\":-1,\"length\":1,\"phthong\":\"GA\"}],\"baseShift\":13,\"bpm\":159}",
+        [
+          [
+            ["KE", 0, 1.0, [], null],
+            ["VOU", -1, 1.5, [], null],
+            ["DI", -1, 4.0, [], null],
+            ["VOU", -1, 1.2999999523162842, ["gorgo"], "ε"],
+            ["GA", -1, 1.0, [], null]
+          ],
+          159,
+          "plagal_fourth",
+          13,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            ["GA", -1, 1.0, [], "ε"],
+            ["DI", 0, 1.2999999523162842, [], null],
+            ["DI", -1, 1.0, ["gorgo"], null],
+            ["KE", 0, 2.0, [], null],
+            ["GA", 1, 2.0, ["fraction"], null]
+          ],
+          108,
+          "first",
+          0,
+          0
+        ],
+        "{\"mode\":\"first\",\"schemaVersion\":1,\"notes\":[{\"octave\":-1,\"syllable\":\"ε\",\"length\":1,\"phthong\":\"GA\"},{\"octave\":0,\"length\":1.2999999523162842,\"phthong\":\"DI\"},{\"octave\":-1,\"signs\":[\"gorgo\"],\"length\":1,\"phthong\":\"DI\"},{\"octave\":0,\"length\":2,\"phthong\":\"KE\"},{\"octave\":1,\"signs\":[\"fraction\"],\"length\":2,\"phthong\":\"GA\"}],\"baseShift\":0,\"bpm\":108}",
+        [
+          [
+            ["GA", -1, 1.0, [], "ε"],
+            ["DI", 0, 1.2999999523162842, [], null],
+            ["DI", -1, 1.0, ["gorgo"], null],
+            ["KE", 0, 2.0, [], null],
+            ["GA", 1, 2.0, ["fraction"], null]
+          ],
+          108,
+          "first",
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            ["GA", 0, 1.0, [], null],
+            ["ZO", 1, 2.0, ["gorgo"], "λού ϊ α"],
+            ["KE", 1, 0.25, ["gorgo"], null]
+          ],
+          183,
+          "second",
+          0,
+          0
+        ],
+        "{\"mode\":\"second\",\"schemaVersion\":1,\"notes\":[{\"octave\":0,\"length\":1,\"phthong\":\"GA\"},{\"octave\":1,\"signs\":[\"gorgo\"],\"syllable\":\"λού ϊ α\",\"length\":2,\"phthong\":\"ZO\"},{\"octave\":1,\"signs\":[\"gorgo\"],\"length\":0.25,\"phthong\":\"KE\"}],\"baseShift\":0,\"bpm\":183}",
+        [
+          [
+            ["GA", 0, 1.0, [], null],
+            ["ZO", 1, 2.0, ["gorgo"], "λού ϊ α"],
+            ["KE", 1, 0.5, ["gorgo"], null]
+          ],
+          183,
+          "second",
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            ["ZO", 0, 1.2999999523162842, [], null],
+            ["GA", 1, 1.5, [], null]
+          ],
+          130,
+          "third",
+          13,
+          0
+        ],
+        "{\"mode\":\"third\",\"schemaVersion\":1,\"notes\":[{\"octave\":0,\"length\":1.2999999523162842,\"phthong\":\"ZO\"},{\"octave\":1,\"length\":1.5,\"phthong\":\"GA\"}],\"baseShift\":13,\"bpm\":130}",
+        [
+          [
+            ["ZO", 0, 1.2999999523162842, [], null],
+            ["GA", 1, 1.5, [], null]
+          ],
+          130,
+          "third",
+          13,
+          0
+        ]
+      ],
+      [
+        [[], 68, "fourth", 13, 0],
+        "{\"mode\":\"fourth\",\"schemaVersion\":1,\"notes\":[],\"baseShift\":13,\"bpm\":68}",
+        [[], 68, "fourth", 13, 0]
+      ],
+      [
+        [
+          [
+            ["ZO", 0, 2.0, [], null],
+            ["PA", 0, 1.0, ["gorgo"], null],
+            ["VOU", 0, 3.0, ["fraction"], null],
+            ["ZO", 0, 2.0, [], "ρι"]
+          ],
+          163,
+          "plagal_second",
+          -36,
+          0
+        ],
+        "{\"mode\":\"plagal_second\",\"schemaVersion\":1,\"notes\":[{\"octave\":0,\"length\":2,\"phthong\":\"ZO\"},{\"octave\":0,\"signs\":[\"gorgo\"],\"length\":1,\"phthong\":\"PA\"},{\"octave\":0,\"signs\":[\"fraction\"],\"length\":3,\"phthong\":\"VOU\"},{\"octave\":0,\"syllable\":\"ρι\",\"length\":2,\"phthong\":\"ZO\"}],\"baseShift\":-36,\"bpm\":163}",
+        [
+          [
+            ["ZO", 0, 2.0, [], null],
+            ["PA", 0, 1.0, ["gorgo"], null],
+            ["VOU", 0, 3.0, ["fraction"], null],
+            ["ZO", 0, 2.0, [], "ρι"]
+          ],
+          163,
+          "plagal_second",
+          -36,
+          0
+        ]
+      ],
+      [
+        [[["GA", 1, 0.25, [], null]], 224, "varys", -36, 0],
+        "{\"mode\":\"varys\",\"schemaVersion\":1,\"notes\":[{\"octave\":1,\"length\":0.25,\"phthong\":\"GA\"}],\"baseShift\":-36,\"bpm\":224}",
+        [[["GA", 1, 0.5, [], null]], 224, "varys", -36, 0]
+      ],
+      [
+        [[["NI", 1, 3.0, ["fraction", "gorgo"], null]], 197, "plagal_fourth", 0, 0],
+        "{\"mode\":\"plagal_fourth\",\"schemaVersion\":1,\"notes\":[{\"octave\":1,\"signs\":[\"fraction\",\"gorgo\"],\"length\":3,\"phthong\":\"NI\"}],\"baseShift\":0,\"bpm\":197}",
+        [[["NI", 1, 3.0, ["fraction"], null]], 197, "plagal_fourth", 0, 0]
+      ],
+      [
+        [
+          [
+            ["GA", -1, 1.0, ["fraction", "gorgo"], null],
+            ["GA", -1, 1.2999999523162842, [], null]
+          ],
+          43,
+          "first",
+          -36,
+          0
+        ],
+        "{\"mode\":\"first\",\"schemaVersion\":1,\"notes\":[{\"octave\":-1,\"signs\":[\"fraction\",\"gorgo\"],\"length\":1,\"phthong\":\"GA\"},{\"octave\":-1,\"length\":1.2999999523162842,\"phthong\":\"GA\"}],\"baseShift\":-36,\"bpm\":43}",
+        [
+          [
+            ["GA", -1, 1.0, ["fraction"], null],
+            ["GA", -1, 1.2999999523162842, [], null]
+          ],
+          43,
+          "first",
+          -36,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            ["GA", -1, 1.5, [], null],
+            ["PA", 0, 1.5, [], null],
+            ["KE", -1, 3.0, [], "ρι"]
+          ],
+          56,
+          "second",
+          -36,
+          0
+        ],
+        "{\"mode\":\"second\",\"schemaVersion\":1,\"notes\":[{\"octave\":-1,\"length\":1.5,\"phthong\":\"GA\"},{\"octave\":0,\"length\":1.5,\"phthong\":\"PA\"},{\"octave\":-1,\"syllable\":\"ρι\",\"length\":3,\"phthong\":\"KE\"}],\"baseShift\":-36,\"bpm\":56}",
+        [
+          [
+            ["GA", -1, 1.5, [], null],
+            ["PA", 0, 1.5, [], null],
+            ["KE", -1, 3.0, [], "ρι"]
+          ],
+          56,
+          "second",
+          -36,
+          0
+        ]
+      ],
+      [
+        [[], 79, "third", 0, 0],
+        "{\"mode\":\"third\",\"schemaVersion\":1,\"notes\":[],\"baseShift\":0,\"bpm\":79}",
+        [[], 79, "third", 0, 0]
+      ],
+      [
+        [
+          [
+            ["DI", 1, 3.0, ["gorgo"], "ε λέ"],
+            ["NI", 1, 4.0, ["gorgo"], null],
+            ["GA", -1, 3.0, ["gorgo"], null],
+            ["ZO", 1, 1.0, ["gorgo"], null],
+            ["KE", -1, 4.0, ["fraction", "gorgo"], null]
+          ],
+          137,
+          "fourth",
+          0,
+          0
+        ],
+        "{\"mode\":\"fourth\",\"schemaVersion\":1,\"notes\":[{\"octave\":1,\"signs\":[\"gorgo\"],\"syllable\":\"ε λέ\",\"length\":3,\"phthong\":\"DI\"},{\"octave\":1,\"signs\":[\"gorgo\"],\"length\":4,\"phthong\":\"NI\"},{\"octave\":-1,\"signs\":[\"gorgo\"],\"length\":3,\"phthong\":\"GA\"},{\"octave\":1,\"signs\":[\"gorgo\"],\"length\":1,\"phthong\":\"ZO\"},{\"octave\":-1,\"signs\":[\"fraction\",\"gorgo\"],\"length\":4,\"phthong\":\"KE\"}],\"baseShift\":0,\"bpm\":137}",
+        [
+          [
+            ["DI", 1, 3.0, [], "ε λέ"],
+            ["NI", 1, 4.0, ["gorgo"], null],
+            ["GA", -1, 3.0, ["gorgo"], null],
+            ["ZO", 1, 1.0, ["gorgo"], null],
+            ["KE", -1, 4.0, ["fraction", "gorgo"], null]
+          ],
+          137,
+          "fourth",
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            ["PA", 1, 0.25, ["fraction"], null],
+            ["DI", 1, 1.0, ["gorgo"], null],
+            ["VOU", 0, 1.0, ["digorgo_dot_bottom"], null],
+            ["DI", 1, 1.0, ["gorgo"], null]
+          ],
+          214,
+          "plagal_first",
+          13,
+          0
+        ],
+        "{\"mode\":\"plagal_first\",\"schemaVersion\":1,\"notes\":[{\"octave\":1,\"signs\":[\"fraction\"],\"length\":0.25,\"phthong\":\"PA\"},{\"octave\":1,\"signs\":[\"gorgo\"],\"length\":1,\"phthong\":\"DI\"},{\"octave\":0,\"signs\":[\"digorgo_dot_bottom\"],\"length\":1,\"phthong\":\"VOU\"},{\"octave\":1,\"signs\":[\"gorgo\"],\"length\":1,\"phthong\":\"DI\"}],\"baseShift\":13,\"bpm\":214}",
+        [
+          [
+            ["PA", 1, 0.5, ["fraction"], null],
+            ["DI", 1, 1.0, ["gorgo"], null],
+            ["VOU", 0, 1.0, [], null],
+            ["DI", 1, 1.0, ["gorgo"], null]
+          ],
+          214,
+          "plagal_first",
+          13,
+          0
+        ]
+      ]
+    ],
+    "liveShift": [
+      [[[], 80, null, 0, 0], null, [[], 80, null, 0, 0]],
+      [[[], 80, null, 0, 0], 0, [[], 80, null, 0, 0]],
+      [[[], 80, null, 0, 0], -7, [[], 80, null, 0, 0]],
+      [[[], 80, null, 0, 0], 36, [[], 80, null, 0, 0]],
+      [[[], 80, null, 0, 0], 99, [[], 80, null, 0, 0]],
+      [[[], 80, null, 0, 0], -99, [[], 80, null, 0, 0]],
+      [
+        [
+          [
+            ["PA", 0, 1.0, [], "Κύ"],
+            ["VOU", -1, 0.5, ["fraction", "gorgo"], "ρι"]
+          ],
+          133,
+          "second",
+          -4,
+          0
+        ],
+        null,
+        [
+          [
+            ["PA", 0, 1.0, [], "Κύ"],
+            ["VOU", -1, 0.5, ["fraction", "gorgo"], "ρι"]
+          ],
+          133,
+          "second",
+          -4,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            ["PA", 0, 1.0, [], "Κύ"],
+            ["VOU", -1, 0.5, ["fraction", "gorgo"], "ρι"]
+          ],
+          133,
+          "second",
+          -4,
+          0
+        ],
+        0,
+        [
+          [
+            ["PA", 0, 1.0, [], "Κύ"],
+            ["VOU", -1, 0.5, ["fraction", "gorgo"], "ρι"]
+          ],
+          133,
+          "second",
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            ["PA", 0, 1.0, [], "Κύ"],
+            ["VOU", -1, 0.5, ["fraction", "gorgo"], "ρι"]
+          ],
+          133,
+          "second",
+          -4,
+          0
+        ],
+        -7,
+        [
+          [
+            ["PA", 0, 1.0, [], "Κύ"],
+            ["VOU", -1, 0.5, ["fraction", "gorgo"], "ρι"]
+          ],
+          133,
+          "second",
+          -7,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            ["PA", 0, 1.0, [], "Κύ"],
+            ["VOU", -1, 0.5, ["fraction", "gorgo"], "ρι"]
+          ],
+          133,
+          "second",
+          -4,
+          0
+        ],
+        36,
+        [
+          [
+            ["PA", 0, 1.0, [], "Κύ"],
+            ["VOU", -1, 0.5, ["fraction", "gorgo"], "ρι"]
+          ],
+          133,
+          "second",
+          36,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            ["PA", 0, 1.0, [], "Κύ"],
+            ["VOU", -1, 0.5, ["fraction", "gorgo"], "ρι"]
+          ],
+          133,
+          "second",
+          -4,
+          0
+        ],
+        99,
+        [
+          [
+            ["PA", 0, 1.0, [], "Κύ"],
+            ["VOU", -1, 0.5, ["fraction", "gorgo"], "ρι"]
+          ],
+          133,
+          "second",
+          36,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            ["PA", 0, 1.0, [], "Κύ"],
+            ["VOU", -1, 0.5, ["fraction", "gorgo"], "ρι"]
+          ],
+          133,
+          "second",
+          -4,
+          0
+        ],
+        -99,
+        [
+          [
+            ["PA", 0, 1.0, [], "Κύ"],
+            ["VOU", -1, 0.5, ["fraction", "gorgo"], "ρι"]
+          ],
+          133,
+          "second",
+          -36,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            ["ZO", 1, 1.0, [], null],
+            ["ZO", 1, 4.0, ["gorgo"], null],
+            ["PA", 0, 0.25, ["fraction", "gorgo"], null],
+            ["DI", -1, 2.0, ["fraction"], null],
+            ["VOU", 1, 1.0, ["gorgo"], null]
+          ],
+          138,
+          null,
+          0,
+          0
+        ],
+        null,
+        [
+          [
+            ["ZO", 1, 1.0, [], null],
+            ["ZO", 1, 4.0, ["gorgo"], null],
+            ["PA", 0, 0.25, ["fraction", "gorgo"], null],
+            ["DI", -1, 2.0, ["fraction"], null],
+            ["VOU", 1, 1.0, ["gorgo"], null]
+          ],
+          138,
+          null,
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            ["ZO", 1, 1.0, [], null],
+            ["ZO", 1, 4.0, ["gorgo"], null],
+            ["PA", 0, 0.25, ["fraction", "gorgo"], null],
+            ["DI", -1, 2.0, ["fraction"], null],
+            ["VOU", 1, 1.0, ["gorgo"], null]
+          ],
+          138,
+          null,
+          0,
+          0
+        ],
+        0,
+        [
+          [
+            ["ZO", 1, 1.0, [], null],
+            ["ZO", 1, 4.0, ["gorgo"], null],
+            ["PA", 0, 0.25, ["fraction", "gorgo"], null],
+            ["DI", -1, 2.0, ["fraction"], null],
+            ["VOU", 1, 1.0, ["gorgo"], null]
+          ],
+          138,
+          null,
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            ["ZO", 1, 1.0, [], null],
+            ["ZO", 1, 4.0, ["gorgo"], null],
+            ["PA", 0, 0.25, ["fraction", "gorgo"], null],
+            ["DI", -1, 2.0, ["fraction"], null],
+            ["VOU", 1, 1.0, ["gorgo"], null]
+          ],
+          138,
+          null,
+          0,
+          0
+        ],
+        -7,
+        [
+          [
+            ["ZO", 1, 1.0, [], null],
+            ["ZO", 1, 4.0, ["gorgo"], null],
+            ["PA", 0, 0.25, ["fraction", "gorgo"], null],
+            ["DI", -1, 2.0, ["fraction"], null],
+            ["VOU", 1, 1.0, ["gorgo"], null]
+          ],
+          138,
+          null,
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            ["ZO", 1, 1.0, [], null],
+            ["ZO", 1, 4.0, ["gorgo"], null],
+            ["PA", 0, 0.25, ["fraction", "gorgo"], null],
+            ["DI", -1, 2.0, ["fraction"], null],
+            ["VOU", 1, 1.0, ["gorgo"], null]
+          ],
+          138,
+          null,
+          0,
+          0
+        ],
+        36,
+        [
+          [
+            ["ZO", 1, 1.0, [], null],
+            ["ZO", 1, 4.0, ["gorgo"], null],
+            ["PA", 0, 0.25, ["fraction", "gorgo"], null],
+            ["DI", -1, 2.0, ["fraction"], null],
+            ["VOU", 1, 1.0, ["gorgo"], null]
+          ],
+          138,
+          null,
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            ["ZO", 1, 1.0, [], null],
+            ["ZO", 1, 4.0, ["gorgo"], null],
+            ["PA", 0, 0.25, ["fraction", "gorgo"], null],
+            ["DI", -1, 2.0, ["fraction"], null],
+            ["VOU", 1, 1.0, ["gorgo"], null]
+          ],
+          138,
+          null,
+          0,
+          0
+        ],
+        99,
+        [
+          [
+            ["ZO", 1, 1.0, [], null],
+            ["ZO", 1, 4.0, ["gorgo"], null],
+            ["PA", 0, 0.25, ["fraction", "gorgo"], null],
+            ["DI", -1, 2.0, ["fraction"], null],
+            ["VOU", 1, 1.0, ["gorgo"], null]
+          ],
+          138,
+          null,
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            ["ZO", 1, 1.0, [], null],
+            ["ZO", 1, 4.0, ["gorgo"], null],
+            ["PA", 0, 0.25, ["fraction", "gorgo"], null],
+            ["DI", -1, 2.0, ["fraction"], null],
+            ["VOU", 1, 1.0, ["gorgo"], null]
+          ],
+          138,
+          null,
+          0,
+          0
+        ],
+        -99,
+        [
+          [
+            ["ZO", 1, 1.0, [], null],
+            ["ZO", 1, 4.0, ["gorgo"], null],
+            ["PA", 0, 0.25, ["fraction", "gorgo"], null],
+            ["DI", -1, 2.0, ["fraction"], null],
+            ["VOU", 1, 1.0, ["gorgo"], null]
+          ],
+          138,
+          null,
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            ["ZO", -1, 1.0, ["fraction"], "σον"],
+            ["VOU", -1, 1.0, [], "Ἀλ λη"],
+            ["NI", 0, 1.5, [], null]
+          ],
+          82,
+          "first",
+          13,
+          0
+        ],
+        null,
+        [
+          [
+            ["ZO", -1, 1.0, ["fraction"], "σον"],
+            ["VOU", -1, 1.0, [], "Ἀλ λη"],
+            ["NI", 0, 1.5, [], null]
+          ],
+          82,
+          "first",
+          13,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            ["ZO", -1, 1.0, ["fraction"], "σον"],
+            ["VOU", -1, 1.0, [], "Ἀλ λη"],
+            ["NI", 0, 1.5, [], null]
+          ],
+          82,
+          "first",
+          13,
+          0
+        ],
+        0,
+        [
+          [
+            ["ZO", -1, 1.0, ["fraction"], "σον"],
+            ["VOU", -1, 1.0, [], "Ἀλ λη"],
+            ["NI", 0, 1.5, [], null]
+          ],
+          82,
+          "first",
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            ["ZO", -1, 1.0, ["fraction"], "σον"],
+            ["VOU", -1, 1.0, [], "Ἀλ λη"],
+            ["NI", 0, 1.5, [], null]
+          ],
+          82,
+          "first",
+          13,
+          0
+        ],
+        -7,
+        [
+          [
+            ["ZO", -1, 1.0, ["fraction"], "σον"],
+            ["VOU", -1, 1.0, [], "Ἀλ λη"],
+            ["NI", 0, 1.5, [], null]
+          ],
+          82,
+          "first",
+          -7,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            ["ZO", -1, 1.0, ["fraction"], "σον"],
+            ["VOU", -1, 1.0, [], "Ἀλ λη"],
+            ["NI", 0, 1.5, [], null]
+          ],
+          82,
+          "first",
+          13,
+          0
+        ],
+        36,
+        [
+          [
+            ["ZO", -1, 1.0, ["fraction"], "σον"],
+            ["VOU", -1, 1.0, [], "Ἀλ λη"],
+            ["NI", 0, 1.5, [], null]
+          ],
+          82,
+          "first",
+          36,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            ["ZO", -1, 1.0, ["fraction"], "σον"],
+            ["VOU", -1, 1.0, [], "Ἀλ λη"],
+            ["NI", 0, 1.5, [], null]
+          ],
+          82,
+          "first",
+          13,
+          0
+        ],
+        99,
+        [
+          [
+            ["ZO", -1, 1.0, ["fraction"], "σον"],
+            ["VOU", -1, 1.0, [], "Ἀλ λη"],
+            ["NI", 0, 1.5, [], null]
+          ],
+          82,
+          "first",
+          36,
+          0
+        ]
+      ],
+      [
+        [
+          [
+            ["ZO", -1, 1.0, ["fraction"], "σον"],
+            ["VOU", -1, 1.0, [], "Ἀλ λη"],
+            ["NI", 0, 1.5, [], null]
+          ],
+          82,
+          "first",
+          13,
+          0
+        ],
+        -99,
+        [
+          [
+            ["ZO", -1, 1.0, ["fraction"], "σον"],
+            ["VOU", -1, 1.0, [], "Ἀλ λη"],
+            ["NI", 0, 1.5, [], null]
+          ],
+          82,
+          "first",
+          -36,
+          0
+        ]
+      ],
+      [
+        [[["NI", -1, 1.2999999523162842, ["fraction"], null]], 76, "second", 13, 0],
+        null,
+        [[["NI", -1, 1.2999999523162842, ["fraction"], null]], 76, "second", 13, 0]
+      ],
+      [
+        [[["NI", -1, 1.2999999523162842, ["fraction"], null]], 76, "second", 13, 0],
+        0,
+        [[["NI", -1, 1.2999999523162842, ["fraction"], null]], 76, "second", 0, 0]
+      ],
+      [
+        [[["NI", -1, 1.2999999523162842, ["fraction"], null]], 76, "second", 13, 0],
+        -7,
+        [[["NI", -1, 1.2999999523162842, ["fraction"], null]], 76, "second", -7, 0]
+      ],
+      [
+        [[["NI", -1, 1.2999999523162842, ["fraction"], null]], 76, "second", 13, 0],
+        36,
+        [[["NI", -1, 1.2999999523162842, ["fraction"], null]], 76, "second", 36, 0]
+      ],
+      [
+        [[["NI", -1, 1.2999999523162842, ["fraction"], null]], 76, "second", 13, 0],
+        99,
+        [[["NI", -1, 1.2999999523162842, ["fraction"], null]], 76, "second", 36, 0]
+      ],
+      [
+        [[["NI", -1, 1.2999999523162842, ["fraction"], null]], 76, "second", 13, 0],
+        -99,
+        [[["NI", -1, 1.2999999523162842, ["fraction"], null]], 76, "second", -36, 0]
+      ],
+      [
+        [[["PA", 1, 1.0, ["fraction"], null]], 172, "fourth", -36, 0],
+        null,
+        [[["PA", 1, 1.0, ["fraction"], null]], 172, "fourth", -36, 0]
+      ],
+      [
+        [[["PA", 1, 1.0, ["fraction"], null]], 172, "fourth", -36, 0],
+        0,
+        [[["PA", 1, 1.0, ["fraction"], null]], 172, "fourth", 0, 0]
+      ],
+      [
+        [[["PA", 1, 1.0, ["fraction"], null]], 172, "fourth", -36, 0],
+        -7,
+        [[["PA", 1, 1.0, ["fraction"], null]], 172, "fourth", -7, 0]
+      ],
+      [
+        [[["PA", 1, 1.0, ["fraction"], null]], 172, "fourth", -36, 0],
+        36,
+        [[["PA", 1, 1.0, ["fraction"], null]], 172, "fourth", 36, 0]
+      ],
+      [
+        [[["PA", 1, 1.0, ["fraction"], null]], 172, "fourth", -36, 0],
+        99,
+        [[["PA", 1, 1.0, ["fraction"], null]], 172, "fourth", 36, 0]
+      ],
+      [
+        [[["PA", 1, 1.0, ["fraction"], null]], 172, "fourth", -36, 0],
+        -99,
+        [[["PA", 1, 1.0, ["fraction"], null]], 172, "fourth", -36, 0]
+      ]
+    ]
   }
 }

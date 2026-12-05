@@ -49,3 +49,40 @@ export function tween(from: number, to: number, durationMs: number, onValue: (va
   frame = requestAnimationFrame(step);
   return () => cancelAnimationFrame(frame);
 }
+
+/** The share of the time at which the curve has done [share] of the way: [fastOutSlowIn] read backwards. */
+export function fastOutSlowInInverse(share: number): number {
+  if (share <= 0) return 0;
+  if (share >= 1) return 1;
+  let lo = 0;
+  let hi = 1;
+  for (let i = 0; i < 30; i++) {
+    const mid = (lo + hi) / 2;
+    if (fastOutSlowIn(mid) < share) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+export interface RevealSchedule {
+  /** How long the «=» takes to show. */
+  readonly equalsMs: number;
+  /** When each part starts to show and how long it takes. */
+  readonly parts: readonly { readonly delayMs: number; readonly durationMs: number }[];
+}
+
+/**
+ * The timing of a decomposition reveal, as the native `DecompositionRow` and `ExampleRow`: one progress value eased
+ * over [totalMs]; the «=» is in once it reaches ⅓, part i between i/n and (i+1)/n of it. Each piece then runs
+ * linearly between those moments, which follows the curve closely without a script driving every frame.
+ */
+export function revealSchedule(totalMs: number, partCount: number): RevealSchedule {
+  const at = (share: number): number => Math.round(totalMs * fastOutSlowInInverse(share));
+  return {
+    equalsMs: at(1 / 3),
+    parts: Array.from({ length: partCount }, (_, i) => {
+      const start = at(i / partCount);
+      return { delayMs: start, durationMs: at((i + 1) / partCount) - start };
+    }),
+  };
+}
