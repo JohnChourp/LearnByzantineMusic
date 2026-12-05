@@ -62,9 +62,10 @@ export class AppShortcuts {
     if (id === NEW_RECORDING_SHORTCUT) {
       await this.nav.navigateForward('/recordings');
     } else if (id === ISON_SHORTCUT) {
+      const opened = String(Date.now());
       const queryParams: Record<string, string> = (await this.recording())
-        ? {}
-        : { ison: ISON_AT_BASE, opened: String(Date.now()) };
+        ? { opened }
+        : { ison: ISON_AT_BASE, opened };
       await this.nav.navigateForward(EIGHT_MODES_ROUTE, { queryParams });
     }
   }

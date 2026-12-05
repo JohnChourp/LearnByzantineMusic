@@ -76,7 +76,9 @@ describe('AppShortcuts', () => {
     async (phase) => {
       const { service, nav } = setUp(true, phase);
       await service.open(ISON_SHORTCUT);
-      expect(nav.navigateForward).toHaveBeenCalledWith(EIGHT_MODES_ROUTE, { queryParams: {} });
+      expect(nav.navigateForward).toHaveBeenCalledWith(EIGHT_MODES_ROUTE, {
+        queryParams: { opened: expect.any(String) },
+      });
     },
   );
 

@@ -76,7 +76,7 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
   async function open(
     initial: Record<string, string> = {},
     mode?: string,
-    phone: { available?: boolean; current?: BackgroundIsonRequest | null; isonAt?: string } = {},
+    phone: { available?: boolean; current?: BackgroundIsonRequest | null; isonAt?: string; openedAt?: string } = {},
   ): Promise<{
     page: EightModesPage;
     data: Record<string, string>;
@@ -107,7 +107,7 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
     const page = TestBed.runInInjectionContext(() => new EightModesPage());
     opened = page;
     (page as unknown as { mode: () => string | undefined }).mode = signal(mode);
-    const inputs = { ison: signal(phone.isonAt), opened: signal<string | undefined>(undefined) };
+    const inputs = { ison: signal(phone.isonAt), opened: signal<string | undefined>(phone.openedAt) };
     Object.assign(page, inputs);
     await vi.waitFor(() => expect(page.selected()).not.toBeNull());
     return { page, data: store.data, inputs };
@@ -496,6 +496,18 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
       expect(page.droneOn()).toBe(true);
       expect(page.isonChoice()).toBeNull();
       expect(page.isonState()!.held.phthong.label).toBe(page.isonState()!.choices.base.label);
+      expect(page.touring()).toBe(false);
+    });
+
+    it('the shortcut «Ίσο» during a recording opens the page silent, and no tour', async () => {
+      const { page } = await open(
+        { [SELECTED_MODE_KEY]: 'varys', [VOICE_RANGE_OFFERED_KEY]: 'true', [TOUR_SHOWN_KEY]: 'false' },
+        undefined,
+        { openedAt: '1' },
+      );
+      TestBed.tick();
+      expect(page.row().mode.key).toBe('varys');
+      expect(page.droneOn()).toBe(false);
       expect(page.touring()).toBe(false);
     });
 

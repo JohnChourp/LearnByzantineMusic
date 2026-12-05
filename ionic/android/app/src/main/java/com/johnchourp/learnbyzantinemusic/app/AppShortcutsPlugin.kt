@@ -10,7 +10,6 @@ import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
-import com.johnchourp.learnbyzantinemusic.app.recorder.RecordingNotification
 import org.json.JSONObject
 
 /**
@@ -74,7 +73,7 @@ class AppShortcutsPlugin : Plugin() {
     private fun readShortcut(intent: Intent?) {
         val id = intent?.getStringExtra(EXTRA_SHORTCUT) ?: return
         intent.removeExtra(EXTRA_SHORTCUT)
-        if (RecordingNotification.isFreshTap(intent.flags)) notifyListeners("open", JSObject().put("id", id), true)
+        if (LaunchIntents.isFresh(intent.flags)) notifyListeners("open", JSObject().put("id", id), true)
     }
 
     companion object {

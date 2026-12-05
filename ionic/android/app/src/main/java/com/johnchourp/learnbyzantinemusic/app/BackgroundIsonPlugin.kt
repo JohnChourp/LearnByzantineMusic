@@ -11,7 +11,6 @@ import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
 import com.getcapacitor.annotation.Permission
 import com.getcapacitor.annotation.PermissionCallback
-import com.johnchourp.learnbyzantinemusic.app.recorder.RecordingNotification
 import org.json.JSONObject
 
 /**
@@ -111,7 +110,7 @@ class BackgroundIsonPlugin : Plugin(), BackgroundIsonService.Listener {
         intent.removeExtra(BackgroundIsonService.EXTRA_OPEN_MODE)
         intent.removeExtra(BackgroundIsonService.EXTRA_OPEN_INDEX)
         intent.removeExtra(BackgroundIsonService.EXTRA_OPEN_PLAY)
-        if (RecordingNotification.isFreshTap(intent.flags)) notifyListeners("open", event, true)
+        if (LaunchIntents.isFresh(intent.flags)) notifyListeners("open", event, true)
     }
 
     private fun toJs(call: BackgroundIsonCall?): Any =

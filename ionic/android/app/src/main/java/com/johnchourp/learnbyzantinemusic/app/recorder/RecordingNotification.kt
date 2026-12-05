@@ -8,6 +8,7 @@ import android.content.Intent
 import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import com.johnchourp.learnbyzantinemusic.app.LaunchIntents
 import com.johnchourp.learnbyzantinemusic.app.R
 
 /**
@@ -23,7 +24,7 @@ object RecordingNotification {
     const val EXTRA_OPEN_RECORDINGS = "com.johnchourp.learnbyzantinemusic.app.recorder.OPEN_RECORDINGS"
 
     /** A tap on the notification, not its intent handed back again when the app is reopened from recents. */
-    fun isFreshTap(intentFlags: Int): Boolean = intentFlags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0
+    fun isFreshTap(intentFlags: Int): Boolean = LaunchIntents.isFresh(intentFlags)
 
     fun build(base: Context, state: RecordingSessionState): Notification {
         val context = RecorderAndroid.localized(base)

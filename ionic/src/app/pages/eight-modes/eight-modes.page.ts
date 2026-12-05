@@ -662,8 +662,10 @@ export class EightModesPage implements OnDestroy {
       savedKey = key;
       this.inBackground.set(inBackground);
       over = inBackground && this.backgroundAvailable ? sounding : null;
-      // Opened to sound the ison, or over a background ison: nothing shows by itself over it, and nothing is marked.
-      const show = nextFirstRun(offered, tourShown, this.ison() !== undefined || over !== null);
+      // Opened to sound the ison, by a notification or a shortcut (silent during a recording), or over a background
+      // ison: nothing shows by itself over it, and nothing is marked.
+      const busy = this.ison() !== undefined || this.opened() !== undefined || over !== null;
+      const show = nextFirstRun(offered, tourShown, busy);
       // The voice test's offer waits for subtask 08 (see the class comment); its flag stays unset meanwhile.
       tour = show === 'TOUR' || (show === 'VOICE_TEST_OFFER' && !tourShown);
       this.timbre.set(timbre);
