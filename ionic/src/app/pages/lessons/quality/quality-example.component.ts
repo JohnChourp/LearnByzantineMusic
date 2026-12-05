@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
-import { IonIcon } from '@ionic/angular';
+import { IonIcon, IonRippleEffect } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
 import { checkmarkCircle, warningOutline } from 'ionicons/icons';
@@ -29,13 +29,14 @@ function tiles(forms: readonly NeumeForm[]): Tile[] {
 @Component({
   selector: 'app-quality-example',
   standalone: true,
-  imports: [IonIcon, TranslocoPipe, NeumeStackComponent],
+  imports: [IonIcon, IonRippleEffect, TranslocoPipe, NeumeStackComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let ex = example();
     <div
       class="example"
       [class.example--replayable]="hasParts()"
+      [class.ion-activatable]="hasParts()"
       [attr.role]="hasParts() ? 'button' : null"
       [attr.tabindex]="hasParts() ? 0 : null"
       [attr.aria-label]="hasParts() ? ('quality_replay' | transloco) + '. ' + (ex.reading | transloco) : null"
@@ -43,6 +44,9 @@ function tiles(forms: readonly NeumeForm[]): Tile[] {
       (keydown.enter)="replay()"
       (keydown.space)="$event.preventDefault(); replay()"
     >
+      @if (hasParts()) {
+        <ion-ripple-effect />
+      }
       @if (ex.tone !== 'NEUTRAL') {
         <span class="lbm-label-medium tone" [class.tone--do]="ex.tone === 'DO'" data-testid="quality-tone">
           <ion-icon [name]="ex.tone === 'DO' ? 'checkmark-circle' : 'warning-outline'" aria-hidden="true"></ion-icon>

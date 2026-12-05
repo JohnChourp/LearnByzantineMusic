@@ -8,7 +8,7 @@ export interface HomeTile {
   /** String keys. */
   readonly title: string;
   readonly subtitle: string;
-  /** An ionicon in place of the native Material icon. */
+  /** The native tile's Material icon, by its `ion-icon` name (`theme/material-icons.ts`). */
   readonly icon: string;
   readonly accent: TileAccent;
   /** Null: its screen comes in a later subtask, and the tile says «σύντομα». */
@@ -38,50 +38,50 @@ export const HOME_SECTIONS: readonly HomeSection[] = [
     title: 'home_section_phthongs',
     subtitle: 'home_section_phthongs_sub',
     tiles: [
-      lessonTile('phthongs_names', 'home_tile_phthongs_names_sub', 'musical-note', 'gold'),
-      lessonTile('duotrioquatro', 'home_tile_duotrioquatro_sub', 'timer', 'gold'),
+      lessonTile('phthongs_names', 'home_tile_phthongs_names_sub', 'md-music-note', 'gold'),
+      lessonTile('duotrioquatro', 'home_tile_duotrioquatro_sub', 'md-timer', 'gold'),
     ],
   },
   {
     title: 'quantity_characters',
     quantityInfo: true,
     tiles: [
-      lessonTile('ascents', 'home_tile_ascents_sub', 'trending-up', 'blue'),
-      lessonTile('descents', 'home_tile_descents_sub', 'trending-down', 'blue'),
-      lessonTile('climbing_compositions', 'home_tile_climbing_sub', 'stats-chart', 'blue'),
+      lessonTile('ascents', 'home_tile_ascents_sub', 'md-trending-up', 'blue'),
+      lessonTile('descents', 'home_tile_descents_sub', 'md-trending-down', 'blue'),
+      lessonTile('climbing_compositions', 'home_tile_climbing_sub', 'md-stairs', 'blue'),
     ],
   },
   {
     title: 'characters',
     subtitle: 'home_section_characters_sub',
     tiles: [
-      lessonTile('quality', 'home_tile_quality_sub', 'sparkles', 'purple'),
-      lessonTile('time', 'home_tile_time_sub', 'time', 'purple'),
+      lessonTile('quality', 'home_tile_quality_sub', 'md-auto-awesome', 'purple'),
+      lessonTile('time', 'home_tile_time_sub', 'md-schedule', 'purple'),
     ],
   },
   {
     title: 'home_section_testimonies_modes',
     tiles: [
-      lessonTile('testimonies', 'home_tile_testimonies_sub', 'book', 'brown'),
-      lessonTile('eight_modes', 'home_tile_eight_modes_sub', 'library', 'brown'),
+      lessonTile('testimonies', 'home_tile_testimonies_sub', 'md-menu-book', 'brown'),
+      lessonTile('eight_modes', 'home_tile_eight_modes_sub', 'md-library-music', 'brown'),
     ],
   },
   {
     title: 'home_section_practice',
     subtitle: 'home_section_practice_sub',
     tiles: [
-      tool('melody_trainer', 'melody_trainer_open', 'home_tile_melody_trainer_sub', 'pulse', 'green'),
-      tool('ear_trainer', 'ear_trainer_title', 'home_tile_ear_trainer_sub', 'ear', 'green'),
-      tool('calendar', 'weekly_mode_calendar_open', 'home_tile_calendar_sub', 'calendar', 'green'),
-      tool('recordings', 'recordings_open', 'home_tile_recordings_sub', 'mic', 'orange', '/recordings'),
-      tool('anastasimatarion', 'anastasimatarion_title', 'home_tile_anastasimatarion_sub', 'library', 'gold'),
-      tool('lectern', 'lectern_title', 'home_tile_lectern_sub', 'reader', 'brown'),
-      tool('notes', 'notes_open', 'home_tile_notes_sub', 'create', 'orange'),
+      tool('melody_trainer', 'melody_trainer_open', 'home_tile_melody_trainer_sub', 'md-graphic-eq', 'green'),
+      tool('ear_trainer', 'ear_trainer_title', 'home_tile_ear_trainer_sub', 'md-hearing', 'green'),
+      tool('calendar', 'weekly_mode_calendar_open', 'home_tile_calendar_sub', 'md-calendar-month', 'green'),
+      tool('recordings', 'recordings_open', 'home_tile_recordings_sub', 'md-mic', 'orange', '/recordings'),
+      tool('anastasimatarion', 'anastasimatarion_title', 'home_tile_anastasimatarion_sub', 'md-library-music', 'gold'),
+      tool('lectern', 'lectern_title', 'home_tile_lectern_sub', 'md-auto-stories', 'brown'),
+      tool('notes', 'notes_open', 'home_tile_notes_sub', 'md-edit-note', 'orange'),
     ],
   },
   {
     title: 'settings_button',
-    tiles: [tool('settings', 'settings_button', 'home_tile_settings_sub', 'settings', 'brown')],
+    tiles: [tool('settings', 'settings_button', 'home_tile_settings_sub', 'md-settings', 'brown')],
   },
 ];
 

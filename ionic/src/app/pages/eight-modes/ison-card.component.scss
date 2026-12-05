@@ -16,7 +16,7 @@
   ion-icon {
     flex: none;
     color: var(--lbm-brown);
-    font-size: 20px;
+    font-size: 24px;
   }
 }
 
@@ -30,11 +30,11 @@
   font-weight: 700;
 }
 
+// Material 3's `DropdownMenu` (its surface in `theme/controls.scss`).
 .ison-menu {
   display: flex;
   flex-direction: column;
   padding: 8px 0;
-  background: var(--lbm-surface);
 }
 
 .ison-menu__section {
@@ -43,12 +43,13 @@
   color: var(--lbm-text-secondary);
 }
 
+// `DropdownMenuItem`: 48 px, 12 px in; disabled, its text and icon at 38 % of the text colour.
 .ison-menu__item {
   display: flex;
   align-items: center;
   gap: 12px;
   min-height: 48px;
-  padding: 0 16px;
+  padding: 0 12px;
   border: 0;
   background: none;
   color: var(--lbm-text-primary);
@@ -56,13 +57,18 @@
   text-align: start;
 
   &:disabled {
-    color: var(--lbm-text-secondary);
-    opacity: 0.6;
+    color: color-mix(in srgb, var(--lbm-text-primary) 38%, transparent);
   }
 
   ion-icon {
-    font-size: 20px;
+    flex: none;
+    font-size: 24px;
   }
+}
+
+// The item's own label style, Material's `labelLarge`, on one line as natively.
+.ison-menu__reset {
+  white-space: nowrap;
 }
 
 .ison-menu__item--held {

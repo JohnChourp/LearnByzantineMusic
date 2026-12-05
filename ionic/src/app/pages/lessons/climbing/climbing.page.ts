@@ -1,8 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { IonContent, IonIcon } from '@ionic/angular';
+import { IonContent, IonIcon, IonRippleEffect } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { addIcons } from 'ionicons';
-import { barChart, refresh, sparkles } from 'ionicons/icons';
 
 import { LessonHeroComponent } from '../../../lessons/lesson-hero.component';
 import {
@@ -15,6 +13,7 @@ import {
 } from '../../../logic/theory/climbing-compositions';
 import { NEUMES, NEUME_KIND_DESCRIPTION, type Neume, neumeNameKey } from '../../../logic/theory/neume';
 import drawables from '../../../theme/drawables.json';
+import { registerMaterialIcons } from '../../../theme/material-icons';
 
 import { ClimbingRowComponent } from './climbing-row.component';
 
@@ -27,7 +26,7 @@ import { ClimbingRowComponent } from './climbing-row.component';
 @Component({
   selector: 'app-climbing',
   standalone: true,
-  imports: [IonContent, IonIcon, TranslocoPipe, LessonHeroComponent, ClimbingRowComponent],
+  imports: [IonContent, IonIcon, IonRippleEffect, TranslocoPipe, LessonHeroComponent, ClimbingRowComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './climbing.page.html',
   styleUrl: './climbing.page.scss',
@@ -44,7 +43,7 @@ export class ClimbingPage {
   readonly digorgoReplay = signal(0);
 
   constructor() {
-    addIcons({ barChart, refresh, sparkles });
+    registerMaterialIcons();
   }
 
   name(neume: Neume): string {

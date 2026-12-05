@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
 import { IonIcon, IonPopover, IonToggle } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { addIcons } from 'ionicons';
-import { caretDown, refresh } from 'ionicons/icons';
 
 import type { IsonChoices } from '../../logic/modes/ison-drone';
 import type { LadderStep } from '../../logic/music/mode-ladder';
 import type { Phthong } from '../../logic/music/phthong';
+import { placeDropdownMenu } from '../../theme/dropdown-menu';
+import { registerMaterialIcons } from '../../theme/material-icons';
 
 /** What the ison can hold for the current mode, and the rung it holds now. */
 export interface IsonState {
@@ -41,16 +41,21 @@ export class IsonCardComponent {
   readonly backgroundChanged = output<boolean>();
 
   readonly menuOpen = signal(false);
-  /** The tap that opened the menu: it hangs under the field it came from. */
+  /** The tap that opened the menu; it hangs under the field as Material's `DropdownMenu` places it. */
   menuEvent?: Event;
 
   constructor() {
-    addIcons({ caretDown, refresh });
+    registerMaterialIcons();
   }
 
   openMenu(event: Event): void {
     this.menuEvent = event;
     this.menuOpen.set(true);
+  }
+
+  /** The menu, under its [field] (`placeDropdownMenu`). */
+  placeMenu(event: Event, field: HTMLElement): void {
+    placeDropdownMenu(event.target as HTMLElement, field);
   }
 
   choose(phthong: Phthong | null): void {
