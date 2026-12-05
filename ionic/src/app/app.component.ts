@@ -1,9 +1,11 @@
 import { Component, type OnInit, inject, viewChild } from '@angular/core';
 import { App } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
-import { IonApp, IonRouterOutlet, Platform } from '@ionic/angular';
+import { IonApp, IonRouterOutlet, NavController, Platform } from '@ionic/angular';
 
+import { BackgroundIson } from './audio/background-ison';
 import { LanguageFlow } from './i18n/language-flow';
+import { EIGHT_MODES_ROUTE } from './learning/lesson-screens';
 
 /**
  * Whether back leaves the app: on the first page only, and not while a dialog is up. Ionic hands back to an overlay
@@ -27,11 +29,21 @@ const LEAVE_APP_PRIORITY = -1;
 export class AppComponent implements OnInit {
   private readonly languageFlow = inject(LanguageFlow);
   private readonly platform = inject(Platform);
+  private readonly backgroundIson = inject(BackgroundIson);
+  private readonly nav = inject(NavController);
   private readonly outlet = viewChild.required(IonRouterOutlet);
 
   ngOnInit(): void {
     // The first-launch language choice, over the home, as the native MainActivity shows it.
     void this.languageFlow.maybeShowOnboarding();
+    // The background ison's notification opens «8 Ήχοι» on its mode, and «Αναπαραγωγή» sounds it again there
+    // (ClickUp 1amndjntq9b, PR 6b): only a visible page may start the service.
+    this.backgroundIson.connect();
+    this.backgroundIson.opens.subscribe((open) => {
+      const queryParams: Record<string, string> = { mode: open.modeKey, opened: String(Date.now()) };
+      if (open.play && open.index >= 0) queryParams['ison'] = String(open.index);
+      void this.nav.navigateForward(EIGHT_MODES_ROUTE, { queryParams });
+    });
     // Android's back on the home leaves the app, as on the native one (ClickUp 1amndjntq9b): since Android 12 a
     // launcher activity is moved to the back rather than finished, and that is what minimizing does.
     if (Capacitor.getPlatform() === 'android') {

@@ -76,3 +76,19 @@
   border: 0;
   border-top: 1px solid var(--lbm-outline);
 }
+
+// «Συνέχισε στο παρασκήνιο»: its name and what it does, beside its switch.
+.ison-background {
+  margin-top: 10px;
+}
+
+.ison-background__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ison-background__label {
+  color: var(--lbm-text-primary);
+  font-weight: 600;
+}
