@@ -31,7 +31,10 @@
 .columns {
   align-items: flex-start;
   gap: 10px;
-  margin-top: 14px;
+  // A row that scrolls sideways clips up and down too: 28 px of room inside it for the columns to rise from, taken
+  // back by the margins so the layout is unchanged.
+  margin: -14px 0 -28px;
+  padding: 28px 0;
 }
 
 .column {
@@ -112,13 +115,16 @@
 .detail__clip {
   min-height: 0;
   overflow: hidden;
+  // Room for the card's shadow, which the clip would cut at its sides.
+  margin: 0 -4px;
+  padding: 0 4px 4px;
 }
 
 .detail__card {
   display: flex;
   align-items: flex-start;
   gap: 16px;
-  margin: 14px 0 2px;
+  margin-top: 14px;
   padding: 16px;
   border-radius: 18px;
   background: var(--lbm-surface);

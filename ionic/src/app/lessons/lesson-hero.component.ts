@@ -28,15 +28,18 @@ import { arrowBack } from 'ionicons/icons';
         </button>
       </div>
       <div class="lesson-hero__badge" aria-hidden="true"><ion-icon [name]="icon()"></ion-icon></div>
-      <h1 class="lbm-headline-medium lesson-hero__title" data-testid="lesson-title">{{ title() | transloco }}</h1>
-      <p class="lbm-body-medium lesson-hero__subtitle">{{ subtitle() | transloco }}</p>
+      <h1 class="lbm-headline-medium lesson-hero__title" data-testid="lesson-title">{{ heading() | transloco }}</h1>
+      <p class="lbm-body-medium lesson-hero__subtitle">{{ subheading() | transloco }}</p>
     </header>
   `,
 })
 export class LessonHeroComponent {
-  /** String keys, and an ionicon in place of the native Material icon. */
-  readonly title = input.required<string>();
-  readonly subtitle = input.required<string>();
+  /**
+   * String keys, and an ionicon in place of the native Material icon. Not `title`: a static attribute of that name
+   * would also land on the element, as a tooltip and a description read out with the raw key.
+   */
+  readonly heading = input.required<string>();
+  readonly subheading = input.required<string>();
   readonly icon = input.required<string>();
 
   private readonly nav = inject(NavController);

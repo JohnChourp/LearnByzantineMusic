@@ -35,8 +35,10 @@
 
 .lbm-title-small {
   @include type(14, 20, 500);
+  letter-spacing: 0.00625rem; // 0.1 sp
 }
 
 .lbm-label-medium {
   @include type(12, 16, 500);
+  letter-spacing: 0.03125rem; // 0.5 sp
 }

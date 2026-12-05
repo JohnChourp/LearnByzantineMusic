@@ -92,12 +92,15 @@ test('«Ποιότητος» has the eight signs, their highlighted glyphs, and 
   await expect(yfen.getByRole('img', { name: 'Σημάδι ποιότητος: Υφέν' })).toBeVisible();
   await expect(yfen.locator('.neume-stack__glyph--highlight').first()).toBeVisible();
   await expect(yfen.getByTestId('quality-equals')).toHaveCount(2);
-  const before = await yfen.getByTestId('quality-equals').first().elementHandle();
+  // The reveal runs again on a fresh diagram: the marked «=» is replaced, by the card's replay and by a tap on the row.
+  const equals = yfen.getByTestId('quality-equals').first();
+  const mark = () => equals.evaluate((el) => el.setAttribute('data-old', ''));
+  await mark();
   await yfen.getByTestId('quality-replay').click();
-  // The reveal runs again on a fresh diagram.
-  await expect
-    .poll(async () => (await yfen.getByTestId('quality-equals').first().elementHandle()) !== before)
-    .toBe(true);
+  await expect(equals).not.toHaveAttribute('data-old');
+  await mark();
+  await yfen.locator('.example[role="button"]').first().press('Space');
+  await expect(equals).not.toHaveAttribute('data-old');
 
   // The ψηφιστόν reads as it is written: nothing to replay.
   await expect(lesson.getByTestId('quality-sign-PSIFISTON').getByTestId('quality-replay')).toHaveCount(0);

@@ -40,6 +40,7 @@ function tiles(forms: readonly NeumeForm[]): Tile[] {
       [attr.aria-label]="hasParts() ? ('quality_replay' | transloco) + '. ' + (ex.reading | transloco) : null"
       (click)="replay()"
       (keydown.enter)="replay()"
+      (keydown.space)="$event.preventDefault(); replay()"
     >
       @if (ex.tone !== 'NEUTRAL') {
         <span class="lbm-label-medium tone" [class.tone--do]="ex.tone === 'DO'" data-testid="quality-tone">
