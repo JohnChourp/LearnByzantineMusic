@@ -1,7 +1,8 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">LearnByzantineMusic</string>
-    <string name="title_activity_main">LearnByzantineMusic</string>
+    <!-- The native app_name in each language: the launcher, permission dialogs and notifications (ClickUp 1amndjntq9b). -->
+    <string name="app_name">Μάθετε Βυζαντινή Μουσική</string>
+    <string name="title_activity_main">Μάθετε Βυζαντινή Μουσική</string>
     <string name="package_name">com.johnchourp.learnbyzantinemusic.app</string>
     <string name="custom_url_scheme">com.johnchourp.learnbyzantinemusic.app</string>
 </resources>
