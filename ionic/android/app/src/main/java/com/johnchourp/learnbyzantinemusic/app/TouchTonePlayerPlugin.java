@@ -18,7 +18,8 @@ import java.util.List;
  * The 8 Ήχοι touch tones (ClickUp 1amndjntq9b, decision of gate 02: in the WebView a touch took ≈ 370 ms to sound).
  * One low-latency stream stays open while the page uses it, so a touch only swaps the voice: the new φθόγγος starts
  * with its own attack, as a fresh {@code PhthongTonePlayer} track did, and the one before fades out under it sample by
- * sample (gate 02's second condition), never in steps. Its TypeScript side is
+ * sample (gate 02's second condition), never in steps. Silent for {@link #IDLE_CLOSE_MS}, the stream closes, as the
+ * native player holds no track between tones; the next touch opens a fresh one. Its TypeScript side is
  * {@code src/app/audio/native/touch-tone-player.ts}.
  */
 @CapacitorPlugin(name = "TouchTonePlayer")
@@ -26,6 +27,8 @@ public class TouchTonePlayerPlugin extends Plugin {
     /** The fade of a released or replaced tone, the length of the native app's five 8 ms steps. */
     private static final int RELEASE_MS = 40;
     private static final int CHUNK = 256;
+    /** How long the stream stays open with nothing to sound: a run of touches keeps it, a pause closes it. */
+    static final int IDLE_CLOSE_MS = 5_000;
 
     private final Object lock = new Object();
     private Output output;
@@ -173,10 +176,25 @@ public class TouchTonePlayerPlugin extends Plugin {
         }
     }
 
+    /** Whether [idleSamples] of silence at [sampleRate] are enough to close the stream. */
+    static boolean idleLongEnough(long idleSamples, int sampleRate) {
+        return idleSamples * 1000L >= (long) IDLE_CLOSE_MS * sampleRate;
+    }
+
     private void feed(Output out) {
         short[] buffer = new short[CHUNK];
+        long idleSamples = 0;
         while (out.running) {
             synchronized (lock) {
+                // Forgotten under the lock, so a touch either finds this stream still sounding or opens a new one.
+                idleSamples = out.current == null && out.fading.isEmpty() ? idleSamples + CHUNK : 0;
+                if (idleLongEnough(idleSamples, out.sampleRate)) {
+                    out.running = false;
+                    if (output == out) {
+                        output = null;
+                    }
+                    return;
+                }
                 for (int i = 0; i < CHUNK; i++) {
                     double value = 0;
                     if (out.current != null) {
