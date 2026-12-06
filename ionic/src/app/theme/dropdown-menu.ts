@@ -62,14 +62,16 @@ export function visibleWindow(doc: Document): Box {
  * width. The place goes to `theme/controls.scss` as `--lbm-menu-left` / `--lbm-menu-top`. At `willPresent` the
  * items may not be laid out yet, so the menu is placed again each time its size changes until it starts to close:
  * a menu that only later turns out taller than the room under the field moves above it, as native does.
+ * The menu's size is its layout size: during the md enter animation its box is scaled down (`scale(0.8)`), and a
+ * menu placed by that box would sit lower by a fifth of its height and cover the field (seen on the phone).
  */
 export function placeDropdownMenu(popover: HTMLElement, anchor: Element): void {
-  const content = popover.shadowRoot?.querySelector('.popover-content');
+  const content = popover.shadowRoot?.querySelector<HTMLElement>('.popover-content');
   if (!content) return;
   const place = () => {
     const { left, top } = dropdownMenuPosition(
       anchor.getBoundingClientRect(),
-      content.getBoundingClientRect(),
+      { width: content.offsetWidth, height: content.offsetHeight },
       visibleWindow(popover.ownerDocument),
     );
     popover.style.setProperty('--lbm-menu-left', `${left}px`);

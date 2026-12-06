@@ -71,7 +71,8 @@ describe('placeDropdownMenu', () => {
     const anchor = document.createElement('button');
     anchor.getBoundingClientRect = () => rect(window.innerHeight - 300, 48);
     let menuHeight = 0;
-    content.getBoundingClientRect = () => rect(0, menuHeight);
+    Object.defineProperty(content, 'offsetWidth', { get: () => 280 });
+    Object.defineProperty(content, 'offsetHeight', { get: () => menuHeight });
     let resized: (() => void) | undefined;
     const disconnect = vi.fn();
     const original = window.ResizeObserver;
@@ -95,6 +96,28 @@ describe('placeDropdownMenu', () => {
       expect(disconnect).toHaveBeenCalled();
     } finally {
       window.ResizeObserver = original;
+      popover.remove();
+    }
+  });
+
+  it('places the menu by its layout size, not by the box its enter animation scales down, so it never covers the field', () => {
+    const popover = document.createElement('ion-popover');
+    const content = document.createElement('div');
+    content.className = 'popover-content';
+    popover.attachShadow({ mode: 'open' }).append(content);
+    document.body.append(popover);
+    const anchor = document.createElement('button');
+    const fieldTop = window.innerHeight - 200;
+    anchor.getBoundingClientRect = () => ({ left: 16, top: fieldTop, width: 300, height: 48 }) as DOMRect;
+    // Mid-animation (`scale(0.8)`): the box is a fifth smaller than the menu's laid-out size.
+    content.getBoundingClientRect = () => ({ left: 0, top: 0, width: 224, height: 336 }) as DOMRect;
+    Object.defineProperty(content, 'offsetWidth', { get: () => 280 });
+    Object.defineProperty(content, 'offsetHeight', { get: () => 420 });
+    try {
+      placeDropdownMenu(popover, anchor);
+      const top = parseFloat(popover.style.getPropertyValue('--lbm-menu-top'));
+      expect(top + 420).toBe(fieldTop);
+    } finally {
       popover.remove();
     }
   });
