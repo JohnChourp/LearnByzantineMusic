@@ -65,12 +65,18 @@ internal class IsonStream {
                     break
                 }
             }
+            // A track that died (a route change can invalidate it) no longer counts as sounding: [retune] and
+            // [sounding] say so, and the service starts a fresh one instead of holding a silent stream.
+            next.running = false
         }, "background-ison").also { it.start() }
     }
 
-    /** False when nothing sounds: the caller starts it instead. */
+    /** Whether a tone is being fed now: false once its track has died, as after a route change. */
+    val sounding: Boolean get() = run?.running == true
+
+    /** False when nothing sounds, its track dead included: the caller starts it instead. */
     fun retune(frequencyHz: Double): Boolean {
-        val current = run ?: return false
+        val current = run?.takeIf { it.running } ?: return false
         current.tone.retune(frequencyHz)
         return true
     }

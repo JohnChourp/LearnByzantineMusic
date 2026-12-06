@@ -125,7 +125,9 @@ class BackgroundIsonService : Service() {
         val sounding = when (sound) {
             BackgroundIsonState.Sound.START -> stream.start(hz, call.timbre)
             BackgroundIsonState.Sound.RETUNE -> stream.retune(hz) || stream.start(hz, call.timbre)
-            BackgroundIsonState.Sound.STOP, BackgroundIsonState.Sound.NONE -> true
+            // The same ison again: still sounding, unless its track died meanwhile.
+            BackgroundIsonState.Sound.NONE -> stream.sounding || stream.start(hz, call.timbre)
+            BackgroundIsonState.Sound.STOP -> true
         }
         if (!sounding) return refuse()
         publish(call)
