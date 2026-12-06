@@ -114,7 +114,7 @@ ion-content {
   background: var(--lbm-brown) padding-box;
   color: #fff;
   font: inherit;
-  font-size: 0.875rem;
+  font-size: var(--lbm-sp-14, 0.875rem);
   font-weight: 500;
 
   ion-icon {

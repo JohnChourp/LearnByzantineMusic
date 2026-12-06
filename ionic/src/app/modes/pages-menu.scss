@@ -14,7 +14,7 @@ ion-content {
 .pages-menu__title {
   margin: 0;
   color: var(--lbm-text-primary);
-  font-size: 1.25rem;
+  font-size: var(--lbm-sp-20, 1.25rem);
   font-weight: 700;
 }
 
@@ -25,7 +25,7 @@ ion-content {
   color: var(--lbm-text-primary);
   font: inherit;
   // Not under 16 px: iOS zooms the page in on a smaller focused field.
-  font-size: max(0.9375rem, 16px);
+  font-size: max(var(--lbm-sp-15, 0.9375rem), 16px);
 
   &::placeholder {
     color: var(--lbm-text-secondary);
@@ -55,7 +55,7 @@ ion-content {
   background: transparent;
   color: var(--lbm-text-primary);
   font: inherit;
-  font-size: 1rem;
+  font-size: var(--lbm-sp-16, 1rem);
   text-align: start;
 }
 
@@ -69,6 +69,6 @@ ion-content {
 .pages-menu__empty {
   padding: 24px 0;
   color: var(--lbm-text-secondary);
-  font-size: 0.9375rem;
+  font-size: var(--lbm-sp-15, 0.9375rem);
   text-align: center;
 }
