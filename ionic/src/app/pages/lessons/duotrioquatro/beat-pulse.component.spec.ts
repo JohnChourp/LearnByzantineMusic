@@ -82,7 +82,7 @@ describe('HapticBeatVibrator', () => {
     expect(await new HapticBeatVibrator(() => Promise.resolve(false)).detect()).toBe(false);
     expect(await new HapticBeatVibrator(() => Promise.reject(new Error('no plugin'))).detect()).toBe(false);
   });
-  it('on Android plays the native app\'s own pulse, strong on the θέση and light on the άρση', async () => {
+  it("on Android plays the native app's own pulse, strong on the θέση and light on the άρση", async () => {
     const pulse = vi.fn(() => Promise.resolve());
     const vibrator = new HapticBeatVibrator(() => Promise.resolve(true), true, pulse);
     vibrator.pulse('STRONG');
@@ -93,4 +93,3 @@ describe('HapticBeatVibrator', () => {
     expect(() => vibrator.pulse('STRONG')).not.toThrow();
   });
 });
-
