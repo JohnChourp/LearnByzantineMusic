@@ -214,6 +214,9 @@ class BackgroundIsonService : Service() {
         val channel = NotificationChannel(CHANNEL_ID, texts.channel, NotificationManager.IMPORTANCE_LOW)
         channel.description = texts.channelDescription
         channel.setShowBadge(false)
+        // Silent, as every native channel: it must never sound over the ison it controls.
+        channel.setSound(null, null)
+        channel.enableVibration(false)
         // Creating it again only renames it, in the language the page shows now.
         manager.createNotificationChannel(channel)
     }
@@ -295,7 +298,11 @@ class BackgroundIsonService : Service() {
 
     companion object {
         private const val TAG = "LbmBackgroundIson"
-        private const val CHANNEL_ID = "eight_modes_ison"
+        /**
+         * The native `AppNotifications.Channel.ISON` id (ClickUp 1amndjntq9b), so that after the update from Play
+         * (subtask 13) the channel, and whatever the user set on it, stays the same.
+         */
+        private const val CHANNEL_ID = "ison"
         private const val NOTIFICATION_ID = 7
 
         private const val ACTION_PLAY = "com.johnchourp.learnbyzantinemusic.ison.PLAY"
