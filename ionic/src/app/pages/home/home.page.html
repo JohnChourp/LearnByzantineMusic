@@ -163,8 +163,8 @@
       </span>
       <ion-icon name="md-chevron-right" aria-hidden="true" class="nav-tile__chevron"></ion-icon>
     </button>
-    } }
-
-    <p class="lbm-body-medium home-footer">{{ 'powered_by_version' | transloco: { args: [version()] } }}</p>
+    } } @if (version(); as shown) {
+    <p class="lbm-body-medium home-footer">{{ 'powered_by_version' | transloco: { args: [shown] } }}</p>
+    }
   </div>
 </ion-content>

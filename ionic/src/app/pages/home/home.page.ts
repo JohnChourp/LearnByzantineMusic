@@ -42,7 +42,8 @@ export class HomePage implements OnDestroy {
 
   readonly sections = HOME_SECTIONS;
   readonly voices = QUANTITY_VOICES;
-  readonly version = signal(nativeApp.versionName);
+  /** Null until the build is known, so a debug build never shows the plain version first. */
+  readonly version = signal<string | null>(null);
 
   readonly completed = signal<ReadonlySet<string>>(new Set());
   /** Null hides the card: the home never fails over a date it cannot resolve. */
@@ -69,8 +70,11 @@ export class HomePage implements OnDestroy {
     registerMaterialIcons();
     this.resume = App.addListener('resume', () => void this.refresh()).catch(() => null as never);
     App.getInfo()
-      .then((info) => this.version.set(footerVersion(nativeApp.versionName, info.version)))
-      .catch(() => undefined);
+      .then(
+        (info) => info.version,
+        () => null,
+      )
+      .then((appVersion) => this.version.set(footerVersion(nativeApp.versionName, appVersion)));
   }
 
   /** Ionic's `onResume` of a page: shown again after back. */

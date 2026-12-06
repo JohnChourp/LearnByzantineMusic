@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { NavController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 
 import type { AppShortcutsPlugin } from '../audio/native/app-shortcuts';
 import type { RecorderPhase } from '../audio/native/recorder';
@@ -31,6 +31,7 @@ describe('AppShortcuts', () => {
     const nav = { navigateForward: vi.fn(() => Promise.resolve(true)) };
     const transloco = {
       load: vi.fn(() => of({})),
+      getActiveLang: () => 'el',
       translate: (key: string, _params: unknown, lang: string) => `«${key}:${lang}»`,
     };
     const recordings = { available: true, plugin: { getState: () => Promise.resolve({ phase }) } };
@@ -70,6 +71,19 @@ describe('AppShortcuts', () => {
         },
       ],
     });
+    vi.restoreAllMocks();
+  });
+
+  it('publishes them in the language shown when the device language’s strings cannot be read', async () => {
+    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['en-US']);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const { service, native } = setUp();
+    const transloco = TestBed.inject(TranslocoService) as unknown as { load: ReturnType<typeof vi.fn> };
+    transloco.load.mockReturnValueOnce(throwError(() => new Error('chunk failed')));
+    service.connect();
+    await vi.waitFor(() => expect(native.publish).toHaveBeenCalled());
+    const [{ items }] = native.publish.mock.calls[0] as unknown as [{ items: { shortLabel: string }[] }];
+    expect(items.map((it) => it.shortLabel)).toEqual(['«shortcut_new_recording_short:el»', '«shortcut_ison_short:el»']);
     vi.restoreAllMocks();
   });
 

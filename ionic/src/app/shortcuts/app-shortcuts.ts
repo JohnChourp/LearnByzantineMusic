@@ -65,9 +65,15 @@ export class AppShortcuts {
       .catch(() => undefined);
   }
 
+  /** The labels in the device's language; if its strings cannot be read, in the language shown, never none. */
   async items(): Promise<AppShortcutItem[]> {
-    const lang = shortcutLanguage(this.document.defaultView?.navigator.languages ?? []);
-    await firstValueFrom(this.transloco.load(lang));
+    let lang: string = shortcutLanguage(this.document.defaultView?.navigator.languages ?? []);
+    try {
+      await firstValueFrom(this.transloco.load(lang));
+    } catch (error) {
+      console.error('The shortcut labels could not be read; using the language shown.', error);
+      lang = this.transloco.getActiveLang();
+    }
     const t = (key: string): string => this.transloco.translate(key, {}, lang);
     return SHORTCUTS.map((s) => ({ id: s.id, shortLabel: t(s.short), longLabel: t(s.long), symbol: s.symbol }));
   }
