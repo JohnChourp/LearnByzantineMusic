@@ -91,13 +91,23 @@ ion-content {
   font-weight: 500;
 }
 
+// `DailyPracticeCard` leaves 6 dp above its status line, `LearningPathCard` 10 dp above the next lesson.
+.home-card__line--status {
+  margin-top: 6px;
+}
+
+.home-card__line--path {
+  margin-top: 10px;
+}
+
 .home-card__actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
   // `FlowRow` spaces its buttons 8 dp apart, measured from their 48 dp touch targets: 16 px between the pills.
   gap: 8px;
-  margin-top: 8px;
+  // Each card leaves a 12 dp `Spacer` above its buttons.
+  margin-top: 12px;
 }
 
 // Material's filled and outlined buttons: a 40 px pill drawn inside a 4 px clear border above and below, so the
@@ -116,9 +126,13 @@ ion-content {
   font: inherit;
   font-size: var(--lbm-sp-14, 0.875rem);
   font-weight: 500;
+  // Material's `Button` merges `labelLarge` into the text style around it, the theme's default `bodyLarge`; the native
+  // `labelLarge` sets no letter spacing, so the label keeps that `bodyLarge`'s 0.5 sp.
+  letter-spacing: 0.03125rem;
 
+  // `LearningPathCard`'s ▶ is an `Icon` with no size of its own: Material's 24 dp, in the button's usual 24 dp padding.
   ion-icon {
-    font-size: 18px;
+    font-size: 24px;
   }
 }
 

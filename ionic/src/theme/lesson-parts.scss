@@ -1,6 +1,8 @@
 // The parts every lesson page shares (`ui/components/LessonScaffold.kt`, `LessonChip.kt`, `LbmMotion.kt` and
 // `NeumeStack.kt`, ClickUp 1amndjntq9b), 1 dp as 1 CSS px and every letter in rem.
 
+@use 'type-scale' as *;
+
 $lesson-elevation-2:
   0 1px 3px rgb(0 0 0 / 0.18),
   0 1px 2px rgb(0 0 0 / 0.12);
@@ -72,13 +74,16 @@ $lesson-ease: cubic-bezier(0.4, 0, 0.2, 1);
   }
 }
 
+// Native trims the line height's room above and below these texts (`compose-trim`).
 .lesson-hero__title {
-  margin-top: 12px;
+  margin-top: calc(12px - #{compose-trim(26, 32)});
+  margin-bottom: calc(-1 * #{compose-trim(26, 32)});
   color: var(--lbm-text-primary);
 }
 
 .lesson-hero__subtitle {
-  margin-top: 6px;
+  margin-top: calc(6px - #{compose-trim(15, 20)});
+  margin-bottom: calc(-1 * #{compose-trim(15, 20)});
   color: var(--lbm-text-secondary);
 }
 
@@ -114,7 +119,9 @@ $lesson-ease: cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 12px;
+  // The `titleMedium` row, trimmed as native (`compose-trim`), then the 12 dp `Spacer`.
+  margin-top: calc(-1 * #{compose-trim(17, 22)});
+  margin-bottom: calc(12px - #{compose-trim(17, 22)});
   color: var(--lbm-text-primary);
 
   &::before {

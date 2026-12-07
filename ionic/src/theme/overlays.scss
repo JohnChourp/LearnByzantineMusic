@@ -33,6 +33,35 @@ ion-modal.lbm-pages-menu {
   --border-color: var(--lbm-outline);
 }
 
+// The language dialogs' frame, as the framework `AlertDialog` lays it out (measured on the native app, 07 re-check): the
+// screen dimmed by 60 % (`backgroundDimAmount`), the message 12 px under the title, its area at least two lines
+// tall, so a one-line message leaves the buttons where a two-line one does, and buttons of the 48 px touch target
+// (`a11y.scss`) without Ionic's 10 px padding added on top.
+ion-alert:is(.lbm-language-selection, .lbm-language-confirmation) {
+  --backdrop-opacity: 0.6;
+
+  .alert-head {
+    padding-bottom: 12px;
+  }
+
+  .alert-wrapper .alert-message {
+    min-height: 45px;
+    padding-bottom: 8px;
+  }
+
+  // A pixel of the bar's padding moves into the buttons: a dialog centred on a fractional pixel still has the whole
+  // 48 px to touch once the browser rounds the button's edges.
+  .alert-button-group {
+    padding-top: 7px;
+    padding-bottom: 7px;
+  }
+
+  .alert-button {
+    padding-top: 1px;
+    padding-bottom: 1px;
+  }
+}
+
 // The language dialogs (`MainActivity.showLanguageSelectionDialog` / `showLanguageConfirmationDialog`): the framework
 // `AlertDialog` of the light `Theme.Material`, not the app's palette. White with square corners, 27 px from the screen's
 // sides, #212121 text and the theme accent on its uppercase buttons (#008577, as measured on the native app).

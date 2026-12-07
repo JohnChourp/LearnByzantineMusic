@@ -1,6 +1,8 @@
 // The native home's parts (`HomeComponents.kt`, ClickUp 1amndjntq98), 1 dp as 1 CSS px and every letter in rem:
 // the showcase shows them now, and the home of subtask 07 is built of them.
 
+@use 'type-scale' as *;
+
 // Compose's 2 dp elevation, softly, in every theme.
 $elevation-2:
   0 1px 3px rgb(0 0 0 / 0.18),
@@ -47,13 +49,15 @@ $elevation-2:
 }
 
 .home-hero__title {
-  // The heading's whole spacing: Ionic's typography gives every h1 a 20 px top and 10 px bottom margin.
-  margin: 14px 0 0;
+  // The heading's whole spacing: Ionic's typography gives every h1 a 20 px top and 10 px bottom margin. Native trims
+  // the line height's room above and below the text (`compose-trim`).
+  margin: calc(14px - #{compose-trim(26, 32)}) 0 calc(-1 * #{compose-trim(26, 32)});
   color: var(--lbm-text-primary);
 }
 
 .home-hero__subtitle {
-  margin-top: 6px;
+  margin-top: calc(6px - #{compose-trim(15, 20)});
+  margin-bottom: calc(-1 * #{compose-trim(15, 20)});
   color: var(--lbm-text-secondary);
 }
 
@@ -270,7 +274,9 @@ $elevation-2:
 }
 
 .quantity-info__definition {
-  margin-top: 22px;
+  // 12 dp under the row (its 48 px reach already gives back its overhang), the text trimmed as native (`compose-trim`).
+  margin-top: calc(12px - #{compose-trim(15, 20)});
+  margin-bottom: calc(-1 * #{compose-trim(15, 20)});
   color: var(--lbm-text-secondary);
 }
 
@@ -289,10 +295,14 @@ $elevation-2:
 .voice-row__label {
   flex: none;
   width: 88px;
-  padding: 6px 0;
+  padding: calc(6px - #{compose-trim(14, 18)}) 0;
   border-radius: 8px;
   background: var(--lbm-surface);
   color: var(--lbm-brown);
   font-weight: 600;
   text-align: center;
+}
+
+.voice-row__value {
+  margin: calc(-1 * #{compose-trim(15, 20)}) 0;
 }

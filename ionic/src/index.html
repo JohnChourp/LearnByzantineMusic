@@ -13,6 +13,11 @@
         if (/^#[0-9A-Fa-f]{6}$/.test(ground || '')) document.documentElement.style.backgroundColor = ground;
       } catch (e) {}
     </script>
+    <!-- Android, before any style loads and before Ionic marks the platform, so the first text is already drawn in
+         the system's sans-serif and the shipped Roboto is never fetched there (variables.scss). -->
+    <script>
+      if (/android/i.test(navigator.userAgent)) document.documentElement.classList.add('lbm-android');
+    </script>
 
     <meta name="color-scheme" content="light dark" />
     <meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1.0" />
