@@ -1,3 +1,11 @@
+// Roboto, the font Android draws the native app in; iOS has none, so the app ships it (07 before | after, iPhone
+// item 19). Only the weights the styles use; each subset has its own unicode-range, so a device loads only those it
+// draws (Greek and Latin).
+@import '@fontsource/roboto/400';
+@import '@fontsource/roboto/500';
+@import '@fontsource/roboto/600';
+@import '@fontsource/roboto/700';
+
 // The font the native app ships, `res/font/noto_sans_byzantine_music.ttf`, copied by `scripts/native-theme.mjs`. A
 // relative URL: the build bundles the file and finds it whatever the base href.
 @font-face {
