@@ -14,8 +14,12 @@ USAGE
 }
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+# Η πραγματική διαδρομή (-P): το native-theme.mjs δεν τρέχει όταν το καλείς μέσα από symlink.
+ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd -P)"
 BUILD_FILE="$ROOT_DIR/app/build.gradle.kts"
+# Γράφει το versionName του BUILD_FILE στο ionic/src/app/theme/native-app.json, την έκδοση που δείχνει η Ionic
+# εφαρμογή (το theme:check αποτυγχάνει όταν μένει πίσω).
+NATIVE_THEME_SCRIPT="$ROOT_DIR/ionic/scripts/native-theme.mjs"
 
 if [[ ! -f "$BUILD_FILE" ]]; then
     echo "ERROR: Δεν βρέθηκε το $BUILD_FILE" >&2
@@ -114,8 +118,24 @@ else
     new_version_code="$((current_version_code + 1))"
 fi
 
+if [[ ! -f "$NATIVE_THEME_SCRIPT" ]] || ! command -v node >/dev/null 2>&1; then
+    echo "ERROR: Χρειάζονται το node και το $NATIVE_THEME_SCRIPT, για να γραφτεί η έκδοση και στην Ionic εφαρμογή." >&2
+    exit 1
+fi
+
+build_file_before="$(mktemp)"
+trap 'rm -f "$build_file_before"' EXIT
+cp "$BUILD_FILE" "$build_file_before"
+
 NEW_VERSION_CODE="$new_version_code" NEW_VERSION_NAME="$new_version_name" \
     perl -0pi -e 's/(versionCode\s*=\s*)\d+/$1 . $ENV{NEW_VERSION_CODE}/e; s/(versionName\s*=\s*")[^"]+(")/$1 . $ENV{NEW_VERSION_NAME} . $2/e' "$BUILD_FILE"
+
+# Στο stderr: το release-and-tag.sh διαβάζει το stdout.
+if ! node "$NATIVE_THEME_SCRIPT" >&2; then
+    cp "$build_file_before" "$BUILD_FILE"
+    echo "ERROR: Το native-theme.mjs απέτυχε· το $BUILD_FILE έμεινε όπως ήταν." >&2
+    exit 1
+fi
 
 echo "OLD_VERSION_NAME=$current_version_name"
 echo "OLD_VERSION_CODE=$current_version_code"
