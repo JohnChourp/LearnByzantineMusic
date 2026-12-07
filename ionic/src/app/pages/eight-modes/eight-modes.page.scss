@@ -285,8 +285,8 @@
   min-width: 0;
   color: var(--lbm-text-primary);
   // The native TheoryRow's 14 sp text, 2 dp apart.
-  font-size: 0.875rem;
-  line-height: 1.25rem;
+  font-size: var(--lbm-sp-14, 0.875rem);
+  line-height: var(--lbm-sp-20, 1.25rem);
 }
 
 .mirror__hint {

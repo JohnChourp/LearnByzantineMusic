@@ -36,10 +36,13 @@ test('the home shows the tone of the week, the day’s practice and where the pa
   await expect(page.locator('.home-footer')).toHaveText(/^poweredby JohnChourp v\.\d+\.\d+\.\d+$/);
 });
 
-test('a screen of a later subtask says «Σύντομα» and counts nothing done', async ({ page }) => {
-  // Every lesson has its page now; the practice tools come in later subtasks.
+test('a screen of a later subtask looks as native, says «Σύντομα» only when pressed, and counts nothing done', async ({
+  page,
+}) => {
+  // Every lesson has its page now; the practice tools come in later subtasks. The tile carries no label the native
+  // one lacks (owner's decision, 2026-12-06).
   await openHome(page);
-  await expect(page.getByTestId('home-tile-melody_trainer')).toContainText('Σύντομα');
+  await expect(page.getByTestId('home-tile-melody_trainer')).not.toContainText('Σύντομα');
   await page.getByTestId('home-tile-melody_trainer').click();
   await expect(page.locator('ion-toast')).toContainText('Σύντομα');
   expect(await page.evaluate((key) => localStorage.getItem(key), `${PREFIX}learning_completed_step_ids`)).toBeNull();

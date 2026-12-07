@@ -114,7 +114,7 @@ ion-content {
   background: var(--lbm-brown) padding-box;
   color: #fff;
   font: inherit;
-  font-size: 0.875rem;
+  font-size: var(--lbm-sp-14, 0.875rem);
   font-weight: 500;
 
   ion-icon {
@@ -169,15 +169,6 @@ ion-content {
   border-radius: 3px;
   background: var(--lbm-brown);
   transition: width 0.3s ease;
-}
-
-.nav-tile__soon {
-  align-self: flex-start;
-  margin-top: 4px;
-  padding: 2px 8px;
-  border-radius: 8px;
-  background: var(--tile-container);
-  color: var(--tile-content);
 }
 
 // `PoweredByFooter`.

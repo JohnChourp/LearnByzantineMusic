@@ -35,6 +35,19 @@ ion-app::before {
   pointer-events: none;
 }
 
+// The pages end above the navigation bar, as the native `BaseActivity` pads every screen by it: nothing scrolls
+// under ◁ ○ |||, and the page's ground (`<html>`'s background) fills the bar. Inside the pages the bottom inset is
+// then 0, so a page that keeps clear of it on its own does not leave the gap twice. Overlays stay in `ion-app` and
+// still cover the whole window, as native dialogs do.
+ion-app {
+  --lbm-system-bar-bottom: var(--ion-safe-area-bottom, 0px);
+}
+
+ion-router-outlet {
+  bottom: var(--lbm-system-bar-bottom);
+  --ion-safe-area-bottom: 0px;
+}
+
 // A control with Material's pressed ripple: `ion-activatable` and an `<ion-ripple-effect>` inside, which is drawn
 // within its shape.
 :where(button, [role='button']).ion-activatable {

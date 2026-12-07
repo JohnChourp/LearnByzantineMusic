@@ -13,7 +13,7 @@ ion-alert .alert-wrapper .alert-message {
 // iOS zooms the page in on a focused field under 16px and leaves it zoomed after the keyboard closes; the md alert's
 // field inherits the dialog's 14px (the manager's new folder and rename, ClickUp 1amndjntq9a).
 ion-alert .alert-wrapper .alert-input {
-  font-size: 1rem;
+  font-size: var(--lbm-sp-16, 1rem);
 }
 
 // Ionic focuses the dialog itself when it opens, for screen readers, and the browser then rings it: the native

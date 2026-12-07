@@ -6,6 +6,11 @@ import { registerPlugin } from '@capacitor/core';
  */
 export interface DeviceVibratorPlugin {
   hasVibrator(): Promise<{ value: boolean }>;
+  /**
+   * Android only: one beat as the native `DeviceBeatVibrator` plays it (`BeatVibration.choose`): the platform's
+   * heavy click on the θέση and its tick on the άρση, or a 60 / 25 ms buzz where the strength is set or timed.
+   */
+  pulse(options: { strong: boolean }): Promise<void>;
 }
 
 export const DeviceVibrator = registerPlugin<DeviceVibratorPlugin>('DeviceVibrator');

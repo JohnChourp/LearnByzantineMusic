@@ -1,12 +1,22 @@
-import { Injectable, NgZone, inject } from '@angular/core';
+import { DOCUMENT, Injectable, NgZone, inject } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
 import { NavController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
+import { firstValueFrom } from 'rxjs';
 
 import { type AppShortcutItem, type AppShortcutsPlugin, AppShortcutsNative } from '../audio/native/app-shortcuts';
 import { EIGHT_MODES_ROUTE, ISON_AT_BASE } from '../learning/lesson-screens';
 import { AppRecordings } from '../recordings/app-recordings';
 import { isCapturing } from '../recordings/recordings-view';
+
+/**
+ * The language of the shortcuts' labels, as Android picks the native `shortcuts.xml`'s strings: by the device's
+ * languages, not the one chosen in the app. Only English has its own resources (`values-en`), so it wins wherever
+ * the device lists it, even second; otherwise the default, Greek.
+ */
+export function shortcutLanguage(deviceLanguages: readonly string[]): 'el' | 'en' {
+  return deviceLanguages.some((it) => it.toLowerCase().startsWith('en')) ? 'en' : 'el';
+}
 
 /** The native shortcut ids, kept so a launcher that pinned one still finds it. */
 export const NEW_RECORDING_SHORTCUT = 'new_recording';
@@ -31,13 +41,14 @@ const SHORTCUTS = [
  * - «Ίσο» opens «8 Ήχοι» on the last mode and its base shift, with the ison sounding on its base. It only plays.
  *   While a recording runs it opens the page silent: the microphone would take the ison into the recording.
  *
- * They are published at every start, in the language shown: changing it starts the app again.
+ * They are published at every start, in the device's language (`shortcutLanguage`), as the native ones are.
  */
 @Injectable({ providedIn: 'root' })
 export class AppShortcuts {
   private readonly zone = inject(NgZone);
   private readonly nav = inject(NavController);
   private readonly transloco = inject(TranslocoService);
+  private readonly document = inject(DOCUMENT);
   private readonly recordings = inject(AppRecordings);
   /** The plugin; replaced in tests. */
   native: AppShortcutsPlugin = AppShortcutsNative;
@@ -49,11 +60,21 @@ export class AppShortcuts {
     void this.native
       .addListener('open', (event) => this.zone.run(() => void this.open(event.id)))
       .catch(() => undefined);
-    void this.native.publish({ items: this.items() }).catch(() => undefined);
+    void this.items()
+      .then((items) => this.native.publish({ items }))
+      .catch(() => undefined);
   }
 
-  items(): AppShortcutItem[] {
-    const t = (key: string): string => this.transloco.translate(key);
+  /** The labels in the device's language; if its strings cannot be read, in the language shown, never none. */
+  async items(): Promise<AppShortcutItem[]> {
+    let lang: string = shortcutLanguage(this.document.defaultView?.navigator.languages ?? []);
+    try {
+      await firstValueFrom(this.transloco.load(lang));
+    } catch (error) {
+      console.error('The shortcut labels could not be read; using the language shown.', error);
+      lang = this.transloco.getActiveLang();
+    }
+    const t = (key: string): string => this.transloco.translate(key, {}, lang);
     return SHORTCUTS.map((s) => ({ id: s.id, shortLabel: t(s.short), longLabel: t(s.long), symbol: s.symbol }));
   }
 

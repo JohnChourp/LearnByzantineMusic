@@ -160,14 +160,11 @@
       <span class="nav-tile__text">
         <span class="lbm-title-medium nav-tile__title">{{ tile.title | transloco }}</span>
         <span class="lbm-body-medium nav-tile__subtitle">{{ tile.subtitle | transloco }}</span>
-        @if (tile.route === null) {
-        <span class="lbm-label-large nav-tile__soon">{{ 'port_coming_soon' | transloco }}</span>
-        }
       </span>
       <ion-icon name="md-chevron-right" aria-hidden="true" class="nav-tile__chevron"></ion-icon>
     </button>
-    } }
-
-    <p class="lbm-body-medium home-footer">{{ 'powered_by_version' | transloco: { args: [version] } }}</p>
+    } } @if (version(); as shown) {
+    <p class="lbm-body-medium home-footer">{{ 'powered_by_version' | transloco: { args: [shown] } }}</p>
+    }
   </div>
 </ion-content>

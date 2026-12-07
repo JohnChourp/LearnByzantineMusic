@@ -30,18 +30,18 @@ ion-content {
 .theory-topic__square {
   width: 48px;
   padding: 0;
-  font-size: 1.375rem;
+  font-size: var(--lbm-sp-22, 1.375rem);
   font-weight: 700;
 }
 
 .theory-topic__star {
-  font-size: 1.25rem;
+  font-size: var(--lbm-sp-20, 1.25rem);
   font-weight: 400;
 }
 
 .theory-topic__back {
   padding: 8px 16px;
-  font-size: 0.875rem;
+  font-size: var(--lbm-sp-14, 0.875rem);
 }
 
 .theory-topic__hero {
@@ -52,14 +52,14 @@ ion-content {
 .theory-topic__breadcrumb {
   margin: 0;
   color: var(--lbm-text-secondary);
-  font-size: 0.75rem;
+  font-size: var(--lbm-sp-12, 0.75rem);
   font-weight: 700;
 }
 
 .theory-topic__title {
   margin: 6px 0 0;
   color: var(--lbm-text-primary);
-  font-size: 1.75rem;
+  font-size: var(--lbm-sp-28, 1.75rem);
   font-weight: 700;
 }
 
@@ -71,7 +71,7 @@ ion-content {
 .theory-topic__body {
   margin: 0;
   color: var(--lbm-text-primary);
-  font-size: 1rem;
+  font-size: var(--lbm-sp-16, 1rem);
   // 3 dp of extra spacing over the line's own height.
   line-height: calc(1.2em + 3px);
   white-space: pre-line;
