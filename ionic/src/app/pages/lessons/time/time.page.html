@@ -1,0 +1,138 @@
+<ion-content class="lesson-page">
+  <app-lesson-hero heading="time_characters" subheading="time_characters_subtitle" icon="md-schedule" />
+
+  <div class="lesson-column">
+    <section class="lesson-card lesson-appear" style="--appear-delay: 60ms" data-testid="time-intro">
+      <p class="lbm-body-medium lesson-text">{{ 'time_characters_definition' | transloco }}</p>
+      <div class="rule">
+        <span class="lbm-label-large chip chip--strong">{{ 'time_1' | transloco }}</span>
+        <ion-icon name="arrow-forward" aria-hidden="true"></ion-icon>
+        <span class="lbm-body-medium rule__text">{{ 'add_time_1' | transloco }}</span>
+      </div>
+      <p class="lbm-body-medium lesson-text">{{ 'time_characters_examples_definition' | transloco }}</p>
+      <div class="rows">
+        @for (row of examples; track $index) {
+        <ng-container *ngTemplateOutlet="symbolRow; context: { $implicit: row }" />
+        }
+      </div>
+    </section>
+
+    <section class="lesson-card lesson-appear" style="--appear-delay: 120ms" data-testid="time-pauses">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'pause' | transloco }}</h2>
+      <p class="lbm-body-medium lesson-text">{{ 'heavy_definition_used' | transloco }}</p>
+      <div class="rows">
+        @for (row of pauses; track $index) {
+        <ng-container *ngTemplateOutlet="symbolRow; context: { $implicit: row }" />
+        }
+      </div>
+    </section>
+
+    @for (card of cards; track card.title; let i = $index) {
+    <section class="lesson-card lesson-appear" data-testid="time-card" [style.--appear-delay]="180 + i * 60 + 'ms'">
+      <h2 class="lbm-title-medium lesson-card__title">{{ card.title | transloco }}</h2>
+      @for (body of card.body; track body) {
+      <p class="lbm-body-medium lesson-text card__body">{{ body | transloco }}</p>
+      } @for (eq of card.equations; track $index) { @let now = playing(eq); @let lit = litTerm(eq); @let at =
+      equalsAt(eq); @let reveal = schedule(eq);
+      <div
+        class="lesson-scroll-row equation"
+        data-testid="time-equation"
+        [class.equation--spaced]="$index > 0 || card.body.length > 0"
+        [style.--equals-ms]="reveal.equalsMs + 'ms'"
+      >
+        @for (t of eq.terms; track $index; let ti = $index) {
+        <div
+          class="term"
+          [class.term--equals]="ti === at"
+          [class.term--part]="ti > at"
+          [style.--part-delay.ms]="ti > at ? reveal.parts[ti - at - 1].delayMs : null"
+          [style.--part-ms.ms]="ti > at ? reveal.parts[ti - at - 1].durationMs : null"
+        >
+          <div class="term__box">
+            @if (t.isEquals) {
+            <span class="lbm-headline-medium term__equals">{{ 'equal' | transloco }}</span>
+            } @else {
+            <span
+              class="tile"
+              aria-hidden="true"
+              data-testid="time-term"
+              [class.tile--lit]="ti === lit"
+              [style.width.px]="tileWidth(formOf(t.form))"
+            >
+              <app-neume-stack [form]="formOf(t.form)" [highlight]="eq.highlight" />
+            </span>
+            }
+          </div>
+          <div class="term__label">
+            @if (t.label) {
+            <span class="lbm-label-large chip" [class.chip--strong]="ti === lit">{{ t.label | transloco }}</span>
+            }
+          </div>
+        </div>
+        }
+      </div>
+      <div class="listen">
+        <button
+          type="button"
+          class="lbm-label-large listen__button"
+          data-testid="time-listen"
+          [attr.aria-pressed]="now !== null"
+          (click)="toggleEquation(eq)"
+        >
+          <ion-icon [name]="now ? 'stop' : 'play'" aria-hidden="true"></ion-icon>
+          {{ (now ? 'time_listen_stop' : 'time_listen') | transloco }}
+        </button>
+        <button
+          type="button"
+          class="lbm-label-large listen__button listen__button--slow"
+          data-testid="time-listen-slow"
+          (click)="slow(eq)"
+        >
+          {{ 'time_listen_slow' | transloco }}
+        </button>
+        <span class="listen__spacer"></span>
+        <ng-container *ngTemplateOutlet="beatDots; context: { $implicit: eq, active: now?.beat ?? -1 }" />
+      </div>
+      }
+    </section>
+    }
+  </div>
+</ion-content>
+
+<ng-template #symbolRow let-row>
+  @let now = playing(row); @let meaning = row.meaning | transloco;
+  <div class="symbol" data-testid="time-symbol-row">
+    @if (row.names) {
+    <span class="lbm-title-small symbol__name">{{ name(row) | transloco }}</span>
+    }
+    <span class="tile tile--symbol" [class.tile--lit]="now !== null && now.note >= 0">
+      <app-neume-stack
+        [form]="row.form"
+        [label]="row.names ? ('cd_neume' | transloco: { args: [name(row) | transloco] }) : meaning"
+      />
+    </span>
+    <span class="symbol__text">
+      <span class="lbm-body-medium lesson-text">{{ meaning }}</span>
+      @if (now) {
+      <ng-container *ngTemplateOutlet="beatDots; context: { $implicit: row, active: now.beat }" />
+      }
+    </span>
+    <button
+      type="button"
+      class="icon-button"
+      data-testid="time-row-listen"
+      [attr.aria-label]="now ? ('time_listen_stop' | transloco) : ('time_listen_cd' | transloco: { args: [meaning] })"
+      (click)="toggleRow(row)"
+    >
+      <ion-icon [name]="now ? 'stop' : 'play'" aria-hidden="true"></ion-icon>
+    </button>
+  </div>
+</ng-template>
+
+<ng-template #beatDots let-example let-active="active">
+  <span class="dots" aria-hidden="true" data-testid="time-beat-dots">
+    @for (beat of dots(example); track beat) {
+    <span class="dots__dot" [class.dots__dot--active]="beat === active"></span>
+    }
+  </span>
+</ng-template>

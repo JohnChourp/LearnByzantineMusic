@@ -59,9 +59,10 @@ async function expectTouchTargets(controls: Locator): Promise<void> {
 
 test('the saved size of the letters sizes the page, and the showcase changes and keeps it', async ({ page }) => {
   await openShowcase(page, { app_font_step: '100' });
-  await expect(page.locator('html')).toHaveCSS('font-size', '19.2px');
-  // headlineMedium is 26 sp: 26 × 1.2.
-  await expect(page.locator('.home-hero__title')).toHaveCSS('font-size', '31.2px');
+  // At 1.2× the sizes follow Android 14's curve, as native: 16 sp is 18.8 px rather than 19.2.
+  await expect(page.locator('html')).toHaveCSS('font-size', '18.8px');
+  // headlineMedium is 26 sp: 27.07 px on the curve, not 26 × 1.2, so the title keeps to one line as natively.
+  await expect(page.locator('.home-hero__title')).toHaveCSS('font-size', '27.07px');
   // The native spacing in px, not Ionic's heading margins.
   await expect(page.locator('.home-hero__title')).toHaveCSS('margin-bottom', '0px');
   await expect(page.locator('.section-header__title').first()).toHaveCSS('margin-top', '0px');
@@ -169,7 +170,9 @@ test('the page keeps clear of a notch and a home indicator', async ({ page }) =>
     document.documentElement.style.setProperty('--ion-safe-area-bottom', '30px');
   });
   await expect(page.locator('ion-header ion-toolbar')).toHaveCSS('padding-top', '40px');
-  await expect(page.locator('.home-column')).toHaveCSS('padding-bottom', '46px');
+  // The pages end above the home indicator, as native pads every screen by it, and keep only their own gap.
+  await expect(page.locator('ion-router-outlet')).toHaveCSS('bottom', '30px');
+  await expect(page.locator('.home-column')).toHaveCSS('padding-bottom', '16px');
 });
 
 test('the theme chosen on the showcase is painted and kept', async ({ page }) => {

@@ -1,0 +1,105 @@
+<ion-content class="lesson-page">
+  <app-lesson-hero heading="quality" subheading="quality_subtitle" icon="md-auto-awesome" />
+
+  <div class="lesson-column">
+    <section class="lesson-card lesson-appear" style="--appear-delay: 60ms">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'quality_intro_title' | transloco }}</h2>
+      <p class="lbm-body-medium lesson-text">{{ 'quality_intro_body' | transloco }}</p>
+      <p class="lbm-label-large taxonomy__hint">{{ 'quality_taxonomy_hint' | transloco }}</p>
+      <ol class="taxonomy" data-testid="quality-taxonomy">
+        @for (sign of signs; track sign.neume) {
+        <li class="taxonomy__row">
+          <span class="lbm-label-medium taxonomy__number">{{ $index + 1 }}</span>
+          <span class="lbm-title-small taxonomy__name">{{ name(sign.neume) | transloco }}</span>
+          <span class="lbm-body-medium lesson-text taxonomy__tag">{{ sign.tag | transloco }}</span>
+        </li>
+        }
+      </ol>
+    </section>
+
+    <section class="lesson-card lesson-appear" style="--appear-delay: 120ms">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'quality_legend_title' | transloco }}</h2>
+      <ul class="legend">
+        @for (item of legend; track item.neume) {
+        <li class="legend__row">
+          <span class="legend__tile">
+            <img
+              [src]="src(drawable(item.neume))"
+              [alt]="description(item.neume) | transloco: { args: [name(item.neume) | transloco] }"
+            />
+          </span>
+          <span class="legend__text">
+            <span class="lbm-title-medium">{{ name(item.neume) | transloco }}</span>
+            <span class="lbm-body-medium lesson-text">{{ item.meaning | transloco }}</span>
+          </span>
+        </li>
+        }
+      </ul>
+    </section>
+
+    @for (sign of signs; track sign.neume; let i = $index) {
+    <section
+      class="lesson-card lesson-appear"
+      [style.--appear-delay.ms]="180 + i * 60"
+      [attr.data-testid]="'quality-sign-' + sign.neume"
+    >
+      <h2 class="lbm-title-medium lesson-card__title">{{ name(sign.neume) | transloco }}</h2>
+      <div class="sign__head">
+        <span class="sign__glyph">
+          <app-neume-stack
+            [form]="sign.glyph"
+            [highlight]="sign.highlight"
+            [label]="description(sign.neume) | transloco: { args: [name(sign.neume) | transloco] }"
+          />
+        </span>
+        <span class="lbm-label-large badge">{{ sign.tag | transloco }}</span>
+      </div>
+      @for (definition of sign.definitions; track definition) {
+      <p class="lbm-body-medium lesson-text sign__definition">{{ definition | transloco }}</p>
+      }
+      <div class="sign__examples">
+        @for (example of sign.examples; track $index) {
+        <app-quality-example [example]="example" [highlight]="sign.highlight" [sectionReplay]="replays()[i]" />
+        }
+      </div>
+      @if (sign.counter; as counter) {
+      <div class="counter">
+        <p class="lbm-label-large counter__label">
+          <ion-icon name="warning-outline" aria-hidden="true"></ion-icon>{{ 'quality_dont_label' | transloco }}
+        </p>
+        <span class="lesson-framed"
+          ><img [src]="src(counter.drawable)" [alt]="counter.contentDescription | transloco"
+        /></span>
+        <p class="lbm-body-medium lesson-text">{{ counter.text | transloco }}</p>
+      </div>
+      } @if (sign.neume === 'ENDOFONON') {
+      <div class="nasal" data-testid="quality-nasal-hint">
+        <ion-icon name="md-record-voice-over" aria-hidden="true"></ion-icon>
+        <div>
+          <p class="lbm-label-large nasal__title">{{ 'quality_intercom_hint_title' | transloco }}</p>
+          <p class="lbm-body-medium lesson-text">{{ 'quality_intercom_hint_body' | transloco }}</p>
+        </div>
+      </div>
+      } @if (replayable(sign)) {
+      <button
+        type="button"
+        class="lbm-label-large replay ion-activatable"
+        data-testid="quality-replay"
+        (click)="replay(i)"
+      >
+        <ion-ripple-effect></ion-ripple-effect>
+        <ion-icon name="md-replay" aria-hidden="true"></ion-icon>{{ 'quality_replay' | transloco }}
+      </button>
+      }
+    </section>
+    }
+
+    <section class="lesson-card lesson-appear" style="--appear-delay: 660ms">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'quality_tip_title' | transloco }}</h2>
+      <p class="tip">
+        <ion-icon name="md-auto-awesome" aria-hidden="true"></ion-icon>
+        <span class="lbm-body-medium lesson-text">{{ 'quality_tip_body' | transloco }}</span>
+      </p>
+    </section>
+  </div>
+</ion-content>

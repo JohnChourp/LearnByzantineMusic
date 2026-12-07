@@ -1,0 +1,239 @@
+// The parts every lesson page shares (`ui/components/LessonScaffold.kt`, `LessonChip.kt`, `LbmMotion.kt` and
+// `NeumeStack.kt`, ClickUp 1amndjntq9b), 1 dp as 1 CSS px and every letter in rem.
+
+$lesson-elevation-2:
+  0 1px 3px rgb(0 0 0 / 0.18),
+  0 1px 2px rgb(0 0 0 / 0.12);
+$lesson-ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+.lesson-page {
+  --background: var(--lbm-page-bg);
+
+  :where(h1, h2, h3, p, ul) {
+    margin: 0;
+  }
+
+  :where(ul) {
+    padding: 0;
+    list-style: none;
+  }
+}
+
+// `LessonHero`: no toolbar, so it starts under the status bar.
+.lesson-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(10px + var(--ion-safe-area-top, 0px)) 16px 24px;
+  background: linear-gradient(to bottom, var(--lbm-hero-start), var(--lbm-hero-end));
+  border-radius: 0 0 28px 28px;
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.16);
+  text-align: center;
+}
+
+.lesson-hero__row {
+  display: flex;
+  align-self: stretch;
+  justify-content: space-between;
+}
+
+.lesson-hero__back {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--lbm-brown);
+  font-size: 24px;
+}
+
+.lesson-hero__badge {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--lbm-brown);
+  color: #fff;
+  font-size: 32px;
+  animation: lesson-pulse 1.8s $lesson-ease infinite alternate;
+}
+
+@keyframes lesson-pulse {
+  from {
+    transform: scale(0.96);
+  }
+
+  to {
+    transform: scale(1.05);
+  }
+}
+
+.lesson-hero__title {
+  margin-top: 12px;
+  color: var(--lbm-text-primary);
+}
+
+.lesson-hero__subtitle {
+  margin-top: 6px;
+  color: var(--lbm-text-secondary);
+}
+
+.lesson-column {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 16px calc(22px + var(--ion-safe-area-bottom, 0px));
+}
+
+// `StaggeredAppear`: fades and rises 28 px, 420 ms, after its own delay.
+@keyframes lesson-appear {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+.lesson-appear {
+  animation: lesson-appear 420ms $lesson-ease var(--appear-delay, 0ms) both;
+}
+
+// `LessonCard`: an elevated card with a brown bar before its title.
+.lesson-card {
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--lbm-surface);
+  box-shadow: $lesson-elevation-2;
+  color: var(--lbm-text-primary);
+}
+
+.lesson-card__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  color: var(--lbm-text-primary);
+
+  &::before {
+    content: '';
+    flex: none;
+    width: 4px;
+    height: 18px;
+    border-radius: 2px;
+    background: var(--lbm-brown);
+  }
+}
+
+.lesson-text {
+  color: var(--lbm-text-secondary);
+}
+
+// `FramedImage`: the original diagrams on a white, rounded frame.
+.lesson-framed {
+  display: block;
+  padding: 10px;
+  border: 1px solid var(--lbm-outline);
+  border-radius: 14px;
+  background: #fff;
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
+// `LessonChip` and the chips like it: a 48 px pill that fills brown when chosen. Compose draws the 1 px border over
+// the 16 px padding, so the text sits 16 px in, border included.
+.lesson-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 9px 15px;
+  border: 1px solid var(--lbm-outline);
+  border-radius: 12px;
+  background: var(--lbm-surface);
+  color: var(--lbm-text-primary);
+  font-family: inherit;
+  white-space: nowrap;
+  transition:
+    background-color 0.3s,
+    color 0.3s,
+    border-color 0.3s;
+
+  &[aria-pressed='true'] {
+    border-color: var(--lbm-brown);
+    background: var(--lbm-brown);
+    color: #fff;
+  }
+}
+
+// A row that scrolls sideways, as Compose's `horizontalScroll`.
+.lesson-scroll-row {
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+// `NeumeStack`: its glyphs layered in a box of the form's height; a highlighted one is tinted with `measureBar`.
+.neume-stack {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.neume-stack__glyph {
+  position: absolute;
+  object-fit: contain;
+}
+
+.neume-stack__glyph--highlight {
+  background: var(--lbm-measure-bar);
+  // The -webkit- forms too: Android WebView before Chrome 120 and Safari before 15.4 know only those.
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lesson-hero__badge,
+  .lesson-appear {
+    animation: none;
+  }
+}
+
+// A switch beside what it does now, as the native cards' Row with a Switch (the 8 Ήχοι ison and «Πού είμαι»).
+.lesson-switch {
+  display: block;
+  margin-top: 4px;
+  --track-background-checked: var(--lbm-brown);
+}
+
+.lesson-switch__label {
+  display: block;
+  padding-right: 12px;
+  color: var(--lbm-text-secondary);
+  white-space: normal;
+}
+
+.lesson-switch__label--on {
+  color: var(--lbm-brown);
+  font-weight: 600;
+}
+
+.lesson-switch__label--in-tune {
+  color: var(--lbm-accent-green-content);
+}
