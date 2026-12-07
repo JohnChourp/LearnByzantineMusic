@@ -1,5 +1,7 @@
 package com.johnchourp.learnbyzantinemusic.app;
 
+import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
 import com.getcapacitor.BridgeActivity;
 import com.johnchourp.learnbyzantinemusic.app.analysis.RecordingDecoderPlugin;
@@ -22,9 +24,25 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(AudioRoutePlugin.class);
         registerPlugin(BackgroundIsonPlugin.class);
         registerPlugin(AppShortcutsPlugin.class);
+        keepNavigationBarIconsFree();
         super.onCreate(savedInstanceState);
         // The size of the letters is the app's own setting (AppFontScale), which replaces the device's font size
         // as the native BaseActivity does: the WebView would otherwise multiply the page by the system's scale.
         getBridge().getWebView().getSettings().setTextZoom(100);
+    }
+
+    /**
+     * On Android 15 an edge-to-edge window whose background is a light colour gets its navigation bar forced light
+     * (`APPEARANCE_FORCE_LIGHT_NAVIGATION_BARS`, `DecorView.setWindowBackground`), unless the app has chosen a
+     * navigation bar colour, and Capacitor's `SystemBars` repaints that background at every style. The bar's icons
+     * then stayed dark whatever `SystemBars` asked: under a dialog's dim and in the dark themes, where the native
+     * app shows light ones (07 re-check). A colour chosen before the window is built avoids it; from Android 15 the
+     * system draws no colour behind the bar anyway, and the icons follow `AppTheme.paintSystemBars` again.
+     */
+    @SuppressWarnings("deprecation")
+    private void keepNavigationBarIconsFree() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            getWindow().setNavigationBarColor(Color.TRANSPARENT);
+        }
     }
 }
