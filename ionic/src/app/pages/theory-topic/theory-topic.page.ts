@@ -10,6 +10,7 @@ import { pathForLinkedTopic, resolveTopicPath, topicByKey } from '../../logic/mo
 import { theoryMatchRanges } from '../../logic/search/theory-search';
 import { TheoryFavorites } from '../../modes/theory-favorites';
 import { TheoryNavigation } from '../../modes/theory-navigation';
+import { AppTheme, xmlScreenVariables } from '../../settings/app-theme';
 
 /**
  * One theory page under «8 Ήχοι», ported from the native `TheoryTopicActivity` (ClickUp 1amndjntq9b): the menu, back
@@ -18,12 +19,14 @@ import { TheoryNavigation } from '../../modes/theory-navigation';
  * menu found the page with; a link keeps working under it.
  *
  * `key` names the page (an unknown one is the first page), `path` is the trail that led here, comma-separated.
+ * Natively a View screen on XML colours: under high contrast it keeps the dark palette (`xmlScreenVariables`).
  */
 @Component({
   selector: 'app-theory-topic',
   templateUrl: 'theory-topic.page.html',
   styleUrl: 'theory-topic.page.scss',
   imports: [IonContent, NgTemplateOutlet, TranslocoPipe],
+  host: { '[style]': 'xmlColours()' },
 })
 export class TheoryTopicPage {
   private readonly transloco = inject(TranslocoService);
@@ -31,6 +34,7 @@ export class TheoryTopicPage {
   private readonly navigation = inject(TheoryNavigation);
   private readonly nav = inject(NavController);
   private readonly outlet = inject(IonRouterOutlet, { optional: true });
+  private readonly theme = inject(AppTheme);
 
   readonly key = input<string>();
   readonly path = input<string>();
@@ -38,6 +42,7 @@ export class TheoryTopicPage {
 
   readonly topic = computed(() => topicByKey(this.key()));
   readonly trail = computed(() => resolveTopicPath((this.path() ?? '').split(',').filter(Boolean), this.topic().key));
+  readonly xmlColours = computed(() => xmlScreenVariables(this.theme.mode()));
   /** Null until the star is read. */
   readonly favorite = signal<boolean | null>(null);
 
