@@ -6,6 +6,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { EIGHT_MODES_ROUTE } from '../learning/lesson-screens';
 import { buildNavigationEntries } from '../logic/modes/navigation-search';
 import { pathForMenuTopic } from '../logic/modes/theory-topics';
+import { AppTheme, xmlScreenVariables } from '../settings/app-theme';
 
 import { PagesMenuComponent, type PagesMenuChoice } from './pages-menu';
 import { TheoryFavorites } from './theory-favorites';
@@ -28,6 +29,7 @@ export class TheoryNavigation {
   private readonly nav = inject(NavController);
   private readonly transloco = inject(TranslocoService);
   private readonly favorites = inject(TheoryFavorites);
+  private readonly theme = inject(AppTheme);
   /** The menu being opened or shown, till it closes. */
   private menu: Promise<void> | null = null;
 
@@ -62,6 +64,10 @@ export class TheoryNavigation {
       componentProps: { entries, selectedTopicKey },
       cssClass: 'lbm-pages-menu',
     });
+    // A View dialog on XML colours natively, wherever it opens: under high contrast, the dark palette.
+    for (const [name, value] of Object.entries(xmlScreenVariables(this.theme.mode()))) {
+      modal.style.setProperty(name, value);
+    }
     await modal.present();
     // The native dialog's `requestFocus`: the cursor in the field, the keyboard down until it is tapped. Focused in
     // code right after the tap that opened the menu, the field opens the keyboard at once in the app's WebView (07

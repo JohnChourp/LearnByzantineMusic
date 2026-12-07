@@ -1,7 +1,8 @@
+import { isSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { SystemBarsStyle } from '@capacitor/core';
 
-import { PALETTES } from '../theme/palette';
+import { PALETTES, paletteVariables } from '../theme/palette';
 
 import { LANGUAGE_ONBOARDING_COMPLETED_KEY } from './app-language';
 import {
@@ -18,6 +19,7 @@ import {
   resolveThemeMode,
   systemBarsStyle,
   themeModeFromStored,
+  xmlScreenVariables,
 } from './app-theme';
 
 /** The native `AppThemeModeTest` (ClickUp 1amndjntq98), and the theme painted on the page. */
@@ -66,6 +68,12 @@ describe('the theme choice', () => {
     expect(PALETTES[paletteName('light')]).toBe(PALETTES.light);
     expect(PALETTES[paletteName('dark')]).toBe(PALETTES.dark);
     expect(PALETTES[paletteName('high_contrast')]).toBe(PALETTES.highContrast);
+  });
+
+  it('keeps the screens on XML colours dark under high contrast, as native `values-night` does', () => {
+    expect(xmlScreenVariables('light')).toEqual({});
+    expect(xmlScreenVariables('dark')).toEqual({});
+    expect(xmlScreenVariables('high_contrast')).toEqual(paletteVariables(PALETTES.dark));
   });
 });
 
@@ -135,8 +143,12 @@ describe('AppTheme', () => {
     expect(root.style.colorScheme).toBe('dark');
     expect(root.style.backgroundColor).toBe('rgb(0, 0, 0)');
     expect(localStorage.getItem(PAGE_GROUND_HINT_KEY)).toBe(PALETTES.highContrast.pageBg);
+    // A signal, so a page on it follows a later change.
+    expect(isSignal(theme.mode)).toBe(true);
+    expect(theme.mode()).toBe('high_contrast');
 
     theme.apply('light');
+    expect(theme.mode()).toBe('light');
     expect(root.classList.contains(THEME_CLASSES.high_contrast)).toBe(false);
     expect(root.classList.contains(THEME_CLASSES.light)).toBe(true);
     expect(root.style.getPropertyValue('--lbm-page-bg')).toBe(PALETTES.light.pageBg);

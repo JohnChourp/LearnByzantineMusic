@@ -7,7 +7,7 @@ import type { RecorderState } from '../../audio/native/recorder';
 import { EMPTY_PLAYER_STATE } from '../../logic/recordings/player-controller';
 import { AppRecordings } from '../../recordings/app-recordings';
 import { RecordingPlayerSession } from '../../recordings/player-session';
-import { RecordingDialogs } from '../../recordings/recording-dialogs';
+import { FRAMEWORK_DIALOG, RecordingDialogs } from '../../recordings/recording-dialogs';
 
 import { RECORDINGS_BACK_BUTTON_PRIORITY, RecordingsPage } from './recordings.page';
 
@@ -41,7 +41,8 @@ function setUp() {
     folderUri: vi.fn(async () => 'content://tree/root'),
     drainFinishedSaves: vi.fn(async () => undefined),
   };
-  const alerts: { role: string }[] = [];
+  /** The dialogs answered, with the class that gives them their native look. */
+  const alerts: { role: string; cssClass?: string | string[] }[] = [];
   let alertRole = 'cancel';
   let backHandler: ((next: () => void) => void) | undefined;
   const unsubscribe = vi.fn();
@@ -66,10 +67,10 @@ function setUp() {
       {
         provide: AlertController,
         useValue: {
-          create: async () => ({
+          create: async ({ cssClass }: { cssClass?: string | string[] }) => ({
             present: async () => undefined,
             onDidDismiss: async () => {
-              alerts.push({ role: alertRole });
+              alerts.push({ role: alertRole, cssClass });
               return { role: alertRole };
             },
           }),
@@ -136,7 +137,7 @@ describe('RecordingsPage', () => {
     const passedOn = rig.pressSystemBack();
     await vi.waitFor(() => expect(rig.nav.back).toHaveBeenCalled());
     expect(passedOn).not.toHaveBeenCalled();
-    expect(rig.alerts).toEqual([{ role: 'save' }]);
+    expect(rig.alerts).toEqual([{ role: 'save', cssClass: FRAMEWORK_DIALOG }]);
     expect(rig.plugin.stop).toHaveBeenCalled();
 
     rig.emit(state('IDLE'));
@@ -144,6 +145,20 @@ describe('RecordingsPage', () => {
 
     rig.page.ionViewWillLeave();
     expect(rig.unsubscribe).toHaveBeenCalled();
+    rig.page.ngOnDestroy();
+  });
+
+  it('asks in the framework dialog before changing a chosen folder, and keeps it on «Ακύρωση»', async () => {
+    const rig = setUp();
+    await opened(rig, state('IDLE'));
+    await vi.waitFor(() => expect(rig.page.folderInfo()?.uri).toBe('content://tree/root'));
+    const pickFolder = vi.fn();
+    Object.assign(rig.plugin, { pickFolder });
+    await rig.page.chooseFolder();
+    expect(rig.alerts).toEqual([{ role: 'cancel', cssClass: FRAMEWORK_DIALOG }]);
+    expect(pickFolder).not.toHaveBeenCalled();
+    expect(rig.page.folderInfo()?.uri).toBe('content://tree/root');
+    expect(rig.page.pageStatus().key).toBe('recordings_folder_change_canceled');
     rig.page.ngOnDestroy();
   });
 

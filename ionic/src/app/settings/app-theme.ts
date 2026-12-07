@@ -1,4 +1,4 @@
-import { DOCUMENT, Injectable, inject } from '@angular/core';
+import { DOCUMENT, Injectable, inject, signal } from '@angular/core';
 import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
 
 import { AppPrefStores } from '../prefs/pref-stores';
@@ -58,6 +58,21 @@ export function paletteName(mode: AppThemeMode): PaletteName {
   return mode === 'high_contrast' ? 'highContrast' : mode;
 }
 
+const NIGHT_XML_VARIABLES = paletteVariables(PALETTES.dark);
+
+/**
+ * The colours of the native screens drawn from XML colour resources rather than the app's palette: the theory page
+ * (`TheoryTopicActivity`, and `ModeTheoryActivity` once its page is ported) and the pages menu
+ * (`EightModesNavigation.showMenu`). Those resources have only a light set and a `values-night` one, which mirrors
+ * the dark palette, and `BaseActivity` turns night on for both dark themes: under high contrast these screens keep
+ * the dark palette (07 dark check, measured on the native app). Empty where they are drawn in the theme's own.
+ * Natively the calendar (`WeeklyModeCalendarScreen`) also reads three XML colours, today's and the selected day's:
+ * its port keeps their night values under high contrast too.
+ */
+export function xmlScreenVariables(mode: AppThemeMode): Readonly<Record<string, string>> {
+  return mode === 'high_contrast' ? NIGHT_XML_VARIABLES : {};
+}
+
 /** The first Chromium version whose Android WebView Capacitor 8 draws edge to edge, under the system bars. */
 export const EDGE_TO_EDGE_CHROMIUM = 140;
 
@@ -97,7 +112,9 @@ export function systemBarsStyle(dark: boolean, behindBars: boolean, dialogOpen: 
 export class AppTheme {
   private readonly document = inject(DOCUMENT);
   private store: KeyValueStore = inject(AppPrefStores).settings;
-  private dark = false;
+  private readonly painted = signal<AppThemeMode>(DEFAULT_THEME_MODE);
+  /** The theme last painted by [apply]. */
+  readonly mode = this.painted.asReadonly();
   private readonly openDialogs = new Set<EventTarget>();
   private watchingDialogs = false;
 
@@ -154,7 +171,7 @@ export class AppTheme {
     } catch {
       // Without the hint the next launch only starts on the default ground; the theme itself is painted.
     }
-    this.dark = isDarkMode(mode);
+    this.painted.set(mode);
     this.watchDialogs();
     void this.paintSystemBars();
   }
@@ -191,7 +208,9 @@ export class AppTheme {
       this.document.defaultView?.navigator.userAgent,
     );
     try {
-      await SystemBars.setStyle({ style: systemBarsStyle(this.dark, behindBars, this.openDialogs.size > 0) });
+      await SystemBars.setStyle({
+        style: systemBarsStyle(isDarkMode(this.mode()), behindBars, this.openDialogs.size > 0),
+      });
     } catch (error) {
       console.error('The system bars could not be styled.', error);
     }

@@ -42,7 +42,8 @@ ion-modal.lbm-pages-menu::part(content) {
 // phone, measured on the native app, 07 re-check). That background (`dialog_background_material` of `Theme.Material`)
 // shows at the corners: 2 dp corners in the dialog theme's `colorBackground`, white, or #424242 under `values-night`,
 // which the dark and high-contrast themes are natively. The app's card lies on it with 18 px corners and its border,
-// and the screen is dimmed by 60 % (`backgroundDimAmount`), as measured on the native app.
+// and the screen is dimmed by 60 % (`backgroundDimAmount`), as measured on the native app. The card is on XML colours
+// too, so under high contrast it keeps the dark palette (`xmlScreenVariables`, set by `TheoryNavigation`).
 ion-modal.lbm-pages-menu {
   --width: calc(94% - 32px);
   --height: calc(82% - 32px);
@@ -61,15 +62,52 @@ ion-modal.lbm-pages-menu {
   --background: #424242;
 }
 
-// The native framework `AlertDialog`'s frame, which the language dialogs and the recordings' dialogs are natively
-// (measured on the native app, 07 re-check): the screen dimmed by 60 % (`backgroundDimAmount`) and the message 12 px
-// under the title. Without a text box, the message's area is at least two lines tall, so a one-line message leaves
-// the buttons where a two-line one does. The buttons' 48 px are in `a11y.scss`.
+// The native framework `AlertDialog`s: the language dialogs (`MainActivity.showLanguageSelectionDialog` /
+// `showLanguageConfirmationDialog`) and the recordings' dialogs. `android.app.AlertDialog` in the app's own theme,
+// the light `Theme.Material`, or `Theme.Material` under `values-night`, which both dark themes are natively
+// (`BaseActivity`): not the app's palette. The screen dimmed by 60 % (`backgroundDimAmount`), square corners,
+// 27 px from the screen's sides, and the message 12 px under the title. Without a text box, the message's area is
+// at least two lines tall, so a one-line message leaves the buttons where a two-line one does. The buttons' 48 px
+// are in `a11y.scss`. Light: white, #212121 text, the theme accent on the buttons (#008577) and a text box's line and
+// hint in #666666. Dark and high contrast: #424242, white text, #80CBC4 and #C7C7C7. A focused text box's line is
+// the accent (measured on the native app, 07 re-check and dark check).
 ion-alert:is(.lbm-language-selection, .lbm-language-confirmation, .lbm-framework-dialog) {
+  --lbm-framework-text: #212121;
+  --lbm-framework-accent: #008577;
+  --lbm-framework-hint: #666666;
+  --background: #fff;
+  --width: calc(100% - 54px);
+  --max-width: 560px;
   --backdrop-opacity: 0.6;
+
+  .alert-wrapper {
+    border-radius: 2px;
+  }
 
   .alert-head {
     padding-bottom: 12px;
+  }
+
+  .alert-head .alert-title,
+  .alert-wrapper .alert-message,
+  .alert-wrapper .alert-input {
+    color: var(--lbm-framework-text);
+  }
+
+  .alert-wrapper .alert-input {
+    border-bottom-color: var(--lbm-framework-hint);
+
+    &::placeholder {
+      color: var(--lbm-framework-hint);
+    }
+
+    &:focus {
+      border-bottom-color: var(--lbm-framework-accent);
+    }
+  }
+
+  .alert-button {
+    color: var(--lbm-framework-accent);
   }
 
   // Not under a text box (`FRAMEWORK_TEXT_DIALOG`), by class rather than `:has()`, which older WebViews lack.
@@ -79,24 +117,10 @@ ion-alert:is(.lbm-language-selection, .lbm-language-confirmation, .lbm-framework
   }
 }
 
-// The language dialogs (`MainActivity.showLanguageSelectionDialog` / `showLanguageConfirmationDialog`): the framework
-// `AlertDialog` of the light `Theme.Material`, not the app's palette. White with square corners, 27 px from the screen's
-// sides, #212121 text and the theme accent on its uppercase buttons (#008577, as measured on the native app).
-:root:not(.lbm-theme-dark, .lbm-theme-high-contrast) ion-alert:is(.lbm-language-selection, .lbm-language-confirmation) {
-  --background: #fff;
-  --width: calc(100% - 54px);
-  --max-width: 560px;
-
-  .alert-wrapper {
-    border-radius: 2px;
-  }
-
-  .alert-head .alert-title,
-  .alert-wrapper .alert-message {
-    color: #212121;
-  }
-
-  .alert-button {
-    color: #008577;
-  }
+:root:is(.lbm-theme-dark, .lbm-theme-high-contrast)
+  ion-alert:is(.lbm-language-selection, .lbm-language-confirmation, .lbm-framework-dialog) {
+  --lbm-framework-text: #fff;
+  --lbm-framework-accent: #80cbc4;
+  --lbm-framework-hint: #c7c7c7;
+  --background: #424242;
 }

@@ -8,8 +8,9 @@ import { type ManagerListItem, renameStartText, renameTarget } from '../logic/re
 import { AppRecordingsIndex } from './app-recordings-index';
 
 /**
- * The class of an alert that stands for the native framework `AlertDialog` (`android.app.AlertDialog` in the light
- * `Theme.Material`), which the recordings' dialogs are natively: its frame is in `overlays.scss`.
+ * The class of an alert that stands for the native framework `AlertDialog` (`android.app.AlertDialog` in the app's
+ * `Theme.Material`, light or, under both dark themes, night), which the recordings' dialogs are natively: its frame
+ * and colours are in `overlays.scss`.
  */
 export const FRAMEWORK_DIALOG = 'lbm-framework-dialog';
 
