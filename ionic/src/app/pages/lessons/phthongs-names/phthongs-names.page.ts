@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { IonContent, IonIcon } from '@ionic/angular';
+import { IonContent, IonIcon, IonRippleEffect } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
 import { arrowForward, musicalNote, pause, play, trendingDown, trendingUp } from 'ionicons/icons';
@@ -24,7 +24,7 @@ import drawables from '../../../theme/drawables.json';
 @Component({
   selector: 'app-phthongs-names',
   standalone: true,
-  imports: [IonContent, IonIcon, TranslocoPipe, LessonHeroComponent],
+  imports: [IonContent, IonIcon, IonRippleEffect, TranslocoPipe, LessonHeroComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './phthongs-names.page.html',
   styleUrl: './phthongs-names.page.scss',

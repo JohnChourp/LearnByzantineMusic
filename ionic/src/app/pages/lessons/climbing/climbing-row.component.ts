@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { IonRippleEffect } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { NeumeStackComponent } from '../../../lessons/neume-stack.component';
@@ -14,12 +15,12 @@ import { type Composition, climbingTileWidth } from '../../../logic/theory/climb
 @Component({
   selector: 'app-climbing-row',
   standalone: true,
-  imports: [TranslocoPipe, NeumeStackComponent],
+  imports: [IonRippleEffect, TranslocoPipe, NeumeStackComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let c = composition();
     <div
-      class="row"
+      class="row ion-activatable"
       role="button"
       tabindex="0"
       data-testid="climbing-row"
@@ -28,6 +29,7 @@ import { type Composition, climbingTileWidth } from '../../../logic/theory/climb
       (keydown.enter)="replay()"
       (keydown.space)="$event.preventDefault(); replay()"
     >
+      <ion-ripple-effect />
       @for (run of [runs()]; track run) {
         <div class="lesson-scroll-row row__diagram" aria-hidden="true" [style.--equals-ms]="schedule().equalsMs + 'ms'">
           @for (f of c.combined; track $index) {
