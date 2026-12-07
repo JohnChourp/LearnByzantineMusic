@@ -38,8 +38,19 @@ export class AndroidFormatTranspiler implements TranslocoTranspiler {
       return value;
     }
     const args = params?.['args'];
-    return androidString(value, Array.isArray(args) ? args : undefined);
+    return asText(androidString(value, Array.isArray(args) ? args : undefined));
   }
+}
+
+/** ▶ (U+25B6) not already followed by a presentation selector: the only emoji-capable symbol the texts use. */
+const EMOJI_CAPABLE = /\u25B6(?![\uFE0E\uFE0F])/g;
+
+/**
+ * The texts' symbols drawn as text, as Android draws them: iOS shows a bare ▶ as a coloured emoji (07 before |
+ * after, iPhone item 20), so each gets the text presentation selector U+FE0E, which changes nothing elsewhere.
+ */
+export function asText(value: string): string {
+  return value.replace(EMOJI_CAPABLE, '\u25B6\uFE0E');
 }
 
 /** The key of the quantity of the `<plurals>` [key] that Android picks for [count]. */

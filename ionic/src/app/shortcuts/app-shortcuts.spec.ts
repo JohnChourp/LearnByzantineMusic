@@ -95,6 +95,28 @@ describe('AppShortcuts', () => {
     expect(shortcutLanguage([])).toBe('el');
   });
 
+  it('on iOS reads the device’s whole list from the plugin, as the page sees only its first language', async () => {
+    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['el-GR']);
+    const { service, native } = setUp();
+    service.platform = 'ios';
+    (native as unknown as { languages: () => Promise<{ languages: string[] }> }).languages = () =>
+      Promise.resolve({ languages: ['el-GR', 'en-GB'] });
+    const items = await service.items();
+    expect(items.map((it) => it.shortLabel)).toEqual(['«shortcut_new_recording_short:en»', '«shortcut_ison_short:en»']);
+    vi.restoreAllMocks();
+  });
+
+  it('on iOS keeps the page’s list when the plugin cannot give one', async () => {
+    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['el-GR']);
+    const { service, native } = setUp();
+    service.platform = 'ios';
+    (native as unknown as { languages: () => Promise<never> }).languages = () =>
+      Promise.reject(new Error('UNIMPLEMENTED'));
+    const items = await service.items();
+    expect(items.map((it) => it.shortLabel)).toEqual(['«shortcut_new_recording_short:el»', '«shortcut_ison_short:el»']);
+    vi.restoreAllMocks();
+  });
+
   it('«Ίσο» opens «8 Ήχοι» sounding the ison on its base, as a new opening', async () => {
     const { service, nav, choose } = setUp();
     service.connect();
