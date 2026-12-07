@@ -14,12 +14,11 @@ function rgbOf(hex: string): string {
   return `rgb(${r}, ${g}, ${b})`;
 }
 
-/** The colour the home's content area is actually painted with. */
-async function contentBackground(page: Page): Promise<string> {
-  return page.evaluate(() => {
-    const content = document.querySelector('ion-content');
-    const painted = content?.shadowRoot?.querySelector('#background-content');
-    return painted ? getComputedStyle(painted).backgroundColor : 'no content';
+/** The colour an `ion-content` is actually painted with, once it has drawn. */
+function painted(content: Locator): Promise<string> {
+  return content.evaluate((element) => {
+    const ground = element.shadowRoot?.querySelector('#background-content');
+    return ground ? getComputedStyle(ground).backgroundColor : 'not drawn';
   });
 }
 
@@ -39,7 +38,7 @@ for (const [mode, palette, htmlClass] of [
     await page.goto('/');
     await expect(page.locator('.home-hero__title')).toBeVisible();
     await expect(page.locator('html')).toHaveClass(new RegExp(htmlClass));
-    expect(await contentBackground(page)).toBe(rgbOf(palette.pageBg));
+    await expect.poll(() => painted(page.locator('ion-content').first())).toBe(rgbOf(palette.pageBg));
     await expect(page.locator('.home-hero__title')).toHaveCSS('color', rgbOf(palette.textPrimary));
   });
 }
@@ -87,22 +86,22 @@ test('a dark theme starts on its own ground, its first dialog focused without a 
 
 type Framework = typeof LIGHT_FRAMEWORK | typeof NIGHT_FRAMEWORK;
 
-/** [alert]'s ground, title, message and every button in the colours of [framework]. */
-async function expectFrameworkColours(alert: Locator, framework: Framework): Promise<void> {
-  await expect(alert.locator('.alert-wrapper')).toHaveCSS('background-color', rgbOf(framework.ground));
+/** [alert] in the native framework's frame, 27 px from the screen's sides with 2 px corners, and its colours. */
+async function expectFramework(alert: Locator, framework: Framework): Promise<void> {
+  const wrapper = alert.locator('.alert-wrapper');
+  await expect(wrapper).toHaveCSS('background-color', rgbOf(framework.ground));
+  await expect(wrapper).toHaveCSS('border-radius', '2px');
+  await expect
+    .poll(() =>
+      wrapper.evaluate((element) => (element as HTMLElement).offsetWidth - Math.min(window.innerWidth - 54, 560)),
+    )
+    .toBe(0);
   await expect(alert.locator('.alert-title')).toHaveCSS('color', rgbOf(framework.text));
   await expect(alert.locator('.alert-message')).toHaveCSS('color', rgbOf(framework.text));
+  await expect(alert.locator('.alert-button')).toHaveCount(2);
   for (const button of await alert.locator('.alert-button').all()) {
     await expect(button).toHaveCSS('color', rgbOf(framework.accent));
   }
-}
-
-/** The colour an `ion-content` is actually painted with, once it has drawn. */
-function painted(content: Locator): Promise<string> {
-  return content.evaluate((element) => {
-    const ground = element.shadowRoot?.querySelector('#background-content');
-    return ground ? getComputedStyle(ground).backgroundColor : 'not drawn';
-  });
 }
 
 /** Opens the home with [mode] saved and the language already chosen. */
@@ -152,9 +151,9 @@ for (const [mode, palette, framework, xml] of [
     );
     await page.goto('/');
     const selection = page.locator('ion-alert.lbm-language-selection');
-    await expectFrameworkColours(selection, framework);
+    await expectFramework(selection, framework);
     await selection.getByRole('button', { name: 'English' }).click();
-    await expectFrameworkColours(page.locator('ion-alert.lbm-language-confirmation'), framework);
+    await expectFramework(page.locator('ion-alert.lbm-language-confirmation'), framework);
   });
 
   test(`in the ${mode} theme the recordings' dialogs are the framework's, the others the palette's`, async ({
@@ -167,7 +166,7 @@ for (const [mode, palette, framework, xml] of [
       ['lbm-framework-dialog lbm-framework-dialog--text', true],
     ] as const) {
       const alert = await presentAlert(page, input ? 'framework-text' : 'framework', cssClass, input);
-      await expectFrameworkColours(alert, framework);
+      await expectFramework(alert, framework);
       if (input) {
         const field = alert.locator('.alert-input');
         await expect(field).toHaveCSS('border-bottom-color', rgbOf(framework.hint));
@@ -218,7 +217,15 @@ for (const [mode, palette, framework, xml] of [
     // The menu opened from the theory page.
     await shown.getByTestId('theory-topic-menu').click();
     await menuOn();
+    // Its own page's row closes it and stays.
+    await page.getByTestId('pages-menu-row-trochos').click();
+    await expect(page.locator('ion-modal')).toHaveCount(0);
     // The rest of the app, and the system bars' ground, stay on the theme's own palette.
     await expect(page.locator('html')).toHaveCSS('background-color', rgbOf(palette.pageBg));
+    await shown.getByTestId('theory-topic-back').click();
+    const home = page.locator('app-home');
+    await expect(home.getByTestId('home-search')).toBeVisible();
+    await expect.poll(() => painted(home.locator('ion-content'))).toBe(rgbOf(palette.pageBg));
+    await expect(home.locator('.home-hero__title')).toHaveCSS('color', rgbOf(palette.textPrimary));
   });
 }

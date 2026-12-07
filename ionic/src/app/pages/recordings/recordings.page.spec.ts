@@ -148,12 +148,17 @@ describe('RecordingsPage', () => {
     rig.page.ngOnDestroy();
   });
 
-  it('asks in the framework dialog before changing a chosen folder, and keeps it on «Άκυρο»', async () => {
+  it('asks in the framework dialog before changing a chosen folder, and keeps it on «Ακύρωση»', async () => {
     const rig = setUp();
     await opened(rig, state('IDLE'));
     await vi.waitFor(() => expect(rig.page.folderInfo()?.uri).toBe('content://tree/root'));
+    const pickFolder = vi.fn();
+    Object.assign(rig.plugin, { pickFolder });
     await rig.page.chooseFolder();
     expect(rig.alerts).toEqual([{ role: 'cancel', cssClass: FRAMEWORK_DIALOG }]);
+    expect(pickFolder).not.toHaveBeenCalled();
+    expect(rig.page.folderInfo()?.uri).toBe('content://tree/root');
+    expect(rig.page.pageStatus().key).toBe('recordings_folder_change_canceled');
     rig.page.ngOnDestroy();
   });
 

@@ -31,6 +31,11 @@ describe('RecordingDialogs', () => {
     return { dialogs: TestBed.inject(RecordingDialogs), created };
   }
 
+  it('names the classes `overlays.scss` styles and the e2e tests present', () => {
+    expect(FRAMEWORK_DIALOG).toBe('lbm-framework-dialog');
+    expect(FRAMEWORK_TEXT_DIALOG).toBe('lbm-framework-dialog--text');
+  });
+
   it('asks in the framework dialog', async () => {
     const { dialogs, created } = setUp('confirm');
     await expect(dialogs.ask('Διαγραφή', 'Να διαγραφεί;', 'Διαγραφή')).resolves.toBe(true);
