@@ -1,0 +1,14 @@
+// The type scale's functions, with no CSS of their own, for the global theme and the pages' own styles.
+@use 'sass:math';
+
+// An sp size: the platform's curve where `AppFontScale` sets `--lbm-sp-<size>`, else rem (linear, as at 1×).
+@function sp($size) {
+  @return var(--lbm-sp-#{$size}, #{math.div($size, 16) * 1rem});
+}
+
+// Compose's default `LineHeightStyle` (`Trim.Both`), which the bare `LbmTypography` styles keep, cuts the line height's
+// extra room above a text's first line and below its last; CSS keeps half of it on each side of every line. This is
+// that half, for a text whose spacing must sit as native (Roboto's ascent and descent together are 1.1719 em).
+@function compose-trim($size, $line) {
+  @return calc((#{sp($line)} - #{sp($size)} * 1.1719) / 2);
+}

@@ -59,7 +59,7 @@
       </div>
       <p class="lbm-body-medium home-card__subtitle">{{ 'practice_daily_subtitle' | transloco }}</p>
       @if (practiceLine(); as line) {
-      <p class="lbm-body-large home-card__line" data-testid="home-practice-status">
+      <p class="lbm-body-large home-card__line home-card__line--status" data-testid="home-practice-status">
         {{ line.key | transloco: { args: [line.streak] } }}
       </p>
       }
@@ -79,7 +79,9 @@
           {{ 'learning_path_step' | transloco: { args: [path.stepNumber, path.totalSteps] } }}
         </span>
       </div>
-      <p class="lbm-body-large home-card__line" data-testid="home-path-next">{{ path.next.title | transloco }}</p>
+      <p class="lbm-body-large home-card__line home-card__line--path" data-testid="home-path-next">
+        {{ path.next.title | transloco }}
+      </p>
       <div
         class="home-progress"
         role="progressbar"

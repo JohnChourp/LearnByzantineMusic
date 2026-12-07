@@ -1,11 +1,6 @@
 // The native `LbmTypography` (ClickUp 1amndjntq98), in rem: 1 sp is 1/16 rem, so the letters follow the size the
 // user chose (`AppFontScale` sizes the root), as sp follow the native font scale.
-@use 'sass:math';
-
-// An sp size: the platform's curve where `AppFontScale` sets `--lbm-sp-<size>`, else rem (linear, as at 1×).
-@function sp($size) {
-  @return var(--lbm-sp-#{$size}, #{math.div($size, 16) * 1rem});
-}
+@use 'type-scale' as *;
 
 @mixin type($size, $line, $weight) {
   font-size: sp($size);

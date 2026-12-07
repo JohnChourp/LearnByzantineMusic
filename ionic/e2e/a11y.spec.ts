@@ -63,8 +63,10 @@ test('the saved size of the letters sizes the page, and the showcase changes and
   await expect(page.locator('html')).toHaveCSS('font-size', '18.8px');
   // headlineMedium is 26 sp: 27.07 px on the curve, not 26 × 1.2, so the title keeps to one line as natively.
   await expect(page.locator('.home-hero__title')).toHaveCSS('font-size', '27.07px');
-  // The native spacing in px, not Ionic's heading margins.
-  await expect(page.locator('.home-hero__title')).toHaveCSS('margin-bottom', '0px');
+  // The native spacing in px, not Ionic's heading margins: below the title only Compose's trim, under a pixel.
+  const titleBottom = await page.locator('.home-hero__title').evaluate((title) => getComputedStyle(title).marginBottom);
+  expect(parseFloat(titleBottom)).toBeLessThanOrEqual(0);
+  expect(parseFloat(titleBottom)).toBeGreaterThan(-1);
   await expect(page.locator('.section-header__title').first()).toHaveCSS('margin-top', '0px');
 
   await page
@@ -124,6 +126,10 @@ test('the language dialog buttons are 48 px to touch', async ({ page }) => {
   await page.goto('/');
   const buttons = page.locator('ion-alert .alert-button');
   await expect(buttons.first()).toBeVisible();
+  // The dialog grows in from 90 %: measured once it is drawn at its size.
+  await expect
+    .poll(() => buttons.first().evaluate((button) => button.getBoundingClientRect().height))
+    .toBeGreaterThanOrEqual(48);
   await expectTouchTargets(buttons);
 });
 

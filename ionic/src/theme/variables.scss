@@ -3,7 +3,16 @@
 // The colours are not here: `AppTheme` sets them on <html> from the native palettes (`src/app/theme/palette.ts`),
 // every token as `--lbm-<token>` and Ionic's own `--ion-*` colours from the same palette.
 :root {
-  // Roboto first, as on Android. The Byzantine music font covers only its own block (U+1D000–1D0FF), so it is
+  // Roboto first, as on Android: an installed Roboto where the browser finds one by name, else the shipped
+  // 'Roboto Bundled' (`fonts.scss`). The Byzantine music font covers only its own block (U+1D000–1D0FF), so it is
   // fetched only for a text that uses those characters.
-  --ion-font-family: Roboto, 'Helvetica Neue', 'Noto Sans Byzantine Music', sans-serif;
+  --ion-font-family: Roboto, 'Roboto Bundled', 'Helvetica Neue', 'Noto Sans Byzantine Music', sans-serif;
+}
+
+// Android: the system's own sans-serif, which is what the native app draws in (Compose's `FontFamily.Default`; Roboto
+// on Android 15, in every weight of its one variable font). The Android WebView does not find that font by the name
+// `Roboto`, so the stack above would reach the shipped files, a little narrower than native (07 re-check). The
+// Byzantine font comes first: its `unicode-range` keeps it to its own block.
+:root.plt-android {
+  --ion-font-family: 'Noto Sans Byzantine Music', sans-serif;
 }
