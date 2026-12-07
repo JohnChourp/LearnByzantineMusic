@@ -14,10 +14,8 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Capacitor, type PluginListenerHandle } from '@capacitor/core';
-import { IonContent, IonIcon, IonPopover, IonRange, IonToggle } from '@ionic/angular';
+import { IonContent, IonIcon, IonPopover, IonRange, IonRippleEffect, IonToggle } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { addIcons } from 'ionicons';
-import { caretDown, handLeft, library, refresh } from 'ionicons/icons';
 import { firstValueFrom } from 'rxjs';
 
 import { BackgroundIson } from '../../audio/background-ison';
@@ -27,6 +25,7 @@ import { PageIson } from '../../audio/page-ison';
 import { PitchMirror } from '../../audio/pitch-mirror';
 import type { ToneTimbreName } from '../../audio/tone-voice';
 import { TouchTones } from '../../audio/touch-tones';
+import { ISON_AT_BASE } from '../../learning/lesson-screens';
 import { LessonHeroComponent } from '../../lessons/lesson-hero.component';
 import { APICHIMA_SPEED_MS, apichimaFrequencies, playableApichima } from '../../logic/modes/apichima';
 import { choiceAt, indexOfChoice, isonChoicesByPitch } from '../../logic/modes/background-ison';
@@ -58,6 +57,8 @@ import { EightModesPrefs } from '../../modes/eight-modes-prefs';
 import { LinkedTheoryTextComponent } from '../../modes/linked-theory-text.component';
 import { TheoryNavigation } from '../../modes/theory-navigation';
 import { LANGUAGE_GREEK } from '../../settings/app-language';
+import { placeDropdownMenu } from '../../theme/dropdown-menu';
+import { registerMaterialIcons } from '../../theme/material-icons';
 
 import { ApichimaPlayerComponent } from './apichima-player.component';
 import { IsonCardComponent, type IsonState } from './ison-card.component';
@@ -68,7 +69,10 @@ import { TourPanelComponent } from './tour-panel.component';
 /** How long a screen reader's activation of a pill sounds its tone. */
 const PULSE_MS = 650;
 
-/** The tour panel's gap from the screen's edge, kept clear below each stop too. */
+/**
+ * The tour panel's gap from the screen's edge. Each stop is kept clear of the panel and of the same gap above it, as
+ * the native panel's measured height includes its 12 dp padding on both sides.
+ */
 const TOUR_PANEL_MARGIN_PX = 12;
 
 /**
@@ -105,6 +109,7 @@ const TOUR_PANEL_MARGIN_PX = 12;
     IonIcon,
     IonPopover,
     IonRange,
+    IonRippleEffect,
     IonToggle,
     NgTemplateOutlet,
     TranslocoPipe,
@@ -122,9 +127,12 @@ const TOUR_PANEL_MARGIN_PX = 12;
 })
 export class EightModesPage implements OnDestroy {
   readonly mode = input<string>();
-  /** The notification's «Αναπαραγωγή»: the index of the φθόγγος to sound again, in [isonByPitch]. */
+  /**
+   * The ison to sound on opening: the notification's «Αναπαραγωγή» gives the index of its φθόγγος in [isonByPitch],
+   * and the launcher shortcut «Ίσο» gives [ISON_AT_BASE], the base of the mode shown.
+   */
   readonly ison = input<string>();
-  /** When the notification opened the page: a new value is a new opening of a page already there. */
+  /** When the notification or a shortcut opened the page: a new value is a new opening of a page already there. */
   readonly opened = input<string>();
 
   private readonly prefs = inject(EightModesPrefs);
@@ -160,7 +168,7 @@ export class EightModesPage implements OnDestroy {
   readonly globalShift = signal(BASE_SHIFT_DEFAULT_MORIA);
   readonly activeIndex = signal(-1);
   readonly pickerOpen = signal(false);
-  /** The tap that opened the picker: the popover hangs under the field it came from, as wide. */
+  /** The tap that opened the picker; the menu hangs under the field as Material's `DropdownMenu` places it. */
   pickerEvent?: Event;
 
   /** The ison is wanted; it sounds only while the page is shown ([shown]). */
@@ -306,7 +314,7 @@ export class EightModesPage implements OnDestroy {
   };
 
   constructor() {
-    addIcons({ caretDown, handLeft, library, refresh });
+    registerMaterialIcons();
     document.addEventListener('visibilitychange', this.visibilityChanged);
     // The ison's pitch is derived, never stored: a new mode, shift, choice or timbre moves it in place, so it can
     // never keep sounding the previous mode's note.
@@ -372,6 +380,11 @@ export class EightModesPage implements OnDestroy {
   openPicker(event: Event): void {
     this.pickerEvent = event;
     this.pickerOpen.set(true);
+  }
+
+  /** The picker's menu, under its [field] (`placeDropdownMenu`). */
+  placeMenu(event: Event, field: HTMLElement): void {
+    placeDropdownMenu(event.target as HTMLElement, field);
   }
 
   pick(index: number): void {
@@ -595,7 +608,10 @@ export class EightModesPage implements OnDestroy {
     this.droneOn.set(true);
   }
 
-  /** The notification's way in: the page on [modeKey], and with [isonIndex], that φθόγγος sounding again. */
+  /**
+   * The notification's or the shortcut's way in: the page on [modeKey], and with [isonIndex], that φθόγγος sounding
+   * again, or the base for [ISON_AT_BASE].
+   */
   private applyOpening(modeKey: string | undefined, isonIndex: string | undefined): void {
     const index = eightModesIndexOf(modeKey);
     if (index !== null && index !== this.selected()) {
@@ -605,7 +621,8 @@ export class EightModesPage implements OnDestroy {
     }
     if (isonIndex === undefined) return;
     const base = this.isonState()?.choices.base;
-    const choice = base ? choiceAt(this.isonByPitch(), base, Number(isonIndex)) : undefined;
+    const choice =
+      isonIndex !== ISON_AT_BASE && base ? choiceAt(this.isonByPitch(), base, Number(isonIndex)) : undefined;
     this.isonChoice.set(choice ?? null);
     this.droneOn.set(true);
   }
@@ -624,7 +641,7 @@ export class EightModesPage implements OnDestroy {
     );
     const content = this.content();
     if (!panel || !target || !content) return;
-    this.tourPanelHeight.set(panel.offsetHeight + TOUR_PANEL_MARGIN_PX);
+    this.tourPanelHeight.set(panel.offsetHeight + 2 * TOUR_PANEL_MARGIN_PX);
     const scroller = await content.getScrollElement();
     const view = scroller.getBoundingClientRect();
     const box = target.getBoundingClientRect();
@@ -654,8 +671,10 @@ export class EightModesPage implements OnDestroy {
       savedKey = key;
       this.inBackground.set(inBackground);
       over = inBackground && this.backgroundAvailable ? sounding : null;
-      // Opened to sound the ison, or over a background ison: nothing shows by itself over it, and nothing is marked.
-      const show = nextFirstRun(offered, tourShown, this.ison() !== undefined || over !== null);
+      // Opened to sound the ison, by a notification or a shortcut (silent during a recording), or over a background
+      // ison: nothing shows by itself over it, and nothing is marked.
+      const busy = this.ison() !== undefined || this.opened() !== undefined || over !== null;
+      const show = nextFirstRun(offered, tourShown, busy);
       // The voice test's offer waits for subtask 08 (see the class comment); its flag stays unset meanwhile.
       tour = show === 'TOUR' || (show === 'VOICE_TEST_OFFER' && !tourShown);
       this.timbre.set(timbre);

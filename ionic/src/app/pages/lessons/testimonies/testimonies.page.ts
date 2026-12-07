@@ -1,12 +1,11 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { IonContent, IonIcon } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { addIcons } from 'ionicons';
-import { location, volumeMute } from 'ionicons/icons';
 
 import { LessonHeroComponent } from '../../../lessons/lesson-hero.component';
 import { type Martyria, TESTIMONY_ROW } from '../../../logic/theory/testimonies';
 import drawables from '../../../theme/drawables.json';
+import { registerMaterialIcons } from '../../../theme/material-icons';
 
 /**
  * «Μαρτυρίες», ported from the native `TestimoniesScreen` (ClickUp 1amndjntq9b): what the martyria signs are, that they
@@ -28,7 +27,7 @@ export class TestimoniesPage {
   readonly shown = signal<Martyria | null>(null);
 
   constructor() {
-    addIcons({ location, volumeMute });
+    registerMaterialIcons();
   }
 
   src(item: Martyria): string {

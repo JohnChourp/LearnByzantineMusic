@@ -82,4 +82,14 @@ describe('HapticBeatVibrator', () => {
     expect(await new HapticBeatVibrator(() => Promise.resolve(false)).detect()).toBe(false);
     expect(await new HapticBeatVibrator(() => Promise.reject(new Error('no plugin'))).detect()).toBe(false);
   });
+  it("on Android plays the native app's own pulse, strong on the θέση and light on the άρση", async () => {
+    const pulse = vi.fn(() => Promise.resolve());
+    const vibrator = new HapticBeatVibrator(() => Promise.resolve(true), true, pulse);
+    vibrator.pulse('STRONG');
+    vibrator.pulse('LIGHT');
+    expect(pulse.mock.calls).toEqual([[true], [false]]);
+    // A pulse that fails is a missed beat, not an error.
+    pulse.mockReturnValueOnce(Promise.reject(new Error('no vibrator')));
+    expect(() => vibrator.pulse('STRONG')).not.toThrow();
+  });
 });
