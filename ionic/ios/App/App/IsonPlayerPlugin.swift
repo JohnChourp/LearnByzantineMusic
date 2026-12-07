@@ -17,6 +17,15 @@ public class IsonPlayerPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "usePlaybackSession", returnType: CAPPluginReturnPromise),
     ]
 
+    /// Whether the ison's engine is running: the touch tones then keep the shared session active.
+    static var isSounding: Bool {
+        soundingLock.lock()
+        defer { soundingLock.unlock() }
+        return sounding
+    }
+    private static let soundingLock = NSLock()
+    private static var sounding = false
+
     private let engine = AVAudioEngine()
     private var source: AVAudioSourceNode?
     private var tone: IsonTone?
@@ -58,6 +67,7 @@ public class IsonPlayerPlugin: CAPPlugin, CAPBridgedPlugin {
             engine.connect(node, to: engine.mainMixerNode, format: mono)
             source = node
             try engine.start()
+            Self.setSounding(true)
             call.resolve()
         } catch {
             call.reject("could not start the ison: \(error.localizedDescription)")
@@ -104,6 +114,13 @@ public class IsonPlayerPlugin: CAPPlugin, CAPBridgedPlugin {
         }
         source = nil
         tone = nil
+        Self.setSounding(false)
+    }
+
+    private static func setSounding(_ value: Bool) {
+        soundingLock.lock()
+        sounding = value
+        soundingLock.unlock()
     }
 
     /// A call or another app's audio stops the engine. When the interruption ends and iOS says the app

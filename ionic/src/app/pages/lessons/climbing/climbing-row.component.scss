@@ -1,0 +1,68 @@
+// One composition of «Συνθέσεις ανάβασης» (`ClimbingCompositionsScreen.kt`'s `DecompositionRow`, ClickUp 1amndjntq9b).
+
+:host {
+  display: block;
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 0;
+  border-radius: 14px;
+  outline-offset: 2px;
+}
+
+// A white tile 82 tall, its form centred, as `NeumeTile`.
+.row__tile {
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 82px;
+  padding: 0 8px;
+  border: 1px solid var(--lbm-outline);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.row__dot {
+  flex: none;
+  padding: 0 4px;
+  color: var(--lbm-text-secondary);
+}
+
+// The «=» shows by ⅓ of the eased reveal and part i between its i-th and next share, as the native tween
+// (`revealSchedule` gives the moments).
+.row__equals {
+  flex: none;
+  padding: 0 10px;
+  color: var(--lbm-brown);
+  font-weight: 700;
+  animation: equals var(--equals-ms) linear both;
+}
+
+@keyframes equals {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+.row__part {
+  animation: part var(--part-ms) linear var(--part-delay) both;
+}
+
+@keyframes part {
+  from {
+    opacity: 0;
+    transform: translateX(-22px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row__equals,
+  .row__part {
+    animation: none;
+  }
+}

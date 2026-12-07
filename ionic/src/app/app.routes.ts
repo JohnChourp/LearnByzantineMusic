@@ -26,6 +26,33 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/lessons/quality/quality.page').then((m) => m.QualityPage),
   },
   {
+    path: 'lessons/ascents',
+    loadComponent: () => import('./pages/lessons/intervals/intervals.page').then((m) => m.IntervalsPage),
+    data: { direction: 'UP' },
+  },
+  {
+    path: 'lessons/descents',
+    loadComponent: () => import('./pages/lessons/intervals/intervals.page').then((m) => m.IntervalsPage),
+    data: { direction: 'DOWN' },
+  },
+  {
+    path: 'lessons/climbing-compositions',
+    loadComponent: () => import('./pages/lessons/climbing/climbing.page').then((m) => m.ClimbingPage),
+  },
+  {
+    path: 'lessons/time',
+    loadComponent: () => import('./pages/lessons/time/time.page').then((m) => m.TimePage),
+  },
+  {
+    path: 'lessons/duotrioquatro',
+    loadComponent: () => import('./pages/lessons/duotrioquatro/duotrioquatro.page').then((m) => m.DuotrioquatroPage),
+  },
+  {
+    // «8 Ήχοι»; `?mode=<key>` opens it on that mode for this opening only.
+    path: 'lessons/eight-modes',
+    loadComponent: () => import('./pages/eight-modes/eight-modes.page').then((m) => m.EightModesPage),
+  },
+  {
     // The look of subtask 04 (ClickUp 1amndjntq98) in one page, to set beside the native app.
     path: 'showcase',
     loadComponent: () => import('./pages/showcase/showcase.page').then((m) => m.ShowcasePage),

@@ -2,9 +2,14 @@
 // user chose (`AppFontScale` sizes the root), as sp follow the native font scale.
 @use 'sass:math';
 
+// An sp size: the platform's curve where `AppFontScale` sets `--lbm-sp-<size>`, else rem (linear, as at 1×).
+@function sp($size) {
+  @return var(--lbm-sp-#{$size}, #{math.div($size, 16) * 1rem});
+}
+
 @mixin type($size, $line, $weight) {
-  font-size: math.div($size, 16) * 1rem;
-  line-height: math.div($line, 16) * 1rem;
+  font-size: sp($size);
+  line-height: sp($line);
   font-weight: $weight;
 }
 
@@ -41,4 +46,14 @@
 .lbm-label-medium {
   @include type(12, 16, 500);
   letter-spacing: 0.03125rem; // 0.5 sp
+}
+
+.lbm-body-large {
+  @include type(16, 24, 400);
+  letter-spacing: 0.03125rem; // 0.5 sp
+}
+
+.lbm-body-small {
+  @include type(12, 16, 400);
+  letter-spacing: 0.025rem; // 0.4 sp
 }

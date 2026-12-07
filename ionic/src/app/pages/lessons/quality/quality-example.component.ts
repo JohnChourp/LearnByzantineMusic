@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
-import { IonIcon } from '@ionic/angular';
+import { IonIcon, IonRippleEffect } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
 import { checkmarkCircle, warningOutline } from 'ionicons/icons';
 
 import { NeumeStackComponent } from '../../../lessons/neume-stack.component';
+import { revealSchedule } from '../../../logic/motion/fast-out-slow-in';
 import type { Neume } from '../../../logic/theory/neume';
 import type { NeumeForm } from '../../../logic/theory/neume-form';
 import { type QualityExample, neumeTileSize } from '../../../logic/theory/quality-signs';
@@ -28,13 +29,14 @@ function tiles(forms: readonly NeumeForm[]): Tile[] {
 @Component({
   selector: 'app-quality-example',
   standalone: true,
-  imports: [IonIcon, TranslocoPipe, NeumeStackComponent],
+  imports: [IonIcon, IonRippleEffect, TranslocoPipe, NeumeStackComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let ex = example();
     <div
       class="example"
       [class.example--replayable]="hasParts()"
+      [class.ion-activatable]="hasParts()"
       [attr.role]="hasParts() ? 'button' : null"
       [attr.tabindex]="hasParts() ? 0 : null"
       [attr.aria-label]="hasParts() ? ('quality_replay' | transloco) + '. ' + (ex.reading | transloco) : null"
@@ -42,6 +44,9 @@ function tiles(forms: readonly NeumeForm[]): Tile[] {
       (keydown.enter)="replay()"
       (keydown.space)="$event.preventDefault(); replay()"
     >
+      @if (hasParts()) {
+        <ion-ripple-effect />
+      }
       @if (ex.tone !== 'NEUTRAL') {
         <span class="lbm-label-medium tone" [class.tone--do]="ex.tone === 'DO'" data-testid="quality-tone">
           <ion-icon [name]="ex.tone === 'DO' ? 'checkmark-circle' : 'warning-outline'" aria-hidden="true"></ion-icon>
@@ -52,8 +57,7 @@ function tiles(forms: readonly NeumeForm[]): Tile[] {
         <div
           class="lesson-scroll-row example__diagram"
           aria-hidden="true"
-          [style.--reveal-ms]="revealMs() + 'ms'"
-          [style.--parts]="parts().length"
+          [style.--equals-ms]="schedule().equalsMs + 'ms'"
         >
           @for (tile of combined(); track $index) {
             @if (!$first) {
@@ -73,7 +77,8 @@ function tiles(forms: readonly NeumeForm[]): Tile[] {
               }
               <span
                 class="example__tile example__part"
-                [style.--part]="$index"
+                [style.--part-delay.ms]="schedule().parts[$index].delayMs"
+                [style.--part-ms.ms]="schedule().parts[$index].durationMs"
                 [style.width.px]="tile.width"
                 [style.height.px]="tile.height"
               >
@@ -101,8 +106,11 @@ export class QualityExampleComponent {
   readonly combined = computed(() => tiles(this.example().combined));
   readonly parts = computed(() => tiles(this.example().parts));
   readonly hasParts = computed(() => this.example().parts.length > 0);
-  /** The whole reveal, as the native tween: 240 ms and 170 more for each part. */
-  readonly revealMs = computed(() => 240 + this.example().parts.length * 170);
+  /** The whole reveal, as the native tween: 240 ms and 170 more for each part, eased as one. */
+  readonly schedule = computed(() => {
+    const parts = this.example().parts.length;
+    return revealSchedule(240 + parts * 170, parts);
+  });
   readonly runs = computed(() => `${this.sectionReplay()}-${this.localReplay()}`);
 
   constructor() {

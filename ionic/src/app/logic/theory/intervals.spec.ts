@@ -1,0 +1,138 @@
+import el from '../../i18n/strings/el.json';
+import en from '../../i18n/strings/en.json';
+
+import {
+  ASCENT_CHARACTERS,
+  DESCENT_CHARACTERS,
+  INTERVAL_LESSONS,
+  LEAPING_ASCENTS,
+  LEAPING_DESCENTS,
+  type Leap,
+  formBase,
+  intervalLesson,
+  maxVoices,
+  voicesLabelKey,
+} from './intervals';
+import type { Neume } from './neume';
+
+const neumes = (leap: Leap, form = 0): Neume[] => leap.forms[form].glyphs.map((g) => g.neume);
+const leap = (leaps: readonly Leap[], voices: number): Leap => leaps.find((l) => l.voices === voices)!;
+
+/** The native `AscentCharacterTest` and `DescentCharacterTest` (ClickUp 1amndjntq9b). */
+describe('the simple characters', () => {
+  it('rise Ίσον 0, Ολίγον, Πεταστή and Κεντήματα 1, Κέντημα 2 and Υψηλή 4', () => {
+    expect(ASCENT_CHARACTERS.map((c) => c.neume)).toEqual([
+      'ISON',
+      'OLIGON',
+      'PETASTI',
+      'KENTIMATA',
+      'KENTIMA',
+      'YPSILI',
+    ]);
+    expect(ASCENT_CHARACTERS.map((c) => c.voices)).toEqual([0, 1, 1, 1, 2, 4]);
+    expect(maxVoices(ASCENT_CHARACTERS)).toBe(4);
+  });
+
+  it('fall Απόστροφος 1, Ελαφρόν and Υπορροή 2 and Χαμηλή 4', () => {
+    expect(DESCENT_CHARACTERS.map((c) => c.neume)).toEqual(['APOSTROPHOS', 'ELAFRON', 'YPORROI', 'CHAMILI']);
+    expect(DESCENT_CHARACTERS.map((c) => c.voices)).toEqual([1, 2, 2, 4]);
+    expect(maxVoices(DESCENT_CHARACTERS)).toBe(4);
+  });
+
+  it('define only the Πεταστή, the Κεντήματα and the Υπορροή', () => {
+    expect(ASCENT_CHARACTERS.filter((c) => c.definition).map((c) => c.neume)).toEqual(['PETASTI', 'KENTIMATA']);
+    expect(DESCENT_CHARACTERS.filter((c) => c.definition).map((c) => c.neume)).toEqual(['YPORROI']);
+  });
+
+  it('draw the simple Ολίγον flat, 70 × 8, and every other sign at its own size', () => {
+    expect(ASCENT_CHARACTERS[1]).toMatchObject({ width: 70, height: 8 });
+    expect(ASCENT_CHARACTERS[5]).toMatchObject({ width: 42, height: 36 });
+    expect(DESCENT_CHARACTERS[3]).toMatchObject({ width: 58, height: 36 });
+  });
+
+  it('first pick the Ολίγον going up and the Απόστροφος going down', () => {
+    expect(INTERVAL_LESSONS.UP.firstPicked).toBe('OLIGON');
+    expect(INTERVAL_LESSONS.DOWN.firstPicked).toBe('APOSTROPHOS');
+  });
+});
+
+/** The native `LeapingAscentTest` and `LeapingDescentTest`. */
+describe('the leaps', () => {
+  it('go +2 … +14 and −2 … −12, in order', () => {
+    expect(LEAPING_ASCENTS.map((l) => l.voices)).toEqual([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
+    expect(LEAPING_DESCENTS.map((l) => l.voices)).toEqual([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+  });
+
+  it('keep every authored form: three for +2, two for every other rise, one for every fall', () => {
+    expect(leap(LEAPING_ASCENTS, 2).forms).toHaveLength(3);
+    expect(LEAPING_ASCENTS.filter((l) => l.voices !== 2).every((l) => l.forms.length === 2)).toBe(true);
+    expect(LEAPING_ASCENTS.reduce((n, l) => n + l.forms.length, 0)).toBe(27);
+    expect(LEAPING_DESCENTS.every((l) => l.forms.length === 1)).toBe(true);
+  });
+
+  it('give every form glyphs, a height and sizes', () => {
+    for (const l of [...LEAPING_ASCENTS, ...LEAPING_DESCENTS]) {
+      for (const f of l.forms) {
+        expect(f.glyphs.length).toBeGreaterThan(0);
+        expect(f.frameHeight).toBeGreaterThan(0);
+        expect(f.glyphs.every((g) => g.w > 0 && g.h > 0)).toBe(true);
+      }
+    }
+  });
+
+  it('build each rise on an Ολίγον or a Πεταστή, the first form on the Ολίγον and the second on the Πεταστή', () => {
+    for (const l of LEAPING_ASCENTS.filter((x) => x.voices > 2)) {
+      expect(l.forms.map(formBase)).toEqual(['OLIGON', 'PETASTI']);
+    }
+    expect(leap(LEAPING_ASCENTS, 2).forms.map(formBase)).toEqual(['OLIGON', 'OLIGON', 'PETASTI']);
+  });
+
+  it('tell +4 from +5 only by where the υψηλή sits', () => {
+    const dx = (l: Leap): number => l.forms[0].glyphs.find((g) => g.neume === 'YPSILI')!.dx;
+    expect(neumes(leap(LEAPING_ASCENTS, 4))).toEqual(neumes(leap(LEAPING_ASCENTS, 5)));
+    expect(dx(leap(LEAPING_ASCENTS, 4))).not.toBe(dx(leap(LEAPING_ASCENTS, 5)));
+  });
+
+  it('write the falls with the four descending signs only, −5 as a χαμηλή over an απόστροφος', () => {
+    const allowed = new Set<Neume>(['APOSTROPHOS', 'ELAFRON', 'ELAFRON_APOSTROPHOS', 'CHAMILI']);
+    expect(LEAPING_DESCENTS.every((l) => neumes(l).every((n) => allowed.has(n)))).toBe(true);
+    expect(neumes(leap(LEAPING_DESCENTS, 5))).toEqual(['CHAMILI', 'APOSTROPHOS']);
+  });
+
+  it('stack two χαμηλή or more for −8 … −12, set apart by their place', () => {
+    for (const l of LEAPING_DESCENTS.filter((x) => x.voices >= 8)) {
+      expect(neumes(l).filter((n) => n === 'CHAMILI').length).toBeGreaterThanOrEqual(2);
+    }
+    const [a, b] = leap(LEAPING_DESCENTS, 8).forms[0].glyphs;
+    expect(a.align !== b.align || a.dy !== b.dy).toBe(true);
+  });
+});
+
+describe('the φωνές labels', () => {
+  it('name 0 … +14 and −1 … −12 with keys both languages have', () => {
+    expect(voicesLabelKey('UP', 0)).toBe('zero_voice');
+    expect(voicesLabelKey('UP', 14)).toBe('add_fourteen_voice');
+    expect(voicesLabelKey('DOWN', 12)).toBe('minus_twelve_voice');
+    const keys = [
+      ...Array.from({ length: 15 }, (_, v) => voicesLabelKey('UP', v)),
+      ...Array.from({ length: 12 }, (_, v) => voicesLabelKey('DOWN', v + 1)),
+    ];
+    for (const strings of [el, en] as Record<string, unknown>[]) {
+      expect(keys.filter((k) => typeof strings[k] !== 'string')).toEqual([]);
+    }
+  });
+
+  it('have none for a fall of 0 or past −12', () => {
+    expect(() => voicesLabelKey('DOWN', 0)).toThrow();
+    expect(() => voicesLabelKey('DOWN', 13)).toThrow();
+  });
+});
+
+describe('intervalLesson', () => {
+  it('gives the lesson of a route direction and refuses anything else', () => {
+    expect(intervalLesson('UP')).toBe(INTERVAL_LESSONS.UP);
+    expect(intervalLesson('DOWN')).toBe(INTERVAL_LESSONS.DOWN);
+    expect(() => intervalLesson('up')).toThrow(/direction up/);
+    expect(() => intervalLesson(undefined)).toThrow();
+  });
+});

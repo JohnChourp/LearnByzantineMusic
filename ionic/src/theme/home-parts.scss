@@ -2,7 +2,9 @@
 // the showcase shows them now, and the home of subtask 07 is built of them.
 
 // Compose's 2 dp elevation, softly, in every theme.
-$elevation-2: 0 1px 3px rgb(0 0 0 / 0.18), 0 1px 2px rgb(0 0 0 / 0.12);
+$elevation-2:
+  0 1px 3px rgb(0 0 0 / 0.18),
+  0 1px 2px rgb(0 0 0 / 0.12);
 
 // `HomeHeroHeader`.
 .home-hero {
@@ -146,6 +148,17 @@ $elevation-2: 0 1px 3px rgb(0 0 0 / 0.18), 0 1px 2px rgb(0 0 0 / 0.12);
   background: var(--lbm-surface);
   box-shadow: $elevation-2;
   color: var(--lbm-text-primary);
+  // Pressed, it shrinks to 0.96 and rises to the card's 6 dp, as the native `NavTile`.
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &.ion-activated {
+    transform: scale(0.96);
+    box-shadow:
+      0 3px 5px rgb(0 0 0 / 0.2),
+      0 6px 10px rgb(0 0 0 / 0.14);
+  }
 
   &[data-accent='gold'] {
     --tile-container: var(--lbm-accent-gold-container);
@@ -221,8 +234,9 @@ $elevation-2: 0 1px 3px rgb(0 0 0 / 0.18), 0 1px 2px rgb(0 0 0 / 0.12);
   align-items: center;
   gap: 10px;
   width: 100%;
+  // 48 px to touch, drawn as the native row: 2 px around the 24 px icon.
   min-height: 48px;
-  margin: -8px 0;
+  margin: -10px 0;
   padding: 0;
   border: 0;
   border-radius: 8px;
@@ -256,7 +270,7 @@ $elevation-2: 0 1px 3px rgb(0 0 0 / 0.18), 0 1px 2px rgb(0 0 0 / 0.12);
 }
 
 .quantity-info__definition {
-  margin-top: 20px;
+  margin-top: 22px;
   color: var(--lbm-text-secondary);
 }
 
