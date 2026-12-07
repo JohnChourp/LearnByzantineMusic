@@ -44,7 +44,8 @@ ion-alert:is(.lbm-language-selection, .lbm-language-confirmation, .lbm-framework
     padding-bottom: 12px;
   }
 
-  .alert-wrapper:not(:has(.alert-input-group)) .alert-message {
+  // Not under a text box (`FRAMEWORK_TEXT_DIALOG`), by class rather than `:has()`, which older WebViews lack.
+  &:not(.lbm-framework-dialog--text) .alert-wrapper .alert-message {
     min-height: 45px;
     padding-bottom: 8px;
   }

@@ -13,6 +13,9 @@ import { AppRecordingsIndex } from './app-recordings-index';
  */
 export const FRAMEWORK_DIALOG = 'lbm-framework-dialog';
 
+/** The same, with a text box under its message: the message's area keeps its own height there. */
+export const FRAMEWORK_TEXT_DIALOG = 'lbm-framework-dialog--text';
+
 /**
  * The recordings' dialogs and their answers, shared by «Διαχείριση ηχογραφήσεων» and the last 10 of mine on
  * «Ηχογραφήσεις» (ClickUp 1amndjntq9a, PR 4a): the native app has one rename and one delete flow for both.
@@ -56,7 +59,7 @@ export class RecordingDialogs {
     ok: string,
   ): Promise<string | null> {
     const alert = await this.alerts.create({
-      cssClass: FRAMEWORK_DIALOG,
+      cssClass: [FRAMEWORK_DIALOG, FRAMEWORK_TEXT_DIALOG],
       header,
       ...(message === null ? {} : { message }),
       inputs: [{ name: 'name', type: 'text', value, placeholder }],
