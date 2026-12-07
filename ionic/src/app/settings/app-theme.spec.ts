@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { SystemBarsStyle } from '@capacitor/core';
 
 import { PALETTES } from '../theme/palette';
 
@@ -15,6 +16,7 @@ import {
   pageDrawnBehindSystemBars,
   paletteName,
   resolveThemeMode,
+  systemBarsStyle,
   themeModeFromStored,
 } from './app-theme';
 
@@ -77,6 +79,16 @@ describe('the system bars', () => {
     expect(pageDrawnBehindSystemBars('android', webView('124.0.6367.219'))).toBe(false);
     expect(pageDrawnBehindSystemBars('android', 'no version')).toBe(false);
     expect(pageDrawnBehindSystemBars('web', webView('150.0.0.0'))).toBe(false);
+  });
+
+  it('show light icons on a dark theme or over an open dialog, where the page is behind them', () => {
+    expect(systemBarsStyle(false, true, false)).toBe(SystemBarsStyle.Light);
+    expect(systemBarsStyle(true, true, false)).toBe(SystemBarsStyle.Dark);
+    expect(systemBarsStyle(false, true, true)).toBe(SystemBarsStyle.Dark);
+    expect(systemBarsStyle(true, true, true)).toBe(SystemBarsStyle.Dark);
+    // On the window's light ground light icons would vanish, dialog or not.
+    expect(systemBarsStyle(true, false, false)).toBe(SystemBarsStyle.Light);
+    expect(systemBarsStyle(false, false, true)).toBe(SystemBarsStyle.Light);
   });
 });
 

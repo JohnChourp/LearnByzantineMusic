@@ -66,6 +66,16 @@ test('the theory search finds a page, opens it lit, stars it and follows its lin
   expect(
     await menu.evaluate((element) => getComputedStyle(element).getPropertyValue('--backdrop-opacity').trim()),
   ).toBe('0.6');
+  // Centred between the bars, as the native dialog window: a 105 px status bar and a 120 px navigation bar.
+  await page.evaluate(() => {
+    document.documentElement.style.setProperty('--ion-safe-area-top', '105px');
+    document.documentElement.style.setProperty('--ion-safe-area-bottom', '120px');
+  });
+  await expect(menu.locator('.modal-wrapper')).toHaveCSS('margin-top', '-15px');
+  await page.evaluate(() => {
+    document.documentElement.style.removeProperty('--ion-safe-area-top');
+    document.documentElement.style.removeProperty('--ion-safe-area-bottom');
+  });
   await expect(page.locator('.pages-menu__row')).toHaveCount(8);
 
   await search.fill('ζζζ');

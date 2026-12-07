@@ -71,10 +71,35 @@ export function pageDrawnBehindSystemBars(platform: string, userAgent: string | 
   return platform === 'android' && chromium >= EDGE_TO_EDGE_CHROMIUM;
 }
 
+/**
+ * The overlays that stand for a native dialog window: the framework and Compose `AlertDialog`s and the pages
+ * menu's `Dialog`. Popovers (Compose popups) and toasts are not dialog windows.
+ */
+export const DIALOG_OVERLAY_EVENTS = {
+  open: ['ionAlertWillPresent', 'ionActionSheetWillPresent', 'ionModalWillPresent'],
+  closed: ['ionAlertDidDismiss', 'ionActionSheetDidDismiss', 'ionModalDidDismiss'],
+} as const;
+
+/**
+ * The style of the system bars' icons, `Dark` meaning light icons.
+ *
+ * - The theme: light icons on a dark theme and dark icons on the light one, wherever the page is drawn behind
+ *   the bars. Where it is not, the bars keep the window's light ground, and light icons there would vanish.
+ * - An open dialog on Android: light icons, whatever the theme, as natively. The dialog's window takes the bars
+ *   and asks for no light bars, so the system draws light icons over the dimmed screen (07 re-check, measured
+ *   on the native app). The dim covers the bars only where the page is drawn behind them.
+ */
+export function systemBarsStyle(dark: boolean, behindBars: boolean, dialogOpen: boolean): SystemBarsStyle {
+  return (dark || dialogOpen) && behindBars ? SystemBarsStyle.Dark : SystemBarsStyle.Light;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AppTheme {
   private readonly document = inject(DOCUMENT);
   private store: KeyValueStore = inject(AppPrefStores).settings;
+  private dark = false;
+  private readonly openDialogs = new Set<EventTarget>();
+  private watchingDialogs = false;
 
   /** For tests: read and write [store] instead of the device's preferences. */
   useStore(store: KeyValueStore): void {
@@ -129,22 +154,44 @@ export class AppTheme {
     } catch {
       // Without the hint the next launch only starts on the default ground; the theme itself is painted.
     }
-    void this.paintSystemBars(isDarkMode(mode));
+    this.dark = isDarkMode(mode);
+    this.watchDialogs();
+    void this.paintSystemBars();
   }
 
-  /**
-   * Light icons on a dark theme, dark icons on the light one, on both bars, wherever the page is drawn behind
-   * them. Where it is not (an Android WebView older than Chromium 140, which Capacitor embeds below the bars),
-   * the bars keep the window's light ground, and light icons there would vanish: they stay dark.
-   */
-  private async paintSystemBars(dark: boolean): Promise<void> {
+  /** On Android, the bars' icons follow each dialog as it opens and once it is gone, as `systemBarsStyle` says. */
+  private watchDialogs(): void {
+    if (this.watchingDialogs || Capacitor.getPlatform() !== 'android') return;
+    this.watchingDialogs = true;
+    const repaint = (change: (dialog: EventTarget) => void) => (event: Event) => {
+      if (!event.target) return;
+      const wasOpen = this.openDialogs.size > 0;
+      change(event.target);
+      if (wasOpen !== this.openDialogs.size > 0) void this.paintSystemBars();
+    };
+    for (const name of DIALOG_OVERLAY_EVENTS.open) {
+      this.document.addEventListener(
+        name,
+        repaint((dialog) => this.openDialogs.add(dialog)),
+      );
+    }
+    for (const name of DIALOG_OVERLAY_EVENTS.closed) {
+      this.document.addEventListener(
+        name,
+        repaint((dialog) => this.openDialogs.delete(dialog)),
+      );
+    }
+  }
+
+  /** The system bars' icons for the theme and any open dialog (`systemBarsStyle`). */
+  private async paintSystemBars(): Promise<void> {
     if (!Capacitor.isNativePlatform()) return;
     const behindBars = pageDrawnBehindSystemBars(
       Capacitor.getPlatform(),
       this.document.defaultView?.navigator.userAgent,
     );
     try {
-      await SystemBars.setStyle({ style: dark && behindBars ? SystemBarsStyle.Dark : SystemBarsStyle.Light });
+      await SystemBars.setStyle({ style: systemBarsStyle(this.dark, behindBars, this.openDialogs.size > 0) });
     } catch (error) {
       console.error('The system bars could not be styled.', error);
     }

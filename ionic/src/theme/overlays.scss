@@ -22,6 +22,21 @@ ion-alert .alert-wrapper:focus {
   outline: none;
 }
 
+// A native dialog window (the framework and Compose `AlertDialog`s, the pages menu's `Dialog`) is centred between the
+// status bar and the navigation bar, not on the whole screen: on a phone with a 42 dp status bar and a 48 dp navigation
+// bar, 3 dp higher (07 re-check, the window's frame measured on the native app). In a centred flex box, a top margin of
+// (top − bottom) moves the box by half of it, and the dialog keeps its size, which natively is a share of the screen.
+// Resolved on the root: `ion-modal` sets both insets to 0 on itself when it does not reach the screen's edges.
+// Android only: an iPhone's alerts are centred on the whole screen.
+:root.plt-android {
+  --lbm-dialog-shift: calc(var(--ion-safe-area-top, 0px) - var(--ion-safe-area-bottom, 0px));
+}
+
+ion-alert .alert-wrapper,
+ion-modal.lbm-pages-menu::part(content) {
+  margin-top: var(--lbm-dialog-shift, 0px);
+}
+
 // The pages menu (`EightModesNavigation.showMenu`): a window of 94 % × 82 % of the screen, whose framework dialog
 // background is inset 16 dp on each side, so the card itself is 32 px narrower and shorter (374 dp wide on a 432 dp
 // phone, measured on the native app, 07 re-check). That background (`dialog_background_material` of `Theme.Material`)
