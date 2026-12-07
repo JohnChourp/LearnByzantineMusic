@@ -12,7 +12,8 @@
 // Android: the system's own sans-serif, which is what the native app draws in (Compose's `FontFamily.Default`; Roboto
 // on Android 15, in every weight of its one variable font). The Android WebView does not find that font by the name
 // `Roboto`, so the stack above would reach the shipped files, a little narrower than native (07 re-check). The
-// Byzantine font comes first: its `unicode-range` keeps it to its own block.
-:root.plt-android {
+// Byzantine font comes first: its `unicode-range` keeps it to its own block. `lbm-android` is set in `index.html`,
+// before the first text is drawn; Ionic's own `plt-android` comes later.
+:root.lbm-android {
   --ion-font-family: 'Noto Sans Byzantine Music', sans-serif;
 }

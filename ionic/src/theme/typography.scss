@@ -8,24 +8,31 @@
   font-weight: $weight;
 }
 
+// A role of `LbmTypography` itself, whose bare `TextStyle` Compose trims (`compose-trim`): the trim is kept in
+// `--lbm-trim`, for a page's own style to take from the text's class.
+@mixin lbm-type($size, $line, $weight) {
+  @include type($size, $line, $weight);
+  --lbm-trim: #{compose-trim($size, $line)};
+}
+
 .lbm-headline-medium {
-  @include type(26, 32, 700);
+  @include lbm-type(26, 32, 700);
 }
 
 .lbm-title-large {
-  @include type(20, 26, 600);
+  @include lbm-type(20, 26, 600);
 }
 
 .lbm-title-medium {
-  @include type(17, 22, 600);
+  @include lbm-type(17, 22, 600);
 }
 
 .lbm-body-medium {
-  @include type(15, 20, 400);
+  @include lbm-type(15, 20, 400);
 }
 
 .lbm-label-large {
-  @include type(14, 18, 500);
+  @include lbm-type(14, 18, 500);
 }
 
 // The Material 3 defaults the native theme leaves as they are, which the lesson pages use (ClickUp 1amndjntq9b).

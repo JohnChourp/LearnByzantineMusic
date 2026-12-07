@@ -27,12 +27,12 @@
   gap: 8px;
 }
 
-// Native draws the 1 dp border over its 7 × 12 dp padding, around a `labelLarge` trimmed as Compose does: 0.8 px above
-// and below (`compose-trim(14, 18)` at 1×). The padding here leaves room for both.
+// Native draws the 1 dp border over its 7 × 12 dp padding, around a `labelLarge` trimmed as Compose does (`--lbm-trim`
+// of `.lbm-label-large`). The padding here leaves room for both.
 .genus-chip {
   display: inline-flex;
   align-items: center;
-  padding: 5.2px 11px;
+  padding: calc(6px - var(--lbm-trim)) 11px;
   border: 1px solid color-mix(in srgb, var(--accent-content) 35%, transparent);
   border-radius: 999px;
   background: var(--accent-container);
@@ -53,7 +53,7 @@
 
 .genus-chip--badge {
   flex: none;
-  padding: 3.2px 11px;
+  padding: calc(4px - var(--lbm-trim)) 11px;
   border-color: var(--accent-content);
   font-weight: 700;
 }
