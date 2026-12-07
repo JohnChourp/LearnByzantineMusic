@@ -1,12 +1,16 @@
-import { ElementRef, signal } from '@angular/core';
+import { ElementRef, type WritableSignal, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
-import { of } from 'rxjs';
+import { Subject, of } from 'rxjs';
 
+import { BackgroundIson } from '../../audio/background-ison';
+import type { BackgroundIsonRequest } from '../../audio/native/background-ison';
 import { PageIson } from '../../audio/page-ison';
 import { PitchMirror } from '../../audio/pitch-mirror';
 import { TouchTones } from '../../audio/touch-tones';
 import greek from '../../i18n/strings/el.json';
+import { ISON_AT_BASE } from '../../learning/lesson-screens';
+import { choiceAt } from '../../logic/modes/background-ison';
 import { isonBase } from '../../logic/modes/ison-drone';
 import { modeLadder, scaleOf } from '../../logic/modes/scales';
 import { modeOf } from '../../logic/music/mode';
@@ -52,6 +56,17 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
     langChanges$: of('el'),
     load: () => of(strings),
   };
+  /** «Συνέχισε στο παρασκήνιο»'s service, on a phone when [available]. */
+  const background = {
+    available: false,
+    playing: signal<BackgroundIsonRequest | null>(null),
+    refusals: new Subject<void>(),
+    current: vi.fn((): Promise<BackgroundIsonRequest | null> => Promise.resolve(null)),
+    play: vi.fn((_request: BackgroundIsonRequest) => Promise.resolve(true)),
+    stop: vi.fn(),
+    forget: vi.fn(),
+    askNotificationsOnce: vi.fn(() => Promise.resolve()),
+  };
   /** The flags of a page already past its first run, so the tour stays out of the way. */
   const seen = { [VOICE_RANGE_OFFERED_KEY]: 'true', [TOUR_SHOWN_KEY]: 'true' };
 
@@ -61,18 +76,28 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
   async function open(
     initial: Record<string, string> = {},
     mode?: string,
-  ): Promise<{ page: EightModesPage; data: Record<string, string> }> {
+    phone: { available?: boolean; current?: BackgroundIsonRequest | null; isonAt?: string; openedAt?: string } = {},
+  ): Promise<{
+    page: EightModesPage;
+    data: Record<string, string>;
+    inputs: { ison: WritableSignal<string | undefined>; opened: WritableSignal<string | undefined> };
+  }> {
     opened?.ngOnDestroy();
     vi.clearAllMocks();
     TestBed.resetTestingModule();
     mirror.heard.set(null);
     mirror.denied.set(false);
+    background.available = phone.available ?? false;
+    background.playing.set(phone.current ?? null);
+    background.current.mockResolvedValue(phone.current ?? null);
+    background.refusals = new Subject<void>();
     TestBed.configureTestingModule({
       providers: [
         { provide: TouchTones, useValue: tones },
         { provide: TheoryNavigation, useValue: navigation },
         { provide: PageIson, useValue: ison },
         { provide: PitchMirror, useValue: mirror },
+        { provide: BackgroundIson, useValue: background },
         { provide: TranslocoService, useValue: transloco },
         { provide: ElementRef, useValue: new ElementRef(document.createElement('div')) },
       ],
@@ -82,8 +107,10 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
     const page = TestBed.runInInjectionContext(() => new EightModesPage());
     opened = page;
     (page as unknown as { mode: () => string | undefined }).mode = signal(mode);
+    const inputs = { ison: signal(phone.isonAt), opened: signal<string | undefined>(phone.openedAt) };
+    Object.assign(page, inputs);
     await vi.waitFor(() => expect(page.selected()).not.toBeNull());
-    return { page, data: store.data };
+    return { page, data: store.data, inputs };
   }
 
   afterEach(() => TestBed.resetTestingModule());
@@ -319,5 +346,193 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
 
     const again = await open({ [TOUR_SHOWN_KEY]: 'true' });
     expect(again.page.touring()).toBe(false);
+  });
+
+  describe('«Συνέχισε στο παρασκήνιο» (native IsonPlaybackService)', () => {
+    const onPhone = { available: true };
+
+    it('is offered on a phone only', async () => {
+      expect((await open()).page.backgroundAvailable).toBe(false);
+      expect((await open({}, undefined, onPhone)).page.backgroundAvailable).toBe(true);
+    });
+
+    it('hands every change to the service from the first moment, and leaving the page hands nothing over', async () => {
+      const { page, data } = await open({}, undefined, onPhone);
+      page.setInBackground(true);
+      expect(data['ison_in_background']).toBe('true');
+      expect(background.askNotificationsOnce).toHaveBeenCalled();
+      page.setDrone(true);
+      TestBed.tick();
+      expect(ison.hold).toHaveBeenLastCalledWith(null, 'CLEAN');
+      const sent = background.play.mock.lastCall![0];
+      expect(sent.modeKey).toBe('first');
+      expect(sent.choices[sent.index].label).toBe(page.isonState()!.held.phthong.label);
+      expect(sent.choices[sent.baseIndex].label).toBe(page.isonState()!.choices.base.label);
+      expect(sent.modeName).toBe(greek.mode_first);
+      expect(sent.texts.title).toBe(greek.eight_modes_ison_notification_title);
+      // Ordered by pitch, for the notification's −/+.
+      const pitches = sent.choices.map((choice) => choice.frequencyHz);
+      expect(pitches).toEqual([...pitches].sort((a, b) => a - b));
+
+      page.ionViewWillLeave();
+      TestBed.tick();
+      expect(background.stop).not.toHaveBeenCalled();
+
+      page.setDrone(false);
+      TestBed.tick();
+      expect(background.stop).toHaveBeenCalled();
+    });
+
+    it('follows −/+ and «Στάση» from the notification without sending them back', async () => {
+      const { page } = await open({ ison_in_background: 'true' }, undefined, onPhone);
+      page.setDrone(true);
+      TestBed.tick();
+      const sent = background.play.mock.lastCall![0];
+      background.play.mockClear();
+
+      const higher = sent.index + 1;
+      background.playing.set({ ...sent, index: higher });
+      TestBed.tick();
+      expect(page.isonState()!.held.phthong.label).toBe(sent.choices[higher].label);
+      expect(background.play).not.toHaveBeenCalled();
+
+      background.playing.set(null);
+      TestBed.tick();
+      expect(page.droneOn()).toBe(false);
+      expect(background.stop).not.toHaveBeenCalled();
+    });
+
+    it('plays the ison itself when the platform refuses the service', async () => {
+      const { page } = await open({ ison_in_background: 'true' }, undefined, onPhone);
+      page.setDrone(true);
+      TestBed.tick();
+      expect(ison.hold).toHaveBeenLastCalledWith(null, 'CLEAN');
+      // The service sounds it, then fails (a new timbre it cannot start).
+      background.playing.set(background.play.mock.lastCall![0]);
+      TestBed.tick();
+      background.refusals.next();
+      TestBed.tick();
+      expect(ison.hold).toHaveBeenLastCalledWith(page.isonState()!.held.frequencyHz, 'CLEAN');
+      // The refused service then reports silence as it goes: the ison stays on, here.
+      background.playing.set(null);
+      TestBed.tick();
+      expect(page.droneOn()).toBe(true);
+      expect(ison.hold).toHaveBeenLastCalledWith(page.isonState()!.held.frequencyHz, 'CLEAN');
+    });
+
+    it('falls silent again when the service sounds a later request after a refusal', async () => {
+      const { page } = await open({ ison_in_background: 'true' }, undefined, onPhone);
+      page.setDrone(true);
+      TestBed.tick();
+      const sent = background.play.mock.lastCall![0];
+      background.refusals.next();
+      TestBed.tick();
+      expect(ison.hold).toHaveBeenLastCalledWith(page.isonState()!.held.frequencyHz, 'CLEAN');
+      // A newer request the page had sent meanwhile starts after all.
+      background.playing.set({ ...sent });
+      TestBed.tick();
+      expect(ison.hold).toHaveBeenLastCalledWith(null, 'CLEAN');
+      expect(page.droneOn()).toBe(true);
+    });
+
+    it('opened over the ison in another language, sends it the words of the language shown', async () => {
+      const first = await open({ ison_in_background: 'true' }, 'second', onPhone);
+      first.page.setDrone(true);
+      TestBed.tick();
+      const shown = background.play.mock.lastCall![0];
+      const sounding = {
+        ...shown,
+        modeName: 'Second mode',
+        texts: { ...shown.texts, playing: 'Holds %1$s' },
+      };
+
+      const { page } = await open({ ison_in_background: 'true' }, undefined, { available: true, current: sounding });
+      TestBed.tick();
+      expect(page.droneOn()).toBe(true);
+      const sent = background.play.mock.lastCall![0];
+      expect(sent.index).toBe(sounding.index);
+      expect(sent.modeName).toBe(shown.modeName);
+      expect(sent.texts.playing).toBe(shown.texts.playing);
+    });
+
+    it('turned off, forgets the service and plays the ison here', async () => {
+      const { page, data } = await open({ ison_in_background: 'true' }, undefined, onPhone);
+      page.setDrone(true);
+      TestBed.tick();
+      page.setInBackground(false);
+      TestBed.tick();
+      expect(data['ison_in_background']).toBe('false');
+      expect(background.forget).toHaveBeenCalled();
+      expect(ison.hold).toHaveBeenLastCalledWith(page.isonState()!.held.frequencyHz, 'CLEAN');
+    });
+
+    it('opens over a sounding background ison on its mode and φθόγγος, with no tour and no echo', async () => {
+      const first = await open({ ison_in_background: 'true' }, 'second', onPhone);
+      first.page.setDrone(true);
+      TestBed.tick();
+      const sounding = { ...background.play.mock.lastCall![0], index: 0 };
+
+      const { page } = await open(
+        { ison_in_background: 'true', [VOICE_RANGE_OFFERED_KEY]: 'true', [TOUR_SHOWN_KEY]: 'false' },
+        undefined,
+        { available: true, current: sounding },
+      );
+      TestBed.tick();
+      expect(page.row().mode.key).toBe('second');
+      expect(page.droneOn()).toBe(true);
+      expect(page.isonState()!.held.phthong.label).toBe(sounding.choices[0].label);
+      expect(page.touring()).toBe(false);
+      expect(background.play).not.toHaveBeenCalled();
+    });
+
+    it('the shortcut «Ίσο» opens the last mode with the ison on its base, and no tour', async () => {
+      const { page } = await open(
+        { [SELECTED_MODE_KEY]: 'varys', [VOICE_RANGE_OFFERED_KEY]: 'true', [TOUR_SHOWN_KEY]: 'false' },
+        undefined,
+        { isonAt: ISON_AT_BASE },
+      );
+      TestBed.tick();
+      expect(page.row().mode.key).toBe('varys');
+      expect(page.droneOn()).toBe(true);
+      expect(page.isonChoice()).toBeNull();
+      expect(page.isonState()!.held.phthong.label).toBe(page.isonState()!.choices.base.label);
+      expect(page.touring()).toBe(false);
+    });
+
+    it('the shortcut «Ίσο» during a recording opens the page silent, and no tour', async () => {
+      const { page } = await open(
+        { [SELECTED_MODE_KEY]: 'varys', [VOICE_RANGE_OFFERED_KEY]: 'true', [TOUR_SHOWN_KEY]: 'false' },
+        undefined,
+        { openedAt: '1' },
+      );
+      TestBed.tick();
+      expect(page.row().mode.key).toBe('varys');
+      expect(page.droneOn()).toBe(false);
+      expect(page.touring()).toBe(false);
+    });
+
+    it('the shortcut «Ίσο» on a page already open moves the ison back to the base and sounds it', async () => {
+      const { page, inputs } = await open({ [SELECTED_MODE_KEY]: 'varys', [TOUR_SHOWN_KEY]: 'true' });
+      TestBed.tick();
+      const base = page.isonState()!.choices.base;
+      page.isonChoice.set(choiceAt(page.isonByPitch(), base, 1) ?? null);
+      expect(page.isonChoice()).not.toBeNull();
+      expect(page.droneOn()).toBe(false);
+      inputs.ison.set(ISON_AT_BASE);
+      inputs.opened.set('1');
+      TestBed.tick();
+      expect(page.row().mode.key).toBe('varys');
+      expect(page.droneOn()).toBe(true);
+      expect(page.isonChoice()).toBeNull();
+      expect(page.isonState()!.held.phthong.label).toBe(base.label);
+    });
+
+    it('«Αναπαραγωγή» opens the page sounding the same φθόγγος again', async () => {
+      const { page } = await open({ ison_in_background: 'true' }, 'first', { available: true, isonAt: '0' });
+      TestBed.tick();
+      expect(page.droneOn()).toBe(true);
+      expect(page.isonState()!.held.phthong.label).toBe(page.isonByPitch()[0].phthong.label);
+      expect(background.play.mock.lastCall![0].index).toBe(0);
+    });
   });
 });

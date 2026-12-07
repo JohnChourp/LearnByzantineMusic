@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The light palette's page ground (`LbmPalette.light.pageBg`), under the system bars (styles.xml). -->
+    <color name="lbm_page_ground">#F6F2EA</color>
+</resources>

@@ -19,8 +19,21 @@ final class IsonTone {
     private var vibratoPhase = 0.0
     private var sampleCounter = 0
 
-    /// Written from the main thread, read once per render on the audio thread.
-    var requestedHz: Double
+    /// Written from the main thread, read on the audio thread: under [requestLock], so the two never race.
+    var requestedHz: Double {
+        get {
+            os_unfair_lock_lock(&requestLock)
+            defer { os_unfair_lock_unlock(&requestLock) }
+            return requested
+        }
+        set {
+            os_unfair_lock_lock(&requestLock)
+            requested = newValue
+            os_unfair_lock_unlock(&requestLock)
+        }
+    }
+    private var requested: Double
+    private var requestLock = os_unfair_lock()
     private var currentHz: Double
     private var glideFromHz: Double
     private var glideToHz: Double
@@ -45,7 +58,7 @@ final class IsonTone {
         vibratoDepthCents = depth
         glideSamples = Int((sampleRate * 50 / 1000).rounded())
         attackSamples = max(1, Int((sampleRate * 12 / 1000).rounded()))
-        requestedHz = frequencyHz
+        requested = frequencyHz
         currentHz = frequencyHz
         glideFromHz = frequencyHz
         glideToHz = frequencyHz
@@ -63,10 +76,10 @@ final class IsonTone {
     /// The next sample, at the ison amplitude with its attack, for a player that mixes it with others:
     /// the touch tones fade one out under the next (`TouchTonePlayerPlugin`).
     func next() -> Double {
-        let requested = requestedHz
-        if requested != glideToHz {
+        let wanted = requestedHz
+        if wanted != glideToHz {
             glideFromHz = currentHz
-            glideToHz = requested
+            glideToHz = wanted
             glideSample = 0
         }
         let twoPi = 2 * Double.pi

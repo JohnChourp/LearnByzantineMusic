@@ -1,34 +1,8 @@
 import { Component, type OnDestroy, computed, inject, signal } from '@angular/core';
 import { App } from '@capacitor/app';
 import type { PluginListenerHandle } from '@capacitor/core';
-import { IonContent, IonIcon, NavController } from '@ionic/angular';
+import { IonContent, IonIcon, IonRippleEffect, NavController } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { addIcons } from 'ionicons';
-import {
-  body,
-  book,
-  calendar,
-  chevronDown,
-  chevronForward,
-  create,
-  ear,
-  informationCircle,
-  library,
-  mic,
-  musicalNote,
-  play,
-  pulse,
-  reader,
-  school,
-  search,
-  settings,
-  sparkles,
-  statsChart,
-  time,
-  timer,
-  trendingDown,
-  trendingUp,
-} from 'ionicons/icons';
 
 import { ComingSoon } from '../../coming-soon';
 import { LearningProgress } from '../../learning/learning-progress';
@@ -38,9 +12,11 @@ import { isLearningPathStep } from '../../logic/learning/learning-path';
 import type { PracticeSummary } from '../../logic/practice/practice-summary';
 import { TheoryNavigation } from '../../modes/theory-navigation';
 import { PracticeLogStore } from '../../practice/practice-log-store';
+import { registerMaterialIcons } from '../../theme/material-icons';
 import nativeApp from '../../theme/native-app.json';
 import { QUANTITY_VOICES } from '../showcase/showcase.page';
 
+import { footerVersion } from './footer-version';
 import { learningPathCard, practiceStatus, weeklyToneCard } from './home-cards';
 import { HOME_SECTIONS, type HomeTile } from './home-sections';
 
@@ -55,7 +31,7 @@ import { HOME_SECTIONS, type HomeTile } from './home-sections';
   selector: 'app-home',
   templateUrl: 'home.page.html',
   styleUrl: 'home.page.scss',
-  imports: [IonContent, IonIcon, TranslocoPipe],
+  imports: [IonContent, IonIcon, IonRippleEffect, TranslocoPipe],
 })
 export class HomePage implements OnDestroy {
   private readonly progress = inject(LearningProgress);
@@ -66,7 +42,8 @@ export class HomePage implements OnDestroy {
 
   readonly sections = HOME_SECTIONS;
   readonly voices = QUANTITY_VOICES;
-  readonly version = nativeApp.versionName;
+  /** Null until the build is known, so a debug build never shows the plain version first. */
+  readonly version = signal<string | null>(null);
 
   readonly completed = signal<ReadonlySet<string>>(new Set());
   /** Null hides the card: the home never fails over a date it cannot resolve. */
@@ -90,32 +67,14 @@ export class HomePage implements OnDestroy {
   private marks = 0;
 
   constructor() {
-    addIcons({
-      body,
-      book,
-      calendar,
-      chevronDown,
-      chevronForward,
-      create,
-      ear,
-      informationCircle,
-      library,
-      mic,
-      musicalNote,
-      play,
-      pulse,
-      reader,
-      school,
-      search,
-      settings,
-      sparkles,
-      statsChart,
-      time,
-      timer,
-      trendingDown,
-      trendingUp,
-    });
+    registerMaterialIcons();
     this.resume = App.addListener('resume', () => void this.refresh()).catch(() => null as never);
+    App.getInfo()
+      .then(
+        (info) => info.version,
+        () => null,
+      )
+      .then((appVersion) => this.version.set(footerVersion(nativeApp.versionName, appVersion)));
   }
 
   /** Ionic's `onResume` of a page: shown again after back. */

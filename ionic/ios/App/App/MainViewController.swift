@@ -14,5 +14,7 @@ class MainViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(DeviceVibratorPlugin())
         bridge?.registerPluginInstance(TouchTonePlayerPlugin())
         bridge?.registerPluginInstance(AudioRoutePlugin())
+        bridge?.registerPluginInstance(BackgroundIsonPlugin())
+        bridge?.registerPluginInstance(AppShortcutsPlugin())
     }
 }

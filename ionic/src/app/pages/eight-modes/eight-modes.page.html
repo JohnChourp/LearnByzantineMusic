@@ -2,7 +2,7 @@
   <app-lesson-hero
     heading="eight_modes_page_title"
     subheading="eight_modes_page_subtitle"
-    icon="library"
+    icon="md-library-music"
     menuLabel="eight_modes_navigation_menu_content_description"
     (menuClick)="openMenu()"
   />
@@ -35,6 +35,7 @@
       <h2 class="lbm-title-medium lesson-card__title">{{ 'eight_modes_selector_label' | transloco }}</h2>
       <p class="lbm-body-small lesson-text">{{ 'eight_modes_mode_selector_hint' | transloco }}</p>
       <button
+        #pickerField
         type="button"
         class="picker"
         data-testid="modes-picker"
@@ -46,13 +47,14 @@
           <span class="lbm-title-medium picker__name">{{ current.selectorName | transloco }}</span>
           <span class="lbm-body-small lesson-text">{{ current.selectorGenus | transloco }}</span>
         </span>
-        <ion-icon name="caret-down" aria-hidden="true"></ion-icon>
+        <ion-icon name="md-arrow-drop-down" aria-hidden="true"></ion-icon>
       </button>
       <ion-popover
-        class="modes-picker-popover"
-        size="cover"
+        class="lbm-dropdown-menu"
         [isOpen]="pickerOpen()"
         [event]="pickerEvent"
+        [showBackdrop]="false"
+        (willPresent)="placeMenu($event, pickerField)"
         (didDismiss)="pickerOpen.set(false)"
       >
         <ng-template>
@@ -87,7 +89,7 @@
     >
       <h2 class="lbm-title-medium lesson-card__title">{{ 'eight_modes_scale_card_title' | transloco }}</h2>
       <p class="hint">
-        <ion-icon name="hand-left" aria-hidden="true"></ion-icon>
+        <ion-icon name="md-touch-app" aria-hidden="true"></ion-icon>
         <span class="lbm-body-medium lesson-text">{{ 'eight_modes_scale_card_hint' | transloco }}</span>
       </p>
       <p
@@ -118,7 +120,14 @@
       data-tour="ison"
       [class.tour-target]="isTourStop('ison')"
     >
-      <app-ison-card [ison]="isonState()" [on]="droneOn()" (toggled)="setDrone($event)" (chosen)="chooseIson($event)" />
+      <app-ison-card
+        [ison]="isonState()"
+        [on]="droneOn()"
+        [background]="backgroundAvailable ? inBackground() : null"
+        (toggled)="setDrone($event)"
+        (chosen)="chooseIson($event)"
+        (backgroundChanged)="setInBackground($event)"
+      />
     </section>
 
     <section
@@ -160,11 +169,12 @@
         @for (option of timbres; track option.timbre) {
         <button
           type="button"
-          class="lbm-label-large lesson-chip timbres__chip"
+          class="lbm-label-large lesson-chip timbres__chip ion-activatable"
           data-testid="modes-timbre"
           [attr.aria-pressed]="option.timbre === timbre()"
           (click)="chooseTimbre(option.timbre)"
         >
+          <ion-ripple-effect></ion-ripple-effect>
           {{ option.label | transloco }}
         </button>
         }
@@ -180,21 +190,23 @@
         <span class="lbm-label-large shift__value" data-testid="modes-shift-value">{{ shiftText }}</span>
         <button
           type="button"
-          class="lbm-label-large shift__reset"
+          class="lbm-label-large shift__reset ion-activatable"
           data-testid="modes-shift-reset"
           (click)="resetShift()"
         >
-          <ion-icon name="refresh" aria-hidden="true"></ion-icon>
+          <ion-ripple-effect></ion-ripple-effect>
+          <ion-icon name="md-restore" aria-hidden="true"></ion-icon>
           {{ 'eight_modes_base_shift_reset' | transloco }}
         </button>
       </div>
       <ion-range
-        class="shift__slider"
+        class="lbm-slider lbm-slider--steps shift__slider"
         data-testid="modes-shift-slider"
         [min]="minShift"
         [max]="maxShift"
         [step]="1"
-        [snaps]="false"
+        [snaps]="true"
+        [ticks]="true"
         [value]="ownShift()"
         [attr.aria-label]="'eight_modes_base_shift_title' | transloco"
         [appRangeValueText]="shiftText"
