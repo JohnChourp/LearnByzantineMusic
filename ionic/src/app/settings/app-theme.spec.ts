@@ -1,3 +1,4 @@
+import { isSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { SystemBarsStyle } from '@capacitor/core';
 
@@ -73,7 +74,6 @@ describe('the theme choice', () => {
     expect(xmlScreenVariables('light')).toEqual({});
     expect(xmlScreenVariables('dark')).toEqual({});
     expect(xmlScreenVariables('high_contrast')).toEqual(paletteVariables(PALETTES.dark));
-    expect(xmlScreenVariables('high_contrast')['--lbm-page-bg']).toBe(PALETTES.dark.pageBg);
   });
 });
 
@@ -143,6 +143,8 @@ describe('AppTheme', () => {
     expect(root.style.colorScheme).toBe('dark');
     expect(root.style.backgroundColor).toBe('rgb(0, 0, 0)');
     expect(localStorage.getItem(PAGE_GROUND_HINT_KEY)).toBe(PALETTES.highContrast.pageBg);
+    // A signal, so a page on it follows a later change.
+    expect(isSignal(theme.mode)).toBe(true);
     expect(theme.mode()).toBe('high_contrast');
 
     theme.apply('light');

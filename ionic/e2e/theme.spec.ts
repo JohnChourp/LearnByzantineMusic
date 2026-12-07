@@ -1,4 +1,4 @@
-import { type Page, expect, test } from '@playwright/test';
+import { type Locator, type Page, expect, test } from '@playwright/test';
 
 import palettes from '../src/app/theme/palettes.json';
 
@@ -14,13 +14,13 @@ function rgbOf(hex: string): string {
   return `rgb(${r}, ${g}, ${b})`;
 }
 
-/** The colour a content area ([selector], the home's by default) is actually painted with. */
-async function contentBackground(page: Page, selector = 'ion-content'): Promise<string> {
-  return page.evaluate((query) => {
-    const content = document.querySelector(query);
+/** The colour the home's content area is actually painted with. */
+async function contentBackground(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const content = document.querySelector('ion-content');
     const painted = content?.shadowRoot?.querySelector('#background-content');
     return painted ? getComputedStyle(painted).backgroundColor : 'no content';
-  }, selector);
+  });
 }
 
 for (const [mode, palette, htmlClass] of [
@@ -69,15 +69,10 @@ test('«Όπως η συσκευή» of an older version becomes, once, what the
   await expect(page.locator('html')).toHaveClass(/lbm-theme-dark/);
 });
 
-test("a dark theme starts on its own ground, under the night framework's language dialog", async ({ page }) => {
-  // The first launch's language dialog, in the dark theme: the framework dialog of `Theme.Material`'s night.
+test('a dark theme starts on its own ground, its first dialog focused without a ring', async ({ page }) => {
   await page.addInitScript((prefix) => localStorage.setItem(`${prefix}app_theme_mode`, 'dark'), PREFIX);
   await page.goto('/');
   const selection = page.locator('ion-alert.lbm-language-selection');
-  await expect(selection.locator('.alert-wrapper')).toHaveCSS('background-color', rgbOf(NIGHT_FRAMEWORK.ground));
-  await expect(selection.locator('.alert-title')).toHaveCSS('color', rgbOf(NIGHT_FRAMEWORK.text));
-  await expect(selection.locator('.alert-message')).toHaveCSS('color', rgbOf(NIGHT_FRAMEWORK.text));
-  await expect(selection.locator('.alert-button').first()).toHaveCSS('color', rgbOf(NIGHT_FRAMEWORK.accent));
   // Focused for screen readers, as Ionic does, without the ring the native dialog does not have.
   await expect(selection.locator('.alert-wrapper')).toBeFocused();
   await expect(selection.locator('.alert-wrapper')).toHaveCSS('outline-style', 'none');
@@ -89,6 +84,26 @@ test("a dark theme starts on its own ground, under the night framework's languag
   await page.reload();
   await expect(page.locator('html')).toHaveCSS('background-color', rgbOf(palettes.dark.pageBg));
 });
+
+type Framework = typeof LIGHT_FRAMEWORK | typeof NIGHT_FRAMEWORK;
+
+/** [alert]'s ground, title, message and every button in the colours of [framework]. */
+async function expectFrameworkColours(alert: Locator, framework: Framework): Promise<void> {
+  await expect(alert.locator('.alert-wrapper')).toHaveCSS('background-color', rgbOf(framework.ground));
+  await expect(alert.locator('.alert-title')).toHaveCSS('color', rgbOf(framework.text));
+  await expect(alert.locator('.alert-message')).toHaveCSS('color', rgbOf(framework.text));
+  for (const button of await alert.locator('.alert-button').all()) {
+    await expect(button).toHaveCSS('color', rgbOf(framework.accent));
+  }
+}
+
+/** The colour an `ion-content` is actually painted with, once it has drawn. */
+function painted(content: Locator): Promise<string> {
+  return content.evaluate((element) => {
+    const ground = element.shadowRoot?.querySelector('#background-content');
+    return ground ? getComputedStyle(ground).backgroundColor : 'not drawn';
+  });
+}
 
 /** Opens the home with [mode] saved and the language already chosen. */
 async function openHome(page: Page, mode: string): Promise<void> {
@@ -103,63 +118,107 @@ async function openHome(page: Page, mode: string): Promise<void> {
   await expect(page.getByTestId('home-search')).toBeVisible();
 }
 
-for (const [mode, palette, framework] of [
-  ['light', palettes.light, LIGHT_FRAMEWORK],
-  ['dark', palettes.dark, NIGHT_FRAMEWORK],
-  ['high_contrast', palettes.highContrast, NIGHT_FRAMEWORK],
+/** Presents an alert named [name], of [cssClass], with an empty text box when [input], and returns it. */
+async function presentAlert(page: Page, name: string, cssClass: string, input: boolean): Promise<Locator> {
+  await page.evaluate(
+    async ([testId, css, withInput]) => {
+      type Alert = HTMLElement & { present(): Promise<void> };
+      const alert: Alert = Object.assign(document.createElement('ion-alert') as Alert, {
+        header: 'Νέος φάκελος',
+        message: 'Όνομα:',
+        cssClass: css,
+        inputs: withInput ? [{ type: 'text', value: '', placeholder: 'Όνομα φακέλου' }] : [],
+        buttons: [{ text: 'Ακύρωση', role: 'cancel' }, { text: 'Δημιουργία' }],
+      });
+      alert.dataset['testid'] = testId;
+      document.body.append(alert);
+      await alert.present();
+    },
+    [name, cssClass, input] as const,
+  );
+  return page.getByTestId(name);
+}
+
+for (const [mode, palette, framework, xml] of [
+  ['light', palettes.light, LIGHT_FRAMEWORK, palettes.light],
+  ['dark', palettes.dark, NIGHT_FRAMEWORK, palettes.dark],
+  // Natively the XML colours have no high-contrast set: those screens keep the dark palette.
+  ['high_contrast', palettes.highContrast, NIGHT_FRAMEWORK, palettes.dark],
 ] as const) {
-  test(`in the ${mode} theme the framework dialogs are the framework's, the others the palette's`, async ({ page }) => {
+  test(`in the ${mode} theme both language dialogs are the framework's`, async ({ page }) => {
+    await page.addInitScript(
+      ([prefix, saved]) => localStorage.setItem(`${prefix}app_theme_mode`, saved),
+      [PREFIX, mode],
+    );
+    await page.goto('/');
+    const selection = page.locator('ion-alert.lbm-language-selection');
+    await expectFrameworkColours(selection, framework);
+    await selection.getByRole('button', { name: 'English' }).click();
+    await expectFrameworkColours(page.locator('ion-alert.lbm-language-confirmation'), framework);
+  });
+
+  test(`in the ${mode} theme the recordings' dialogs are the framework's, the others the palette's`, async ({
+    page,
+  }) => {
     await openHome(page, mode);
-    // One of the recordings' framework dialogs, with its text box, and a plain one (a Compose dialog natively).
-    for (const cssClass of ['lbm-framework-dialog lbm-framework-dialog--text', '']) {
-      await page.evaluate(async (css) => {
-        type Alert = HTMLElement & { present(): Promise<void> };
-        const alert: Alert = Object.assign(document.createElement('ion-alert') as Alert, {
-          header: 'Μετονομασία',
-          message: 'Νέο όνομα:',
-          cssClass: css,
-          inputs: css ? [{ type: 'text', value: 'Ηχογράφηση' }] : [],
-          buttons: [{ text: 'Ακύρωση', role: 'cancel' }, { text: 'Μετονομασία' }],
-        });
-        document.body.append(alert);
-        await alert.present();
-      }, cssClass);
-      const alert = page.locator('ion-alert').last();
-      const [ground, text, accent] = cssClass
-        ? [framework.ground, framework.text, framework.accent]
-        : [palette.surface, palette.textPrimary, palette.brown];
-      await expect(alert.locator('.alert-wrapper')).toHaveCSS('background-color', rgbOf(ground));
-      await expect(alert.locator('.alert-title')).toHaveCSS('color', rgbOf(text));
-      await expect(alert.locator('.alert-button').first()).toHaveCSS('color', rgbOf(accent));
-      if (cssClass) {
-        await expect(alert.locator('.alert-message')).toHaveCSS('color', rgbOf(text));
+    // The recordings' framework dialog, without and with its text box (`FRAMEWORK_DIALOG`, `FRAMEWORK_TEXT_DIALOG`).
+    for (const [cssClass, input] of [
+      ['lbm-framework-dialog', false],
+      ['lbm-framework-dialog lbm-framework-dialog--text', true],
+    ] as const) {
+      const alert = await presentAlert(page, input ? 'framework-text' : 'framework', cssClass, input);
+      await expectFrameworkColours(alert, framework);
+      if (input) {
         const field = alert.locator('.alert-input');
-        await expect(field).toHaveCSS('color', rgbOf(text));
         await expect(field).toHaveCSS('border-bottom-color', rgbOf(framework.hint));
-        await field.focus();
-        await expect(field).toHaveCSS('border-bottom-color', rgbOf(accent));
+        expect(await field.evaluate((element) => getComputedStyle(element, '::placeholder').color)).toBe(
+          rgbOf(framework.hint),
+        );
+        await field.fill('Ηχογραφήσεις');
+        await expect(field).toHaveCSS('color', rgbOf(framework.text));
+        await expect(field).toBeFocused();
+        await expect(field).toHaveCSS('border-bottom-color', rgbOf(framework.accent));
       }
       await alert.evaluate(async (element) => {
         await (element as HTMLElement & { dismiss(): Promise<boolean> }).dismiss();
         element.remove();
       });
     }
+    // A plain alert (a Compose dialog natively) keeps the palette.
+    const plain = await presentAlert(page, 'plain', '', false);
+    await expect(plain.locator('.alert-wrapper')).toHaveCSS('background-color', rgbOf(palette.surface));
+    await expect(plain.locator('.alert-title')).toHaveCSS('color', rgbOf(palette.textPrimary));
+    await expect(plain.locator('.alert-button').first()).toHaveCSS('color', rgbOf(palette.brown));
+  });
+
+  test(`in the ${mode} theme the pages menu and the theory page are on the native XML colours`, async ({ page }) => {
+    await openHome(page, mode);
+    const menuOn = async () => {
+      const menu = page.locator('ion-modal.lbm-pages-menu').last();
+      await expect(menu.locator('.pages-menu__title')).toHaveCSS('color', rgbOf(xml.textPrimary));
+      await expect.poll(() => painted(menu.locator('ion-content'))).toBe(rgbOf(xml.surface));
+    };
+    await page.getByTestId('home-search').click();
+    await menuOn();
+    await page.getByTestId('pages-menu-row-trochos').click();
+
+    // The page on top: during a transition the one under it is still there.
+    const shown = page.locator('app-theory-topic').last();
+    const pageOn = async (title: string) => {
+      await expect(shown.getByTestId('theory-topic-title')).toHaveText(title);
+      await expect(shown.getByTestId('theory-topic-title')).toHaveCSS('color', rgbOf(xml.textPrimary));
+      await expect.poll(() => painted(shown.locator('ion-content'))).toBe(rgbOf(xml.pageBg));
+    };
+    await pageOn('Τροχός');
+    // A link one level deeper and back: both pages, the one shown again too.
+    await shown.getByTestId('theory-topic-body').locator('[data-topic=pentachord_trochos]').click();
+    await pageOn('Το πεντάχορδον σύστημα ή τροχός');
+    await shown.getByTestId('theory-topic-back').click();
+    await pageOn('Τροχός');
+    // The menu opened from the theory page.
+    await shown.getByTestId('theory-topic-menu').click();
+    await menuOn();
+    // The rest of the app, and the system bars' ground, stay on the theme's own palette.
+    await expect(page.locator('html')).toHaveCSS('background-color', rgbOf(palette.pageBg));
   });
 }
-
-test('under high contrast the pages menu and the theory page keep the dark palette, as native', async ({ page }) => {
-  await openHome(page, 'high_contrast');
-  await page.getByTestId('home-search').click();
-  const menu = page.locator('ion-modal.lbm-pages-menu');
-  await expect(menu.locator('.modal-wrapper')).toHaveCSS('background-color', rgbOf(NIGHT_FRAMEWORK.ground));
-  await expect(menu.locator('.pages-menu__title')).toHaveCSS('color', rgbOf(palettes.dark.textPrimary));
-  expect(await contentBackground(page, 'ion-modal.lbm-pages-menu ion-content')).toBe(rgbOf(palettes.dark.surface));
-
-  await page.getByTestId('pages-menu-row-trochos').click();
-  const shown = page.locator('app-theory-topic').last();
-  await expect(shown.getByTestId('theory-topic-title')).toHaveText('Τροχός');
-  await expect(shown.getByTestId('theory-topic-title')).toHaveCSS('color', rgbOf(palettes.dark.textPrimary));
-  expect(await contentBackground(page, 'app-theory-topic:last-of-type ion-content')).toBe(rgbOf(palettes.dark.pageBg));
-  // The rest of the app, and the system bars' ground, stay high contrast, as natively.
-  await expect(page.locator('html')).toHaveCSS('background-color', rgbOf(palettes.highContrast.pageBg));
-});
