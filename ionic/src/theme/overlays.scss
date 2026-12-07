@@ -24,14 +24,26 @@ ion-alert .alert-wrapper:focus {
 
 // The pages menu (`EightModesNavigation.showMenu`): a window of 94 % × 82 % of the screen, whose framework dialog
 // background is inset 16 dp on each side, so the card itself is 32 px narrower and shorter (374 dp wide on a 432 dp
-// phone, measured on the native app, 07 re-check), with 18 px corners and the card's border.
+// phone, measured on the native app, 07 re-check). That background (`dialog_background_material` of `Theme.Material`)
+// shows at the corners: 2 dp corners in the dialog theme's `colorBackground`, white, or #424242 under `values-night`,
+// which the dark and high-contrast themes are natively. The app's card lies on it with 18 px corners and its border,
+// and the screen is dimmed by 60 % (`backgroundDimAmount`), as measured on the native app.
 ion-modal.lbm-pages-menu {
   --width: calc(94% - 32px);
   --height: calc(82% - 32px);
-  --border-radius: 18px;
-  --border-width: 1px;
-  --border-style: solid;
-  --border-color: var(--lbm-outline);
+  --border-radius: 2px;
+  --background: #fff;
+  --backdrop-opacity: 0.6;
+
+  ion-content {
+    overflow: hidden;
+    border: 1px solid var(--lbm-outline);
+    border-radius: 18px;
+  }
+}
+
+:root:is(.lbm-theme-dark, .lbm-theme-high-contrast) ion-modal.lbm-pages-menu {
+  --background: #424242;
 }
 
 // The native framework `AlertDialog`'s frame, which the language dialogs and the recordings' dialogs are natively

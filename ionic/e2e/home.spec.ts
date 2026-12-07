@@ -58,6 +58,14 @@ test('the theory search finds a page, opens it lit, stars it and follows its lin
   await expect(search).toHaveAttribute('inputmode', 'none');
   await search.click();
   await expect(search).toHaveAttribute('inputmode', 'text');
+  // Native's frame: the framework dialog's white ground with 2 px corners, the card's 18 px corners on it, 60 % dim.
+  const menu = page.locator('ion-modal.lbm-pages-menu');
+  await expect(menu.locator('.modal-wrapper')).toHaveCSS('border-radius', '2px');
+  await expect(menu.locator('.modal-wrapper')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(menu.locator('ion-content')).toHaveCSS('border-radius', '18px');
+  expect(
+    await menu.evaluate((element) => getComputedStyle(element).getPropertyValue('--backdrop-opacity').trim()),
+  ).toBe('0.6');
   await expect(page.locator('.pages-menu__row')).toHaveCount(8);
 
   await search.fill('ζζζ');
