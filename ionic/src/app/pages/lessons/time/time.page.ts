@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, type OnDestroy, inject, signal } fr
 import { IonContent, IonIcon } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
-import { arrowForward, play, stop, time } from 'ionicons/icons';
+import { arrowForward, play, stop } from 'ionicons/icons';
 
 import { MetronomePrefs } from '../../../audio/metronome-prefs';
 import { TimeExamplePlayer } from '../../../audio/time-example-player';
@@ -24,6 +24,7 @@ import {
   timeTileWidth,
 } from '../../../logic/theory/time-characters';
 import { equationCues, exampleTempo, rhythmBeatCount, rowCues } from '../../../logic/theory/time-example-playback';
+import { registerMaterialIcons } from '../../../theme/material-icons';
 
 /**
  * The reveal of each equation's «=» and reading, as the native tween: 260 ms and 150 more for each term after the «=».
@@ -78,7 +79,8 @@ export class TimePage implements OnDestroy {
   };
 
   constructor() {
-    addIcons({ arrowForward, play, stop, time });
+    addIcons({ arrowForward, play, stop });
+    registerMaterialIcons();
     document.addEventListener('visibilitychange', this.visibilityChanged);
   }
 

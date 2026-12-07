@@ -234,8 +234,16 @@ public class BackgroundIsonPlugin: CAPPlugin, CAPBridgedPlugin {
         timeUp = nil
         request = nil
         stopEngine()
+        releaseSession()
         if let last { showOnLockScreen(last, playing: false) }
         publish()
+    }
+
+    /// Hands the session back to the music the ison interrupted, as the touch tones do when they close, unless
+    /// the page's own ison or the touch tones still sound through it.
+    private func releaseSession() {
+        guard !IsonPlayerPlugin.isSounding, !TouchTonePlayerPlugin.isOpen else { return }
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 
     private func stopEngine() {

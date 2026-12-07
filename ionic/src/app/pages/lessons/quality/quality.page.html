@@ -1,5 +1,5 @@
 <ion-content class="lesson-page">
-  <app-lesson-hero heading="quality" subheading="quality_subtitle" icon="sparkles" />
+  <app-lesson-hero heading="quality" subheading="quality_subtitle" icon="md-auto-awesome" />
 
   <div class="lesson-column">
     <section class="lesson-card lesson-appear" style="--appear-delay: 60ms">
@@ -74,15 +74,21 @@
       </div>
       } @if (sign.neume === 'ENDOFONON') {
       <div class="nasal" data-testid="quality-nasal-hint">
-        <ion-icon name="mic" aria-hidden="true"></ion-icon>
+        <ion-icon name="md-record-voice-over" aria-hidden="true"></ion-icon>
         <div>
           <p class="lbm-label-large nasal__title">{{ 'quality_intercom_hint_title' | transloco }}</p>
           <p class="lbm-body-medium lesson-text">{{ 'quality_intercom_hint_body' | transloco }}</p>
         </div>
       </div>
       } @if (replayable(sign)) {
-      <button type="button" class="lbm-label-large replay" data-testid="quality-replay" (click)="replay(i)">
-        <ion-icon name="refresh" aria-hidden="true"></ion-icon>{{ 'quality_replay' | transloco }}
+      <button
+        type="button"
+        class="lbm-label-large replay ion-activatable"
+        data-testid="quality-replay"
+        (click)="replay(i)"
+      >
+        <ion-ripple-effect></ion-ripple-effect>
+        <ion-icon name="md-replay" aria-hidden="true"></ion-icon>{{ 'quality_replay' | transloco }}
       </button>
       }
     </section>
@@ -91,7 +97,7 @@
     <section class="lesson-card lesson-appear" style="--appear-delay: 660ms">
       <h2 class="lbm-title-medium lesson-card__title">{{ 'quality_tip_title' | transloco }}</h2>
       <p class="tip">
-        <ion-icon name="sparkles" aria-hidden="true"></ion-icon>
+        <ion-icon name="md-auto-awesome" aria-hidden="true"></ion-icon>
         <span class="lbm-body-medium lesson-text">{{ 'quality_tip_body' | transloco }}</span>
       </p>
     </section>

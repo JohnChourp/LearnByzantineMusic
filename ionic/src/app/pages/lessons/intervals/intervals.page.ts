@@ -1,9 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { IonContent, IonIcon } from '@ionic/angular';
+import { IonContent, IonIcon, IonRippleEffect } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { addIcons } from 'ionicons';
-import { refresh, sparkles, trendingDown, trendingUp } from 'ionicons/icons';
 
 import { LessonHeroComponent } from '../../../lessons/lesson-hero.component';
 import { NeumeStackComponent } from '../../../lessons/neume-stack.component';
@@ -18,6 +16,7 @@ import {
 import { NEUMES, NEUME_KIND_DESCRIPTION, type Neume, neumeNameKey } from '../../../logic/theory/neume';
 import type { NeumeForm } from '../../../logic/theory/neume-form';
 import drawables from '../../../theme/drawables.json';
+import { registerMaterialIcons } from '../../../theme/material-icons';
 
 /** A rung of the ladder, 44 px, as the native `RUNG_HEIGHT`. */
 export const RUNG_PX = 44;
@@ -31,7 +30,7 @@ export const RUNG_PX = 44;
 @Component({
   selector: 'app-intervals',
   standalone: true,
-  imports: [IonContent, IonIcon, TranslocoPipe, LessonHeroComponent, NeumeStackComponent],
+  imports: [IonContent, IonIcon, IonRippleEffect, TranslocoPipe, LessonHeroComponent, NeumeStackComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './intervals.page.html',
   styleUrl: './intervals.page.scss',
@@ -55,7 +54,7 @@ export class IntervalsPage {
   private stopTween: () => void = () => undefined;
 
   constructor() {
-    addIcons({ refresh, sparkles, trendingDown, trendingUp });
+    registerMaterialIcons();
     inject(DestroyRef).onDestroy(() => this.stopTween());
     this.run();
   }

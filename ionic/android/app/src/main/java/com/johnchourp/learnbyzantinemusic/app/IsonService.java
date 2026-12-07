@@ -196,7 +196,12 @@ public class IsonService extends Service {
     private void goForeground() {
         NotificationManager manager = getSystemService(NotificationManager.class);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && manager.getNotificationChannel(CHANNEL_ID) == null) {
-            manager.createNotificationChannel(new NotificationChannel(CHANNEL_ID, "Ισοκράτημα", NotificationManager.IMPORTANCE_LOW));
+            // The channel BackgroundIsonService also posts on: silent, as every native channel, whichever creates it.
+            NotificationChannel channel = new NotificationChannel(CHANNEL_ID, "Ισοκράτημα", NotificationManager.IMPORTANCE_LOW);
+            channel.setShowBadge(false);
+            channel.setSound(null, null);
+            channel.enableVibration(false);
+            manager.createNotificationChannel(channel);
         }
         Intent stop = new Intent(this, IsonService.class).setAction(ACTION_STOP);
         PendingIntent stopIntent = PendingIntent.getService(this, 0, stop, PendingIntent.FLAG_IMMUTABLE);

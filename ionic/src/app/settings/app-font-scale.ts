@@ -36,6 +36,37 @@ export function fontStepToScale(step: number): number {
   return FONT_SCALES[normalizeFontStep(step)];
 }
 
+/**
+ * Android 14's non-linear font scaling (`FontScaleConverterFactory`, android-36.1 sources), which the native app gets
+ * from the platform: above 1.04× large letters grow less than small ones, so a title keeps to one line. Only the
+ * scales the steps reach have their table here; the others scale linearly, as the platform does at 1× and below.
+ */
+const CURVE_SP: readonly number[] = [8, 10, 12, 14, 18, 20, 24, 30, 100];
+const CURVES: Readonly<Record<number, readonly number[]>> = {
+  1.1: [8.8, 11, 13.2, 15.6, 19.2, 21.2, 24.8, 30, 100],
+  1.2: [9.6, 12, 14.4, 17.2, 20.4, 22.4, 25.6, 30, 100],
+};
+
+/** `FontScaleConverterImpl.convertSpToDp`: a straight line between the table's points, from 0 below its first. */
+export function spToPx(sp: number, scale: number, nonLinear = true): number {
+  const curve = nonLinear ? CURVES[scale] : undefined;
+  if (!curve) return sp * scale;
+  const last = CURVE_SP.length - 1;
+  if (sp >= CURVE_SP[last]) return (sp * curve[last]) / CURVE_SP[last];
+  const upper = CURVE_SP.findIndex((it) => it >= sp);
+  const [fromSp, fromPx] = upper === 0 ? [0, 0] : [CURVE_SP[upper - 1], curve[upper - 1]];
+  return fromPx + ((sp - fromSp) * (curve[upper] - fromPx)) / (CURVE_SP[upper] - fromSp);
+}
+
+/** The native app has the curves from Android 14 on, so an older Android scales linearly; iOS follows Android 14. */
+export function usesNonLinearFontScaling(userAgent: string): boolean {
+  const android = /Android (\d+)/.exec(userAgent);
+  return !android || Number(android[1]) >= 14;
+}
+
+/** The sp sizes the styles use, each as `--lbm-sp-<size>` (`theme/typography.scss`). */
+export const STYLED_SP_SIZES: readonly number[] = Array.from({ length: 33 }, (_, i) => i + 8);
+
 @Injectable({ providedIn: 'root' })
 export class AppFontScale {
   private readonly document = inject(DOCUMENT);
@@ -66,8 +97,15 @@ export class AppFontScale {
     return step;
   }
 
-  /** Sizes every rem on the page by [step]. */
+  /** Sizes every rem on the page by [step], and each styled sp size by the platform's curve (`spToPx`). */
   apply(step: number): void {
-    this.document.documentElement.style.fontSize = `${BASE_FONT_SIZE_PX * fontStepToScale(step)}px`;
+    const scale = fontStepToScale(step);
+    const nonLinear = usesNonLinearFontScaling(this.document.defaultView?.navigator.userAgent ?? '');
+    const px = (sp: number) => `${Math.round(spToPx(sp, scale, nonLinear) * 100) / 100}px`;
+    const root = this.document.documentElement.style;
+    root.fontSize = px(BASE_FONT_SIZE_PX);
+    for (const sp of STYLED_SP_SIZES) {
+      root.setProperty(`--lbm-sp-${sp}`, px(sp));
+    }
   }
 }

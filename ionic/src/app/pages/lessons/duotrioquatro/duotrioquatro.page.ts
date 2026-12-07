@@ -1,12 +1,11 @@
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
-import { IonContent, IonIcon } from '@ionic/angular';
+import { IonContent, IonIcon, IonRippleEffect } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { addIcons } from 'ionicons';
-import { sparkles, stopwatch } from 'ionicons/icons';
 
 import { BEAT_GROUPINGS, type BeatGrouping } from '../../../audio/metronome-beats';
 import { LessonHeroComponent } from '../../../lessons/lesson-hero.component';
 import drawables from '../../../theme/drawables.json';
+import { registerMaterialIcons } from '../../../theme/material-icons';
 
 import { BeatPulseComponent } from './beat-pulse.component';
 
@@ -18,7 +17,7 @@ import { BeatPulseComponent } from './beat-pulse.component';
 @Component({
   selector: 'app-duotrioquatro',
   standalone: true,
-  imports: [IonContent, IonIcon, TranslocoPipe, LessonHeroComponent, BeatPulseComponent],
+  imports: [IonContent, IonIcon, IonRippleEffect, TranslocoPipe, LessonHeroComponent, BeatPulseComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './duotrioquatro.page.html',
   styleUrl: './duotrioquatro.page.scss',
@@ -30,7 +29,7 @@ export class DuotrioquatroPage {
   private readonly pulse = viewChild(BeatPulseComponent);
 
   constructor() {
-    addIcons({ sparkles, stopwatch });
+    registerMaterialIcons();
   }
 
   /** Leaving the page stops the metronome: nothing ticks or buzzes in the background. */

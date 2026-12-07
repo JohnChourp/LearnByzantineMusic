@@ -13,6 +13,9 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
+        <!-- The ground under the system bars where Capacitor embeds the WebView below them (WebView before
+             Chromium 140): the page's colour, as the native BaseActivity paints the bars (ClickUp 1amndjntq9b). -->
+        <item name="android:windowBackground">@color/lbm_page_ground</item>
     </style>
 
 

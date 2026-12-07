@@ -1,13 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { NavController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
+import { of, throwError } from 'rxjs';
 
 import type { AppShortcutsPlugin } from '../audio/native/app-shortcuts';
 import type { RecorderPhase } from '../audio/native/recorder';
 import { EIGHT_MODES_ROUTE, ISON_AT_BASE } from '../learning/lesson-screens';
 import { AppRecordings } from '../recordings/app-recordings';
 
-import { AppShortcuts, ISON_SHORTCUT, NEW_RECORDING_SHORTCUT } from './app-shortcuts';
+import { AppShortcuts, ISON_SHORTCUT, NEW_RECORDING_SHORTCUT, shortcutLanguage } from './app-shortcuts';
 
 describe('AppShortcuts', () => {
   function setUp(
@@ -28,7 +29,11 @@ describe('AppShortcuts', () => {
       }),
     };
     const nav = { navigateForward: vi.fn(() => Promise.resolve(true)) };
-    const transloco = { translate: (key: string) => `«${key}»` };
+    const transloco = {
+      load: vi.fn(() => of({})),
+      getActiveLang: () => 'el',
+      translate: (key: string, _params: unknown, lang: string) => `«${key}:${lang}»`,
+    };
     const recordings = { available: true, plugin: { getState: () => Promise.resolve({ phase }) } };
     TestBed.configureTestingModule({
       providers: [
@@ -45,20 +50,49 @@ describe('AppShortcuts', () => {
 
   afterEach(() => TestBed.resetTestingModule());
 
-  it('publishes «Νέα ηχογράφηση» then «Ίσο», with the native ids, in the language shown', () => {
+  it('publishes «Νέα ηχογράφηση» then «Ίσο», with the native ids, in the device’s language', async () => {
+    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['el-GR']);
     const { service, native } = setUp();
     service.connect();
+    await vi.waitFor(() => expect(native.publish).toHaveBeenCalled());
     expect(native.publish).toHaveBeenCalledWith({
       items: [
         {
           id: 'new_recording',
-          shortLabel: '«shortcut_new_recording_short»',
-          longLabel: '«shortcut_new_recording_long»',
+          shortLabel: '«shortcut_new_recording_short:el»',
+          longLabel: '«shortcut_new_recording_long:el»',
           symbol: 'mic',
         },
-        { id: 'ison', shortLabel: '«shortcut_ison_short»', longLabel: '«shortcut_ison_long»', symbol: 'music.note' },
+        {
+          id: 'ison',
+          shortLabel: '«shortcut_ison_short:el»',
+          longLabel: '«shortcut_ison_long:el»',
+          symbol: 'music.note',
+        },
       ],
     });
+    vi.restoreAllMocks();
+  });
+
+  it('publishes them in the language shown when the device language’s strings cannot be read', async () => {
+    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['en-US']);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const { service, native } = setUp();
+    const transloco = TestBed.inject(TranslocoService) as unknown as { load: ReturnType<typeof vi.fn> };
+    transloco.load.mockReturnValueOnce(throwError(() => new Error('chunk failed')));
+    service.connect();
+    await vi.waitFor(() => expect(native.publish).toHaveBeenCalled());
+    const [{ items }] = native.publish.mock.calls[0] as unknown as [{ items: { shortLabel: string }[] }];
+    expect(items.map((it) => it.shortLabel)).toEqual(['«shortcut_new_recording_short:el»', '«shortcut_ison_short:el»']);
+    vi.restoreAllMocks();
+  });
+
+  it('labels the shortcuts as Android picks the native strings: English wherever the device lists it', () => {
+    expect(shortcutLanguage(['en-US'])).toBe('en');
+    expect(shortcutLanguage(['el-GR', 'en-GB'])).toBe('en');
+    expect(shortcutLanguage(['el-GR'])).toBe('el');
+    expect(shortcutLanguage(['de-DE'])).toBe('el');
+    expect(shortcutLanguage([])).toBe('el');
   });
 
   it('«Ίσο» opens «8 Ήχοι» sounding the ison on its base, as a new opening', async () => {

@@ -63,10 +63,17 @@ export class TheoryNavigation {
       cssClass: 'lbm-pages-menu',
     });
     await modal.present();
-    // The native dialog's `requestFocus`, in a browser only. In the app's WebView a field focused in code opens the
-    // keyboard at the next touch, and that first tap on a row lands under it instead (review of PR 210).
-    if (!Capacitor.isNativePlatform()) {
-      requestAnimationFrame(() => modal.querySelector<HTMLInputElement>('input')?.focus());
+    // The native dialog's `requestFocus`: the cursor in the field, the keyboard down until it is tapped. In the app's
+    // WebView a field focused in code opens the keyboard at the next touch, and that first tap on a row landed under
+    // it (review of PR 210), so a first touch anywhere else takes the focus away before its tap.
+    const field = modal.querySelector<HTMLInputElement>('input');
+    requestAnimationFrame(() => field?.focus());
+    if (field && Capacitor.isNativePlatform()) {
+      const blurOnFirstTouch = (event: PointerEvent) => {
+        modal.removeEventListener('pointerdown', blurOnFirstTouch, true);
+        if (event.target !== field) field.blur();
+      };
+      modal.addEventListener('pointerdown', blurOnFirstTouch, true);
     }
     const { data, role } = await modal.onDidDismiss<PagesMenuChoice>();
     if (role !== 'choose' || !data) return;
