@@ -194,6 +194,8 @@ for (const [mode, palette, framework, xml] of [
     await openHome(page, mode);
     const menuOn = async () => {
       const menu = page.locator('ion-modal.lbm-pages-menu').last();
+      // The framework dialog's frame at the corners, white or the night's #424242.
+      await expect(menu.locator('.modal-wrapper')).toHaveCSS('background-color', rgbOf(framework.ground));
       await expect(menu.locator('.pages-menu__title')).toHaveCSS('color', rgbOf(xml.textPrimary));
       await expect.poll(() => painted(menu.locator('ion-content'))).toBe(rgbOf(xml.surface));
     };
@@ -220,7 +222,7 @@ for (const [mode, palette, framework, xml] of [
     // Its own page's row closes it and stays.
     await page.getByTestId('pages-menu-row-trochos').click();
     await expect(page.locator('ion-modal')).toHaveCount(0);
-    // The rest of the app, and the system bars' ground, stay on the theme's own palette.
+    // The rest of the app stays on the theme's own palette: the window's ground (under the navigation bar) and the home.
     await expect(page.locator('html')).toHaveCSS('background-color', rgbOf(palette.pageBg));
     await shown.getByTestId('theory-topic-back').click();
     const home = page.locator('app-home');
