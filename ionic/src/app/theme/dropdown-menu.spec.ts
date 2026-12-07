@@ -31,6 +31,14 @@ describe('dropdownMenuPosition', () => {
     expect(dropdownMenuPosition(field(380), mid, WINDOW)).toEqual({ left: 37, top: 24 + 106 });
   });
 
+  it('counts the top margin from the top of the screen, as the native popup does (the «Ίσον σε» menu on the phone)', () => {
+    // motorola edge 40 neo at ×1.2: field top 481.6, menu 422 tall, status bar 41.6, nav bar 19.2. Native opens it
+    // above (481.6 - 422 = 59.6 ≥ 48); measured from under the status bar it would not fit and would cover the field.
+    const phone: Box = { left: 0, top: 0, width: 432, height: 960 - 41.6 - 19.2 };
+    const ison: Box = { left: 16, top: 481.6, width: 400, height: 46 };
+    expect(dropdownMenuPosition(ison, { width: 260, height: 422 }, phone).top).toBeCloseTo(59.6);
+  });
+
   it('keeps the margin from the top of the window', () => {
     const atTop: Box = { left: 37, top: 30, width: 338, height: 10 };
     expect(dropdownMenuPosition(atTop, MENU, WINDOW).top).toBe(24 + MENU_VERTICAL_MARGIN_PX);
@@ -45,12 +53,12 @@ describe('dropdownMenuPosition', () => {
 });
 
 describe('visibleWindow', () => {
-  it('leaves out the safe areas the system bars take', () => {
+  it('starts at the top of the screen, as the activity window does, and is as tall as the room between the bars', () => {
     document.documentElement.style.setProperty('--ion-safe-area-top', '24px');
     document.documentElement.style.setProperty('--ion-safe-area-bottom', '16px');
     try {
       const box = visibleWindow(document);
-      expect(box.top).toBe(24);
+      expect(box.top).toBe(0);
       expect(box.height).toBe(window.innerHeight - 40);
       expect(box.width).toBe(window.innerWidth);
     } finally {

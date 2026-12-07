@@ -54,6 +54,10 @@ test('the theory search finds a page, opens it lit, stars it and follows its lin
   await page.getByTestId('home-search').click();
   const search = page.getByTestId('pages-menu-search');
   await expect(search).toBeFocused();
+  // The cursor in the field and the keyboard down, as native, until the field itself is touched.
+  await expect(search).toHaveAttribute('inputmode', 'none');
+  await search.click();
+  await expect(search).toHaveAttribute('inputmode', 'text');
   await expect(page.locator('.pages-menu__row')).toHaveCount(8);
 
   await search.fill('ζζζ');
