@@ -53,6 +53,7 @@ export class AppShortcuts {
   /** The plugin; replaced in tests. */
   native: AppShortcutsPlugin = AppShortcutsNative;
   available = Capacitor.isNativePlatform();
+  platform = Capacitor.getPlatform();
 
   /** Publishes the shortcuts and opens the page of the one chosen, once for the app's life. */
   connect(): void {
@@ -67,7 +68,7 @@ export class AppShortcuts {
 
   /** The labels in the device's language; if its strings cannot be read, in the language shown, never none. */
   async items(): Promise<AppShortcutItem[]> {
-    let lang: string = shortcutLanguage(this.document.defaultView?.navigator.languages ?? []);
+    let lang: string = shortcutLanguage(await this.deviceLanguages());
     try {
       await firstValueFrom(this.transloco.load(lang));
     } catch (error) {
@@ -76,6 +77,21 @@ export class AppShortcuts {
     }
     const t = (key: string): string => this.transloco.translate(key, {}, lang);
     return SHORTCUTS.map((s) => ({ id: s.id, shortLabel: t(s.short), longLabel: t(s.long), symbol: s.symbol }));
+  }
+
+  /**
+   * The device's languages in its order. On iOS the page sees only the first (WKWebView), so a device listing Greek
+   * then English would get Greek labels where Android gives English: the plugin reads the whole list there.
+   */
+  private async deviceLanguages(): Promise<readonly string[]> {
+    if (this.platform === 'ios') {
+      try {
+        return (await this.native.languages()).languages;
+      } catch {
+        // An older build without the method: the page's list.
+      }
+    }
+    return this.document.defaultView?.navigator.languages ?? [];
   }
 
   /** The page of shortcut [id]; an unknown id (an older version's) opens nothing. */

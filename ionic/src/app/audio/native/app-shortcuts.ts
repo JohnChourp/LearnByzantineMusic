@@ -16,6 +16,8 @@ export interface AppShortcutItem {
  */
 export interface AppShortcutsPlugin {
   publish(options: { items: readonly AppShortcutItem[] }): Promise<{ published: boolean }>;
+  /** iOS only: the device's languages in its order, as WKWebView's `navigator.languages` has only the first. */
+  languages(): Promise<{ languages: string[] }>;
   addListener(event: 'open', listener: (event: { id: string }) => void): Promise<PluginListenerHandle>;
 }
 

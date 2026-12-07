@@ -1,3 +1,6 @@
-/* The app's name and texts in Greek, the native `values/strings.xml` (ClickUp 1amndjntq9b, PR 10). */
+/* The name is the native `app_name` (`values/strings.xml`, the native default); the microphone text is the app's
+   own, as the native app asks for no such text. iOS picks the first of the device's languages the app has, so a
+   device listing Greek before English shows Greek, where Android, which has no `values-el`, shows English
+   (ClickUp 1amndjntq9b, PR 10). */
 "CFBundleDisplayName" = "Μάθετε Βυζαντινή Μουσική";
 "NSMicrophoneUsageDescription" = "Το μικρόφωνο ακούει τη φωνή σου για να δείξει τον φθόγγο που ψάλλεις και για να ηχογραφείς τις ασκήσεις σου.";

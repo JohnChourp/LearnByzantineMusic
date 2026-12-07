@@ -1,3 +1,5 @@
-/* The app's name and texts in English, the native `values-en/strings.xml` (ClickUp 1amndjntq9b, PR 10). */
+/* The name is the native `app_name` (`values-en/strings.xml`); the microphone text is the app's own, as the native
+   app asks for no such text. iOS shows these on a device whose first supported language is English (ClickUp
+   1amndjntq9b, PR 10). */
 "CFBundleDisplayName" = "Learn Byzantine Music";
 "NSMicrophoneUsageDescription" = "The microphone listens to your voice to show the note you are chanting and to record your exercises.";

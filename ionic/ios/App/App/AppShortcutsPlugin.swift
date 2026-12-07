@@ -13,6 +13,7 @@ public class AppShortcutsPlugin: CAPPlugin, CAPBridgedPlugin {
     public let jsName = "AppShortcuts"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "publish", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "languages", returnType: CAPPluginReturnPromise),
     ]
 
     private static let chosen = Notification.Name("LbmAppShortcutChosen")
@@ -35,6 +36,12 @@ public class AppShortcutsPlugin: CAPPlugin, CAPBridgedPlugin {
         guard let type = Self.pending else { return }
         Self.pending = nil
         notifyListeners("open", data: ["id": type], retainUntilConsumed: true)
+    }
+
+    /// The device's languages, in its order. WKWebView gives the page only the first, so the page asks here to label
+    /// the actions as Android does: in English wherever the device lists it (PR 10 review).
+    @objc func languages(_ call: CAPPluginCall) {
+        call.resolve(["languages": Locale.preferredLanguages])
     }
 
     /// Replaces the app's quick actions with `items` ({ id, shortLabel, longLabel, symbol }), in that order.
