@@ -133,6 +133,45 @@ test('the language dialog buttons are 48 px to touch', async ({ page }) => {
   await expectTouchTargets(buttons);
 });
 
+test('every dialog has 48 px buttons, and the native framework dialogs dim the screen as natively', async ({
+  page,
+}) => {
+  await page.addInitScript(
+    (prefix) => localStorage.setItem(`${prefix}app_language_onboarding_completed`, 'true'),
+    PREFIX,
+  );
+  await page.goto('/');
+  await expect(page.getByTestId('home-search')).toBeVisible();
+  // A plain alert, as the analysis page's (Compose's dialogs natively), and one of the recordings' framework dialogs.
+  for (const [cssClass, dim] of [
+    ['', '0.32'],
+    ['lbm-framework-dialog', '0.6'],
+  ] as const) {
+    await page.evaluate(async (css) => {
+      type Alert = HTMLElement & { present(): Promise<void> };
+      const alert: Alert = Object.assign(document.createElement('ion-alert') as Alert, {
+        header: 'Διαγραφή',
+        message: 'Να διαγραφεί;',
+        cssClass: css,
+        buttons: [{ text: 'Ακύρωση', role: 'cancel' }, { text: 'Διαγραφή' }],
+      });
+      document.body.append(alert);
+      await alert.present();
+    }, cssClass);
+    const alert = page.locator('ion-alert').last();
+    const buttons = alert.locator('.alert-button');
+    await expect.poll(() => buttons.first().evaluate((button) => button.getBoundingClientRect().height)).toBe(50);
+    await expectTouchTargets(buttons);
+    expect(
+      await alert.evaluate((element) => getComputedStyle(element).getPropertyValue('--backdrop-opacity').trim()),
+    ).toBe(dim);
+    await alert.evaluate(async (element) => {
+      await (element as HTMLElement & { dismiss(): Promise<boolean> }).dismiss();
+      element.remove();
+    });
+  }
+});
+
 test('every image and control is named for a screen reader', async ({ page }) => {
   await openShowcase(page);
   const images = await page.locator('ion-content img').all();

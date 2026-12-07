@@ -27,7 +27,7 @@ import type { ManagerListItem } from '../../logic/recordings/recordings-index';
 import { AppRecordings } from '../../recordings/app-recordings';
 import { RecordingPlayerCardComponent } from '../../recordings/player-card/recording-player-card';
 import { type PlayerSource, RecordingPlayerSession } from '../../recordings/player-session';
-import { RecordingDialogs } from '../../recordings/recording-dialogs';
+import { FRAMEWORK_DIALOG, RecordingDialogs } from '../../recordings/recording-dialogs';
 import {
   type StatusText,
   formatElapsed,
@@ -375,6 +375,7 @@ export class RecordingsPage implements OnInit, OnDestroy {
       return;
     }
     const alert = await this.alerts.create({
+      cssClass: FRAMEWORK_DIALOG,
       header: this.transloco.translate('recordings_exit_recording_title'),
       message: this.transloco.translate('recordings_exit_recording_message'),
       buttons: [
@@ -406,6 +407,7 @@ export class RecordingsPage implements OnInit, OnDestroy {
 
   private async ask(header: string, message: string, ok: string, cancel: string): Promise<boolean> {
     const alert = await this.alerts.create({
+      cssClass: FRAMEWORK_DIALOG,
       header,
       message,
       buttons: [
