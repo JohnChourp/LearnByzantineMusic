@@ -22,11 +22,12 @@ ion-alert .alert-wrapper:focus {
   outline: none;
 }
 
-// The pages menu (`EightModesNavigation.showMenu`): a dialog of 94 % × 82 % of the screen, with 18 px corners and the
-// card's border.
+// The pages menu (`EightModesNavigation.showMenu`): a window of 94 % × 82 % of the screen, whose framework dialog
+// background is inset 16 dp on each side, so the card itself is 32 px narrower and shorter (374 dp wide on a 432 dp
+// phone, measured on the native app, 07 re-check), with 18 px corners and the card's border.
 ion-modal.lbm-pages-menu {
-  --width: 94%;
-  --height: 82%;
+  --width: calc(94% - 32px);
+  --height: calc(82% - 32px);
   --border-radius: 18px;
   --border-width: 1px;
   --border-style: solid;

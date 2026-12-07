@@ -41,18 +41,22 @@ export function dropdownMenuPosition(
   return { left: window.left + x, top: window.top + y };
 }
 
-/** The part of the viewport between the system bars, which a native popup window gets. */
+/**
+ * The window a native popup is placed in, as Compose's `PopupLayout` gives it to the provider: the field in the
+ * activity window's own coordinates, which start at the top of the screen (the app draws under the status bar), and
+ * the size of the visible frame between the system bars. So the menu's 48 dp top margin is counted from the top of
+ * the screen, not from under the status bar: a menu the room above the field just holds opens there, as on the
+ * phone (07 before | after re-check, the «Ίσον σε» menu).
+ */
 export function visibleWindow(doc: Document): Box {
   const view = doc.defaultView;
   const style = view?.getComputedStyle(doc.documentElement);
   const inset = (name: string) => parseFloat(style?.getPropertyValue(`--ion-safe-area-${name}`) ?? '') || 0;
-  const top = inset('top');
-  const left = inset('left');
   return {
-    left,
-    top,
-    width: (view?.innerWidth ?? 0) - left - inset('right'),
-    height: (view?.innerHeight ?? 0) - top - inset('bottom'),
+    left: 0,
+    top: 0,
+    width: (view?.innerWidth ?? 0) - inset('left') - inset('right'),
+    height: (view?.innerHeight ?? 0) - inset('top') - inset('bottom'),
   };
 }
 
