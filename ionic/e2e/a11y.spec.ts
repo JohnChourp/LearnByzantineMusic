@@ -59,9 +59,10 @@ async function expectTouchTargets(controls: Locator): Promise<void> {
 
 test('the saved size of the letters sizes the page, and the showcase changes and keeps it', async ({ page }) => {
   await openShowcase(page, { app_font_step: '100' });
-  await expect(page.locator('html')).toHaveCSS('font-size', '19.2px');
-  // headlineMedium is 26 sp: 26 × 1.2.
-  await expect(page.locator('.home-hero__title')).toHaveCSS('font-size', '31.2px');
+  // At 1.2× the sizes follow Android 14's curve, as native: 16 sp is 18.8 px rather than 19.2.
+  await expect(page.locator('html')).toHaveCSS('font-size', '18.8px');
+  // headlineMedium is 26 sp: 27.07 px on the curve, not 26 × 1.2, so the title keeps to one line as natively.
+  await expect(page.locator('.home-hero__title')).toHaveCSS('font-size', '27.07px');
   // The native spacing in px, not Ionic's heading margins.
   await expect(page.locator('.home-hero__title')).toHaveCSS('margin-bottom', '0px');
   await expect(page.locator('.section-header__title').first()).toHaveCSS('margin-top', '0px');
@@ -81,10 +82,12 @@ test('every control is at least 48 × 48 px to touch, at the smallest letters to
   );
 
   await page.goto('/');
-  await expect(page.getByTestId('open-showcase')).toBeVisible();
-  // Named for where it goes, on Ionic's inner link (a routerLink), which a screen reader reads.
-  await expect(page.getByTestId('open-showcase').getByRole('link', { name: 'Προεπισκόπηση' })).toBeVisible();
-  await expectTouchTargets(page.locator('ion-button'));
+  await expect(page.getByTestId('home-search')).toBeVisible();
+  await expectTouchTargets(page.locator('.home-search, .home-button, button.quantity-info__toggle, button.nav-tile'));
+
+  await page.goto('/theory/trochos');
+  await expect(page.getByTestId('theory-topic-title')).toBeVisible();
+  await expectTouchTargets(page.locator('.theory-topic__actions button'));
 });
 
 test('a press on a button reaches its own link, under the reach around it', async ({ page }) => {
@@ -93,7 +96,7 @@ test('a press on a button reaches its own link, under the reach around it', asyn
     PREFIX,
   );
   await page.goto('/');
-  await expect(page.getByTestId('open-showcase')).toBeVisible();
+  await expect(page.getByTestId('home-search')).toBeVisible();
   // A button with a plain link: only Ionic's inner <a> follows it.
   await page.evaluate(() => {
     const button = document.createElement('ion-button');
@@ -104,6 +107,7 @@ test('a press on a button reaches its own link, under the reach around it', asyn
   });
   const probe = page.getByTestId('link-probe');
   await expect(probe).toBeVisible();
+  await probe.scrollIntoViewIfNeeded();
   const centre = await probe.evaluate((element) => {
     const box = element.getBoundingClientRect();
     // The topmost element there, inside the button: its inner link, not the reach around it.
@@ -166,7 +170,9 @@ test('the page keeps clear of a notch and a home indicator', async ({ page }) =>
     document.documentElement.style.setProperty('--ion-safe-area-bottom', '30px');
   });
   await expect(page.locator('ion-header ion-toolbar')).toHaveCSS('padding-top', '40px');
-  await expect(page.locator('.home-column')).toHaveCSS('padding-bottom', '46px');
+  // The pages end above the home indicator, as native pads every screen by it, and keep only their own gap.
+  await expect(page.locator('ion-router-outlet')).toHaveCSS('bottom', '30px');
+  await expect(page.locator('.home-column')).toHaveCSS('padding-bottom', '16px');
 });
 
 test('the theme chosen on the showcase is painted and kept', async ({ page }) => {

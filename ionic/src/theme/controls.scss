@@ -1,0 +1,181 @@
+// The native app's Material 3 controls (Compose `material3` 1.4, ClickUp 1amndjntq9b), 1 dp as 1 CSS px: the pressed
+// ripple, the switch, the slider and the status bar's ground.
+
+// The colours the native scheme leaves to Material 3's baseline (`LbmTheme` sets only the palette's own): the
+// switch's off track, the slider's inactive track and the menus' surface. Light on the light palette, dark on both
+// dark ones, as `lightColorScheme` / `darkColorScheme` give them.
+:root {
+  --lbm-m3-secondary-container: #e8def8;
+  --lbm-m3-surface-container: #f3edf7;
+  --lbm-m3-surface-container-highest: #e6e0e9;
+  --lbm-m3-outline-variant: #cac4d0;
+}
+
+.lbm-theme-dark,
+.lbm-theme-high-contrast {
+  --lbm-m3-secondary-container: #4a4458;
+  --lbm-m3-surface-container: #211f26;
+  --lbm-m3-surface-container-highest: #36343b;
+  --lbm-m3-outline-variant: #49454f;
+}
+
+// The status bar shows the page's ground, the content starts under it, as the native `BaseActivity` pads every
+// screen by the system bars. Where the WebView is drawn behind the bars this strip paints them; where Capacitor
+// embeds it below them (`--ion-safe-area-top` is 0) the window's own ground does (`styles.xml`). Overlays stay above
+// it, so a dialog's scrim dims the bar as a native dialog does.
+ion-app::before {
+  content: '';
+  position: absolute;
+  z-index: 1000;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: var(--ion-safe-area-top, 0px);
+  background: var(--lbm-page-bg);
+  pointer-events: none;
+}
+
+// The pages end above the navigation bar, as the native `BaseActivity` pads every screen by it: nothing scrolls
+// under ◁ ○ |||, and the page's ground (`<html>`'s background) fills the bar. Inside the pages the bottom inset is
+// then 0, so a page that keeps clear of it on its own does not leave the gap twice. Overlays stay in `ion-app` and
+// still cover the whole window, as native dialogs do.
+ion-app {
+  --lbm-system-bar-bottom: var(--ion-safe-area-bottom, 0px);
+}
+
+ion-router-outlet {
+  bottom: var(--lbm-system-bar-bottom);
+  --ion-safe-area-bottom: 0px;
+}
+
+// A control with Material's pressed ripple: `ion-activatable` and an `<ion-ripple-effect>` inside, which is drawn
+// within its shape.
+:where(button, [role='button']).ion-activatable {
+  position: relative;
+  overflow: hidden;
+}
+
+// Material 3's `Switch`: a 52 × 32 track, on the brown with a 24 px white thumb, off on `surfaceContainerHighest`
+// with the outline's 2 px border and a 16 px thumb of the same outline. Disabled, only the switch is greyed: its
+// label keeps its look (the page decides its colour), as natively.
+ion-toggle {
+  --track-background: var(--lbm-m3-surface-container-highest);
+  --track-background-checked: var(--lbm-brown);
+  --border-radius: 16px;
+  --handle-background: var(--lbm-outline);
+  --handle-background-checked: var(--ion-color-primary-contrast, #fff);
+  --handle-border-radius: 50%;
+  --handle-box-shadow: none;
+  --handle-width: 16px;
+  --handle-height: 16px;
+  --handle-max-height: none;
+  --handle-spacing: 8px;
+
+  &::part(track) {
+    width: 52px;
+    height: 32px;
+    box-shadow: inset 0 0 0 2px var(--lbm-outline);
+  }
+
+  &.toggle-checked {
+    --handle-width: 24px;
+    --handle-height: 24px;
+    --handle-spacing: 4px;
+
+    &::part(track) {
+      box-shadow: none;
+    }
+  }
+
+  &.toggle-disabled {
+    opacity: 1;
+    --track-background: color-mix(in srgb, var(--lbm-m3-surface-container-highest) 12%, var(--lbm-surface));
+    --track-background-checked: color-mix(in srgb, var(--lbm-text-primary) 12%, var(--lbm-surface));
+    --handle-background: color-mix(in srgb, var(--lbm-text-primary) 38%, var(--lbm-surface));
+    --handle-background-checked: var(--lbm-surface);
+
+    &::part(track) {
+      box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--lbm-text-primary) 12%, var(--lbm-surface));
+    }
+
+    &.toggle-checked::part(track) {
+      box-shadow: none;
+    }
+  }
+}
+
+// Material 3's `Slider`: a 16 px track, brown up to a 4 × 44 px bar thumb with a 6 px gap on each side, the rest on
+// `secondaryContainer` with a 4 px stop dot at its end. `lbm-slider--steps` has a dot on every step instead (the
+// native `steps`), the brown ones on the inactive part and the light ones on the active part.
+ion-range.lbm-slider {
+  --height: 48px;
+  --bar-height: 16px;
+  --bar-border-radius: 8px;
+  --bar-background: var(--lbm-m3-secondary-container);
+  --bar-background-active: var(--lbm-brown);
+  --knob-background: var(--lbm-brown);
+  --knob-size: 24px;
+  min-height: 48px;
+  padding-top: 0;
+  padding-bottom: 0;
+
+  &::part(knob) {
+    top: 2px;
+    inset-inline-start: 22px;
+    width: 4px;
+    height: 44px;
+    border-radius: 2px;
+    // The gap: the card's own colour around the thumb, over both parts of the track.
+    box-shadow: 0 0 0 6px var(--lbm-surface);
+    transform: none;
+  }
+
+  &::part(knob)::before {
+    display: none;
+  }
+
+  &::part(bar) {
+    background:
+      radial-gradient(circle at calc(100% - 8px) 50%, var(--lbm-brown) 2px, transparent 2.5px), var(--bar-background);
+  }
+
+  &::part(tick),
+  &::part(tick-active) {
+    top: 22px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    translate: -50% 0;
+  }
+
+  &::part(tick) {
+    background: var(--lbm-brown);
+  }
+
+  &::part(tick-active) {
+    background: var(--lbm-m3-secondary-container);
+  }
+}
+
+ion-range.lbm-slider--steps::part(bar) {
+  background: var(--bar-background);
+}
+
+// Material 3's `DropdownMenu` (the mode picker, «Ίσον σε…»): as wide as its items, 112–280 px, on
+// `surfaceContainer` with 4 px corners and its 3 dp shadow, no scrim, where `placeDropdownMenu` puts it.
+ion-popover.lbm-dropdown-menu {
+  --width: auto;
+  --min-width: 112px;
+  --max-width: 280px;
+  --max-height: calc(100% - 96px);
+  --background: var(--lbm-m3-surface-container);
+  --box-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 6px 2px rgb(0 0 0 / 0.15);
+
+  &::part(content) {
+    top: var(--lbm-menu-top) !important;
+    bottom: auto !important;
+    left: var(--lbm-menu-left) !important;
+    border-radius: 4px;
+    transform-origin: top left !important;
+  }
+}

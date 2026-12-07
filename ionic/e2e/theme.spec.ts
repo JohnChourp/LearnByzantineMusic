@@ -33,10 +33,10 @@ for (const [mode, palette, htmlClass] of [
       [PREFIX, mode],
     );
     await page.goto('/');
-    await expect(page.getByTestId('skeleton-note')).toBeVisible();
+    await expect(page.locator('.home-hero__title')).toBeVisible();
     await expect(page.locator('html')).toHaveClass(new RegExp(htmlClass));
     expect(await contentBackground(page)).toBe(rgbOf(palette.pageBg));
-    await expect(page.getByTestId('skeleton-note')).toHaveCSS('color', rgbOf(palette.textPrimary));
+    await expect(page.locator('.home-hero__title')).toHaveCSS('color', rgbOf(palette.textPrimary));
   });
 }
 

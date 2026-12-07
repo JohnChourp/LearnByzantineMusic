@@ -1,0 +1,288 @@
+import { type Page, expect, test } from '@playwright/test';
+
+// The lessons of subtask 07 (ClickUp 1amndjntq9b), against the native `PhthongsNamesScreen`, `TestimoniesScreen`,
+// `QualityScreen` (PR 2), `AscentsScreen`, `DescentsScreen` and `ClimbingCompositionsScreen` (PR 3), `TimeScreen` and
+// `DuotrioquatroScreen` (PR 4).
+const PREFIX = 'CapacitorStorage.';
+
+async function seed(page: Page): Promise<void> {
+  await page.addInitScript((prefix) => {
+    localStorage.setItem(`${prefix}app_language_onboarding_completed`, 'true');
+  }, PREFIX);
+}
+
+test('«Ονόματα Φθόγγων» opens from its tile, counts as done, and its octave and staircase answer a tap', async ({
+  page,
+}) => {
+  await seed(page);
+  await page.goto('/');
+  await page.getByTestId('home-tile-phthongs_names').click();
+  const lesson = page.locator('app-phthongs-names');
+  await expect(lesson.getByTestId('lesson-title')).toHaveText('Ονόματα Φθόγγων');
+  expect(await page.evaluate((key) => localStorage.getItem(key), `${PREFIX}learning_completed_step_ids`)).toContain(
+    'phthongs_names',
+  );
+
+  // Α → Πα … Η → Νη.
+  await expect(lesson.locator('.origin__chip')).toHaveCount(7);
+  await expect(lesson.locator('.origin__chip').first()).toContainText('Α');
+  await expect(lesson.locator('.origin__chip').first()).toContainText('Πα');
+
+  // Eight steps of the octave, Νη first and again last; one chosen at a time.
+  const octave = lesson.getByTestId('phthongs-octave').locator('button');
+  await expect(octave).toHaveCount(8);
+  await expect(octave.first()).toHaveAttribute('aria-pressed', 'true');
+  await octave.nth(3).click();
+  await expect(octave.nth(3)).toHaveAttribute('aria-pressed', 'true');
+  await expect(octave.first()).toHaveAttribute('aria-pressed', 'false');
+
+  // A tread jumps to its phthong; playing climbs from there, and pausing stops it.
+  const tread = (position: number) => lesson.locator(`.staircase__tread[data-position="${position}"]`);
+  await expect(lesson.locator('.staircase__tread')).toHaveCount(8);
+  await tread(6).click();
+  await expect(tread(6)).toHaveAttribute('aria-pressed', 'true');
+  await lesson.getByTestId('staircase-play').click();
+  await expect(tread(7)).toHaveAttribute('aria-pressed', 'true');
+  await expect(lesson.getByTestId('staircase-direction')).toHaveText('Κατεβαίνοντας');
+  await lesson.getByTestId('staircase-play').click();
+  await expect(lesson.getByTestId('staircase-play')).toHaveAttribute('aria-label', 'Αναπαραγωγή');
+
+  await lesson.getByTestId('lesson-back').click();
+  await expect(page.getByTestId('home-search')).toBeVisible();
+});
+
+test('«Μαρτυρίες»: a column opens the modes of its sign, and closes again', async ({ page }) => {
+  await seed(page);
+  await page.goto('/lessons/testimonies');
+  const lesson = page.locator('app-testimonies');
+  await expect(lesson.getByTestId('lesson-title')).toHaveText('Μαρτυρίες');
+  await expect(lesson.getByTestId('testimonies-row').locator('button')).toHaveCount(8);
+
+  // Πα: Α΄ and Β΄.
+  await lesson.getByTestId('testimony-1').click();
+  await expect(lesson.getByTestId('testimony-1')).toHaveAttribute('aria-pressed', 'true');
+  await expect(lesson.getByTestId('testimony-mode')).toHaveText([/Α’ Ήχος/, /Β’ Ήχος/]);
+
+  // The opening Νη names no mode: its card says what the sign is.
+  await lesson.getByTestId('testimony-0').click();
+  await expect(lesson.getByTestId('testimony-mode')).toHaveCount(0);
+  await expect(lesson.getByTestId('testimony-detail')).toContainText('Μαρτυρία του φθόγγου Νη.');
+
+  await lesson.getByTestId('testimony-0').click();
+  await expect(lesson.locator('.detail')).not.toHaveClass(/detail--open/);
+  await expect(lesson.locator('.detail')).toHaveAttribute('aria-hidden', 'true');
+
+  // Opened first, back goes to the home.
+  await lesson.getByTestId('lesson-back').click();
+  await expect(page.getByTestId('home-search')).toBeVisible();
+});
+
+test('«Ποιότητος» has the eight signs, their highlighted glyphs, and a replay where there is something to replay', async ({
+  page,
+}) => {
+  await seed(page);
+  await page.goto('/lessons/quality');
+  const lesson = page.locator('app-quality');
+  await expect(lesson.getByTestId('lesson-title')).toHaveText('Ποιότητος');
+  await expect(lesson.getByTestId('quality-taxonomy').locator('li')).toHaveCount(8);
+  await expect(lesson.locator('[data-testid^="quality-sign-"]')).toHaveCount(8);
+
+  // The υφέν: its glyph named for a screen reader and tinted, an «=» and a replay.
+  const yfen = lesson.getByTestId('quality-sign-YFEN');
+  await expect(yfen.locator('h2')).toHaveText('Υφέν');
+  await expect(yfen.getByRole('img', { name: 'Σημάδι ποιότητος: Υφέν' })).toBeVisible();
+  await expect(yfen.locator('.neume-stack__glyph--highlight').first()).toBeVisible();
+  await expect(yfen.getByTestId('quality-equals')).toHaveCount(2);
+  // The reveal runs again on a fresh diagram: the marked «=» is replaced, by the card's replay and by a tap on the row.
+  const equals = yfen.getByTestId('quality-equals').first();
+  const mark = () => equals.evaluate((el) => el.setAttribute('data-old', ''));
+  await mark();
+  await yfen.getByTestId('quality-replay').click();
+  await expect(equals).not.toHaveAttribute('data-old');
+  await mark();
+  await yfen.locator('.example[role="button"]').first().press('Space');
+  await expect(equals).not.toHaveAttribute('data-old');
+
+  // The ψηφιστόν reads as it is written: nothing to replay.
+  await expect(lesson.getByTestId('quality-sign-PSIFISTON').getByTestId('quality-replay')).toHaveCount(0);
+  await expect(lesson.getByTestId('quality-sign-VAREIA').getByTestId('quality-tone')).toHaveText(['Σωστά', 'Πρόσεξε']);
+  await expect(lesson.getByTestId('quality-nasal-hint')).toHaveCount(1);
+  await expect(lesson.getByTestId('quality-sign-ENDOFONON').getByTestId('quality-nasal-hint')).toBeVisible();
+});
+
+test('«Ανιόντες» opens from its tile; the ladder climbs by the picked character, and each leap shows its forms', async ({
+  page,
+}) => {
+  await seed(page);
+  await page.goto('/');
+  await page.getByTestId('home-tile-ascents').click();
+  const lesson = page.locator('app-intervals');
+  await expect(lesson.getByTestId('lesson-title')).toHaveText('Ανιόντες');
+  expect(await page.evaluate((key) => localStorage.getItem(key), `${PREFIX}learning_completed_step_ids`)).toContain(
+    'ascents',
+  );
+
+  // The Ολίγον first: +1.
+  const characters = lesson.getByTestId('interval-characters').locator('button');
+  await expect(characters).toHaveText(['Ίσον', 'Ολίγον', 'Πεταστή', 'Κεντήματα', 'Κέντημα', 'Υψηλή']);
+  await expect(characters.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await expect(lesson.getByTestId('interval-caption')).toHaveText('Το «Ολίγον» ανεβάζει τη φωνή κατά +1 φωνή.');
+
+  // The Υψηλή lifts the marker four rungs; the Ίσον keeps the same φωνή.
+  await characters.nth(5).click();
+  await expect(lesson.getByTestId('interval-caption')).toHaveText('Το «Υψηλή» ανεβάζει τη φωνή κατά +4 φωνές.');
+  await expect(lesson.locator('.ladder__label--lit')).toHaveCount(5);
+  await expect(lesson.getByTestId('interval-marker')).toHaveAttribute('style', /--at: 185px/);
+  await characters.nth(0).click();
+  await expect(lesson.getByTestId('interval-caption')).toHaveText('Το «Ίσον» κρατάει την ίδια φωνή.');
+  await expect(lesson.locator('.ladder__label--lit')).toHaveCount(1);
+
+  // Six simple characters, the Ίσον with a 0 badge.
+  await expect(lesson.locator('.simple__badge')).toHaveText(['0', '+1', '+1', '+1', '+2', '+4']);
+  await expect(lesson.getByRole('img', { name: 'Νεύμα: Υψηλή' })).toBeVisible();
+
+  // +2 has three forms, the others two, each named for a screen reader.
+  const leaps = lesson.getByTestId('interval-leaps').locator('button');
+  await expect(leaps).toHaveCount(13);
+  await expect(lesson.getByTestId('interval-leap-form')).toHaveCount(3);
+  await leaps.nth(12).click();
+  await expect(lesson.getByTestId('interval-leap-value')).toHaveText('+14 φωνές');
+  await expect(lesson.getByTestId('interval-leap-form')).toHaveCount(2);
+  await expect(lesson.locator('.leaps__base')).toHaveText(['με Ολίγον', 'με Πεταστή']);
+  await expect(lesson.getByRole('img', { name: 'Νεύματα για ανάβαση +14 φωνές' })).toHaveCount(2);
+});
+
+test('«Κατιόντες» drops from the start, and each fall has one form', async ({ page }) => {
+  await seed(page);
+  await page.goto('/lessons/descents');
+  const lesson = page.locator('app-intervals');
+  await expect(lesson.getByTestId('lesson-title')).toHaveText('Κατιόντες');
+  await expect(lesson.locator('.ladder__label').first()).toHaveText('Αφετηρία');
+  await expect(lesson.getByTestId('interval-caption')).toHaveText('Το «Απόστροφος» κατεβάζει τη φωνή κατά -1 φωνή.');
+
+  await lesson.getByTestId('interval-characters').locator('button').nth(3).click();
+  await expect(lesson.getByTestId('interval-caption')).toHaveText('Το «Χαμηλή» κατεβάζει τη φωνή κατά -4 φωνές.');
+  await expect(lesson.locator('.ladder__label--lit')).toHaveCount(5);
+  await expect(lesson.locator('.simple__badge')).toHaveText(['-1', '-2', '-2', '-4']);
+
+  const leaps = lesson.getByTestId('interval-leaps').locator('button');
+  await expect(leaps).toHaveCount(11);
+  await leaps.nth(10).click();
+  await expect(lesson.getByTestId('interval-leap-value')).toHaveText('-12 φωνές');
+  await expect(lesson.getByTestId('interval-leap-form')).toHaveCount(1);
+  await expect(lesson.getByRole('img', { name: 'Νεύματα για κατάβαση -12 φωνές' })).toBeVisible();
+});
+
+test('«Συνθέσεις ανάβασης»: the legend, eleven compositions that open into their neumes, and the δίγοργον in thirds', async ({
+  page,
+}) => {
+  await seed(page);
+  await page.goto('/lessons/climbing-compositions');
+  const lesson = page.locator('app-climbing');
+  await expect(lesson.getByTestId('lesson-title')).toHaveText('Συνθέσεις ανάβασης');
+  await expect(lesson.getByTestId('climbing-legend').locator('li')).toHaveCount(9);
+  await expect(lesson.getByRole('img', { name: 'Νεύμα: Δίγοργον' })).toBeVisible();
+  await expect(lesson.getByTestId('climbing-simple').getByTestId('climbing-row')).toHaveCount(5);
+  await expect(lesson.getByTestId('climbing-gorgo').getByTestId('climbing-row')).toHaveCount(5);
+  await expect(lesson.getByTestId('climbing-digorgo').getByTestId('climbing-row')).toHaveCount(1);
+  await expect(lesson.getByTestId('climbing-timing').locator('.timing__chip')).toHaveText(['⅓', '⅔', '⅓', '⅓', '⅓']);
+
+  // The reveal runs again on a fresh diagram: by the section's replay and by a key on the row.
+  const gorgo = lesson.getByTestId('climbing-gorgo');
+  const equals = gorgo.getByTestId('climbing-equals').first();
+  const mark = () => equals.evaluate((el) => el.setAttribute('data-old', ''));
+  await mark();
+  await gorgo.getByTestId('climbing-replay').click();
+  await expect(equals).not.toHaveAttribute('data-old');
+  await mark();
+  await gorgo.getByTestId('climbing-row').first().press('Enter');
+  await expect(equals).not.toHaveAttribute('data-old');
+});
+
+test('«Χαρακτήρες Χρόνου» opens from its tile; every example plays, lights its notes and stops', async ({ page }) => {
+  await seed(page);
+  await page.goto('/');
+  await page.getByTestId('home-tile-time').click();
+  const lesson = page.locator('app-time');
+  await expect(lesson.getByTestId('lesson-title')).toHaveText('Χαρακτήρες Χρόνου');
+  await expect(lesson.getByTestId('time-intro').getByTestId('time-symbol-row')).toHaveCount(4);
+  await expect(lesson.getByTestId('time-pauses').getByTestId('time-symbol-row')).toHaveCount(3);
+  await expect(lesson.getByTestId('time-card')).toHaveCount(8);
+  await expect(lesson.getByTestId('time-equation')).toHaveCount(11);
+  await expect(lesson.getByRole('img', { name: 'Νεύμα: Κλάσμα' })).toBeVisible();
+
+  // Γοργόν: ½ ½ = 1 χρόνο. «Άκου» turns into «Σταμάτα», lights the sounding note, and ends on its own.
+  const gorgo = lesson.getByTestId('time-card').first();
+  await expect(gorgo.locator('.chip')).toHaveText(['½', '½', '1 χρόνο']);
+  const listen = gorgo.getByTestId('time-listen');
+  await listen.click();
+  await expect(listen).toHaveAttribute('aria-pressed', 'true');
+  await expect(listen).toContainText('Σταμάτα');
+  await expect(gorgo.locator('.tile--lit')).toHaveCount(1);
+  await expect(listen).toContainText('Άκου', { timeout: 5000 });
+  await expect(gorgo.locator('.tile--lit')).toHaveCount(0);
+
+  // One example at a time: a row's «Άκου» stops the equation, and «Σταμάτα» stops the row.
+  await listen.click();
+  const klasma = lesson.getByTestId('time-row-listen').first();
+  await klasma.click();
+  await expect(listen).toHaveAttribute('aria-pressed', 'false');
+  await expect(klasma).toHaveAttribute('aria-label', 'Σταμάτα');
+  await klasma.click();
+  await expect(klasma).toHaveAttribute('aria-label', /^Άκου: /);
+});
+
+test('«Δίσημος, Τρίσημος, Τετράσημος»: the metronome counts the chosen grouping and keeps its switches', async ({
+  page,
+}) => {
+  await seed(page);
+  await page.goto('/');
+  await page.getByTestId('home-tile-duotrioquatro').click();
+  const lesson = page.locator('app-duotrioquatro');
+  await expect(lesson.getByTestId('lesson-title')).toHaveText('Δίσημος, Τρίσημος, Τετράσημος');
+  await expect(lesson.getByTestId('duotrio-concept').locator('.legend__badge')).toHaveCount(3);
+  await expect(lesson.getByTestId('duotrio-groupings').getByRole('img')).toHaveCount(3);
+
+  // Δίσημος first, two cells; Τρίσημος makes three, with the θέση lit.
+  await expect(lesson.getByTestId('beat-cell')).toHaveCount(2);
+  await lesson.getByTestId('duotrio-grouping').nth(1).click();
+  await expect(lesson.getByTestId('beat-cell')).toHaveCount(3);
+  await expect(lesson.getByTestId('beat-counter')).toHaveText('Χρόνος 1 από 3');
+  await expect(lesson.getByTestId('beat-tempo')).toHaveText('Ταχύτητα: 80 χτύποι/λεπτό');
+
+  // Playing, it counts on; a tap on a cell stops it on that χρόνος.
+  await lesson.getByTestId('beat-play').click();
+  await expect(lesson.getByTestId('beat-play')).toHaveAttribute('aria-label', 'Παύση');
+  await expect(lesson.getByTestId('beat-counter')).toHaveText('Χρόνος 2 από 3', { timeout: 5000 });
+  await lesson.getByTestId('beat-cell').nth(2).click();
+  await expect(lesson.getByTestId('beat-play')).toHaveAttribute('aria-label', 'Αναπαραγωγή');
+  await expect(lesson.getByTestId('beat-counter')).toHaveText('Χρόνος 3 από 3');
+
+  // «Πόδι» is kept under the native name.
+  await lesson.getByTestId('beat-foot').click();
+  await expect
+    .poll(() => page.evaluate((key) => localStorage.getItem(key), `${PREFIX}metronome_foot_mode`))
+    .toBe('true');
+});
+
+test('the lesson controls are a finger wide', async ({ page }) => {
+  await seed(page);
+  for (const [path, selector] of [
+    ['/lessons/phthongs-names', 'app-phthongs-names button'],
+    ['/lessons/testimonies', 'app-testimonies .column, app-testimonies [data-testid="lesson-back"]'],
+    ['/lessons/quality', 'app-quality button'],
+    ['/lessons/ascents', 'app-intervals button'],
+    ['/lessons/descents', 'app-intervals button'],
+    ['/lessons/climbing-compositions', 'app-climbing button'],
+    ['/lessons/time', 'app-time button'],
+    ['/lessons/duotrioquatro', 'app-duotrioquatro button'],
+  ] as const) {
+    await page.goto(path);
+    for (const control of await page.locator(selector).all()) {
+      const box = await control.boundingBox();
+      expect(box && Math.min(box.width, box.height), `${path}: ${await control.innerText()}`).toBeGreaterThanOrEqual(
+        48,
+      );
+    }
+  }
+});

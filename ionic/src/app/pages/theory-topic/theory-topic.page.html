@@ -1,0 +1,61 @@
+<ion-content>
+  <div class="theory-topic">
+    <div class="theory-topic__actions">
+      <button
+        type="button"
+        class="lbm-callout theory-topic__square"
+        data-testid="theory-topic-menu"
+        [attr.aria-label]="'eight_modes_navigation_menu_content_description' | transloco"
+        (click)="openMenu()"
+      >
+        {{ 'eight_modes_navigation_menu_button' | transloco }}
+      </button>
+      <button type="button" class="lbm-callout theory-topic__back" data-testid="theory-topic-back" (click)="back()">
+        {{ 'theory_topic_back_button' | transloco }}
+      </button>
+      <button
+        type="button"
+        class="lbm-callout theory-topic__square theory-topic__star"
+        data-testid="theory-topic-favorite"
+        [disabled]="favorite() === null"
+        [attr.aria-pressed]="favorite() === true"
+        [attr.aria-label]="(favorite() ? 'theory_topic_favorite_remove' : 'theory_topic_favorite_add') | transloco"
+        (click)="toggleFavorite()"
+      >
+        {{ (favorite() ? 'theory_topic_favorite_on_symbol' : 'theory_topic_favorite_off_symbol') | transloco }}
+      </button>
+    </div>
+
+    <header class="lbm-hero theory-topic__hero">
+      <p class="theory-topic__breadcrumb" data-testid="theory-topic-breadcrumb">{{ breadcrumb() }}</p>
+      <h1 class="theory-topic__title" data-testid="theory-topic-title">
+        @for (piece of titlePieces(); track $index) {
+        <ng-container *ngTemplateOutlet="text; context: { $implicit: piece.runs }"></ng-container>
+        }
+      </h1>
+    </header>
+
+    @if (bodyPieces(); as pieces) {
+    <div class="lbm-card theory-topic__card">
+      <p class="theory-topic__body" data-testid="theory-topic-body">
+        @for (piece of pieces; track $index) { @if (piece.topicKey; as linked) {
+        <button type="button" class="theory-topic__link" [attr.data-topic]="linked" (click)="openLink(linked)">
+          <ng-container *ngTemplateOutlet="text; context: { $implicit: piece.runs }"></ng-container>
+        </button>
+        } @else {
+        <ng-container *ngTemplateOutlet="text; context: { $implicit: piece.runs }"></ng-container>
+        } }
+      </p>
+    </div>
+    }
+  </div>
+</ion-content>
+
+<!-- A piece's runs, the ones the search found marked. Spans only: the template's own whitespace never shows. -->
+<ng-template #text let-runs>
+  @for (run of runs; track $index) { @if (run.marked) {
+  <mark>{{ run.text }}</mark>
+  } @else {
+  <span>{{ run.text }}</span>
+  } }
+</ng-template>

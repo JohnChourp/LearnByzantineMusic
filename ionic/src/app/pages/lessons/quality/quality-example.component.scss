@@ -1,0 +1,86 @@
+// One worked example of «Ποιότητος» (`QualityScreen.kt`'s `ExampleRow`, ClickUp 1amndjntq9b).
+
+:host {
+  display: block;
+}
+
+.example {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 0;
+  border-radius: 14px;
+  outline-offset: 2px;
+}
+
+.tone {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--lbm-accent-crimson-container);
+  color: var(--lbm-accent-crimson-content);
+  font-weight: 700;
+
+  ion-icon {
+    font-size: 16px;
+  }
+}
+
+.tone--do {
+  background: var(--lbm-accent-green-container);
+  color: var(--lbm-accent-green-content);
+}
+
+.example__tile {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: 0 8px;
+  border: 1px solid var(--lbm-outline);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.example__dot {
+  flex: none;
+  padding: 0 4px;
+  color: var(--lbm-text-secondary);
+}
+
+// The «=» shows by ⅓ of the eased reveal and part i between its i-th and next share, as the native tween
+// (`revealSchedule` gives the moments).
+.example__equals {
+  flex: none;
+  padding: 0 10px;
+  color: var(--lbm-brown);
+  font-weight: 700;
+  animation: equals var(--equals-ms) linear both;
+}
+
+@keyframes equals {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+.example__part {
+  animation: part var(--part-ms) linear var(--part-delay) both;
+}
+
+@keyframes part {
+  from {
+    opacity: 0;
+    transform: translateX(-22px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .example__equals,
+  .example__part {
+    animation: none;
+  }
+}

@@ -1,0 +1,54 @@
+// «Άκου το απήχημα».
+.apichima__buttons {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.apichima__play,
+.apichima__slow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 20px;
+  background: none;
+  font-family: inherit;
+  font-weight: 600;
+
+  &:disabled {
+    opacity: 0.38;
+  }
+
+  ion-icon {
+    font-size: 20px;
+  }
+}
+
+.apichima__play {
+  color: var(--lbm-brown);
+}
+
+.apichima__slow {
+  color: var(--lbm-text-secondary);
+  font-weight: 500;
+}
+
+.apichima__syllables {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 0 4px;
+}
+
+.apichima__syllable {
+  padding-right: 10px;
+  color: var(--lbm-text-secondary);
+}
+
+.apichima__syllable--active {
+  color: var(--lbm-brown);
+  font-weight: 700;
+}

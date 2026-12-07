@@ -1,0 +1,112 @@
+<ion-content class="lesson-page">
+  <app-lesson-hero heading="climbing_compositions" subheading="climbing_subtitle" icon="md-stairs" />
+
+  <div class="lesson-column">
+    <section class="lesson-card lesson-appear" style="--appear-delay: 60ms">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'climbing_concept_title' | transloco }}</h2>
+      <p class="lbm-body-medium lesson-text">{{ 'climbing_concept_body' | transloco }}</p>
+      <p class="lbm-body-medium how-to-read">{{ 'climbing_how_to_read' | transloco }}</p>
+    </section>
+
+    <section class="lesson-card lesson-appear" style="--appear-delay: 140ms">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'climbing_legend_title' | transloco }}</h2>
+      <ul class="legend" data-testid="climbing-legend">
+        @for (item of legend; track item.neume) {
+        <li class="legend__row">
+          <span class="legend__tile">
+            <img
+              [src]="src(item.neume)"
+              [alt]="description(item.neume) | transloco: { args: [name(item.neume) | transloco] }"
+            />
+          </span>
+          <span class="legend__text">
+            <span class="lbm-title-medium legend__name">{{ name(item.neume) | transloco }}</span>
+            <span class="lbm-body-medium lesson-text">{{ item.meaning | transloco }}</span>
+          </span>
+        </li>
+        }
+      </ul>
+    </section>
+
+    <section class="lesson-card lesson-appear" style="--appear-delay: 220ms" data-testid="climbing-simple">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'climbing_compositions' | transloco }}</h2>
+      <div class="rows">
+        @for (c of simple; track c.reading) {
+        <app-climbing-row [composition]="c" />
+        }
+      </div>
+    </section>
+
+    <section class="lesson-card lesson-appear" style="--appear-delay: 300ms" data-testid="climbing-gorgo">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'gorgo_in_climbing_compositions' | transloco }}</h2>
+      <div class="intro">
+        <p class="lbm-body-medium lesson-text intro__text">{{ 'gorgo_section_intro' | transloco }}</p>
+        @for (run of [gorgoReplay()]; track run) {
+        <span class="lbm-label-large intro__badge">{{ 'climbing_gorgo_badge' | transloco }}</span>
+        }
+      </div>
+      <div class="rows">
+        @for (c of gorgo; track c.reading) {
+        <app-climbing-row [composition]="c" [sectionReplay]="gorgoReplay()" />
+        }
+      </div>
+      <button
+        type="button"
+        class="lbm-label-large replay ion-activatable"
+        data-testid="climbing-replay"
+        (click)="gorgoReplay.set(gorgoReplay() + 1)"
+      >
+        <ion-ripple-effect></ion-ripple-effect>
+        <ion-icon name="md-replay" aria-hidden="true"></ion-icon>{{ 'climbing_replay' | transloco }}
+      </button>
+    </section>
+
+    <section class="lesson-card lesson-appear" style="--appear-delay: 380ms" data-testid="climbing-digorgo">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'digorgo_in_climbing_compositions' | transloco }}</h2>
+      <div class="intro">
+        <p class="lbm-body-medium lesson-text intro__text">{{ 'digorgo_section_intro' | transloco }}</p>
+        @for (run of [digorgoReplay()]; track run) {
+        <span class="lbm-label-large intro__badge">{{ 'climbing_digorgo_badge' | transloco }}</span>
+        }
+      </div>
+      @for (c of digorgo; track c.reading) {
+      <app-climbing-row [composition]="c" [sectionReplay]="digorgoReplay()" />
+      }
+      <div class="timing" data-testid="climbing-timing">
+        <p class="lbm-label-large timing__title">{{ 'climbing_timing_title' | transloco }}</p>
+        <div class="timing__row">
+          <span class="lbm-body-medium lesson-text timing__label"
+            >{{ 'climbing_timing_combined_label' | transloco }}</span
+          >
+          @for (value of timingCombined; track $index) {
+          <span class="lbm-title-large timing__chip">{{ value | transloco }}</span>
+          }
+        </div>
+        <div class="timing__row">
+          <span class="lbm-body-medium lesson-text timing__label">{{ 'climbing_timing_parts_label' | transloco }}</span>
+          @for (value of timingParts; track $index) {
+          <span class="lbm-title-large timing__chip">{{ value | transloco }}</span>
+          }
+        </div>
+        <p class="lbm-body-medium lesson-text">{{ 'climbing_timing_caption' | transloco }}</p>
+      </div>
+      <button
+        type="button"
+        class="lbm-label-large replay ion-activatable"
+        data-testid="climbing-replay"
+        (click)="digorgoReplay.set(digorgoReplay() + 1)"
+      >
+        <ion-ripple-effect></ion-ripple-effect>
+        <ion-icon name="md-replay" aria-hidden="true"></ion-icon>{{ 'climbing_replay' | transloco }}
+      </button>
+    </section>
+
+    <section class="lesson-card lesson-appear" style="--appear-delay: 460ms">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'climbing_tip_title' | transloco }}</h2>
+      <p class="tip">
+        <ion-icon name="md-auto-awesome" aria-hidden="true"></ion-icon>
+        <span class="lbm-body-medium lesson-text">{{ 'climbing_tip_body' | transloco }}</span>
+      </p>
+    </section>
+  </div>
+</ion-content>

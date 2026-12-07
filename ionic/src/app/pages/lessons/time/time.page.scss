@@ -1,0 +1,231 @@
+// What only «Χαρακτήρες Χρόνου» has (`TimeScreen.kt`); its shared parts are global (`src/theme/lesson-parts.scss`).
+
+// The headline rule «1 χρόνο → προσθέτει 1 χρόνο», as its own callout.
+.rule {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 16px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--lbm-primary-container);
+
+  ion-icon {
+    flex: none;
+    font-size: 20px;
+    color: var(--lbm-brown);
+  }
+}
+
+.rule__text {
+  flex: 1;
+  color: var(--lbm-text-primary);
+  font-weight: 600;
+}
+
+// `BeatChip`: a beat value (½, ¼, «1 χρόνο»); strong for the rule and the sounding note.
+.chip {
+  display: inline-block;
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--lbm-primary-container);
+  color: var(--lbm-brown);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.chip--strong {
+  background: var(--lbm-brown);
+  color: #fff;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.symbol {
+  display: flex;
+  align-items: center;
+}
+
+.symbol__name {
+  flex: none;
+  width: 76px;
+  margin-right: 8px;
+  color: var(--lbm-text-primary);
+  font-weight: 600;
+}
+
+// A white tile, its glyphs centred; the sounding one gets the crimson measure-bar border.
+.tile {
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 58px;
+  padding: 0 8px;
+  border: 1px solid var(--lbm-outline);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.tile--symbol {
+  width: 92px;
+}
+
+.tile--lit {
+  border: 2.5px solid var(--lbm-measure-bar);
+}
+
+.symbol__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  margin-left: 12px;
+}
+
+.icon-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--lbm-brown);
+
+  ion-icon {
+    font-size: 24px;
+  }
+}
+
+.card__body + .card__body {
+  margin-top: 8px;
+}
+
+.equation {
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.equation--spaced {
+  margin-top: 14px;
+}
+
+.term {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.term__box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 64px;
+}
+
+.term__equals {
+  padding: 0 6px;
+  color: var(--lbm-brown);
+  font-weight: 700;
+}
+
+.term__label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  max-width: 120px;
+  height: 30px;
+}
+
+// The «=» shows by ⅓ of the eased reveal and part i between its i-th and next share, as the native tween.
+.term--equals {
+  animation: equals var(--equals-ms) linear both;
+}
+
+@keyframes equals {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+.term--part {
+  animation: part var(--part-ms) linear var(--part-delay) both;
+}
+
+@keyframes part {
+  from {
+    opacity: 0;
+    transform: translateX(-22px);
+  }
+}
+
+// «Άκου» / «Σταμάτα», «Αργά», and a dot for each χρόνος.
+.listen {
+  display: flex;
+  align-items: center;
+}
+
+.listen__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 20px;
+  background: transparent;
+  color: var(--lbm-brown);
+  font-family: inherit;
+  font-weight: 600;
+
+  ion-icon {
+    font-size: 22px;
+  }
+}
+
+.listen__button--slow {
+  color: var(--lbm-text-secondary);
+  font-weight: 500;
+}
+
+.listen__spacer {
+  flex: 1;
+}
+
+.dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dots__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--lbm-outline);
+}
+
+.dots__dot--active {
+  width: 12px;
+  height: 12px;
+  background: var(--lbm-measure-bar);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .term--equals,
+  .term--part {
+    animation: none;
+  }
+}

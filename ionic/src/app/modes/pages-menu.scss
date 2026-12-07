@@ -1,0 +1,74 @@
+// The native dialog (`EightModesNavigation.showMenu`), 1 dp as 1 CSS px: 18 px padding, a 20 sp bold title, a 48 px
+// search field and rows of 16 sp, at least 48 px tall, 6 px apart.
+ion-content {
+  --background: var(--lbm-surface);
+}
+
+.pages-menu {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: 18px 18px 12px;
+}
+
+.pages-menu__title {
+  margin: 0;
+  color: var(--lbm-text-primary);
+  font-size: var(--lbm-sp-20, 1.25rem);
+  font-weight: 700;
+}
+
+.pages-menu__search {
+  height: 48px;
+  margin-top: 12px;
+  padding: 0 12px;
+  color: var(--lbm-text-primary);
+  font: inherit;
+  // Not under 16 px: iOS zooms the page in on a smaller focused field.
+  font-size: max(var(--lbm-sp-15, 0.9375rem), 16px);
+
+  &::placeholder {
+    color: var(--lbm-text-secondary);
+  }
+
+  // Focused, the native field keeps its blue border and shows only the cursor, with no ring of its own.
+  &:focus {
+    outline: none;
+  }
+}
+
+.pages-menu__rows {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pages-menu__row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  margin-bottom: 6px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--lbm-text-primary);
+  font: inherit;
+  font-size: var(--lbm-sp-16, 1rem);
+  text-align: start;
+}
+
+.pages-menu__row--selected {
+  border-color: var(--lbm-outline);
+  background: var(--lbm-primary-container);
+  color: var(--lbm-brown);
+  font-weight: 700;
+}
+
+.pages-menu__empty {
+  padding: 24px 0;
+  color: var(--lbm-text-secondary);
+  font-size: var(--lbm-sp-15, 0.9375rem);
+  text-align: center;
+}

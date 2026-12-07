@@ -8,6 +8,51 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/home/home.page').then((m) => m.HomePage),
   },
   {
+    // A theory page under «8 Ήχοι» (ClickUp 1amndjntq9b): ?path= is the trail that led here, ?q= the search.
+    path: 'theory/:key',
+    loadComponent: () => import('./pages/theory-topic/theory-topic.page').then((m) => m.TheoryTopicPage),
+  },
+  {
+    // The lessons of the theory (ClickUp 1amndjntq9b), each the page of a home tile.
+    path: 'lessons/phthongs-names',
+    loadComponent: () => import('./pages/lessons/phthongs-names/phthongs-names.page').then((m) => m.PhthongsNamesPage),
+  },
+  {
+    path: 'lessons/testimonies',
+    loadComponent: () => import('./pages/lessons/testimonies/testimonies.page').then((m) => m.TestimoniesPage),
+  },
+  {
+    path: 'lessons/quality',
+    loadComponent: () => import('./pages/lessons/quality/quality.page').then((m) => m.QualityPage),
+  },
+  {
+    path: 'lessons/ascents',
+    loadComponent: () => import('./pages/lessons/intervals/intervals.page').then((m) => m.IntervalsPage),
+    data: { direction: 'UP' },
+  },
+  {
+    path: 'lessons/descents',
+    loadComponent: () => import('./pages/lessons/intervals/intervals.page').then((m) => m.IntervalsPage),
+    data: { direction: 'DOWN' },
+  },
+  {
+    path: 'lessons/climbing-compositions',
+    loadComponent: () => import('./pages/lessons/climbing/climbing.page').then((m) => m.ClimbingPage),
+  },
+  {
+    path: 'lessons/time',
+    loadComponent: () => import('./pages/lessons/time/time.page').then((m) => m.TimePage),
+  },
+  {
+    path: 'lessons/duotrioquatro',
+    loadComponent: () => import('./pages/lessons/duotrioquatro/duotrioquatro.page').then((m) => m.DuotrioquatroPage),
+  },
+  {
+    // «8 Ήχοι»; `?mode=<key>` opens it on that mode for this opening only.
+    path: 'lessons/eight-modes',
+    loadComponent: () => import('./pages/eight-modes/eight-modes.page').then((m) => m.EightModesPage),
+  },
+  {
     // The look of subtask 04 (ClickUp 1amndjntq98) in one page, to set beside the native app.
     path: 'showcase',
     loadComponent: () => import('./pages/showcase/showcase.page').then((m) => m.ShowcasePage),

@@ -1,0 +1,538 @@
+import { ElementRef, type WritableSignal, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { TranslocoService } from '@jsverse/transloco';
+import { Subject, of } from 'rxjs';
+
+import { BackgroundIson } from '../../audio/background-ison';
+import type { BackgroundIsonRequest } from '../../audio/native/background-ison';
+import { PageIson } from '../../audio/page-ison';
+import { PitchMirror } from '../../audio/pitch-mirror';
+import { TouchTones } from '../../audio/touch-tones';
+import greek from '../../i18n/strings/el.json';
+import { ISON_AT_BASE } from '../../learning/lesson-screens';
+import { choiceAt } from '../../logic/modes/background-ison';
+import { isonBase } from '../../logic/modes/ison-drone';
+import { modeLadder, scaleOf } from '../../logic/modes/scales';
+import { modeOf } from '../../logic/music/mode';
+import {
+  EightModesPrefs,
+  GLOBAL_BASE_SHIFT_KEY,
+  SELECTED_MODE_KEY,
+  TOUR_SHOWN_KEY,
+  VOICE_RANGE_OFFERED_KEY,
+  baseShiftKey,
+} from '../../modes/eight-modes-prefs';
+import { TheoryNavigation } from '../../modes/theory-navigation';
+import type { KeyValueStore } from '../../settings/app-language';
+
+import { EightModesPage } from './eight-modes.page';
+
+function memoryStore(initial: Record<string, string>): KeyValueStore & { data: Record<string, string> } {
+  const data = { ...initial };
+  return {
+    data,
+    get: ({ key }) => Promise.resolve({ value: key in data ? data[key] : null }),
+    set: ({ key, value }) => {
+      data[key] = value;
+      return Promise.resolve();
+    },
+  };
+}
+
+describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
+  const tones = { start: vi.fn(), stop: vi.fn(), close: vi.fn() };
+  const navigation = { showMenu: vi.fn(() => Promise.resolve()) };
+  const ison = { hold: vi.fn() };
+  const mirror = {
+    heard: signal<number | null>(null),
+    denied: signal(false),
+    start: vi.fn(() => Promise.resolve(true)),
+    stop: vi.fn(),
+  };
+  const strings = greek as unknown as Record<string, string>;
+  const transloco = {
+    translate: (key: string) => strings[key] ?? key,
+    getActiveLang: () => 'el',
+    langChanges$: of('el'),
+    load: () => of(strings),
+  };
+  /** «Συνέχισε στο παρασκήνιο»'s service, on a phone when [available]. */
+  const background = {
+    available: false,
+    playing: signal<BackgroundIsonRequest | null>(null),
+    refusals: new Subject<void>(),
+    current: vi.fn((): Promise<BackgroundIsonRequest | null> => Promise.resolve(null)),
+    play: vi.fn((_request: BackgroundIsonRequest) => Promise.resolve(true)),
+    stop: vi.fn(),
+    forget: vi.fn(),
+    askNotificationsOnce: vi.fn(() => Promise.resolve()),
+  };
+  /** The flags of a page already past its first run, so the tour stays out of the way. */
+  const seen = { [VOICE_RANGE_OFFERED_KEY]: 'true', [TOUR_SHOWN_KEY]: 'true' };
+
+  /** The page the last test opened: destroyed before the next, so its document listeners answer nothing. */
+  let opened: EightModesPage | undefined;
+
+  async function open(
+    initial: Record<string, string> = {},
+    mode?: string,
+    phone: { available?: boolean; current?: BackgroundIsonRequest | null; isonAt?: string; openedAt?: string } = {},
+  ): Promise<{
+    page: EightModesPage;
+    data: Record<string, string>;
+    inputs: { ison: WritableSignal<string | undefined>; opened: WritableSignal<string | undefined> };
+  }> {
+    opened?.ngOnDestroy();
+    vi.clearAllMocks();
+    TestBed.resetTestingModule();
+    mirror.heard.set(null);
+    mirror.denied.set(false);
+    background.available = phone.available ?? false;
+    background.playing.set(phone.current ?? null);
+    background.current.mockResolvedValue(phone.current ?? null);
+    background.refusals = new Subject<void>();
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: TouchTones, useValue: tones },
+        { provide: TheoryNavigation, useValue: navigation },
+        { provide: PageIson, useValue: ison },
+        { provide: PitchMirror, useValue: mirror },
+        { provide: BackgroundIson, useValue: background },
+        { provide: TranslocoService, useValue: transloco },
+        { provide: ElementRef, useValue: new ElementRef(document.createElement('div')) },
+      ],
+    });
+    const store = memoryStore({ ...seen, ...initial });
+    TestBed.inject(EightModesPrefs).useStore(store);
+    const page = TestBed.runInInjectionContext(() => new EightModesPage());
+    opened = page;
+    (page as unknown as { mode: () => string | undefined }).mode = signal(mode);
+    const inputs = { ison: signal(phone.isonAt), opened: signal<string | undefined>(phone.openedAt) };
+    Object.assign(page, inputs);
+    await vi.waitFor(() => expect(page.selected()).not.toBeNull());
+    return { page, data: store.data, inputs };
+  }
+
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('opens on the mode last picked here, with its saved shift and timbre', async () => {
+    const { page } = await open({
+      [SELECTED_MODE_KEY]: 'varys',
+      selected_tone_timbre: 'SOFT',
+      [baseShiftKey('varys')]: '6',
+    });
+    expect(page.row().mode.key).toBe('varys');
+    expect(page.timbre()).toBe('SOFT');
+    expect(page.ownShift()).toBe(6);
+    expect(page.accent().accent).toBe('orange');
+  });
+
+  it('opens on a passed mode for this opening only, and saves a mode only when one is tapped', async () => {
+    const { page, data } = await open({ [SELECTED_MODE_KEY]: 'varys' }, 'second');
+    expect(page.row().mode.key).toBe('second');
+    expect(data[SELECTED_MODE_KEY]).toBe('varys');
+
+    page.pick(0);
+    await Promise.resolve();
+    expect(data[SELECTED_MODE_KEY]).toBe('first');
+    expect(tones.stop).toHaveBeenCalled();
+  });
+
+  it('builds the ladder with the mode’s shift plus the voice’s, but shows and saves only the mode’s own', async () => {
+    const { page, data } = await open({ [GLOBAL_BASE_SHIFT_KEY]: '4', [baseShiftKey('first')]: '2' });
+    const expected = modeLadder(scaleOf(modeOf('first')), 6);
+    expect(page.ladder().frequencies).toEqual(expected.frequencies);
+    expect(page.globalShift()).toBe(4);
+
+    page.moveShift(40);
+    await Promise.resolve();
+    expect(page.ownShift()).toBe(36);
+    expect(data[baseShiftKey('first')]).toBe('36');
+    page.resetShift();
+    await Promise.resolve();
+    expect(page.ownShift()).toBe(0);
+  });
+
+  it('sounds the φθόγγος under the finger at the chosen timbre, and lets it go', async () => {
+    const { page } = await open({ selected_tone_timbre: 'CRYSTAL' });
+    page.touch(3);
+    expect(tones.start).toHaveBeenCalledWith(page.ladder().frequencies[3], 'CRYSTAL');
+    expect(page.nowPlaying()).toBe(page.ladder().labels[3]);
+    page.touch(-1);
+    expect(tones.stop).toHaveBeenCalled();
+    expect(page.nowPlaying()).toBeNull();
+  });
+
+  it('a new timbre or a hidden page cuts a held tone; leaving closes the native stream', async () => {
+    const { page, data } = await open();
+    page.touch(2);
+    page.chooseTimbre('SOFT');
+    expect(page.activeIndex()).toBe(-1);
+    expect(tones.stop).toHaveBeenCalledTimes(1);
+    await Promise.resolve();
+    expect(data['selected_tone_timbre']).toBe('SOFT');
+
+    page.ionViewWillLeave();
+    expect(tones.close).toHaveBeenCalled();
+  });
+
+  it('a screen reader’s activation pulses the tone for a moment', async () => {
+    vi.useFakeTimers();
+    try {
+      const { page } = await open();
+      page.pulse(5);
+      expect(tones.start).toHaveBeenCalledWith(page.ladder().frequencies[5], 'CLEAN');
+      vi.advanceTimersByTime(649);
+      expect(tones.stop).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(1);
+      expect(tones.stop).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('the ☰ opens the pages menu with no page ticked and no way back to itself', async () => {
+    const { page } = await open();
+    page.openMenu();
+    expect(navigation.showMenu).toHaveBeenCalledWith(null, false);
+  });
+
+  it('holds the ison on the mode’s base, moves it with «Ίσον σε…», and a new ήχος starts on its own base', async () => {
+    const { page } = await open();
+    TestBed.tick();
+    expect(ison.hold).toHaveBeenLastCalledWith(null, 'CLEAN');
+
+    page.setDrone(true);
+    TestBed.tick();
+    const base = page.ladder().stepFor(isonBase(modeOf('first')));
+    expect(ison.hold).toHaveBeenLastCalledWith(base?.frequencyHz, 'CLEAN');
+    expect(page.isonState()?.onBase).toBe(true);
+
+    const dominant = page.isonState()!.choices.dominants[0];
+    page.chooseIson(dominant);
+    TestBed.tick();
+    expect(ison.hold).toHaveBeenLastCalledWith(page.ladder().stepFor(dominant)?.frequencyHz, 'CLEAN');
+    expect(page.isonState()?.onBase).toBe(false);
+
+    page.pick(6);
+    TestBed.tick();
+    expect(page.isonChoice()).toBeNull();
+    expect(ison.hold).toHaveBeenLastCalledWith(page.ladder().stepFor(isonBase(modeOf('second')))?.frequencyHz, 'CLEAN');
+  });
+
+  it('silences the ison and releases the microphone off screen, and brings both back', async () => {
+    const { page } = await open();
+    page.setDrone(true);
+    page.setListening(true);
+    TestBed.tick();
+    expect(mirror.start).toHaveBeenCalledTimes(1);
+
+    page.ionViewWillLeave();
+    TestBed.tick();
+    expect(ison.hold).toHaveBeenLastCalledWith(null, 'CLEAN');
+    expect(mirror.stop).toHaveBeenCalled();
+    expect(page.droneOn()).toBe(true);
+
+    page.ionViewWillEnter();
+    TestBed.tick();
+    expect(ison.hold).toHaveBeenLastCalledWith(page.isonState()?.held.frequencyHz, 'CLEAN');
+    expect(mirror.start).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the ison and the microphone off when the app returns while another page is in front', async () => {
+    const { page } = await open();
+    page.setDrone(true);
+    page.setListening(true);
+    TestBed.tick();
+    page.ionViewWillLeave();
+    TestBed.tick();
+    const visibility = vi.spyOn(document, 'visibilityState', 'get');
+    try {
+      visibility.mockReturnValue('hidden');
+      document.dispatchEvent(new Event('visibilitychange'));
+      visibility.mockReturnValue('visible');
+      document.dispatchEvent(new Event('visibilitychange'));
+      TestBed.tick();
+      expect(ison.hold).toHaveBeenLastCalledWith(null, 'CLEAN');
+      expect(mirror.start).toHaveBeenCalledTimes(1);
+    } finally {
+      visibility.mockRestore();
+    }
+  });
+
+  it('«Πού είμαι» reads the voice in μόρια against the mode’s own ladder', async () => {
+    const { page } = await open();
+    expect(page.mirrorMessage().key).toBe('eight_modes_mirror_hint');
+    page.setListening(true);
+    expect(page.mirrorMessage().key).toBe('eight_modes_mirror_listening');
+
+    const pa = page.ladder().stepFor(isonBase(modeOf('first')))!;
+    mirror.heard.set(pa.frequencyHz);
+    expect(page.mirrorMessage()).toEqual({
+      key: 'eight_modes_mirror_on_pitch',
+      args: [pa.phthong.label],
+      inTune: true,
+    });
+
+    // Four μόρια above Πα (72 to the octave), and four below.
+    mirror.heard.set(pa.frequencyHz * 2 ** (4 / 72));
+    expect(page.mirrorMessage()).toEqual({ key: 'eight_modes_mirror_sharp', args: [pa.phthong.label, 4] });
+    mirror.heard.set(pa.frequencyHz * 2 ** (-4 / 72));
+    expect(page.mirrorMessage()).toEqual({ key: 'eight_modes_mirror_flat', args: [pa.phthong.label, 4] });
+
+    mirror.denied.set(true);
+    TestBed.tick();
+    expect(page.listening()).toBe(false);
+    expect(page.mirrorMessage().key).toBe('eight_modes_mirror_denied');
+  });
+
+  it('warns of the speaker’s ison only while it listens, the ison sounds, and both use the speaker', async () => {
+    const { page } = await open();
+    page.onPhoneSpeaker.set(true);
+    page.setListening(true);
+    expect(page.speakerIsonHint()).toBe(false);
+    page.setDrone(true);
+    expect(page.speakerIsonHint()).toBe(true);
+    page.onPhoneSpeaker.set(false);
+    expect(page.speakerIsonHint()).toBe(false);
+  });
+
+  it('plays the απήχημα step by step, lighting each syllable, and stops on a new mode', async () => {
+    const { page } = await open();
+    await vi.waitFor(() => expect(page.apichimaSteps().length).toBeGreaterThan(0));
+    const tonesOf = page.apichimaTones()!;
+    vi.useFakeTimers();
+    try {
+      page.toggleApichima();
+      expect(page.apichimaIndex()).toBe(0);
+      expect(tones.start).toHaveBeenLastCalledWith(tonesOf[0], 'CLEAN');
+      vi.advanceTimersByTime(520);
+      expect(page.apichimaIndex()).toBe(1);
+      expect(tones.start).toHaveBeenLastCalledWith(tonesOf[1], 'CLEAN');
+      vi.advanceTimersByTime(520 * tonesOf.length);
+      expect(page.apichimaIndex()).toBe(-1);
+      expect(tones.stop).toHaveBeenCalled();
+
+      page.playApichima('SLOW');
+      vi.advanceTimersByTime(1_099);
+      expect(page.apichimaIndex()).toBe(0);
+      page.pick(4);
+      expect(page.apichimaIndex()).toBe(-1);
+
+      // A new «Μεταφορά βάσης» stops it rather than sound the old base's pitches.
+      page.toggleApichima();
+      expect(page.apichimaIndex()).toBe(0);
+      page.moveShift(page.ownShift() + 4);
+      expect(page.apichimaIndex()).toBe(-1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('shows the four-stop tour once, and marks it however it ends', async () => {
+    const { page, data } = await open({ [VOICE_RANGE_OFFERED_KEY]: 'false', [TOUR_SHOWN_KEY]: 'false' });
+    expect(page.touring()).toBe(true);
+    expect(page.isTourStop('mode')).toBe(true);
+    page.tourNext();
+    page.tourNext();
+    page.tourNext();
+    expect(page.isTourStop('mirror')).toBe(true);
+    page.tourNext();
+    expect(page.touring()).toBe(false);
+    await Promise.resolve();
+    expect(data[TOUR_SHOWN_KEY]).toBe('true');
+    // The voice test's offer waits for its test: its flag stays as it was.
+    expect(data[VOICE_RANGE_OFFERED_KEY]).toBe('false');
+
+    const again = await open({ [TOUR_SHOWN_KEY]: 'true' });
+    expect(again.page.touring()).toBe(false);
+  });
+
+  describe('«Συνέχισε στο παρασκήνιο» (native IsonPlaybackService)', () => {
+    const onPhone = { available: true };
+
+    it('is offered on a phone only', async () => {
+      expect((await open()).page.backgroundAvailable).toBe(false);
+      expect((await open({}, undefined, onPhone)).page.backgroundAvailable).toBe(true);
+    });
+
+    it('hands every change to the service from the first moment, and leaving the page hands nothing over', async () => {
+      const { page, data } = await open({}, undefined, onPhone);
+      page.setInBackground(true);
+      expect(data['ison_in_background']).toBe('true');
+      expect(background.askNotificationsOnce).toHaveBeenCalled();
+      page.setDrone(true);
+      TestBed.tick();
+      expect(ison.hold).toHaveBeenLastCalledWith(null, 'CLEAN');
+      const sent = background.play.mock.lastCall![0];
+      expect(sent.modeKey).toBe('first');
+      expect(sent.choices[sent.index].label).toBe(page.isonState()!.held.phthong.label);
+      expect(sent.choices[sent.baseIndex].label).toBe(page.isonState()!.choices.base.label);
+      expect(sent.modeName).toBe(greek.mode_first);
+      expect(sent.texts.title).toBe(greek.eight_modes_ison_notification_title);
+      // Ordered by pitch, for the notification's −/+.
+      const pitches = sent.choices.map((choice) => choice.frequencyHz);
+      expect(pitches).toEqual([...pitches].sort((a, b) => a - b));
+
+      page.ionViewWillLeave();
+      TestBed.tick();
+      expect(background.stop).not.toHaveBeenCalled();
+
+      page.setDrone(false);
+      TestBed.tick();
+      expect(background.stop).toHaveBeenCalled();
+    });
+
+    it('follows −/+ and «Στάση» from the notification without sending them back', async () => {
+      const { page } = await open({ ison_in_background: 'true' }, undefined, onPhone);
+      page.setDrone(true);
+      TestBed.tick();
+      const sent = background.play.mock.lastCall![0];
+      background.play.mockClear();
+
+      const higher = sent.index + 1;
+      background.playing.set({ ...sent, index: higher });
+      TestBed.tick();
+      expect(page.isonState()!.held.phthong.label).toBe(sent.choices[higher].label);
+      expect(background.play).not.toHaveBeenCalled();
+
+      background.playing.set(null);
+      TestBed.tick();
+      expect(page.droneOn()).toBe(false);
+      expect(background.stop).not.toHaveBeenCalled();
+    });
+
+    it('plays the ison itself when the platform refuses the service', async () => {
+      const { page } = await open({ ison_in_background: 'true' }, undefined, onPhone);
+      page.setDrone(true);
+      TestBed.tick();
+      expect(ison.hold).toHaveBeenLastCalledWith(null, 'CLEAN');
+      // The service sounds it, then fails (a new timbre it cannot start).
+      background.playing.set(background.play.mock.lastCall![0]);
+      TestBed.tick();
+      background.refusals.next();
+      TestBed.tick();
+      expect(ison.hold).toHaveBeenLastCalledWith(page.isonState()!.held.frequencyHz, 'CLEAN');
+      // The refused service then reports silence as it goes: the ison stays on, here.
+      background.playing.set(null);
+      TestBed.tick();
+      expect(page.droneOn()).toBe(true);
+      expect(ison.hold).toHaveBeenLastCalledWith(page.isonState()!.held.frequencyHz, 'CLEAN');
+    });
+
+    it('falls silent again when the service sounds a later request after a refusal', async () => {
+      const { page } = await open({ ison_in_background: 'true' }, undefined, onPhone);
+      page.setDrone(true);
+      TestBed.tick();
+      const sent = background.play.mock.lastCall![0];
+      background.refusals.next();
+      TestBed.tick();
+      expect(ison.hold).toHaveBeenLastCalledWith(page.isonState()!.held.frequencyHz, 'CLEAN');
+      // A newer request the page had sent meanwhile starts after all.
+      background.playing.set({ ...sent });
+      TestBed.tick();
+      expect(ison.hold).toHaveBeenLastCalledWith(null, 'CLEAN');
+      expect(page.droneOn()).toBe(true);
+    });
+
+    it('opened over the ison in another language, sends it the words of the language shown', async () => {
+      const first = await open({ ison_in_background: 'true' }, 'second', onPhone);
+      first.page.setDrone(true);
+      TestBed.tick();
+      const shown = background.play.mock.lastCall![0];
+      const sounding = {
+        ...shown,
+        modeName: 'Second mode',
+        texts: { ...shown.texts, playing: 'Holds %1$s' },
+      };
+
+      const { page } = await open({ ison_in_background: 'true' }, undefined, { available: true, current: sounding });
+      TestBed.tick();
+      expect(page.droneOn()).toBe(true);
+      const sent = background.play.mock.lastCall![0];
+      expect(sent.index).toBe(sounding.index);
+      expect(sent.modeName).toBe(shown.modeName);
+      expect(sent.texts.playing).toBe(shown.texts.playing);
+    });
+
+    it('turned off, forgets the service and plays the ison here', async () => {
+      const { page, data } = await open({ ison_in_background: 'true' }, undefined, onPhone);
+      page.setDrone(true);
+      TestBed.tick();
+      page.setInBackground(false);
+      TestBed.tick();
+      expect(data['ison_in_background']).toBe('false');
+      expect(background.forget).toHaveBeenCalled();
+      expect(ison.hold).toHaveBeenLastCalledWith(page.isonState()!.held.frequencyHz, 'CLEAN');
+    });
+
+    it('opens over a sounding background ison on its mode and φθόγγος, with no tour and no echo', async () => {
+      const first = await open({ ison_in_background: 'true' }, 'second', onPhone);
+      first.page.setDrone(true);
+      TestBed.tick();
+      const sounding = { ...background.play.mock.lastCall![0], index: 0 };
+
+      const { page } = await open(
+        { ison_in_background: 'true', [VOICE_RANGE_OFFERED_KEY]: 'true', [TOUR_SHOWN_KEY]: 'false' },
+        undefined,
+        { available: true, current: sounding },
+      );
+      TestBed.tick();
+      expect(page.row().mode.key).toBe('second');
+      expect(page.droneOn()).toBe(true);
+      expect(page.isonState()!.held.phthong.label).toBe(sounding.choices[0].label);
+      expect(page.touring()).toBe(false);
+      expect(background.play).not.toHaveBeenCalled();
+    });
+
+    it('the shortcut «Ίσο» opens the last mode with the ison on its base, and no tour', async () => {
+      const { page } = await open(
+        { [SELECTED_MODE_KEY]: 'varys', [VOICE_RANGE_OFFERED_KEY]: 'true', [TOUR_SHOWN_KEY]: 'false' },
+        undefined,
+        { isonAt: ISON_AT_BASE },
+      );
+      TestBed.tick();
+      expect(page.row().mode.key).toBe('varys');
+      expect(page.droneOn()).toBe(true);
+      expect(page.isonChoice()).toBeNull();
+      expect(page.isonState()!.held.phthong.label).toBe(page.isonState()!.choices.base.label);
+      expect(page.touring()).toBe(false);
+    });
+
+    it('the shortcut «Ίσο» during a recording opens the page silent, and no tour', async () => {
+      const { page } = await open(
+        { [SELECTED_MODE_KEY]: 'varys', [VOICE_RANGE_OFFERED_KEY]: 'true', [TOUR_SHOWN_KEY]: 'false' },
+        undefined,
+        { openedAt: '1' },
+      );
+      TestBed.tick();
+      expect(page.row().mode.key).toBe('varys');
+      expect(page.droneOn()).toBe(false);
+      expect(page.touring()).toBe(false);
+    });
+
+    it('the shortcut «Ίσο» on a page already open moves the ison back to the base and sounds it', async () => {
+      const { page, inputs } = await open({ [SELECTED_MODE_KEY]: 'varys', [TOUR_SHOWN_KEY]: 'true' });
+      TestBed.tick();
+      const base = page.isonState()!.choices.base;
+      page.isonChoice.set(choiceAt(page.isonByPitch(), base, 1) ?? null);
+      expect(page.isonChoice()).not.toBeNull();
+      expect(page.droneOn()).toBe(false);
+      inputs.ison.set(ISON_AT_BASE);
+      inputs.opened.set('1');
+      TestBed.tick();
+      expect(page.row().mode.key).toBe('varys');
+      expect(page.droneOn()).toBe(true);
+      expect(page.isonChoice()).toBeNull();
+      expect(page.isonState()!.held.phthong.label).toBe(base.label);
+    });
+
+    it('«Αναπαραγωγή» opens the page sounding the same φθόγγος again', async () => {
+      const { page } = await open({ ison_in_background: 'true' }, 'first', { available: true, isonAt: '0' });
+      TestBed.tick();
+      expect(page.droneOn()).toBe(true);
+      expect(page.isonState()!.held.phthong.label).toBe(page.isonByPitch()[0].phthong.label);
+      expect(background.play.mock.lastCall![0].index).toBe(0);
+    });
+  });
+});
