@@ -1,0 +1,92 @@
+import { TestBed } from '@angular/core/testing';
+
+import { NATIVE_PREF_KEYS } from '../prefs/app-prefs';
+import type { KeyValueStore } from '../settings/app-language';
+
+import {
+  EightModesPrefs,
+  GLOBAL_BASE_SHIFT_KEY,
+  ISON_IN_BACKGROUND_KEY,
+  SELECTED_MODE_KEY,
+  SELECTED_TIMBRE_KEY,
+  TOUR_SHOWN_KEY,
+  VOICE_RANGE_OFFERED_KEY,
+  baseShiftKey,
+} from './eight-modes-prefs';
+
+function memoryStore(initial: Record<string, string>): KeyValueStore & { data: Record<string, string> } {
+  const data = { ...initial };
+  return {
+    data,
+    get: ({ key }) => Promise.resolve({ value: key in data ? data[key] : null }),
+    set: ({ key, value }) => {
+      data[key] = value;
+      return Promise.resolve();
+    },
+  };
+}
+
+describe('EightModesPrefs (native EightModesActivity)', () => {
+  function prefs(initial: Record<string, string> = {}): { prefs: EightModesPrefs; data: Record<string, string> } {
+    const store = memoryStore(initial);
+    const service = TestBed.inject(EightModesPrefs);
+    service.useStore(store);
+    return { prefs: service, data: store.data };
+  }
+
+  it('keeps the native names', () => {
+    const names = NATIVE_PREF_KEYS.map((key) => key.name);
+    expect(names).toContain(SELECTED_MODE_KEY);
+    expect(names).toContain(SELECTED_TIMBRE_KEY);
+    expect(names).toContain(GLOBAL_BASE_SHIFT_KEY);
+    expect(names).toContain(VOICE_RANGE_OFFERED_KEY);
+    expect(names).toContain(TOUR_SHOWN_KEY);
+    expect(names).toContain(ISON_IN_BACKGROUND_KEY);
+    expect(names).toContain('mode_base_shift_moria_<modeKey>');
+    expect(baseShiftKey('plagal_second')).toBe('mode_base_shift_moria_plagal_second');
+  });
+
+  it('reads the defaults from an empty store', async () => {
+    const { prefs: p } = prefs();
+    expect(await p.savedModeKey()).toBeNull();
+    expect(await p.savedTimbre()).toBe('CLEAN');
+    expect(await p.savedBaseShift('first')).toBe(0);
+    expect(await p.globalShift()).toBe(0);
+  });
+
+  it('writes what the native app reads, and clamps the shifts both ways', async () => {
+    const { prefs: p, data } = prefs({ [baseShiftKey('third')]: '90', [GLOBAL_BASE_SHIFT_KEY]: '-50' });
+    expect(await p.savedBaseShift('third')).toBe(36);
+    expect(await p.globalShift()).toBe(-36);
+    await p.saveBaseShift('first', -40);
+    await p.saveModeKey('varys');
+    await p.saveTimbre('CRYSTAL');
+    expect(data).toMatchObject({
+      [baseShiftKey('first')]: '-36',
+      [SELECTED_MODE_KEY]: 'varys',
+      [SELECTED_TIMBRE_KEY]: 'CRYSTAL',
+    });
+  });
+
+  it('falls back to the clean timbre on a name it does not know', async () => {
+    const { prefs: p } = prefs({ [SELECTED_TIMBRE_KEY]: 'LOUD' });
+    expect(await p.savedTimbre()).toBe('CLEAN');
+  });
+
+  it('keeps the first-run flags as the native booleans', async () => {
+    const { prefs: p, data } = prefs({ [VOICE_RANGE_OFFERED_KEY]: 'true' });
+    expect(await p.voiceTestOffered()).toBe(true);
+    expect(await p.tourShown()).toBe(false);
+    await p.markTourShown();
+    expect(data[TOUR_SHOWN_KEY]).toBe('true');
+    expect(await p.tourShown()).toBe(true);
+  });
+
+  it('keeps «Συνέχισε στο παρασκήνιο» off until it is turned on', async () => {
+    const { prefs: p, data } = prefs({});
+    expect(await p.isonInBackground()).toBe(false);
+    await p.saveIsonInBackground(true);
+    expect(data[ISON_IN_BACKGROUND_KEY]).toBe('true');
+    expect(await p.isonInBackground()).toBe(true);
+  });
+});

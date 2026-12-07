@@ -1,0 +1,305 @@
+// What only «8 Ήχοι» has (`EightModesScreen.kt`); its shared parts are global.
+
+.accent-gold {
+  --accent-container: var(--lbm-accent-gold-container);
+  --accent-content: var(--lbm-accent-gold-content);
+}
+
+.accent-purple {
+  --accent-container: var(--lbm-accent-purple-container);
+  --accent-content: var(--lbm-accent-purple-content);
+}
+
+.accent-blue {
+  --accent-container: var(--lbm-accent-blue-container);
+  --accent-content: var(--lbm-accent-blue-content);
+}
+
+.accent-orange {
+  --accent-container: var(--lbm-accent-orange-container);
+  --accent-content: var(--lbm-accent-orange-content);
+}
+
+// The γένος chips: the legend, with the current γένος filled, and the details' badge.
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.genus-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 12px;
+  border: 1px solid color-mix(in srgb, var(--accent-content) 35%, transparent);
+  border-radius: 999px;
+  background: var(--accent-container);
+  color: var(--accent-content);
+  font-weight: 500;
+}
+
+.genus-chip--current {
+  border-color: var(--accent-content);
+  background: var(--accent-content);
+  color: #fff;
+  font-weight: 700;
+
+  .legend__dot {
+    background: #fff;
+  }
+}
+
+.genus-chip--badge {
+  flex: none;
+  padding: 5px 12px;
+  border-color: var(--accent-content);
+  font-weight: 700;
+}
+
+.legend__dot {
+  width: 10px;
+  height: 10px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--accent-content);
+}
+
+// The mode picker: a field in the γένος' colours that opens the eight modes.
+.picker {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 56px;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--accent-content) 45%, transparent);
+  border-radius: 14px;
+  background: var(--accent-container);
+  color: var(--accent-content);
+  font: inherit;
+  text-align: start;
+
+  // `ArrowDropDown` at Material's 24 dp.
+  ion-icon {
+    flex: none;
+    font-size: 24px;
+  }
+}
+
+.picker__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.picker__name {
+  font-weight: 700;
+}
+
+// Material 3's `DropdownMenu` (its surface in `theme/controls.scss`): 8 px above and below the items.
+.options {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 0;
+}
+
+// `DropdownMenuItem`: 48 px, 12 px in, the leading dot at the start of its 24 px slot, 12 px before the text.
+.option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--accent-content);
+  font-family: inherit;
+  text-align: start;
+}
+
+.option--selected {
+  font-weight: 700;
+}
+
+.option__dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-inline-end: 12px;
+  border-radius: 50%;
+  background: var(--accent-content);
+}
+
+// The ladder card.
+.hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+
+  ion-icon {
+    flex: none;
+    color: var(--lbm-brown);
+    font-size: 20px;
+  }
+}
+
+.readout {
+  margin: 8px 0 0;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--lbm-surface);
+  color: var(--lbm-text-secondary);
+}
+
+.readout--playing {
+  background: var(--lbm-primary-container);
+  color: var(--lbm-brown);
+  font-weight: 700;
+}
+
+.ladder {
+  margin-top: 12px;
+}
+
+.timbres {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.timbres__chip {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 4px;
+}
+
+// «Μεταφορά βάσης».
+.shift {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
+.shift__value {
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--lbm-primary-container);
+  color: var(--lbm-brown);
+  font-weight: 700;
+}
+
+.shift__reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 20px;
+  background: none;
+  color: var(--lbm-brown);
+  font-family: inherit;
+  font-weight: 600;
+
+  ion-icon {
+    font-size: 18px;
+  }
+}
+
+// The native `Slider` with its own inactive colour, the outline, and a dot on each of its steps.
+.shift__slider {
+  --bar-background: var(--lbm-outline);
+}
+
+.shift__ends {
+  display: flex;
+  justify-content: space-between;
+}
+
+.shift__global {
+  margin: 8px 0 0;
+  color: var(--lbm-brown);
+}
+
+// The mode's details, numbered as the native card.
+.details__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.details__name {
+  flex: 1;
+  color: var(--lbm-text-primary);
+  font-weight: 700;
+}
+
+.section {
+  margin-top: 12px;
+}
+
+.section__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+}
+
+.section__number {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--lbm-brown);
+  color: #fff;
+  font-weight: 700;
+}
+
+.section__title {
+  color: var(--lbm-brown);
+  font-weight: 700;
+}
+
+.section__body {
+  color: var(--lbm-text-primary);
+}
+
+.field {
+  display: flex;
+  padding: 4px 0;
+}
+
+.field__label {
+  flex: 0 0 43%;
+  padding-right: 8px;
+  color: var(--lbm-text-secondary);
+  font-weight: 700;
+}
+
+.field__value {
+  flex: 1;
+  min-width: 0;
+  color: var(--lbm-text-primary);
+  // The native TheoryRow's 14 sp text, 2 dp apart.
+  font-size: var(--lbm-sp-14, 0.875rem);
+  line-height: var(--lbm-sp-20, 1.25rem);
+}
+
+.mirror__hint {
+  margin: 8px 0 0;
+}
+
+// The first-run tour: the stop outlined, the panel at the bottom, and room to scroll the last stop clear of it.
+.tour-target {
+  // Inside the card's edge, as the native `border`.
+  outline: 2px solid var(--lbm-brown);
+  outline-offset: -2px;
+}
+
+.lesson-column {
+  padding-bottom: var(--tour-room, 0);
+}

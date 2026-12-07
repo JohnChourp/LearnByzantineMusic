@@ -9,6 +9,12 @@ export interface LessonScreen {
   readonly route: string | null;
 }
 
+/** The «8 Ήχοι» page; the home's tone card opens it on a mode with `?mode=<key>`. */
+export const EIGHT_MODES_ROUTE = '/lessons/eight-modes';
+
+/** `?ison=` for an opening that sounds the ison on its base: the launcher shortcut «Ίσο» (ClickUp 1amndjntq9b, PR 7). */
+export const ISON_AT_BASE = 'base';
+
 export const LESSON_SCREENS: Readonly<Record<string, LessonScreen>> = {
   phthongs_names: { title: 'phthongs_names', route: '/lessons/phthongs-names' },
   duotrioquatro: { title: 'duotrioquatro', route: '/lessons/duotrioquatro' },
@@ -18,7 +24,7 @@ export const LESSON_SCREENS: Readonly<Record<string, LessonScreen>> = {
   quality: { title: 'quality', route: '/lessons/quality' },
   time: { title: 'time', route: '/lessons/time' },
   testimonies: { title: 'testimonies', route: '/lessons/testimonies' },
-  eight_modes: { title: 'eight_modes_open', route: null },
+  eight_modes: { title: 'eight_modes_open', route: EIGHT_MODES_ROUTE },
 };
 
 /** The lesson [id]; an unknown id is a bug, so it throws. */

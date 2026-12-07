@@ -1,5 +1,5 @@
 <ion-content class="lesson-page">
-  <app-lesson-hero heading="duotrioquatro" subheading="duotrio_subtitle" icon="stopwatch" />
+  <app-lesson-hero heading="duotrioquatro" subheading="duotrio_subtitle" icon="md-timer" />
 
   <div class="lesson-column">
     <section class="lesson-card lesson-appear" style="--appear-delay: 60ms" data-testid="duotrio-concept">
@@ -25,11 +25,12 @@
         @for (g of groupings; track g.id) {
         <button
           type="button"
-          class="lbm-label-large lesson-chip selector__chip"
+          class="lbm-label-large lesson-chip selector__chip ion-activatable"
           data-testid="duotrio-grouping"
           [attr.aria-pressed]="g === selected()"
           (click)="selected.set(g)"
         >
+          <ion-ripple-effect></ion-ripple-effect>
           {{ g.name | transloco }}
         </button>
         }
@@ -66,7 +67,7 @@
     <section class="lesson-card lesson-appear" style="--appear-delay: 300ms">
       <h2 class="lbm-title-medium lesson-card__title">{{ 'duotrio_tip_title' | transloco }}</h2>
       <p class="tip">
-        <ion-icon name="sparkles" aria-hidden="true"></ion-icon>
+        <ion-icon name="md-auto-awesome" aria-hidden="true"></ion-icon>
         <span class="lbm-body-medium lesson-text">{{ 'duotrio_tip_body' | transloco }}</span>
       </p>
     </section>

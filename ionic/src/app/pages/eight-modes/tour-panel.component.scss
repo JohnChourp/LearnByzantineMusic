@@ -1,0 +1,52 @@
+:host {
+  display: block;
+  position: absolute;
+  right: 12px;
+  bottom: calc(12px + var(--ion-safe-area-bottom, 0px));
+  left: 12px;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--lbm-brown) 45%, transparent);
+  border-radius: 20px;
+  background: var(--lbm-surface);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 22%);
+  color: var(--lbm-text-primary);
+}
+
+.tour__counter {
+  margin: 0 0 4px;
+  color: var(--lbm-text-secondary);
+}
+
+.tour__title {
+  margin: 0 0 4px;
+  color: var(--lbm-brown);
+  font-weight: 700;
+}
+
+.tour__text {
+  margin: 0 0 8px;
+}
+
+.tour__actions {
+  display: flex;
+  justify-content: space-between;
+}
+
+.tour__skip,
+.tour__next {
+  min-height: 48px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 20px;
+  background: none;
+  font-family: inherit;
+}
+
+.tour__skip {
+  color: var(--lbm-text-secondary);
+}
+
+.tour__next {
+  color: var(--lbm-brown);
+  font-weight: 600;
+}

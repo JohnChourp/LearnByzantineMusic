@@ -14,10 +14,11 @@
         @for (c of lesson.characters; track c.neume) {
         <button
           type="button"
-          class="lesson-chip lbm-title-medium chip"
+          class="lesson-chip lbm-title-medium chip ion-activatable"
           [attr.aria-pressed]="picked() === c"
           (click)="pick(c)"
         >
+          <ion-ripple-effect></ion-ripple-effect>
           {{ name(c.neume) | transloco }}
         </button>
         }
@@ -42,8 +43,14 @@
       <p class="lbm-body-medium lesson-text caption" data-testid="interval-caption">
         {{ caption() | transloco: { args: [name(picked().neume) | transloco, label(picked().voices) | transloco] } }}
       </p>
-      <button type="button" class="lbm-label-large replay" data-testid="interval-replay" (click)="run()">
-        <ion-icon name="refresh" aria-hidden="true"></ion-icon>{{ p + '_replay' | transloco }}
+      <button
+        type="button"
+        class="lbm-label-large replay ion-activatable"
+        data-testid="interval-replay"
+        (click)="run()"
+      >
+        <ion-ripple-effect></ion-ripple-effect>
+        <ion-icon name="md-replay" aria-hidden="true"></ion-icon>{{ p + '_replay' | transloco }}
       </button>
     </section>
 
@@ -84,10 +91,11 @@
         @for (l of lesson.leaps; track l.voices) {
         <button
           type="button"
-          class="lesson-chip lbm-title-medium chip"
+          class="lesson-chip lbm-title-medium chip ion-activatable"
           [attr.aria-pressed]="leapIndex() === $index"
           (click)="leapIndex.set($index)"
         >
+          <ion-ripple-effect></ion-ripple-effect>
           {{ (up ? '+' : '-') + l.voices }}
         </button>
         }
@@ -132,7 +140,7 @@
     <section class="lesson-card lesson-appear" style="--appear-delay: 380ms">
       <h2 class="lbm-title-medium lesson-card__title">{{ p + '_tip_title' | transloco }}</h2>
       <p class="tip">
-        <ion-icon name="sparkles" aria-hidden="true"></ion-icon>
+        <ion-icon name="md-auto-awesome" aria-hidden="true"></ion-icon>
         <span class="lbm-body-medium lesson-text">{{ p + '_tip_body' | transloco }}</span>
       </p>
     </section>
