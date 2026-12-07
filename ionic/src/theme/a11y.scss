@@ -28,7 +28,18 @@ ion-button::after {
   inset: calc((100% - max(100%, #{$touch-target})) / 2) 0;
 }
 
-ion-alert .alert-button {
+// The whole button is the 48 px target, with 1 px of padding in place of Ionic's 10 px, which would sit on top of it
+// (68 px buttons): a dialog centred on a fractional pixel still has the whole 48 px once the browser rounds the
+// button's edges. The pixel comes from the bar's own padding, so the bar is no taller for it. Under `.alert-wrapper`,
+// to outweigh Ionic's own scoped padding.
+ion-alert .alert-wrapper .alert-button {
   min-width: $touch-target;
   min-height: $touch-target;
+  padding-top: 1px;
+  padding-bottom: 1px;
+}
+
+ion-alert .alert-wrapper .alert-button-group {
+  padding-top: 7px;
+  padding-bottom: 7px;
 }

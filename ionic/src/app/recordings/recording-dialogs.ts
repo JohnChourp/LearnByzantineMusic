@@ -8,6 +8,15 @@ import { type ManagerListItem, renameStartText, renameTarget } from '../logic/re
 import { AppRecordingsIndex } from './app-recordings-index';
 
 /**
+ * The class of an alert that stands for the native framework `AlertDialog` (`android.app.AlertDialog` in the light
+ * `Theme.Material`), which the recordings' dialogs are natively: its frame is in `overlays.scss`.
+ */
+export const FRAMEWORK_DIALOG = 'lbm-framework-dialog';
+
+/** The same, with a text box under its message: the message's area keeps its own height there. */
+export const FRAMEWORK_TEXT_DIALOG = 'lbm-framework-dialog--text';
+
+/**
  * The recordings' dialogs and their answers, shared by «Διαχείριση ηχογραφήσεων» and the last 10 of mine on
  * «Ηχογραφήσεις» (ClickUp 1amndjntq9a, PR 4a): the native app has one rename and one delete flow for both.
  */
@@ -29,6 +38,7 @@ export class RecordingDialogs {
 
   async ask(header: string, message: string, ok: string): Promise<boolean> {
     const alert = await this.alerts.create({
+      cssClass: FRAMEWORK_DIALOG,
       header,
       message,
       buttons: [
@@ -49,6 +59,7 @@ export class RecordingDialogs {
     ok: string,
   ): Promise<string | null> {
     const alert = await this.alerts.create({
+      cssClass: [FRAMEWORK_DIALOG, FRAMEWORK_TEXT_DIALOG],
       header,
       ...(message === null ? {} : { message }),
       inputs: [{ name: 'name', type: 'text', value, placeholder }],

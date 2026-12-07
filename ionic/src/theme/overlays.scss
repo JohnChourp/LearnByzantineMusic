@@ -33,32 +33,21 @@ ion-modal.lbm-pages-menu {
   --border-color: var(--lbm-outline);
 }
 
-// The language dialogs' frame, as the framework `AlertDialog` lays it out (measured on the native app, 07 re-check): the
-// screen dimmed by 60 % (`backgroundDimAmount`), the message 12 px under the title, its area at least two lines
-// tall, so a one-line message leaves the buttons where a two-line one does, and buttons of the 48 px touch target
-// (`a11y.scss`) without Ionic's 10 px padding added on top.
-ion-alert:is(.lbm-language-selection, .lbm-language-confirmation) {
+// The native framework `AlertDialog`'s frame, which the language dialogs and the recordings' dialogs are natively
+// (measured on the native app, 07 re-check): the screen dimmed by 60 % (`backgroundDimAmount`) and the message 12 px
+// under the title. Without a text box, the message's area is at least two lines tall, so a one-line message leaves
+// the buttons where a two-line one does. The buttons' 48 px are in `a11y.scss`.
+ion-alert:is(.lbm-language-selection, .lbm-language-confirmation, .lbm-framework-dialog) {
   --backdrop-opacity: 0.6;
 
   .alert-head {
     padding-bottom: 12px;
   }
 
-  .alert-wrapper .alert-message {
+  // Not under a text box (`FRAMEWORK_TEXT_DIALOG`), by class rather than `:has()`, which older WebViews lack.
+  &:not(.lbm-framework-dialog--text) .alert-wrapper .alert-message {
     min-height: 45px;
     padding-bottom: 8px;
-  }
-
-  // A pixel of the bar's padding moves into the buttons: a dialog centred on a fractional pixel still has the whole
-  // 48 px to touch once the browser rounds the button's edges.
-  .alert-button-group {
-    padding-top: 7px;
-    padding-bottom: 7px;
-  }
-
-  .alert-button {
-    padding-top: 1px;
-    padding-bottom: 1px;
   }
 }
 

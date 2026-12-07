@@ -133,6 +133,53 @@ test('the language dialog buttons are 48 px to touch', async ({ page }) => {
   await expectTouchTargets(buttons);
 });
 
+test('every dialog has 48 px buttons, and the native framework dialogs dim the screen as natively', async ({
+  page,
+}) => {
+  await page.addInitScript(
+    (prefix) => localStorage.setItem(`${prefix}app_language_onboarding_completed`, 'true'),
+    PREFIX,
+  );
+  await page.goto('/');
+  await expect(page.getByTestId('home-search')).toBeVisible();
+  // A plain alert, as the analysis page's (Compose's dialogs natively), one of the recordings' framework dialogs,
+  // and one with a text box, whose message keeps Ionic's own height instead of the framework's two-line area.
+  for (const [cssClass, dim, withInput, messageMinHeight] of [
+    ['', '0.32', false, 'auto'],
+    ['lbm-framework-dialog', '0.6', false, '45px'],
+    ['lbm-framework-dialog lbm-framework-dialog--text', '0.6', true, 'auto'],
+  ] as const) {
+    await page.evaluate(
+      async ([css, input]) => {
+        type Alert = HTMLElement & { present(): Promise<void> };
+        const alert: Alert = Object.assign(document.createElement('ion-alert') as Alert, {
+          header: 'Διαγραφή',
+          message: 'Να διαγραφεί;',
+          cssClass: css,
+          inputs: input ? [{ type: 'text', value: 'Ηχογράφηση' }] : [],
+          buttons: [{ text: 'Ακύρωση', role: 'cancel' }, { text: 'Διαγραφή' }],
+        });
+        document.body.append(alert);
+        await alert.present();
+      },
+      [cssClass, withInput] as const,
+    );
+    const alert = page.locator('ion-alert').last();
+    const buttons = alert.locator('.alert-button');
+    await expect.poll(() => buttons.first().evaluate((button) => button.getBoundingClientRect().height)).toBe(50);
+    await expectTouchTargets(buttons);
+    expect(
+      await alert.evaluate((element) => getComputedStyle(element).getPropertyValue('--backdrop-opacity').trim()),
+    ).toBe(dim);
+    await expect(alert.locator('.alert-message')).toHaveCSS('min-height', messageMinHeight);
+    await expect(alert.locator('.alert-input')).toHaveCount(withInput ? 1 : 0);
+    await alert.evaluate(async (element) => {
+      await (element as HTMLElement & { dismiss(): Promise<boolean> }).dismiss();
+      element.remove();
+    });
+  }
+});
+
 test('every image and control is named for a screen reader', async ({ page }) => {
   await openShowcase(page);
   const images = await page.locator('ion-content img').all();
