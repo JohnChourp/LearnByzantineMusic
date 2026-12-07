@@ -1,0 +1,22 @@
+import { type PluginListenerHandle, registerPlugin } from '@capacitor/core';
+
+/** One shortcut of the app icon: its id, its labels in the language shown, and its iOS symbol. */
+export interface AppShortcutItem {
+  readonly id: string;
+  readonly shortLabel: string;
+  readonly longLabel: string;
+  /** An SF Symbol name, for the iPhone's quick action; Android shows the app's icon, as the native one does. */
+  readonly symbol: string;
+}
+
+/**
+ * The app icon's shortcuts (ClickUp 1amndjntq9b, PR 7), ported from the native `res/xml/shortcuts.xml`: Android's
+ * launcher shortcuts (`AppShortcutsPlugin.kt`) and the iPhone's quick actions (`AppShortcutsPlugin.swift`). `open`
+ * reports the one chosen, a cold start's included.
+ */
+export interface AppShortcutsPlugin {
+  publish(options: { items: readonly AppShortcutItem[] }): Promise<{ published: boolean }>;
+  addListener(event: 'open', listener: (event: { id: string }) => void): Promise<PluginListenerHandle>;
+}
+
+export const AppShortcutsNative = registerPlugin<AppShortcutsPlugin>('AppShortcuts');

@@ -1,14 +1,15 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { IonContent, IonIcon } from '@ionic/angular';
+import { IonContent, IonIcon, IonRippleEffect } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
-import { mic, refresh, sparkles, warningOutline } from 'ionicons/icons';
+import { warningOutline } from 'ionicons/icons';
 
 import { LessonHeroComponent } from '../../../lessons/lesson-hero.component';
 import { NeumeStackComponent } from '../../../lessons/neume-stack.component';
 import { NEUMES, NEUME_KIND_DESCRIPTION, type Neume, neumeNameKey } from '../../../logic/theory/neume';
 import { QUALITY_LEGEND, QUALITY_SIGNS, type QualitySign } from '../../../logic/theory/quality-signs';
 import drawables from '../../../theme/drawables.json';
+import { registerMaterialIcons } from '../../../theme/material-icons';
 
 import { QualityExampleComponent } from './quality-example.component';
 
@@ -20,7 +21,15 @@ import { QualityExampleComponent } from './quality-example.component';
 @Component({
   selector: 'app-quality',
   standalone: true,
-  imports: [IonContent, IonIcon, TranslocoPipe, LessonHeroComponent, NeumeStackComponent, QualityExampleComponent],
+  imports: [
+    IonContent,
+    IonIcon,
+    IonRippleEffect,
+    TranslocoPipe,
+    LessonHeroComponent,
+    NeumeStackComponent,
+    QualityExampleComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './quality.page.html',
   styleUrl: './quality.page.scss',
@@ -32,7 +41,8 @@ export class QualityPage {
   readonly replays = signal<readonly number[]>(QUALITY_SIGNS.map(() => 0));
 
   constructor() {
-    addIcons({ mic, refresh, sparkles, warningOutline });
+    addIcons({ warningOutline });
+    registerMaterialIcons();
   }
 
   name(neume: Neume): string {

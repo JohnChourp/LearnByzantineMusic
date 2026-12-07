@@ -1,0 +1,114 @@
+@let ison = this.ison();
+<h2 class="lbm-title-medium lesson-card__title">{{ 'eight_modes_ison_card_title' | transloco }}</h2>
+<ion-toggle
+  class="lesson-switch"
+  justify="space-between"
+  data-testid="modes-ison-toggle"
+  [checked]="on()"
+  [disabled]="ison === null"
+  (ionChange)="toggled.emit($event.detail.checked)"
+>
+  <span
+    class="lbm-body-medium lesson-switch__label"
+    data-testid="modes-ison-state"
+    [class.lesson-switch__label--on]="on()"
+    >{{
+      on() && ison
+        ? ('eight_modes_ison_active' | transloco: { args: [ison.held.phthong.label] })
+        : ('eight_modes_ison_hint' | transloco)
+    }}</span
+  >
+</ion-toggle>
+@if (ison) {
+  <button
+    #isonField
+    type="button"
+    class="ison-selector"
+    data-testid="modes-ison-selector"
+    [attr.aria-label]="
+      ('eight_modes_ison_selector_label' | transloco) +
+      ' ' +
+      ison.held.phthong.label +
+      ', ' +
+      ('eight_modes_open_selector' | transloco)
+    "
+    (click)="openMenu($event)"
+  >
+    <span class="lbm-body-medium ison-selector__label">{{ 'eight_modes_ison_selector_label' | transloco }}</span>
+    <span class="lbm-title-medium ison-selector__value">{{
+      ison.onBase
+        ? ('eight_modes_ison_selector_base_value' | transloco: { args: [ison.held.phthong.label] })
+        : ison.held.phthong.label
+    }}</span>
+    <ion-icon name="md-arrow-drop-down" aria-hidden="true"></ion-icon>
+  </button>
+  <ion-popover
+    class="lbm-dropdown-menu"
+    [isOpen]="menuOpen()"
+    [event]="menuEvent"
+    [showBackdrop]="false"
+    (willPresent)="placeMenu($event, isonField)"
+    (didDismiss)="menuOpen.set(false)"
+  >
+    <ng-template>
+      <div class="ison-menu" role="menu">
+        @if (ison.choices.dominants.length > 0) {
+          <h3 class="lbm-label-medium ison-menu__section">{{ 'eight_modes_ison_selector_dominants' | transloco }}</h3>
+          @for (phthong of ison.choices.dominants; track phthong.label) {
+            <button
+              type="button"
+              role="menuitem"
+              class="lbm-body-large ison-menu__item"
+              data-testid="modes-ison-option"
+              [class.ison-menu__item--held]="phthong.equals(ison.held.phthong)"
+              (click)="choose(phthong)"
+            >
+              {{ phthong.label }}
+            </button>
+          }
+        }
+        @if (ison.choices.others.length > 0) {
+          <h3 class="lbm-label-medium ison-menu__section">{{ 'eight_modes_ison_selector_others' | transloco }}</h3>
+          @for (phthong of ison.choices.others; track phthong.label) {
+            <button
+              type="button"
+              role="menuitem"
+              class="lbm-body-large ison-menu__item"
+              data-testid="modes-ison-option"
+              [class.ison-menu__item--held]="phthong.equals(ison.held.phthong)"
+              (click)="choose(phthong)"
+            >
+              {{ phthong.label }}
+            </button>
+          }
+        }
+        <hr class="ison-menu__divider" />
+        <button
+          type="button"
+          role="menuitem"
+          class="lbm-label-large ison-menu__item ison-menu__reset"
+          data-testid="modes-ison-reset"
+          [disabled]="ison.onBase"
+          (click)="choose(null)"
+        >
+          <ion-icon name="md-restore" aria-hidden="true"></ion-icon>
+          {{ 'eight_modes_ison_reset_to_base' | transloco: { args: [ison.choices.base.label] } }}
+        </button>
+      </div>
+    </ng-template>
+  </ion-popover>
+}
+@if (background() !== null) {
+  <ion-toggle
+    class="lesson-switch ison-background"
+    justify="space-between"
+    data-testid="modes-ison-background"
+    [checked]="background()"
+    (ionChange)="backgroundChanged.emit($event.detail.checked)"
+  >
+    <span class="lesson-switch__label ison-background__text">
+      <span class="lbm-body-medium ison-background__label">{{ 'eight_modes_ison_background_label' | transloco }}</span>
+      <span class="lbm-body-small">{{ 'eight_modes_ison_background_hint' | transloco }}</span>
+    </span>
+  </ion-toggle>
+}

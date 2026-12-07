@@ -1,5 +1,5 @@
 <ion-content class="lesson-page">
-  <app-lesson-hero heading="phthongs_names" subheading="phthongs_names_subtitle" icon="musical-note" />
+  <app-lesson-hero heading="phthongs_names" subheading="phthongs_names_subtitle" icon="md-music-note" />
 
   <div class="lesson-column">
     <section class="lesson-card lesson-appear" style="--appear-delay: 60ms" data-testid="phthongs-origin">
@@ -23,10 +23,11 @@
         @for (name of octave; track $index) {
         <button
           type="button"
-          class="lesson-chip lbm-title-medium octave__chip"
+          class="lesson-chip lbm-title-medium octave__chip ion-activatable"
           [attr.aria-pressed]="selectedOctave() === $index"
           (click)="selectedOctave.set($index)"
         >
+          <ion-ripple-effect></ion-ripple-effect>
           {{ name | transloco }}
         </button>
         }

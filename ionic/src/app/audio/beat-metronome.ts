@@ -16,8 +16,9 @@ import { beatsDue } from './metronome-schedule';
 import { DeviceVibrator } from './native/device-vibrator';
 
 /**
- * The metronome's vibration through `@capacitor/haptics` (ClickUp 1amndjntq9b, owner decision): a heavy impact on the
- * θέση and a light one on the άρσεις, the clearest strong / light difference both platforms give.
+ * The metronome's vibration (ClickUp 1amndjntq9b): a strong pulse on the θέση and a light one on the άρσεις. On Android
+ * it is the native app's own pulse (`DeviceVibrator.pulse`, PR 9); on the iPhone, which the native app never had,
+ * `@capacitor/haptics`' heavy and light impacts.
  *
  * Whether there is anything to feel is asked, not assumed, as the native `DeviceBeatVibrator` does: an Android tablet
  * or an iPad has no vibrator, and there «Σιωπηλά» would leave a metronome that neither sounds nor vibrates. Until
@@ -26,7 +27,11 @@ import { DeviceVibrator } from './native/device-vibrator';
 export class HapticBeatVibrator implements BeatVibrator {
   available = false;
 
-  constructor(private readonly hasVibrator: () => Promise<boolean> = deviceHasVibrator) {}
+  constructor(
+    private readonly hasVibrator: () => Promise<boolean> = deviceHasVibrator,
+    private readonly android = Capacitor.getPlatform() === 'android',
+    private readonly nativePulse = (strong: boolean) => DeviceVibrator.pulse({ strong }),
+  ) {}
 
   /** Asks the device once; a failed question counts as no vibrator. */
   async detect(): Promise<boolean> {
@@ -36,6 +41,10 @@ export class HapticBeatVibrator implements BeatVibrator {
 
   pulse(strength: BeatStrength): void {
     // A failed pulse is a missed beat, never a broken lesson.
+    if (this.android) {
+      void this.nativePulse(strength === 'STRONG').catch(() => undefined);
+      return;
+    }
     void Haptics.impact({ style: strength === 'STRONG' ? ImpactStyle.Heavy : ImpactStyle.Light }).catch(
       () => undefined,
     );

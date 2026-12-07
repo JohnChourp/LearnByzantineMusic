@@ -1,9 +1,13 @@
 import { type Page, expect, test } from '@playwright/test';
 
-// «8 Ήχοι», first part (ClickUp 1amndjntq9b, PR 5 of subtask 07), against the native `EightModesScreen`.
+// «8 Ήχοι» (ClickUp 1amndjntq9b, PRs 5 and 6a of subtask 07), against the native `EightModesScreen`.
 const PREFIX = 'CapacitorStorage.';
 
-async function seed(page: Page, prefs: Record<string, string> = {}): Promise<void> {
+/** A page past its first run, unless a test asks for one: the tour would stand over the controls. */
+const SEEN = { voice_range_offered: 'true', eight_modes_tour_shown: 'true' };
+
+async function seed(page: Page, given: Record<string, string> = {}): Promise<void> {
+  const prefs = { ...SEEN, ...given };
   await page.addInitScript(
     ([prefix, stored]) => {
       localStorage.setItem(`${prefix}app_language_onboarding_completed`, 'true');
@@ -112,4 +116,69 @@ test('the «8 Ήχοι» controls are a finger wide', async ({ page }) => {
     const box = await control.boundingBox();
     expect(box && Math.min(box.width, box.height), await control.innerText()).toBeGreaterThanOrEqual(48);
   }
+});
+
+test('the ison, «Ίσον σε…», «Πού είμαι» and the απήχημα', async ({ page }) => {
+  await seed(page);
+  await page.goto('/lessons/eight-modes');
+  const modes = page.locator('app-eight-modes');
+
+  // Off, the ison says what it is for; on, which φθόγγος it holds, the base of the Α΄.
+  const state = modes.getByTestId('modes-ison-state');
+  await expect(state).toHaveText('Άναψε το ισοκράτημα για να ψάλλεις πάνω σε σταθερή βάση.');
+  await modes.getByTestId('modes-ison-toggle').click();
+  await expect(state).toHaveText('Ισοκράτημα στον φθόγγο Πα');
+  await expect(modes.getByTestId('modes-ison-selector')).toContainText('Πα (βάση)');
+
+  // «Ίσον σε…»: the δεσπόζοντες first, then the others, then the way back to the base.
+  await modes.getByTestId('modes-ison-selector').click();
+  const options = page.getByTestId('modes-ison-option');
+  await expect(options.first()).toHaveText('Δι');
+  await options.first().click();
+  await expect(state).toHaveText('Ισοκράτημα στον φθόγγο Δι');
+  // The menu has closed (its animation too) before it is opened again.
+  await expect(options.first()).toBeHidden();
+  await modes.getByTestId('modes-ison-selector').click();
+  await page.getByTestId('modes-ison-reset').click();
+  await expect(page.getByTestId('modes-ison-reset')).toBeHidden();
+  await expect(state).toHaveText('Ισοκράτημα στον φθόγγο Πα');
+
+  // A new ήχος moves the ison to its own base.
+  await modes.getByTestId('modes-picker').click();
+  await page.getByTestId('modes-option').nth(6).click();
+  await expect(state).toHaveText('Ισοκράτημα στον φθόγγο Δι');
+
+  await expect(modes.getByTestId('modes-mirror-message')).toHaveText(
+    'Άνοιξε το μικρόφωνο και ψάλε: σου λέει σε ποιον φθόγγο είσαι και πόσα μόρια μακριά.',
+  );
+
+  // «Άκου το απήχημα» lights its syllables in turn, and the same button stops it.
+  const play = modes.getByTestId('modes-apichima-play');
+  await play.scrollIntoViewIfNeeded();
+  await play.click();
+  await expect(modes.locator('.apichima__syllable--active')).toHaveCount(1);
+  await expect(play).toHaveText(/Σταμάτα/);
+  await play.click();
+  await expect(modes.locator('.apichima__syllable--active')).toHaveCount(0);
+  await expect(play).toHaveText(/Άκου το απήχημα/);
+});
+
+test('the first visit shows the four-stop tour once', async ({ page }) => {
+  await seed(page, { voice_range_offered: 'false', eight_modes_tour_shown: 'false' });
+  await page.goto('/lessons/eight-modes');
+  const tour = page.getByTestId('modes-tour');
+  await expect(tour).toContainText('1 / 4');
+  await expect(tour).toContainText('Διάλεξε ήχο');
+  await expect(page.locator('[data-tour="mode"]')).toHaveClass(/tour-target/);
+  for (const title of ['Πάτα έναν φθόγγο', 'Ισοκράτημα', 'Πού είμαι']) {
+    await page.getByTestId('modes-tour-next').click();
+    await expect(tour).toContainText(title);
+  }
+  await expect(page.locator('[data-tour="mirror"]')).toHaveClass(/tour-target/);
+  await expect(page.getByTestId('modes-tour-next')).toHaveText('Τέλος');
+  await page.getByTestId('modes-tour-next').click();
+  await expect(tour).toHaveCount(0);
+  await expect.poll(() => stored(page, 'eight_modes_tour_shown')).toBe('true');
+  // The voice test's offer waits for subtask 08: its flag is left alone.
+  expect(await stored(page, 'voice_range_offered')).toBe('false');
 });

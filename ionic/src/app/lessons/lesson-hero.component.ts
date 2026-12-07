@@ -4,6 +4,8 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
 import { arrowBack, menu } from 'ionicons/icons';
 
+import { registerMaterialIcons } from '../theme/material-icons';
+
 /**
  * The head of every lesson page, ported from the native `LessonHero` (`ui/components/LessonScaffold.kt`, ClickUp
  * 1amndjntq9b): a rounded gradient, back, a pulsing badge, the title and the subtitle. Back returns to the page below,
@@ -62,6 +64,8 @@ export class LessonHeroComponent {
 
   constructor() {
     addIcons({ arrowBack, menu });
+    // The hero's own icon: the native screen's Material icon.
+    registerMaterialIcons();
   }
 
   back(): void {

@@ -1,5 +1,5 @@
 <ion-content class="lesson-page">
-  <app-lesson-hero heading="climbing_compositions" subheading="climbing_subtitle" icon="bar-chart" />
+  <app-lesson-hero heading="climbing_compositions" subheading="climbing_subtitle" icon="md-stairs" />
 
   <div class="lesson-column">
     <section class="lesson-card lesson-appear" style="--appear-delay: 60ms">
@@ -52,11 +52,12 @@
       </div>
       <button
         type="button"
-        class="lbm-label-large replay"
+        class="lbm-label-large replay ion-activatable"
         data-testid="climbing-replay"
         (click)="gorgoReplay.set(gorgoReplay() + 1)"
       >
-        <ion-icon name="refresh" aria-hidden="true"></ion-icon>{{ 'climbing_replay' | transloco }}
+        <ion-ripple-effect></ion-ripple-effect>
+        <ion-icon name="md-replay" aria-hidden="true"></ion-icon>{{ 'climbing_replay' | transloco }}
       </button>
     </section>
 
@@ -91,18 +92,19 @@
       </div>
       <button
         type="button"
-        class="lbm-label-large replay"
+        class="lbm-label-large replay ion-activatable"
         data-testid="climbing-replay"
         (click)="digorgoReplay.set(digorgoReplay() + 1)"
       >
-        <ion-icon name="refresh" aria-hidden="true"></ion-icon>{{ 'climbing_replay' | transloco }}
+        <ion-ripple-effect></ion-ripple-effect>
+        <ion-icon name="md-replay" aria-hidden="true"></ion-icon>{{ 'climbing_replay' | transloco }}
       </button>
     </section>
 
     <section class="lesson-card lesson-appear" style="--appear-delay: 460ms">
       <h2 class="lbm-title-medium lesson-card__title">{{ 'climbing_tip_title' | transloco }}</h2>
       <p class="tip">
-        <ion-icon name="sparkles" aria-hidden="true"></ion-icon>
+        <ion-icon name="md-auto-awesome" aria-hidden="true"></ion-icon>
         <span class="lbm-body-medium lesson-text">{{ 'climbing_tip_body' | transloco }}</span>
       </p>
     </section>

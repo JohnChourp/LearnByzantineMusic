@@ -30,6 +30,21 @@ public class TouchTonePlayerPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
+    /// Whether its engine is open: the background ison then leaves the shared session active when it stops.
+    static var isOpen: Bool {
+        openLock.lock()
+        defer { openLock.unlock() }
+        return engineOpen
+    }
+    private static let openLock = NSLock()
+    private static var engineOpen = false
+
+    private static func setOpen(_ value: Bool) {
+        openLock.lock()
+        engineOpen = value
+        openLock.unlock()
+    }
+
     private let engine = AVAudioEngine()
     /// Opening and shutting the engine: the calls come on Capacitor's bridge queue, going to the background on main.
     private let queue = DispatchQueue(label: "touch-tone-player")
@@ -98,9 +113,15 @@ public class TouchTonePlayerPlugin: CAPPlugin, CAPBridgedPlugin {
     /// On [queue].
     private func open() throws {
         if source != nil, engine.isRunning { return }
-        shutDown()
+        // A reopen keeps the session: the WebView's microphone or the page's ison may be running through it,
+        // and deactivating a session with running I/O stops it.
+        shutDown(releasingSession: false)
         let session = AVAudioSession.sharedInstance()
-        try session.setCategory(.playback, mode: .default)
+        // «Πού είμαι» may hold the microphone through the WebView (play and record): resetting the
+        // category to playback would end its capture.
+        if session.category != .playback, session.category != .playAndRecord {
+            try session.setCategory(.playback, mode: .default)
+        }
         try session.setActive(true)
         let format = engine.outputNode.inputFormat(forBus: 0)
         let rate = format.sampleRate > 0 ? format.sampleRate : 48_000
@@ -122,6 +143,7 @@ public class TouchTonePlayerPlugin: CAPPlugin, CAPBridgedPlugin {
         engine.connect(node, to: engine.mainMixerNode, format: mono)
         source = node
         try engine.start()
+        Self.setOpen(true)
     }
 
     private func render(into out: UnsafeMutablePointer<Float>, count: Int) {
@@ -139,8 +161,8 @@ public class TouchTonePlayerPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     /// On [queue]. The session is handed back to the music the user was listening to, unless the ison
-    /// still sounds through it.
-    private func shutDown() {
+    /// still sounds through it or the engine is only being reopened ([releasingSession] false).
+    private func shutDown(releasingSession: Bool = true) {
         let wasOpen = source != nil
         if engine.isRunning {
             engine.stop()
@@ -149,11 +171,12 @@ public class TouchTonePlayerPlugin: CAPPlugin, CAPBridgedPlugin {
             engine.detach(source)
         }
         source = nil
+        Self.setOpen(false)
         os_unfair_lock_lock(&lock)
         current = nil
         fading.removeAll()
         os_unfair_lock_unlock(&lock)
-        if wasOpen, !IsonPlayerPlugin.isSounding {
+        if releasingSession, wasOpen, !IsonPlayerPlugin.isSounding, !BackgroundIsonPlugin.isSounding {
             try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         }
     }

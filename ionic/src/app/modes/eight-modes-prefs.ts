@@ -9,6 +9,9 @@ import type { KeyValueStore } from '../settings/app-language';
 export const SELECTED_MODE_KEY = 'selected_mode_key';
 export const SELECTED_TIMBRE_KEY = 'selected_tone_timbre';
 export const GLOBAL_BASE_SHIFT_KEY = 'global_base_shift_moria';
+export const VOICE_RANGE_OFFERED_KEY = 'voice_range_offered';
+export const TOUR_SHOWN_KEY = 'eight_modes_tour_shown';
+export const ISON_IN_BACKGROUND_KEY = 'ison_in_background';
 
 /** `mode_base_shift_moria_<modeKey>`: renaming a mode key would silently reset a user's «Μεταφορά βάσης». */
 export function baseShiftKey(modeKey: string): string {
@@ -56,9 +59,36 @@ export class EightModesPrefs {
     await this.store.set({ key: baseShiftKey(modeKey), value: String(clampBaseShift(moria)) });
   }
 
+  /** Whether the page has offered «Βρες τη φωνή σου» by itself; set however the offer ended. */
+  async voiceTestOffered(): Promise<boolean> {
+    return this.flag(VOICE_RANGE_OFFERED_KEY);
+  }
+
+  /** Whether the first-run tour has been shown; set however it ended, finished or skipped. */
+  async tourShown(): Promise<boolean> {
+    return this.flag(TOUR_SHOWN_KEY);
+  }
+
+  async markTourShown(): Promise<void> {
+    await this.store.set({ key: TOUR_SHOWN_KEY, value: 'true' });
+  }
+
+  /** «Συνέχισε στο παρασκήνιο»; off until turned on. */
+  async isonInBackground(): Promise<boolean> {
+    return this.flag(ISON_IN_BACKGROUND_KEY);
+  }
+
+  async saveIsonInBackground(on: boolean): Promise<void> {
+    await this.store.set({ key: ISON_IN_BACKGROUND_KEY, value: String(on) });
+  }
+
   /** The voice's global shift from «Βρες τη φωνή σου»; 0 until one is accepted. */
   async globalShift(): Promise<number> {
     return this.readShift(GLOBAL_BASE_SHIFT_KEY);
+  }
+
+  private async flag(key: string): Promise<boolean> {
+    return (await this.store.get({ key })).value === 'true';
   }
 
   private async readShift(key: string): Promise<number> {

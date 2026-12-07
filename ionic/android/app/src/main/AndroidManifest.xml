@@ -52,6 +52,12 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
+        <!-- «Συνέχισε στο παρασκήνιο» of the «8 Ήχοι» page (ClickUp 1amndjntq9b, PR 6b). -->
+        <service
+            android:name=".BackgroundIsonService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
         <service
             android:name=".recorder.RecordingService"
             android:exported="false"

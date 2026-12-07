@@ -1,8 +1,8 @@
-<ion-content class="lesson-page">
+<ion-content class="lesson-page" [style.--tour-room]="tourPanelHeight() + 'px'">
   <app-lesson-hero
     heading="eight_modes_page_title"
     subheading="eight_modes_page_subtitle"
-    icon="library"
+    icon="md-library-music"
     menuLabel="eight_modes_navigation_menu_content_description"
     (menuClick)="openMenu()"
   />
@@ -25,10 +25,17 @@
       </div>
     </section>
 
-    <section class="lesson-card lesson-appear" style="--appear-delay: 120ms" data-testid="modes-picker-card">
+    <section
+      class="lesson-card lesson-appear"
+      style="--appear-delay: 120ms"
+      data-testid="modes-picker-card"
+      data-tour="mode"
+      [class.tour-target]="isTourStop('mode')"
+    >
       <h2 class="lbm-title-medium lesson-card__title">{{ 'eight_modes_selector_label' | transloco }}</h2>
       <p class="lbm-body-small lesson-text">{{ 'eight_modes_mode_selector_hint' | transloco }}</p>
       <button
+        #pickerField
         type="button"
         class="picker"
         data-testid="modes-picker"
@@ -40,13 +47,14 @@
           <span class="lbm-title-medium picker__name">{{ current.selectorName | transloco }}</span>
           <span class="lbm-body-small lesson-text">{{ current.selectorGenus | transloco }}</span>
         </span>
-        <ion-icon name="caret-down" aria-hidden="true"></ion-icon>
+        <ion-icon name="md-arrow-drop-down" aria-hidden="true"></ion-icon>
       </button>
       <ion-popover
-        class="modes-picker-popover"
-        size="cover"
+        class="lbm-dropdown-menu"
         [isOpen]="pickerOpen()"
         [event]="pickerEvent"
+        [showBackdrop]="false"
+        (willPresent)="placeMenu($event, pickerField)"
         (didDismiss)="pickerOpen.set(false)"
       >
         <ng-template>
@@ -72,10 +80,16 @@
       </ion-popover>
     </section>
 
-    <section class="lesson-card lesson-appear" style="--appear-delay: 180ms" data-testid="modes-scale-card">
+    <section
+      class="lesson-card lesson-appear"
+      style="--appear-delay: 180ms"
+      data-testid="modes-scale-card"
+      data-tour="diagram"
+      [class.tour-target]="isTourStop('diagram')"
+    >
       <h2 class="lbm-title-medium lesson-card__title">{{ 'eight_modes_scale_card_title' | transloco }}</h2>
       <p class="hint">
-        <ion-icon name="hand-left" aria-hidden="true"></ion-icon>
+        <ion-icon name="md-touch-app" aria-hidden="true"></ion-icon>
         <span class="lbm-body-medium lesson-text">{{ 'eight_modes_scale_card_hint' | transloco }}</span>
       </p>
       <p
@@ -99,6 +113,55 @@
       />
     </section>
 
+    <section
+      class="lesson-card lesson-appear"
+      style="--appear-delay: 210ms"
+      data-testid="modes-ison-card"
+      data-tour="ison"
+      [class.tour-target]="isTourStop('ison')"
+    >
+      <app-ison-card
+        [ison]="isonState()"
+        [on]="droneOn()"
+        [background]="backgroundAvailable ? inBackground() : null"
+        (toggled)="setDrone($event)"
+        (chosen)="chooseIson($event)"
+        (backgroundChanged)="setInBackground($event)"
+      />
+    </section>
+
+    <section
+      class="lesson-card lesson-appear"
+      style="--appear-delay: 225ms"
+      data-testid="modes-mirror-card"
+      data-tour="mirror"
+      [class.tour-target]="isTourStop('mirror')"
+    >
+      @let message = mirrorMessage();
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'eight_modes_mirror_card_title' | transloco }}</h2>
+      <ion-toggle
+        class="lesson-switch"
+        justify="space-between"
+        data-testid="modes-mirror-toggle"
+        [checked]="listening()"
+        (ionChange)="setListening($event.detail.checked)"
+      >
+        <span
+          class="lbm-body-medium lesson-switch__label"
+          data-testid="modes-mirror-message"
+          aria-live="polite"
+          [class.lesson-switch__label--on]="listening()"
+          [class.lesson-switch__label--in-tune]="listening() && message.inTune"
+          >{{ message.key | transloco: { args: message.args ?? [] } }}</span
+        >
+      </ion-toggle>
+      @if (speakerIsonHint()) {
+      <p class="lbm-body-small lesson-text mirror__hint" data-testid="modes-mirror-speaker-hint">
+        {{ 'eight_modes_mirror_speaker_ison_hint' | transloco }}
+      </p>
+      }
+    </section>
+
     <section class="lesson-card lesson-appear" style="--appear-delay: 240ms" data-testid="modes-timbre-card">
       <h2 class="lbm-title-medium lesson-card__title">{{ 'eight_modes_timbre_selector_label' | transloco }}</h2>
       <p class="lbm-body-small lesson-text">{{ 'eight_modes_timbre_selector_hint' | transloco }}</p>
@@ -106,11 +169,12 @@
         @for (option of timbres; track option.timbre) {
         <button
           type="button"
-          class="lbm-label-large lesson-chip timbres__chip"
+          class="lbm-label-large lesson-chip timbres__chip ion-activatable"
           data-testid="modes-timbre"
           [attr.aria-pressed]="option.timbre === timbre()"
           (click)="chooseTimbre(option.timbre)"
         >
+          <ion-ripple-effect></ion-ripple-effect>
           {{ option.label | transloco }}
         </button>
         }
@@ -126,21 +190,23 @@
         <span class="lbm-label-large shift__value" data-testid="modes-shift-value">{{ shiftText }}</span>
         <button
           type="button"
-          class="lbm-label-large shift__reset"
+          class="lbm-label-large shift__reset ion-activatable"
           data-testid="modes-shift-reset"
           (click)="resetShift()"
         >
-          <ion-icon name="refresh" aria-hidden="true"></ion-icon>
+          <ion-ripple-effect></ion-ripple-effect>
+          <ion-icon name="md-restore" aria-hidden="true"></ion-icon>
           {{ 'eight_modes_base_shift_reset' | transloco }}
         </button>
       </div>
       <ion-range
-        class="shift__slider"
+        class="lbm-slider lbm-slider--steps shift__slider"
         data-testid="modes-shift-slider"
         [min]="minShift"
         [max]="maxShift"
         [step]="1"
-        [snaps]="false"
+        [snaps]="true"
+        [ticks]="true"
         [value]="ownShift()"
         [attr.aria-label]="'eight_modes_base_shift_title' | transloco"
         [appRangeValueText]="shiftText"
@@ -229,6 +295,17 @@
       />
     </section>
   </div>
+  } @if (touring()) { @let stop = tourStops[tourStep()];
+  <app-tour-panel
+    slot="fixed"
+    #tourPanel
+    [step]="tourStep()"
+    [total]="tourStops.length"
+    [title]="stop.title"
+    [text]="stop.text"
+    (next)="tourNext()"
+    (skip)="endTour()"
+  />
   }
 </ion-content>
 
@@ -243,5 +320,18 @@
   <div class="section" data-testid="modes-details-section">
     <ng-container *ngTemplateOutlet="header; context: { n, title }" />
     <app-linked-theory-text class="lbm-body-medium section__body" [text]="body" />
+    @if (n === 1) {
+    <ng-container *ngTemplateOutlet="apichimaPlayer" />
+    }
   </div>
+</ng-template>
+
+<ng-template #apichimaPlayer>
+  <app-apichima-player
+    [steps]="apichimaSteps()"
+    [playable]="apichimaTones() !== null"
+    [index]="apichimaIndex()"
+    (toggled)="toggleApichima()"
+    (slow)="playApichima('SLOW')"
+  />
 </ng-template>

@@ -1,13 +1,34 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, type OnDestroy, computed, inject, input, signal } from '@angular/core';
-import { IonContent, IonIcon, IonPopover, IonRange } from '@ionic/angular';
-import { TranslocoPipe } from '@jsverse/transloco';
-import { addIcons } from 'ionicons';
-import { caretDown, handLeft, library, refresh } from 'ionicons/icons';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  type OnDestroy,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { Capacitor, type PluginListenerHandle } from '@capacitor/core';
+import { IonContent, IonIcon, IonPopover, IonRange, IonRippleEffect, IonToggle } from '@ionic/angular';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { firstValueFrom } from 'rxjs';
 
+import { BackgroundIson } from '../../audio/background-ison';
+import { AudioRoute } from '../../audio/native/audio-route';
+import type { BackgroundIsonRequest } from '../../audio/native/background-ison';
+import { PageIson } from '../../audio/page-ison';
+import { PitchMirror } from '../../audio/pitch-mirror';
 import type { ToneTimbreName } from '../../audio/tone-voice';
 import { TouchTones } from '../../audio/touch-tones';
+import { ISON_AT_BASE } from '../../learning/lesson-screens';
 import { LessonHeroComponent } from '../../lessons/lesson-hero.component';
+import { APICHIMA_SPEED_MS, apichimaFrequencies, playableApichima } from '../../logic/modes/apichima';
+import { choiceAt, indexOfChoice, isonChoicesByPitch } from '../../logic/modes/background-ison';
 import {
   EIGHT_MODES,
   type EightMode,
@@ -20,6 +41,9 @@ import {
   genusAccent,
   tonicIndices,
 } from '../../logic/modes/eight-modes';
+import { TOUR_STOPS, type TourStopKey, nextFirstRun } from '../../logic/modes/eight-modes-first-run';
+import { isonChoices } from '../../logic/modes/ison-drone';
+import { readLadderPitch, readingInTune, readingLabel } from '../../logic/modes/ladder-pitch-mirror';
 import { LADDER_OCTAVES, modeLadder } from '../../logic/modes/scales';
 import {
   BASE_SHIFT_DEFAULT_MORIA,
@@ -28,21 +52,48 @@ import {
   clampBaseShift,
   combinedBaseShift,
 } from '../../logic/music/base-shift';
+import type { Phthong } from '../../logic/music/phthong';
 import { EightModesPrefs } from '../../modes/eight-modes-prefs';
 import { LinkedTheoryTextComponent } from '../../modes/linked-theory-text.component';
 import { TheoryNavigation } from '../../modes/theory-navigation';
+import { LANGUAGE_GREEK } from '../../settings/app-language';
+import { placeDropdownMenu } from '../../theme/dropdown-menu';
+import { registerMaterialIcons } from '../../theme/material-icons';
 
+import { ApichimaPlayerComponent } from './apichima-player.component';
+import { IsonCardComponent, type IsonState } from './ison-card.component';
 import { RangeValueTextDirective } from './range-value-text.directive';
 import { ScaleLadderComponent } from './scale-ladder.component';
+import { TourPanelComponent } from './tour-panel.component';
 
 /** How long a screen reader's activation of a pill sounds its tone. */
 const PULSE_MS = 650;
 
 /**
+ * The tour panel's gap from the screen's edge. Each stop is kept clear of the panel and of the same gap above it, as
+ * the native panel's measured height includes its 12 dp padding on both sides.
+ */
+const TOUR_PANEL_MARGIN_PX = 12;
+
+/**
  * «Κλίμακες των 8 Ήχων», first part, ported from the native `EightModesActivity` and `EightModesScreen` (ClickUp
  * 1amndjntq9b): the ☰ pages menu, the γένος legend, the mode picker coloured by γένος, the three-octave ladder to
  * press and hold (native touch tones, gate 02), the timbre, the mode's own «Μεταφορά βάσης», and the numbered details
- * of the mode. The ison, the απήχημα's playback, «Πού είμαι» and the first run come in PR 6.
+ * of the mode; and (PR 6a) the ison with «Ίσον σε…», «Πού είμαι», the απήχημα's playback and the first-run tour.
+ *
+ * **The ison** is this page's own, in the worklet ([PageIson]): it is silenced when the page is left or hidden and
+ * comes back on return, as the native page's drone does in onStop/onStart. **«Πού είμαι»** releases the microphone
+ * the same way and takes it again on return.
+ *
+ * **«Συνέχισε στο παρασκήνιο»** (PR 6b, a phone only). With it on, the background service ([BackgroundIson]) plays the
+ * ison from the first moment and this page only sends it requests, so leaving the page hands nothing over. The page
+ * follows what the notification does (−/+, «Στάση»), and sends only what the service does not already hold, so a
+ * change taken from it is never echoed back. A page opened over it shows it; one opened by «Αναπαραγωγή» ([ison])
+ * sounds it again. If the platform refuses the service, this page plays the ison itself.
+ *
+ * **The first run.** The native page offers «Βρες τη φωνή σου» first, then the tour. The voice test comes with subtask
+ * 08, so until then the page goes straight to the tour and leaves the offer's flag unset: the offer still shows, once,
+ * when the test is there.
  *
  * `mode` (a mode key) opens the page on that mode **for this opening only**: the saved mode changes only by a tap
  * here, so following the home's tone card never moves where the page opens from its own tile.
@@ -58,12 +109,17 @@ const PULSE_MS = 650;
     IonIcon,
     IonPopover,
     IonRange,
+    IonRippleEffect,
+    IonToggle,
     NgTemplateOutlet,
     TranslocoPipe,
     LessonHeroComponent,
     LinkedTheoryTextComponent,
+    ApichimaPlayerComponent,
+    IsonCardComponent,
     RangeValueTextDirective,
     ScaleLadderComponent,
+    TourPanelComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './eight-modes.page.html',
@@ -71,10 +127,24 @@ const PULSE_MS = 650;
 })
 export class EightModesPage implements OnDestroy {
   readonly mode = input<string>();
+  /**
+   * The ison to sound on opening: the notification's «Αναπαραγωγή» gives the index of its φθόγγος in [isonByPitch],
+   * and the launcher shortcut «Ίσο» gives [ISON_AT_BASE], the base of the mode shown.
+   */
+  readonly ison = input<string>();
+  /** When the notification or a shortcut opened the page: a new value is a new opening of a page already there. */
+  readonly opened = input<string>();
 
   private readonly prefs = inject(EightModesPrefs);
   private readonly tones = inject(TouchTones);
   private readonly navigation = inject(TheoryNavigation);
+  private readonly pageIson = inject(PageIson);
+  private readonly mirror = inject(PitchMirror);
+  private readonly background = inject(BackgroundIson);
+  private readonly transloco = inject(TranslocoService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly content = viewChild(IonContent);
+  private readonly tourPanel = viewChild('tourPanel', { read: ElementRef<HTMLElement> });
 
   readonly modes = EIGHT_MODES;
   readonly genera = GENUS_ORDER;
@@ -98,8 +168,47 @@ export class EightModesPage implements OnDestroy {
   readonly globalShift = signal(BASE_SHIFT_DEFAULT_MORIA);
   readonly activeIndex = signal(-1);
   readonly pickerOpen = signal(false);
-  /** The tap that opened the picker: the popover hangs under the field it came from, as wide. */
+  /** The tap that opened the picker; the menu hangs under the field as Material's `DropdownMenu` places it. */
   pickerEvent?: Event;
+
+  /** The ison is wanted; it sounds only while the page is shown ([shown]). */
+  readonly droneOn = signal(false);
+  /** Where «Ίσον σε…» moved the ison; null is the mode's base. A new ήχος starts on its base; never saved. */
+  readonly isonChoice = signal<Phthong | null>(null);
+  /** «Πού είμαι» is on; the microphone is open only while the page is shown. */
+  readonly listening = signal(false);
+  readonly micDenied = this.mirror.denied;
+  /** Media plays from the phone's own speaker; off until the device says so, as the native default. */
+  readonly onPhoneSpeaker = signal(false);
+  /** The page is on screen: not left for another page, not hidden behind another app. */
+  private readonly shown = signal(true);
+  /** The page is the one in front of the app's stack: a page left for another one stays hidden on the app's return. */
+  private active = true;
+  /** «Συνέχισε στο παρασκήνιο» can be offered: only a phone has a background. */
+  readonly backgroundAvailable = this.background.available;
+  /** «Συνέχισε στο παρασκήνιο»: the background service plays the ison, not this page. */
+  readonly inBackground = signal(false);
+  /** The platform refused the service its last request: this page plays the ison until the next change. */
+  private readonly backgroundRefused = signal(false);
+  /**
+   * What the background ison is known to hold ([backgroundKey]): what the page last sent, or took over from it. The
+   * page sends only a request that differs, so a change it has just taken from the notification is never echoed
+   * back, which would undo the next −/+ tapped there.
+   */
+  private backgroundHolds = backgroundKey(null);
+  /** The background ison the page last followed, so only a later change counts. */
+  private backgroundSeen: BackgroundIsonRequest | null | undefined;
+  /** The page's saved state is read: an opening from the notification can be applied. */
+  private loaded = false;
+  /** The απήχημα's sounding step, or -1. */
+  readonly apichimaIndex = signal(-1);
+  readonly touring = signal(false);
+  readonly tourStep = signal(0);
+  readonly tourStops = TOUR_STOPS;
+  readonly tourPanelHeight = signal(0);
+  private readonly language = toSignal(this.transloco.langChanges$, { initialValue: this.transloco.getActiveLang() });
+  /** The Greek strings are loaded: the απήχημα's φθόγγοι are read from them whatever the language shown. */
+  private readonly greekLoaded = signal(false);
 
   readonly row = computed(() => EIGHT_MODES[this.selected() ?? 0]);
   readonly scale = computed(() => eightModeScale(this.row()));
@@ -111,31 +220,157 @@ export class EightModesPage implements OnDestroy {
   readonly nowPlaying = computed(() => this.ladder().labels[this.activeIndex()] ?? null);
   readonly theory = computed(() => MODE_THEORY[this.row().mode.key]);
 
+  /** What the ison can hold on this ladder, and the rung it holds; null when the base is not on it. */
+  readonly isonState = computed((): IsonState | null => {
+    const ladder = this.ladder();
+    const choices = isonChoices(this.row().mode, ladder);
+    if (!choices) return null;
+    const held = ladder.stepFor(this.isonChoice() ?? choices.base);
+    return held ? { choices, held, onBase: held.phthong.equals(choices.base) } : null;
+  });
+
+  /** «Ίσον σε…»'s choices by pitch, which the notification's −/+ walk. */
+  readonly isonByPitch = computed(() => {
+    const state = this.isonState();
+    return state ? isonChoicesByPitch(state.choices, this.ladder()) : [];
+  });
+
+  /** The service owns the ison: the option is on, on a phone. */
+  readonly backgroundOwns = computed(() => this.backgroundAvailable && this.inBackground());
+
+  /** What the background ison is asked to hold; null when the ison is off. */
+  readonly backgroundRequest = computed((): BackgroundIsonRequest | null => {
+    const state = this.isonState();
+    if (!this.droneOn() || !state) return null;
+    const byPitch = this.isonByPitch();
+    const index = indexOfChoice(byPitch, state.held.phthong);
+    if (index < 0) return null;
+    this.language();
+    const t = (key: string): string => this.transloco.translate(key);
+    return {
+      modeKey: this.row().mode.key,
+      modeName: t(this.row().selectorName),
+      choices: byPitch.map((step) => ({ label: step.phthong.label, frequencyHz: step.frequencyHz })),
+      index,
+      baseIndex: indexOfChoice(byPitch, state.choices.base),
+      timbre: this.timbre(),
+      texts: {
+        title: t('eight_modes_ison_notification_title'),
+        playing: t('eight_modes_ison_notification_text'),
+        stopped: t('eight_modes_ison_notification_stopped'),
+        lower: t('eight_modes_ison_notification_lower'),
+        higher: t('eight_modes_ison_notification_higher'),
+        stop: t('eight_modes_ison_notification_stop'),
+        play: t('eight_modes_ison_notification_play'),
+        channel: t('eight_modes_ison_notification_channel'),
+        channelDescription: t('eight_modes_ison_notification_channel_description'),
+      },
+    };
+  });
+
+  /** «Πού είμαι»: the heard pitch read against the same ladder the diagram and the ison use. */
+  readonly mirrorReading = computed(() => {
+    const heard = this.listening() ? this.mirror.heard() : null;
+    return heard === null ? null : readLadderPitch(this.ladder(), heard);
+  });
+
+  readonly mirrorMessage = computed((): { key: string; args?: (string | number)[]; inTune?: boolean } => {
+    if (this.micDenied()) return { key: 'eight_modes_mirror_denied' };
+    if (!this.listening()) return { key: 'eight_modes_mirror_hint' };
+    const reading = this.mirrorReading();
+    if (!reading) return { key: 'eight_modes_mirror_listening' };
+    const label = readingLabel(reading);
+    if (readingInTune(reading)) return { key: 'eight_modes_mirror_on_pitch', args: [label], inTune: true };
+    return reading.deviationMoria > 0
+      ? { key: 'eight_modes_mirror_sharp', args: [label, Math.round(reading.deviationMoria)] }
+      : { key: 'eight_modes_mirror_flat', args: [label, -Math.round(reading.deviationMoria)] };
+  });
+
+  /** The microphone hears the speaker's ison as a voice: said while it can mislead, and only then. */
+  readonly speakerIsonHint = computed(() => this.listening() && this.droneOn() && this.onPhoneSpeaker());
+
+  /** The απήχημα's steps: the Greek text's φθόγγοι, with the syllables of the language shown. */
+  readonly apichimaSteps = computed(() => {
+    this.language();
+    if (!this.greekLoaded()) return [];
+    const key = this.row().apichimaSyllables;
+    return playableApichima(this.transloco.translate(key, {}, LANGUAGE_GREEK), this.transloco.translate(key));
+  });
+
+  /** Null when a φθόγγος of the απήχημα is not on the ladder: better silent than a wrong pitch. */
+  readonly apichimaTones = computed(() => apichimaFrequencies(this.apichimaSteps(), this.ladder()));
+
   private pulseTimer?: ReturnType<typeof setTimeout>;
+  private apichimaTimer?: ReturnType<typeof setTimeout>;
+  private routeListener?: Promise<PluginListenerHandle>;
 
   private readonly visibilityChanged = (): void => {
-    if (document.visibilityState === 'hidden') this.silence();
+    if (document.visibilityState === 'hidden') {
+      this.silence();
+      this.hide();
+    } else if (this.active) {
+      this.show();
+    }
   };
 
   constructor() {
-    addIcons({ caretDown, handLeft, library, refresh });
+    registerMaterialIcons();
     document.addEventListener('visibilitychange', this.visibilityChanged);
+    // The ison's pitch is derived, never stored: a new mode, shift, choice or timbre moves it in place, so it can
+    // never keep sounding the previous mode's note.
+    // With «Συνέχισε στο παρασκήνιο» the service plays it instead, unless the platform refused it.
+    effect(() => {
+      const own = !this.backgroundOwns() || this.backgroundRefused();
+      const held = own && this.droneOn() && this.shown() ? this.isonState()?.held : undefined;
+      this.pageIson.hold(held ? held.frequencyHz : null, this.timbre());
+    });
+    // Every change goes to the background ison from the first moment, so leaving the page hands nothing over.
+    effect(() => {
+      if (!this.backgroundOwns()) return;
+      const request = this.backgroundRequest();
+      untracked(() => this.sendToBackground(request));
+    });
+    // The notification can move or stop it while the page waits: the page follows it rather than overwrite it.
+    effect(() => {
+      const playing = this.background.playing();
+      untracked(() => this.followBackground(playing));
+    });
+    this.background.refusals.pipe(takeUntilDestroyed()).subscribe(() => this.backgroundRefused.set(true));
+    // A page already open, opened again from the notification.
+    effect(() => {
+      const at = this.opened();
+      const index = this.ison();
+      untracked(() => {
+        if (this.loaded && at !== undefined) this.applyOpening(this.mode(), index);
+      });
+    });
+    // A refusal turns the switch back off, so it cannot sit on while nothing is heard.
+    effect(() => {
+      if (this.micDenied()) this.listening.set(false);
+    });
+    this.followOutputs();
     void this.load();
   }
 
   ngOnDestroy(): void {
     document.removeEventListener('visibilitychange', this.visibilityChanged);
+    void this.routeListener?.then((handle) => handle.remove());
     this.leave();
+    // The effects end with the page: silence its ison now.
+    this.pageIson.hold(null, this.timbre());
   }
 
-  /** Leaving the page: nothing keeps sounding, and the native stream closes. */
+  /** Leaving the page: nothing keeps sounding, the native stream closes, and the microphone is released. */
   ionViewWillLeave(): void {
+    this.active = false;
     this.leave();
   }
 
   /** Back on the page: Settings may have found the voice, or reset it, while this page waited behind it. */
   ionViewWillEnter(): void {
     if (this.selected() !== null) void this.prefs.globalShift().then((moria) => this.globalShift.set(moria));
+    this.active = true;
+    this.show();
   }
 
   openMenu(): void {
@@ -147,12 +382,19 @@ export class EightModesPage implements OnDestroy {
     this.pickerOpen.set(true);
   }
 
+  /** The picker's menu, under its [field] (`placeDropdownMenu`). */
+  placeMenu(event: Event, field: HTMLElement): void {
+    placeDropdownMenu(event.target as HTMLElement, field);
+  }
+
   pick(index: number): void {
     this.pickerOpen.set(false);
     if (index === this.selected()) return;
-    // Switching modes never carries a held tone over.
+    // Switching modes never carries a held tone, or the previous mode's απήχημα, over.
     this.silence();
+    this.stopApichima();
     this.selected.set(index);
+    this.isonChoice.set(null);
     void this.prefs.saveModeKey(EIGHT_MODES[index].mode.key);
   }
 
@@ -163,11 +405,85 @@ export class EightModesPage implements OnDestroy {
     void this.prefs.saveTimbre(timbre);
   }
 
+  setDrone(on: boolean): void {
+    this.droneOn.set(on);
+  }
+
+  chooseIson(phthong: Phthong | null): void {
+    this.isonChoice.set(phthong);
+  }
+
+  /** «Συνέχισε στο παρασκήνιο»: hands a sounding ison to its new owner, the service or this page. */
+  setInBackground(on: boolean): void {
+    if (on === this.inBackground()) return;
+    this.backgroundHolds = backgroundKey(null);
+    this.backgroundRefused.set(false);
+    this.inBackground.set(on);
+    void this.prefs.saveIsonInBackground(on);
+    if (on) void this.background.askNotificationsOnce();
+    else this.background.forget();
+  }
+
+  setListening(on: boolean): void {
+    this.listening.set(on);
+    if (on) this.mirror.denied.set(false);
+    this.applyMicrophone();
+  }
+
+  /** «Άκου το απήχημα» (or «Αργά»): its φθόγγοι one by one on the touch tones, each syllable lit as it sounds. */
+  playApichima(speed: keyof typeof APICHIMA_SPEED_MS): void {
+    const tones = this.apichimaTones();
+    if (!tones) return;
+    clearTimeout(this.apichimaTimer);
+    const step = (index: number): void => {
+      if (index >= tones.length) {
+        this.stopApichima();
+        return;
+      }
+      this.apichimaIndex.set(index);
+      this.tones.start(tones[index], this.timbre());
+      this.apichimaTimer = setTimeout(() => step(index + 1), APICHIMA_SPEED_MS[speed]);
+    };
+    step(0);
+  }
+
+  /** The play button: a stop while the απήχημα sounds. */
+  toggleApichima(): void {
+    if (this.apichimaIndex() >= 0) this.stopApichima();
+    else this.playApichima('SHORT');
+  }
+
+  stopApichima(): void {
+    const sounding = this.apichimaIndex() >= 0;
+    clearTimeout(this.apichimaTimer);
+    this.apichimaTimer = undefined;
+    this.apichimaIndex.set(-1);
+    if (sounding) this.tones.stop();
+  }
+
+  tourNext(): void {
+    const next = this.tourStep() + 1;
+    if (next >= TOUR_STOPS.length) this.endTour();
+    else this.goToStop(next);
+  }
+
+  endTour(): void {
+    this.touring.set(false);
+    this.tourPanelHeight.set(0);
+    void this.prefs.markTourShown();
+  }
+
+  isTourStop(key: TourStopKey): boolean {
+    return this.touring() && TOUR_STOPS[this.tourStep()].key === key;
+  }
+
   moveShift(value: unknown): void {
     const moria = clampBaseShift(Math.round(Number(value)));
     if (!Number.isFinite(moria)) return;
     const key = this.row().mode.key;
     if (this.shifts()[key] === moria) return;
+    // The απήχημα's pitches were the old base's: it stops rather than sound them.
+    this.stopApichima();
     this.shifts.update((shifts) => ({ ...shifts, [key]: moria }));
     void this.prefs.saveBaseShift(key, moria);
   }
@@ -206,20 +522,161 @@ export class EightModesPage implements OnDestroy {
 
   private leave(): void {
     clearTimeout(this.pulseTimer);
+    this.stopApichima();
     this.activeIndex.set(-1);
     this.tones.close();
+    this.hide();
+  }
+
+  /** Off screen: the ison falls silent and the microphone is released, both remembered for [show]. */
+  private hide(): void {
+    this.stopApichima();
+    this.shown.set(false);
+    this.applyMicrophone();
+  }
+
+  private show(): void {
+    this.shown.set(true);
+    this.applyMicrophone();
+    void this.readOutputs();
+  }
+
+  private applyMicrophone(): void {
+    if (this.listening() && this.shown()) void this.mirror.start();
+    else this.mirror.stop();
+  }
+
+  /** On a phone, whether media plays from its own speaker, followed while the page lives. */
+  private followOutputs(): void {
+    if (!Capacitor.isNativePlatform()) return;
+    this.routeListener = AudioRoute.addListener('change', (event) => this.onPhoneSpeaker.set(event.onPhoneSpeaker));
+    this.routeListener.catch(() => undefined);
+    void this.readOutputs();
+  }
+
+  private async readOutputs(): Promise<void> {
+    if (!Capacitor.isNativePlatform()) return;
+    try {
+      this.onPhoneSpeaker.set((await AudioRoute.onPhoneSpeaker()).value);
+    } catch {
+      // No answer: no warning, as the native default.
+    }
+  }
+
+  /** One request to the service, unless it already holds it. */
+  private sendToBackground(request: BackgroundIsonRequest | null): void {
+    const key = backgroundKey(request);
+    if (key === this.backgroundHolds) return;
+    this.backgroundHolds = key;
+    this.backgroundRefused.set(false);
+    if (!request) {
+      this.background.stop();
+      return;
+    }
+    void this.background.play(request).then((started) => {
+      if (!started) this.backgroundRefused.set(true);
+    });
+  }
+
+  /**
+   * What the background ison sounds after a change the page did not make (−/+, «Στάση», the hour, the headphones):
+   * the page shows it, on its own mode only, and does not send it back.
+   */
+  private followBackground(playing: BackgroundIsonRequest | null): void {
+    if (playing === this.backgroundSeen || !this.loaded) return;
+    this.backgroundSeen = playing;
+    // A refused service reports silence as it goes: the page plays the ison itself, so that is not a «Στάση».
+    if (!playing && this.backgroundRefused()) return;
+    // The service sounds a later request after all: the page falls silent again, so it never doubles it.
+    if (playing) this.backgroundRefused.set(false);
+    this.backgroundHolds = backgroundKey(playing);
+    if (!this.backgroundOwns()) return;
+    if (!playing) {
+      this.droneOn.set(false);
+      return;
+    }
+    this.holdChoiceOf(playing);
+  }
+
+  /** The page shows the φθόγγος [playing] holds, on its own mode only. */
+  private holdChoiceOf(playing: BackgroundIsonRequest): void {
+    if (playing.modeKey !== this.row().mode.key) return;
+    const base = this.isonState()?.choices.base;
+    const choice = base ? choiceAt(this.isonByPitch(), base, playing.index) : undefined;
+    if (choice === undefined) return;
+    this.isonChoice.set(choice);
+    this.droneOn.set(true);
+  }
+
+  /**
+   * The notification's or the shortcut's way in: the page on [modeKey], and with [isonIndex], that φθόγγος sounding
+   * again, or the base for [ISON_AT_BASE].
+   */
+  private applyOpening(modeKey: string | undefined, isonIndex: string | undefined): void {
+    const index = eightModesIndexOf(modeKey);
+    if (index !== null && index !== this.selected()) {
+      this.stopApichima();
+      this.silence();
+      this.selected.set(index);
+    }
+    if (isonIndex === undefined) return;
+    const base = this.isonState()?.choices.base;
+    const choice =
+      isonIndex !== ISON_AT_BASE && base ? choiceAt(this.isonByPitch(), base, Number(isonIndex)) : undefined;
+    this.isonChoice.set(choice ?? null);
+    this.droneOn.set(true);
+  }
+
+  /** Shows tour stop [index]: outlined, and scrolled clear of the panel. */
+  private goToStop(index: number): void {
+    this.tourStep.set(index);
+    // After the panel has measured this stop's text.
+    requestAnimationFrame(() => void this.revealTourStop());
+  }
+
+  private async revealTourStop(): Promise<void> {
+    const panel = this.tourPanel()?.nativeElement;
+    const target = this.host.nativeElement.querySelector<HTMLElement>(
+      `[data-tour="${TOUR_STOPS[this.tourStep()].key}"]`,
+    );
+    const content = this.content();
+    if (!panel || !target || !content) return;
+    this.tourPanelHeight.set(panel.offsetHeight + 2 * TOUR_PANEL_MARGIN_PX);
+    const scroller = await content.getScrollElement();
+    const view = scroller.getBoundingClientRect();
+    const box = target.getBoundingClientRect();
+    // The smallest scroll that shows the stop with the panel's height clear below it, its top first.
+    const bottom = box.bottom + this.tourPanelHeight();
+    let delta = 0;
+    if (bottom > view.bottom) delta = bottom - view.bottom;
+    if (box.top - delta < view.top) delta = box.top - view.top;
+    if (delta !== 0) scroller.scrollBy({ top: delta, behavior: 'smooth' });
   }
 
   private async load(): Promise<void> {
     let savedKey: string | null = null;
+    let tour = false;
+    let over: BackgroundIsonRequest | null = null;
     try {
-      const [key, timbre, globalShift, shifts] = await Promise.all([
+      const [key, timbre, globalShift, shifts, offered, tourShown, inBackground, sounding] = await Promise.all([
         this.prefs.savedModeKey(),
         this.prefs.savedTimbre(),
         this.prefs.globalShift(),
         Promise.all(EIGHT_MODES.map((row) => this.prefs.savedBaseShift(row.mode.key))),
+        this.prefs.voiceTestOffered(),
+        this.prefs.tourShown(),
+        this.prefs.isonInBackground(),
+        this.background.current(),
       ]);
       savedKey = key;
+      this.inBackground.set(inBackground);
+      over = inBackground && this.backgroundAvailable ? sounding : null;
+      // Opened to sound the ison, by a notification or a shortcut (silent during a recording), or over a background
+      // ison: nothing shows by itself over it, and nothing is marked.
+      const busy = this.ison() !== undefined || this.opened() !== undefined || over !== null;
+      const show = nextFirstRun(offered, tourShown, busy);
+      // The voice test's offer waits for subtask 08 (see the class comment); its flag stays unset meanwhile.
+      tour = show === 'TOUR' || (show === 'VOICE_TEST_OFFER' && !tourShown);
       this.timbre.set(timbre);
       this.globalShift.set(globalShift);
       this.shifts.set(Object.fromEntries(EIGHT_MODES.map((row, i) => [row.mode.key, shifts[i]])));
@@ -227,6 +684,37 @@ export class EightModesPage implements OnDestroy {
       // Unreadable preferences: the page still opens, on its defaults.
       console.error('The 8 Ήχοι preferences could not be read.', error);
     }
-    this.selected.set(eightModesIndexOf(this.mode()) ?? eightModesIndexOf(savedKey) ?? 0);
+    // The mode this opening asked for; else the one the background ison plays; else the last one picked here.
+    this.selected.set(
+      eightModesIndexOf(this.mode()) ?? eightModesIndexOf(over?.modeKey) ?? eightModesIndexOf(savedKey) ?? 0,
+    );
+    // Over a background ison the page shows it sounding; on another mode asked for, the ison moves there.
+    this.backgroundSeen = this.background.playing();
+    this.backgroundHolds = backgroundKey(over);
+    if (over) {
+      this.droneOn.set(true);
+      this.holdChoiceOf(over);
+    }
+    if (this.ison() !== undefined) this.applyOpening(undefined, this.ison());
+    this.loaded = true;
+    void firstValueFrom(this.transloco.load(LANGUAGE_GREEK)).then(
+      () => this.greekLoaded.set(true),
+      () => undefined,
+    );
+    if (tour) {
+      this.touring.set(true);
+      this.goToStop(0);
+    }
   }
+}
+
+/**
+ * What tells two background requests apart: the mode, the φθόγγος held, its pitch, the timbre, and the words of the
+ * notification, so a new language reaches it too.
+ */
+function backgroundKey(request: BackgroundIsonRequest | null): string {
+  if (!request) return 'off';
+  const held = request.choices[request.index];
+  const words = `${request.modeName}|${request.texts.playing}`;
+  return `${request.modeKey}|${request.index}|${held?.frequencyHz.toFixed(3) ?? ''}|${request.timbre}|${words}`;
 }

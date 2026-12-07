@@ -17,6 +17,8 @@ export class AudioPocEngine {
   private starting?: Promise<AudioContext>;
   private tone?: AudioWorkletNode;
   private pitch?: AudioWorkletNode;
+  /** The microphone being opened, shared by every caller, so two quick starts never open two streams. */
+  private micOpening?: Promise<void>;
   private micStream?: MediaStream;
   private nextRequestId = 1;
   private readonly toneListeners = new Set<(event: ToneEvent) => void>();
@@ -67,7 +69,17 @@ export class AudioPocEngine {
   }
 
   /** Opens the microphone (no echo cancellation or gain control: the pitch must be the raw one). */
-  async startMic(): Promise<void> {
+  startMic(): Promise<void> {
+    if (this.pitch) {
+      return Promise.resolve();
+    }
+    this.micOpening ??= this.openMic().finally(() => {
+      this.micOpening = undefined;
+    });
+    return this.micOpening;
+  }
+
+  private async openMic(): Promise<void> {
     const context = await this.ensureStarted();
     if (this.pitch) {
       return;
