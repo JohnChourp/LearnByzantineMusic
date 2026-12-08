@@ -114,6 +114,14 @@ class GoldenFixtureExportTest {
     }
 
     @Test
+    fun exportsTheVoiceFixtures() {
+        assumeTrue("set -P$PROPERTY=<dir> to export the fixtures", outputDir != null)
+        val dir = outputDir!!
+        dir.mkdirs()
+        write(dir, "voice-range.json", VoiceFixtures.range())
+    }
+
+    @Test
     fun exportsTheRecordingsFixtures() {
         assumeTrue("set -P$PROPERTY=<dir> to export the fixtures", outputDir != null)
         val dir = outputDir!!
