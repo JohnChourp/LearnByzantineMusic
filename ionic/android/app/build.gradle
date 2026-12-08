@@ -1,6 +1,19 @@
 apply plugin: 'com.android.application'
 apply plugin: 'org.jetbrains.kotlin.android'
 
+// The native app's versionCode, from its app/build.gradle.kts, read as scripts/bump-version.sh reads it.
+def nativeVersionCode() {
+    def nativeBuildFile = rootProject.file('../../app/build.gradle.kts')
+    if (!nativeBuildFile.isFile()) {
+        throw new GradleException("-PlbmUpgradeTest needs the native app's ${nativeBuildFile}")
+    }
+    def match = nativeBuildFile.text =~ /(?m)^\s*versionCode\s*=\s*(\d+)/
+    if (!match.find()) {
+        throw new GradleException("No versionCode in ${nativeBuildFile}")
+    }
+    return match.group(1) as int
+}
+
 android {
     namespace = "com.johnchourp.learnbyzantinemusic.app"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -9,8 +22,10 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // `-PlbmUpgradeTest`, for the test of the update from the native app only (ClickUp 1amndjntq99): one above the
-        // native v1.19.3 (64), as the update from Google Play will be. Subtask 13 takes the real version.
-        versionCode project.hasProperty('lbmUpgradeTest') ? 65 : 1
+        // native app's versionCode, as the update from Google Play will be. Subtask 13 takes the real version.
+        // Install it with `adb install -r` over a native debug build from the same checkout. On a lower versionCode or
+        // another signing key that refuses, while `npx cap run` then uninstalls the native app, and its data with it.
+        versionCode project.hasProperty('lbmUpgradeTest') ? nativeVersionCode() + 1 : 1
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
@@ -43,8 +58,8 @@ kotlin {
 }
 
 // Release builds stay off until subtask 13 (1amndjntq9j). This project has the native app's applicationId but
-// not its versionCode (64 and up) or its signing, so a release build could neither update the native install nor
-// go to Google Play. Subtask 13 takes the version from the release scripts and removes this guard.
+// not a versionCode above the native one, or its signing, so a release build could neither update the native
+// install nor go to Google Play. Subtask 13 takes the version from the release scripts and removes this guard.
 gradle.taskGraph.whenReady { graph ->
     def release = graph.allTasks.find { it.project == project && it.name ==~ /(assemble|bundle|package|install)Release.*/ }
     if (release != null) {
