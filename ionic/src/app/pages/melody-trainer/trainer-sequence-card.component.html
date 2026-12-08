@@ -1,0 +1,116 @@
+<h2 class="lbm-title-medium lesson-card__title">{{ 'melody_trainer_sequence_title' | transloco }}</h2>
+<div class="sequence-head">
+  <span class="lbm-label-large trim value-chip" data-testid="trainer-total">
+    {{ 'melody_trainer_total_beats' | transloco: { args: [total()] } }}
+  </span>
+  <!-- Drawn anew for each φθόγγος, so each one fades in, as the native Crossfade does. -->
+  @for (playing of nowPlayingShown(); track playing) {
+    <span class="lbm-label-large trim value-chip value-chip--now lesson-fade-in" data-testid="trainer-now-playing">
+      {{ 'melody_trainer_now_playing' | transloco: { args: [playing] } }}
+    </span>
+  }
+</div>
+@if (rows().length === 0) {
+  <div class="empty" data-testid="trainer-empty">
+    <ion-icon name="md-music-note" aria-hidden="true"></ion-icon>
+    <p class="lbm-body-medium trim secondary">{{ 'melody_trainer_empty_hint' | transloco }}</p>
+  </div>
+} @else {
+  <div class="notes">
+    @for (row of rows(); track row.index) {
+      @let duration = 'melody_trainer_note_duration' | transloco: { args: [row.beats] };
+      <div class="note" [class.note--active]="row.active" [attr.data-testid]="'trainer-note-' + row.index">
+        <div class="note__top">
+          <span class="lbm-label-medium note__number" aria-hidden="true">{{ row.index + 1 }}</span>
+          <div
+            class="note__text"
+            role="group"
+            [attr.aria-label]="
+              (row.syllable === null
+                ? ('melody_trainer_note_a11y' | transloco: { args: [row.index + 1, row.label, row.beats] })
+                : ('melody_trainer_note_a11y_syllable'
+                  | transloco: { args: [row.index + 1, row.label, row.syllable, row.beats] })) +
+              (row.active ? ', ' + ('melody_trainer_note_state_now' | transloco) : '')
+            "
+          >
+            <!-- The φθόγγος, or its syllable once «Συλλαβές» is chosen. -->
+            <p class="lbm-title-large trim note__label" aria-hidden="true">{{ row.lineLabel }}</p>
+            <!-- With a syllable, the label the line is not showing comes after the length. -->
+            <p class="lbm-body-small secondary" aria-hidden="true" data-testid="trainer-note-detail">
+              {{
+                row.otherLabel === null
+                  ? duration
+                  : ('melody_trainer_note_detail' | transloco: { args: [duration, row.otherLabel] })
+              }}
+            </p>
+          </div>
+          <button
+            type="button"
+            class="icon-button icon-button--small note__syllable ion-activatable"
+            [disabled]="!enabled()"
+            [attr.aria-label]="'melody_trainer_syllable_cd' | transloco: { args: [row.index + 1] }"
+            [attr.data-testid]="'trainer-syllable-' + row.index"
+            (click)="syllable.emit(row.index)"
+          >
+            <ion-ripple-effect type="unbounded"></ion-ripple-effect>
+            <ion-icon name="md-text-fields" aria-hidden="true"></ion-icon>
+          </button>
+          <button
+            type="button"
+            class="icon-button icon-button--small note__remove ion-activatable"
+            [disabled]="!enabled()"
+            [attr.aria-label]="'melody_trainer_note_remove' | transloco"
+            [attr.data-testid]="'trainer-remove-' + row.index"
+            (click)="remove.emit(row.index)"
+          >
+            <ion-ripple-effect type="unbounded"></ion-ripple-effect>
+            <ion-icon name="md-close" aria-hidden="true"></ion-icon>
+          </button>
+        </div>
+        <div class="note__bottom">
+          <div class="stepper">
+            <button
+              type="button"
+              class="icon-button ion-activatable"
+              [disabled]="!row.lengthChangeable || !enabled()"
+              [attr.aria-label]="'melody_trainer_duration_decrease' | transloco"
+              [attr.data-testid]="'trainer-shorter-' + row.index"
+              (click)="shorter.emit(row.index)"
+            >
+              <ion-ripple-effect type="unbounded"></ion-ripple-effect>
+              <ion-icon name="md-remove" aria-hidden="true"></ion-icon>
+            </button>
+            <span class="lbm-title-medium trim stepper__value" [attr.data-testid]="'trainer-beats-' + row.index">
+              {{ row.beats }}
+            </span>
+            <button
+              type="button"
+              class="icon-button ion-activatable"
+              [disabled]="!row.lengthChangeable || !enabled()"
+              [attr.aria-label]="'melody_trainer_duration_increase' | transloco"
+              [attr.data-testid]="'trainer-longer-' + row.index"
+              (click)="longer.emit(row.index)"
+            >
+              <ion-ripple-effect type="unbounded"></ion-ripple-effect>
+              <ion-icon name="md-add" aria-hidden="true"></ion-icon>
+            </button>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            class="lbm-label-large gorgo ion-activatable"
+            [class.gorgo--on]="row.hasGorgo"
+            [attr.aria-checked]="row.hasGorgo"
+            [disabled]="!row.gorgoToggleable || !enabled()"
+            [attr.data-testid]="'trainer-gorgo-' + row.index"
+            (click)="gorgo.emit(row.index)"
+          >
+            <ion-ripple-effect></ion-ripple-effect>
+            <ion-icon name="md-bolt" aria-hidden="true"></ion-icon>
+            <span class="trim">{{ 'gorgo' | transloco }}</span>
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+}

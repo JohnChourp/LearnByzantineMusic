@@ -103,3 +103,31 @@ describe('AudioPocEngine.startMic', () => {
     expect(heard).toEqual([onset]);
   });
 });
+
+describe('AudioPocEngine levels («Ψάλλε μαζί»)', () => {
+  it('sends a sounding voice its level', () => {
+    const engine = TestBed.inject(AudioPocEngine);
+    const posted: unknown[] = [];
+    Object.assign(engine, { tone: { port: { postMessage: (message: unknown) => posted.push(message) } } });
+    engine.setToneVolume('x', 0.3);
+    expect(posted).toEqual([{ type: 'volume', id: 'x', volume: 0.3 }]);
+  });
+
+  it('sends a click below full through a gain at its level to the speakers', () => {
+    const engine = TestBed.inject(AudioPocEngine);
+    const destination = { name: 'destination' };
+    const gain = { gain: { value: 1 }, connect: vi.fn(() => destination) };
+    const source = { buffer: null as unknown, connect: vi.fn(() => gain), start: vi.fn() };
+    Object.assign(engine, {
+      context: { destination, createBufferSource: () => source, createGain: () => gain },
+      clickBuffers: { downbeat: 'downbeat', beat: 'beat' },
+    });
+    engine.scheduleClick(2, true, 0.1);
+    expect([source.buffer, source.connect.mock.calls, gain.connect.mock.calls, gain.gain.value]).toEqual([
+      'downbeat',
+      [[gain]],
+      [[destination]],
+      0.1,
+    ]);
+  });
+});

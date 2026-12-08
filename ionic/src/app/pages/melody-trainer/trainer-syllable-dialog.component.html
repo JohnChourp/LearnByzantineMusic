@@ -1,0 +1,65 @@
+<ion-modal
+  class="lbm-m3-dialog"
+  [attr.aria-label]="'melody_trainer_syllable' | transloco"
+  [isOpen]="dialog() !== null"
+  (willDismiss)="dismissed.emit()"
+>
+  <ng-template>
+    <!-- Null only when a dialog closed before the modal first drew it: then it draws nothing as it goes. -->
+    @if (shown(); as shown) {
+      <div class="dialog" data-testid="trainer-syllable-dialog">
+        <h2 class="lbm-headline-small dialog__title">
+          {{ 'melody_trainer_syllable_title' | transloco: { args: [shown.phthongLabel] } }}
+        </h2>
+        <ion-input
+          class="field"
+          data-testid="trainer-syllable-field"
+          fill="outline"
+          labelPlacement="floating"
+          [maxlength]="maxLength"
+          [value]="text()"
+          (ionInput)="text.set($event.detail.value ?? '')"
+        >
+          <div slot="label" class="field__label">{{ 'melody_trainer_syllable_label' | transloco }}</div>
+        </ion-input>
+        <p class="lbm-body-small field__hint">
+          {{ 'melody_trainer_syllable_hint' | transloco: { args: [maxLength] } }}
+        </p>
+        <div class="dialog__actions">
+          <!-- «Αφαίρεση» and «Άκυρο» side by side, as the native dismiss button's own Row. -->
+          <div class="dialog__group">
+            @if (shown.syllable !== '') {
+              <button
+                type="button"
+                class="lbm-label-large dialog__action ion-activatable"
+                data-testid="trainer-syllable-remove"
+                (click)="saved.emit({ index: shown.index, text: '' })"
+              >
+                <ion-ripple-effect></ion-ripple-effect>
+                {{ 'melody_trainer_syllable_remove' | transloco }}
+              </button>
+            }
+            <button
+              type="button"
+              class="lbm-label-large dialog__action ion-activatable"
+              data-testid="trainer-syllable-cancel"
+              (click)="dismissed.emit()"
+            >
+              <ion-ripple-effect></ion-ripple-effect>
+              {{ 'melody_trainer_syllable_cancel' | transloco }}
+            </button>
+          </div>
+          <button
+            type="button"
+            class="lbm-label-large dialog__action ion-activatable"
+            data-testid="trainer-syllable-save"
+            (click)="saved.emit({ index: shown.index, text: text() })"
+          >
+            <ion-ripple-effect></ion-ripple-effect>
+            {{ 'melody_trainer_syllable_save' | transloco }}
+          </button>
+        </div>
+      </div>
+    }
+  </ng-template>
+</ion-modal>

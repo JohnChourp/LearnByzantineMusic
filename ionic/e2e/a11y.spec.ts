@@ -78,6 +78,45 @@ async function expectBoxes(controls: Locator): Promise<void> {
   }
 }
 
+/**
+ * A note's Тт and ×, drawn at 40 px with no gap between them. A press is the one it lands on, as natively, where
+ * Compose gives a press inside a button to it before its neighbour's reach: so each reaches 48 px but towards the
+ * other, 44 px across. Each owns the whole of its box, a pixel in from each edge, and the two meet.
+ */
+async function expectMeeting(first: Locator, second: Locator): Promise<void> {
+  const owned = (control: Locator) =>
+    control.evaluate((element) => {
+      const box = element.getBoundingClientRect();
+      const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];
+      const points: [string, number, number][] = [
+        ['top', x, box.top + 1],
+        ['bottom', x, box.bottom - 1],
+        ['left', box.left + 1, y],
+        ['right', box.right - 1, y],
+      ];
+      const missed = points
+        .filter(([, px, py]) => {
+          const hit = document.elementFromPoint(px, py);
+          return !(hit && element.contains(hit));
+        })
+        .map(([side]) => side);
+      return { box: [box.left, box.right, box.width, box.height], missed };
+    });
+  await first.evaluate((element) => element.scrollIntoView({ block: 'center', inline: 'nearest' }));
+  const [a, b] = [await owned(first), await owned(second)];
+  expect({
+    name: await first.getAttribute('data-testid'),
+    missed: [a.missed, b.missed],
+    gap: Math.round(b.box[0] - a.box[1]),
+    sizes: [...a.box.slice(2), ...b.box.slice(2)].map(Math.round),
+  }).toEqual({
+    name: await first.getAttribute('data-testid'),
+    missed: [[], []],
+    gap: 0,
+    sizes: [44, TOUCH_TARGET, 44, TOUCH_TARGET],
+  });
+}
+
 test('the saved size of the letters sizes the page, and the showcase changes and keeps it', async ({ page }) => {
   await openShowcase(page, { app_font_step: '100' });
   // At 1.2× the sizes follow Android 14's curve, as native: 16 sp is 18.8 px rather than 19.2.
@@ -143,8 +182,14 @@ test('every control is at least 48 × 48 px to touch, at the smallest letters to
     ),
   );
   const flush = '.exercise button, [data-testid="trainer-shift-reset"]';
-  await expectTouchTargets(page.locator(`app-melody-trainer button:enabled:not(${flush})`));
+  const meeting = '[data-testid^="trainer-syllable-"], [data-testid^="trainer-remove-"]';
+  await expectTouchTargets(page.locator(`app-melody-trainer button:enabled:not(${flush}, ${meeting})`));
   await expectBoxes(page.locator(flush));
+  const rows = await page.locator('[data-testid^="trainer-syllable-"]').count();
+  expect(rows).toBeGreaterThan(0);
+  for (let row = 0; row < rows; row++) {
+    await expectMeeting(page.getByTestId(`trainer-syllable-${row}`), page.getByTestId(`trainer-remove-${row}`));
+  }
 
   // Its ήχος menu, and its dialog's buttons.
   await page.getByTestId('trainer-scale-picker').click();
@@ -155,8 +200,17 @@ test('every control is at least 48 × 48 px to touch, at the smallest letters to
   await page.getByTestId('trainer-scale-second').click();
   await expect(page.getByTestId('trainer-scale-second')).toBeHidden();
   await page.getByTestId('trainer-save-as').click();
-  await expect(page.locator('ion-modal.lbm-m3-dialog')).toBeFocused();
-  await expectTouchTargets(page.locator('[data-testid="trainer-dialog"] button'));
+  const dialog = page.getByTestId('trainer-dialog');
+  await expect(page.locator('ion-modal.lbm-m3-dialog').filter({ has: dialog })).toBeFocused();
+  await expectTouchTargets(dialog.locator('button'));
+
+  // And a note's syllable dialog.
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await page.getByTestId('trainer-syllable-0').click();
+  const syllable = page.getByTestId('trainer-syllable-dialog');
+  await expect(page.locator('ion-modal.lbm-m3-dialog').filter({ has: syllable })).toBeFocused();
+  await expectTouchTargets(syllable.locator('button'));
 });
 
 test('a press on a button reaches its own link, under the reach around it', async ({ page }) => {

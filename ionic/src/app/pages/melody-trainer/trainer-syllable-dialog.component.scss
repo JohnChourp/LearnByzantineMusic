@@ -1,0 +1,67 @@
+// The syllable dialog (`SyllableDialog`), Material 3's `AlertDialog` (its window in `overlays.scss`), drawn as the
+// dialogs of «Οι ασκήσεις μου»: 24 dp around, the title 16 dp above the field, 24 dp above the buttons, which sit at
+// the end, «Αφαίρεση» and «Άκυρο» together and «Εντάξει» 8 dp after them.
+.dialog {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+}
+
+.dialog__title {
+  margin: 0 0 16px;
+  color: var(--lbm-text-primary);
+}
+
+.dialog__actions,
+.dialog__group {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.dialog__actions {
+  gap: 12px 8px;
+  margin-top: 24px;
+}
+
+// A `TextButton`: drawn 40 dp tall and taking 48 dp, its transparent border the reach, so the ripple, which fills the
+// padding box, stays the size it is drawn. Material 3 merges `labelLarge` into the theme's default `bodyLarge`, whose
+// 0.5 sp letter spacing the native `labelLarge` does not replace.
+.dialog__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 58px;
+  min-height: 48px;
+  padding: 0 12px;
+  border: solid transparent;
+  border-width: 4px 0;
+  border-radius: 20px / 24px;
+  background: none;
+  color: var(--lbm-brown);
+  font-family: inherit;
+  font-weight: 500;
+  letter-spacing: 0.03125rem;
+}
+
+// Material 3's `OutlinedTextField`: 8 dp above it for its label, the outline, and the brown and 2 dp when focused.
+.field {
+  margin-top: 8px;
+  --border-color: var(--lbm-outline);
+  --highlight-color-focused: var(--lbm-brown);
+  --color: var(--lbm-text-primary);
+
+  color: var(--lbm-text-primary);
+}
+
+// Its label, in the secondary text while the field is not focused (Material's `onSurfaceVariant`).
+.field:not(.has-focus) .field__label {
+  color: var(--lbm-text-secondary);
+}
+
+// The supporting text: `bodySmall` in the secondary text, 16 dp in and 4 dp under the field.
+.field__hint {
+  margin: 4px 0 0;
+  padding: 0 16px;
+  color: var(--lbm-text-secondary);
+}
