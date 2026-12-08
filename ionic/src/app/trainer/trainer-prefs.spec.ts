@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { modeOf } from '../logic/music/mode';
+import { ExerciseBook } from '../logic/trainer/exercise-book';
 import { trainerMelody } from '../logic/trainer/trainer-melody';
 import { trainerNote } from '../logic/trainer/trainer-note';
 import { TrainerScale } from '../logic/trainer/trainer-scale';
@@ -8,7 +9,7 @@ import { NATIVE_PREF_KEYS, SETTINGS_GROUP, groupOfStore } from '../prefs/app-pre
 import { AppPrefStores } from '../prefs/pref-stores';
 import type { KeyValueStore } from '../settings/app-language';
 
-import { TRAINER_LAST_MELODY_KEY, TrainerPrefs } from './trainer-prefs';
+import { TRAINER_EXERCISES_KEY, TRAINER_LAST_MELODY_KEY, TrainerPrefs } from './trainer-prefs';
 
 /** A melody as the native app writes it (`trainer-codec.json`): two notes with syllables, Β΄ Ήχος, 133 bpm. */
 const NATIVE_TEXT =
@@ -35,10 +36,12 @@ describe('TrainerPrefs (native TrainerExerciseStore)', () => {
     return { prefs: service, data: store.data };
   }
 
-  it('keeps the native name, in the preferences that backups keep', () => {
-    const key = NATIVE_PREF_KEYS.find((k) => k.name === TRAINER_LAST_MELODY_KEY);
-    expect(key?.store).toBe('TRAINER');
-    expect(groupOfStore(key!.store)).toBe('CapacitorStorage');
+  it('keeps the native names, in the preferences that backups keep', () => {
+    for (const name of [TRAINER_LAST_MELODY_KEY, TRAINER_EXERCISES_KEY]) {
+      const key = NATIVE_PREF_KEYS.find((k) => k.name === name);
+      expect(key?.store).toBe('TRAINER');
+      expect(groupOfStore(key!.store)).toBe('CapacitorStorage');
+    }
   });
 
   it('reads and writes the settings file', async () => {
@@ -97,11 +100,35 @@ describe('TrainerPrefs (native TrainerExerciseStore)', () => {
     expect(await service.lastMelody()).toEqual(melody);
   });
 
+  it('reads «Οι ασκήσεις μου» the native app wrote and writes them back the same; none where none are kept', async () => {
+    const text = `{"schemaVersion":1,"exercises":[{"name":"Κύριε εκέκραξα","savedAt":1700000000000,"melody":${NATIVE_TEXT}}]}`;
+    const { prefs: service, data } = prefs({ [TRAINER_EXERCISES_KEY]: text });
+    const book = await service.exercises();
+    expect(book.exercises.map((e) => [e.name, e.melody.bpm, e.melody.notes.length])).toEqual([
+      ['Κύριε εκέκραξα', 133, 2],
+    ]);
+    await service.saveExercises(book);
+    expect(ExerciseBook.decode(data[TRAINER_EXERCISES_KEY])).toEqual(book);
+    expect(JSON.parse(data[TRAINER_EXERCISES_KEY]).exercises[0].savedAt).toBe(1700000000000);
+
+    expect(await prefs().prefs.exercises()).toBe(ExerciseBook.EMPTY);
+  });
+
+  it('never writes over a list a newer app wrote', async () => {
+    const newer = '{"schemaVersion":2,"exercises":[]}';
+    const { prefs: service, data } = prefs({ [TRAINER_EXERCISES_KEY]: newer });
+    const book = await service.exercises();
+    expect(book.isNewerFormat).toBe(true);
+    await service.saveExercises(book);
+    expect(data[TRAINER_EXERCISES_KEY]).toBe(newer);
+  });
+
   it('passes on a write that fails, for the page to report', async () => {
     const { prefs: service } = prefs();
     const failing = memoryStore({});
     failing.set = () => Promise.reject(new Error('full'));
     service.useStore(failing);
     await expect(service.saveLastMelody(trainerMelody())).rejects.toThrow('full');
+    await expect(service.saveExercises(ExerciseBook.EMPTY)).rejects.toThrow('full');
   });
 });

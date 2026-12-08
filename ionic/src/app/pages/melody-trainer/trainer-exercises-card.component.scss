@@ -1,0 +1,152 @@
+// What only «Οι ασκήσεις μου» has (`TrainerExercisesCard.kt`) and its dialogs; its card is the page's.
+:host {
+  display: block;
+}
+
+// A bare `LbmTypography` text, trimmed as Compose trims it. Material's own roles (`bodySmall`, `bodyLarge`) are not.
+.trim {
+  margin-block: calc(-1 * var(--lbm-trim));
+}
+
+.secondary {
+  color: var(--lbm-text-secondary);
+}
+
+// Material 3's buttons merge `labelLarge` into the theme's default `bodyLarge`, whose 0.5 sp letter spacing the
+// native `labelLarge` does not replace. Each is drawn 40 dp tall and takes 48 dp: its transparent border is the
+// reach, so the ripple, which fills the padding box, stays the size it is drawn.
+.outlined-button,
+.dialog__action {
+  display: inline-flex;
+  align-items: center;
+  min-width: 58px;
+  min-height: 48px;
+  border: solid transparent;
+  border-width: 4px 0;
+  border-radius: 20px / 24px;
+  background: none;
+  font-family: inherit;
+  font-weight: 500;
+  letter-spacing: 0.03125rem;
+}
+
+// «Οι ασκήσεις μου» (`TrainerExercisesCard`). A list a newer app wrote says so, in the brown.
+.newer {
+  color: var(--lbm-brown);
+}
+
+// «Αποθήκευση ως…»: an `OutlinedButton` 10 dp under the hint, 24 dp in, its 18 dp icon 8 dp before the label, in
+// the secondary text with the `outlineVariant` border. Disabled, the text at 38 % and the border at 10 %.
+.outlined-button {
+  gap: 8px;
+  margin: 10px 0 8px;
+  padding: 0 24px;
+  box-shadow: inset 0 0 0 1px var(--lbm-m3-outline-variant);
+  color: var(--lbm-text-secondary);
+
+  ion-icon {
+    font-size: 18px;
+  }
+
+  &:disabled {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lbm-m3-outline-variant) 10%, transparent);
+    color: color-mix(in srgb, var(--lbm-text-secondary) 38%, transparent);
+  }
+}
+
+// An exercise: its name and what it holds, then the three 48 dp `IconButton`s, 2 dp above and below.
+.exercises {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.exercise {
+  display: flex;
+  align-items: center;
+  padding: 2px 0;
+}
+
+.exercise__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.exercise__name {
+  color: var(--lbm-text-primary);
+  font-weight: 600;
+}
+
+// Material's `IconButton` at its own size: 48 dp taken, its 24 dp icon in the brown, and the round 40 dp ripple.
+.icon-button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--lbm-brown);
+
+  ion-icon {
+    font-size: 24px;
+  }
+
+  ion-ripple-effect {
+    inset: 4px;
+    border-radius: 50%;
+  }
+}
+
+// The dialogs of «Οι ασκήσεις μου», Material 3's `AlertDialog` (its window in `overlays.scss`): 24 dp around, the
+// title 16 dp above the field, the text or the field 24 dp above the buttons, which are 8 dp apart at the end.
+.dialog {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+}
+
+.dialog__title {
+  margin: 0 0 16px;
+  color: var(--lbm-text-primary);
+}
+
+// The dialog's own text slot merges `bodyMedium` into Material's text style, which keeps its line height untrimmed.
+.dialog__text {
+  margin: 0;
+  color: var(--lbm-text-secondary);
+}
+
+.dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px 8px;
+  margin-top: 24px;
+}
+
+.dialog__action {
+  justify-content: center;
+  padding: 0 12px;
+  color: var(--lbm-brown);
+}
+
+// Material 3's `OutlinedTextField`: 8 dp above it for its label, the outline, the brown and 2 dp when focused, the
+// error's colour when refused, with the reason under it.
+.name-field {
+  margin-top: 8px;
+  --border-color: var(--lbm-outline);
+  --highlight-color-focused: var(--lbm-brown);
+  --highlight-color-invalid: var(--lbm-m3-error);
+  --color: var(--lbm-text-primary);
+
+  color: var(--lbm-text-primary);
+}
+
+// Its label, in the secondary text while the field is neither focused nor refused (Material's `onSurfaceVariant`);
+// otherwise Ionic gives it the brown or the error's colour.
+.name-field:not(.has-focus, .ion-invalid) .name-field__label {
+  color: var(--lbm-text-secondary);
+}

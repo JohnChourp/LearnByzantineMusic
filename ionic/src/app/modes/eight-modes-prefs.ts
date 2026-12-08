@@ -55,6 +55,15 @@ export class EightModesPrefs {
     return this.readShift(baseShiftKey(modeKey));
   }
 
+  /**
+   * The mode's own «Μεταφορά βάσης», or null when none is stored yet: the Melody Trainer then keeps the one a melody
+   * was saved with (the native `liveShiftOf`).
+   */
+  async storedBaseShift(modeKey: string): Promise<number | null> {
+    const { value } = await this.store.get({ key: baseShiftKey(modeKey) });
+    return value === null ? null : shiftOf(value);
+  }
+
   async saveBaseShift(modeKey: string, moria: number): Promise<void> {
     await this.store.set({ key: baseShiftKey(modeKey), value: String(clampBaseShift(moria)) });
   }
@@ -101,7 +110,12 @@ export class EightModesPrefs {
   }
 
   private async readShift(key: string): Promise<number> {
-    const stored = Number.parseInt((await this.store.get({ key })).value ?? '', 10);
-    return clampBaseShift(Number.isFinite(stored) ? stored : BASE_SHIFT_DEFAULT_MORIA);
+    return shiftOf((await this.store.get({ key })).value);
   }
+}
+
+/** A stored shift, clamped; 0 for one that is not a number. */
+function shiftOf(value: string | null): number {
+  const stored = Number.parseInt(value ?? '', 10);
+  return clampBaseShift(Number.isFinite(stored) ? stored : BASE_SHIFT_DEFAULT_MORIA);
 }

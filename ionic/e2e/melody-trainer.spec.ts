@@ -3,10 +3,18 @@ import { type Page, expect, test } from '@playwright/test';
 // «Γυμναστής Μελωδίας», writing the melody (ClickUp 1amndjntq9c), against the native `MelodyTrainerScreen`.
 const PREFIX = 'CapacitorStorage.';
 
-async function seed(page: Page): Promise<void> {
-  await page.addInitScript((prefix) => {
-    localStorage.setItem(`${prefix}app_language_onboarding_completed`, 'true');
-  }, PREFIX);
+async function seed(page: Page, given: Record<string, string> = {}): Promise<void> {
+  await page.addInitScript(
+    ([prefix, prefs]) => {
+      localStorage.setItem(`${prefix}app_language_onboarding_completed`, 'true');
+      for (const [key, value] of Object.entries(prefs)) localStorage.setItem(`${prefix}${key}`, value);
+    },
+    [PREFIX, given] as const,
+  );
+}
+
+function item(page: Page, key: string): Promise<string | null> {
+  return page.evaluate((name) => localStorage.getItem(name), `${PREFIX}${key}`);
 }
 
 function stored(
@@ -113,4 +121,103 @@ test('a control that is off draws no ripple when pressed, as natively', async ({
   expect(await ripplesWhilePressed('trainer-octave-up')).toBe(0);
   // The same press on one that is on draws it.
   expect(await ripplesWhilePressed('trainer-octave-down')).toBe(1);
+});
+
+test('a ήχος takes the base «8 Ήχοι» keeps for it, and a base moved here is the one «8 Ήχοι» opens with', async ({
+  page,
+}) => {
+  // Past «8 Ήχοι»'s first run, so its tour stands over nothing. The base is kept once, not on every page loaded.
+  await seed(page, { voice_range_offered: 'true', eight_modes_tour_shown: 'true' });
+  await page.goto('/melody-trainer');
+  await page.evaluate((key) => localStorage.setItem(key, '6'), `${PREFIX}mode_base_shift_moria_second`);
+  await page.reload();
+  await expect(page.getByTestId('trainer-shift-diatonic')).toBeVisible();
+  await page.getByTestId('trainer-scale-picker').click();
+  await expect(page.locator('[role="option"]')).toHaveCount(9);
+  await expect(page.getByTestId('trainer-scale-diatonic')).toHaveAttribute('aria-selected', 'true');
+  await page.getByTestId('trainer-scale-second').click();
+  await expect(page.getByTestId('trainer-scale-second')).toBeHidden();
+  await expect(page.getByTestId('trainer-scale-picker')).toContainText('Β’ Ήχος');
+  await expect(page.getByTestId('trainer-shift-value')).toHaveText('+6 μόρια');
+
+  const knob = page.getByTestId('trainer-shift-slider').getByRole('slider');
+  await expect(knob).toHaveAccessibleName('Μεταφορά βάσης');
+  await knob.focus();
+  await knob.press('ArrowRight');
+  await expect(page.getByTestId('trainer-shift-value')).toHaveText('+7 μόρια');
+  await expect(knob).toHaveAttribute('aria-valuetext', '+7 μόρια');
+  await expect.poll(() => item(page, 'mode_base_shift_moria_second')).toBe('7');
+  expect(JSON.parse((await item(page, 'trainer_last_melody'))!)).toMatchObject({ mode: 'second', baseShift: 7 });
+
+  await page.goto('/lessons/eight-modes?mode=second');
+  await expect(page.getByTestId('modes-shift-value')).toHaveText('+7 μόρια');
+  await page.goto('/melody-trainer');
+  await expect(page.getByTestId('trainer-shift-value')).toHaveText('+7 μόρια');
+  await page.getByTestId('trainer-shift-reset').click();
+  await expect(page.getByTestId('trainer-shift-value')).toHaveText('0 μόρια');
+  await expect(page.getByTestId('trainer-shift-reset')).toBeDisabled();
+  await expect.poll(() => item(page, 'mode_base_shift_moria_second')).toBe('0');
+});
+
+test('an exercise is saved, kept over a reload, opened, renamed and deleted through its dialogs', async ({ page }) => {
+  await seed(page);
+  await page.goto('/melody-trainer');
+  await expect(page.getByTestId('trainer-exercises-empty')).toBeVisible();
+  await expect(page.getByTestId('trainer-save-as')).toBeDisabled();
+  await page.getByTestId('trainer-add-NI').click();
+  await page.getByTestId('trainer-add-PA').click();
+
+  const dialog = page.getByTestId('trainer-dialog');
+  const name = page.getByTestId('trainer-dialog-name').locator('input');
+  const buttons = (): Promise<string[]> =>
+    dialog.locator('.dialog__actions button').evaluateAll((all) => all.map((b) => b.textContent!.trim()));
+  await page.getByTestId('trainer-save-as').click();
+  await expect(dialog.getByRole('heading')).toHaveText('Αποθήκευση άσκησης');
+  await expect(page.getByRole('dialog')).toHaveAccessibleName('Οι ασκήσεις μου');
+  expect(await buttons()).toEqual(['Άκυρο', 'Αποθήκευση']);
+  await page.getByTestId('trainer-dialog-confirm').click();
+  await expect(dialog).toContainText('Γράψε ένα όνομα.');
+  await name.fill('Κύριε εκέκραξα');
+  await page.getByTestId('trainer-dialog-confirm').click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByTestId('trainer-exercise-0')).toHaveText(
+    /Κύριε εκέκραξα\s*2 φθόγγοι · Διατονικός · 80 χρόνοι\/λεπτό/,
+  );
+
+  await page.reload();
+  await expect(page.getByTestId('trainer-exercise-0')).toContainText('Κύριε εκέκραξα');
+  // Opening over a melody being written asks first; «Άκυρο» keeps the melody.
+  await page.getByTestId('trainer-add-GA').click();
+  await page.getByTestId('trainer-exercise-open-0').click();
+  await expect(dialog).toHaveText(/Να ανοίξει η «Κύριε εκέκραξα»; Η μελωδία που γράφεις τώρα θα αντικατασταθεί\./);
+  expect(await buttons()).toEqual(['Άκυρο', 'Άνοιγμα']);
+  await page.getByTestId('trainer-dialog-cancel').click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByTestId('trainer-total')).toHaveText('Σύνολο: 3 χρόνοι');
+  await page.getByTestId('trainer-exercise-open-0').click();
+  await page.getByTestId('trainer-dialog-confirm').click();
+  await expect(page.getByTestId('trainer-total')).toHaveText('Σύνολο: 2 χρόνοι');
+
+  await page.getByTestId('trainer-exercise-rename-0').click();
+  await expect(dialog.getByRole('heading')).toHaveText('Μετονομασία άσκησης');
+  await expect(name).toHaveValue('Κύριε εκέκραξα');
+  expect(await buttons()).toEqual(['Άκυρο', 'Μετονομασία']);
+  await name.fill('Δοξαστικό');
+  await page.getByTestId('trainer-dialog-confirm').click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByTestId('trainer-exercise-0')).toContainText('Δοξαστικό');
+
+  // Back closes a dialog as «Άκυρο» does.
+  await page.getByTestId('trainer-exercise-delete-0').click();
+  await expect(dialog).toContainText('Να σβηστεί η «Δοξαστικό»; Δεν γίνεται αναίρεση.');
+  expect(await buttons()).toEqual(['Άκυρο', 'Διαγραφή']);
+  // Ionic takes it only once the dialog is up, past its opening animation, when the dialog has the focus.
+  await expect(page.locator('ion-modal.lbm-m3-dialog')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(page.getByTestId('trainer-exercise-0')).toBeVisible();
+  await page.getByTestId('trainer-exercise-delete-0').click();
+  await page.getByTestId('trainer-dialog-confirm').click();
+  await expect(page.getByTestId('trainer-exercises-empty')).toBeVisible();
+  expect(JSON.parse((await item(page, 'trainer_exercises'))!)).toEqual({ schemaVersion: 1, exercises: [] });
 });

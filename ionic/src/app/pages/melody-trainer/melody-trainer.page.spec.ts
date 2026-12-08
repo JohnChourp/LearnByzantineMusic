@@ -1,22 +1,37 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { NavController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 
 import { provideAppTransloco } from '../../i18n/transloco';
+import { modeOf } from '../../logic/music/mode';
+import { modeNameKey } from '../../logic/music/mode-resources';
 import { Phthong } from '../../logic/music/phthong';
+import { ExerciseBook } from '../../logic/trainer/exercise-book';
 import { decodeMelodyString, encodeMelodyString, trainerMelody } from '../../logic/trainer/trainer-melody';
 import { noteHasGorgo, trainerNote } from '../../logic/trainer/trainer-note';
+import { EightModesPrefs, GLOBAL_BASE_SHIFT_KEY, baseShiftKey } from '../../modes/eight-modes-prefs';
 import type { KeyValueStore } from '../../settings/app-language';
 import { MATERIAL_ICONS } from '../../theme/material-icons';
-import { TRAINER_LAST_MELODY_KEY, TrainerPrefs } from '../../trainer/trainer-prefs';
+import { TRAINER_EXERCISES_KEY, TRAINER_LAST_MELODY_KEY, TrainerPrefs } from '../../trainer/trainer-prefs';
 
 import { MelodyTrainerPage } from './melody-trainer.page';
+import { TrainerExercisesCardComponent } from './trainer-exercises-card.component';
+import { TrainerScaleCardComponent } from './trainer-scale-card.component';
 
 /** A melody as the native app writes it (`trainer-codec.json`): two notes with syllables, Β΄ Ήχος, 133 bpm. */
 const NATIVE_TEXT =
   '{"mode":"second","schemaVersion":1,"notes":[{"octave":0,"syllable":"Κύ","length":1,"phthong":"PA"},' +
   '{"octave":-1,"signs":["fraction","gorgo"],"syllable":"ρι","length":0.5,"phthong":"VOU"}],"baseShift":-4,"bpm":133}';
+
+/** «Οι ασκήσεις μου» as the native app writes them: [names], newest first, each holding NATIVE_TEXT's melody. */
+function exercisesText(...names: string[]): string {
+  const entries = names.map(
+    (name, i) => `{"name":${JSON.stringify(name)},"savedAt":${1000 - i},"melody":${NATIVE_TEXT}}`,
+  );
+  return `{"schemaVersion":1,"exercises":[${entries.join(',')}]}`;
+}
 
 function memoryStore(initial: Record<string, string>): KeyValueStore & { data: Record<string, string>; sets: number } {
   const store = {
@@ -32,8 +47,8 @@ function memoryStore(initial: Record<string, string>): KeyValueStore & { data: R
   return store;
 }
 
-/** The native `MelodyTrainerActivity`'s editing and `MelodyTrainerScreen`'s first four cards. */
-describe('MelodyTrainerPage (native MelodyTrainerActivity, MelodyTrainerScreen): writing the melody', () => {
+/** The native `MelodyTrainerActivity`'s editing, «Οι ασκήσεις μου» and its ήχος, and `MelodyTrainerScreen`'s first six cards. */
+describe('MelodyTrainerPage (native MelodyTrainerActivity, MelodyTrainerScreen): writing and keeping the melody', () => {
   let fixture: ComponentFixture<MelodyTrainerPage>;
   let store: ReturnType<typeof memoryStore>;
 
@@ -52,6 +67,7 @@ describe('MelodyTrainerPage (native MelodyTrainerActivity, MelodyTrainerScreen):
     store = memoryStore(stored);
     change(store);
     TestBed.inject(TrainerPrefs).useStore(store);
+    TestBed.inject(EightModesPrefs).useStore(store);
     fixture = TestBed.createComponent(MelodyTrainerPage);
     await fixture.whenStable();
     fixture.detectChanges();
@@ -68,6 +84,18 @@ describe('MelodyTrainerPage (native MelodyTrainerActivity, MelodyTrainerScreen):
   const byId = (id: string): HTMLButtonElement => root().querySelector(`[data-testid="${id}"]`)!;
   const clean = (element: Element): string => element.textContent!.replace(/\s+/g, ' ').trim();
   const stored = () => decodeMelodyString(store.data[TRAINER_LAST_MELODY_KEY]);
+  const page = (): MelodyTrainerPage => fixture.componentInstance;
+  const savedNames = (): string[] =>
+    ExerciseBook.decode(store.data[TRAINER_EXERCISES_KEY]).exercises.map((e) => e.name);
+  const shownNames = (): string[] =>
+    [...root().querySelectorAll('.exercise__name')].map((name) => name.textContent!.trim());
+  const translate = (key: string): string => TestBed.inject(TranslocoService).translate(key);
+
+  /** A call on the page, then its card drawn again. */
+  function act(call: (page: MelodyTrainerPage) => void): void {
+    call(page());
+    fixture.detectChanges();
+  }
 
   function tap(id: string, times = 1): void {
     for (let i = 0; i < times; i++) {
@@ -374,11 +402,364 @@ describe('MelodyTrainerPage (native MelodyTrainerActivity, MelodyTrainerScreen):
     expect(clean(byId('trainer-gorgo-0'))).toBe('Gorgon');
   });
 
+  it('puts the melody on «Διατονικός» at first, which has no base to move', async () => {
+    await open();
+    expect([...byId('trainer-scale-picker').querySelectorAll('.scale-picker__text > span')].map(clean)).toEqual([
+      'Διατονικός',
+      'Νη = 220 Hz — ο Γυμναστής όπως ήταν πάντα',
+    ]);
+    expect(byId('trainer-scale-picker').getAttribute('aria-label')).toBe('Διατονικός, Άνοιγμα επιλογής ήχου');
+    expect(clean(byId('trainer-shift-diatonic'))).toBe(
+      'Ο Διατονικός μένει πάντα στο Νη = 220 Hz. Για μεταφορά βάσης διάλεξε ήχο.',
+    );
+    expect(root().querySelector('[data-testid="trainer-shift-slider"]')).toBeNull();
+    expect(root().querySelector('[data-testid="trainer-global-shift"]')).toBeNull();
+    act((p) => p.moveShift(4));
+    expect(page().scale().baseShiftMoria).toBe(0);
+    expect(store.sets).toBe(0);
+  });
+
+  it('a ήχος takes the «Μεταφορά βάσης» the «8 Ήχοι» page keeps for it, or 0; «Διατονικός» is always at 0', async () => {
+    await open({ [baseShiftKey('second')]: '6' });
+    tap('trainer-add-NI');
+    act((p) => p.pickScale(modeOf('second')));
+    const second = translate(modeNameKey(modeOf('second')));
+    expect(byId('trainer-scale-picker').getAttribute('aria-label')).toBe(`${second}, Άνοιγμα επιλογής ήχου`);
+    expect(clean(byId('trainer-shift-value'))).toBe('+6 μόρια');
+    expect(byId('trainer-shift-slider').getAttribute('aria-label')).toBe('Μεταφορά βάσης');
+    expect(byId('trainer-shift-reset').disabled).toBe(false);
+    expect([stored()!.scale.mode?.key, stored()!.scale.baseShiftMoria]).toEqual(['second', 6]);
+
+    act((p) => p.pickScale(modeOf('first')));
+    expect(clean(byId('trainer-shift-value'))).toBe('0 μόρια');
+    expect(byId('trainer-shift-reset').disabled).toBe(true);
+    expect([stored()!.scale.mode?.key, stored()!.scale.baseShiftMoria]).toEqual(['first', 0]);
+
+    act((p) => p.pickScale(null));
+    expect(byId('trainer-shift-diatonic')).not.toBeNull();
+    expect([stored()!.scale.mode, stored()!.scale.baseShiftMoria]).toEqual([null, 0]);
+    // Picking a ήχος writes nothing under its key: only moving its base does.
+    expect(store.data[baseShiftKey('first')]).toBeUndefined();
+  });
+
+  it('moves a ήχος’s base under that ήχος’s own key, shared with «8 Ήχοι», and keeps it with the melody', async () => {
+    await open({ [GLOBAL_BASE_SHIFT_KEY]: '3' });
+    tap('trainer-add-NI');
+    act((p) => p.pickScale(modeOf('first')));
+    act((p) => p.moveShift(-5));
+    expect(clean(byId('trainer-shift-value'))).toBe('-5 μόρια');
+    expect(store.data[baseShiftKey('first')]).toBe('-5');
+    expect(stored()!.scale.baseShiftMoria).toBe(-5);
+    const sets = store.sets;
+    act((p) => p.moveShift(-5));
+    expect(store.sets).toBe(sets);
+
+    // Another ήχος moves under its own key, and back: the base moved here is the one it has.
+    act((p) => p.pickScale(modeOf('second')));
+    act((p) => p.moveShift(2));
+    expect([store.data[baseShiftKey('second')], store.data[baseShiftKey('first')]]).toEqual(['2', '-5']);
+    act((p) => p.pickScale(modeOf('first')));
+    expect(clean(byId('trainer-shift-value'))).toBe('-5 μόρια');
+
+    // The voice's global shift is only noted: it is the singer's, kept under neither key.
+    expect(clean(byId('trainer-global-shift'))).toBe(
+      'Και η καθολική μεταφορά της φωνής σου: +3 μόρια (Ρυθμίσεις → Φωνή).',
+    );
+    expect(page().scale().globalShiftMoria).toBe(3);
+    expect(store.data[GLOBAL_BASE_SHIFT_KEY]).toBe('3');
+
+    // Clamped to ±36 μόρια, on screen as in what it keeps, as the native `changeBaseShift`.
+    act((p) => p.moveShift(40));
+    expect(clean(byId('trainer-shift-value'))).toBe('+36 μόρια');
+    expect(store.data[baseShiftKey('first')]).toBe('36');
+    expect(stored()!.scale.baseShiftMoria).toBe(36);
+
+    tap('trainer-shift-reset');
+    expect(clean(byId('trainer-shift-value'))).toBe('0 μόρια');
+    expect(store.data[baseShiftKey('first')]).toBe('0');
+    expect(stored()!.scale.baseShiftMoria).toBe(0);
+  });
+
+  it('back in front of a page opened over it, takes on the bases and the global shift it changed', async () => {
+    await open({ [baseShiftKey('second')]: '2', [TRAINER_EXERCISES_KEY]: exercisesText('Κύριε εκέκραξα') });
+    tap('trainer-add-NI');
+    act((p) => p.pickScale(modeOf('first')));
+    // What «8 Ήχοι», opened over the Trainer, changed meanwhile.
+    store.data[baseShiftKey('second')] = '6';
+    store.data[baseShiftKey('first')] = '-3';
+    store.data[GLOBAL_BASE_SHIFT_KEY] = '4';
+    const sets = store.sets;
+    page().ionViewWillEnter();
+    await new Promise((resolve) => setTimeout(resolve));
+    fixture.detectChanges();
+
+    // The global shift at once; the base on screen stays until a ήχος is picked, as natively.
+    expect(clean(byId('trainer-global-shift'))).toBe(
+      'Και η καθολική μεταφορά της φωνής σου: +4 μόρια (Ρυθμίσεις → Φωνή).',
+    );
+    expect(clean(byId('trainer-shift-value'))).toBe('0 μόρια');
+    expect(store.sets).toBe(sets);
+    act((p) => p.pickScale(modeOf('second')));
+    expect(clean(byId('trainer-shift-value'))).toBe('+6 μόρια');
+    // A melody opened takes it too.
+    act((p) => p.pickScale(null));
+    tap('trainer-exercise-open-0');
+    act((p) => p.confirmDialog());
+    expect(clean(byId('trainer-shift-value'))).toBe('+6 μόρια');
+    expect(stored()!.scale.baseShiftMoria).toBe(6);
+    // The voice's shift stays the singer's, whatever melody is opened.
+    expect(page().scale().globalShiftMoria).toBe(4);
+    expect(byId('trainer-global-shift')).not.toBeNull();
+  });
+
+  it('opens a kept melody at the base its ήχος has now, and at its own where «8 Ήχοι» keeps none', async () => {
+    await open({
+      [TRAINER_LAST_MELODY_KEY]: NATIVE_TEXT,
+      [baseShiftKey('second')]: '6',
+      [GLOBAL_BASE_SHIFT_KEY]: '-2',
+    });
+    expect(page().scale().mode?.key).toBe('second');
+    expect(clean(byId('trainer-shift-value'))).toBe('+6 μόρια');
+    // With the voice's global shift, a lower one noted too.
+    expect(clean(byId('trainer-global-shift'))).toBe(
+      'Και η καθολική μεταφορά της φωνής σου: -2 μόρια (Ρυθμίσεις → Φωνή).',
+    );
+    expect(store.sets).toBe(0);
+
+    fixture.destroy();
+    TestBed.resetTestingModule();
+    await open({ [TRAINER_LAST_MELODY_KEY]: NATIVE_TEXT });
+    expect(clean(byId('trainer-shift-value'))).toBe('-4 μόρια');
+    expect(store.sets).toBe(0);
+  });
+
+  it('lists «Οι ασκήσεις μου», newest first, with what each holds, and names each button', async () => {
+    await open();
+    expect(clean(byId('trainer-exercises-empty'))).toBe('Δεν έχεις αποθηκευμένες ασκήσεις ακόμα.');
+    expect(byId('trainer-save-as').disabled).toBe(true);
+    tap('trainer-add-NI');
+    expect(byId('trainer-save-as').disabled).toBe(false);
+
+    fixture.destroy();
+    TestBed.resetTestingModule();
+    await open({ [TRAINER_EXERCISES_KEY]: exercisesText('Κύριε εκέκραξα', 'Άσκηση') });
+    expect(shownNames()).toEqual(['Κύριε εκέκραξα', 'Άσκηση']);
+    const second = translate(modeNameKey(modeOf('second')));
+    expect(clean(byId('trainer-exercise-0'))).toBe(`Κύριε εκέκραξα 2 φθόγγοι · ${second} · 133 χρόνοι/λεπτό`);
+    expect(
+      ['open', 'rename', 'delete'].map((action) => byId(`trainer-exercise-${action}-1`).getAttribute('aria-label')),
+    ).toEqual(['Άνοιγμα: Άσκηση', 'Μετονομασία: Άσκηση', 'Διαγραφή: Άσκηση']);
+    expect(root().querySelector('[data-testid="trainer-exercises-empty"]')).toBeNull();
+  });
+
+  it('saves the melody under a name; a blank, taken or long name keeps the dialog open, saying why', async () => {
+    await open({ [TRAINER_EXERCISES_KEY]: exercisesText('Κύριε εκέκραξα') });
+    tap('trainer-add-NI');
+    page().draft.set('what an earlier dialog left');
+    tap('trainer-save-as');
+    expect(page().dialog()).toEqual({ kind: 'save', error: null });
+    expect(page().draft()).toBe('');
+
+    for (const [name, error] of [
+      ['  ', 'NameBlank'],
+      ['κύριε εκέκραξα', 'NameTaken'],
+      ['α'.repeat(41), 'NameTooLong'],
+    ]) {
+      page().draft.set(name);
+      act((p) => p.confirmDialog());
+      expect(page().dialog()).toEqual({ kind: 'save', error });
+    }
+    expect(savedNames()).toEqual(['Κύριε εκέκραξα']);
+
+    page().draft.set('  Νέα άσκηση ');
+    act((p) => p.confirmDialog());
+    expect(page().dialog()).toBeNull();
+    expect(shownNames()).toEqual(['Νέα άσκηση', 'Κύριε εκέκραξα']);
+    expect(savedNames()).toEqual(['Νέα άσκηση', 'Κύριε εκέκραξα']);
+    const saved = ExerciseBook.decode(store.data[TRAINER_EXERCISES_KEY]).find('Νέα άσκηση')!;
+    expect(saved.melody.notes.map((note) => note.phthong)).toEqual(['NI']);
+  });
+
+  it('keeps at most 50 exercises, and says so', async () => {
+    const fifty = Array.from({ length: 50 }, (_, i) => `Άσκηση ${i + 1}`);
+    await open({ [TRAINER_EXERCISES_KEY]: exercisesText(...fifty) });
+    tap('trainer-add-NI');
+    tap('trainer-save-as');
+    page().draft.set('Μία ακόμα');
+    act((p) => p.confirmDialog());
+    expect(page().dialog()).toEqual({ kind: 'save', error: 'Full' });
+    // The one write is the melody's, for the Νη added.
+    expect(store.sets).toBe(1);
+    expect(savedNames()).toHaveLength(50);
+  });
+
+  it('renames an exercise from its own name; a name another holds keeps the dialog open', async () => {
+    await open({ [TRAINER_EXERCISES_KEY]: exercisesText('Κύριε εκέκραξα', 'Άσκηση') });
+    tap('trainer-exercise-rename-1');
+    expect(page().dialog()).toEqual({ kind: 'rename', name: 'Άσκηση', error: null });
+    expect(page().draft()).toBe('Άσκηση');
+
+    page().draft.set('κύριε εκέκραξα');
+    act((p) => p.confirmDialog());
+    expect(page().dialog()).toEqual({ kind: 'rename', name: 'Άσκηση', error: 'NameTaken' });
+
+    page().draft.set('Δοξαστικό');
+    act((p) => p.confirmDialog());
+    expect(page().dialog()).toBeNull();
+    expect(shownNames()).toEqual(['Κύριε εκέκραξα', 'Δοξαστικό']);
+    expect(savedNames()).toEqual(['Κύριε εκέκραξα', 'Δοξαστικό']);
+
+    // A dialog for an exercise no longer there closes, and changes nothing.
+    const sets = store.sets;
+    act((p) => p.requestRename('Άγνωστη'));
+    page().draft.set('Νέο όνομα');
+    act((p) => p.confirmDialog());
+    expect(page().dialog()).toBeNull();
+    expect(store.sets).toBe(sets);
+  });
+
+  it('deletes an exercise only once asked, and «Άκυρο» keeps it', async () => {
+    await open({ [TRAINER_EXERCISES_KEY]: exercisesText('Κύριε εκέκραξα', 'Άσκηση') });
+    tap('trainer-exercise-delete-0');
+    expect(page().dialog()).toEqual({ kind: 'delete', name: 'Κύριε εκέκραξα' });
+    act((p) => p.dismissDialog());
+    expect(page().dialog()).toBeNull();
+    expect(shownNames()).toEqual(['Κύριε εκέκραξα', 'Άσκηση']);
+    expect(store.sets).toBe(0);
+
+    tap('trainer-exercise-delete-0');
+    act((p) => p.confirmDialog());
+    expect(shownNames()).toEqual(['Άσκηση']);
+    expect(savedNames()).toEqual(['Άσκηση']);
+  });
+
+  it('opens an exercise at once over an empty melody, and asks first over one being written', async () => {
+    await open({ [TRAINER_EXERCISES_KEY]: exercisesText('Κύριε εκέκραξα'), [baseShiftKey('second')]: '2' });
+    tap('trainer-exercise-open-0');
+    expect(page().dialog()).toBeNull();
+    expect(rows().map((row) => row.label)).toEqual(['Πα', 'Βου,']);
+    // At the base its ήχος has now, and kept as the last melody with its tempo.
+    expect(clean(byId('trainer-shift-value'))).toBe('+2 μόρια');
+    expect([stored()!.bpm, stored()!.scale.baseShiftMoria]).toEqual([133, 2]);
+
+    tap('trainer-add-NI');
+    tap('trainer-exercise-open-0');
+    expect(page().dialog()).toEqual({ kind: 'open', name: 'Κύριε εκέκραξα' });
+    expect(rows()).toHaveLength(3);
+    act((p) => p.confirmDialog());
+    expect(page().dialog()).toBeNull();
+    expect(rows()).toHaveLength(2);
+    expect(stored()!.notes).toHaveLength(2);
+  });
+
+  it('shows a list a newer app wrote as such, offers no saving, and never writes over it', async () => {
+    const newer = '{"schemaVersion":2,"exercises":[]}';
+    await open({ [TRAINER_EXERCISES_KEY]: newer });
+    expect(clean(byId('trainer-exercises-newer'))).toBe(
+      'Οι ασκήσεις σου γράφτηκαν από νεότερη έκδοση της εφαρμογής. Ενημέρωσέ την για να τις δεις· εδώ δεν αλλάζουν.',
+    );
+    expect(root().querySelector('[data-testid="trainer-save-as"]')).toBeNull();
+    tap('trainer-add-NI');
+    act((p) => p.requestSave());
+    expect(page().dialog()).toBeNull();
+    expect(store.data[TRAINER_EXERCISES_KEY]).toBe(newer);
+  });
+
+  it('with the store unreadable, keeps an exercise saved here to itself', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const kept = exercisesText('Κύριε εκέκραξα');
+    let reads = 0;
+    await open({ [TRAINER_EXERCISES_KEY]: kept }, 'el', (s) => {
+      s.get = () => {
+        reads++;
+        return Promise.reject(new Error('unreadable'));
+      };
+    });
+    tap('trainer-add-NI');
+    tap('trainer-save-as');
+    page().draft.set('Νέα');
+    act((p) => p.confirmDialog());
+    expect(page().dialog()).toBeNull();
+    expect(shownNames()).toEqual(['Νέα']);
+    expect(store.data[TRAINER_EXERCISES_KEY]).toBe(kept);
+    // Nor does it read the bases again on coming back, as nothing it read stands to be refreshed.
+    const before = reads;
+    page().ionViewWillEnter();
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(reads).toBe(before);
+    expect(store.sets).toBe(0);
+  });
+
+  it('the card closes its menu on a pick, and moves the base by whole μόρια within ±36', async () => {
+    await open();
+    const card = fixture.debugElement.query(By.directive(TrainerScaleCardComponent))
+      .componentInstance as TrainerScaleCardComponent;
+    card.pickerOpen.set(true);
+    card.pick(modeOf('second'));
+    fixture.detectChanges();
+    expect(card.pickerOpen()).toBe(false);
+    expect(page().scale().mode?.key).toBe('second');
+
+    // What the card sends: the page would swallow an error a wrong value made, and drop an unchanged one itself.
+    const sent: number[] = [];
+    card.shifted.subscribe((moria) => sent.push(moria));
+    const move = (value: number): void => {
+      card.move(value);
+      fixture.detectChanges();
+    };
+    move(6.6);
+    expect(page().scale().baseShiftMoria).toBe(7);
+    move(-50);
+    move(Number.NaN);
+    move(-36.2);
+    expect(sent).toEqual([7, -36]);
+    expect(page().scale().baseShiftMoria).toBe(-36);
+
+    card.pickerOpen.set(true);
+    card.pick(null);
+    expect([card.pickerOpen(), page().scale().mode]).toEqual([false, null]);
+  });
+
+  it('keeps drawing a dialog while it closes, and says why a name is refused', async () => {
+    await open({ [TRAINER_EXERCISES_KEY]: exercisesText('Κύριε εκέκραξα') });
+    const card = fixture.debugElement.query(By.directive(TrainerExercisesCardComponent))
+      .componentInstance as TrainerExercisesCardComponent;
+    expect(card.shownDialog()).toBeNull();
+    act((p) => p.requestDelete('Κύριε εκέκραξα'));
+    // Drawn, as the open modal draws it.
+    expect(card.shownDialog()).toEqual({ kind: 'delete', name: 'Κύριε εκέκραξα' });
+    act((p) => p.dismissDialog());
+    expect(card.shownDialog()).toEqual({ kind: 'delete', name: 'Κύριε εκέκραξα' });
+
+    const said = (error: Parameters<typeof card.errorKey>[0]): string | null => {
+      const reason = card.errorKey(error);
+      return reason === null ? null : TestBed.inject(TranslocoService).translate(reason.key, { args: reason.args });
+    };
+    expect([null, 'NameBlank', 'NameTooLong', 'NameTaken', 'Full', 'NewerFormat'].map((e) => said(e as never))).toEqual(
+      [
+        null,
+        'Γράψε ένα όνομα.',
+        'Έως 40 χαρακτήρες.',
+        'Υπάρχει ήδη άσκηση με αυτό το όνομα.',
+        'Έχεις ήδη 50 ασκήσεις· σβήσε μία για να αποθηκεύσεις άλλη.',
+        'Οι ασκήσεις σου γράφτηκαν από νεότερη έκδοση της εφαρμογής. Ενημέρωσέ την για να τις δεις· εδώ δεν αλλάζουν.',
+      ],
+    );
+  });
+
   it('has every icon it draws', () => {
-    for (const name of ['md-add', 'md-bolt', 'md-close', 'md-keyboard-arrow-down', 'md-keyboard-arrow-up']) {
+    const drawn = ['md-add', 'md-bolt', 'md-close', 'md-keyboard-arrow-down', 'md-keyboard-arrow-up'];
+    for (const name of [...drawn, 'md-save', 'md-folder-open', 'md-edit', 'md-delete']) {
       expect(MATERIAL_ICONS[name]).toMatch(/^data:image\/svg\+xml;utf8,<svg .*<path d='[^']+'\/><\/svg>$/);
     }
-    for (const name of ['md-remove', 'md-speed', 'md-music-note', 'md-graphic-eq']) {
+    for (const name of [
+      'md-remove',
+      'md-speed',
+      'md-music-note',
+      'md-graphic-eq',
+      'md-arrow-drop-down',
+      'md-restore',
+    ]) {
       expect(MATERIAL_ICONS[name]).toBeDefined();
     }
   });
