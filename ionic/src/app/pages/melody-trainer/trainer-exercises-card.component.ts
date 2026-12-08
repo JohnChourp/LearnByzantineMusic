@@ -46,6 +46,8 @@ const CONFIRM_LABELS: Readonly<Record<ExerciseDialog['kind'], string>> = {
 export class TrainerExercisesCardComponent {
   readonly book = input.required<ExerciseBook>();
   readonly canSave = input.required<boolean>();
+  /** False while something sounds: open, rename and delete do nothing then, and keep their look, as natively. */
+  readonly enabled = input(true);
   readonly dialog = input.required<ExerciseDialog | null>();
   /** The name in the dialog's field; the page sets where it starts. */
   readonly draft = model.required<string>();

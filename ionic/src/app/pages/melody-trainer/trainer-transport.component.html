@@ -1,0 +1,33 @@
+<button
+  type="button"
+  class="lbm-label-large button button--filled ion-activatable"
+  data-testid="trainer-play"
+  [disabled]="!playEnabled()"
+  (click)="requestPlay.emit()"
+>
+  <ion-ripple-effect></ion-ripple-effect>
+  <ion-icon name="md-play-arrow" aria-hidden="true"></ion-icon>
+  <span class="trim label">{{ 'melody_trainer_play' | transloco }}</span>
+</button>
+<button
+  type="button"
+  class="lbm-label-large button ion-activatable"
+  data-testid="trainer-stop"
+  [disabled]="!stopEnabled()"
+  (click)="requestStop.emit()"
+>
+  <ion-ripple-effect></ion-ripple-effect>
+  <ion-icon name="md-stop" aria-hidden="true"></ion-icon>
+  <span class="trim label">{{ 'melody_trainer_stop' | transloco }}</span>
+</button>
+<button
+  type="button"
+  class="lbm-label-large button ion-activatable"
+  data-testid="trainer-clear"
+  [disabled]="!clearEnabled()"
+  (click)="requestClear.emit()"
+>
+  <ion-ripple-effect></ion-ripple-effect>
+  <ion-icon name="md-delete-sweep" aria-hidden="true"></ion-icon>
+  <span class="trim label">{{ 'melody_trainer_clear' | transloco }}</span>
+</button>

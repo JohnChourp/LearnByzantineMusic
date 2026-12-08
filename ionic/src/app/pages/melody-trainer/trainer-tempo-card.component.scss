@@ -1,0 +1,26 @@
+// What only «Ταχύτητα» has (`TempoCard`); its card is the page's.
+:host {
+  display: block;
+}
+
+// The tempo in a `ValueChip`: the primary container with 8 dp corners, its bold label 12 dp and 5 dp in, trimmed.
+.value {
+  display: block;
+  width: fit-content;
+  padding: calc(5px - var(--lbm-trim)) 12px;
+  border-radius: 8px;
+  background: var(--lbm-primary-container);
+  color: var(--lbm-brown);
+  font-weight: 700;
+}
+
+// The native `Slider` with the outline as its inactive colour; «Αργά» and «Γρήγορα» under its ends.
+.slider {
+  --bar-background: var(--lbm-outline);
+}
+
+.ends {
+  display: flex;
+  justify-content: space-between;
+  color: var(--lbm-text-secondary);
+}

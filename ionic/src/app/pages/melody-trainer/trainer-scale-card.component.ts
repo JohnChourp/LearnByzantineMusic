@@ -36,6 +36,8 @@ const SCALE_OPTIONS: readonly ScaleOption[] = [
 })
 export class TrainerScaleCardComponent {
   readonly scale = input.required<TrainerScale>();
+  /** False while something sounds: nothing in the card changes then, and it keeps its look, as natively. */
+  readonly enabled = input(true);
   /** A ήχος, or null for «Διατονικός». */
   readonly picked = output<Mode | null>();
   /** The «Μεταφορά βάσης» moved to, in μόρια. */

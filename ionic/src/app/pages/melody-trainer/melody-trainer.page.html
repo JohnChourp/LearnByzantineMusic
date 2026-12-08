@@ -33,7 +33,7 @@
         <button
           type="button"
           class="lbm-title-medium pill"
-          [disabled]="!canAdd()"
+          [disabled]="!canAdd() || busy()"
           [attr.data-testid]="'trainer-add-' + name"
           (click)="add(name)"
         >
@@ -50,7 +50,7 @@
         <button
           type="button"
           class="icon-button ion-activatable"
-          [disabled]="octave() <= minOctave"
+          [disabled]="octave() <= minOctave || busy()"
           [attr.aria-label]="'melody_trainer_octave_lower' | transloco"
           data-testid="trainer-octave-down"
           (click)="changeOctave(-1)"
@@ -64,7 +64,7 @@
         <button
           type="button"
           class="icon-button ion-activatable"
-          [disabled]="octave() >= maxOctave"
+          [disabled]="octave() >= maxOctave || busy()"
           [attr.aria-label]="'melody_trainer_octave_higher' | transloco"
           data-testid="trainer-octave-up"
           (click)="changeOctave(1)"
@@ -82,6 +82,12 @@
         <span class="lbm-label-large trim value-chip" data-testid="trainer-total">
           {{ 'melody_trainer_total_beats' | transloco: { args: [total()] } }}
         </span>
+        <!-- Drawn anew for each φθόγγος, so each one fades in, as the native Crossfade does. -->
+        @for (playing of nowPlayingShown(); track playing) {
+        <span class="lbm-label-large trim value-chip value-chip--now lesson-fade-in" data-testid="trainer-now-playing">
+          {{ 'melody_trainer_now_playing' | transloco: { args: [playing] } }}
+        </span>
+        }
       </div>
       @if (rows().length === 0) {
       <div class="empty" data-testid="trainer-empty">
@@ -92,17 +98,18 @@
       <div class="notes">
         @for (row of rows(); track row.index) { @let duration = 'melody_trainer_note_duration' | transloco: { args:
         [row.beats] };
-        <div class="note" [attr.data-testid]="'trainer-note-' + row.index">
+        <div class="note" [class.note--active]="row.active" [attr.data-testid]="'trainer-note-' + row.index">
           <div class="note__top">
             <span class="lbm-label-medium note__number" aria-hidden="true">{{ row.index + 1 }}</span>
             <div
               class="note__text"
               role="group"
               [attr.aria-label]="
-                row.syllable === null
+                (row.syllable === null
                   ? ('melody_trainer_note_a11y' | transloco: { args: [row.index + 1, row.label, row.beats] })
                   : ('melody_trainer_note_a11y_syllable'
-                    | transloco: { args: [row.index + 1, row.label, row.syllable, row.beats] })
+                    | transloco: { args: [row.index + 1, row.label, row.syllable, row.beats] })) +
+                (row.active ? ', ' + ('melody_trainer_note_state_now' | transloco) : '')
               "
             >
               <p class="lbm-title-large trim note__label" aria-hidden="true">{{ row.label }}</p>
@@ -114,6 +121,7 @@
             <button
               type="button"
               class="icon-button icon-button--small ion-activatable"
+              [disabled]="busy()"
               [attr.aria-label]="'melody_trainer_note_remove' | transloco"
               [attr.data-testid]="'trainer-remove-' + row.index"
               (click)="remove(row.index)"
@@ -127,7 +135,7 @@
               <button
                 type="button"
                 class="icon-button ion-activatable"
-                [disabled]="!row.lengthChangeable"
+                [disabled]="!row.lengthChangeable || busy()"
                 [attr.aria-label]="'melody_trainer_duration_decrease' | transloco"
                 [attr.data-testid]="'trainer-shorter-' + row.index"
                 (click)="changeLength(row.index, false)"
@@ -141,7 +149,7 @@
               <button
                 type="button"
                 class="icon-button ion-activatable"
-                [disabled]="!row.lengthChangeable"
+                [disabled]="!row.lengthChangeable || busy()"
                 [attr.aria-label]="'melody_trainer_duration_increase' | transloco"
                 [attr.data-testid]="'trainer-longer-' + row.index"
                 (click)="changeLength(row.index, true)"
@@ -156,7 +164,7 @@
               class="lbm-label-large gorgo ion-activatable"
               [class.gorgo--on]="row.hasGorgo"
               [attr.aria-checked]="row.hasGorgo"
-              [disabled]="!row.gorgoToggleable"
+              [disabled]="!row.gorgoToggleable || busy()"
               [attr.data-testid]="'trainer-gorgo-' + row.index"
               (click)="toggleGorgo(row.index)"
             >
@@ -175,6 +183,7 @@
       <app-trainer-exercises-card
         [book]="exercises()"
         [canSave]="canSave()"
+        [enabled]="!busy()"
         [dialog]="dialog()"
         [(draft)]="draft"
         (requestSave)="requestSave()"
@@ -187,8 +196,28 @@
     </section>
 
     <section class="lesson-card lesson-appear" style="--appear-delay: 300ms" data-testid="trainer-scale">
-      <app-trainer-scale-card [scale]="scale()" (picked)="pickScale($event)" (shifted)="moveShift($event)" />
+      <app-trainer-scale-card
+        [scale]="scale()"
+        [enabled]="!busy()"
+        (picked)="pickScale($event)"
+        (shifted)="moveShift($event)"
+      />
     </section>
+
+    <section class="lesson-card lesson-appear" style="--appear-delay: 330ms" data-testid="trainer-tempo">
+      <app-trainer-tempo-card [bpm]="bpm()" [enabled]="!busy()" (changed)="changeTempo($event)" />
+    </section>
+
+    <app-trainer-transport
+      class="lesson-appear"
+      style="--appear-delay: 360ms"
+      [playEnabled]="!busy() && rows().length > 0"
+      [stopEnabled]="playing()"
+      [clearEnabled]="!busy() && rows().length > 0"
+      (requestPlay)="play()"
+      (requestStop)="stop()"
+      (requestClear)="clear()"
+    />
   </div>
   }
 </ion-content>

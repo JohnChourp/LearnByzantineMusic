@@ -221,3 +221,55 @@ test('an exercise is saved, kept over a reload, opened, renamed and deleted thro
   await expect(page.getByTestId('trainer-exercises-empty')).toBeVisible();
   expect(JSON.parse((await item(page, 'trainer_exercises'))!)).toEqual({ schemaVersion: 1, exercises: [] });
 });
+
+test('plays the melody with all else off, until «Διακοπή» or its end; the tempo is kept; «Καθαρισμός» empties it', async ({
+  page,
+}) => {
+  const notes = ['NI', 'PA', 'VOU'].map((phthong) => ({ phthong, octave: 0, length: 2 }));
+  await seed(page);
+  await page.goto('/melody-trainer');
+  // Kept once, not on every page loaded, so the reload below shows what the page kept.
+  await page.evaluate(([key, melody]) => localStorage.setItem(key, melody), [
+    `${PREFIX}trainer_last_melody`,
+    JSON.stringify({ schemaVersion: 1, bpm: 61, notes }),
+  ] as const);
+  await page.reload();
+  const value = page.getByTestId('trainer-tempo-value');
+  await expect(value).toHaveText('61 χρόνοι/λεπτό');
+  const knob = page.getByTestId('trainer-tempo-slider').getByRole('slider');
+  await expect(knob).toHaveAccessibleName('Ταχύτητα');
+  await knob.focus();
+  await knob.press('ArrowLeft');
+  await expect(value).toHaveText('60 χρόνοι/λεπτό');
+  await expect(knob).toHaveAttribute('aria-valuetext', '60 χρόνοι/λεπτό');
+  await expect.poll(async () => JSON.parse((await item(page, 'trainer_last_melody'))!).bpm).toBe(60);
+  await page.reload();
+  await expect(value).toHaveText('60 χρόνοι/λεπτό');
+
+  // A χρόνος a second, two for each of Νη, Πα and Βου: six seconds in all, time enough for every check on a busy machine.
+  const off = ['trainer-add-NI', 'trainer-remove-0', 'trainer-gorgo-1', 'trainer-save-as', 'trainer-scale-picker'];
+  const transport = (): Promise<boolean[]> =>
+    Promise.all(['trainer-play', 'trainer-stop', 'trainer-clear'].map((id) => page.getByTestId(id).isEnabled()));
+  await page.getByTestId('trainer-play').click();
+  await expect(page.getByTestId('trainer-now-playing')).toHaveText('Παίζει: Νη');
+  await expect(page.getByTestId('trainer-note-0')).toHaveClass(/note--active/);
+  for (const id of off) await expect(page.getByTestId(id)).toBeDisabled();
+  await expect(page.getByTestId('trainer-tempo-slider')).toHaveClass(/range-disabled/);
+  await expect.poll(transport).toEqual([false, true, false]);
+  await page.getByTestId('trainer-stop').click();
+  await expect(page.getByTestId('trainer-now-playing')).toBeHidden();
+  await expect(page.locator('.note--active')).toHaveCount(0);
+  for (const id of off) await expect(page.getByTestId(id)).toBeEnabled();
+  await expect.poll(transport).toEqual([true, false, true]);
+
+  await page.getByTestId('trainer-play').click();
+  await expect(page.getByTestId('trainer-note-1')).toHaveClass(/note--active/);
+  await expect(page.getByTestId('trainer-now-playing')).toHaveText('Παίζει: Πα');
+  await expect(page.getByTestId('trainer-play')).toBeEnabled({ timeout: 10000 });
+  await expect(page.getByTestId('trainer-now-playing')).toBeHidden();
+
+  await page.getByTestId('trainer-clear').click();
+  await expect(page.getByTestId('trainer-empty')).toBeVisible();
+  expect(JSON.parse((await item(page, 'trainer_last_melody'))!)).toMatchObject({ bpm: 60, notes: [] });
+  await expect.poll(transport).toEqual([false, false, false]);
+});

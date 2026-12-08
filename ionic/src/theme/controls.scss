@@ -144,9 +144,11 @@ ion-range.lbm-slider {
     display: none;
   }
 
+  // The stop dot is in the active track's colour, as Material 3 draws it.
   &::part(bar) {
     background:
-      radial-gradient(circle at calc(100% - 8px) 50%, var(--lbm-brown) 2px, transparent 2.5px), var(--bar-background);
+      radial-gradient(circle at calc(100% - 8px) 50%, var(--bar-background-active) 2px, transparent 2.5px),
+      var(--bar-background);
   }
 
   &::part(tick),
@@ -164,6 +166,32 @@ ion-range.lbm-slider {
 
   &::part(tick-active) {
     background: var(--lbm-m3-secondary-container);
+  }
+
+  // Disabled, Material 3's defaults: the primary text at 12 % for the inactive track, at 38 % for the active one and
+  // the stop dot, the thumb at 38 % over the surface, and the steps at 38 % over the inactive track and 12 % over the
+  // active one. Ionic's active track lies over the inactive one, so it is made opaque. Not Ionic's smaller grey
+  // knob in a white ring.
+  &.range-disabled {
+    --bar-background: color-mix(in srgb, var(--lbm-text-primary) 12%, transparent);
+    --bar-background-active: color-mix(in srgb, var(--lbm-text-primary) 38%, transparent);
+
+    &::part(knob) {
+      outline: none;
+      background: color-mix(in srgb, var(--lbm-text-primary) 38%, var(--lbm-surface));
+    }
+
+    &::part(bar-active) {
+      background: color-mix(in srgb, var(--lbm-text-primary) 38%, var(--lbm-surface));
+    }
+
+    &::part(tick) {
+      background: var(--bar-background-active);
+    }
+
+    &::part(tick-active) {
+      background: var(--bar-background);
+    }
   }
 }
 

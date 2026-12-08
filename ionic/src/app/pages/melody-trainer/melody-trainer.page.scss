@@ -144,11 +144,12 @@ button {
   }
 }
 
-// «Η σειρά σου»: the total in a chip of the primary container, 12 dp over the notes. A `ValueChip` has 8 dp corners
-// and its label 12 dp and 5 dp in.
+// «Η σειρά σου»: the total in a chip of the primary container, 12 dp over the notes, and at the other end, while the
+// melody plays, the φθόγγος sounding. A `ValueChip` has 8 dp corners and its label 12 dp and 5 dp in.
 .sequence-head {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   margin-bottom: 12px;
 }
 
@@ -164,6 +165,12 @@ button {
   &.trim {
     padding-block: calc(5px - var(--lbm-trim));
   }
+}
+
+// The φθόγγος sounding, on the native `ActiveGlow`, the same in every theme; it fades in as each note starts.
+.value-chip--now {
+  background: #fff1c9;
+  color: var(--lbm-text-primary);
 }
 
 // No notes yet: a 28 dp note at 60 % and the hint, 12 dp apart, in a box of the surface 16 dp in.
@@ -200,6 +207,13 @@ button {
   border: 1px solid var(--lbm-outline);
   border-radius: 14px;
   background: var(--lbm-surface);
+  transition: background-color 260ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+// The note sounding: the native `ActiveGlow` and its amber border, the same in every theme.
+.note--active {
+  border-color: #e0a100;
+  background: #fff1c9;
 }
 
 .note__top {
@@ -264,8 +278,8 @@ button {
 }
 
 // The γοργόν: a chip at least 48 dp tall with 10 dp corners, 12 dp in, its 16 dp bolt 6 dp before the name. On, it
-// fills with the purple and its content turns white; off, it is the purple on the surface, its border at 50 %; when
-// the rules do not allow it, the outline and the secondary text at 40 %.
+// fills with the purple and its content turns white, and stays so when it cannot change; off, it is the purple on the
+// surface, its border at 50 %; off and unable to change, the outline and the secondary text at 40 %.
 .gorgo {
   display: flex;
   flex: none;
@@ -286,7 +300,7 @@ button {
     font-size: 16px;
   }
 
-  &:disabled {
+  &:disabled:not(.gorgo--on) {
     border-color: var(--lbm-outline);
     color: color-mix(in srgb, var(--lbm-text-secondary) 40%, transparent);
   }
