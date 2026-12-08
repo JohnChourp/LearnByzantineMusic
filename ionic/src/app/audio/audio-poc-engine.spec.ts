@@ -49,7 +49,9 @@ describe('AudioPocEngine.startMic', () => {
       },
     );
     const engine = TestBed.inject(AudioPocEngine);
-    const context = { createMediaStreamSource: () => ({ connect: vi.fn() }) } as unknown as AudioContext;
+    const context = {
+      createMediaStreamSource: () => ({ connect: vi.fn(), disconnect: vi.fn() }),
+    } as unknown as AudioContext;
     vi.spyOn(engine, 'ensureStarted').mockResolvedValue(context);
 
     const first = engine.startMic();
@@ -61,5 +63,43 @@ describe('AudioPocEngine.startMic', () => {
     expect(engine.micOpen).toBe(true);
     engine.stopMic();
     expect(stop).toHaveBeenCalledTimes(1);
+  });
+
+  it('a stopped microphone’s reader posts nothing more: the next start hears only its own', async () => {
+    type Reader = { port: { onmessage: ((event: { data: unknown }) => void) | null } };
+    const readers: Reader[] = [];
+    const sources: { connect: () => void; disconnect: () => void }[] = [];
+    const stream = { getTracks: () => [{ stop: vi.fn() }] } as unknown as MediaStream;
+    vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: vi.fn(() => Promise.resolve(stream)) } });
+    vi.stubGlobal(
+      'AudioWorkletNode',
+      class {
+        port = { onmessage: null };
+        disconnect = vi.fn();
+        constructor() {
+          readers.push(this as unknown as Reader);
+        }
+      },
+    );
+    const engine = TestBed.inject(AudioPocEngine);
+    const context = {
+      createMediaStreamSource: () => {
+        const source = { connect: vi.fn(), disconnect: vi.fn() };
+        sources.push(source);
+        return source;
+      },
+    } as unknown as AudioContext;
+    vi.spyOn(engine, 'ensureStarted').mockResolvedValue(context);
+    const heard: unknown[] = [];
+    engine.onPitch((event) => heard.push(event));
+
+    await engine.startMic();
+    engine.stopMic();
+    expect(sources[0].disconnect).toHaveBeenCalled();
+    await engine.startMic();
+    const onset = { type: 'onset', contextTime: 1, peak: 0.5 };
+    readers[0].port.onmessage?.({ data: onset });
+    readers[1].port.onmessage?.({ data: onset });
+    expect(heard).toEqual([onset]);
   });
 });
