@@ -190,3 +190,22 @@ Notes:
   choice the native draw can make.
 - The ear trainer's scores are read with `json/org-json.ts`, as the practice log is; counts past 32 bits are
   still read differently there, and no stored score has them.
+
+## 08: the voice range (ClickUp 1amndjntq9c)
+
+Subtask 08 ports one more piece of pure logic: «Βρες τη φωνή σου». The TypeScript is in `src/app/logic/voice/`,
+and its fixture is `voice-range.json`, written by `fixtures/VoiceFixtures.kt`.
+
+| Kotlin test | TypeScript coverage | Notes |
+| --- | --- | --- |
+| `voice/VoiceRangeAdvisorTest` | `voice/voice-range.fixtures.spec.ts` | the constants and the average ison base (29.5); the whole advice for 521 ranges (every pair of 11 pitches, from the edges of what can be heard to the middle, and 400 seeded ranges), with all 73 shifts; 80 seeded runs of detections for the held note |
+| `voice/VoiceRangeStepsTest` | `voice/voice-range.fixtures.spec.ts` | 40 seeded walks of taps and detections (3,499 states, with every step, and steps that hear past the last 80); a state that does not change stays the same object |
+| `voice/GlobalShiftLaddersTest` | `trainer/trainer-pitch.fixtures.spec.ts` for the Trainer | `combinedBaseShift` is ported; the other screens that add the global shift are checked with each screen |
+
+Notes:
+
+- Java's `Math.round`, Kotlin's `roundToInt` and JavaScript's `Math.round` all round a half up, towards +∞. No
+  fixture range lands exactly on a half, as a sung median practically never does, so the fixtures do not prove
+  that rule; the code relies on it.
+- `Math.round` gives -0 just under 0, where Kotlin's `Int` gives 0: the advisor turns it into 0, and a spec checks
+  that case, since the fixture comparison cannot tell -0 from 0.
