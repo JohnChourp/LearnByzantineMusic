@@ -14,7 +14,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Capacitor, type PluginListenerHandle } from '@capacitor/core';
-import { IonContent, IonIcon, IonPopover, IonRange, IonRippleEffect, IonToggle } from '@ionic/angular';
+import { IonContent, IonIcon, IonModal, IonPopover, IonRange, IonRippleEffect, IonToggle } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 
@@ -59,6 +59,7 @@ import { TheoryNavigation } from '../../modes/theory-navigation';
 import { LANGUAGE_GREEK } from '../../settings/app-language';
 import { placeDropdownMenu } from '../../theme/dropdown-menu';
 import { registerMaterialIcons } from '../../theme/material-icons';
+import { VoiceRangeDialogComponent } from '../../voice/voice-range-dialog.component';
 
 import { ApichimaPlayerComponent } from './apichima-player.component';
 import { IsonCardComponent, type IsonState } from './ison-card.component';
@@ -91,9 +92,9 @@ const TOUR_PANEL_MARGIN_PX = 12;
  * change taken from it is never echoed back. A page opened over it shows it; one opened by «Αναπαραγωγή» ([ison])
  * sounds it again. If the platform refuses the service, this page plays the ison itself.
  *
- * **The first run.** The native page offers «Βρες τη φωνή σου» first, then the tour. The voice test comes with subtask
- * 08, so until then the page goes straight to the tour and leaves the offer's flag unset: the offer still shows, once,
- * when the test is there.
+ * **The first run** (ClickUp 1amndjntq9c, 08). As the native page, it offers «Βρες τη φωνή σου» first, then the tour,
+ * each marked however it ends. The voice test shares the microphone with «Πού είμαι»: it is open while either wants
+ * it and the page is shown.
  *
  * `mode` (a mode key) opens the page on that mode **for this opening only**: the saved mode changes only by a tap
  * here, so following the home's tone card never moves where the page opens from its own tile.
@@ -107,6 +108,7 @@ const TOUR_PANEL_MARGIN_PX = 12;
   imports: [
     IonContent,
     IonIcon,
+    IonModal,
     IonPopover,
     IonRange,
     IonRippleEffect,
@@ -120,6 +122,7 @@ const TOUR_PANEL_MARGIN_PX = 12;
     RangeValueTextDirective,
     ScaleLadderComponent,
     TourPanelComponent,
+    VoiceRangeDialogComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './eight-modes.page.html',
@@ -178,6 +181,16 @@ export class EightModesPage implements OnDestroy {
   /** «Πού είμαι» is on; the microphone is open only while the page is shown. */
   readonly listening = signal(false);
   readonly micDenied = this.mirror.denied;
+  /** What the microphone hears, for the voice test. */
+  readonly heardHz = this.mirror.heard;
+  /** «Βρες τη φωνή σου» is offered, the first time the page opens. */
+  readonly voiceOffer = signal(false);
+  /** The voice test wants the microphone. */
+  private readonly voiceListening = signal(false);
+  /** The tour follows the offer: it has not been shown either. */
+  private tourAfterOffer = false;
+  /** The offer, set aside while another page is over this one: it comes back with the page. */
+  private voiceOfferAside = false;
   /** Media plays from the phone's own speaker; off until the device says so, as the native default. */
   readonly onPhoneSpeaker = signal(false);
   /** The page is on screen: not left for another page, not hidden behind another app. */
@@ -341,7 +354,12 @@ export class EightModesPage implements OnDestroy {
       const at = this.opened();
       const index = this.ison();
       untracked(() => {
-        if (this.loaded && at !== undefined) this.applyOpening(this.mode(), index);
+        if (!this.loaded || at === undefined) return;
+        // Natively a new screen opens over the offer; here this page sounds the ison itself, so the offer closes
+        // unanswered and comes again on the next visit.
+        this.voiceOfferAside = false;
+        this.closeVoiceOffer();
+        this.applyOpening(this.mode(), index);
       });
     });
     // A refusal turns the switch back off, so it cannot sit on while nothing is heard.
@@ -363,6 +381,7 @@ export class EightModesPage implements OnDestroy {
   /** Leaving the page: nothing keeps sounding, the native stream closes, and the microphone is released. */
   ionViewWillLeave(): void {
     this.active = false;
+    this.setVoiceOfferAside();
     this.leave();
   }
 
@@ -371,6 +390,10 @@ export class EightModesPage implements OnDestroy {
     if (this.selected() !== null) void this.prefs.globalShift().then((moria) => this.globalShift.set(moria));
     this.active = true;
     this.show();
+    if (this.voiceOfferAside) {
+      this.voiceOfferAside = false;
+      this.voiceOffer.set(true);
+    }
   }
 
   openMenu(): void {
@@ -428,6 +451,48 @@ export class EightModesPage implements OnDestroy {
     this.listening.set(on);
     if (on) this.mirror.denied.set(false);
     this.applyMicrophone();
+  }
+
+  /** The voice test asks for the microphone from «Ξεκίνα» on, as a tap on «Πού είμαι» does; only a change counts. */
+  setVoiceListening(on: boolean): void {
+    if (on === this.voiceListening()) return;
+    this.voiceListening.set(on);
+    if (on) this.mirror.denied.set(false);
+    this.applyMicrophone();
+  }
+
+  /** «Εφαρμογή» on the voice test's suggestion: the global shift, for every ladder in the app. */
+  applyGlobalShift(moria: number): void {
+    const bounded = clampBaseShift(moria);
+    this.globalShift.set(bounded);
+    void this.prefs.saveGlobalShift(bounded);
+  }
+
+  /**
+   * Another page opens over this one while the offer shows: the native dialog stays with its screen, so the offer is
+   * not answered, only closed until the page is back (from «Ξεκίνα» again). Left open, the modal would stay presented
+   * inside the hidden page, and the next back would close it there instead of going back.
+   */
+  private setVoiceOfferAside(): void {
+    if (this.closeVoiceOffer()) this.voiceOfferAside = true;
+  }
+
+  /** The offer answered, however: never shown by itself again, the microphone released, and the tour next. */
+  endVoiceOffer(): void {
+    if (!this.closeVoiceOffer()) return;
+    void this.prefs.markVoiceTestOffered();
+    if (this.tourAfterOffer) {
+      this.touring.set(true);
+      this.goToStop(0);
+    }
+  }
+
+  /** Closes the offer, unanswered so far, and releases its microphone; false when it was not showing. */
+  private closeVoiceOffer(): boolean {
+    if (!this.voiceOffer()) return false;
+    this.voiceOffer.set(false);
+    this.setVoiceListening(false);
+    return true;
   }
 
   /** «Άκου το απήχημα» (or «Αργά»): its φθόγγοι one by one on the touch tones, each syllable lit as it sounds. */
@@ -542,7 +607,7 @@ export class EightModesPage implements OnDestroy {
   }
 
   private applyMicrophone(): void {
-    if (this.listening() && this.shown()) void this.mirror.start();
+    if ((this.listening() || this.voiceListening()) && this.shown()) void this.mirror.start();
     else this.mirror.stop();
   }
 
@@ -655,6 +720,7 @@ export class EightModesPage implements OnDestroy {
 
   private async load(): Promise<void> {
     let savedKey: string | null = null;
+    let offer = false;
     let tour = false;
     let over: BackgroundIsonRequest | null = null;
     try {
@@ -675,8 +741,9 @@ export class EightModesPage implements OnDestroy {
       // ison: nothing shows by itself over it, and nothing is marked.
       const busy = this.ison() !== undefined || this.opened() !== undefined || over !== null;
       const show = nextFirstRun(offered, tourShown, busy);
-      // The voice test's offer waits for subtask 08 (see the class comment); its flag stays unset meanwhile.
-      tour = show === 'TOUR' || (show === 'VOICE_TEST_OFFER' && !tourShown);
+      offer = show === 'VOICE_TEST_OFFER';
+      tour = show === 'TOUR';
+      this.tourAfterOffer = !tourShown;
       this.timbre.set(timbre);
       this.globalShift.set(globalShift);
       this.shifts.set(Object.fromEntries(EIGHT_MODES.map((row, i) => [row.mode.key, shifts[i]])));
@@ -701,7 +768,11 @@ export class EightModesPage implements OnDestroy {
       () => this.greekLoaded.set(true),
       () => undefined,
     );
-    if (tour) {
+    if (offer) {
+      // A page opened over this one before the preferences were read: the offer waits for it to close.
+      if (this.active) this.voiceOffer.set(true);
+      else this.voiceOfferAside = true;
+    } else if (tour) {
       this.touring.set(true);
       this.goToStop(0);
     }

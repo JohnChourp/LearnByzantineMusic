@@ -307,6 +307,24 @@
     (skip)="endTour()"
   />
   }
+  <ion-modal
+    class="lbm-voice-dialog"
+    [isOpen]="voiceOffer()"
+    aria-labelledby="voice-dialog-title"
+    (willDismiss)="endVoiceOffer()"
+  >
+    <ng-template>
+      <app-voice-range-dialog
+        [heardHz]="heardHz()"
+        [micDenied]="micDenied()"
+        [currentShift]="globalShift()"
+        [open]="voiceOffer()"
+        (listen)="setVoiceListening($event)"
+        (apply)="applyGlobalShift($event)"
+        (closed)="endVoiceOffer()"
+      />
+    </ng-template>
+  </ion-modal>
 </ion-content>
 
 <ng-template #header let-n="n" let-title="title">

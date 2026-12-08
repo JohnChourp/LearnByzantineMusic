@@ -34,7 +34,7 @@ ion-alert .alert-wrapper:focus {
 }
 
 ion-alert .alert-wrapper,
-ion-modal.lbm-pages-menu::part(content) {
+ion-modal:is(.lbm-pages-menu, .lbm-voice-dialog)::part(content) {
   margin-top: var(--lbm-dialog-shift, 0px);
 }
 
@@ -61,6 +61,26 @@ ion-modal.lbm-pages-menu {
 
 :root:is(.lbm-theme-dark, .lbm-theme-high-contrast) ion-modal.lbm-pages-menu {
   --background: #424242;
+}
+
+// «Βρες τη φωνή σου» (`VoiceRangeDialog`, ClickUp 1amndjntq9c), a Compose `AlertDialog` in the app's palette: the
+// platform's preferred dialog width of 320 dp (`config_prefDialogWidth`), as tall as its content, 20 dp corners on
+// `LbmSurface` with no shadow, and the screen dimmed by 60 %, as measured on the native app. Its content is in
+// `voice-range-dialog.component.scss`.
+ion-modal.lbm-voice-dialog {
+  --width: min(320px, 100%);
+  --height: auto;
+  --border-radius: 20px;
+  --background: var(--lbm-surface);
+  --box-shadow: none;
+  --backdrop-opacity: 0.6;
+
+  // The page Ionic wraps an inline modal's content in, sized by that content.
+  .ion-page {
+    position: relative;
+    display: block;
+    contain: content;
+  }
 }
 
 // The native framework `AlertDialog`s: the language dialogs (`MainActivity.showLanguageSelectionDialog` /

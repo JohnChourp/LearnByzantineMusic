@@ -77,6 +77,8 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
     initial: Record<string, string> = {},
     mode?: string,
     phone: { available?: boolean; current?: BackgroundIsonRequest | null; isonAt?: string; openedAt?: string } = {},
+    /** Runs on the new page before its preferences are read. */
+    beforeLoad?: (page: EightModesPage) => void,
   ): Promise<{
     page: EightModesPage;
     data: Record<string, string>;
@@ -109,6 +111,7 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
     (page as unknown as { mode: () => string | undefined }).mode = signal(mode);
     const inputs = { ison: signal(phone.isonAt), opened: signal<string | undefined>(phone.openedAt) };
     Object.assign(page, inputs);
+    beforeLoad?.(page);
     await vi.waitFor(() => expect(page.selected()).not.toBeNull());
     return { page, data: store.data, inputs };
   }
@@ -329,11 +332,21 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
     }
   });
 
-  it('shows the four-stop tour once, and marks it however it ends', async () => {
+  it('offers «Βρες τη φωνή σου» first, then the four-stop tour, each once and marked however it ends', async () => {
     const { page, data } = await open({ [VOICE_RANGE_OFFERED_KEY]: 'false', [TOUR_SHOWN_KEY]: 'false' });
+    expect(page.voiceOffer()).toBe(true);
+    expect(page.touring()).toBe(false);
+
+    page.endVoiceOffer();
+    expect(page.voiceOffer()).toBe(false);
+    await Promise.resolve();
+    expect(data[VOICE_RANGE_OFFERED_KEY]).toBe('true');
     expect(page.touring()).toBe(true);
     expect(page.isTourStop('mode')).toBe(true);
+    // The modal's own dismissal after a button closed it changes nothing.
     page.tourNext();
+    page.endVoiceOffer();
+    expect(page.isTourStop('diagram')).toBe(true);
     page.tourNext();
     page.tourNext();
     expect(page.isTourStop('mirror')).toBe(true);
@@ -341,11 +354,89 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
     expect(page.touring()).toBe(false);
     await Promise.resolve();
     expect(data[TOUR_SHOWN_KEY]).toBe('true');
-    // The voice test's offer waits for its test: its flag stays as it was.
-    expect(data[VOICE_RANGE_OFFERED_KEY]).toBe('false');
 
     const again = await open({ [TOUR_SHOWN_KEY]: 'true' });
+    expect(again.page.voiceOffer()).toBe(false);
     expect(again.page.touring()).toBe(false);
+  });
+
+  it('offers the voice test alone once the tour has been shown', async () => {
+    const { page, data } = await open({ [VOICE_RANGE_OFFERED_KEY]: 'false', [TOUR_SHOWN_KEY]: 'true' });
+    expect(page.voiceOffer()).toBe(true);
+    page.endVoiceOffer();
+    await Promise.resolve();
+    expect(data[VOICE_RANGE_OFFERED_KEY]).toBe('true');
+    expect(page.touring()).toBe(false);
+  });
+
+  it('shares the microphone between the voice test and «Πού είμαι», and releases it when the offer ends', async () => {
+    const { page } = await open({ [VOICE_RANGE_OFFERED_KEY]: 'false' });
+    // The dialog says at once that it does not listen yet: nothing to do.
+    page.setVoiceListening(false);
+    expect(mirror.start).not.toHaveBeenCalled();
+    expect(mirror.stop).not.toHaveBeenCalled();
+
+    page.setVoiceListening(true);
+    expect(mirror.start).toHaveBeenCalledTimes(1);
+    // «Πού είμαι» turned off does not close it under the test.
+    page.setListening(false);
+    expect(mirror.stop).not.toHaveBeenCalled();
+
+    // A refusal turns «Πού είμαι» off; the test keeps listening, and says so.
+    mirror.denied.set(true);
+    TestBed.tick();
+    expect(page.listening()).toBe(false);
+    expect(page.micDenied()).toBe(true);
+
+    // The offer ends: the microphone goes with it, «Πού είμαι» being off.
+    page.endVoiceOffer();
+    expect(mirror.stop).toHaveBeenCalledTimes(1);
+  });
+
+  it('sets the offer aside, unanswered, while another page is over this one, and shows it again on return', async () => {
+    const { page, data } = await open({ [VOICE_RANGE_OFFERED_KEY]: 'false', [TOUR_SHOWN_KEY]: 'false' });
+    page.setVoiceListening(true);
+    page.ionViewWillLeave();
+    expect(page.voiceOffer()).toBe(false);
+    expect(mirror.stop).toHaveBeenCalled();
+    // The modal's own dismissal that follows answers nothing.
+    page.endVoiceOffer();
+    await Promise.resolve();
+    expect(data[VOICE_RANGE_OFFERED_KEY]).toBe('false');
+    expect(page.touring()).toBe(false);
+
+    mirror.start.mockClear();
+    page.ionViewWillEnter();
+    expect(page.voiceOffer()).toBe(true);
+    // It starts over: the microphone waits for «Ξεκίνα».
+    expect(mirror.start).not.toHaveBeenCalled();
+    page.endVoiceOffer();
+    await Promise.resolve();
+    expect(data[VOICE_RANGE_OFFERED_KEY]).toBe('true');
+    expect(page.touring()).toBe(true);
+  });
+
+  it('keeps the offer for the return when another page opened before the preferences were read', async () => {
+    const { page } = await open({ [VOICE_RANGE_OFFERED_KEY]: 'false' }, undefined, {}, (fresh) =>
+      fresh.ionViewWillLeave(),
+    );
+    expect(page.voiceOffer()).toBe(false);
+    page.ionViewWillEnter();
+    expect(page.voiceOffer()).toBe(true);
+  });
+
+  it('«Εφαρμογή» sets the global shift for every ladder, saved and clamped', async () => {
+    const { page, data } = await open({ [VOICE_RANGE_OFFERED_KEY]: 'false', [baseShiftKey('first')]: '4' });
+    page.applyGlobalShift(-7);
+    expect(page.globalShift()).toBe(-7);
+    expect(page.ladder()).toEqual(modeLadder(scaleOf(modeOf('first')), -3));
+    await Promise.resolve();
+    expect(data[GLOBAL_BASE_SHIFT_KEY]).toBe('-7');
+
+    page.applyGlobalShift(40);
+    expect(page.globalShift()).toBe(36);
+    await Promise.resolve();
+    expect(data[GLOBAL_BASE_SHIFT_KEY]).toBe('36');
   });
 
   describe('«Συνέχισε στο παρασκήνιο» (native IsonPlaybackService)', () => {
@@ -499,6 +590,16 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
       expect(page.touring()).toBe(false);
     });
 
+    it('offers nothing over an opening to sound the ison, and marks nothing', async () => {
+      const { page, data } = await open({ [VOICE_RANGE_OFFERED_KEY]: 'false', [TOUR_SHOWN_KEY]: 'false' }, undefined, {
+        isonAt: ISON_AT_BASE,
+      });
+      TestBed.tick();
+      expect(page.voiceOffer()).toBe(false);
+      expect(page.touring()).toBe(false);
+      expect(data[VOICE_RANGE_OFFERED_KEY]).toBe('false');
+    });
+
     it('the shortcut «Ίσο» during a recording opens the page silent, and no tour', async () => {
       const { page } = await open(
         { [SELECTED_MODE_KEY]: 'varys', [VOICE_RANGE_OFFERED_KEY]: 'true', [TOUR_SHOWN_KEY]: 'false' },
@@ -525,6 +626,35 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
       expect(page.droneOn()).toBe(true);
       expect(page.isonChoice()).toBeNull();
       expect(page.isonState()!.held.phthong.label).toBe(base.label);
+    });
+
+    it('the shortcut «Ίσο» over the voice test’s offer closes it unanswered, and its microphone', async () => {
+      const { page, data, inputs } = await open({ [VOICE_RANGE_OFFERED_KEY]: 'false', [TOUR_SHOWN_KEY]: 'false' });
+      page.setVoiceListening(true);
+      inputs.ison.set(ISON_AT_BASE);
+      inputs.opened.set('1');
+      TestBed.tick();
+      expect(page.voiceOffer()).toBe(false);
+      expect(page.droneOn()).toBe(true);
+      expect(mirror.stop).toHaveBeenCalled();
+      // The modal's own dismissal that follows answers nothing.
+      page.endVoiceOffer();
+      await Promise.resolve();
+      expect(data[VOICE_RANGE_OFFERED_KEY]).toBe('false');
+      expect(page.touring()).toBe(false);
+    });
+
+    it('the shortcut «Ίσο» over a page that set the offer aside does not bring it back over the ison', async () => {
+      const { page, data, inputs } = await open({ [VOICE_RANGE_OFFERED_KEY]: 'false' });
+      page.ionViewWillLeave();
+      inputs.ison.set(ISON_AT_BASE);
+      inputs.opened.set('1');
+      TestBed.tick();
+      page.ionViewWillEnter();
+      expect(page.voiceOffer()).toBe(false);
+      expect(page.droneOn()).toBe(true);
+      await Promise.resolve();
+      expect(data[VOICE_RANGE_OFFERED_KEY]).toBe('false');
     });
 
     it('«Αναπαραγωγή» opens the page sounding the same φθόγγος again', async () => {
