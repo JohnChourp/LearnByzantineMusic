@@ -1,0 +1,170 @@
+// What only «Μάντεψε τον ήχο» has (`EarTrainerScreen.kt`); its shared parts are global (`src/theme/lesson-parts.scss`).
+
+// The brown's text: white, and the page's ground on the dark palettes, as the native `onPrimary`. A selected chip's
+// text is Material 3's baseline `onSecondaryContainer`, which the native scheme leaves to the library.
+:host {
+  --ear-on-brown: #fff;
+  --ear-on-secondary-container: #1d192b;
+}
+
+:host-context(.lbm-theme-dark),
+:host-context(.lbm-theme-high-contrast) {
+  --ear-on-brown: var(--lbm-page-bg);
+  --ear-on-secondary-container: #e8def8;
+}
+
+// Its own column, not `LessonScaffold`'s: 16 dp at the sides only, the cards 12 dp apart, and a 24 dp `Spacer` last.
+.ear-column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 16px 36px;
+}
+
+// A bare `LbmTypography` text, trimmed as Compose trims it.
+.trim {
+  margin-block: calc(-1 * var(--lbm-trim));
+}
+
+.secondary {
+  color: var(--lbm-text-secondary);
+}
+
+// Material's `Button`, `OutlinedButton`, `TextButton` and `FilterChip` merge `labelLarge` into the theme's default
+// `bodyLarge`, whose 0.5 sp letter spacing the native `labelLarge` does not replace.
+.filled,
+.outlined,
+.text,
+.level {
+  font-family: inherit;
+  font-size: var(--lbm-sp-14, 0.875rem);
+  font-weight: 500;
+  letter-spacing: 0.03125rem;
+}
+
+// The level: three `FilterChip`s as wide as the card and 48 dp tall, 4 dp apart. Material 3's chip: 8 dp corners,
+// the label 16 dp in; unselected, a 1 dp `outlineVariant` border and the secondary text; selected, filled with
+// `secondaryContainer`.
+.levels {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.level {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--lbm-m3-outline-variant);
+  color: var(--lbm-text-secondary);
+  text-align: start;
+}
+
+.level--selected {
+  background: var(--lbm-m3-secondary-container);
+  box-shadow: none;
+  color: var(--ear-on-secondary-container);
+}
+
+// The question: its hint, «Άκου», the reminder to listen first, and the answers two to a row, 10 dp apart.
+.question {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.answers {
+  display: flex;
+  align-self: stretch;
+  gap: 8px;
+}
+
+// Material's filled `Button` on the brown: a 40 px pill inside a 4 px clear border above and below, 48 px to touch.
+// Its icon is an `Icon` with no size of its own, 24 dp, 8 dp before the label.
+.filled {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 58px;
+  min-height: 48px;
+  padding: 0 24px;
+  border: solid transparent;
+  border-width: 4px 0;
+  border-radius: 24px;
+  background: var(--lbm-brown) padding-box;
+  color: var(--ear-on-brown);
+
+  ion-icon {
+    font-size: 24px;
+  }
+}
+
+// An answer: an `OutlinedButton` 48 dp tall, half the row. Disabled, its text fades to the secondary text at 38 % and its
+// border to `outlineVariant` at 10 % (measured on the native app); once answered, the right one is green and a wrong
+// choice crimson, through the disabled colours.
+.outlined {
+  flex: 0 0 calc(50% - 4px);
+  min-height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 24px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--lbm-m3-outline-variant);
+  color: var(--lbm-text-secondary);
+
+  &:disabled {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lbm-m3-outline-variant) 10%, transparent);
+    color: color-mix(in srgb, var(--lbm-text-secondary) 38%, transparent);
+  }
+}
+
+.outlined--right:disabled {
+  background: var(--lbm-accent-green-container);
+  color: var(--lbm-accent-green-content);
+}
+
+.outlined--wrong:disabled {
+  background: var(--lbm-accent-crimson-container);
+  color: var(--lbm-accent-crimson-content);
+}
+
+// What the answer means: the facts of each ήχος, 12 dp apart, then «Επόμενη ερώτηση».
+.answer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.facts__name {
+  font-weight: 700;
+}
+
+// A `TextButton`: the brown label, 12 dp at each side, 48 dp to touch.
+.text {
+  min-width: 58px;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 24px;
+  background: none;
+  color: var(--lbm-brown);
+}
+
+.scores {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}

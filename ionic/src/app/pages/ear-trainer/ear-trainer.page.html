@@ -1,0 +1,122 @@
+<ion-content class="lesson-page">
+  <app-lesson-hero heading="ear_trainer_title" subheading="ear_trainer_subtitle" icon="md-hearing" />
+
+  @if (loaded()) {
+  <div class="ear-column">
+    <section class="lesson-card">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'ear_trainer_level_title' | transloco }}</h2>
+      <div class="levels">
+        @for (option of levels; track option.key) {
+        <button
+          type="button"
+          class="lbm-label-large level ion-activatable"
+          [class.level--selected]="option.key === level().key"
+          [attr.aria-pressed]="option.key === level().key"
+          [attr.data-testid]="'ear-level-' + option.key"
+          (click)="changeLevel(option)"
+        >
+          <ion-ripple-effect></ion-ripple-effect>
+          {{ levelLabels[option.name] | transloco }}
+        </button>
+        }
+      </div>
+    </section>
+
+    @let askedMode = asked(); @let answered = chosen();
+    <section class="lesson-card">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'ear_trainer_question_title' | transloco }}</h2>
+      <div class="question">
+        <p class="lbm-body-large">
+          {{ (level().withIson ? 'ear_trainer_question_hint' : 'ear_trainer_question_hint_without_ison') | transloco }}
+        </p>
+        @let playing = isSounding(askedMode);
+        <button
+          type="button"
+          class="filled ion-activatable"
+          data-testid="ear-play"
+          (click)="playing ? stopPlayback() : play(askedMode)"
+        >
+          <ion-ripple-effect></ion-ripple-effect>
+          <ion-icon [name]="playing ? 'md-stop' : 'md-play-arrow'" aria-hidden="true"></ion-icon>
+          {{ (playing ? 'ear_trainer_stop' : 'ear_trainer_play') | transloco }}
+        </button>
+        @if (!heard()) {
+        <p class="lbm-body-medium trim secondary" data-testid="ear-listen-first">
+          {{ 'ear_trainer_listen_first' | transloco }}
+        </p>
+        } @for (row of rows(level()); track $index) {
+        <div class="answers">
+          @for (mode of row; track mode.name) {
+          <button
+            type="button"
+            class="outlined ion-activatable"
+            [class.outlined--right]="answered !== null && mode.name === askedMode.name"
+            [class.outlined--wrong]="answered !== null && mode.name === answered.name && mode.name !== askedMode.name"
+            [disabled]="!heard() || answered !== null"
+            [attr.data-testid]="'ear-answer-' + mode.key"
+            (click)="answer(mode)"
+          >
+            <ion-ripple-effect></ion-ripple-effect>
+            {{ shortName(mode) | transloco }}
+          </button>
+          }
+        </div>
+        }
+      </div>
+    </section>
+
+    @if (answered !== null) { @let wrong = chosenFacts();
+    <section class="lesson-card" data-testid="ear-answer-card">
+      <h2 class="lbm-title-medium lesson-card__title">
+        @if (wrong === null) { {{ 'ear_trainer_right' | transloco: { args: [askedFacts().name | transloco] } }} } @else
+        { {{ 'ear_trainer_wrong' | transloco: { args: [askedFacts().name | transloco, wrong.name | transloco] } }} }
+      </h2>
+      <div class="answer">
+        <ng-container *ngTemplateOutlet="modeFacts; context: { $implicit: askedFacts() }" />
+        @if (wrong !== null) {
+        <ng-container *ngTemplateOutlet="modeFacts; context: { $implicit: wrong }" />
+        }
+        <button type="button" class="filled ion-activatable" data-testid="ear-next" (click)="nextQuestion()">
+          <ion-ripple-effect></ion-ripple-effect>
+          {{ 'ear_trainer_next' | transloco }}
+        </button>
+      </div>
+    </section>
+    }
+
+    <section class="lesson-card">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'ear_trainer_scores_title' | transloco }}</h2>
+      <ul class="scores" data-testid="ear-scores">
+        @for (mode of level().modes; track mode.name) { @let s = score(mode); @let modeName = name(mode) | transloco;
+        <li class="lbm-body-medium trim">
+          @if (s.answered === 0) { {{ 'ear_trainer_score_none' | transloco: { args: [modeName] } }} } @else { {{
+          'ear_trainer_score' | transloco: { args: [modeName, s.correct, s.answered] } }} }
+        </li>
+        }
+      </ul>
+    </section>
+  </div>
+  }
+</ion-content>
+
+<ng-template #modeFacts let-facts>
+  <div class="facts" [attr.data-testid]="'ear-facts-' + facts.mode.key">
+    <p class="lbm-title-medium trim facts__name">{{ facts.name | transloco }}</p>
+    <p class="lbm-body-medium trim">
+      {{ 'ear_trainer_genus_and_base' | transloco: { args: [facts.genus | transloco, facts.base] } }}
+    </p>
+    <p class="lbm-body-medium trim">{{ 'ear_trainer_moria_from_base' | transloco: { args: [facts.moria] } }}</p>
+    <p class="lbm-body-medium trim secondary">{{ 'ear_trainer_dominants' | transloco: { args: [facts.dominants] } }}</p>
+    @let factsPlaying = isSounding(facts.mode);
+    <button
+      type="button"
+      class="text ion-activatable"
+      [attr.data-testid]="'ear-play-' + facts.mode.key"
+      (click)="factsPlaying ? stopPlayback() : play(facts.mode)"
+    >
+      <ion-ripple-effect></ion-ripple-effect>
+      @if (factsPlaying) { {{ 'ear_trainer_stop' | transloco }} } @else { {{ 'ear_trainer_play_mode' | transloco: {
+      args: [facts.name | transloco] } }} }
+    </button>
+  </div>
+</ng-template>
