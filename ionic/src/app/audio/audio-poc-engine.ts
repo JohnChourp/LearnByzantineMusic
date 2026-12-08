@@ -17,6 +17,8 @@ export class AudioPocEngine {
   private starting?: Promise<AudioContext>;
   private tone?: AudioWorkletNode;
   private pitch?: AudioWorkletNode;
+  /** What feeds [pitch], cut from it when the microphone closes. */
+  private micSource?: MediaStreamAudioSourceNode;
   /** The microphone being opened, shared by every caller, so two quick starts never open two streams. */
   private micOpening?: Promise<void>;
   private micStream?: MediaStream;
@@ -91,10 +93,18 @@ export class AudioPocEngine {
     const pitch = new AudioWorkletNode(context, 'lbm-pitch', { numberOfInputs: 1, numberOfOutputs: 0 });
     pitch.port.onmessage = (event) => this.emit(this.pitchListeners, toPitchEvent(event.data as PitchWorkletEvent));
     source.connect(pitch);
+    this.micSource = source;
     this.pitch = pitch;
   }
 
+  /**
+   * Closes the microphone and its reader. The reader is cut from its source and from the listeners: left connected,
+   * it went on reading the stopped stream and posting «no pitch» between the next reader's pitches.
+   */
   stopMic(): void {
+    this.micSource?.disconnect();
+    this.micSource = undefined;
+    if (this.pitch) this.pitch.port.onmessage = null;
     this.pitch?.disconnect();
     this.pitch = undefined;
     this.micStream?.getTracks().forEach((track) => track.stop());
