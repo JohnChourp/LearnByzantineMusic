@@ -70,7 +70,14 @@ export const HOME_SECTIONS: readonly HomeSection[] = [
     title: 'home_section_practice',
     subtitle: 'home_section_practice_sub',
     tiles: [
-      tool('melody_trainer', 'melody_trainer_open', 'home_tile_melody_trainer_sub', 'md-graphic-eq', 'green'),
+      tool(
+        'melody_trainer',
+        'melody_trainer_open',
+        'home_tile_melody_trainer_sub',
+        'md-graphic-eq',
+        'green',
+        '/melody-trainer',
+      ),
       tool('ear_trainer', 'ear_trainer_title', 'home_tile_ear_trainer_sub', 'md-hearing', 'green', '/ear-trainer'),
       tool('calendar', 'weekly_mode_calendar_open', 'home_tile_calendar_sub', 'md-calendar-month', 'green'),
       tool('recordings', 'recordings_open', 'home_tile_recordings_sub', 'md-mic', 'orange', '/recordings'),

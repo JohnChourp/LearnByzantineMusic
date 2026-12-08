@@ -22,6 +22,8 @@ async function openShowcase(page: Page, saved: Record<string, string> = {}): Pro
  */
 async function missedPoints(control: Locator): Promise<string[]> {
   await control.scrollIntoViewIfNeeded();
+  // Away from the screen's edge, where the reach of a control just in view would lie off the screen.
+  await control.evaluate((element) => element.scrollIntoView({ block: 'center', inline: 'nearest' }));
   return control.evaluate((element, reach) => {
     const box = element.getBoundingClientRect();
     const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];
@@ -90,6 +92,14 @@ test('every control is at least 48 × 48 px to touch, at the smallest letters to
   await page.goto('/theory/trochos');
   await expect(page.getByTestId('theory-topic-title')).toBeVisible();
   await expectTouchTargets(page.locator('.theory-topic__actions button'));
+
+  // The Melody Trainer's icon buttons are drawn at 40 and 44 px. Only a control that is on takes a press
+  // (`controls.scss`).
+  await page.goto('/melody-trainer');
+  await page.getByTestId('trainer-add-NI').click();
+  await page.getByTestId('trainer-add-PA').click();
+  await expect(page.getByTestId('trainer-gorgo-1')).toBeEnabled();
+  await expectTouchTargets(page.locator('app-melody-trainer button:enabled'));
 });
 
 test('a press on a button reaches its own link, under the reach around it', async ({ page }) => {

@@ -55,6 +55,12 @@ ion-router-outlet {
   overflow: hidden;
 }
 
+// Disabled, it takes no press and so draws no ripple, as natively: the browser still sends a disabled button the
+// pointer events the ripple starts from.
+:where(button, [role='button']).ion-activatable:disabled {
+  pointer-events: none;
+}
+
 // Material 3's `Switch`: a 52 × 32 track, on the brown with a 24 px white thumb, off on `surfaceContainerHighest`
 // with the outline's 2 px border and a 16 px thumb of the same outline. Disabled, only the switch is greyed: its
 // label keeps its look (the page decides its colour), as natively.

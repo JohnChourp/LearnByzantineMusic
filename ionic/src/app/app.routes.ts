@@ -58,6 +58,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/ear-trainer/ear-trainer.page').then((m) => m.EarTrainerPage),
   },
   {
+    // «Γυμναστής Μελωδίας» (ClickUp 1amndjntq9c).
+    path: 'melody-trainer',
+    loadComponent: () => import('./pages/melody-trainer/melody-trainer.page').then((m) => m.MelodyTrainerPage),
+  },
+  {
     // The look of subtask 04 (ClickUp 1amndjntq98) in one page, to set beside the native app.
     path: 'showcase',
     loadComponent: () => import('./pages/showcase/showcase.page').then((m) => m.ShowcasePage),
