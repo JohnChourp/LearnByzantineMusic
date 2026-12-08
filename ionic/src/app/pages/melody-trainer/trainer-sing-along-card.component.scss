@@ -1,0 +1,141 @@
+// What only «Ψάλλε μαζί» has (`SingAlongCard`); its card is the page's. A selected chip's text is Material 3's
+// baseline `onSecondaryContainer`, which the native scheme leaves to the library.
+:host {
+  display: block;
+  --sing-on-secondary-container: #1d192b;
+}
+
+:host-context(.lbm-theme-dark),
+:host-context(.lbm-theme-high-contrast) {
+  --sing-on-secondary-container: #e8def8;
+}
+
+// A bare `LbmTypography` text, trimmed as Compose trims it. Material's own roles (`bodySmall`, `titleSmall`) are not.
+.trim {
+  margin-block: calc(-1 * var(--lbm-trim));
+}
+
+.secondary {
+  color: var(--lbm-text-secondary);
+}
+
+// Material 3's buttons merge `labelLarge` into the theme's default `bodyLarge`, whose 0.5 sp letter spacing the native
+// `labelLarge` does not replace. Its chips give their label `labelLarge` alone, so they have none (`.chip`).
+button {
+  font-family: inherit;
+  letter-spacing: 0.03125rem;
+}
+
+// «Ψάλλε μαζί» or «Στάση», 10 dp under the hint, then the ison 12 dp on: a filled `Button` on the brown with white
+// content, at least 48 dp tall, a pill 24 dp in, its 20 dp icon 6 dp before the label. Disabled, the content is the
+// primary text at 38 % on the primary text at 12 %.
+.start-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.start {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--lbm-brown);
+  color: #fff;
+
+  ion-icon {
+    font-size: 20px;
+  }
+
+  &:disabled {
+    background: color-mix(in srgb, var(--lbm-text-primary) 12%, transparent);
+    color: color-mix(in srgb, var(--lbm-text-primary) 38%, transparent);
+  }
+}
+
+// While it runs: the lit note in Material's `displaySmall`, bold, 8 dp under the button, then the round in
+// `titleSmall`, semibold and in the brown, 8 dp under that.
+.now {
+  margin-top: 8px;
+  color: var(--lbm-text-primary);
+  font-size: var(--lbm-sp-36, 2.25rem);
+  font-weight: 700;
+  line-height: var(--lbm-sp-44, 2.75rem);
+}
+
+.round {
+  margin-top: 8px;
+  color: var(--lbm-brown);
+  font-weight: 600;
+}
+
+// «Η γραμμή δείχνει» and «Εντάσεις», 12 dp under what is above them.
+.heading {
+  margin: calc(12px - var(--lbm-trim)) 0 calc(-1 * var(--lbm-trim));
+  color: var(--lbm-text-primary);
+}
+
+// Two `FilterChip`s, 8 dp apart: 32 dp tall with 8 dp corners and the label 16 dp in, each taking 48 dp to touch (its
+// transparent border, under which no ground is drawn). Unselected, a 1 dp `outlineVariant` border and the secondary
+// text; selected, filled with `secondaryContainer`.
+.chips {
+  display: flex;
+  gap: 8px;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 16px;
+  border: solid transparent;
+  border-width: 8px 0;
+  border-radius: 8px / 16px;
+  background: transparent;
+  background-clip: padding-box;
+  box-shadow: inset 0 0 0 1px var(--lbm-m3-outline-variant);
+  color: var(--lbm-text-secondary);
+  font-weight: 500;
+  letter-spacing: normal;
+}
+
+.chip--selected {
+  background-color: var(--lbm-m3-secondary-container);
+  box-shadow: none;
+  color: var(--sing-on-secondary-container);
+}
+
+// A volume: its 18 dp icon in the brown, 8 dp before its name (at least 88 dp), the slider, and 8 dp on its value (at
+// least 44 dp). The slider is the native one, with the outline as its inactive colour.
+.volume {
+  display: flex;
+  align-items: center;
+
+  ion-icon {
+    flex: none;
+    margin-right: 8px;
+    color: var(--lbm-brown);
+    font-size: 18px;
+  }
+}
+
+.volume__label {
+  min-width: 88px;
+  color: var(--lbm-text-primary);
+}
+
+.volume__slider {
+  flex: 1;
+  min-width: 0;
+  --bar-background: var(--lbm-outline);
+}
+
+.volume__value {
+  min-width: 44px;
+  margin-left: 8px;
+}

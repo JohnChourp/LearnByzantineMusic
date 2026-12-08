@@ -77,106 +77,17 @@
     </section>
 
     <section class="lesson-card lesson-appear" style="--appear-delay: 240ms" data-testid="trainer-sequence">
-      <h2 class="lbm-title-medium lesson-card__title">{{ 'melody_trainer_sequence_title' | transloco }}</h2>
-      <div class="sequence-head">
-        <span class="lbm-label-large trim value-chip" data-testid="trainer-total">
-          {{ 'melody_trainer_total_beats' | transloco: { args: [total()] } }}
-        </span>
-        <!-- Drawn anew for each φθόγγος, so each one fades in, as the native Crossfade does. -->
-        @for (playing of nowPlayingShown(); track playing) {
-        <span class="lbm-label-large trim value-chip value-chip--now lesson-fade-in" data-testid="trainer-now-playing">
-          {{ 'melody_trainer_now_playing' | transloco: { args: [playing] } }}
-        </span>
-        }
-      </div>
-      @if (rows().length === 0) {
-      <div class="empty" data-testid="trainer-empty">
-        <ion-icon name="md-music-note" aria-hidden="true"></ion-icon>
-        <p class="lbm-body-medium trim secondary">{{ 'melody_trainer_empty_hint' | transloco }}</p>
-      </div>
-      } @else {
-      <div class="notes">
-        @for (row of rows(); track row.index) { @let duration = 'melody_trainer_note_duration' | transloco: { args:
-        [row.beats] };
-        <div class="note" [class.note--active]="row.active" [attr.data-testid]="'trainer-note-' + row.index">
-          <div class="note__top">
-            <span class="lbm-label-medium note__number" aria-hidden="true">{{ row.index + 1 }}</span>
-            <div
-              class="note__text"
-              role="group"
-              [attr.aria-label]="
-                (row.syllable === null
-                  ? ('melody_trainer_note_a11y' | transloco: { args: [row.index + 1, row.label, row.beats] })
-                  : ('melody_trainer_note_a11y_syllable'
-                    | transloco: { args: [row.index + 1, row.label, row.syllable, row.beats] })) +
-                (row.active ? ', ' + ('melody_trainer_note_state_now' | transloco) : '')
-              "
-            >
-              <p class="lbm-title-large trim note__label" aria-hidden="true">{{ row.label }}</p>
-              <p class="lbm-body-small secondary" aria-hidden="true" data-testid="trainer-note-detail">
-                {{ row.syllable === null ? duration : ('melody_trainer_note_detail' | transloco: { args: [duration,
-                row.syllable] }) }}
-              </p>
-            </div>
-            <button
-              type="button"
-              class="icon-button icon-button--small ion-activatable"
-              [disabled]="busy()"
-              [attr.aria-label]="'melody_trainer_note_remove' | transloco"
-              [attr.data-testid]="'trainer-remove-' + row.index"
-              (click)="remove(row.index)"
-            >
-              <ion-ripple-effect type="unbounded"></ion-ripple-effect>
-              <ion-icon name="md-close" aria-hidden="true"></ion-icon>
-            </button>
-          </div>
-          <div class="note__bottom">
-            <div class="stepper">
-              <button
-                type="button"
-                class="icon-button ion-activatable"
-                [disabled]="!row.lengthChangeable || busy()"
-                [attr.aria-label]="'melody_trainer_duration_decrease' | transloco"
-                [attr.data-testid]="'trainer-shorter-' + row.index"
-                (click)="changeLength(row.index, false)"
-              >
-                <ion-ripple-effect type="unbounded"></ion-ripple-effect>
-                <ion-icon name="md-remove" aria-hidden="true"></ion-icon>
-              </button>
-              <span class="lbm-title-medium trim stepper__value" [attr.data-testid]="'trainer-beats-' + row.index">
-                {{ row.beats }}
-              </span>
-              <button
-                type="button"
-                class="icon-button ion-activatable"
-                [disabled]="!row.lengthChangeable || busy()"
-                [attr.aria-label]="'melody_trainer_duration_increase' | transloco"
-                [attr.data-testid]="'trainer-longer-' + row.index"
-                (click)="changeLength(row.index, true)"
-              >
-                <ion-ripple-effect type="unbounded"></ion-ripple-effect>
-                <ion-icon name="md-add" aria-hidden="true"></ion-icon>
-              </button>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              class="lbm-label-large gorgo ion-activatable"
-              [class.gorgo--on]="row.hasGorgo"
-              [attr.aria-checked]="row.hasGorgo"
-              [disabled]="!row.gorgoToggleable || busy()"
-              [attr.data-testid]="'trainer-gorgo-' + row.index"
-              (click)="toggleGorgo(row.index)"
-            >
-              <ion-ripple-effect></ion-ripple-effect>
-              <ion-icon name="md-bolt" aria-hidden="true"></ion-icon>
-              <span class="trim">{{ 'gorgo' | transloco }}</span>
-            </button>
-          </div>
-        </div>
-        }
-      </div>
-      }
+      <app-trainer-sequence-card
+        [rows]="rows()"
+        [total]="total()"
+        [nowPlaying]="nowPlaying()"
+        [enabled]="!busy()"
+        (shorter)="changeLength($event, false)"
+        (longer)="changeLength($event, true)"
+        (gorgo)="toggleGorgo($event)"
+        (syllable)="requestSyllable($event)"
+        (remove)="remove($event)"
+      />
     </section>
 
     <section class="lesson-card lesson-appear" style="--appear-delay: 270ms" data-testid="trainer-exercises">
@@ -218,6 +129,21 @@
       (requestStop)="stop()"
       (requestClear)="clear()"
     />
+
+    <section class="lesson-card lesson-appear" style="--appear-delay: 390ms" data-testid="trainer-sing-along-card">
+      <app-trainer-sing-along-card
+        [state]="singAlong()"
+        (start)="startSingAlong()"
+        (stop)="stopSingAlong()"
+        (showSyllables)="showLine($event)"
+        (volume)="changeVolume($event)"
+      />
+    </section>
   </div>
+  <app-trainer-syllable-dialog
+    [dialog]="syllableDialog()"
+    (saved)="saveSyllable($event)"
+    (dismissed)="dismissSyllable()"
+  />
   }
 </ion-content>

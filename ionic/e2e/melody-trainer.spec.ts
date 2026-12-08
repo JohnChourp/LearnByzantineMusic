@@ -75,9 +75,11 @@ test('an icon button is drawn at its native size, and takes a press on all of it
   expect(await size('.octave')).toMatch(/x52$/);
   // The ripple stays the size the button is drawn.
   expect(await size('[data-testid="trainer-octave-down"] ion-ripple-effect')).toBe('44x44');
+  expect(await size('[data-testid="trainer-syllable-0"] ion-ripple-effect')).toBe('40x40');
   expect(await size('[data-testid="trainer-remove-0"] ion-ripple-effect')).toBe('40x40');
 
-  for (const id of ['trainer-octave-down', 'trainer-shorter-0', 'trainer-remove-0']) {
+  // A note's Тт and × meet with no gap, as natively, and neither reaches into the other (`a11y.spec.ts`).
+  for (const id of ['trainer-octave-down', 'trainer-shorter-0']) {
     const button = page.getByTestId(id);
     await button.evaluate((element) => element.scrollIntoView({ block: 'center' }));
     const missed = await button.evaluate((element) => {
@@ -212,7 +214,7 @@ test('an exercise is saved, kept over a reload, opened, renamed and deleted thro
   await expect(dialog).toContainText('Να σβηστεί η «Δοξαστικό»; Δεν γίνεται αναίρεση.');
   expect(await buttons()).toEqual(['Άκυρο', 'Διαγραφή']);
   // Ionic takes it only once the dialog is up, past its opening animation, when the dialog has the focus.
-  await expect(page.locator('ion-modal.lbm-m3-dialog')).toBeFocused();
+  await expect(page.locator('ion-modal.lbm-m3-dialog').filter({ has: dialog })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(page.getByTestId('trainer-exercise-0')).toBeVisible();
@@ -272,4 +274,112 @@ test('plays the melody with all else off, until «Διακοπή» or its end; t
   await expect(page.getByTestId('trainer-empty')).toBeVisible();
   expect(JSON.parse((await item(page, 'trainer_last_melody'))!)).toMatchObject({ bpm: 60, notes: [] });
   await expect.poll(transport).toEqual([false, false, false]);
+});
+
+test('«Ψάλλε μαζί» loops the line until «Στάση», the guide fading round by round; its volumes are named sliders', async ({
+  page,
+}) => {
+  const notes = ['NI', 'PA'].map((phthong) => ({ phthong, octave: 0, length: 1 }));
+  await seed(page, { trainer_last_melody: JSON.stringify({ schemaVersion: 1, bpm: 120, notes }) });
+  await page.goto('/melody-trainer');
+  const start = page.getByTestId('trainer-sing-along');
+  const round = page.getByTestId('trainer-sing-along-round');
+  await expect(page.getByTestId('trainer-sing-along-ison')).toHaveText('Ίσο: Νη');
+
+  const knob = page.getByTestId('trainer-volume-ison').getByRole('slider');
+  await expect(knob).toHaveAccessibleName('Ίσο');
+  await expect(knob).toHaveAttribute('aria-valuetext', 'Ίσο: ένταση 60%');
+  await knob.focus();
+  await knob.press('ArrowRight');
+  await expect(knob).toHaveAttribute('aria-valuetext', 'Ίσο: ένταση 61%');
+
+  // Half a second a χρόνος: a round of two χρόνοι is a second, and the guide is silent from the third.
+  await start.click();
+  await expect(start).toHaveText('Στάση');
+  await expect(round).toHaveText(/Γύρος \d+ · /);
+  await expect(page.getByTestId('trainer-sing-along-now')).toHaveText(/^(Νη|Πα)$/);
+  for (const id of ['trainer-play', 'trainer-clear', 'trainer-add-NI', 'trainer-syllable-0']) {
+    await expect(page.getByTestId(id)).toBeDisabled();
+  }
+  await expect(round).toHaveText(/Γύρος \d+ · ο οδηγός σιωπά, ψάλλε μόνος/, { timeout: 10000 });
+  await expect(page.locator('.note--active')).toHaveCount(1);
+
+  await start.click();
+  await expect(start).toHaveText('Ψάλλε μαζί');
+  await expect(round).toBeHidden();
+  await expect(page.locator('.note--active')).toHaveCount(0);
+  await expect(page.getByTestId('trainer-play')).toBeEnabled();
+});
+
+test('a syllable is typed in its dialog, shown on the line, kept with the melody, and taken off', async ({ page }) => {
+  await seed(page);
+  await page.goto('/melody-trainer');
+  await page.getByTestId('trainer-add-NI').click();
+  await page.getByTestId('trainer-add-PA').click();
+
+  const dialog = page.getByTestId('trainer-syllable-dialog');
+  const field = page.getByTestId('trainer-syllable-field').locator('input');
+  const buttons = (): Promise<string[]> =>
+    dialog.locator('.dialog__actions button').evaluateAll((all) => all.map((b) => b.textContent!.trim()));
+  await expect(page.getByTestId('trainer-syllable-0')).toHaveAccessibleName('Συλλαβή του φθόγγου 1');
+  await page.getByTestId('trainer-syllable-0').click();
+  await expect(dialog.getByRole('heading')).toHaveText('Συλλαβή για τον Νη');
+  await expect(page.getByRole('dialog')).toHaveAccessibleName('Συλλαβή');
+  await expect(dialog).toContainText('Η συλλαβή που ψάλλεται σε αυτόν τον φθόγγο, έως 12 χαρακτήρες.');
+  expect(await buttons()).toEqual(['Άκυρο', 'Εντάξει']);
+  await field.fill('  Κύ  ');
+  await page.getByTestId('trainer-syllable-save').click();
+  await expect(dialog).toBeHidden();
+  const detail = page.getByTestId('trainer-note-0').getByTestId('trainer-note-detail');
+  await expect(detail).toHaveText('1 χρ. · Κύ');
+  await expect
+    .poll(async () => (await stored(page)).notes.map((note) => (note as { syllable?: string }).syllable))
+    .toEqual(['Κύ', undefined]);
+
+  await page.getByTestId('trainer-line-syllables').click();
+  await expect(page.getByTestId('trainer-note-0').locator('.note__label')).toHaveText('Κύ');
+  await expect(detail).toHaveText('1 χρ. · Νη');
+  await expect(page.getByTestId('trainer-note-1').locator('.note__label')).toHaveText('Πα');
+
+  await page.reload();
+  await expect(page.getByTestId('trainer-note-0').getByTestId('trainer-note-detail')).toHaveText('1 χρ. · Κύ');
+  await page.getByTestId('trainer-syllable-0').click();
+  await expect(field).toHaveValue('Κύ');
+  expect(await buttons()).toEqual(['Αφαίρεση', 'Άκυρο', 'Εντάξει']);
+  await page.getByTestId('trainer-syllable-remove').click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByTestId('trainer-note-0').getByTestId('trainer-note-detail')).toHaveText('1 χρ.');
+});
+
+test('the syllable dialog: «Άκυρο» and Escape change nothing, «Εντάξει» keeps it on its own note, 12 letters at most', async ({
+  page,
+}) => {
+  await seed(page);
+  await page.goto('/melody-trainer');
+  await page.getByTestId('trainer-add-NI').click();
+  await page.getByTestId('trainer-add-PA').click();
+  const dialog = page.getByTestId('trainer-syllable-dialog');
+  const field = page.getByTestId('trainer-syllable-field').locator('input');
+  const detail = (index: number) => page.getByTestId(`trainer-note-${index}`).getByTestId('trainer-note-detail');
+
+  await page.getByTestId('trainer-syllable-1').click();
+  await expect(field).toHaveAttribute('maxlength', '12');
+  await field.fill('ρι');
+  await page.getByTestId('trainer-syllable-cancel').click();
+  await expect(dialog).toBeHidden();
+  await expect(detail(1)).toHaveText('1 χρ.');
+
+  await page.getByTestId('trainer-syllable-1').click();
+  await expect(page.locator('ion-modal.lbm-m3-dialog').filter({ has: dialog })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(detail(1)).toHaveText('1 χρ.');
+
+  await page.getByTestId('trainer-syllable-1').click();
+  await expect(field).toHaveValue('');
+  await field.fill('Κύ');
+  await page.getByTestId('trainer-syllable-save').click();
+  await expect(dialog).toBeHidden();
+  await expect(detail(1)).toHaveText('1 χρ. · Κύ');
+  await expect(detail(0)).toHaveText('1 χρ.');
 });

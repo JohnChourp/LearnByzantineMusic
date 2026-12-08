@@ -19,7 +19,16 @@ import {
   MelodyTempo,
   clampBpm,
 } from '../../logic/trainer/melody-sequence';
-import { planMelody } from '../../logic/trainer/playback-planner';
+import { type PlannedRound, planMelody, planRound } from '../../logic/trainer/playback-planner';
+import {
+  DEFAULT_SING_ALONG_VOLUMES,
+  type SingAlongVolumes,
+  guidePercent,
+  singAlongIsonFrequencyHz,
+  singAlongIsonPhthong,
+  singAlongLineLabel,
+  singAlongVolumes,
+} from '../../logic/trainer/sing-along';
 import { TIMING_RULES_HELP, beatsLabel } from '../../logic/trainer/trainer-helpers';
 import {
   type TrainerMelody,
@@ -32,6 +41,7 @@ import {
   noteHasGorgo,
   notePitch,
   noteWithGorgo,
+  noteWithSyllable,
   trainerNote,
 } from '../../logic/trainer/trainer-note';
 import { MAX_NOTE_OCTAVE, MIN_NOTE_OCTAVE, TrainerScale } from '../../logic/trainer/trainer-scale';
@@ -46,23 +56,15 @@ import {
   TrainerExercisesCardComponent,
 } from './trainer-exercises-card.component';
 import { TrainerScaleCardComponent } from './trainer-scale-card.component';
+import { TrainerSequenceCardComponent, type TrainerNoteRow } from './trainer-sequence-card.component';
+import {
+  type SingAlongSound,
+  type SingAlongState,
+  TrainerSingAlongCardComponent,
+} from './trainer-sing-along-card.component';
+import { type SyllableDialog, TrainerSyllableDialogComponent } from './trainer-syllable-dialog.component';
 import { TrainerTempoCardComponent } from './trainer-tempo-card.component';
 import { TrainerTransportComponent } from './trainer-transport.component';
-
-/** One note row, as the native `TrainerNoteUi` draws it. */
-export interface TrainerNoteRow {
-  readonly index: number;
-  /** The φθόγγος with its octave marks: «Πα΄», «Δι,». */
-  readonly label: string;
-  readonly syllable: string | null;
-  /** Its length once the rhythm rules are applied, as the Trainer prints it: «1», «1,5». */
-  readonly beats: string;
-  readonly hasGorgo: boolean;
-  readonly lengthChangeable: boolean;
-  readonly gorgoToggleable: boolean;
-  /** The note sounding now: the row glows amber. */
-  readonly active: boolean;
-}
 
 /** A row of «Κανόνες χρόνου»: its icon and colours, its title, and what it does with the rules' own numbers. */
 interface TimingRule {
@@ -79,6 +81,16 @@ function decimalSeparator(lang: string): string {
   return new Intl.NumberFormat(lang).formatToParts(1.5).find((part) => part.type === 'decimal')?.value ?? '.';
 }
 
+/** A level of 0 … 1 as the whole percentage its slider shows, as the native `percentOf`. */
+function percentOf(level: number): number {
+  return Math.round(level * 100);
+}
+
+/** The screen's wake lock, where the WebView has one. */
+interface WakeLockSentinel {
+  release(): Promise<void>;
+}
+
 /**
  * «Γυμναστής Μελωδίας», ported from the native `MelodyTrainerActivity` and `MelodyTrainerScreen` (ClickUp
  * 1amndjntq9c). Writing the melody: the φθόγγοι go in at the chosen octave; each note's length, its γοργόν and its
@@ -87,6 +99,8 @@ function decimalSeparator(lang: string): string {
  * βάση» puts the melody on a ήχος, at that ήχος's «Μεταφορά βάσης», which is the one the «8 Ήχοι» page keeps and
  * changes with it; a melody opened takes the one its ήχος has now. «Αναπαραγωγή» plays the melody at its tempo, the
  * note sounding lit; while it plays nothing else changes, as the native `isBusy`, and it stops when the page is left.
+ * «Ψάλλε μαζί» loops the line until «Στάση», the guide fading round by round over the ison and the metronome. Each
+ * note can carry the syllable of the text sung on it, and the line can show the syllables instead of the φθόγγοι.
  */
 @Component({
   selector: 'app-melody-trainer',
@@ -99,6 +113,9 @@ function decimalSeparator(lang: string): string {
     LessonHeroComponent,
     TrainerExercisesCardComponent,
     TrainerScaleCardComponent,
+    TrainerSequenceCardComponent,
+    TrainerSingAlongCardComponent,
+    TrainerSyllableDialogComponent,
     TrainerTempoCardComponent,
     TrainerTransportComponent,
   ],
@@ -135,8 +152,18 @@ export class MelodyTrainerPage implements OnDestroy {
   readonly playing = signal(false);
   /** The note sounding while it plays, or -1. */
   readonly activeIndex = signal(-1);
+  /** «Ψάλλε μαζί» loops the line. */
+  readonly singing = signal(false);
+  /** The loop's round, from 0, while it runs. */
+  readonly round = signal(0);
+  /** The line shows the syllables instead of the φθόγγοι; from φθόγγοι each time, as natively. */
+  readonly showSyllables = signal(false);
+  /** The loop's three volumes; from the native defaults each time, as natively. */
+  readonly volumes = signal<SingAlongVolumes>(DEFAULT_SING_ALONG_VOLUMES);
+  /** The note whose syllable is being typed, or null. */
+  readonly syllableIndex = signal<number | null>(null);
   /** Something sounds: nothing changes then, as the native `isBusy`. The later modes join it. */
-  readonly busy = computed(() => this.playing());
+  readonly busy = computed(() => this.playing() || this.singing());
   /** Each ήχος's «Μεταφορά βάσης» as the «8 Ήχοι» page keeps it, or null when it keeps none yet. */
   private shifts = new Map<string, number | null>();
   /**
@@ -146,6 +173,8 @@ export class MelodyTrainerPage implements OnDestroy {
   private storeRead = false;
   /** What was last written, so an unchanged melody is not written again. */
   private lastSaved = '';
+  /** Keeps the screen on while «Ψάλλε μαζί» runs, as the native `FLAG_KEEP_SCREEN_ON`. */
+  private wakeLock?: WakeLockSentinel;
 
   private readonly language = toSignal(this.transloco.langChanges$, { initialValue: this.transloco.getActiveLang() });
   private readonly separator = computed(() => decimalSeparator(this.language()));
@@ -158,9 +187,12 @@ export class MelodyTrainerPage implements OnDestroy {
   readonly rows = computed<TrainerNoteRow[]>(() => {
     const sequence = this.sequence();
     const durations = sequence.durations();
+    const syllables = this.showSyllables();
     return sequence.notes.map((note, index) => ({
       index,
       label: notePitch(note).label,
+      lineLabel: singAlongLineLabel(note, syllables),
+      otherLabel: note.syllable === null ? null : singAlongLineLabel(note, !syllables),
       syllable: note.syllable,
       beats: beatsLabel(durations[index], this.separator()),
       hasGorgo: noteHasGorgo(note),
@@ -170,11 +202,35 @@ export class MelodyTrainerPage implements OnDestroy {
     }));
   });
 
-  /** The φθόγγος sounding, for the chip by the total; null when nothing plays. */
-  readonly nowPlaying = computed(() => (this.playing() ? (this.rows()[this.activeIndex()]?.label ?? null) : null));
-  readonly nowPlayingShown = computed(() => {
-    const playing = this.nowPlaying();
-    return playing === null ? [] : [playing];
+  /** The note sounding, as the line shows it, for the chip by the total; null when nothing sounds. */
+  readonly nowPlaying = computed(() =>
+    this.playing() || this.singing() ? (this.rows()[this.activeIndex()]?.lineLabel ?? null) : null,
+  );
+  readonly singAlong = computed<SingAlongState>(() => {
+    const singing = this.singing();
+    const volumes = this.volumes();
+    return {
+      running: singing,
+      startEnabled: !this.busy() && this.notes().length > 0,
+      round: singing ? this.round() + 1 : null,
+      guidePercent: singing ? guidePercent(this.round()) : null,
+      nowLabel: singing ? this.nowPlaying() : null,
+      showSyllables: this.showSyllables(),
+      hasSyllables: this.notes().some((note) => note.syllable !== null),
+      volumes: {
+        melody: percentOf(volumes.melody),
+        ison: percentOf(volumes.ison),
+        metronome: percentOf(volumes.metronome),
+      },
+      isonLabel: singAlongIsonPhthong(this.scale()).label,
+    };
+  });
+  readonly syllableDialog = computed<SyllableDialog | null>(() => {
+    const index = this.syllableIndex();
+    const note = index === null ? undefined : this.notes()[index];
+    return index === null || note === undefined
+      ? null
+      : { index, phthongLabel: notePitch(note).label, syllable: note.syllable ?? '' };
   });
   readonly canSave = computed(() => this.notes().length > 0 && !this.exercises().isNewerFormat && !this.busy());
   readonly rules = computed<TimingRule[]>(() => {
@@ -214,7 +270,7 @@ export class MelodyTrainerPage implements OnDestroy {
 
   private readonly visibilityChanged = (): void => {
     // Home, another app, the power button: the melody stops, nothing sounds in the background (the native onPause).
-    if (document.visibilityState === 'hidden') this.stop();
+    if (document.visibilityState === 'hidden') this.silence();
   };
 
   constructor() {
@@ -260,14 +316,14 @@ export class MelodyTrainerPage implements OnDestroy {
       .catch((error: unknown) => console.error('The Melody Trainer could not read the bases again.', error));
   }
 
-  /** Leaving the page stops the melody, as the native onPause. */
+  /** Leaving the page stops the melody and «Ψάλλε μαζί», as the native onPause. */
   ionViewWillLeave(): void {
-    this.stop();
+    this.silence();
   }
 
   ngOnDestroy(): void {
     document.removeEventListener('visibilitychange', this.visibilityChanged);
-    this.stop();
+    this.silence();
   }
 
   /** Each ήχος's base as «8 Ήχοι» keeps it now, into [shifts]; then the voice's global shift. */
@@ -436,6 +492,77 @@ export class MelodyTrainerPage implements OnDestroy {
     this.stopped();
   }
 
+  /**
+   * «Ψάλλε μαζί»: the line loops on a snapshot of the melody, its tempo and its scale, as nothing changes while it runs.
+   * The guide fades round by round while the ison and the metronome go on, until «Στάση».
+   */
+  startSingAlong(): void {
+    if (this.busy() || this.notes().length === 0) return;
+    const sequence = this.sequence();
+    const tempo = MelodyTempo.of(this.bpm());
+    const scale = this.scale();
+    const roundAt = (round: number): PlannedRound =>
+      planRound(sequence, tempo, round, (note) => scale.frequencyHz(note));
+    if (roundAt(0).notes.length === 0) return;
+    this.singing.set(true);
+    this.round.set(0);
+    this.keepAwake();
+    this.player.setVolumes(this.volumes());
+    void this.player.playLoop(
+      roundAt,
+      singAlongIsonFrequencyHz(scale),
+      (round, event) => {
+        this.round.set(round.index);
+        this.activeIndex.set(event.index);
+      },
+      () => this.stopSingAlong(),
+    );
+  }
+
+  /** «Στάση»: the loop, its ison and its metronome stop at once. */
+  stopSingAlong(): void {
+    if (!this.singing()) return;
+    this.player.stop();
+    this.singing.set(false);
+    this.activeIndex.set(-1);
+    void this.wakeLock?.release().catch(() => undefined);
+    this.wakeLock = undefined;
+  }
+
+  /** «Φθόγγους» or «Συλλαβές»: what the line shows, even while the loop runs. */
+  showLine(syllables: boolean): void {
+    this.showSyllables.set(syllables);
+  }
+
+  /** A volume moved: it applies at once, to the next note for the melody, to the sounding ison and the next click. */
+  changeVolume(change: { readonly sound: SingAlongSound; readonly percent: number }): void {
+    if (!Number.isFinite(change.percent)) return;
+    const level = Math.min(1, Math.max(0, change.percent / 100));
+    const now = this.volumes();
+    const at = (sound: SingAlongSound): number => (sound === change.sound ? level : now[sound]);
+    const volumes = singAlongVolumes(at('melody'), at('ison'), at('metronome'));
+    this.volumes.set(volumes);
+    this.player.setVolumes(volumes);
+  }
+
+  /** «Συλλαβή» on a note: its dialog opens. */
+  requestSyllable(index: number): void {
+    if (this.busy() || this.notes()[index] === undefined) return;
+    this.syllableIndex.set(index);
+  }
+
+  /** Keeps what was typed, cleaned by the note itself; an empty text takes the syllable off. */
+  saveSyllable(change: { readonly index: number; readonly text: string }): void {
+    this.syllableIndex.set(null);
+    const note = this.notes()[change.index];
+    if (this.busy() || note === undefined) return;
+    this.replace(change.index, noteWithSyllable(note, change.text));
+  }
+
+  dismissSyllable(): void {
+    this.syllableIndex.set(null);
+  }
+
   /** «Καθαρισμός»: every note goes, at once, as natively. */
   clear(): void {
     if (this.busy() || this.notes().length === 0) return;
@@ -445,6 +572,24 @@ export class MelodyTrainerPage implements OnDestroy {
   private stopped(): void {
     this.playing.set(false);
     this.activeIndex.set(-1);
+  }
+
+  /** Nothing sounds any more: the melody and «Ψάλλε μαζί» stop. */
+  private silence(): void {
+    this.stop();
+    this.stopSingAlong();
+  }
+
+  /** On a stand nobody touches the phone, so the screen must not sleep while the line loops. */
+  private keepAwake(): void {
+    const wakeLock = (navigator as { wakeLock?: { request(type: 'screen'): Promise<WakeLockSentinel> } }).wakeLock;
+    void wakeLock
+      ?.request('screen')
+      .then((lock) => {
+        if (this.singing() && this.wakeLock === undefined) this.wakeLock = lock;
+        else void lock.release().catch(() => undefined);
+      })
+      .catch(() => undefined);
   }
 
   private openExercise(name: string): void {

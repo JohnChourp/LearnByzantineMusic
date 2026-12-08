@@ -66,6 +66,11 @@ export class AudioPocEngine {
     this.send({ type: 'retune', id, frequency });
   }
 
+  /** A sounding voice's level from now on, 0 … 1. */
+  setToneVolume(id: string, volume: number): void {
+    this.send({ type: 'volume', id, volume });
+  }
+
   stopTone(id: string): void {
     this.send({ type: 'stop', id });
   }
@@ -119,14 +124,23 @@ export class AudioPocEngine {
     this.pitch?.port.postMessage({ type: 'onsetThreshold', value });
   }
 
-  /** Queues one metronome click at an exact context time; the source it returns can still be stopped. */
-  scheduleClick(time: number, downbeat: boolean): AudioBufferSourceNode | undefined {
+  /**
+   * Queues one metronome click at an exact context time, at [volume] of its full level; the source it returns can still
+   * be stopped.
+   */
+  scheduleClick(time: number, downbeat: boolean, volume = 1): AudioBufferSourceNode | undefined {
     if (!this.context || !this.clickBuffers) {
       return undefined;
     }
     const source = this.context.createBufferSource();
     source.buffer = downbeat ? this.clickBuffers.downbeat : this.clickBuffers.beat;
-    source.connect(this.context.destination);
+    if (volume === 1) {
+      source.connect(this.context.destination);
+    } else {
+      const gain = this.context.createGain();
+      gain.gain.value = volume;
+      source.connect(gain).connect(this.context.destination);
+    }
     source.start(time);
     return source;
   }

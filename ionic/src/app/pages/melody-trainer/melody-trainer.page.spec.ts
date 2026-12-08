@@ -6,22 +6,26 @@ import { firstValueFrom } from 'rxjs';
 
 import { AudioPocEngine } from '../../audio/audio-poc-engine';
 import { provideAppTransloco } from '../../i18n/transloco';
+import { heldIson, isonBase } from '../../logic/modes/ison-drone';
 import { modeOf } from '../../logic/music/mode';
 import { modeNameKey } from '../../logic/music/mode-resources';
 import { Phthong, type PhthongName } from '../../logic/music/phthong';
 import { ExerciseBook } from '../../logic/trainer/exercise-book';
+import { singAlongVolumes } from '../../logic/trainer/sing-along';
 import { decodeMelodyString, encodeMelodyString, trainerMelody } from '../../logic/trainer/trainer-melody';
 import { noteHasGorgo, trainerNote } from '../../logic/trainer/trainer-note';
 import { TrainerScale } from '../../logic/trainer/trainer-scale';
 import { EightModesPrefs, GLOBAL_BASE_SHIFT_KEY, baseShiftKey } from '../../modes/eight-modes-prefs';
 import type { KeyValueStore } from '../../settings/app-language';
 import { MATERIAL_ICONS } from '../../theme/material-icons';
-import { MELODY_VOICES } from '../../trainer/melody-trainer-player';
+import { MELODY_VOICES, MelodyTrainerPlayer, SING_ALONG_ISON_VOICE } from '../../trainer/melody-trainer-player';
 import { TRAINER_EXERCISES_KEY, TRAINER_LAST_MELODY_KEY, TrainerPrefs } from '../../trainer/trainer-prefs';
 
 import { MelodyTrainerPage } from './melody-trainer.page';
 import { TrainerExercisesCardComponent } from './trainer-exercises-card.component';
 import { TrainerScaleCardComponent } from './trainer-scale-card.component';
+import { TrainerSingAlongCardComponent } from './trainer-sing-along-card.component';
+import { TrainerSyllableDialogComponent } from './trainer-syllable-dialog.component';
 import { TrainerTempoCardComponent } from './trainer-tempo-card.component';
 
 /** A melody as the native app writes it (`trainer-codec.json`): two notes with syllables, Β΄ Ήχος, 133 bpm. */
@@ -48,19 +52,28 @@ function melodyText(bpm: number, phthongs: PhthongName[], scale = TrainerScale.D
   );
 }
 
-/** The audio engine: its calls in order, with the fake clock's time. */
+/** The audio engine: its calls in order, with the fake clock's time; a level only where one is given. */
 class FakeEngine {
   readonly calls: string[] = [];
   starting: Promise<AudioContext> = Promise.resolve({} as AudioContext);
+  readonly ctx = { currentTime: 0 } as AudioContext;
   ensureStarted(): Promise<AudioContext> {
     return this.starting;
   }
-  startTone(id: string, frequency: number, timbre: string): number {
-    this.calls.push(`${Date.now()} start ${id} ${frequency.toFixed(2)} ${timbre}`);
+  startTone(id: string, frequency: number, timbre: string, volume?: number): number {
+    const level = volume === undefined ? '' : ` ${volume.toFixed(2)}`;
+    this.calls.push(`${Date.now()} start ${id} ${frequency.toFixed(2)} ${timbre}${level}`);
     return 1;
   }
   stopTone(id: string): void {
     this.calls.push(`${Date.now()} stop ${id}`);
+  }
+  setToneVolume(id: string, volume: number): void {
+    this.calls.push(`${Date.now()} volume ${id} ${volume.toFixed(2)}`);
+  }
+  scheduleClick(time: number, downbeat: boolean, volume = 1): undefined {
+    this.calls.push(`${Date.now()} click ${downbeat ? 'downbeat' : 'beat'} ${volume.toFixed(2)}`);
+    return undefined;
   }
 }
 
@@ -313,6 +326,7 @@ describe('MelodyTrainerPage (native MelodyTrainerActivity, MelodyTrainerScreen):
         label,
       ),
     ).toEqual(['Οκτάβα κάτω', 'Οκτάβα πάνω', 'Λιγότερος χρόνος', 'Περισσότερος χρόνος', 'Αφαίρεση φθόγγου']);
+    expect(label('trainer-syllable-0')).toBe('Συλλαβή του φθόγγου 1');
     expect(byId('trainer-gorgo-0').getAttribute('role')).toBe('switch');
   });
 
@@ -920,6 +934,7 @@ describe('MelodyTrainerPage (native MelodyTrainerActivity, MelodyTrainerScreen):
         'trainer-octave-up',
         'trainer-octave-down',
         'trainer-remove-0',
+        'trainer-syllable-0',
         'trainer-shorter-0',
         'trainer-longer-0',
         'trainer-gorgo-1',
@@ -941,6 +956,7 @@ describe('MelodyTrainerPage (native MelodyTrainerActivity, MelodyTrainerScreen):
       await wait(1);
       expect(off()).toEqual([...controls, ...sliders]);
       expect(playback().on).toEqual(['trainer-stop']);
+      expect(byId('trainer-sing-along').disabled).toBe(true);
 
       // Asked directly, each does nothing.
       const state = (): unknown[] => [
@@ -950,6 +966,7 @@ describe('MelodyTrainerPage (native MelodyTrainerActivity, MelodyTrainerScreen):
         page().scale(),
         page().exercises(),
         page().dialog(),
+        page().syllableDialog(),
         store.sets,
       ];
       const before = state();
@@ -968,7 +985,10 @@ describe('MelodyTrainerPage (native MelodyTrainerActivity, MelodyTrainerScreen):
         p.requestOpen('Κύριε εκέκραξα');
         p.requestRename('Κύριε εκέκραξα');
         p.requestDelete('Κύριε εκέκραξα');
+        p.requestSyllable(0);
+        p.saveSyllable({ index: 0, text: 'Κύ' });
         p.play();
+        p.startSingAlong();
       });
       expect(state()).toEqual(before);
       // Not even «Αναπαραγωγή» starts it again.
@@ -1077,12 +1097,415 @@ describe('MelodyTrainerPage (native MelodyTrainerActivity, MelodyTrainerScreen):
     });
   });
 
+  describe('«Ψάλλε μαζί» (the native SingAlong) and the syllables', () => {
+    const [A, B] = MELODY_VOICES;
+    const ISON = SING_ALONG_ISON_VOICE;
+
+    async function wait(millis: number): Promise<void> {
+      await vi.advanceTimersByTimeAsync(millis);
+      fixture.detectChanges();
+    }
+
+    const shown = (id: string): string | null => {
+      const element = root().querySelector(`[data-testid="${id}"]`);
+      return element === null ? null : clean(element);
+    };
+
+    /** What the learner sees of the card: its button, the ison, the lit note, the round and the volumes. */
+    function sing(): {
+      button: string | null;
+      on: boolean;
+      ison: string | null;
+      now: string | null;
+      round: string | null;
+    } {
+      return {
+        button: shown('trainer-sing-along'),
+        on: !byId('trainer-sing-along').disabled,
+        ison: shown('trainer-sing-along-ison'),
+        now: shown('trainer-sing-along-now'),
+        round: shown('trainer-sing-along-round'),
+      };
+    }
+
+    const lit = (): string[] =>
+      [...root().querySelectorAll('.note--active')].map((row) => row.getAttribute('data-testid')!);
+    const volumes = (): string[] => [...root().querySelectorAll('.volume__value')].map(clean);
+    const card = (): TrainerSingAlongCardComponent =>
+      fixture.debugElement.query(By.directive(TrainerSingAlongCardComponent)).componentInstance;
+    const dialogCard = (): TrainerSyllableDialogComponent =>
+      fixture.debugElement.query(By.directive(TrainerSyllableDialogComponent)).componentInstance;
+    const IDLE = { button: 'Ψάλλε μαζί', on: true, ison: 'Ίσο: Νη', now: null, round: null };
+
+    it('loops the line until «Στάση»: the ison under it, the guide full, half, then silent, the note lit', async () => {
+      await open({ [TRAINER_LAST_MELODY_KEY]: melodyText(60, ['NI', 'PA']) });
+      vi.useFakeTimers({ now: 0 });
+      expect(sing()).toEqual(IDLE);
+
+      tap('trainer-sing-along');
+      await wait(1);
+      expect(sing()).toEqual({ button: 'Στάση', on: true, ison: 'Ίσο: Νη', now: 'Νη', round: 'Γύρος 1 · οδηγός 100%' });
+      expect(lit()).toEqual(['trainer-note-0']);
+      expect(shown('trainer-now-playing')).toBe('Παίζει: Νη');
+      expect(engine.calls.slice(2, 5)).toEqual([
+        `0 start ${ISON} 220.00 CLEAN 0.60`,
+        '0 click downbeat 0.10',
+        `0 start ${A} 220.00 SOFT 1.00`,
+      ]);
+
+      await wait(1000);
+      expect([sing().now, sing().round, lit()]).toEqual(['Πα', 'Γύρος 1 · οδηγός 100%', ['trainer-note-1']]);
+      await wait(1000);
+      expect([sing().now, sing().round]).toEqual(['Νη', 'Γύρος 2 · οδηγός 50%']);
+      await wait(2000);
+      expect(sing().round).toBe('Γύρος 3 · ο οδηγός σιωπά, ψάλλε μόνος');
+      await wait(10000);
+      expect(sing().round).toBe('Γύρος 8 · ο οδηγός σιωπά, ψάλλε μόνος');
+
+      const calls = engine.calls.length;
+      tap('trainer-sing-along');
+      expect(engine.calls.slice(calls)).toEqual([`14001 stop ${A}`, `14001 stop ${B}`, `14001 stop ${ISON}`]);
+      expect(sing()).toEqual(IDLE);
+      expect([lit(), shown('trainer-now-playing')]).toEqual([[], null]);
+      await wait(10000);
+      expect(engine.calls.length).toBe(calls + 3);
+      expect(store.sets).toBe(0);
+    });
+
+    it('while it loops nothing else changes, as the native isBusy, and it cannot start twice', async () => {
+      await open({ [TRAINER_LAST_MELODY_KEY]: melodyText(60, ['NI', 'PA']) });
+      vi.useFakeTimers({ now: 0 });
+      const controls = ['trainer-play', 'trainer-stop', 'trainer-clear', 'trainer-add-NI', 'trainer-syllable-0'];
+      tap('trainer-sing-along');
+      await wait(1);
+      expect(controls.filter((id) => !byId(id).disabled)).toEqual([]);
+      const before = [page().notes(), page().bpm(), page().syllableDialog()];
+      const calls = engine.calls.length;
+      act((p) => {
+        p.startSingAlong();
+        p.play();
+        p.add('KE');
+        p.requestSyllable(0);
+      });
+      expect([page().notes(), page().bpm(), page().syllableDialog()]).toEqual(before);
+      expect(engine.calls.length).toBe(calls);
+      // «Διακοπή» belongs to «Αναπαραγωγή», and does not stop the loop.
+      act((p) => p.stop());
+      expect(page().singing()).toBe(true);
+      tap('trainer-sing-along');
+      expect(controls.filter((id) => byId(id).disabled)).toEqual(['trainer-stop']);
+    });
+
+    it('has nothing to loop without notes, and without audio is as it was at once', async () => {
+      await open();
+      vi.useFakeTimers({ now: 0 });
+      expect(sing()).toEqual({ ...IDLE, on: false });
+      act((p) => p.startSingAlong());
+      expect(page().singing()).toBe(false);
+
+      tap('trainer-add-NI');
+      engine.starting = Promise.reject(new Error('no audio'));
+      tap('trainer-sing-along');
+      await wait(1);
+      expect(sing()).toEqual(IDLE);
+      expect(engine.calls.filter((call) => / (start|click) /.test(call))).toEqual([]);
+    });
+
+    it('on a ήχος, holds its base at the pitch the «8 Ήχοι» ison holds, with the base and the voice’s shifts', async () => {
+      const first = new TrainerScale(modeOf('first'), 4, 2);
+      await open({
+        [TRAINER_LAST_MELODY_KEY]: melodyText(60, ['NI'], first),
+        [baseShiftKey('first')]: '4',
+        [GLOBAL_BASE_SHIFT_KEY]: '2',
+      });
+      vi.useFakeTimers({ now: 0 });
+      const base = isonBase(modeOf('first'));
+      expect(sing().ison).toBe(`Ίσο: ${base.label}`);
+      tap('trainer-sing-along');
+      await wait(1);
+      const hz = heldIson({ mode: modeOf('first'), baseShiftMoria: first.ladderShiftMoria })!.frequencyHz;
+      expect(engine.calls.filter((call) => call.includes(ISON))).toEqual([
+        `0 start ${ISON} ${hz.toFixed(2)} CLEAN 0.60`,
+      ]);
+    });
+
+    it('sets the three volumes, at once while it loops, and keeps none of them', async () => {
+      await open({ [TRAINER_LAST_MELODY_KEY]: melodyText(60, ['NI', 'PA']) });
+      vi.useFakeTimers({ now: 0 });
+      expect(volumes()).toEqual(['100%', '60%', '60%']);
+      card().move('melody', 40.4);
+      card().move('ison', 150);
+      card().move('metronome', Number.NaN);
+      fixture.detectChanges();
+      expect(volumes()).toEqual(['40%', '100%', '60%']);
+      // Moved to where it is, nothing is said.
+      const said = vi.fn();
+      card().volume.subscribe(said);
+      card().move('ison', 100);
+      expect(said).not.toHaveBeenCalled();
+
+      tap('trainer-sing-along');
+      await wait(1);
+      expect(engine.calls.slice(2, 5)).toEqual([
+        `0 start ${ISON} 220.00 CLEAN 1.00`,
+        '0 click downbeat 0.10',
+        `0 start ${A} 220.00 SOFT 0.40`,
+      ]);
+      const calls = engine.calls.length;
+      act((p) => p.changeVolume({ sound: 'ison', percent: -5 }));
+      act((p) => p.changeVolume({ sound: 'metronome', percent: 100 }));
+      act((p) => p.changeVolume({ sound: 'melody', percent: Number.NaN }));
+      expect(engine.calls.slice(calls)).toEqual([`1 volume ${ISON} 0.00`, `1 volume ${ISON} 0.00`]);
+      expect(volumes()).toEqual(['40%', '0%', '100%']);
+      await wait(1000);
+      expect(engine.calls.slice(calls + 2)).toEqual([
+        '1000 click beat 1.00',
+        `1000 start ${B} ${TrainerScale.DIATONIC.frequencyHz(trainerNote('PA', 0)).toFixed(2)} SOFT 0.40`,
+        `1000 stop ${A}`,
+      ]);
+      expect(store.sets).toBe(0);
+    });
+
+    it('shows the line as φθόγγοι or as syllables, even while it loops, and keeps no choice', async () => {
+      await open({ [TRAINER_LAST_MELODY_KEY]: NATIVE_TEXT });
+      vi.useFakeTimers({ now: 0 });
+      const chosen = (): string[] =>
+        ['trainer-line-phthongs', 'trainer-line-syllables'].filter(
+          (id) => byId(id).getAttribute('aria-pressed') === 'true',
+        );
+      expect(chosen()).toEqual(['trainer-line-phthongs']);
+      expect(rows().map((row) => [row.label, row.detail])).toEqual([
+        ['Πα', '0,5 χρ. · Κύ'],
+        ['Βου,', '1,5 χρ. · ρι'],
+      ]);
+
+      tap('trainer-line-syllables');
+      expect(chosen()).toEqual(['trainer-line-syllables']);
+      expect(rows().map((row) => [row.label, row.detail])).toEqual([
+        ['Κύ', '0,5 χρ. · Πα'],
+        ['ρι', '1,5 χρ. · Βου,'],
+      ]);
+      // A screen reader still hears the φθόγγος and its syllable.
+      expect(root().querySelector('[data-testid="trainer-note-0"] .note__text')!.getAttribute('aria-label')).toBe(
+        'Φθόγγος 1: Πα, συλλαβή «Κύ», 0,5 χρόνοι',
+      );
+      expect(shown('trainer-no-syllables')).toBeNull();
+
+      tap('trainer-sing-along');
+      await wait(1);
+      expect([sing().now, shown('trainer-now-playing')]).toEqual(['Κύ', 'Παίζει: Κύ']);
+      tap('trainer-line-phthongs');
+      expect([sing().now, shown('trainer-now-playing')]).toEqual(['Πα', 'Παίζει: Πα']);
+      expect(page().singing()).toBe(true);
+      expect(store.sets).toBe(0);
+    });
+
+    it('with no syllable yet, says how to add one, and a note without one keeps its φθόγγος', async () => {
+      await open({ [TRAINER_LAST_MELODY_KEY]: melodyText(60, ['NI', 'PA']) });
+      tap('trainer-line-syllables');
+      expect(shown('trainer-no-syllables')).toBe(
+        'Δεν έχεις γράψει συλλαβές ακόμα: πάτησε «Συλλαβή» σε έναν φθόγγο της σειράς σου.',
+      );
+      expect(rows().map((row) => [row.label, row.detail])).toEqual([
+        ['Νη', '1 χρ.'],
+        ['Πα', '1 χρ.'],
+      ]);
+      act((p) => p.saveSyllable({ index: 1, text: 'Κύ' }));
+      expect(shown('trainer-no-syllables')).toBeNull();
+      expect(rows().map((row) => [row.label, row.detail])).toEqual([
+        ['Νη', '1 χρ.'],
+        ['Κύ', '1 χρ. · Πα'],
+      ]);
+    });
+
+    it('types a note’s syllable in its dialog, cleaned and kept with the melody; «Αφαίρεση» takes it off', async () => {
+      await open({ [TRAINER_LAST_MELODY_KEY]: melodyText(60, ['NI', 'PA']) });
+      tap('trainer-syllable-1');
+      expect(page().syllableDialog()).toEqual({ index: 1, phthongLabel: 'Πα', syllable: '' });
+      expect([dialogCard().shown(), dialogCard().text()]).toEqual([page().syllableDialog(), '']);
+
+      act((p) => p.saveSyllable({ index: 1, text: '  Κύ\n  ρι-\t ε λέη σον ' }));
+      expect(page().syllableDialog()).toBeNull();
+      expect(stored()!.notes.map((note) => note.syllable)).toEqual([null, 'Κύ ρι- ε λέη']);
+      expect(rows()[1].detail).toBe('1 χρ. · Κύ ρι- ε λέη');
+
+      // Opened again, the field holds the note's syllable, whatever an earlier dialog left in it.
+      dialogCard().text.set('left over');
+      tap('trainer-syllable-1');
+      expect([page().syllableDialog()!.syllable, dialogCard().text()]).toEqual(['Κύ ρι- ε λέη', 'Κύ ρι- ε λέη']);
+      act((p) => p.dismissSyllable());
+      expect(page().syllableDialog()).toBeNull();
+      // Drawn while it closes.
+      expect(dialogCard().shown()).toEqual({ index: 1, phthongLabel: 'Πα', syllable: 'Κύ ρι- ε λέη' });
+
+      tap('trainer-syllable-1');
+      act((p) => p.saveSyllable({ index: 1, text: '' }));
+      expect(stored()!.notes.map((note) => note.syllable)).toEqual([null, null]);
+      expect(rows()[1].detail).toBe('1 χρ.');
+
+      const sets = store.sets;
+      act((p) => {
+        p.requestSyllable(2);
+        p.requestSyllable(-1);
+        p.saveSyllable({ index: 5, text: 'Κύ' });
+      });
+      expect([page().syllableDialog(), store.sets]).toEqual([null, sets]);
+    });
+
+    it('stops when the page is left, or the app goes to the background, ison and all', async () => {
+      const added = vi.spyOn(document, 'addEventListener');
+      await open({ [TRAINER_LAST_MELODY_KEY]: melodyText(60, ['NI', 'PA']) });
+      vi.useFakeTimers({ now: 0 });
+      const visibility = vi.spyOn(document, 'visibilityState', 'get');
+
+      tap('trainer-sing-along');
+      await wait(1);
+      visibility.mockReturnValue('visible');
+      document.dispatchEvent(new Event('visibilitychange'));
+      expect(page().singing()).toBe(true);
+      visibility.mockReturnValue('hidden');
+      document.dispatchEvent(new Event('visibilitychange'));
+      await wait(1);
+      expect(sing()).toEqual(IDLE);
+      expect(engine.calls.slice(-1)).toEqual([`1 stop ${ISON}`]);
+
+      tap('trainer-sing-along');
+      await wait(1);
+      page().ionViewWillLeave();
+      fixture.detectChanges();
+      expect(sing()).toEqual(IDLE);
+
+      tap('trainer-sing-along');
+      await wait(1);
+      const listener = added.mock.calls.find(([type]) => type === 'visibilitychange')![1];
+      const removed = vi.spyOn(document, 'removeEventListener');
+      const calls = engine.calls.length;
+      fixture.destroy();
+      const now = Date.now();
+      expect(engine.calls.slice(calls)).toEqual([`${now} stop ${A}`, `${now} stop ${B}`, `${now} stop ${ISON}`]);
+      expect(removed).toHaveBeenCalledWith('visibilitychange', listener);
+    });
+
+    it('keeps the screen on while it loops, where the WebView can', async () => {
+      const release = vi.fn(() => Promise.resolve());
+      let grant!: () => void;
+      const request = vi.fn(
+        () => new Promise<{ release: () => Promise<void> }>((resolve) => (grant = () => resolve({ release }))),
+      );
+      Object.defineProperty(navigator, 'wakeLock', { value: { request }, configurable: true });
+      try {
+        await open({ [TRAINER_LAST_MELODY_KEY]: melodyText(60, ['NI']) });
+        vi.useFakeTimers({ now: 0 });
+        tap('trainer-sing-along');
+        grant();
+        await wait(1);
+        expect([request.mock.calls.length, release.mock.calls.length]).toEqual([1, 0]);
+        tap('trainer-sing-along');
+        expect(release).toHaveBeenCalledTimes(1);
+
+        // Stopped before the screen lock came: it goes as soon as it comes.
+        tap('trainer-sing-along');
+        tap('trainer-sing-along');
+        grant();
+        await wait(1);
+        expect(release).toHaveBeenCalledTimes(2);
+      } finally {
+        delete (navigator as { wakeLock?: unknown }).wakeLock;
+      }
+    });
+
+    it('starts a loop at the page’s volumes, whatever the shared player kept from before', async () => {
+      await open({ [TRAINER_LAST_MELODY_KEY]: melodyText(60, ['NI', 'PA']) });
+      vi.useFakeTimers({ now: 0 });
+      TestBed.inject(MelodyTrainerPlayer).setVolumes(singAlongVolumes(0.2, 1, 0));
+      tap('trainer-sing-along');
+      await wait(1);
+      expect(engine.calls.slice(2, 5)).toEqual([
+        `0 start ${ISON} 220.00 CLEAN 0.60`,
+        '0 click downbeat 0.10',
+        `0 start ${A} 220.00 SOFT 1.00`,
+      ]);
+    });
+
+    it('shows a loop started again at its first round at once', async () => {
+      await open({ [TRAINER_LAST_MELODY_KEY]: melodyText(60, ['NI', 'PA']) });
+      vi.useFakeTimers({ now: 0 });
+      tap('trainer-sing-along');
+      await wait(5000);
+      tap('trainer-sing-along');
+      tap('trainer-sing-along');
+      expect(sing().round).toBe('Γύρος 1 · οδηγός 100%');
+    });
+
+    it('draws the chosen chip selected', async () => {
+      await open({ [TRAINER_LAST_MELODY_KEY]: NATIVE_TEXT });
+      const selected = (): string[] =>
+        ['trainer-line-phthongs', 'trainer-line-syllables'].filter((id) =>
+          byId(id).classList.contains('chip--selected'),
+        );
+      expect(selected()).toEqual(['trainer-line-phthongs']);
+      tap('trainer-line-syllables');
+      expect(selected()).toEqual(['trainer-line-syllables']);
+    });
+
+    it('announces the round politely, as the native live region', async () => {
+      await open({ [TRAINER_LAST_MELODY_KEY]: melodyText(60, ['NI']) });
+      vi.useFakeTimers({ now: 0 });
+      tap('trainer-sing-along');
+      await wait(1);
+      expect(byId('trainer-sing-along-round').parentElement!.getAttribute('aria-live')).toBe('polite');
+    });
+
+    it('stands each volume slider at its own level', async () => {
+      await open({ [TRAINER_LAST_MELODY_KEY]: melodyText(60, ['NI']) });
+      const at = (): unknown[] =>
+        ['melody', 'ison', 'metronome'].map(
+          (sound) => (byId(`trainer-volume-${sound}`) as unknown as { value: unknown }).value,
+        );
+      expect(at()).toEqual([100, 60, 60]);
+      card().move('ison', 25);
+      fixture.detectChanges();
+      expect(at()).toEqual([100, 25, 60]);
+    });
+
+    it('opens no dialog for a syllable asked for no note, now or once that note exists', async () => {
+      await open({ [TRAINER_LAST_MELODY_KEY]: melodyText(60, ['NI', 'PA']) });
+      act((p) => p.requestSyllable(2));
+      tap('trainer-add-KE');
+      expect(page().syllableDialog()).toBeNull();
+    });
+
+    it('holds no screen lock after «Στάση», even when two came in while it looped', async () => {
+      const release = vi.fn(() => Promise.resolve());
+      const grants: (() => void)[] = [];
+      const request = vi.fn(
+        () => new Promise<{ release: () => Promise<void> }>((resolve) => grants.push(() => resolve({ release }))),
+      );
+      Object.defineProperty(navigator, 'wakeLock', { value: { request }, configurable: true });
+      try {
+        await open({ [TRAINER_LAST_MELODY_KEY]: melodyText(60, ['NI']) });
+        vi.useFakeTimers({ now: 0 });
+        tap('trainer-sing-along');
+        tap('trainer-sing-along');
+        tap('trainer-sing-along');
+        grants.forEach((grant) => grant());
+        await wait(1);
+        tap('trainer-sing-along');
+        expect([request.mock.calls.length, release.mock.calls.length]).toEqual([2, 2]);
+      } finally {
+        delete (navigator as { wakeLock?: unknown }).wakeLock;
+      }
+    });
+  });
+
   it('has every icon it draws', () => {
     const drawn = ['md-add', 'md-bolt', 'md-close', 'md-keyboard-arrow-down', 'md-keyboard-arrow-up'];
     for (const name of [...drawn, 'md-save', 'md-folder-open', 'md-edit', 'md-delete']) {
       expect(MATERIAL_ICONS[name]).toMatch(/^data:image\/svg\+xml;utf8,<svg .*<path d='[^']+'\/><\/svg>$/);
     }
     for (const name of [
+      'md-text-fields',
+      'md-timer',
       'md-play-arrow',
       'md-stop',
       'md-delete-sweep',

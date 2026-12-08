@@ -1,0 +1,90 @@
+@let s = state();
+<h2 class="lbm-title-medium lesson-card__title">{{ 'melody_trainer_sing_along_title' | transloco }}</h2>
+<p class="lbm-body-small secondary">{{ 'melody_trainer_sing_along_hint' | transloco }}</p>
+<div class="start-row">
+  <button
+    type="button"
+    class="lbm-label-large start ion-activatable"
+    data-testid="trainer-sing-along"
+    [disabled]="!s.running && !s.startEnabled"
+    (click)="s.running ? stop.emit() : start.emit()"
+  >
+    <ion-ripple-effect></ion-ripple-effect>
+    <ion-icon [name]="s.running ? 'md-stop' : 'md-play-arrow'" aria-hidden="true"></ion-icon>
+    <span class="trim">
+      {{ (s.running ? 'melody_trainer_sing_along_stop' : 'melody_trainer_sing_along_start') | transloco }}
+    </span>
+  </button>
+  <p class="lbm-body-medium trim secondary" data-testid="trainer-sing-along-ison">
+    {{ 'melody_trainer_sing_along_ison' | transloco: { args: [s.isonLabel] } }}
+  </p>
+</div>
+@if (s.running && s.nowLabel !== null) {
+  <!-- The lit note, big: the line itself may be scrolled out of sight while you chant. -->
+  <p class="now" data-testid="trainer-sing-along-now">{{ s.nowLabel }}</p>
+}
+<!-- A new round is announced, so the fade can be followed without looking. -->
+<div aria-live="polite">
+  @if (s.running && s.round !== null && s.guidePercent !== null) {
+    <p class="lbm-title-small round" data-testid="trainer-sing-along-round">
+      {{
+        s.guidePercent > 0
+          ? ('melody_trainer_sing_along_round' | transloco: { args: [s.round, s.guidePercent] })
+          : ('melody_trainer_sing_along_round_silent' | transloco: { args: [s.round] })
+      }}
+    </p>
+  }
+</div>
+<p class="lbm-label-large heading">{{ 'melody_trainer_sing_along_line' | transloco }}</p>
+<div class="chips">
+  <button
+    type="button"
+    class="lbm-label-large chip ion-activatable"
+    data-testid="trainer-line-phthongs"
+    [class.chip--selected]="!s.showSyllables"
+    [attr.aria-pressed]="!s.showSyllables"
+    (click)="showSyllables.emit(false)"
+  >
+    <ion-ripple-effect></ion-ripple-effect>
+    {{ 'melody_trainer_sing_along_line_phthongs' | transloco }}
+  </button>
+  <button
+    type="button"
+    class="lbm-label-large chip ion-activatable"
+    data-testid="trainer-line-syllables"
+    [class.chip--selected]="s.showSyllables"
+    [attr.aria-pressed]="s.showSyllables"
+    (click)="showSyllables.emit(true)"
+  >
+    <ion-ripple-effect></ion-ripple-effect>
+    {{ 'melody_trainer_sing_along_line_syllables' | transloco }}
+  </button>
+</div>
+@if (s.showSyllables && !s.hasSyllables) {
+  <p class="lbm-body-small secondary" data-testid="trainer-no-syllables">
+    {{ 'melody_trainer_sing_along_no_syllables' | transloco }}
+  </p>
+}
+<p class="lbm-label-large heading">{{ 'melody_trainer_sing_along_volumes' | transloco }}</p>
+@for (row of volumeRows(); track row.sound) {
+  @let label = row.label | transloco;
+  <div class="volume">
+    <ion-icon [name]="row.icon" aria-hidden="true"></ion-icon>
+    <span class="lbm-body-medium trim volume__label">{{ label }}</span>
+    <ion-range
+      class="lbm-slider volume__slider"
+      [attr.data-testid]="'trainer-volume-' + row.sound"
+      [min]="0"
+      [max]="100"
+      [step]="1"
+      [value]="row.percent"
+      [attr.aria-label]="label"
+      [appRangeValueText]="'melody_trainer_sing_along_volume_a11y' | transloco: { args: [label, row.percent] }"
+      (ionInput)="move(row.sound, $event.detail.value)"
+      (ionChange)="move(row.sound, $event.detail.value)"
+    />
+    <span class="lbm-label-large trim secondary volume__value">
+      {{ 'melody_trainer_sing_along_volume_value' | transloco: { args: [row.percent] } }}
+    </span>
+  </div>
+}
