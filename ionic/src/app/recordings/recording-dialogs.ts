@@ -14,7 +14,7 @@ import { AppRecordingsIndex } from './app-recordings-index';
  */
 export const FRAMEWORK_DIALOG = 'lbm-framework-dialog';
 
-/** The same, with a text box under its message: the message's area keeps its own height there. */
+/** The same, with a text box: under the title, or under a message in the area the native `EditText` leaves it. */
 export const FRAMEWORK_TEXT_DIALOG = 'lbm-framework-dialog--text';
 
 /**

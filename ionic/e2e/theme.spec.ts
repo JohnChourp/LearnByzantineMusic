@@ -117,14 +117,47 @@ async function openHome(page: Page, mode: string): Promise<void> {
   await expect(page.getByTestId('home-search')).toBeVisible();
 }
 
-/** Presents an alert named [name], of [cssClass], with an empty text box when [input], and returns it. */
-async function presentAlert(page: Page, name: string, cssClass: string, input: boolean): Promise<Locator> {
+/**
+ * A text box's place in its [alert], in CSS px: from the dialog's sides, the title's space under it, the field's top
+ * from the message's top (empty without one), and the buttons' top from the field's bottom.
+ */
+function textBoxLayout(alert: Locator): Promise<Record<string, unknown>> {
+  return alert.evaluate((element) => {
+    const box = (selector: string) => element.querySelector(selector)!.getBoundingClientRect();
+    const [wrapper, head, title, message, field, buttons] = [
+      '.alert-wrapper',
+      '.alert-head',
+      '.alert-title',
+      '.alert-message',
+      '.alert-input',
+      '.alert-button-group',
+    ].map(box);
+    return {
+      sides: [Math.round(field.left - wrapper.left), Math.round(wrapper.right - field.right)],
+      underTitle: Math.round(head.bottom - title.bottom),
+      field: Math.round(field.top - message.top),
+      aboveButtons: Math.round(buttons.top - field.bottom),
+    };
+  });
+}
+
+/**
+ * Presents an alert named [name], of [cssClass], with an empty text box when [input] and [message] if any, and
+ * returns it.
+ */
+async function presentAlert(
+  page: Page,
+  name: string,
+  cssClass: string,
+  input: boolean,
+  message: string | null = 'Όνομα:',
+): Promise<Locator> {
   await page.evaluate(
-    async ([testId, css, withInput]) => {
+    async ([testId, css, withInput, text]) => {
       type Alert = HTMLElement & { present(): Promise<void> };
       const alert: Alert = Object.assign(document.createElement('ion-alert') as Alert, {
         header: 'Νέος φάκελος',
-        message: 'Όνομα:',
+        ...(text === null ? {} : { message: text }),
         cssClass: css,
         inputs: withInput ? [{ type: 'text', value: '', placeholder: 'Όνομα φακέλου' }] : [],
         buttons: [{ text: 'Ακύρωση', role: 'cancel' }, { text: 'Δημιουργία' }],
@@ -133,7 +166,7 @@ async function presentAlert(page: Page, name: string, cssClass: string, input: b
       document.body.append(alert);
       await alert.present();
     },
-    [name, cssClass, input] as const,
+    [name, cssClass, input, message] as const,
   );
   return page.getByTestId(name);
 }
@@ -173,6 +206,13 @@ for (const [mode, palette, framework, xml] of [
         expect(await field.evaluate((element) => getComputedStyle(element, '::placeholder').color)).toBe(
           rgbOf(framework.hint),
         );
+        // As the native `EditText`: in 18 sp, 4 px from the dialog's sides, under the message's 46 px area, 11 px
+        // above the buttons, and with no space under the title (`overlays.scss`).
+        await expect(field).toHaveCSS('font-size', '18px');
+        await expect(field).toHaveCSS('padding-top', '7px');
+        await expect(field).toHaveCSS('padding-bottom', '3px');
+        await expect(alert.locator('.alert-message')).toHaveCSS('padding-bottom', '0px');
+        expect(await textBoxLayout(alert)).toEqual({ sides: [4, 4], underTitle: 0, field: 51, aboveButtons: 11 });
         await field.fill('Ηχογραφήσεις');
         await expect(field).toHaveCSS('color', rgbOf(framework.text));
         await expect(field).toBeFocused();
@@ -183,6 +223,19 @@ for (const [mode, palette, framework, xml] of [
         element.remove();
       });
     }
+    // Without a message (the new folder) the text box lies right under the title.
+    const noMessage = await presentAlert(
+      page,
+      'framework-text-only',
+      'lbm-framework-dialog lbm-framework-dialog--text',
+      true,
+      null,
+    );
+    expect(await textBoxLayout(noMessage)).toEqual({ sides: [4, 4], underTitle: 0, field: 5, aboveButtons: 11 });
+    await noMessage.evaluate(async (element) => {
+      await (element as HTMLElement & { dismiss(): Promise<boolean> }).dismiss();
+      element.remove();
+    });
     // A plain alert (a Compose dialog natively) keeps the palette.
     const plain = await presentAlert(page, 'plain', '', false);
     await expect(plain.locator('.alert-wrapper')).toHaveCSS('background-color', rgbOf(palette.surface));

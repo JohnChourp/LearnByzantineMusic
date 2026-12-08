@@ -11,7 +11,8 @@ ion-alert .alert-wrapper .alert-message {
 }
 
 // iOS zooms the page in on a focused field under 16px and leaves it zoomed after the keyboard closes; the md alert's
-// field inherits the dialog's 14px (the manager's new folder and rename, ClickUp 1amndjntq9a).
+// field inherits the dialog's 14px (ClickUp 1amndjntq9a). The framework text dialogs (the manager's new folder and
+// rename) set the native 18 sp below.
 ion-alert .alert-wrapper .alert-input {
   font-size: var(--lbm-sp-16, 1rem);
 }
@@ -114,6 +115,32 @@ ion-alert:is(.lbm-language-selection, .lbm-language-confirmation, .lbm-framework
   &:not(.lbm-framework-dialog--text) .alert-wrapper .alert-message {
     min-height: 45px;
     padding-bottom: 8px;
+  }
+
+  // A text box (the manager's new folder and rename): the native `EditText` in `setView`, in 18 sp, spans the dialog
+  // less 4 px on each side. It lies right under the title, or under a message whose area is at least 48 px tall (46 px
+  // here, under a title 2 px taller than native), and with a text box the title has no space under it. Its text's
+  // top is 21 px above its line, and the buttons' text 38 px below it (measured on the native app on a 432 dp
+  // emulator, 1amndjntq9b).
+  &.lbm-framework-dialog--text {
+    .alert-head {
+      padding-bottom: 0;
+    }
+
+    .alert-wrapper .alert-message:not(:empty) {
+      min-height: 46px;
+      padding-bottom: 0;
+    }
+
+    .alert-input-group {
+      padding: 0 4px 6px;
+    }
+
+    .alert-wrapper .alert-input {
+      padding-top: 7px;
+      padding-bottom: 3px;
+      font-size: var(--lbm-sp-18, 1.125rem);
+    }
   }
 }
 

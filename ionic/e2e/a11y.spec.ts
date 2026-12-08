@@ -143,11 +143,12 @@ test('every dialog has 48 px buttons, and the native framework dialogs dim the s
   await page.goto('/');
   await expect(page.getByTestId('home-search')).toBeVisible();
   // A plain alert, as the analysis page's (Compose's dialogs natively), one of the recordings' framework dialogs,
-  // and one with a text box, whose message keeps Ionic's own height instead of the framework's two-line area.
+  // and one with a text box, whose message area is the one above a native `EditText` instead of the framework's
+  // two-line area (`overlays.scss`).
   for (const [cssClass, dim, withInput, messageMinHeight] of [
     ['', '0.32', false, 'auto'],
     ['lbm-framework-dialog', '0.6', false, '45px'],
-    ['lbm-framework-dialog lbm-framework-dialog--text', '0.6', true, 'auto'],
+    ['lbm-framework-dialog lbm-framework-dialog--text', '0.6', true, '46px'],
   ] as const) {
     await page.evaluate(
       async ([css, input]) => {
