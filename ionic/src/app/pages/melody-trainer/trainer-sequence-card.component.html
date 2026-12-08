@@ -19,7 +19,12 @@
   <div class="notes">
     @for (row of rows(); track row.index) {
       @let duration = 'melody_trainer_note_duration' | transloco: { args: [row.beats] };
-      <div class="note" [class.note--active]="row.active" [attr.data-testid]="'trainer-note-' + row.index">
+      <div
+        class="note"
+        [class.note--active]="row.active"
+        [class.note--matched]="row.matched"
+        [attr.data-testid]="'trainer-note-' + row.index"
+      >
         <div class="note__top">
           <span class="lbm-label-medium note__number" aria-hidden="true">{{ row.index + 1 }}</span>
           <div
@@ -30,7 +35,11 @@
                 ? ('melody_trainer_note_a11y' | transloco: { args: [row.index + 1, row.label, row.beats] })
                 : ('melody_trainer_note_a11y_syllable'
                   | transloco: { args: [row.index + 1, row.label, row.syllable, row.beats] })) +
-              (row.active ? ', ' + ('melody_trainer_note_state_now' | transloco) : '')
+              (row.matched
+                ? ', ' + ('melody_trainer_note_state_correct' | transloco)
+                : row.active
+                  ? ', ' + ('melody_trainer_note_state_now' | transloco)
+                  : '')
             "
           >
             <!-- The φθόγγος, or its syllable once «Συλλαβές» is chosen. -->

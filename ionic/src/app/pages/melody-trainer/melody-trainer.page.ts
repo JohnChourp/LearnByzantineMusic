@@ -19,7 +19,10 @@ import {
   MelodyTempo,
   clampBpm,
 } from '../../logic/trainer/melody-sequence';
-import { type PlannedRound, planMelody, planRound } from '../../logic/trainer/playback-planner';
+import { PitchGreeningEvaluator } from '../../logic/trainer/pitch-greening-evaluator';
+import type { PitchMatch } from '../../logic/trainer/pitch-table';
+import { type PlannedRound, planMelody, planRound, totalDurationMillis } from '../../logic/trainer/playback-planner';
+import { RHYTHM_COUNTDOWN_SECONDS, RhythmTimingEvaluator } from '../../logic/trainer/rhythm-timing-evaluator';
 import {
   DEFAULT_SING_ALONG_VOLUMES,
   type SingAlongVolumes,
@@ -29,7 +32,7 @@ import {
   singAlongLineLabel,
   singAlongVolumes,
 } from '../../logic/trainer/sing-along';
-import { TIMING_RULES_HELP, beatsLabel } from '../../logic/trainer/trainer-helpers';
+import { TIMING_RULES_HELP, beatsLabel, inTunePhthong } from '../../logic/trainer/trainer-helpers';
 import {
   type TrainerMelody,
   encodeMelodyString,
@@ -48,6 +51,7 @@ import { MAX_NOTE_OCTAVE, MIN_NOTE_OCTAVE, TrainerScale } from '../../logic/trai
 import { EightModesPrefs } from '../../modes/eight-modes-prefs';
 import { registerMaterialIcons } from '../../theme/material-icons';
 import { MelodyTrainerPlayer } from '../../trainer/melody-trainer-player';
+import { type MicFrame, TrainerMic } from '../../trainer/trainer-mic';
 import { TrainerPrefs } from '../../trainer/trainer-prefs';
 
 import {
@@ -55,6 +59,12 @@ import {
   type ExerciseNameError,
   TrainerExercisesCardComponent,
 } from './trainer-exercises-card.component';
+import {
+  type PracticeCard,
+  type PracticeMode,
+  type PracticeText,
+  TrainerPracticeSectionComponent,
+} from './trainer-practice-section.component';
 import { TrainerScaleCardComponent } from './trainer-scale-card.component';
 import { TrainerSequenceCardComponent, type TrainerNoteRow } from './trainer-sequence-card.component';
 import {
@@ -86,6 +96,18 @@ function percentOf(level: number): number {
   return Math.round(level * 100);
 }
 
+/** The practice modes, in the order of their cards. */
+const PRACTICE_MODES: readonly PracticeMode[] = ['voice', 'rhythm', 'combo'];
+/** What each mode's card says until it runs, and again once it is turned off. */
+const PRACTICE_HINTS: Readonly<Record<PracticeMode, string>> = {
+  voice: 'melody_trainer_voice_hint',
+  rhythm: 'melody_trainer_rhythm_hint',
+  combo: 'melody_trainer_combo_hint',
+};
+/** The countdown's beat, and how long past the melody's end a timed mode still listens, as natively. */
+const COUNTDOWN_TICK_MILLIS = 1000;
+const RHYTHM_END_GRACE_MILLIS = 1500;
+
 /** The screen's wake lock, where the WebView has one. */
 interface WakeLockSentinel {
   release(): Promise<void>;
@@ -101,6 +123,9 @@ interface WakeLockSentinel {
  * note sounding lit; while it plays nothing else changes, as the native `isBusy`, and it stops when the page is left.
  * «Ψάλλε μαζί» loops the line until «Στάση», the guide fading round by round over the ison and the metronome. Each
  * note can carry the syllable of the text sung on it, and the line can show the syllables instead of the φθόγγοι.
+ * «Εξάσκηση με τη φωνή» listens while you sing: «Σωστός φθόγγος» greens each note sung in tune, in order; «Σωστός
+ * χρόνος» and «Φθόγγος + Χρόνος», after a 5-second countdown, green each note started and held on time, the second
+ * only on the right φθόγγος, in tune. The microphone is open only while a mode runs.
  */
 @Component({
   selector: 'app-melody-trainer',
@@ -112,6 +137,7 @@ interface WakeLockSentinel {
     TranslocoPipe,
     LessonHeroComponent,
     TrainerExercisesCardComponent,
+    TrainerPracticeSectionComponent,
     TrainerScaleCardComponent,
     TrainerSequenceCardComponent,
     TrainerSingAlongCardComponent,
@@ -128,6 +154,7 @@ export class MelodyTrainerPage implements OnDestroy {
   private readonly modePrefs = inject(EightModesPrefs);
   private readonly transloco = inject(TranslocoService);
   private readonly player = inject(MelodyTrainerPlayer);
+  private readonly mic = inject(TrainerMic);
 
   readonly phthongs = PHTHONG_NAMES;
   readonly maxNotes = MAX_NOTES;
@@ -162,8 +189,20 @@ export class MelodyTrainerPage implements OnDestroy {
   readonly volumes = signal<SingAlongVolumes>(DEFAULT_SING_ALONG_VOLUMES);
   /** The note whose syllable is being typed, or null. */
   readonly syllableIndex = signal<number | null>(null);
-  /** Something sounds: nothing changes then, as the native `isBusy`. The later modes join it. */
-  readonly busy = computed(() => this.playing() || this.singing());
+  /** The practice mode running, from its switch until it ends, as the native `isVoiceActive` and `isRhythmActive`. */
+  readonly practice = signal<PracticeMode | null>(null);
+  /** What each mode's card says. */
+  readonly practiceTexts = signal<Readonly<Record<PracticeMode, PracticeText>>>({
+    voice: { key: PRACTICE_HINTS.voice, args: [] },
+    rhythm: { key: PRACTICE_HINTS.rhythm, args: [] },
+    combo: { key: PRACTICE_HINTS.combo, args: [] },
+  });
+  /** The notes sung right, green on the line until a new run, an edit that moves them, or the switch turned off. */
+  readonly matched = signal<ReadonlySet<number>>(new Set());
+  /** How many notes the run has right so far. */
+  readonly correct = signal(0);
+  /** Something sounds or listens: nothing changes then, as the native `isBusy`. */
+  readonly busy = computed(() => this.playing() || this.singing() || this.practice() !== null);
   /** Each ήχος's «Μεταφορά βάσης» as the «8 Ήχοι» page keeps it, or null when it keeps none yet. */
   private shifts = new Map<string, number | null>();
   /**
@@ -175,6 +214,15 @@ export class MelodyTrainerPage implements OnDestroy {
   private lastSaved = '';
   /** Keeps the screen on while «Ψάλλε μαζί» runs, as the native `FLAG_KEEP_SCREEN_ON`. */
   private wakeLock?: WakeLockSentinel;
+  /** «Σωστός φθόγγος» while it listens. */
+  private greening: PitchGreeningEvaluator | null = null;
+  /** A timed mode once its clock started; null during the countdown. */
+  private timing: RhythmTimingEvaluator | null = null;
+  /** When the timed mode's clock started, on the microphone's clock, and how long its melody lasts. */
+  private timingStart = 0;
+  private timingTotal = 0;
+  /** The countdown's next beat, or the timed mode's end. */
+  private practiceTimer?: ReturnType<typeof setTimeout>;
 
   private readonly language = toSignal(this.transloco.langChanges$, { initialValue: this.transloco.getActiveLang() });
   private readonly separator = computed(() => decimalSeparator(this.language()));
@@ -199,6 +247,7 @@ export class MelodyTrainerPage implements OnDestroy {
       lengthChangeable: sequence.canChangeLength(index),
       gorgoToggleable: sequence.canToggleGorgon(index),
       active: index === this.activeIndex(),
+      matched: this.matched().has(index),
     }));
   });
 
@@ -231,6 +280,18 @@ export class MelodyTrainerPage implements OnDestroy {
     return index === null || note === undefined
       ? null
       : { index, phthongLabel: notePitch(note).label, syllable: note.syllable ?? '' };
+  });
+  readonly practiceCards = computed<PracticeCard[]>(() => {
+    const running = this.practice();
+    const sounding = this.playing() || this.singing();
+    const texts = this.practiceTexts();
+    return PRACTICE_MODES.map((mode) => ({
+      mode,
+      checked: running === mode,
+      enabled: !sounding && (running === null || running === mode),
+      text: texts[mode],
+      progress: running === mode ? [this.correct(), this.notes().length] : null,
+    }));
   });
   readonly canSave = computed(() => this.notes().length > 0 && !this.exercises().isNewerFormat && !this.busy());
   readonly rules = computed<TimingRule[]>(() => {
@@ -316,7 +377,7 @@ export class MelodyTrainerPage implements OnDestroy {
       .catch((error: unknown) => console.error('The Melody Trainer could not read the bases again.', error));
   }
 
-  /** Leaving the page stops the melody and «Ψάλλε μαζί», as the native onPause. */
+  /** Leaving the page stops the melody, «Ψάλλε μαζί» and a practice mode, whose greens stay, as the native onPause. */
   ionViewWillLeave(): void {
     this.silence();
   }
@@ -341,6 +402,7 @@ export class MelodyTrainerPage implements OnDestroy {
     const mode = melody.scale.mode;
     const live = withLiveShift(melody, mode === null ? null : (this.shifts.get(mode.key) ?? null));
     this.notes.set(live.notes);
+    this.matched.set(new Set());
     this.bpm.set(live.bpm);
     this.scale.set(new TrainerScale(mode, live.scale.baseShiftMoria, this.scale().globalShiftMoria));
   }
@@ -377,6 +439,8 @@ export class MelodyTrainerPage implements OnDestroy {
   remove(index: number): void {
     if (this.busy() || index < 0 || index >= this.notes().length) return;
     const left = this.notes().filter((_, i) => i !== index);
+    // The greens would move to other notes: they go, as natively.
+    this.matched.set(new Set());
     // A removal can move a γοργόν onto the first note, where it has no note to share with: it comes off.
     this.edit(new MelodySequence(left).normalised().notes);
   }
@@ -506,6 +570,7 @@ export class MelodyTrainerPage implements OnDestroy {
     if (roundAt(0).notes.length === 0) return;
     this.singing.set(true);
     this.round.set(0);
+    this.matched.set(new Set());
     this.keepAwake();
     this.player.setVolumes(this.volumes());
     void this.player.playLoop(
@@ -563,9 +628,153 @@ export class MelodyTrainerPage implements OnDestroy {
     this.syllableIndex.set(null);
   }
 
+  /** A practice mode's switch: on starts it, off stops it and takes the greens off, as natively. */
+  togglePractice(change: { readonly mode: PracticeMode; readonly on: boolean }): void {
+    if (change.on) void this.startPractice(change.mode);
+    else if (this.practice() === change.mode) this.stopPractice(true);
+  }
+
+  /**
+   * Opens the microphone for [mode], which asks for it the first time. «Σωστός φθόγγος» then listens at once; the timed
+   * modes count down from 5 first, the microphone open but not yet heard, so its prompt never cuts into the count.
+   */
+  private async startPractice(mode: PracticeMode): Promise<void> {
+    if (this.busy()) return;
+    if (this.notes().length === 0) {
+      this.say(mode, 'melody_trainer_voice_need_notes');
+      return;
+    }
+    this.practice.set(mode);
+    const opened = await this.mic.start(
+      (frame) => this.heard(frame),
+      () => this.endPractice('melody_trainer_mic_unavailable'),
+    );
+    if (opened === 'stopped' || this.practice() !== mode) return;
+    if (opened !== 'listening') {
+      this.practice.set(null);
+      this.say(mode, opened === 'denied' ? 'melody_trainer_mic_permission_required' : 'melody_trainer_mic_unavailable');
+      return;
+    }
+    this.matched.set(new Set());
+    this.correct.set(0);
+    if (mode === 'voice') {
+      this.greening = new PitchGreeningEvaluator(this.notes().map((note) => note.phthong));
+      this.sayTarget();
+    } else {
+      this.countDown(RHYTHM_COUNTDOWN_SECONDS);
+    }
+  }
+
+  /** One frame, read on the melody's own scale before it is judged; silence, or no usable pitch, is null. */
+  private heard(frame: MicFrame): void {
+    const mode = this.practice();
+    const match = frame.frequency === null ? null : this.scale().match(frame.frequency);
+    if (this.greening !== null) this.greeningFrame(this.greening, match);
+    else if (this.timing !== null && mode !== null) {
+      this.timingFrame(mode, this.timing, match, frame.atMillis - this.timingStart);
+    }
+  }
+
+  private greeningFrame(evaluator: PitchGreeningEvaluator, match: PitchMatch | null): void {
+    const result = evaluator.onFrame(match);
+    if (result?.matched) this.green(result.targetIndex);
+    if (evaluator.isComplete) this.endPractice('melody_trainer_voice_done', [this.correct(), this.notes().length]);
+    else this.sayTarget();
+  }
+
+  private sayTarget(): void {
+    const target = this.greening?.currentTarget();
+    if (target) this.say('voice', 'melody_trainer_voice_listening', [PHTHONG_DISPLAY[target].displayName]);
+  }
+
+  private countDown(left: number): void {
+    const mode = this.practice();
+    if (mode === null) return;
+    if (left > 0) {
+      this.say(mode, 'melody_trainer_rhythm_countdown', [left]);
+      this.practiceTimer = setTimeout(() => this.countDown(left - 1), COUNTDOWN_TICK_MILLIS);
+      return;
+    }
+    this.say(mode, 'melody_trainer_rhythm_go');
+    const scale = this.scale();
+    const plan = planMelody(this.sequence(), MelodyTempo.of(this.bpm()), (note) => scale.frequencyHz(note));
+    if (plan.length === 0) {
+      this.stopPractice(true);
+      return;
+    }
+    this.timing = new RhythmTimingEvaluator(plan, mode === 'combo');
+    this.timingTotal = totalDurationMillis(plan);
+    this.timingStart = this.mic.nowMillis();
+    this.practiceTimer = setTimeout(() => this.endTiming(), this.timingTotal + RHYTHM_END_GRACE_MILLIS);
+  }
+
+  /** [elapsed] counts from the clock's start to when the frame was captured, so a busy page cannot make it late. */
+  private timingFrame(
+    mode: PracticeMode,
+    evaluator: RhythmTimingEvaluator,
+    match: PitchMatch | null,
+    elapsed: number,
+  ): void {
+    // Captured before the clock started: the native engine was not listening yet.
+    if (elapsed < 0) return;
+    // A time-only run ignores the φθόγγος; a combined one is fed only one sung in tune.
+    const verdict = evaluator.onFrame(elapsed, match !== null, inTunePhthong(match));
+    if (verdict?.matched) this.green(verdict.noteIndex);
+    const active = evaluator.activeNoteIndex(elapsed);
+    const note = this.notes()[active];
+    if (note !== undefined && !this.matched().has(active)) {
+      this.activeIndex.set(active);
+      this.say(mode, 'melody_trainer_rhythm_running', [notePitch(note).label]);
+    } else {
+      this.activeIndex.set(-1);
+    }
+    // It ends once the singer is silent past the melody's end, so a last note held too long is judged on its release.
+    if (elapsed >= this.timingTotal && match === null) this.endTiming();
+  }
+
+  /** The timed run's end. A note still sung then is not right (the evaluator's `finish`), so nothing more greens. */
+  private endTiming(): void {
+    const key = this.practice() === 'combo' ? 'melody_trainer_combo_done' : 'melody_trainer_rhythm_done';
+    this.endPractice(key, [this.correct(), this.notes().length]);
+  }
+
+  private green(index: number): void {
+    this.matched.update((matched) => new Set(matched).add(index));
+    this.correct.update((correct) => correct + 1);
+  }
+
+  /** The switch turned off, or the page left: the mode stops and its hint comes back; only the switch clears greens. */
+  private stopPractice(clearGreens: boolean): void {
+    const mode = this.practice();
+    if (mode === null) return;
+    this.endPractice(PRACTICE_HINTS[mode]);
+    if (clearGreens) this.matched.set(new Set());
+  }
+
+  /** The running mode ends and its card says [key]: the microphone is released and nothing is lit. */
+  private endPractice(key: string, args: readonly (string | number)[] = []): void {
+    const mode = this.practice();
+    if (mode === null) return;
+    clearTimeout(this.practiceTimer);
+    this.mic.stop();
+    this.greening = null;
+    this.timing = null;
+    this.activeIndex.set(-1);
+    this.practice.set(null);
+    this.say(mode, key, args);
+  }
+
+  /** What [mode]'s card says; set only when it changes, as frames come about 20 times a second. */
+  private say(mode: PracticeMode, key: string, args: readonly (string | number)[] = []): void {
+    const now = this.practiceTexts()[mode];
+    if (now.key === key && now.args.length === args.length && now.args.every((arg, i) => arg === args[i])) return;
+    this.practiceTexts.update((texts) => ({ ...texts, [mode]: { key, args } }));
+  }
+
   /** «Καθαρισμός»: every note goes, at once, as natively. */
   clear(): void {
     if (this.busy() || this.notes().length === 0) return;
+    this.matched.set(new Set());
     this.edit([]);
   }
 
@@ -574,10 +783,11 @@ export class MelodyTrainerPage implements OnDestroy {
     this.activeIndex.set(-1);
   }
 
-  /** Nothing sounds any more: the melody and «Ψάλλε μαζί» stop. */
+  /** Nothing sounds or listens any more: the melody, «Ψάλλε μαζί» and a practice mode stop; the greens stay. */
   private silence(): void {
     this.stop();
     this.stopSingAlong();
+    this.stopPractice(false);
   }
 
   /** On a stand nobody touches the phone, so the screen must not sleep while the line loops. */

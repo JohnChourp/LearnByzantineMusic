@@ -17,8 +17,10 @@ export interface TrainerNoteRow {
   readonly hasGorgo: boolean;
   readonly lengthChangeable: boolean;
   readonly gorgoToggleable: boolean;
-  /** The note sounding now: the row glows amber. */
+  /** The note sounding now, or the one to sing now: the row glows amber. */
   readonly active: boolean;
+  /** Sung right in a practice mode: the row turns green. */
+  readonly matched: boolean;
 }
 
 /**

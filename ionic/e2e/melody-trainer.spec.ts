@@ -13,6 +13,27 @@ async function seed(page: Page, given: Record<string, string> = {}): Promise<voi
   );
 }
 
+/**
+ * Stands in for the microphone, which headless Chromium has none of: a steady tone at [hz] (moved through
+ * `window.lbmTone`), or a refusal.
+ */
+async function fakeMicrophone(page: Page, hz: number | 'refused'): Promise<void> {
+  await page.addInitScript((given) => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      if (given === 'refused') throw new DOMException('Permission denied', 'NotAllowedError');
+      const context = new AudioContext();
+      const out = context.createMediaStreamDestination();
+      const tone = context.createOscillator();
+      tone.frequency.value = given;
+      tone.connect(out);
+      tone.start();
+      Object.assign(window, { lbmTone: tone, lbmMicStream: out.stream });
+      await context.resume();
+      return out.stream;
+    };
+  }, hz);
+}
+
 function item(page: Page, key: string): Promise<string | null> {
   return page.evaluate((name) => localStorage.getItem(name), `${PREFIX}${key}`);
 }
@@ -382,4 +403,89 @@ test('the syllable dialog: «Άκυρο» and Escape change nothing, «Εντά�
   await expect(dialog).toBeHidden();
   await expect(detail(1)).toHaveText('1 χρ. · Κύ');
   await expect(detail(0)).toHaveText('1 χρ.');
+});
+
+test('«Σωστός φθόγγος» hears the voice through the microphone and greens each note sung in tune', async ({ page }) => {
+  await seed(page);
+  // Νη of «Διατονικός» is 220 Hz, Πα 12 μόρια higher.
+  await fakeMicrophone(page, 220);
+  await page.goto('/melody-trainer');
+  await page.getByTestId('trainer-add-NI').click();
+  await page.getByTestId('trainer-add-PA').click();
+  const status = page.getByTestId('trainer-practice-status-voice');
+  await expect(status).toHaveText(/Μόνο φθόγγος/);
+
+  await page.getByTestId('trainer-practice-switch-voice').click();
+  await expect(page.getByTestId('trainer-practice-switch-voice')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByTestId('trainer-note-0')).toHaveClass(/note--matched/);
+  await expect(status).toHaveText('Άκουσμα… Τραγούδησε: Πα');
+  await expect(page.getByTestId('trainer-practice-progress-voice')).toHaveText('Σωστά: 1/2');
+  await expect(page.getByTestId('trainer-play')).toBeDisabled();
+
+  await page.evaluate(() => {
+    (window as unknown as { lbmTone: OscillatorNode }).lbmTone.frequency.value = 220 * 2 ** (12 / 72);
+  });
+  await expect(status).toHaveText('Ολοκληρώθηκε! Σωστοί φθόγγοι: 2/2');
+  await expect(page.getByTestId('trainer-note-1')).toHaveClass(/note--matched/);
+  await expect(page.getByTestId('trainer-practice-switch-voice')).toHaveAttribute('aria-checked', 'false');
+  await expect(page.getByTestId('trainer-play')).toBeEnabled();
+
+  // Turned on and off again: the greens go, and the hint comes back.
+  await page.getByTestId('trainer-practice-switch-voice').click();
+  await expect(page.getByTestId('trainer-practice-switch-voice')).toHaveAttribute('aria-checked', 'true');
+  await page.getByTestId('trainer-practice-switch-voice').click();
+  await expect(page.locator('.note--matched')).toHaveCount(0);
+  await expect(status).toHaveText(/Μόνο φθόγγος/);
+});
+
+test('«Σωστός χρόνος» counts down, then times the voice on the audio clock; a lost microphone is said', async ({
+  page,
+}) => {
+  // Νη and Πα at 120 χρόνοι a minute: half a second a note.
+  const notes = [
+    { phthong: 'NI', octave: 0, length: 1 },
+    { phthong: 'PA', octave: 0, length: 1 },
+  ];
+  await seed(page, { trainer_last_melody: JSON.stringify({ schemaVersion: 1, bpm: 120, notes }) });
+  await fakeMicrophone(page, 220);
+  await page.goto('/melody-trainer');
+  const status = page.getByTestId('trainer-practice-status-rhythm');
+
+  await page.getByTestId('trainer-practice-switch-rhythm').click();
+  await expect(status).toHaveText('Ετοιμάσου… 5');
+  await expect(page.getByTestId('trainer-practice-switch-voice')).toBeDisabled();
+  await expect(status).toHaveText('Ετοιμάσου… 1', { timeout: 6000 });
+  // The tone sounds from the start and never stops: the first note is on time and its length is cut at the second
+  // note's start; the second, held past the end, is never let go, so the run ends 1,5 s after the melody.
+  await expect(page.getByTestId('trainer-note-0')).toHaveClass(/note--matched/, { timeout: 4000 });
+  await expect(status).toHaveText('Ολοκληρώθηκε! Σωστός χρόνος: 1/2', { timeout: 5000 });
+  await expect(page.locator('.note--matched')).toHaveCount(1);
+
+  await page.getByTestId('trainer-practice-switch-combo').click();
+  await expect(page.getByTestId('trainer-practice-status-combo')).toHaveText('Ετοιμάσου… 5');
+  await page.evaluate(() => {
+    const stream = (window as unknown as { lbmMicStream: MediaStream }).lbmMicStream;
+    stream.getAudioTracks()[0].dispatchEvent(new Event('ended'));
+  });
+  await expect(page.getByTestId('trainer-practice-status-combo')).toHaveText(
+    'Το μικρόφωνο δεν είναι διαθέσιμο αυτή τη στιγμή.',
+  );
+  await expect(page.getByTestId('trainer-practice-switch-combo')).toHaveAttribute('aria-checked', 'false');
+});
+
+test('a refused microphone is said on the card that asked, and leaves everything as it was', async ({ page }) => {
+  await seed(page);
+  await fakeMicrophone(page, 'refused');
+  await page.goto('/melody-trainer');
+  await page.getByTestId('trainer-practice-switch-combo').click();
+  await expect(page.getByTestId('trainer-practice-status-combo')).toHaveText(
+    'Πρόσθεσε πρώτα φθόγγους για να χρησιμοποιήσεις τον φωνητικό έλεγχο.',
+  );
+  await page.getByTestId('trainer-add-NI').click();
+  await page.getByTestId('trainer-practice-switch-combo').click();
+  await expect(page.getByTestId('trainer-practice-status-combo')).toHaveText(
+    'Χρειάζεται άδεια μικροφώνου για τον φωνητικό έλεγχο.',
+  );
+  await expect(page.getByTestId('trainer-practice-switch-combo')).toHaveAttribute('aria-checked', 'false');
+  await expect(page.getByTestId('trainer-play')).toBeEnabled();
 });
