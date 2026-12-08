@@ -68,6 +68,18 @@ describe('EightModesPrefs (native EightModesActivity)', () => {
     });
   });
 
+  it('tells a mode with no stored shift from one at 0, for the Melody Trainer, and clamps a stored one', async () => {
+    const { prefs: p } = prefs({
+      [baseShiftKey('first')]: '0',
+      [baseShiftKey('third')]: '90',
+      [baseShiftKey('varys')]: 'x',
+    });
+    expect(await p.storedBaseShift('second')).toBeNull();
+    expect(await p.storedBaseShift('first')).toBe(0);
+    expect(await p.storedBaseShift('third')).toBe(36);
+    expect(await p.storedBaseShift('varys')).toBe(0);
+  });
+
   it('falls back to the clean timbre on a name it does not know', async () => {
     const { prefs: p } = prefs({ [SELECTED_TIMBRE_KEY]: 'LOUD' });
     expect(await p.savedTimbre()).toBe('CLEAN');

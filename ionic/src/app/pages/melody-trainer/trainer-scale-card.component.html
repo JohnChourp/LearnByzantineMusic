@@ -1,0 +1,95 @@
+@let current = option();
+@let moria = scale().baseShiftMoria;
+@let shiftText =
+  moria === 0
+    ? ('melody_trainer_base_shift_zero' | transloco)
+    : ('melody_trainer_base_shift_value' | transloco: { args: [moria] });
+<h2 class="lbm-title-medium lesson-card__title">{{ 'melody_trainer_scale_title' | transloco }}</h2>
+<p class="lbm-body-small secondary">{{ 'melody_trainer_scale_hint' | transloco }}</p>
+<button
+  #scaleField
+  type="button"
+  class="scale-picker ion-activatable"
+  data-testid="trainer-scale-picker"
+  [attr.aria-label]="(current.name | transloco) + ', ' + ('melody_trainer_scale_open' | transloco)"
+  (click)="openPicker($event)"
+>
+  <ion-ripple-effect></ion-ripple-effect>
+  <span class="scale-picker__text">
+    <span class="lbm-title-medium trim scale-picker__name">{{ current.name | transloco }}</span>
+    <span class="lbm-body-small secondary">{{ current.detail | transloco }}</span>
+  </span>
+  <ion-icon name="md-arrow-drop-down" aria-hidden="true"></ion-icon>
+</button>
+<ion-popover
+  class="lbm-dropdown-menu"
+  [isOpen]="pickerOpen()"
+  [event]="pickerEvent"
+  [showBackdrop]="false"
+  (willPresent)="placeMenu($event, scaleField)"
+  (didDismiss)="pickerOpen.set(false)"
+>
+  <ng-template>
+    <div class="options" role="listbox">
+      @for (choice of options; track choice.name) {
+        <button
+          type="button"
+          role="option"
+          class="option ion-activatable"
+          [attr.aria-selected]="choice === current"
+          [attr.data-testid]="'trainer-scale-' + (choice.mode?.key ?? 'diatonic')"
+          (click)="pick(choice.mode)"
+        >
+          <ion-ripple-effect></ion-ripple-effect>
+          <span class="lbm-body-large option__name">{{ choice.name | transloco }}</span>
+          <span class="lbm-body-small secondary">{{ choice.detail | transloco }}</span>
+        </button>
+      }
+    </div>
+  </ng-template>
+</ion-popover>
+@if (scale().mode === null) {
+  <p class="lbm-body-small secondary shift-gap" data-testid="trainer-shift-diatonic">
+    {{ 'melody_trainer_base_shift_diatonic' | transloco }}
+  </p>
+} @else {
+  <h3 class="lbm-title-small shift-gap shift-title">{{ 'melody_trainer_base_shift_title' | transloco }}</h3>
+  <div class="shift">
+    <span class="lbm-label-large shift__value" data-testid="trainer-shift-value">{{ shiftText }}</span>
+    <button
+      type="button"
+      class="lbm-label-large text-button ion-activatable"
+      data-testid="trainer-shift-reset"
+      [disabled]="moria === 0"
+      (click)="move(0)"
+    >
+      <ion-ripple-effect></ion-ripple-effect>
+      <ion-icon name="md-restore" aria-hidden="true"></ion-icon>
+      <span class="trim">{{ 'melody_trainer_base_shift_reset' | transloco }}</span>
+    </button>
+  </div>
+  <ion-range
+    class="lbm-slider lbm-slider--steps shift__slider"
+    data-testid="trainer-shift-slider"
+    [min]="minShift"
+    [max]="maxShift"
+    [step]="1"
+    [snaps]="true"
+    [ticks]="true"
+    [value]="moria"
+    [attr.aria-label]="'melody_trainer_base_shift_title' | transloco"
+    [appRangeValueText]="shiftText"
+    (ionInput)="move($event.detail.value)"
+    (ionChange)="move($event.detail.value)"
+  />
+  <div class="lbm-body-small secondary shift__ends">
+    <span>{{ 'melody_trainer_base_shift_lower' | transloco }}</span>
+    <span>{{ 'melody_trainer_base_shift_higher' | transloco }}</span>
+  </div>
+  <p class="lbm-body-small secondary shift__shared">{{ 'melody_trainer_base_shift_shared' | transloco }}</p>
+}
+@if (scale().globalShiftMoria !== 0) {
+  <p class="lbm-body-small secondary shift__global" data-testid="trainer-global-shift">
+    {{ 'voice_global_shift_note' | transloco: { args: [scale().globalShiftMoria] } }}
+  </p>
+}

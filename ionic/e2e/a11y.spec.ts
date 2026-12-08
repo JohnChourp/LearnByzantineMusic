@@ -59,6 +59,25 @@ async function expectTouchTargets(controls: Locator): Promise<void> {
   expect(short).toEqual([]);
 }
 
+/**
+ * Controls that meet another with no gap, as natively: a row of 48 px icon buttons, a menu's options, a button on a
+ * slider. Their own box is their reach. Where two meet, Chrome's hit test at the test phone's 2.625 device pixels a
+ * CSS pixel puts the edge up to a pixel off the boxes', so [missedPoints] would blame the half pixel next to it.
+ */
+async function expectBoxes(controls: Locator): Promise<void> {
+  const all = await controls.all();
+  expect(all.length).toBeGreaterThan(0);
+  for (const control of all) {
+    const box = await control.evaluate((element) => element.getBoundingClientRect().toJSON() as DOMRect);
+    const name = await control.getAttribute('data-testid');
+    expect({ name, width: box.width >= TOUCH_TARGET, height: box.height >= TOUCH_TARGET }).toEqual({
+      name,
+      width: true,
+      height: true,
+    });
+  }
+}
+
 test('the saved size of the letters sizes the page, and the showcase changes and keeps it', async ({ page }) => {
   await openShowcase(page, { app_font_step: '100' });
   // At 1.2× the sizes follow Android 14's curve, as native: 16 sp is 18.8 px rather than 19.2.
@@ -94,12 +113,50 @@ test('every control is at least 48 × 48 px to touch, at the smallest letters to
   await expectTouchTargets(page.locator('.theory-topic__actions button'));
 
   // The Melody Trainer's icon buttons are drawn at 40 and 44 px. Only a control that is on takes a press
-  // (`controls.scss`).
+  // (`controls.scss`): with an exercise kept and its melody on a ήχος whose base is moved, all of them are.
+  const melody =
+    '{"mode":"second","schemaVersion":1,"notes":[{"octave":0,"length":1,"phthong":"PA"}],"baseShift":0,"bpm":80}';
+  await page.evaluate(
+    ([prefix, kept]) => {
+      localStorage.setItem(`${prefix}trainer_last_melody`, kept);
+      localStorage.setItem(`${prefix}mode_base_shift_moria_second`, '6');
+      localStorage.setItem(
+        `${prefix}trainer_exercises`,
+        `{"schemaVersion":1,"exercises":[{"name":"Άσκηση","savedAt":1,"melody":${kept}}]}`,
+      );
+    },
+    [PREFIX, melody] as const,
+  );
   await page.goto('/melody-trainer');
   await page.getByTestId('trainer-add-NI').click();
   await page.getByTestId('trainer-add-PA').click();
   await expect(page.getByTestId('trainer-gorgo-1')).toBeEnabled();
-  await expectTouchTargets(page.locator('app-melody-trainer button:enabled'));
+  await expect(page.getByTestId('trainer-shift-reset')).toBeEnabled();
+  await expect(page.getByTestId('trainer-exercise-open-0')).toBeVisible();
+  // Once its cards have slid into place: the last ones come in 300 ms after the page.
+  await page.locator('app-melody-trainer').evaluate((trainer) =>
+    Promise.all(
+      trainer
+        .getAnimations({ subtree: true })
+        .filter((a) => a instanceof CSSAnimation && a.animationName === 'lesson-appear')
+        .map((a) => a.finished),
+    ),
+  );
+  const flush = '.exercise button, [data-testid="trainer-shift-reset"]';
+  await expectTouchTargets(page.locator(`app-melody-trainer button:enabled:not(${flush})`));
+  await expectBoxes(page.locator(flush));
+
+  // Its ήχος menu, and its dialog's buttons.
+  await page.getByTestId('trainer-scale-picker').click();
+  await expect(page.locator('[role="option"]')).toHaveCount(9);
+  // Measured once it is open, past the animation that grows it.
+  await expect(page.locator('ion-popover.lbm-dropdown-menu')).toBeFocused();
+  await expectBoxes(page.locator('[role="option"]'));
+  await page.getByTestId('trainer-scale-second').click();
+  await expect(page.getByTestId('trainer-scale-second')).toBeHidden();
+  await page.getByTestId('trainer-save-as').click();
+  await expect(page.locator('ion-modal.lbm-m3-dialog')).toBeFocused();
+  await expectTouchTargets(page.locator('[data-testid="trainer-dialog"] button'));
 });
 
 test('a press on a button reaches its own link, under the reach around it', async ({ page }) => {

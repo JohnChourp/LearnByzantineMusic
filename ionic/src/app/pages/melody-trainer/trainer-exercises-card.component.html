@@ -1,0 +1,135 @@
+<h2 class="lbm-title-medium lesson-card__title">{{ 'melody_trainer_exercises_title' | transloco }}</h2>
+@if (book().isNewerFormat) {
+  <p class="lbm-body-medium trim newer" data-testid="trainer-exercises-newer">
+    {{ 'melody_trainer_exercises_newer' | transloco }}
+  </p>
+} @else {
+  <p class="lbm-body-small secondary">{{ 'melody_trainer_exercises_hint' | transloco }}</p>
+  <button
+    type="button"
+    class="lbm-label-large outlined-button ion-activatable"
+    data-testid="trainer-save-as"
+    [disabled]="!canSave()"
+    (click)="requestSave.emit()"
+  >
+    <ion-ripple-effect></ion-ripple-effect>
+    <ion-icon name="md-save" aria-hidden="true"></ion-icon>
+    <span class="trim">{{ 'melody_trainer_exercise_save_as' | transloco }}</span>
+  </button>
+  @if (rows().length === 0) {
+    <p class="lbm-body-small secondary" data-testid="trainer-exercises-empty">
+      {{ 'melody_trainer_exercises_empty' | transloco }}
+    </p>
+  } @else {
+    <ul class="exercises">
+      @for (row of rows(); track row.name; let i = $index) {
+        <li class="exercise" [attr.data-testid]="'trainer-exercise-' + i">
+          <div class="exercise__text">
+            <p class="lbm-body-large exercise__name">{{ row.name }}</p>
+            <p class="lbm-body-small secondary">
+              {{ 'melody_trainer_exercise_summary' | transloco: { args: [row.notes, row.scale | transloco, row.bpm] } }}
+            </p>
+          </div>
+          <button
+            type="button"
+            class="icon-button ion-activatable"
+            [attr.aria-label]="'melody_trainer_exercise_open_cd' | transloco: { args: [row.name] }"
+            [attr.data-testid]="'trainer-exercise-open-' + i"
+            (click)="requestOpen.emit(row.name)"
+          >
+            <ion-ripple-effect></ion-ripple-effect>
+            <ion-icon name="md-folder-open" aria-hidden="true"></ion-icon>
+          </button>
+          <button
+            type="button"
+            class="icon-button ion-activatable"
+            [attr.aria-label]="'melody_trainer_exercise_rename_cd' | transloco: { args: [row.name] }"
+            [attr.data-testid]="'trainer-exercise-rename-' + i"
+            (click)="requestRename.emit(row.name)"
+          >
+            <ion-ripple-effect></ion-ripple-effect>
+            <ion-icon name="md-edit" aria-hidden="true"></ion-icon>
+          </button>
+          <button
+            type="button"
+            class="icon-button ion-activatable"
+            [attr.aria-label]="'melody_trainer_exercise_delete_cd' | transloco: { args: [row.name] }"
+            [attr.data-testid]="'trainer-exercise-delete-' + i"
+            (click)="requestDelete.emit(row.name)"
+          >
+            <ion-ripple-effect></ion-ripple-effect>
+            <ion-icon name="md-delete" aria-hidden="true"></ion-icon>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+}
+
+<!-- Ionic gives its dialog only the name the modal has when it loads, so one name serves all four. -->
+<ion-modal
+  class="lbm-m3-dialog"
+  [attr.aria-label]="'melody_trainer_exercises_title' | transloco"
+  [isOpen]="dialog() !== null"
+  (willDismiss)="dismissed.emit()"
+>
+  <ng-template>
+    <!-- Null only when a dialog closed before the modal first drew it: then it draws nothing as it goes. -->
+    @if (shownDialog(); as shown) {
+      <div class="dialog" data-testid="trainer-dialog">
+        @if (shown.kind === 'save' || shown.kind === 'rename') {
+          @let error = errorKey(shown.error);
+          <h2 class="lbm-headline-small dialog__title">
+            {{
+              (shown.kind === 'save' ? 'melody_trainer_exercise_save_title' : 'melody_trainer_exercise_rename_title')
+                | transloco
+            }}
+          </h2>
+          <ion-input
+            class="name-field"
+            data-testid="trainer-dialog-name"
+            fill="outline"
+            labelPlacement="floating"
+            [maxlength]="maxNameLength"
+            [value]="draft()"
+            [errorText]="error === null ? '' : (error.key | transloco: { args: error.args })"
+            [class.ion-invalid]="shown.error !== null"
+            [class.ion-touched]="shown.error !== null"
+            (ionInput)="draft.set($event.detail.value ?? '')"
+          >
+            <div slot="label" class="name-field__label">{{ 'melody_trainer_exercise_name_label' | transloco }}</div>
+          </ion-input>
+        } @else {
+          <p class="lbm-body-medium dialog__text">
+            {{
+              (shown.kind === 'open'
+                ? 'melody_trainer_exercise_open_confirm'
+                : 'melody_trainer_exercise_delete_confirm'
+              ) | transloco: { args: [shown.name] }
+            }}
+          </p>
+        }
+        <div class="dialog__actions">
+          <button
+            type="button"
+            class="lbm-label-large dialog__action ion-activatable"
+            data-testid="trainer-dialog-cancel"
+            (click)="dismissed.emit()"
+          >
+            <ion-ripple-effect></ion-ripple-effect>
+            {{ 'melody_trainer_exercise_cancel' | transloco }}
+          </button>
+          <button
+            type="button"
+            class="lbm-label-large dialog__action ion-activatable"
+            data-testid="trainer-dialog-confirm"
+            (click)="confirmed.emit()"
+          >
+            <ion-ripple-effect></ion-ripple-effect>
+            {{ confirmLabels[shown.kind] | transloco }}
+          </button>
+        </div>
+      </div>
+    }
+  </ng-template>
+</ion-modal>

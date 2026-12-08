@@ -170,6 +170,25 @@
       </div>
       }
     </section>
+
+    <section class="lesson-card lesson-appear" style="--appear-delay: 270ms" data-testid="trainer-exercises">
+      <app-trainer-exercises-card
+        [book]="exercises()"
+        [canSave]="canSave()"
+        [dialog]="dialog()"
+        [(draft)]="draft"
+        (requestSave)="requestSave()"
+        (requestOpen)="requestOpen($event)"
+        (requestRename)="requestRename($event)"
+        (requestDelete)="requestDelete($event)"
+        (confirmed)="confirmDialog()"
+        (dismissed)="dismissDialog()"
+      />
+    </section>
+
+    <section class="lesson-card lesson-appear" style="--appear-delay: 300ms" data-testid="trainer-scale">
+      <app-trainer-scale-card [scale]="scale()" (picked)="pickScale($event)" (shifted)="moveShift($event)" />
+    </section>
   </div>
   }
 </ion-content>

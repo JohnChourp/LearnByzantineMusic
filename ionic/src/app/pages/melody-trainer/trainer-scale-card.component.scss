@@ -1,0 +1,146 @@
+// What only «Ήχος και βάση» has (`TrainerScaleCard.kt`); its card is the page's.
+:host {
+  display: block;
+}
+
+// A bare `LbmTypography` text, trimmed as Compose trims it. Material's own roles (`bodySmall`, `bodyLarge`,
+// `titleSmall`) are not.
+.trim {
+  margin-block: calc(-1 * var(--lbm-trim));
+}
+
+.secondary {
+  color: var(--lbm-text-secondary);
+}
+
+// Material 3's `TextButton` merges `labelLarge` into the theme's default `bodyLarge`, whose 0.5 sp letter spacing
+// the native `labelLarge` does not replace. It is drawn 40 dp tall and takes 48 dp: its transparent border is the
+// reach, so the ripple, which fills the padding box, stays the size it is drawn.
+.text-button {
+  display: inline-flex;
+  align-items: center;
+  min-width: 58px;
+  min-height: 48px;
+  border: solid transparent;
+  border-width: 4px 0;
+  border-radius: 20px / 24px;
+  background: none;
+  font-family: inherit;
+  font-weight: 500;
+  letter-spacing: 0.03125rem;
+}
+
+// «Ήχος και βάση» (`TrainerScaleCard`): the picker, 10 dp under the hint, a field of the primary container with the
+// outline's border and 14 dp corners, 14 dp and 10 dp in, its ήχος bold and its γένος under it, then the arrow.
+.scale-picker {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 56px;
+  margin-top: 10px;
+  padding: 9px 13px;
+  border: 1px solid var(--lbm-outline);
+  border-radius: 14px;
+  background: var(--lbm-primary-container);
+  color: var(--lbm-brown);
+  font: inherit;
+  text-align: start;
+
+  ion-icon {
+    flex: none;
+    font-size: 24px;
+  }
+}
+
+.scale-picker__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.scale-picker__name {
+  font-weight: 700;
+}
+
+// Material 3's `DropdownMenu` (its surface in `theme/controls.scss`): 8 dp above and below the items. An item is at
+// least 48 dp tall and 12 dp in: the ήχος in the brown, semibold, and its γένος under it.
+.options {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 0;
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  text-align: start;
+}
+
+.option__name {
+  color: var(--lbm-brown);
+  font-weight: 600;
+}
+
+// Under the picker, 12 dp: «Διατονικός» says it has no shift; a ήχος has its «Μεταφορά βάσης», the title 6 dp over
+// the value and «Επαναφορά», then the slider, its ends and, 4 dp under them, that the value is shared.
+.shift-gap {
+  margin-top: 12px;
+}
+
+.shift-title {
+  margin-bottom: 6px;
+  color: var(--lbm-brown);
+  font-weight: 600;
+}
+
+.shift {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+// The value: a chip of the primary container with 8 dp corners, its label 10 dp and 4 dp in, trimmed.
+.shift__value {
+  padding: calc(4px - var(--lbm-trim)) 10px;
+  border-radius: 8px;
+  background: var(--lbm-primary-container);
+  color: var(--lbm-brown);
+  font-weight: 700;
+}
+
+// A `TextButton` in the brown, semibold, its 18 dp icon 6 dp before the label. Off at 0, it keeps its colours, as
+// natively.
+.text-button {
+  gap: 6px;
+  padding: 0 12px;
+  color: var(--lbm-brown);
+  font-weight: 600;
+
+  ion-icon {
+    font-size: 18px;
+  }
+}
+
+// The native `Slider` with the outline as its inactive colour, and a dot on each of its steps.
+.shift__slider {
+  --bar-background: var(--lbm-outline);
+}
+
+.shift__ends {
+  display: flex;
+  justify-content: space-between;
+}
+
+.shift__shared {
+  margin-top: 4px;
+}
+
+.shift__global {
+  margin-top: 8px;
+}
