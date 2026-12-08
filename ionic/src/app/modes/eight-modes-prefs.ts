@@ -64,6 +64,10 @@ export class EightModesPrefs {
     return this.flag(VOICE_RANGE_OFFERED_KEY);
   }
 
+  async markVoiceTestOffered(): Promise<void> {
+    await this.store.set({ key: VOICE_RANGE_OFFERED_KEY, value: 'true' });
+  }
+
   /** Whether the first-run tour has been shown; set however it ended, finished or skipped. */
   async tourShown(): Promise<boolean> {
     return this.flag(TOUR_SHOWN_KEY);
@@ -85,6 +89,11 @@ export class EightModesPrefs {
   /** The voice's global shift from «Βρες τη φωνή σου»; 0 until one is accepted. */
   async globalShift(): Promise<number> {
     return this.readShift(GLOBAL_BASE_SHIFT_KEY);
+  }
+
+  /** «Εφαρμογή» on the voice test's suggestion, as the native `GlobalShift.save`. */
+  async saveGlobalShift(moria: number): Promise<void> {
+    await this.store.set({ key: GLOBAL_BASE_SHIFT_KEY, value: String(clampBaseShift(moria)) });
   }
 
   private async flag(key: string): Promise<boolean> {

@@ -1,0 +1,65 @@
+// The Material 3 `AlertDialog` of the native `VoiceRangeDialog`, as measured on the native app: 24 dp around, the
+// title 16 dp above the text, the text 24 dp above the buttons, and the buttons 8 dp apart at the end, 48 dp tall to
+// touch. The window itself (320 dp, 20 dp corners, `LbmSurface`) is `ion-modal.lbm-voice-dialog` in `overlays.scss`.
+:host {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  color: var(--lbm-text-primary);
+}
+
+// `headlineSmall`, bold.
+.voice__title {
+  margin: 0 0 16px;
+  font-weight: 700;
+}
+
+// `bodyMedium` is a role of `LbmTypography`, which Compose trims above its first line and below its last.
+.voice__body {
+  margin: calc(-1 * var(--lbm-trim)) 0;
+}
+
+// The native `Spacer` of 10 dp between two texts.
+.voice__gap {
+  margin-top: 10px;
+}
+
+.voice__body.voice__gap {
+  margin-top: calc(10px - var(--lbm-trim));
+}
+
+.voice__hint {
+  margin-bottom: 0;
+  color: var(--lbm-text-secondary);
+}
+
+.voice__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px 8px;
+  margin-top: 24px;
+}
+
+// A `TextButton`: 12 dp at each side of its `labelLarge`, at least 58 dp wide. The main one is brown and semibold; the
+// other is grey, at normal weight; a disabled one is the grey at 38 % (measured on the native app).
+.voice__action {
+  min-width: 58px;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 24px;
+  background: none;
+  color: var(--lbm-text-secondary);
+  font-family: inherit;
+  font-weight: 400;
+}
+
+.voice__action--primary {
+  color: var(--lbm-brown);
+  font-weight: 600;
+}
+
+.voice__action:disabled {
+  color: color-mix(in srgb, var(--lbm-text-secondary) 38%, transparent);
+}

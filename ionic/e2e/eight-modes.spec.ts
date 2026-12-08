@@ -1,4 +1,4 @@
-import { type Page, expect, test } from '@playwright/test';
+import { type Locator, type Page, expect, test } from '@playwright/test';
 
 // «8 Ήχοι» (ClickUp 1amndjntq9b, PRs 5 and 6a of subtask 07), against the native `EightModesScreen`.
 const PREFIX = 'CapacitorStorage.';
@@ -19,6 +19,39 @@ async function seed(page: Page, given: Record<string, string> = {}): Promise<voi
 
 function stored(page: Page, key: string): Promise<string | null> {
   return page.evaluate((name) => localStorage.getItem(name), `${PREFIX}${key}`);
+}
+
+/**
+ * Stands in for the microphone, which headless Chromium has none of: a steady tone at [hz] (moved through
+ * `window.lbmTone`), silence for null, or a refusal.
+ */
+async function fakeMicrophone(page: Page, hz: number | null | 'refused'): Promise<void> {
+  await page.addInitScript((given) => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      if (given === 'refused') throw new DOMException('Permission denied', 'NotAllowedError');
+      const context = new AudioContext();
+      const out = context.createMediaStreamDestination();
+      if (given !== null) {
+        const tone = context.createOscillator();
+        tone.frequency.value = given;
+        tone.connect(out);
+        tone.start();
+        Object.assign(window, { lbmTone: tone });
+      }
+      await context.resume();
+      return out.stream;
+    };
+  }, hz);
+}
+
+/** The singer moves to [hz] the moment [button] is tapped, not before. */
+async function singAtTap(button: Locator, hz: number): Promise<void> {
+  await button.evaluate((element, to) => {
+    const move = (): void => {
+      (window as unknown as { lbmTone: OscillatorNode }).lbmTone.frequency.value = to;
+    };
+    element.addEventListener('click', move, { capture: true, once: true });
+  }, hz);
 }
 
 test('«8 Ήχοι» opens from its tile; the legend, the picker, the ladder to hold, the timbre, the shift and the details', async ({
@@ -164,7 +197,7 @@ test('the ison, «Ίσον σε…», «Πού είμαι» and the απήχημ
 });
 
 test('the first visit shows the four-stop tour once', async ({ page }) => {
-  await seed(page, { voice_range_offered: 'false', eight_modes_tour_shown: 'false' });
+  await seed(page, { eight_modes_tour_shown: 'false' });
   await page.goto('/lessons/eight-modes');
   const tour = page.getByTestId('modes-tour');
   await expect(tour).toContainText('1 / 4');
@@ -179,6 +212,133 @@ test('the first visit shows the four-stop tour once', async ({ page }) => {
   await page.getByTestId('modes-tour-next').click();
   await expect(tour).toHaveCount(0);
   await expect.poll(() => stored(page, 'eight_modes_tour_shown')).toBe('true');
-  // The voice test's offer waits for subtask 08: its flag is left alone.
-  expect(await stored(page, 'voice_range_offered')).toBe('false');
+});
+
+test('the first visit offers «Βρες τη φωνή σου» before the tour, as the native Compose dialog', async ({ page }) => {
+  await seed(page, { voice_range_offered: 'false', eight_modes_tour_shown: 'false' });
+  await fakeMicrophone(page, null);
+  await page.goto('/lessons/eight-modes');
+  const dialog = page.getByTestId('voice-dialog');
+  await expect(dialog).toContainText('Βρες τη φωνή σου');
+  await expect(dialog).toContainText('Περίπου 30 δευτερόλεπτα');
+  await expect(page.getByTestId('modes-tour')).toHaveCount(0);
+
+  // 320 dp wide, 20 dp corners on the surface, the screen dimmed by 60 % (measured on the native app).
+  const window = page.locator('ion-modal.lbm-voice-dialog');
+  await expect(window).toHaveAttribute('aria-labelledby', 'voice-dialog-title');
+  const content = window.locator('.modal-wrapper');
+  await expect(content).toHaveCSS('width', '320px');
+  await expect(content).toHaveCSS('border-top-left-radius', '20px');
+  await expect(content).toHaveCSS('background-color', 'rgb(255, 252, 247)');
+  await expect(window.locator('ion-backdrop')).toHaveCSS('opacity', '0.6');
+  await expect(dialog.locator('h2')).toHaveCSS('font-weight', '700');
+  await expect(dialog.locator('h2')).toHaveCSS('margin-bottom', '16px');
+  await expect(dialog).toHaveCSS('padding-top', '24px');
+
+  // «Όχι τώρα» grey, «Ξεκίνα» brown and semibold, both a finger tall.
+  const dismiss = dialog.getByTestId('voice-dismiss');
+  const next = dialog.getByTestId('voice-next');
+  await expect(dismiss).toHaveText('Όχι τώρα');
+  await expect(dismiss).toHaveCSS('color', 'rgb(101, 86, 68)');
+  await expect(dismiss).toHaveCSS('font-weight', '400');
+  await expect(next).toHaveText('Ξεκίνα');
+  await expect(next).toHaveCSS('color', 'rgb(122, 78, 36)');
+  await expect(next).toHaveCSS('font-weight', '600');
+  await expect(next).toHaveCSS('min-height', '48px');
+
+  // «Ξεκίνα» listens for the lowest note; «Έτοιμο» waits for a held one.
+  await next.click();
+  await expect(dialog).toContainText('Ψάλε τον χαμηλότερο φθόγγο');
+  await expect(dialog.getByTestId('voice-hint')).toHaveText('Περιμένω να ακούσω…');
+  await expect(next).toHaveText('Έτοιμο');
+  await expect(next).toBeDisabled();
+  await expect(dismiss).toHaveText('Ακύρωση');
+
+  // «Ακύρωση» ends the offer for good; the tour follows.
+  await dismiss.click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByTestId('modes-tour')).toContainText('1 / 4');
+  await expect.poll(() => stored(page, 'voice_range_offered')).toBe('true');
+  expect(await stored(page, 'eight_modes_tour_shown')).toBe('false');
+});
+
+test('a tap outside the voice test’s offer ends it too, and marks it offered', async ({ page }) => {
+  await seed(page, { voice_range_offered: 'false' });
+  await page.goto('/');
+  await page.getByTestId('home-tile-eight_modes').click();
+  const dialog = page.getByTestId('voice-dialog');
+  await expect(dialog).toBeVisible();
+  await page.locator('ion-modal.lbm-voice-dialog ion-backdrop').click({ position: { x: 10, y: 10 } });
+  await expect(dialog).toHaveCount(0);
+  await expect.poll(() => stored(page, 'voice_range_offered')).toBe('true');
+  await expect(page.getByTestId('modes-tour')).toHaveCount(0);
+});
+
+test('«Βρες τη φωνή σου» hears the held notes, and «Εφαρμογή» gives the voice’s shift to the page', async ({
+  page,
+}) => {
+  await seed(page, { voice_range_offered: 'false' });
+  await fakeMicrophone(page, 220);
+  await page.goto('/');
+  await page.getByTestId('home-tile-eight_modes').click();
+  const dialog = page.getByTestId('voice-dialog');
+  const hint = dialog.getByTestId('voice-hint');
+  const next = dialog.getByTestId('voice-next');
+
+  /** «Ξεκίνα» (the microphone opens on 220 Hz), the low note held, then the high one, up to the suggestion. */
+  async function sing(): Promise<void> {
+    await next.click();
+    await expect(hint).toHaveText('Ακούω: 220 Hz');
+    await expect(next).toBeEnabled();
+    // The high note starts as «Έτοιμο» ends the low one.
+    await singAtTap(next, 440);
+    await next.click();
+    await expect(dialog).toContainText('Τώρα τον ψηλότερο');
+    await expect(hint).toHaveText('Ακούω: 440 Hz');
+    await expect(next).toBeEnabled();
+    await next.click();
+    await expect(dialog).toContainText('από 220 έως 440 Hz — περίπου 1,0 οκτάβες');
+  }
+
+  await sing();
+  const shift = /καθολική μεταφορά βάσης ([+-]\d+) μόρια/.exec((await dialog.textContent()) ?? '')?.[1];
+  expect(shift).toBeDefined();
+  await expect(dialog.getByTestId('voice-dismiss')).toHaveText('Όχι');
+  await expect(next).toHaveText('Εφαρμογή');
+
+  // Whatever the dialog shows until it is gone: it fades out as it was, not as «already your shift».
+  await page.evaluate(() => {
+    const seen: string[] = [];
+    Object.assign(window, { lbmVoiceTexts: seen });
+    new MutationObserver(() =>
+      seen.push(document.querySelector('[data-testid="voice-dialog"]')?.textContent ?? ''),
+    ).observe(document.body, { subtree: true, childList: true, characterData: true });
+  });
+  await next.click();
+  await expect(dialog).toHaveCount(0);
+  const faded = await page.evaluate(() => (window as unknown as { lbmVoiceTexts: string[] }).lbmVoiceTexts);
+  expect(faded.some((text) => text.includes('ταιριάζει ήδη'))).toBe(false);
+  await expect.poll(() => stored(page, 'global_base_shift_moria')).toBe(String(Number(shift)));
+  await expect(page.getByTestId('modes-global-shift')).toContainText(shift!);
+
+  // Offered again (the flag reset, back home and in), the same voice now matches the shift in force.
+  await page.evaluate((key) => localStorage.setItem(key, 'false'), `${PREFIX}voice_range_offered`);
+  await page.goBack();
+  await page.getByTestId('home-tile-eight_modes').click();
+  await sing();
+  await expect(dialog).toContainText('ταιριάζει ήδη');
+  await expect(dialog.getByTestId('voice-dismiss')).toHaveCount(0);
+  await expect(next).toHaveText('Κλείσιμο');
+});
+
+test('the voice test says when the microphone is refused', async ({ page }) => {
+  await seed(page, { voice_range_offered: 'false' });
+  await fakeMicrophone(page, 'refused');
+  await page.goto('/lessons/eight-modes');
+  const dialog = page.getByTestId('voice-dialog');
+  await dialog.getByTestId('voice-next').click();
+  await expect(dialog.getByTestId('voice-hint')).toHaveText(
+    'Χρειάζεται η άδεια του μικροφώνου για να σε ακούσει η εφαρμογή.',
+  );
+  await expect(dialog.getByTestId('voice-next')).toBeDisabled();
 });
