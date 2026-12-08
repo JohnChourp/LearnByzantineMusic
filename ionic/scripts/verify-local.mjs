@@ -50,6 +50,14 @@ const steps = [
     ['--no-daemon', '--max-workers=1', 'assembleDebug', 'testDebugUnitTest'],
     join(ionicDir, 'android'),
   ],
+  // Configuration only: the update-test build reads the native app's versionCode (ClickUp 1amndjntq99), and this
+  // fails if it cannot.
+  [
+    'android update-test configuration',
+    './gradlew',
+    ['--no-daemon', '--max-workers=1', '-PlbmUpgradeTest', ':app:help'],
+    join(ionicDir, 'android'),
+  ],
 ];
 if (!args.has('--skip-ios')) {
   // The iPhone recorder's core on the Mac (ClickUp 1amndjntq9a): compiled into the ignored App/build, then run.
