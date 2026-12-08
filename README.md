@@ -714,7 +714,7 @@ source "$HOME/.android/learnbyzantine/release-signing.env"
 
 ### Πώς επηρεάζονται άλλα components;
 - `app/build.gradle.kts`: προστέθηκε conditional release signing από environment variables.
-- `scripts/bump-version.sh`: χειρίζεται `versionName/versionCode` bump.
+- `scripts/bump-version.sh`: χειρίζεται `versionName/versionCode` bump και γράφει το `versionName` και στο `ionic/src/app/theme/native-app.json` της Ionic εφαρμογής, μέσω του `ionic/scripts/native-theme.mjs` (χρειάζεται `node`).
 - `scripts/release-and-tag.sh`: χτίζει release artifacts, απαιτεί υποχρεωτικά signing env vars, μπλοκάρει unsigned APK outputs, κάνει commit/tag/push, κάνει stage+commit όλες τις αλλαγές του working tree σε ένα release commit με σύντομο summary, παράγει το `RELEASE_NOTES.md` (previous tag → νέο tag) μέσω του `scripts/generate-release-notes.sh`, και δημιουργεί/ενημερώνει direct GitHub Release μόνο με custom asset `apk-release.apk`.
 - `scripts/generate-release-notes.sh`: γράφει την περιγραφή του GitHub Release για ένα tag — σύνοψη από το release PR, αλλαγές ανά pull request ομαδοποιημένες ανά είδος, εγκατάσταση (μέγεθος, SHA-256, ελάχιστο Android) και τεχνικά στοιχεία· το χρησιμοποιούν τόσο το release script όσο και το tag workflow.
 - `scripts/check-no-secrets.sh`: αποτρέπει commit/release όταν υπάρχουν tracked μυστικά ή υπογεγραμμένα κλειδιά μέσα στο repository.
