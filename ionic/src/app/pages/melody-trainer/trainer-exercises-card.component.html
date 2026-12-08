@@ -35,6 +35,7 @@
             class="icon-button ion-activatable"
             [attr.aria-label]="'melody_trainer_exercise_open_cd' | transloco: { args: [row.name] }"
             [attr.data-testid]="'trainer-exercise-open-' + i"
+            [disabled]="!enabled()"
             (click)="requestOpen.emit(row.name)"
           >
             <ion-ripple-effect></ion-ripple-effect>
@@ -45,6 +46,7 @@
             class="icon-button ion-activatable"
             [attr.aria-label]="'melody_trainer_exercise_rename_cd' | transloco: { args: [row.name] }"
             [attr.data-testid]="'trainer-exercise-rename-' + i"
+            [disabled]="!enabled()"
             (click)="requestRename.emit(row.name)"
           >
             <ion-ripple-effect></ion-ripple-effect>
@@ -55,6 +57,7 @@
             class="icon-button ion-activatable"
             [attr.aria-label]="'melody_trainer_exercise_delete_cd' | transloco: { args: [row.name] }"
             [attr.data-testid]="'trainer-exercise-delete-' + i"
+            [disabled]="!enabled()"
             (click)="requestDelete.emit(row.name)"
           >
             <ion-ripple-effect></ion-ripple-effect>

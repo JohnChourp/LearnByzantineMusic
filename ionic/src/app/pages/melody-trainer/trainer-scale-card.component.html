@@ -11,6 +11,7 @@
   type="button"
   class="scale-picker ion-activatable"
   data-testid="trainer-scale-picker"
+  [disabled]="!enabled()"
   [attr.aria-label]="(current.name | transloco) + ', ' + ('melody_trainer_scale_open' | transloco)"
   (click)="openPicker($event)"
 >
@@ -60,7 +61,7 @@
       type="button"
       class="lbm-label-large text-button ion-activatable"
       data-testid="trainer-shift-reset"
-      [disabled]="moria === 0"
+      [disabled]="moria === 0 || !enabled()"
       (click)="move(0)"
     >
       <ion-ripple-effect></ion-ripple-effect>
@@ -77,6 +78,7 @@
     [snaps]="true"
     [ticks]="true"
     [value]="moria"
+    [disabled]="!enabled()"
     [attr.aria-label]="'melody_trainer_base_shift_title' | transloco"
     [appRangeValueText]="shiftText"
     (ionInput)="move($event.detail.value)"

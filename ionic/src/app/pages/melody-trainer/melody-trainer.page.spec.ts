@@ -4,21 +4,25 @@ import { NavController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 
+import { AudioPocEngine } from '../../audio/audio-poc-engine';
 import { provideAppTransloco } from '../../i18n/transloco';
 import { modeOf } from '../../logic/music/mode';
 import { modeNameKey } from '../../logic/music/mode-resources';
-import { Phthong } from '../../logic/music/phthong';
+import { Phthong, type PhthongName } from '../../logic/music/phthong';
 import { ExerciseBook } from '../../logic/trainer/exercise-book';
 import { decodeMelodyString, encodeMelodyString, trainerMelody } from '../../logic/trainer/trainer-melody';
 import { noteHasGorgo, trainerNote } from '../../logic/trainer/trainer-note';
+import { TrainerScale } from '../../logic/trainer/trainer-scale';
 import { EightModesPrefs, GLOBAL_BASE_SHIFT_KEY, baseShiftKey } from '../../modes/eight-modes-prefs';
 import type { KeyValueStore } from '../../settings/app-language';
 import { MATERIAL_ICONS } from '../../theme/material-icons';
+import { MELODY_VOICES } from '../../trainer/melody-trainer-player';
 import { TRAINER_EXERCISES_KEY, TRAINER_LAST_MELODY_KEY, TrainerPrefs } from '../../trainer/trainer-prefs';
 
 import { MelodyTrainerPage } from './melody-trainer.page';
 import { TrainerExercisesCardComponent } from './trainer-exercises-card.component';
 import { TrainerScaleCardComponent } from './trainer-scale-card.component';
+import { TrainerTempoCardComponent } from './trainer-tempo-card.component';
 
 /** A melody as the native app writes it (`trainer-codec.json`): two notes with syllables, Β΄ Ήχος, 133 bpm. */
 const NATIVE_TEXT =
@@ -31,6 +35,33 @@ function exercisesText(...names: string[]): string {
     (name, i) => `{"name":${JSON.stringify(name)},"savedAt":${1000 - i},"melody":${NATIVE_TEXT}}`,
   );
   return `{"schemaVersion":1,"exercises":[${entries.join(',')}]}`;
+}
+
+/** A melody of [phthongs], a χρόνος each, at [bpm] on [scale], as the page keeps it. */
+function melodyText(bpm: number, phthongs: PhthongName[], scale = TrainerScale.DIATONIC): string {
+  return encodeMelodyString(
+    trainerMelody(
+      phthongs.map((name) => trainerNote(name, 0)),
+      bpm,
+      scale,
+    ),
+  );
+}
+
+/** The audio engine: its calls in order, with the fake clock's time. */
+class FakeEngine {
+  readonly calls: string[] = [];
+  starting: Promise<AudioContext> = Promise.resolve({} as AudioContext);
+  ensureStarted(): Promise<AudioContext> {
+    return this.starting;
+  }
+  startTone(id: string, frequency: number, timbre: string): number {
+    this.calls.push(`${Date.now()} start ${id} ${frequency.toFixed(2)} ${timbre}`);
+    return 1;
+  }
+  stopTone(id: string): void {
+    this.calls.push(`${Date.now()} stop ${id}`);
+  }
 }
 
 function memoryStore(initial: Record<string, string>): KeyValueStore & { data: Record<string, string>; sets: number } {
@@ -47,19 +78,28 @@ function memoryStore(initial: Record<string, string>): KeyValueStore & { data: R
   return store;
 }
 
-/** The native `MelodyTrainerActivity`'s editing, «Οι ασκήσεις μου» and its ήχος, and `MelodyTrainerScreen`'s first six cards. */
-describe('MelodyTrainerPage (native MelodyTrainerActivity, MelodyTrainerScreen): writing and keeping the melody', () => {
+/**
+ * The native `MelodyTrainerActivity`'s editing, «Οι ασκήσεις μου», its ήχος and its playing, and `MelodyTrainerScreen`'s
+ * cards down to «Αναπαραγωγή».
+ */
+describe('MelodyTrainerPage (native MelodyTrainerActivity, MelodyTrainerScreen): writing, keeping and playing the melody', () => {
   let fixture: ComponentFixture<MelodyTrainerPage>;
   let store: ReturnType<typeof memoryStore>;
+  let engine: FakeEngine;
 
   async function open(
     stored: Record<string, string> = {},
     lang = 'el',
     change: (store: KeyValueStore) => void = () => undefined,
   ): Promise<void> {
+    engine = new FakeEngine();
     TestBed.configureTestingModule({
       imports: [MelodyTrainerPage],
-      providers: [provideAppTransloco(), { provide: NavController, useValue: { back: vi.fn() } }],
+      providers: [
+        provideAppTransloco(),
+        { provide: NavController, useValue: { back: vi.fn() } },
+        { provide: AudioPocEngine, useValue: engine },
+      ],
     });
     const transloco = TestBed.inject(TranslocoService);
     await firstValueFrom(transloco.load(lang));
@@ -76,6 +116,7 @@ describe('MelodyTrainerPage (native MelodyTrainerActivity, MelodyTrainerScreen):
   afterEach(() => {
     fixture?.destroy();
     vi.restoreAllMocks();
+    vi.useRealTimers();
     TestBed.resetTestingModule();
   });
 
@@ -747,12 +788,304 @@ describe('MelodyTrainerPage (native MelodyTrainerActivity, MelodyTrainerScreen):
     );
   });
 
+  describe('playing (the native Mode 1, `MelodySequencePlayer`)', () => {
+    const [A, B] = MELODY_VOICES;
+    const TRANSPORT = ['trainer-play', 'trainer-stop', 'trainer-clear'];
+
+    /** The fake clock moved on [millis], then the page drawn again. */
+    async function wait(millis: number): Promise<void> {
+      await vi.advanceTimersByTimeAsync(millis);
+      fixture.detectChanges();
+    }
+
+    /** What the learner sees of the playback: the lit rows, the «Παίζει» chip, and which buttons are on. */
+    function playback(): { lit: string[]; chip: string | null; on: string[] } {
+      const chip = root().querySelector('[data-testid="trainer-now-playing"]');
+      return {
+        lit: [...root().querySelectorAll('.note--active')].map((row) => row.getAttribute('data-testid')!),
+        chip: chip === null ? null : clean(chip),
+        on: TRANSPORT.filter((id) => !byId(id).disabled),
+      };
+    }
+
+    const IDLE = { lit: [], chip: null, on: ['trainer-play', 'trainer-clear'] };
+    const noteName = (index: number): string | null =>
+      root().querySelector(`[data-testid="trainer-note-${index}"] .note__text`)!.getAttribute('aria-label');
+    const starts = (): string[] => engine.calls.filter((call) => call.includes(' start '));
+    const slider = (id: string): { disabled: boolean; value: unknown } =>
+      root().querySelector(`[data-testid="${id}"]`) as unknown as { disabled: boolean; value: unknown };
+
+    it('plays the melody at its tempo, each note lit and named as it sounds, then is as it was, writing nothing', async () => {
+      await open({ [TRAINER_LAST_MELODY_KEY]: melodyText(60, ['NI', 'PA']) });
+      vi.useFakeTimers({ now: 0 });
+      expect(TRANSPORT.map((id) => clean(byId(id)))).toEqual(['Αναπαραγωγή', 'Διακοπή', 'Καθαρισμός']);
+      expect(playback()).toEqual(IDLE);
+
+      tap('trainer-play');
+      await wait(1);
+      expect(playback()).toEqual({ lit: ['trainer-note-0'], chip: 'Παίζει: Νη', on: ['trainer-stop'] });
+      expect(noteName(0)).toBe('Φθόγγος 1: Νη, 1 χρόνοι, Τώρα');
+      expect(noteName(1)).toBe('Φθόγγος 2: Πα, 1 χρόνοι');
+
+      await wait(1000);
+      expect(playback()).toEqual({ lit: ['trainer-note-1'], chip: 'Παίζει: Πα', on: ['trainer-stop'] });
+      expect(noteName(0)).toBe('Φθόγγος 1: Νη, 1 χρόνοι');
+
+      await wait(1000);
+      expect(playback()).toEqual(IDLE);
+      const pa = TrainerScale.DIATONIC.frequencyHz(trainerNote('PA', 0)).toFixed(2);
+      expect(engine.calls.slice(2)).toEqual([
+        `0 start ${A} 220.00 SOFT`,
+        `0 stop ${B}`,
+        `1000 start ${B} ${pa} SOFT`,
+        `1000 stop ${A}`,
+        `2000 stop ${A}`,
+        `2000 stop ${B}`,
+      ]);
+      expect(store.sets).toBe(0);
+    });
+
+    it('plays on the ήχος picked, at its base', async () => {
+      const first = new TrainerScale(modeOf('first'), 4, 0);
+      await open({ [TRAINER_LAST_MELODY_KEY]: melodyText(60, ['NI'], first), [baseShiftKey('first')]: '4' });
+      vi.useFakeTimers({ now: 0 });
+      tap('trainer-play');
+      await wait(1);
+      const ni = first.frequencyHz(trainerNote('NI', 0));
+      expect(ni).not.toBeCloseTo(220);
+      expect(starts()).toEqual([`0 start ${A} ${ni.toFixed(2)} SOFT`]);
+    });
+
+    it('moves the tempo from 30 to 240, a whole χρόνος a minute, keeps it with the melody, and plays at it', async () => {
+      await open({ [TRAINER_LAST_MELODY_KEY]: melodyText(60, ['NI', 'PA']) });
+      const card = fixture.debugElement.query(By.directive(TrainerTempoCardComponent))
+        .componentInstance as TrainerTempoCardComponent;
+      const move = (value: unknown): void => {
+        card.move(value);
+        fixture.detectChanges();
+      };
+      const emitted: number[] = [];
+      card.changed.subscribe((bpm) => emitted.push(bpm));
+      expect(clean(byId('trainer-tempo-value'))).toBe('60 χρόνοι/λεπτό');
+      expect(slider('trainer-tempo-slider').value).toBe(60);
+
+      move(120.4);
+      expect([clean(byId('trainer-tempo-value')), slider('trainer-tempo-slider').value]).toEqual([
+        '120 χρόνοι/λεπτό',
+        120,
+      ]);
+      expect(stored()!.bpm).toBe(120);
+      move(10);
+      expect(stored()!.bpm).toBe(30);
+      move(1000);
+      expect(stored()!.bpm).toBe(240);
+      // Nothing that is not a tempo, or the tempo it has, is kept.
+      const sets = store.sets;
+      move('fast');
+      move(240);
+      act((p) => p.changeTempo(Number.NaN));
+      act((p) => p.changeTempo(240.2));
+      expect([page().bpm(), store.sets]).toEqual([240, sets]);
+      // The card says only whole tempos within 30 … 240 that are new, and the page keeps only such, each on its own.
+      expect(emitted).toEqual([120, 30, 240]);
+      act((p) => p.changeTempo(100.6));
+      expect([page().bpm(), stored()!.bpm]).toEqual([101, 101]);
+      // Before the slider is drawn again, which would hold its own bounds on it.
+      page().changeTempo(1000);
+      expect([page().bpm(), stored()!.bpm]).toEqual([240, 240]);
+      page().changeTempo(10);
+      expect([page().bpm(), stored()!.bpm]).toEqual([30, 30]);
+      fixture.detectChanges();
+
+      move(120);
+      vi.useFakeTimers({ now: 0 });
+      tap('trainer-play');
+      await wait(1);
+      await wait(500);
+      expect(starts().map((call) => call.split(' ')[0])).toEqual(['0', '500']);
+      await wait(500);
+      expect(playback()).toEqual(IDLE);
+    });
+
+    it('while it plays nothing changes: every control is off and does nothing; «Διακοπή» is silence at once', async () => {
+      const first = new TrainerScale(modeOf('first'), 2, 0);
+      await open({
+        [TRAINER_LAST_MELODY_KEY]: melodyText(60, ['NI', 'PA'], first),
+        [baseShiftKey('first')]: '2',
+        [TRAINER_EXERCISES_KEY]: exercisesText('Κύριε εκέκραξα'),
+      });
+      vi.useFakeTimers({ now: 0 });
+      const controls = [
+        'trainer-add-NI',
+        'trainer-octave-up',
+        'trainer-octave-down',
+        'trainer-remove-0',
+        'trainer-shorter-0',
+        'trainer-longer-0',
+        'trainer-gorgo-1',
+        'trainer-save-as',
+        'trainer-exercise-open-0',
+        'trainer-exercise-rename-0',
+        'trainer-exercise-delete-0',
+        'trainer-scale-picker',
+        'trainer-shift-reset',
+      ];
+      const sliders = ['trainer-shift-slider', 'trainer-tempo-slider'];
+      const off = (): string[] => [
+        ...controls.filter((id) => byId(id).disabled),
+        ...sliders.filter((id) => slider(id).disabled),
+      ];
+      expect(off()).toEqual([]);
+
+      tap('trainer-play');
+      await wait(1);
+      expect(off()).toEqual([...controls, ...sliders]);
+      expect(playback().on).toEqual(['trainer-stop']);
+
+      // Asked directly, each does nothing.
+      const state = (): unknown[] => [
+        page().notes(),
+        page().octave(),
+        page().bpm(),
+        page().scale(),
+        page().exercises(),
+        page().dialog(),
+        store.sets,
+      ];
+      const before = state();
+      const calls = engine.calls.length;
+      act((p) => {
+        p.add('KE');
+        p.changeOctave(1);
+        p.changeLength(0, true);
+        p.toggleGorgo(1);
+        p.remove(0);
+        p.pickScale(null);
+        p.moveShift(5);
+        p.changeTempo(200);
+        p.clear();
+        p.requestSave();
+        p.requestOpen('Κύριε εκέκραξα');
+        p.requestRename('Κύριε εκέκραξα');
+        p.requestDelete('Κύριε εκέκραξα');
+        p.play();
+      });
+      expect(state()).toEqual(before);
+      // Not even «Αναπαραγωγή» starts it again.
+      expect(engine.calls.length).toBe(calls);
+      expect(starts().length).toBe(1);
+
+      tap('trainer-stop');
+      expect(engine.calls.slice(-2)).toEqual([`1 stop ${A}`, `1 stop ${B}`]);
+      expect(playback()).toEqual(IDLE);
+      expect(off()).toEqual([]);
+      await wait(5000);
+      expect(starts().length).toBe(1);
+      expect(page().notes()).toBe(before[0]);
+    });
+
+    it('confirms no dialog while it plays', async () => {
+      await open({
+        [TRAINER_LAST_MELODY_KEY]: melodyText(60, ['NI']),
+        [TRAINER_EXERCISES_KEY]: exercisesText('Κύριε εκέκραξα'),
+      });
+      vi.useFakeTimers({ now: 0 });
+      act((p) => p.requestDelete('Κύριε εκέκραξα'));
+      act((p) => p.play());
+      act((p) => p.confirmDialog());
+      expect(savedNames()).toEqual(['Κύριε εκέκραξα']);
+      expect(
+        page()
+          .exercises()
+          .exercises.map((e) => e.name),
+      ).toEqual(['Κύριε εκέκραξα']);
+    });
+
+    it('«Καθαρισμός» takes every note at once and keeps the empty melody; with no notes, Play and Clear are off', async () => {
+      await open({ [TRAINER_LAST_MELODY_KEY]: melodyText(90, ['NI', 'PA']) });
+      tap('trainer-clear');
+      expect(rows()).toEqual([]);
+      expect(stored()!.notes).toEqual([]);
+      expect(stored()!.bpm).toBe(90);
+      expect(playback()).toEqual({ lit: [], chip: null, on: [] });
+      const sets = store.sets;
+      act((p) => {
+        p.clear();
+        p.play();
+      });
+      expect([store.sets, page().playing(), engine.calls]).toEqual([sets, false, []]);
+    });
+
+    it('stops when the page is left, or the app goes to the background, and only then', async () => {
+      const added = vi.spyOn(document, 'addEventListener');
+      await open({ [TRAINER_LAST_MELODY_KEY]: melodyText(60, ['NI', 'PA']) });
+      vi.useFakeTimers({ now: 0 });
+      const visibility = vi.spyOn(document, 'visibilityState', 'get');
+      const show = async (state: DocumentVisibilityState): Promise<void> => {
+        visibility.mockReturnValue(state);
+        document.dispatchEvent(new Event('visibilitychange'));
+        await wait(1);
+      };
+
+      tap('trainer-play');
+      await show('visible');
+      expect(playback().lit).toEqual(['trainer-note-0']);
+      await show('hidden');
+      expect(playback()).toEqual(IDLE);
+      await wait(5000);
+      expect(starts().length).toBe(1);
+
+      tap('trainer-play');
+      await wait(1);
+      page().ionViewWillLeave();
+      fixture.detectChanges();
+      expect(playback()).toEqual(IDLE);
+
+      tap('trainer-play');
+      await wait(1);
+      const listener = added.mock.calls.find(([type]) => type === 'visibilitychange')![1];
+      const removed = vi.spyOn(document, 'removeEventListener');
+      const calls = engine.calls.length;
+      fixture.destroy();
+      expect(engine.calls.slice(calls)).toEqual([`${Date.now()} stop ${A}`, `${Date.now()} stop ${B}`]);
+      expect(removed).toHaveBeenCalledWith('visibilitychange', listener);
+    });
+
+    it('back in front while it plays, keeps the global shift it plays at, as the native onStart', async () => {
+      await open({ [TRAINER_LAST_MELODY_KEY]: melodyText(60, ['NI', 'PA']) });
+      vi.useFakeTimers({ now: 0 });
+      tap('trainer-play');
+      await wait(1);
+      store.data[GLOBAL_BASE_SHIFT_KEY] = '4';
+      page().ionViewWillEnter();
+      await wait(1);
+      expect(page().scale().globalShiftMoria).toBe(0);
+      tap('trainer-stop');
+      page().ionViewWillEnter();
+      await wait(1);
+      expect(page().scale().globalShiftMoria).toBe(4);
+    });
+
+    it('without audio, ends at once and stays as it was', async () => {
+      await open({ [TRAINER_LAST_MELODY_KEY]: melodyText(60, ['NI']) });
+      vi.useFakeTimers({ now: 0 });
+      engine.starting = Promise.reject(new Error('no audio'));
+      tap('trainer-play');
+      await wait(1);
+      expect(playback()).toEqual(IDLE);
+      expect(starts()).toEqual([]);
+    });
+  });
+
   it('has every icon it draws', () => {
     const drawn = ['md-add', 'md-bolt', 'md-close', 'md-keyboard-arrow-down', 'md-keyboard-arrow-up'];
     for (const name of [...drawn, 'md-save', 'md-folder-open', 'md-edit', 'md-delete']) {
       expect(MATERIAL_ICONS[name]).toMatch(/^data:image\/svg\+xml;utf8,<svg .*<path d='[^']+'\/><\/svg>$/);
     }
     for (const name of [
+      'md-play-arrow',
+      'md-stop',
+      'md-delete-sweep',
       'md-remove',
       'md-speed',
       'md-music-note',

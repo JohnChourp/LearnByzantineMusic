@@ -106,6 +106,17 @@ $lesson-ease: cubic-bezier(0.4, 0, 0.2, 1);
   animation: lesson-appear 420ms $lesson-ease var(--appear-delay, 0ms) both;
 }
 
+// `Crossfade`'s way in: what replaces a value fades in, 300 ms.
+@keyframes lesson-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.lesson-fade-in {
+  animation: lesson-fade-in 300ms $lesson-ease;
+}
+
 // `LessonCard`: an elevated card with a brown bar before its title.
 .lesson-card {
   padding: 16px;
@@ -217,7 +228,8 @@ $lesson-ease: cubic-bezier(0.4, 0, 0.2, 1);
 
 @media (prefers-reduced-motion: reduce) {
   .lesson-hero__badge,
-  .lesson-appear {
+  .lesson-appear,
+  .lesson-fade-in {
     animation: none;
   }
 }

@@ -1,0 +1,20 @@
+@let tempoText = 'melody_trainer_tempo_value' | transloco: { args: [bpm()] };
+<h2 class="lbm-title-medium lesson-card__title">{{ 'melody_trainer_tempo_title' | transloco }}</h2>
+<span class="lbm-label-large trim value" data-testid="trainer-tempo-value">{{ tempoText }}</span>
+<ion-range
+  class="lbm-slider slider"
+  data-testid="trainer-tempo-slider"
+  [min]="minBpm"
+  [max]="maxBpm"
+  [step]="1"
+  [value]="bpm()"
+  [disabled]="!enabled()"
+  [attr.aria-label]="'melody_trainer_tempo_title' | transloco"
+  [appRangeValueText]="tempoText"
+  (ionInput)="move($event.detail.value)"
+  (ionChange)="move($event.detail.value)"
+/>
+<div class="lbm-body-small ends">
+  <span>{{ 'melody_trainer_tempo_slow' | transloco }}</span>
+  <span>{{ 'melody_trainer_tempo_fast' | transloco }}</span>
+</div>

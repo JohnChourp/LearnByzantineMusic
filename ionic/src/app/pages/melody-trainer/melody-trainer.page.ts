@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, type OnDestroy, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { IonContent, IonIcon, IonRippleEffect } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -16,7 +16,10 @@ import {
   MIN_LENGTH_BEATS,
   MelodySequence,
   DEFAULT_BPM,
+  MelodyTempo,
+  clampBpm,
 } from '../../logic/trainer/melody-sequence';
+import { planMelody } from '../../logic/trainer/playback-planner';
 import { TIMING_RULES_HELP, beatsLabel } from '../../logic/trainer/trainer-helpers';
 import {
   type TrainerMelody,
@@ -34,6 +37,7 @@ import {
 import { MAX_NOTE_OCTAVE, MIN_NOTE_OCTAVE, TrainerScale } from '../../logic/trainer/trainer-scale';
 import { EightModesPrefs } from '../../modes/eight-modes-prefs';
 import { registerMaterialIcons } from '../../theme/material-icons';
+import { MelodyTrainerPlayer } from '../../trainer/melody-trainer-player';
 import { TrainerPrefs } from '../../trainer/trainer-prefs';
 
 import {
@@ -42,6 +46,8 @@ import {
   TrainerExercisesCardComponent,
 } from './trainer-exercises-card.component';
 import { TrainerScaleCardComponent } from './trainer-scale-card.component';
+import { TrainerTempoCardComponent } from './trainer-tempo-card.component';
+import { TrainerTransportComponent } from './trainer-transport.component';
 
 /** One note row, as the native `TrainerNoteUi` draws it. */
 export interface TrainerNoteRow {
@@ -54,6 +60,8 @@ export interface TrainerNoteRow {
   readonly hasGorgo: boolean;
   readonly lengthChangeable: boolean;
   readonly gorgoToggleable: boolean;
+  /** The note sounding now: the row glows amber. */
+  readonly active: boolean;
 }
 
 /** A row of «Κανόνες χρόνου»: its icon and colours, its title, and what it does with the rules' own numbers. */
@@ -77,8 +85,8 @@ function decimalSeparator(lang: string): string {
  * place follow the rules of `MelodySequence`. Every change is kept at once, as the native autosave, and the melody
  * comes back when the page opens again. «Οι ασκήσεις μου» keeps melodies under a name (`ExerciseBook`). «Ήχος και
  * βάση» puts the melody on a ήχος, at that ήχος's «Μεταφορά βάσης», which is the one the «8 Ήχοι» page keeps and
- * changes with it; a melody opened takes the one its ήχος has now. Its tempo is kept as it was saved, for the next
- * part of the port to show.
+ * changes with it; a melody opened takes the one its ήχος has now. «Αναπαραγωγή» plays the melody at its tempo, the
+ * note sounding lit; while it plays nothing else changes, as the native `isBusy`, and it stops when the page is left.
  */
 @Component({
   selector: 'app-melody-trainer',
@@ -91,15 +99,18 @@ function decimalSeparator(lang: string): string {
     LessonHeroComponent,
     TrainerExercisesCardComponent,
     TrainerScaleCardComponent,
+    TrainerTempoCardComponent,
+    TrainerTransportComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './melody-trainer.page.html',
   styleUrl: './melody-trainer.page.scss',
 })
-export class MelodyTrainerPage {
+export class MelodyTrainerPage implements OnDestroy {
   private readonly prefs = inject(TrainerPrefs);
   private readonly modePrefs = inject(EightModesPrefs);
   private readonly transloco = inject(TranslocoService);
+  private readonly player = inject(MelodyTrainerPlayer);
 
   readonly phthongs = PHTHONG_NAMES;
   readonly maxNotes = MAX_NOTES;
@@ -118,8 +129,14 @@ export class MelodyTrainerPage {
   /** The name in the dialog's field: empty to save, the current name to rename. */
   readonly draft = signal('');
 
-  /** The saved melody's tempo, kept as it is until its card is ported. */
-  private bpm = DEFAULT_BPM;
+  /** The tempo, in χρόνοι a minute. */
+  readonly bpm = signal(DEFAULT_BPM);
+  /** The melody is playing (the native Mode 1). */
+  readonly playing = signal(false);
+  /** The note sounding while it plays, or -1. */
+  readonly activeIndex = signal(-1);
+  /** Something sounds: nothing changes then, as the native `isBusy`. The later modes join it. */
+  readonly busy = computed(() => this.playing());
   /** Each ήχος's «Μεταφορά βάσης» as the «8 Ήχοι» page keeps it, or null when it keeps none yet. */
   private shifts = new Map<string, number | null>();
   /**
@@ -149,10 +166,17 @@ export class MelodyTrainerPage {
       hasGorgo: noteHasGorgo(note),
       lengthChangeable: sequence.canChangeLength(index),
       gorgoToggleable: sequence.canToggleGorgon(index),
+      active: index === this.activeIndex(),
     }));
   });
 
-  readonly canSave = computed(() => this.notes().length > 0 && !this.exercises().isNewerFormat);
+  /** The φθόγγος sounding, for the chip by the total; null when nothing plays. */
+  readonly nowPlaying = computed(() => (this.playing() ? (this.rows()[this.activeIndex()]?.label ?? null) : null));
+  readonly nowPlayingShown = computed(() => {
+    const playing = this.nowPlaying();
+    return playing === null ? [] : [playing];
+  });
+  readonly canSave = computed(() => this.notes().length > 0 && !this.exercises().isNewerFormat && !this.busy());
   readonly rules = computed<TimingRule[]>(() => {
     const beats = (ticks: number): string => beatsLabel(ticks, this.separator());
     const help = TIMING_RULES_HELP;
@@ -188,8 +212,14 @@ export class MelodyTrainerPage {
     ];
   });
 
+  private readonly visibilityChanged = (): void => {
+    // Home, another app, the power button: the melody stops, nothing sounds in the background (the native onPause).
+    if (document.visibilityState === 'hidden') this.stop();
+  };
+
   constructor() {
     registerMaterialIcons();
+    document.addEventListener('visibilitychange', this.visibilityChanged);
     void this.load();
   }
 
@@ -215,19 +245,29 @@ export class MelodyTrainerPage {
   /**
    * Back in front of a page opened over it (the «Ίσο» shortcut or the ison's notification opens «8 Ήχοι» so), which
    * may have moved a ήχος's base or the voice's global shift: as the native `onStart` and `selectScale`, the global
-   * shift is taken on at once, and a ήχος picked or a melody opened takes the base its ήχος has now. The first entry
-   * is `load`'s.
+   * shift is taken on at once, unless something sounds, and a ήχος picked or a melody opened takes the base its ήχος
+   * has now. The first entry is `load`'s.
    */
   ionViewWillEnter(): void {
     if (!this.storeRead) return;
     this.readShifts()
       .then((globalShift) => {
         const scale = this.scale();
-        if (globalShift !== scale.globalShiftMoria) {
+        if (globalShift !== scale.globalShiftMoria && !this.busy()) {
           this.scale.set(new TrainerScale(scale.mode, scale.baseShiftMoria, globalShift));
         }
       })
       .catch((error: unknown) => console.error('The Melody Trainer could not read the bases again.', error));
+  }
+
+  /** Leaving the page stops the melody, as the native onPause. */
+  ionViewWillLeave(): void {
+    this.stop();
+  }
+
+  ngOnDestroy(): void {
+    document.removeEventListener('visibilitychange', this.visibilityChanged);
+    this.stop();
   }
 
   /** Each ήχος's base as «8 Ήχοι» keeps it now, into [shifts]; then the voice's global shift. */
@@ -245,7 +285,7 @@ export class MelodyTrainerPage {
     const mode = melody.scale.mode;
     const live = withLiveShift(melody, mode === null ? null : (this.shifts.get(mode.key) ?? null));
     this.notes.set(live.notes);
-    this.bpm = live.bpm;
+    this.bpm.set(live.bpm);
     this.scale.set(new TrainerScale(mode, live.scale.baseShiftMoria, this.scale().globalShiftMoria));
   }
 
@@ -254,17 +294,18 @@ export class MelodyTrainerPage {
   }
 
   add(name: PhthongName): void {
-    if (!this.canAdd()) return;
+    if (this.busy() || !this.canAdd()) return;
     this.edit([...this.notes(), trainerNote(name, this.octave())]);
   }
 
   changeOctave(step: number): void {
+    if (this.busy()) return;
     this.octave.set(Math.min(MAX_NOTE_OCTAVE, Math.max(MIN_NOTE_OCTAVE, this.octave() + step)));
   }
 
   /** One press of − or +: half a χρόνος, from ½ to 4, except while a γοργόν sets the length. */
   changeLength(index: number, longer: boolean): void {
-    if (!this.sequence().canChangeLength(index)) return;
+    if (this.busy() || !this.sequence().canChangeLength(index)) return;
     const note = this.notes()[index];
     const length = note.baseDurationBeats + (longer ? LENGTH_STEP_BEATS : -LENGTH_STEP_BEATS);
     const bounded = Math.min(MAX_LENGTH_BEATS, Math.max(MIN_LENGTH_BEATS, length));
@@ -272,13 +313,13 @@ export class MelodyTrainerPage {
   }
 
   toggleGorgo(index: number): void {
-    if (!this.sequence().canToggleGorgon(index)) return;
+    if (this.busy() || !this.sequence().canToggleGorgon(index)) return;
     const note = this.notes()[index];
     this.replace(index, noteWithGorgo(note, !noteHasGorgo(note)));
   }
 
   remove(index: number): void {
-    if (index < 0 || index >= this.notes().length) return;
+    if (this.busy() || index < 0 || index >= this.notes().length) return;
     const left = this.notes().filter((_, i) => i !== index);
     // A removal can move a γοργόν onto the first note, where it has no note to share with: it comes off.
     this.edit(new MelodySequence(left).normalised().notes);
@@ -289,6 +330,7 @@ export class MelodyTrainerPage {
    * «Διατονικός» (null), which is always at 0.
    */
   pickScale(mode: Mode | null): void {
+    if (this.busy()) return;
     const shift = mode === null ? BASE_SHIFT_DEFAULT_MORIA : (this.shifts.get(mode.key) ?? BASE_SHIFT_DEFAULT_MORIA);
     this.scale.set(new TrainerScale(mode, shift, this.scale().globalShiftMoria));
     this.autosave();
@@ -298,7 +340,7 @@ export class MelodyTrainerPage {
   moveShift(moria: number): void {
     const mode = this.scale().mode;
     const bounded = clampBaseShift(moria);
-    if (mode === null || bounded === this.scale().baseShiftMoria) return;
+    if (this.busy() || mode === null || bounded === this.scale().baseShiftMoria) return;
     this.shifts.set(mode.key, bounded);
     this.scale.set(new TrainerScale(mode, bounded, this.scale().globalShiftMoria));
     this.modePrefs
@@ -315,6 +357,7 @@ export class MelodyTrainerPage {
 
   /** Opening replaces the melody on screen, so a melody being written is asked about first. */
   requestOpen(name: string): void {
+    if (this.busy()) return;
     if (this.notes().length === 0) {
       this.openExercise(name);
     } else {
@@ -323,16 +366,19 @@ export class MelodyTrainerPage {
   }
 
   requestRename(name: string): void {
+    if (this.busy()) return;
     this.draft.set(name);
     this.dialog.set({ kind: 'rename', name, error: null });
   }
 
   requestDelete(name: string): void {
+    if (this.busy()) return;
     this.dialog.set({ kind: 'delete', name });
   }
 
   /** The dialog's main button. */
   confirmDialog(): void {
+    if (this.busy()) return;
     const dialog = this.dialog();
     switch (dialog?.kind) {
       case 'save':
@@ -359,6 +405,46 @@ export class MelodyTrainerPage {
 
   dismissDialog(): void {
     this.dialog.set(null);
+  }
+
+  /** Moves the tempo, within 30 … 240 χρόνοι a minute, and keeps it with the melody. */
+  changeTempo(value: unknown): void {
+    const bounded = clampBpm(Math.round(Number(value)));
+    if (this.busy() || !Number.isFinite(bounded) || bounded === this.bpm()) return;
+    this.bpm.set(bounded);
+    this.autosave();
+  }
+
+  /** «Αναπαραγωγή»: the melody at its tempo and on its scale, each note lit as it sounds. */
+  play(): void {
+    if (this.busy() || this.notes().length === 0) return;
+    const scale = this.scale();
+    const plan = planMelody(this.sequence(), MelodyTempo.of(this.bpm()), (note) => scale.frequencyHz(note));
+    if (plan.length === 0) return;
+    this.playing.set(true);
+    void this.player.play(
+      plan,
+      (event) => this.activeIndex.set(event.index),
+      () => this.stopped(),
+    );
+  }
+
+  /** «Διακοπή»: the melody stops at once. */
+  stop(): void {
+    if (!this.playing()) return;
+    this.player.stop();
+    this.stopped();
+  }
+
+  /** «Καθαρισμός»: every note goes, at once, as natively. */
+  clear(): void {
+    if (this.busy() || this.notes().length === 0) return;
+    this.edit([]);
+  }
+
+  private stopped(): void {
+    this.playing.set(false);
+    this.activeIndex.set(-1);
   }
 
   private openExercise(name: string): void {
@@ -393,7 +479,7 @@ export class MelodyTrainerPage {
   }
 
   private melody(): TrainerMelody {
-    return trainerMelody(this.notes(), this.bpm, this.scale());
+    return trainerMelody(this.notes(), this.bpm(), this.scale());
   }
 
   /** Writes the melody as the last one, when it changed since the last write. */

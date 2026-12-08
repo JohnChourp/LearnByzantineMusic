@@ -1,0 +1,60 @@
+// The three buttons, on the page's ground, 10 dp apart and each a third of the row, at least 50 dp tall: «Αναπαραγωγή»
+// a filled `Button` on the brown with white content, «Διακοπή» and «Καθαρισμός» `OutlinedButton`s in the brown with
+// its border. Each is a pill 24 dp in, its 20 dp icon 6 dp before a label on one line, cut where it does not fit.
+// Disabled, the content is the primary text at 38 %, the filled one's ground the primary text at 12 % and the
+// outlined ones' border the outline.
+:host {
+  display: flex;
+  gap: 10px;
+}
+
+.trim {
+  margin-block: calc(-1 * var(--lbm-trim));
+}
+
+// Material 3's buttons merge `labelLarge` into the theme's default `bodyLarge`, whose 0.5 sp letter spacing the
+// native `labelLarge` does not replace.
+.button {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 50px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 25px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--lbm-brown);
+  color: var(--lbm-brown);
+  font-family: inherit;
+  font-weight: 500;
+  letter-spacing: 0.03125rem;
+
+  ion-icon {
+    flex: none;
+    font-size: 20px;
+  }
+
+  &:disabled {
+    box-shadow: inset 0 0 0 1px var(--lbm-outline);
+    color: color-mix(in srgb, var(--lbm-text-primary) 38%, transparent);
+  }
+}
+
+.button--filled {
+  box-shadow: none;
+  background: var(--lbm-brown);
+  color: #fff;
+
+  &:disabled {
+    box-shadow: none;
+    background: color-mix(in srgb, var(--lbm-text-primary) 12%, transparent);
+  }
+}
+
+.label {
+  overflow: hidden;
+  white-space: nowrap;
+}
