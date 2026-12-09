@@ -117,6 +117,18 @@ export class MelodyTrainerPlayer {
     schedule(first);
   }
 
+  /**
+   * The ison alone at [isonHz], as «Παραλλαγή με αναμονή» has it: on the same voice and at the same volume as the
+   * loop's, until [stop].
+   */
+  async ison(isonHz: number): Promise<void> {
+    this.stop();
+    const token = this.session;
+    if (!(await this.started(token, () => undefined))) return;
+    this.engine.startTone(SING_ALONG_ISON_VOICE, isonHz, ISON_TIMBRE, this.volumes.ison);
+    this.isonSounding = true;
+  }
+
   /** The loop's levels, 0 … 1 each: the melody's from the next note on, the ison's at once, the click's next. */
   setVolumes(volumes: SingAlongVolumes): void {
     this.volumes = volumes;

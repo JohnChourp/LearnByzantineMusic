@@ -489,3 +489,30 @@ test('a refused microphone is said on the card that asked, and leaves everything
   await expect(page.getByTestId('trainer-practice-switch-combo')).toHaveAttribute('aria-checked', 'false');
   await expect(page.getByTestId('trainer-play')).toBeEnabled();
 });
+
+test('«Παραλλαγή με αναμονή» waits on each note until the voice holds it, then gives its stars and narrows the tolerance', async ({
+  page,
+}) => {
+  await seed(page);
+  // Νη of «Διατονικός» is 220 Hz, Πα 12 μόρια higher.
+  await fakeMicrophone(page, 220);
+  await page.goto('/melody-trainer');
+  await page.getByTestId('trainer-add-NI').click();
+  await page.getByTestId('trainer-add-PA').click();
+
+  await page.getByTestId('trainer-wait-start').click();
+  await expect(page.getByTestId('trainer-note-0')).toHaveClass(/note--matched/);
+  await expect(page.getByTestId('trainer-wait-target')).toHaveText('Ψάλλε: Πα');
+  await expect(page.getByTestId('trainer-wait-guidance')).toHaveText('↑ 12 μόρια πιο ψηλά');
+  await expect(page.getByTestId('trainer-play')).toBeDisabled();
+  await expect(page.getByTestId('trainer-practice-switch-voice')).toBeDisabled();
+
+  await page.evaluate(() => {
+    (window as unknown as { lbmTone: OscillatorNode }).lbmTone.frequency.value = 220 * 2 ** (12 / 72);
+  });
+  await expect(page.getByTestId('trainer-wait-stars')).toHaveText('★★★');
+  await expect(page.getByTestId('trainer-wait-tolerance')).toHaveText('Ανοχή ±2,5 μόρια');
+  await expect(page.locator('.note--matched')).toHaveCount(2);
+  await expect(page.getByTestId('trainer-wait-start')).toHaveText('Ξεκίνα');
+  await expect(page.getByTestId('trainer-play')).toBeEnabled();
+});

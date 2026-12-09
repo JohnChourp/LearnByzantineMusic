@@ -1,0 +1,97 @@
+@let s = state();
+<h2 class="lbm-title-medium lesson-card__title">{{ 'melody_trainer_wait_title' | transloco }}</h2>
+<p class="lbm-body-small secondary">{{ 'melody_trainer_wait_hint' | transloco }}</p>
+<div class="buttons">
+  <button
+    type="button"
+    class="lbm-label-large start ion-activatable"
+    data-testid="trainer-wait-start"
+    [disabled]="!s.running && !s.startEnabled"
+    (click)="s.running ? stop.emit() : start.emit()"
+  >
+    <ion-ripple-effect></ion-ripple-effect>
+    <ion-icon [name]="s.running ? 'md-stop' : 'md-play-arrow'" aria-hidden="true"></ion-icon>
+    <span class="trim">{{ (s.running ? 'melody_trainer_wait_stop' : 'melody_trainer_wait_start') | transloco }}</span>
+  </button>
+  @if (s.running) {
+    <button
+      type="button"
+      class="lbm-label-large skip ion-activatable"
+      data-testid="trainer-wait-skip"
+      (click)="skip.emit()"
+    >
+      <ion-ripple-effect></ion-ripple-effect>
+      <ion-icon name="md-skip-next" aria-hidden="true"></ion-icon>
+      <span class="trim">{{ 'melody_trainer_wait_skip' | transloco }}</span>
+    </button>
+  }
+</div>
+<p class="lbm-label-large trim secondary tolerance" data-testid="trainer-wait-tolerance">
+  {{ 'melody_trainer_wait_tolerance' | transloco: { args: [s.toleranceLabel] } }}
+</p>
+@if (s.status !== null) {
+  <p class="lbm-body-medium trim status" data-testid="trainer-wait-status">{{ s.status | transloco }}</p>
+}
+@if (s.running && s.targetLabel !== null) {
+  <p class="lbm-headline-small target" data-testid="trainer-wait-target">
+    {{ 'melody_trainer_wait_target' | transloco: { args: [s.targetLabel] } }}
+  </p>
+  @if (s.guidance; as guidance) {
+    <p class="lbm-title-medium trim guidance" [class.guidance--on]="s.onTarget" data-testid="trainer-wait-guidance">
+      {{ guidance.key | transloco: { args: guidance.args } }}
+    </p>
+  }
+  <!-- Material 3's `LinearProgressIndicator`: the hold so far, a 4 dp gap, the rest of the track and its stop dot. -->
+  <div
+    class="hold"
+    role="progressbar"
+    data-testid="trainer-wait-hold"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    [attr.aria-valuenow]="percent(s.holdProgress)"
+    [class.hold--started]="s.holdProgress > 0"
+    [style.--hold]="s.holdProgress * 100 + '%'"
+  >
+    <span class="hold__fill"></span>
+  </div>
+  <canvas
+    #trace
+    class="trace"
+    role="img"
+    data-testid="trainer-wait-trace"
+    [attr.aria-label]="'melody_trainer_wait_trace_cd' | transloco: { args: [s.targetLabel] }"
+  ></canvas>
+}
+<!-- The stars of a run that ends are announced, as the native polite live region. -->
+<div aria-live="polite">
+  @if (s.result; as result) {
+    <div class="result" data-testid="trainer-wait-result">
+      <p
+        class="lbm-headline-medium stars"
+        role="img"
+        data-testid="trainer-wait-stars"
+        [attr.aria-label]="'melody_trainer_wait_stars_cd' | transloco: { args: [result.stars] }"
+      >
+        {{ stars(result.stars) }}
+      </p>
+      <p class="lbm-body-medium trim">{{ result.summary.key | transloco: { args: result.summary.args } }}</p>
+      <p class="lbm-body-small secondary">{{ result.nextLevel.key | transloco: { args: result.nextLevel.args } }}</p>
+    </div>
+  }
+</div>
+<div class="ison">
+  <!-- The switch says the label, so it is read once, with whether it is on, as the native merged row. -->
+  <p class="lbm-body-medium trim ison__label" aria-hidden="true">{{ 'melody_trainer_wait_ison' | transloco }}</p>
+  <button
+    type="button"
+    role="switch"
+    class="ison__switch"
+    data-testid="trainer-wait-ison"
+    [attr.aria-checked]="s.isonOn"
+    [attr.aria-label]="'melody_trainer_wait_ison' | transloco"
+    (click)="ison.emit(!s.isonOn)"
+  >
+    <ion-toggle inert aria-hidden="true" [checked]="s.isonOn"></ion-toggle>
+  </button>
+</div>
+<p class="lbm-body-small secondary">{{ 'melody_trainer_wait_ison_hint' | transloco }}</p>

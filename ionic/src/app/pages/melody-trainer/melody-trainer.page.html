@@ -140,6 +140,16 @@
       />
     </section>
 
+    <section class="lesson-card lesson-appear" style="--appear-delay: 405ms" data-testid="trainer-wait-card">
+      <app-trainer-wait-card
+        [state]="waitCard()"
+        (start)="startWait()"
+        (stop)="stopWaitRun()"
+        (skip)="skipWait()"
+        (ison)="changeWaitIson($event)"
+      />
+    </section>
+
     <app-trainer-practice-section
       class="lesson-appear"
       style="--appear-delay: 420ms"
