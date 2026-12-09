@@ -42,8 +42,8 @@ test('a screen of a later subtask looks as native, says «Σύντομα» only 
   // Every lesson has its page now; the practice tools come in later subtasks. The tile carries no label the native
   // one lacks (owner's decision, 2026-12-06).
   await openHome(page);
-  await expect(page.getByTestId('home-tile-calendar')).not.toContainText('Σύντομα');
-  await page.getByTestId('home-tile-calendar').click();
+  await expect(page.getByTestId('home-tile-lectern')).not.toContainText('Σύντομα');
+  await page.getByTestId('home-tile-lectern').click();
   await expect(page.locator('ion-toast')).toContainText('Σύντομα');
   expect(await page.evaluate((key) => localStorage.getItem(key), `${PREFIX}learning_completed_step_ids`)).toBeNull();
   await expect(page.getByTestId('home-path-step')).toHaveText('Βήμα 1 από 9');

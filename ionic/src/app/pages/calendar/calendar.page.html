@@ -1,0 +1,193 @@
+<ion-content class="lesson-page">
+  <app-lesson-hero
+    heading="title_activity_weekly_mode_calendar"
+    subheading="weekly_mode_calendar_subtitle"
+    icon="md-calendar-month"
+  />
+
+  <div class="lesson-column">
+    <app-calendar-month-card
+      class="lesson-appear"
+      style="--appear-delay: 60ms"
+      [monthLabel]="monthLabel()"
+      [monthKey]="monthKey()"
+      [weeks]="weeks()"
+      [selectedDay]="selection().date.day"
+      (previous)="previousMonth()"
+      (next)="nextMonth()"
+      (today)="jumpToToday()"
+      (daySelected)="selectDay($event)"
+      (pickerOpened)="openPicker()"
+    />
+
+    <section class="lesson-card lesson-appear" style="--appear-delay: 120ms" data-testid="calendar-legend">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'weekly_mode_calendar_legend_title' | transloco }}</h2>
+      <div class="legend">
+        <p class="lbm-body-medium trim secondary">{{ 'weekly_mode_calendar_legend_intro' | transloco }}</p>
+        @for (type of legendTypes; track type) {
+        <p class="legend__row">
+          <span class="legend__box"><span class="legend__dot" [attr.data-marker]="type"></span></span>
+          <span class="lbm-body-medium trim">{{ typeKey(type) | transloco }}</span>
+        </p>
+        }
+        <p class="legend__row">
+          <span class="legend__swatch legend__swatch--selected"></span>
+          <span class="lbm-body-medium trim">{{ 'weekly_mode_calendar_legend_selected' | transloco }}</span>
+        </p>
+        <p class="legend__row">
+          <span class="legend__swatch legend__swatch--today"></span>
+          <span class="lbm-body-medium trim">{{ 'weekly_mode_calendar_legend_today' | transloco }}</span>
+        </p>
+      </div>
+    </section>
+
+    <section class="lesson-card lesson-appear" style="--appear-delay: 180ms" data-testid="calendar-tone">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'weekly_mode_calendar_tone_section_title' | transloco }}</h2>
+      <div class="tone">
+        <div class="tone__head">
+          <span class="tone__badge" aria-hidden="true"><ion-icon name="md-music-note"></ion-icon></span>
+          <div class="tone__text">
+            @for (label of [toneLabel()]; track label) {
+            <p class="lbm-title-large trim lesson-fade-in tone__name" data-testid="calendar-tone-name">{{ label }}</p>
+            }
+            <p class="lbm-body-medium trim secondary" data-testid="calendar-week-range">
+              {{ 'weekly_mode_calendar_week_range_template' | transloco: { args: [weekStart(), weekEnd()] } }}
+            </p>
+          </div>
+        </div>
+        <p class="lbm-body-medium trim secondary">{{ 'weekly_mode_calendar_tone_explainer' | transloco }}</p>
+        @if (anastasimatarionModeKey(); as modeKey) {
+        <button
+          type="button"
+          class="outlined-button ion-activatable"
+          data-testid="calendar-open-anastasimatarion"
+          (click)="openAnastasimatarion(modeKey)"
+        >
+          <ion-ripple-effect></ion-ripple-effect>
+          {{ 'weekly_mode_calendar_open_anastasimatarion' | transloco }}
+        </button>
+        }
+      </div>
+    </section>
+
+    <section class="lesson-card lesson-appear" style="--appear-delay: 240ms" data-testid="calendar-celebrations">
+      <h2 class="lbm-title-medium lesson-card__title">
+        {{ 'weekly_mode_calendar_celebration_section_title' | transloco }}
+      </h2>
+      <div class="celebrations">
+        <p class="lbm-title-medium trim" data-testid="calendar-selected-date">{{ selectedDateLabel() }}</p>
+        @if (primaryCelebration(); as primary) {
+        <ng-container [ngTemplateOutlet]="celebrationBlock" [ngTemplateOutletContext]="{ $implicit: primary }" />
+        @if (coverageNotice(); as notice) {
+        <p class="lbm-body-medium notice" data-testid="calendar-coverage-notice">
+          <span class="trim">{{ notice | transloco }}</span>
+        </p>
+        } @if (extraCelebrations().length > 0) {
+        <button
+          type="button"
+          class="extras-toggle ion-activatable"
+          data-testid="calendar-extras-toggle"
+          [attr.aria-expanded]="extrasOpen()"
+          (click)="extrasOpen.set(!extrasOpen())"
+        >
+          <span class="extras-toggle__pill">
+            <ion-ripple-effect></ion-ripple-effect>
+            <ion-icon [name]="extrasOpen() ? 'md-expand-less' : 'md-expand-more'" aria-hidden="true"></ion-icon>
+            <span class="lbm-label-large">
+              {{ extrasOpen() ? ('weekly_mode_calendar_more_entries_hide' | transloco) :
+              ('weekly_mode_calendar_more_entries_show' | transloco: { args: [extraCelebrations().length] }) }}
+            </span>
+          </span>
+        </button>
+        <div class="extras" data-testid="calendar-extras">
+          @if (extrasOpen()) { @for (extra of extraCelebrations(); track $index) {
+          <ng-container [ngTemplateOutlet]="celebrationBlock" [ngTemplateOutletContext]="{ $implicit: extra }" />
+          } }
+        </div>
+        } } @else {
+        <ng-container [ngTemplateOutlet]="loading" />
+        }
+      </div>
+    </section>
+
+    <section class="lesson-card lesson-appear" style="--appear-delay: 300ms" data-testid="calendar-readings">
+      <h2 class="lbm-title-medium lesson-card__title">
+        {{ 'weekly_mode_calendar_readings_section_title' | transloco }}
+      </h2>
+      <div class="readings">
+        @if (repository()) {
+        <ng-container
+          [ngTemplateOutlet]="readingSection"
+          [ngTemplateOutletContext]="{ label: 'weekly_mode_calendar_apostle_label', readings: apostleReadings() }"
+        />
+        <ng-container
+          [ngTemplateOutlet]="readingSection"
+          [ngTemplateOutletContext]="{ label: 'weekly_mode_calendar_gospel_label', readings: gospelReadings() }"
+        />
+        @if (readingsEmpty()) {
+        <p class="lbm-body-medium trim secondary" data-testid="calendar-readings-empty">
+          {{ 'weekly_mode_calendar_readings_empty' | transloco }}
+        </p>
+        } } @else {
+        <ng-container [ngTemplateOutlet]="loading" />
+        }
+      </div>
+    </section>
+  </div>
+
+  <app-month-year-picker
+    [opening]="picker()"
+    [monthNames]="monthNames()"
+    [monthShortNames]="monthShortNames()"
+    (picked)="pickMonth($event)"
+    (dismissed)="picker.set(null)"
+  />
+</ion-content>
+
+<!-- `CelebrationBlock`: a celebration on its kind's colours, under a badge that names the kind. -->
+<ng-template #celebrationBlock let-celebration>
+  <div class="celebration" data-testid="calendar-celebration" [style]="celebration.colours">
+    <p class="lbm-label-large celebration__badge">
+      <span class="trim">{{ celebration.typeKey | transloco }}</span>
+    </p>
+    @if (celebration.title) {
+    <p class="lbm-title-medium trim celebration__title">{{ celebration.title }}</p>
+    } @if (celebration.description) {
+    <p class="lbm-body-medium trim secondary">{{ celebration.description }}</p>
+    }
+  </div>
+</ng-template>
+
+<!-- `ReadingSubsection`: the Apostle's or the Gospel's readings of the day, each a row that opens its text. -->
+<ng-template #readingSection let-label="label" let-readings="readings">
+  <div class="reading-section">
+    <h3 class="lbm-title-medium trim">{{ label | transloco }}</h3>
+    @for (reading of readings; track reading.id) {
+    <button
+      type="button"
+      class="reading"
+      data-testid="calendar-reading"
+      [attr.aria-label]="'weekly_mode_calendar_reading_open_cd' | transloco: { args: [reading.reference] }"
+      (click)="openReading(reading.id)"
+    >
+      <ion-icon class="reading__book" name="md-menu-book" aria-hidden="true"></ion-icon>
+      <span class="lbm-body-medium reading__reference">{{ reading.reference }}</span>
+      <ion-icon class="reading__chevron" name="md-chevron-right" aria-hidden="true"></ion-icon>
+    </button>
+    } @empty {
+    <p class="lbm-body-medium trim secondary">{{ 'weekly_mode_calendar_readings_none_for_kind' | transloco }}</p>
+    }
+  </div>
+</ng-template>
+
+<!-- `DatasetLoading`: shown in a card while the εορτολόγιο is read in the background. -->
+<ng-template #loading>
+  <div
+    class="loading"
+    role="status"
+    data-testid="calendar-loading"
+    [attr.aria-label]="'weekly_mode_calendar_loading' | transloco"
+  >
+    <svg class="loading__ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.75" /></svg>
+  </div>
+</ng-template>

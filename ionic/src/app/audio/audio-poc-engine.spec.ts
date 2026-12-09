@@ -105,6 +105,9 @@ describe('AudioPocEngine.startMic', () => {
 });
 
 describe('AudioPocEngine levels («Ψάλλε μαζί»)', () => {
+  // The specs of a worker share one window: a stubbed `navigator` left here reaches the spec that runs next.
+  afterEach(() => vi.unstubAllGlobals());
+
   it('sends a sounding voice its level', () => {
     const engine = TestBed.inject(AudioPocEngine);
     const posted: unknown[] = [];

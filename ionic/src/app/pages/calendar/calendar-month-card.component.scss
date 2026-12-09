@@ -1,0 +1,231 @@
+// The calendar's first card (`CalendarCard` of `WeeklyModeCalendarScreen.kt`), 1 dp as 1 CSS px. The card itself is
+// the lesson pages' (`src/theme/lesson-parts.scss`). The selected day, today and the dots are on the native XML
+// colours, which have no night value: they are the same in every theme.
+@use '../../../theme/native-colors' as native;
+
+$ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+:host {
+  display: block;
+}
+
+// `MonthNavRow`: ‹, the month, ›, «Σήμερα», 4 dp apart.
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+// Material 3's `IconButton`: 48 dp to touch, a 24 dp icon in the brown.
+.nav__arrow {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--lbm-brown);
+  font-size: 24px;
+  overflow: visible;
+}
+
+// The month: all the room left, at least 48 dp tall, on the primary container. Compose draws the 1 px border over
+// the 12 × 10 dp padding.
+.nav__month {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 48px;
+  padding: 9px 11px;
+  border: 1px solid var(--lbm-outline);
+  border-radius: 12px;
+  background: var(--lbm-primary-container);
+  color: var(--lbm-text-primary);
+  font-family: inherit;
+}
+
+// One line, cut where the room ends, as the native `maxLines = 1`.
+.nav__month-text {
+  flex: none;
+  max-width: 100%;
+  overflow: hidden;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+// The 20 dp arrow gets the room the text leaves, as in the native `Row`: beside a long month it is a few dp wide.
+.nav__month-arrow {
+  flex: 0 1 20px;
+  min-width: 0;
+  height: 20px;
+  color: var(--lbm-text-secondary);
+}
+
+// `TodayPill`: brown, its 18 dp icon 4 dp before the label.
+.nav__today {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--lbm-brown);
+  color: #fff;
+  font-family: inherit;
+  white-space: nowrap;
+
+  ion-icon {
+    font-size: 18px;
+  }
+
+  span {
+    font-weight: 600;
+  }
+}
+
+// `WeekdayHeader`: seven equal columns, 14 dp under the month row; the text trimmed as Compose trims it.
+.weekdays {
+  display: flex;
+  margin-top: 14px;
+  color: var(--lbm-text-secondary);
+  text-align: center;
+
+  span {
+    flex: 1 1 0;
+    margin-block: calc(-1 * var(--lbm-trim));
+    font-weight: 700;
+  }
+}
+
+// The grid, 8 dp under the header. It is cut at its own edges while a month slides in, with 4 px of room for the
+// selected day, which is drawn 6 % larger than its cell.
+.grid-window {
+  margin: 4px -4px -4px;
+  padding: 4px;
+  overflow: hidden;
+}
+
+.grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+// `AnimatedContent`: the new month slides in from its side and fades in, 320 ms.
+@keyframes grid-forward {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+
+@keyframes grid-back {
+  from {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+}
+
+.grid--forward {
+  animation: grid-forward 320ms $ease;
+}
+
+.grid--back {
+  animation: grid-back 320ms $ease;
+}
+
+.week {
+  display: flex;
+  gap: 6px;
+}
+
+// A place with no day: the native `Spacer`.
+.day-gap {
+  flex: 1 1 0;
+}
+
+// `DayCell`: at least 46 dp tall, the number over its 6 dp dot. The colours change in 220 ms; the selected day pops.
+.day {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 46px;
+  padding: 5px 0;
+  border: 1px solid var(--lbm-outline);
+  border-radius: 10px;
+  background: var(--lbm-surface);
+  color: var(--lbm-text-primary);
+  font-family: inherit;
+  transition:
+    background-color 220ms $ease,
+    border-color 220ms $ease,
+    color 220ms $ease,
+    transform 450ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.day__number {
+  margin-block: calc(-1 * var(--lbm-trim));
+}
+
+.day__dot {
+  width: 6px;
+  height: 6px;
+  margin-top: 3px;
+  border-radius: 50%;
+
+  &[data-marker='public_holiday'] {
+    background: native.$calendar-dot-public;
+  }
+
+  &[data-marker='half_holiday'] {
+    background: native.$calendar-dot-half;
+  }
+
+  &[data-marker='religious_observance'] {
+    background: native.$calendar-dot-religious;
+  }
+}
+
+.day--today {
+  border-color: native.$calendar-selected;
+  background: native.$calendar-today-background;
+  color: native.$calendar-today-text;
+}
+
+// After today: a day that is both is drawn selected.
+.day--selected {
+  border-color: native.$calendar-selected;
+  background: native.$calendar-selected;
+  color: #fff;
+  transform: scale(1.06);
+
+  .day__dot[data-marker] {
+    background: #fff;
+  }
+}
+
+.day--today .day__number,
+.day--selected .day__number {
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grid--forward,
+  .grid--back {
+    animation: none;
+  }
+
+  .day {
+    transition: none;
+  }
+}

@@ -1,0 +1,279 @@
+// «Ημερολόγιο Ήχου Εβδομάδας» (`WeeklyModeCalendarScreen.kt`), 1 dp as 1 CSS px. The page, its hero and its cards are
+// the lesson pages' (`src/theme/lesson-parts.scss`); the month card and the picker have their own files.
+@use '../../../theme/native-colors' as native;
+
+// A bare text of the native typography, which Compose trims above and below.
+.trim {
+  display: block;
+  margin-block: calc(-1 * var(--lbm-trim));
+}
+
+.secondary {
+  color: var(--lbm-text-secondary);
+}
+
+.legend,
+.tone,
+.celebrations,
+.extras {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+// `LegendDotRow` and `LegendSwatchRow`: a 20 dp box, 12 dp, the label.
+.legend__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.legend__box {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+}
+
+.legend__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+
+  &[data-marker='public_holiday'] {
+    background: native.$calendar-dot-public;
+  }
+
+  &[data-marker='half_holiday'] {
+    background: native.$calendar-dot-half;
+  }
+
+  &[data-marker='religious_observance'] {
+    background: native.$calendar-dot-religious;
+  }
+}
+
+.legend__swatch {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid native.$calendar-selected;
+  border-radius: 6px;
+}
+
+.legend__swatch--selected {
+  background: native.$calendar-selected;
+}
+
+.legend__swatch--today {
+  background: native.$calendar-today-background;
+}
+
+// `ToneCard`: the note in its 44 dp circle, 12 dp before the tone and its week.
+.tone__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tone__badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--lbm-primary-container);
+  color: var(--lbm-brown);
+  font-size: 24px;
+}
+
+// The tone over its week, with no room between them; a flex column, so the two trims do not collapse into one.
+.tone__text {
+  display: flex;
+  flex-direction: column;
+}
+
+.tone__name {
+  font-weight: 700;
+}
+
+// Material 3's `OutlinedButton` as the home screen draws it: a 40 dp pill inside a 4 dp clear border above and below,
+// the text in `onSurfaceVariant` with the default `bodyLarge`'s 0.5 sp, the border in `outlineVariant`.
+.outlined-button {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 48px;
+  padding: 0 24px;
+  border: solid transparent;
+  border-width: 4px 0;
+  border-radius: 24px;
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--lbm-m3-outline-variant);
+  color: var(--lbm-text-secondary);
+  font: inherit;
+  font-size: var(--lbm-sp-14, 0.875rem);
+  font-weight: 500;
+  letter-spacing: 0.03125rem;
+}
+
+// `CelebrationBlock`: Compose draws the 1 px border over the 12 dp padding.
+.celebration {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 11px;
+  border: 1px solid var(--celebration-border);
+  border-radius: 12px;
+  background: var(--celebration-background);
+}
+
+.celebration__badge {
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--celebration-badge);
+  color: var(--celebration-accent);
+  font-weight: 600;
+}
+
+// `CoverageNotice`: the brown at a tenth.
+.notice {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--lbm-brown) 10%, transparent);
+  color: var(--lbm-text-secondary);
+}
+
+// The `TextButton` that opens the day's other entries: 48 dp to touch, its 40 dp pill 4 dp around the icon and label.
+.extras-toggle {
+  display: grid;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+}
+
+.extras-toggle__pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 58px;
+  min-height: 40px;
+  padding: 0 4px;
+  border-radius: 20px;
+  overflow: hidden;
+  color: var(--lbm-brown);
+
+  ion-icon {
+    font-size: 24px;
+  }
+
+  span {
+    font-weight: 600;
+  }
+}
+
+// `ReadingsCard`: the Apostle, then the Gospel, 14 dp apart; in each the label, then its rows, 8 dp apart.
+.readings {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.reading-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+// `ReadingRow`: no ripple, it shrinks a little while pressed.
+.reading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 11px;
+  border: 1px solid var(--lbm-outline);
+  border-radius: 12px;
+  background: var(--lbm-primary-container);
+  color: var(--lbm-text-primary);
+  font-family: inherit;
+  text-align: start;
+  transition: transform 120ms;
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+.reading__book {
+  flex: none;
+  color: var(--lbm-brown);
+  font-size: 22px;
+}
+
+.reading__reference {
+  flex: 1 1 0;
+  margin-block: calc(-1 * var(--lbm-trim));
+  font-weight: 600;
+}
+
+.reading__chevron {
+  flex: none;
+  color: var(--lbm-text-secondary);
+  font-size: 22px;
+}
+
+// `DatasetLoading`: Material's 24 dp ring, 2.5 dp thick with round ends, in the brown: an arc that grows and shrinks
+// while it turns.
+.loading {
+  display: grid;
+  place-items: center;
+  padding: 12px 0;
+  color: var(--lbm-brown);
+}
+
+.loading__ring {
+  width: 24px;
+  height: 24px;
+  animation: ring-turn 1568ms linear infinite;
+
+  circle {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-width: 2.5;
+    animation: ring-sweep 1333ms cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+}
+
+@keyframes ring-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// The ring is 67.5 px round.
+@keyframes ring-sweep {
+  0% {
+    stroke-dasharray: 0.5px, 106px;
+    stroke-dashoffset: 0;
+  }
+
+  50% {
+    stroke-dasharray: 53px, 106px;
+    stroke-dashoffset: -8px;
+  }
+
+  100% {
+    stroke-dasharray: 53px, 106px;
+    stroke-dashoffset: -66.5px;
+  }
+}

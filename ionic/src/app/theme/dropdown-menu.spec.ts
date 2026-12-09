@@ -69,9 +69,11 @@ describe('visibleWindow', () => {
 });
 
 describe('placeDropdownMenu', () => {
+  // The menu's host is a plain element here. The specs of a worker share one window, and once another spec has
+  // drawn a popover there, `ion-popover` is Ionic's own element, made with a shadow root of its own.
   it('moves the menu above the field once its items turn out taller than the room under it, until it closes', () => {
     const rect = (top: number, height: number) => ({ left: 0, top, width: 280, height }) as DOMRect;
-    const popover = document.createElement('ion-popover');
+    const popover = document.createElement('div');
     const content = document.createElement('div');
     content.className = 'popover-content';
     popover.attachShadow({ mode: 'open' }).append(content);
@@ -109,7 +111,7 @@ describe('placeDropdownMenu', () => {
   });
 
   it('places the menu by its layout size, not by the box its enter animation scales down, so it never covers the field', () => {
-    const popover = document.createElement('ion-popover');
+    const popover = document.createElement('div');
     const content = document.createElement('div');
     content.className = 'popover-content';
     popover.attachShadow({ mode: 'open' }).append(content);

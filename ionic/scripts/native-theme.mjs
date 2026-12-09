@@ -7,8 +7,8 @@
 //   `src/app/theme/drawables.json` lists each one with its density and size in pixels: a `drawable` image is
 //   1 dp per pixel (mdpi), a `drawable-nodpi` one is never scaled.
 // - The font `res/font/noto_sans_byzantine_music.ttf` is copied to `src/assets/fonts/`.
-// - The colours the XML shapes use outside the palette become `src/theme/_native-colors.scss`, and the vector
-//   `ic_arrow_drop_down_24` becomes `src/assets/icons/ic_arrow_drop_down_24.svg`.
+// - The colours the XML shapes and the calendar use outside the palette become `src/theme/_native-colors.scss`,
+//   and the vector `ic_arrow_drop_down_24` becomes `src/assets/icons/ic_arrow_drop_down_24.svg`.
 // - The native `versionName` of `app/build.gradle.kts` becomes `src/app/theme/native-app.json`, for the version the
 //   home's footer shows.
 //
@@ -32,6 +32,16 @@ const fontsDir = join(ionicDir, 'src', 'assets', 'fonts');
 const iconsDir = join(ionicDir, 'src', 'assets', 'icons');
 const nativeColorsFile = join(ionicDir, 'src', 'theme', '_native-colors.scss');
 const VECTORS = ['ic_arrow_drop_down_24'];
+// The calendar's own XML colours (`WeeklyModeCalendarScreen`): the selected day, today and the three dots. They have
+// a light value only, so they are the same in every theme.
+const CALENDAR_COLORS = [
+  ['calendar-selected', 'mode_hard_chromatic_blue'],
+  ['calendar-today-background', 'weekly_calendar_today_background'],
+  ['calendar-today-text', 'weekly_calendar_today_text'],
+  ['calendar-dot-public', 'weekly_calendar_dot_public'],
+  ['calendar-dot-half', 'weekly_calendar_dot_half'],
+  ['calendar-dot-religious', 'weekly_calendar_dot_religious'],
+];
 const FONT = 'noto_sans_byzantine_music.ttf';
 const PALETTES = ['light', 'dark', 'highContrast'];
 const DENSITIES = [
@@ -176,6 +186,10 @@ function main() {
         `$callout-border-light: ${xmlColor(readFileSync(lightColors, 'utf8'), calloutBorder, lightColors)};`,
         `$callout-border-night: ${xmlColor(readFileSync(nightColors, 'utf8'), calloutBorder, nightColors)};`,
         `$search-field-stroke: ${shapeStroke(readFileSync(spinner, 'utf8'), spinner)};`,
+        '// The colours of the calendar itself, the same in every theme (src/app/pages/calendar).',
+        ...CALENDAR_COLORS.map(
+          ([name, color]) => `$${name}: ${xmlColor(readFileSync(lightColors, 'utf8'), color, lightColors)};`,
+        ),
         '',
       ].join('\n'),
     ),

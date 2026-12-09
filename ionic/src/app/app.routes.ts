@@ -73,6 +73,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/practice-history/practice-history.page').then((m) => m.PracticeHistoryPage),
   },
   {
+    // «Ημερολόγιο Ήχου Εβδομάδας» (ClickUp 1amndjntq9d).
+    path: 'calendar',
+    loadComponent: () => import('./pages/calendar/calendar.page').then((m) => m.CalendarPage),
+  },
+  {
     // The look of subtask 04 (ClickUp 1amndjntq98) in one page, to set beside the native app.
     path: 'showcase',
     loadComponent: () => import('./pages/showcase/showcase.page').then((m) => m.ShowcasePage),
