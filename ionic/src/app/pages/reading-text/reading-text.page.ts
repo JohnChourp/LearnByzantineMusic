@@ -26,7 +26,7 @@ import type { CalendarRepository } from '../../logic/calendar/celebrations';
 export class ReadingTextPage {
   private readonly dataset = inject(CalendarDataset);
 
-  /** The native extras `reading_id` and `reading_date` (ISO). */
+  /** The query's `?id=` and `?date=` (ISO), in place of the native extras `reading_id` and `reading_date`. */
   readonly id = input<string>();
   readonly date = input<string>();
 

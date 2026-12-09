@@ -205,28 +205,30 @@ test('a week with no tone names its period and has no «Αναστάσιμα τ�
   await expect(page.getByTestId('calendar-open-anastasimatarion')).toBeVisible();
 });
 
-test('a reading opens its text on the ancient, Νεοελληνικά swaps it, and back returns to the same day', async ({
+test('a reading opens its text on the ancient, Νεοελληνικά swaps it, and back returns to the chosen day', async ({
   page,
 }) => {
   await open(page);
+  // Not today: back must find the calendar still on the day the reading came from.
+  await page.getByTestId('calendar-day-26').click();
 
   await page.getByTestId('calendar-reading').first().click();
-  await expect(page).toHaveURL(/\/calendar\/reading\?id=2026-12-09-apostle-1&date=2026-12-09$/);
+  await expect(page).toHaveURL(/\/calendar\/reading\?id=2026-12-26-apostle-1&date=2026-12-26$/);
   // The calendar stays under it, as the native activity below.
   const reading = page.locator('app-reading-text');
   await expect(reading.getByTestId('lesson-title')).toHaveText('Κείμενο αναγνώσματος');
-  await expect(reading.getByTestId('reading-reference')).toHaveText('ΠΡΟΣ ΓΑΛΑΤΑΣ Δ´ 22 - 27');
+  await expect(reading.getByTestId('reading-reference')).toHaveText("ΠΡΟΣ ΤΙΜΟΘΕΟΝ Α' Ϛ´ 11 - 16");
   await expect(reading.getByTestId('reading-mode-ancient')).toHaveAttribute('aria-pressed', 'true');
   await expect
     .poll(() => shown(reading.getByTestId('reading-text')))
-    .toContain('22 γέγραπται γὰρ ὅτι Ἀβραὰμ δύο υἱοὺς ἔσχεν'.normalize('NFC'));
+    .toContain('11 Σὺ δέ, ὦ ἄνθρωπε τοῦ Θεοῦ, ταῦτα φεῦγε'.normalize('NFC'));
 
   await reading.getByTestId('reading-mode-modern').click();
   await expect(reading.getByTestId('reading-mode-modern')).toHaveAttribute('aria-pressed', 'true');
   await expect(reading.getByTestId('reading-mode-ancient')).toHaveAttribute('aria-pressed', 'false');
   await expect
     .poll(() => shown(reading.getByTestId('reading-text')))
-    .toContain('22 Διότι εκεί έχει γραφή, ότι ο Αβραάμ'.normalize('NFC'));
+    .toContain('11 Συ δε, ω άνθρωπε του Θεού'.normalize('NFC'));
 
   for (const testId of ['reading-mode-ancient', 'reading-mode-modern', 'lesson-back']) {
     const box = await reading.getByTestId(testId).boundingBox();
@@ -235,7 +237,8 @@ test('a reading opens its text on the ancient, Νεοελληνικά swaps it, 
 
   await reading.getByTestId('lesson-back').click();
   await expect(page).toHaveURL(/\/calendar$/);
-  await expect(page.getByTestId('calendar-day-9')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('calendar-day-26')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('calendar-day-9')).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('a reading opened on its own reads the εορτολόγιο, and keeps the passage’s line breaks', async ({ page }) => {
