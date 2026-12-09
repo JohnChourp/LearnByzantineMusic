@@ -23,6 +23,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(TouchTonePlayerPlugin.class);
         registerPlugin(AudioRoutePlugin.class);
         registerPlugin(BackgroundIsonPlugin.class);
+        registerPlugin(PracticeReminderPlugin.class);
         registerPlugin(AppShortcutsPlugin.class);
         keepNavigationBarIconsFree();
         super.onCreate(savedInstanceState);

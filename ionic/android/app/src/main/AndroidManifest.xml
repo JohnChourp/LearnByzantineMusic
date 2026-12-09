@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Gate subtask 02 (ClickUp 1amndjntq96): the microphone for getUserMedia in the WebView (pitch
          detection and the loopback timings), and the native ison, a foreground service of type
@@ -11,6 +12,9 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- The recorder (ClickUp 1amndjntq9a): RecordingService keeps a recording going with the screen off. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <!-- The daily practice reminder (ClickUp 1amndjntq9c, PR 9) comes near its time, as the native WorkManager one:
+         @capacitor/local-notifications asks for exact alarms, which the native app never did. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
 
     <!-- «Άνοιγμα σε άλλη εφαρμογή» (ClickUp 1amndjntq9a, PR 4a): the apps that view audio are visible from Android 11,
          so the recording is offered to the chooser only when one of them can take it. -->

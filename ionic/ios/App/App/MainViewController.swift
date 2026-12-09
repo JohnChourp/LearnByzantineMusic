@@ -16,5 +16,6 @@ class MainViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(AudioRoutePlugin())
         bridge?.registerPluginInstance(BackgroundIsonPlugin())
         bridge?.registerPluginInstance(AppShortcutsPlugin())
+        bridge?.registerPluginInstance(PracticeReminderPlugin())
     }
 }

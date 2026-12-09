@@ -1,14 +1,25 @@
-import { ChangeDetectionStrategy, Component, type OnDestroy, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  type ElementRef,
+  type OnDestroy,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { App } from '@capacitor/app';
 import type { PluginListenerHandle } from '@capacitor/core';
-import { IonContent } from '@ionic/angular';
+import { IonContent, IonRippleEffect, IonToggle } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 
 import { LessonHeroComponent } from '../../lessons/lesson-hero.component';
 import type { LocalDate } from '../../logic/calendar/local-date';
+import type { ReminderTime } from '../../logic/practice/practice-reminder-policy';
 import { type PracticeSummary, weekDaysPractised, weekTotalMinutes } from '../../logic/practice/practice-summary';
 import { PracticeLogStore } from '../../practice/practice-log-store';
+import { PracticeReminders } from '../../practice/practice-reminders';
 import { registerMaterialIcons } from '../../theme/material-icons';
 
 /** The native `BAR_MAX_HEIGHT_DP`: the tallest bar of the week. */
@@ -22,9 +33,20 @@ export interface PracticeBar {
   readonly height: number;
 }
 
+/** The reminder card's state, as the native `PracticeHistoryUi` has it. */
+export interface ReminderCard {
+  readonly enabled: boolean;
+  readonly time: ReminderTime;
+  /** The phone's clock format; undefined in a browser, where the language decides. */
+  readonly is24Hour: boolean | undefined;
+  /** Notifications refused: the card says so while the reminder is on. */
+  readonly blocked: boolean;
+}
+
 /**
  * «Ιστορικό εξάσκησης», ported from the native `PracticeHistoryActivity` (ClickUp 1amndjntq9c): the streak, the best
- * streak and the last seven days as bars of minutes. The reminder card comes with the reminder itself.
+ * streak, the last seven days as bars of minutes, and the reminder (PR 9). Its time is picked in the phone's own
+ * time picker, as the native `TimePickerDialog`.
  *
  * Read again on every entry and every return to the app, as the native `onResume`: a session completed elsewhere has
  * to show.
@@ -32,13 +54,15 @@ export interface PracticeBar {
 @Component({
   selector: 'app-practice-history',
   standalone: true,
-  imports: [IonContent, TranslocoPipe, LessonHeroComponent],
+  imports: [IonContent, IonRippleEffect, IonToggle, TranslocoPipe, LessonHeroComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './practice-history.page.html',
   styleUrl: './practice-history.page.scss',
 })
 export class PracticeHistoryPage implements OnDestroy {
   private readonly store = inject(PracticeLogStore);
+  private readonly reminders = inject(PracticeReminders);
+  private readonly timeInput = viewChild<ElementRef<HTMLInputElement>>('timeInput');
   private readonly transloco = inject(TranslocoService);
   private readonly language = toSignal(this.transloco.langChanges$, { initialValue: this.transloco.getActiveLang() });
   private readonly resume: Promise<PluginListenerHandle | null>;
@@ -59,6 +83,20 @@ export class PracticeHistoryPage implements OnDestroy {
     }));
   });
 
+  /** Null until the first read; a read that fails keeps what is shown. */
+  readonly reminder = signal<ReminderCard | null>(null);
+
+  readonly timeLabel = computed(() => {
+    const card = this.reminder();
+    return card === null ? '' : formatReminderTime(card.time, this.language(), card.is24Hour);
+  });
+
+  /** The time as the picker reads it: `HH:mm`. */
+  readonly timeValue = computed(() => {
+    const time = this.reminder()?.time;
+    return time === undefined ? '' : `${pad(time.hour)}:${pad(time.minute)}`;
+  });
+
   readonly weekDays = computed(() => weekDaysPractised(this.summary()?.week ?? []));
   readonly weekMinutes = computed(() => weekTotalMinutes(this.summary()?.week ?? []));
 
@@ -77,12 +115,96 @@ export class PracticeHistoryPage implements OnDestroy {
   }
 
   async refresh(): Promise<void> {
+    await Promise.all([this.refreshSummary(), this.refreshReminder()]);
+  }
+
+  /** As the native switch; the card is read again after the permission's answer. */
+  async setReminder(on: boolean): Promise<void> {
+    this.reminder.update((card) => card && { ...card, enabled: on });
+    try {
+      await this.reminders.setEnabled(on);
+    } catch (error) {
+      console.error('The practice reminder could not be saved.', error);
+    }
+    await this.refreshReminder();
+  }
+
+  /** Opens the phone's time picker; where `showPicker` is missing, a tap on the input does it. */
+  pickTime(): void {
+    const input = this.timeInput()?.nativeElement;
+    if (input === undefined) return;
+    // iOS's WebView has `showPicker()` but opens nothing from it: its time wheel opens when the tap focuses the input.
+    if (this.reminders.platform === 'ios') {
+      input.focus();
+      return;
+    }
+    try {
+      input.showPicker();
+    } catch {
+      input.focus();
+      input.click();
+    }
+  }
+
+  async timePicked(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const [hour, minute] = input.value.split(':').map(Number);
+    if (!Number.isInteger(hour) || !Number.isInteger(minute)) {
+      // The WebView's picker can clear the time: the reminder keeps its own, and the picker opens on it again.
+      input.value = this.timeValue();
+      return;
+    }
+    try {
+      await this.reminders.setTime({ hour, minute });
+    } catch (error) {
+      console.error('The practice reminder could not be saved.', error);
+    }
+    await this.refreshReminder();
+  }
+
+  openNotificationSettings(): void {
+    this.reminders.openNotificationSettings();
+  }
+
+  private async refreshSummary(): Promise<void> {
     try {
       this.summary.set(await this.store.summary());
     } catch (error) {
       console.error('The practice history could not be read.', error);
     }
   }
+
+  private async refreshReminder(): Promise<void> {
+    try {
+      const [enabled, time, canShow, is24Hour] = await Promise.all([
+        this.reminders.enabled(),
+        this.reminders.time(),
+        this.reminders.canShow(),
+        this.reminders.is24Hour(),
+      ]);
+      this.reminder.set({ enabled, time, is24Hour, blocked: !canShow });
+    } catch (error) {
+      console.error('The practice reminder could not be read.', error);
+    }
+  }
+}
+
+/**
+ * [time] as the native `formatTime`: `HH:mm` on a 24-hour phone, else `h:mm a`, in [language]. In a browser
+ * ([is24Hour] undefined), as the language writes times.
+ */
+export function formatReminderTime(time: ReminderTime, language: string, is24Hour: boolean | undefined): string {
+  const options: Intl.DateTimeFormatOptions = {
+    hour: is24Hour === true ? '2-digit' : 'numeric',
+    minute: '2-digit',
+    timeZone: 'UTC',
+  };
+  if (is24Hour !== undefined) options.hourCycle = is24Hour ? 'h23' : 'h12';
+  return new Intl.DateTimeFormat(language, options).format(Date.UTC(2000, 0, 1, time.hour, time.minute));
+}
+
+function pad(value: number): string {
+  return String(value).padStart(2, '0');
 }
 
 /** The name of [date]'s day, as the native `DayOfWeek.getDisplayName`, in [language]. */

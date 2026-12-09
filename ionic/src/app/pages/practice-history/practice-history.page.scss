@@ -69,6 +69,89 @@
   text-align: center;
 }
 
+// The reminder card's lines, 8 dp apart, as the native `Column(spacedBy(8.dp))`.
+.reminder {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+
+  > :not(.text-button) {
+    align-self: stretch;
+  }
+}
+
+// The native `Row(toggleable)`: its label takes all the room left, right up to the switch at the end.
+.reminder__switch {
+  display: block;
+
+  &::part(label) {
+    margin-inline-end: 0;
+  }
+}
+
+.reminder__label {
+  display: block;
+  color: var(--lbm-text-primary);
+  white-space: normal;
+}
+
+// The time, and «Αλλαγή ώρας» at the end of its row.
+.reminder__time {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  > p {
+    flex: 1 1 0;
+    color: var(--lbm-text-primary);
+  }
+}
+
+// The phone's own time picker opens from this input; it is never seen.
+.reminder__input {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+// Material 3's `TextButton`: at least 48 px to touch, its 40 px pill in the brown, 12 dp at each side of the label.
+// `labelLarge` (14 sp on 18 sp) merged into the theme's `bodyLarge`, as on «Πεντάλεπτο της ημέρας».
+.text-button {
+  display: grid;
+  align-items: center;
+  flex: none;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: var(--lbm-sp-14, 0.875rem);
+  font-weight: 500;
+  line-height: var(--lbm-sp-18, 1.125rem);
+  letter-spacing: 0.03125rem;
+  text-align: start;
+}
+
+.text-button__pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  overflow: hidden;
+  color: var(--lbm-brown);
+}
+
 // What a screen reader reads for a bar, as the native `contentDescription`; not drawn.
 .sr-only {
   position: absolute;

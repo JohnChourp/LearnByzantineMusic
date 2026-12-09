@@ -17,6 +17,7 @@ import {
 } from '../../logic/practice/daily-session';
 import type { PracticeSummary } from '../../logic/practice/practice-summary';
 import { PracticeLogStore } from '../../practice/practice-log-store';
+import { PracticeReminders } from '../../practice/practice-reminders';
 
 /** What a step's card says, as string keys: its title, its text and the argument of that text, and its button. */
 export interface StepCardText {
@@ -94,6 +95,7 @@ export function stepCardText(step: PracticeStep): StepCardText {
 })
 export class DailyPracticePage {
   private readonly store = inject(PracticeLogStore);
+  private readonly reminders = inject(PracticeReminders);
   private readonly progress = inject(LearningProgress);
   private readonly nav = inject(NavController);
   private readonly outlet = inject(IonRouterOutlet, { optional: true });
@@ -175,6 +177,8 @@ export class DailyPracticePage {
         this.completing = true;
         try {
           this.result.set(await this.store.recordCompletedSession(this.startedAt));
+          // Today is practised: its reminder goes, and tomorrow's names the new streak.
+          void this.reminders.plan();
         } catch (error) {
           // Not recorded: the step stays, and the next press tries again.
           console.error('The practice session could not be recorded.', error);

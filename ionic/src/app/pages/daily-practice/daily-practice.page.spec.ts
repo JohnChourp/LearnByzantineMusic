@@ -10,6 +10,7 @@ import { toneAnnouncementNow } from '../../logic/calendar/tone-announcement';
 import { LEARNING_PATH_STEP_IDS } from '../../logic/learning/learning-path';
 import { modeOfToneIndex } from '../../logic/music/mode';
 import { PRACTICE_LOG_KEY, PracticeLogStore } from '../../practice/practice-log-store';
+import { PracticeReminders } from '../../practice/practice-reminders';
 import type { KeyValueStore } from '../../settings/app-language';
 
 import { DailyPracticePage } from './daily-practice.page';
@@ -27,6 +28,7 @@ describe('DailyPracticePage (native DailyPracticeActivity, DailyPracticeScreen)'
   let data: Record<string, string>;
   /** The keys written, in order. */
   let writes: string[];
+  let plan: ReturnType<typeof vi.spyOn>;
   let nav: {
     navigateForward: ReturnType<typeof vi.fn>;
     back: ReturnType<typeof vi.fn>;
@@ -55,6 +57,7 @@ describe('DailyPracticePage (native DailyPracticeActivity, DailyPracticeScreen)'
     };
     TestBed.inject(PracticeLogStore).useStore(store);
     TestBed.inject(LearningProgress).useStore(store);
+    plan = vi.spyOn(TestBed.inject(PracticeReminders), 'plan').mockResolvedValue();
     fixture = TestBed.createComponent(DailyPracticePage);
     page = fixture.componentInstance;
     await settle();
@@ -183,6 +186,8 @@ describe('DailyPracticePage (native DailyPracticeActivity, DailyPracticeScreen)'
     expect(data[PRACTICE_LOG_KEY]).toBe(before.replace(']}', ',{"date":"2026-12-09","sessions":1,"minutes":3}]}'));
     // The second press, while the first is still writing, records nothing more.
     expect(writes).toEqual([PRACTICE_LOG_KEY]);
+    // Today is practised: the reminders are set again, without today's.
+    expect(plan).toHaveBeenCalledOnce();
     expect(text('daily-result')).toContain('Μπράβο — η σημερινή εξάσκηση μετρά.');
     expect(text('daily-streak')).toBe('Συνέχεια ημερών: 2');
     expect(element('daily-step')).toBeNull();
@@ -202,6 +207,7 @@ describe('DailyPracticePage (native DailyPracticeActivity, DailyPracticeScreen)'
     await press('daily-end');
     expect(nav.navigateRoot).toHaveBeenCalledTimes(1);
     expect(data[PRACTICE_LOG_KEY]).toBeUndefined();
+    expect(plan).not.toHaveBeenCalled();
 
     await press('daily-next');
     await press('daily-next');
@@ -229,6 +235,7 @@ describe('DailyPracticePage (native DailyPracticeActivity, DailyPracticeScreen)'
     expect(error).toHaveBeenCalledWith('The practice session could not be recorded.', expect.any(Error));
     expect(element('daily-result')).toBeNull();
     expect(text('daily-counter')).toBe('Βήμα 4 από 4 · 1′');
+    expect(plan).not.toHaveBeenCalled();
 
     fail = false;
     await press('daily-next');

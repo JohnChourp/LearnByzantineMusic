@@ -5,10 +5,11 @@ import { firstValueFrom } from 'rxjs';
 
 import { provideAppTransloco } from '../../i18n/transloco';
 import { PRACTICE_LOG_KEY, PracticeLogStore } from '../../practice/practice-log-store';
+import { PracticeReminders, REMINDER_ENABLED_KEY, REMINDER_MINUTE_KEY } from '../../practice/practice-reminders';
 import type { KeyValueStore } from '../../settings/app-language';
 import { MATERIAL_ICONS } from '../../theme/material-icons';
 
-import { PracticeHistoryPage } from './practice-history.page';
+import { PracticeHistoryPage, formatReminderTime } from './practice-history.page';
 
 /** Wednesday 9 December 2026, at noon on the test's clock. */
 const TODAY = new Date(2026, 11, 9, 12, 0).getTime();
@@ -245,5 +246,232 @@ describe('PracticeHistoryPage (native PracticeHistoryActivity, PracticeHistorySc
         "2.51-1.93 0-1.1-.9-2-2-2z'/><path d='m15 9 .94-2.07L18 6l-2.06-.93L15 3l-.92 2.07L12 6l2.08.93zM3.5 11 4 " +
         "9l2-.5L4 8l-.5-2L3 8l-2 .5L3 9z'/></svg>",
     );
+  });
+});
+
+/** The native reminder card of `PracticeHistoryScreen` and its handlers in `PracticeHistoryActivity` (PR 9). */
+describe('PracticeHistoryPage reminder card', () => {
+  let fixture: ComponentFixture<PracticeHistoryPage>;
+  let page: PracticeHistoryPage;
+  let reminders: PracticeReminders;
+  let settings: Record<string, string>;
+  let canShow: boolean;
+  let is24Hour: boolean | undefined;
+
+  async function open(values: Record<string, string> = {}, lang = 'el'): Promise<void> {
+    settings = { ...values };
+    TestBed.configureTestingModule({
+      imports: [PracticeHistoryPage],
+      providers: [provideAppTransloco(), { provide: NavController, useValue: { back: vi.fn() } }],
+    });
+    const transloco = TestBed.inject(TranslocoService);
+    await firstValueFrom(transloco.load(lang));
+    transloco.setActiveLang(lang);
+    TestBed.inject(PracticeLogStore).useStore({
+      get: () => Promise.resolve({ value: null }),
+      set: () => Promise.resolve(),
+    });
+    reminders = TestBed.inject(PracticeReminders);
+    const store: KeyValueStore = {
+      get: ({ key }) => Promise.resolve({ value: key in settings ? settings[key] : null }),
+      set: ({ key, value }) => {
+        settings[key] = value;
+        return Promise.resolve();
+      },
+    };
+    reminders.useStores(store, { get: () => Promise.resolve({ value: null }), set: () => Promise.resolve() });
+    vi.spyOn(reminders, 'canShow').mockImplementation(() => Promise.resolve(canShow));
+    vi.spyOn(reminders, 'is24Hour').mockImplementation(() => Promise.resolve(is24Hour));
+    vi.spyOn(reminders, 'plan').mockResolvedValue();
+    fixture = TestBed.createComponent(PracticeHistoryPage);
+    page = fixture.componentInstance;
+    page.ionViewWillEnter();
+    await settle();
+  }
+
+  async function settle(): Promise<void> {
+    await new Promise((resolve) => setTimeout(resolve));
+    fixture.detectChanges();
+  }
+
+  function el<T extends HTMLElement = HTMLElement>(testId: string): T | null {
+    return (fixture.nativeElement as HTMLElement).querySelector<T>(`[data-testid="${testId}"]`);
+  }
+
+  function text(testId: string): string {
+    return el(testId)?.textContent?.trim().replace(/\s+/g, ' ') ?? '';
+  }
+
+  beforeEach(() => {
+    canShow = true;
+    is24Hour = undefined;
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('shows the switch off, the time 19:00 and the note, as the native card first does', async () => {
+    await open();
+
+    expect(text('history-reminder')).toContain('Υπενθύμιση');
+    expect(text('history-reminder-switch')).toBe('Υπενθύμισέ μου αν δεν έχω εξασκηθεί');
+    expect(el<HTMLIonToggleElement>('history-reminder-switch')!.checked).toBe(false);
+    expect(text('history-reminder-time')).toBe('Ώρα: 7:00 μ.μ.');
+    expect(text('history-reminder-change')).toBe('Αλλαγή ώρας');
+    expect(el<HTMLInputElement>('history-reminder-input')!.value).toBe('19:00');
+    expect(text('history-reminder-note')).toBe(
+      'Κοντά σε αυτή την ώρα, και μόνο αν δεν έχεις ολοκληρώσει ακόμη το πεντάλεπτο της ημέρας.',
+    );
+    expect(el('history-reminder-blocked')).toBeNull();
+    expect(el('history-reminder-settings')).toBeNull();
+  });
+
+  it('writes the stored time as the phone does: in 24 hours, else with π.μ./μ.μ., in the language shown', async () => {
+    await open({ [REMINDER_ENABLED_KEY]: 'true', [REMINDER_MINUTE_KEY]: '1305' });
+    expect(el<HTMLIonToggleElement>('history-reminder-switch')!.checked).toBe(true);
+    expect(text('history-reminder-time')).toBe('Ώρα: 9:45 μ.μ.');
+    expect(el<HTMLInputElement>('history-reminder-input')!.value).toBe('21:45');
+
+    is24Hour = true;
+    settings[REMINDER_MINUTE_KEY] = '425';
+    page.ionViewWillEnter();
+    await settle();
+    expect(text('history-reminder-time')).toBe('Ώρα: 07:05');
+
+    is24Hour = false;
+    page.ionViewWillEnter();
+    await settle();
+    expect(text('history-reminder-time')).toBe('Ώρα: 7:05 π.μ.');
+  });
+
+  it('formats times as the native formatTime', () => {
+    const at = { hour: 19, minute: 0 };
+    expect(formatReminderTime(at, 'el', false)).toBe('7:00 μ.μ.');
+    expect(formatReminderTime(at, 'en', false)).toBe('7:00 PM');
+    expect(formatReminderTime(at, 'el', true)).toBe('19:00');
+    expect(formatReminderTime({ hour: 0, minute: 5 }, 'en', true)).toBe('00:05');
+    expect(formatReminderTime({ hour: 0, minute: 5 }, 'en', false)).toBe('12:05 AM');
+  });
+
+  it('says why a reminder that is on cannot show, and opens the notification settings', async () => {
+    canShow = false;
+    await open();
+    expect(el('history-reminder-blocked')).toBeNull();
+
+    settings[REMINDER_ENABLED_KEY] = 'true';
+    page.ionViewWillEnter();
+    await settle();
+    expect(text('history-reminder-blocked')).toBe(
+      'Οι ειδοποιήσεις της εφαρμογής είναι κλειστές, οπότε η υπενθύμιση δεν θα φαίνεται.',
+    );
+    const open$ = vi.spyOn(reminders, 'openNotificationSettings').mockImplementation(() => undefined);
+    el('history-reminder-settings')!.click();
+    expect(open$).toHaveBeenCalledOnce();
+    expect(text('history-reminder-settings')).toBe('Ρυθμίσεις ειδοποιήσεων');
+  });
+
+  it('switching on stores it, then reads the card again after the permission’s answer', async () => {
+    await open();
+    canShow = false;
+    const setEnabled = vi.spyOn(reminders, 'setEnabled');
+
+    el('history-reminder-switch')!.dispatchEvent(new CustomEvent('ionChange', { detail: { checked: true } }));
+    await settle();
+
+    expect(setEnabled).toHaveBeenCalledWith(true);
+    expect(settings[REMINDER_ENABLED_KEY]).toBe('true');
+    expect(el('history-reminder-blocked')).not.toBeNull();
+
+    el('history-reminder-switch')!.dispatchEvent(new CustomEvent('ionChange', { detail: { checked: false } }));
+    await settle();
+    expect(settings[REMINDER_ENABLED_KEY]).toBe('false');
+    expect(el('history-reminder-blocked')).toBeNull();
+  });
+
+  it('the switch shows its new state at once, while the prompt and the save are still running', async () => {
+    await open();
+    let saved!: () => void;
+    vi.spyOn(reminders, 'setEnabled').mockImplementation(() => new Promise<void>((resolve) => (saved = resolve)));
+
+    el('history-reminder-switch')!.dispatchEvent(new CustomEvent('ionChange', { detail: { checked: true } }));
+    fixture.detectChanges();
+
+    expect(page.reminder()?.enabled).toBe(true);
+    expect(el<HTMLIonToggleElement>('history-reminder-switch')!.checked).toBe(true);
+    saved();
+    await settle();
+  });
+
+  it('a switch that cannot be saved is logged, and the card shows what is stored', async () => {
+    await open();
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(reminders, 'setEnabled').mockRejectedValue(new Error('full'));
+
+    await page.setReminder(true);
+    fixture.detectChanges();
+
+    expect(error).toHaveBeenCalledWith('The practice reminder could not be saved.', expect.any(Error));
+    expect(el<HTMLIonToggleElement>('history-reminder-switch')!.checked).toBe(false);
+  });
+
+  it('opens the phone’s time picker from «Αλλαγή ώρας», and a picked time is stored and shown', async () => {
+    await open();
+    const input = el<HTMLInputElement>('history-reminder-input')!;
+    const showPicker = vi.fn();
+    input.showPicker = showPicker;
+
+    el('history-reminder-change')!.click();
+    expect(showPicker).toHaveBeenCalledOnce();
+
+    input.value = '06:30';
+    input.dispatchEvent(new Event('change'));
+    await settle();
+    expect(settings[REMINDER_MINUTE_KEY]).toBe('390');
+    expect(text('history-reminder-time')).toBe('Ώρα: 6:30 π.μ.');
+    expect(input.value).toBe('06:30');
+  });
+
+  it('where showPicker fails, a tap on the input opens it', async () => {
+    await open();
+    const input = el<HTMLInputElement>('history-reminder-input')!;
+    input.showPicker = () => {
+      throw new DOMException('not allowed', 'NotAllowedError');
+    };
+    const click = vi.spyOn(input, 'click');
+    const focus = vi.spyOn(input, 'focus');
+
+    page.pickTime();
+
+    expect(focus).toHaveBeenCalledOnce();
+    expect(click).toHaveBeenCalledOnce();
+  });
+
+  it('on iOS, whose showPicker opens nothing, «Αλλαγή ώρας» focuses the input, which opens the time wheel', async () => {
+    await open();
+    reminders.platform = 'ios';
+    const input = el<HTMLInputElement>('history-reminder-input')!;
+    const showPicker = vi.fn();
+    input.showPicker = showPicker;
+    const focus = vi.spyOn(input, 'focus');
+
+    el('history-reminder-change')!.click();
+
+    expect(focus).toHaveBeenCalledOnce();
+    expect(showPicker).not.toHaveBeenCalled();
+  });
+
+  it('a cleared time keeps the reminder’s own, and the picker opens on it again', async () => {
+    await open({ [REMINDER_MINUTE_KEY]: '1305' });
+    const setTime = vi.spyOn(reminders, 'setTime');
+    const input = el<HTMLInputElement>('history-reminder-input')!;
+
+    input.value = '';
+    input.dispatchEvent(new Event('change'));
+    await settle();
+
+    expect(setTime).not.toHaveBeenCalled();
+    expect(input.value).toBe('21:45');
+    expect(text('history-reminder-time')).toBe('Ώρα: 9:45 μ.μ.');
   });
 });
