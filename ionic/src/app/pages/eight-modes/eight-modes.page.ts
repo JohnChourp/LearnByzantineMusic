@@ -135,6 +135,11 @@ export class EightModesPage implements OnDestroy {
    * and the launcher shortcut «Ίσο» gives [ISON_AT_BASE], the base of the mode shown.
    */
   readonly ison = input<string>();
+  /**
+   * Present: «Πού είμαι» listens from the start, for this opening only, as the native `EXTRA_LISTEN` that the voice
+   * step of «Πεντάλεπτο της ημέρας» sends; the microphone is asked for then, as a tap would.
+   */
+  readonly listen = input<string>();
   /** When the notification or a shortcut opened the page: a new value is a new opening of a page already there. */
   readonly opened = input<string>();
 
@@ -737,9 +742,10 @@ export class EightModesPage implements OnDestroy {
       savedKey = key;
       this.inBackground.set(inBackground);
       over = inBackground && this.backgroundAvailable ? sounding : null;
-      // Opened to sound the ison, by a notification or a shortcut (silent during a recording), or over a background
-      // ison: nothing shows by itself over it, and nothing is marked.
-      const busy = this.ison() !== undefined || this.opened() !== undefined || over !== null;
+      // Opened to sound the ison, by a notification or a shortcut (silent during a recording), to listen, or over a
+      // background ison: nothing shows by itself over it, and nothing is marked.
+      const busy =
+        this.ison() !== undefined || this.listen() !== undefined || this.opened() !== undefined || over !== null;
       const show = nextFirstRun(offered, tourShown, busy);
       offer = show === 'VOICE_TEST_OFFER';
       tour = show === 'TOUR';
@@ -763,6 +769,7 @@ export class EightModesPage implements OnDestroy {
       this.holdChoiceOf(over);
     }
     if (this.ison() !== undefined) this.applyOpening(undefined, this.ison());
+    if (this.listen() !== undefined) this.setListening(true);
     this.loaded = true;
     void firstValueFrom(this.transloco.load(LANGUAGE_GREEK)).then(
       () => this.greekLoaded.set(true),

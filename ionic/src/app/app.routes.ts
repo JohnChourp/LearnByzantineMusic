@@ -63,6 +63,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/melody-trainer/melody-trainer.page').then((m) => m.MelodyTrainerPage),
   },
   {
+    // «Πεντάλεπτο της ημέρας» (ClickUp 1amndjntq9c).
+    path: 'daily-practice',
+    loadComponent: () => import('./pages/daily-practice/daily-practice.page').then((m) => m.DailyPracticePage),
+  },
+  {
     // «Ιστορικό εξάσκησης» (ClickUp 1amndjntq9c).
     path: 'practice-history',
     loadComponent: () => import('./pages/practice-history/practice-history.page').then((m) => m.PracticeHistoryPage),

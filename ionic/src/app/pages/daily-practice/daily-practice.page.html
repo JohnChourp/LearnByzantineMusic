@@ -1,0 +1,93 @@
+<ion-content class="lesson-page">
+  <app-lesson-hero heading="practice_daily_title" subheading="practice_daily_subtitle" icon="md-self-improvement" />
+
+  <div class="daily-column">
+    @if (result(); as done) {
+    <section class="lesson-card" data-testid="daily-result">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'practice_done_title' | transloco }}</h2>
+      <div class="card-lines">
+        <p class="lbm-title-large trim streak" data-testid="daily-streak">
+          {{ 'practice_streak_days' | transloco: { args: [done.streak] } }}
+        </p>
+        <div class="row">
+          <button type="button" class="button outlined ion-activatable" data-testid="daily-close" (click)="close()">
+            <span class="button__pill">
+              <ion-ripple-effect></ion-ripple-effect>
+              {{ 'practice_close' | transloco }}
+            </span>
+          </button>
+          <button
+            type="button"
+            class="button filled ion-activatable"
+            data-testid="daily-result-history"
+            (click)="openHistory()"
+          >
+            <span class="button__pill">
+              <ion-ripple-effect></ion-ripple-effect>
+              {{ 'practice_open_history' | transloco }}
+            </span>
+          </button>
+        </div>
+      </div>
+    </section>
+    } @else if (card(); as text) {
+    <p class="lbm-label-large trim secondary" data-testid="daily-counter">
+      {{ 'practice_step_counter' | transloco: { args: [stepIndex() + 1, steps().length, text.minutes] } }}
+    </p>
+    <div
+      class="progress"
+      role="progressbar"
+      data-testid="daily-progress"
+      [style.--progress]="(100 * (stepIndex() + 1)) / steps().length + '%'"
+      aria-valuemin="0"
+      [attr.aria-valuemax]="steps().length"
+      [attr.aria-valuenow]="stepIndex() + 1"
+      [attr.aria-label]="'practice_daily_title' | transloco"
+    >
+      <span class="progress__fill"></span>
+    </div>
+    <section class="lesson-card" data-testid="daily-step">
+      <h2 class="lbm-title-medium lesson-card__title">{{ text.title | transloco }}</h2>
+      <div class="card-lines">
+        <p class="lbm-body-large" data-testid="daily-step-body">
+          {{ text.body | transloco: { args: text.bodyArg ? [text.bodyArg | transloco] : [] } }}
+        </p>
+        @if (text.noToneNote) {
+        <p class="lbm-body-medium trim secondary" data-testid="daily-no-tone">
+          {{ 'practice_no_tone_note' | transloco }}
+        </p>
+        }
+        <button type="button" class="button filled ion-activatable" data-testid="daily-open-step" (click)="openStep()">
+          <span class="button__pill">
+            <ion-ripple-effect></ion-ripple-effect>
+            {{ text.action | transloco }}
+          </span>
+        </button>
+      </div>
+    </section>
+    <div class="row">
+      <button type="button" class="button outlined ion-activatable" data-testid="daily-end" (click)="end()">
+        <span class="button__pill">
+          <ion-ripple-effect></ion-ripple-effect>
+          {{ 'practice_end' | transloco }}
+        </span>
+      </button>
+      <button type="button" class="button filled ion-activatable" data-testid="daily-next" (click)="next()">
+        <span class="button__pill">
+          <ion-ripple-effect></ion-ripple-effect>
+          {{ 'practice_next' | transloco }}
+        </span>
+      </button>
+    </div>
+    <p class="lbm-body-medium trim secondary" data-testid="daily-hint">
+      {{ (text.last ? 'practice_last_step_hint' : 'practice_counts_at_end_hint') | transloco }}
+    </p>
+    <button type="button" class="button text ion-activatable" data-testid="daily-history" (click)="openHistory()">
+      <span class="button__pill">
+        <ion-ripple-effect></ion-ripple-effect>
+        {{ 'practice_open_history' | transloco }}
+      </span>
+    </button>
+    }
+  </div>
+</ion-content>

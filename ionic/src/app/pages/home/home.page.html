@@ -64,7 +64,12 @@
       </p>
       }
       <div class="home-card__actions">
-        <button type="button" class="home-button ion-activatable" data-testid="home-practice-start" (click)="later()">
+        <button
+          type="button"
+          class="home-button ion-activatable"
+          data-testid="home-practice-start"
+          (click)="openDailyPractice()"
+        >
           <ion-ripple-effect></ion-ripple-effect>
           {{ 'learning_path_start' | transloco }}
         </button>

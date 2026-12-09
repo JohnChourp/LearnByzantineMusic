@@ -129,7 +129,12 @@ export class HomePage implements OnDestroy {
     void this.nav.navigateForward(EIGHT_MODES_ROUTE, { queryParams: { mode: modeKey } });
   }
 
-  /** The Anastasimatarion and the day's session: their screens come later in subtask 07 and after it. */
+  /** «Ξεκίνα» of the day's practice: «Πεντάλεπτο της ημέρας». */
+  openDailyPractice(): void {
+    void this.nav.navigateForward('/daily-practice');
+  }
+
+  /** The Anastasimatarion: its screen comes later. */
   later(): void {
     void this.comingSoon.show();
   }
