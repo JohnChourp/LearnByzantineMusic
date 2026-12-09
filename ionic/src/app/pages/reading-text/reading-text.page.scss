@@ -1,0 +1,30 @@
+// «Κείμενο αναγνώσματος» (`ReadingTextScreen.kt`), 1 dp as 1 CSS px. The page, its hero, its cards and its chips are
+// the lesson pages' (`src/theme/lesson-parts.scss`).
+@use '../../../theme/type-scale' as *;
+
+// A bare text of the native typography, which Compose trims above and below.
+.trim {
+  display: block;
+  margin-block: calc(-1 * var(--lbm-trim));
+}
+
+// The two chips share the row, 8 dp apart, each `weight(1f)`, one line each.
+.modes {
+  display: flex;
+  gap: 8px;
+}
+
+.modes__chip {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+// `bodyMedium` with a 24 sp line; the passage keeps its own line breaks and spaces, as a Compose `Text`.
+.passage {
+  --lbm-trim: #{compose-trim(15, 24)};
+
+  line-height: sp(24);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}

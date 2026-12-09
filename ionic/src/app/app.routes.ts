@@ -78,6 +78,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/calendar/calendar.page').then((m) => m.CalendarPage),
   },
   {
+    // «Κείμενο αναγνώσματος» (ClickUp 1amndjntq9d): ?id= the reading and ?date= its day, as the calendar opens it.
+    path: 'calendar/reading',
+    loadComponent: () => import('./pages/reading-text/reading-text.page').then((m) => m.ReadingTextPage),
+  },
+  {
     // The look of subtask 04 (ClickUp 1amndjntq98) in one page, to set beside the native app.
     path: 'showcase',
     loadComponent: () => import('./pages/showcase/showcase.page').then((m) => m.ShowcasePage),

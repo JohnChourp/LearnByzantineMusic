@@ -1,12 +1,13 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { IonContent, IonIcon, IonRippleEffect } from '@ionic/angular';
+import { IonContent, IonIcon, IonRippleEffect, NavController } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 
 import { CalendarDataset } from '../../calendar/calendar-dataset';
 import { calendarFormats } from '../../calendar/calendar-formats';
 import {
+  READING_TEXT_ROUTE,
   buildMonthGrid,
   celebrationTypeKey,
   coverageNoticeKey,
@@ -19,7 +20,7 @@ import { ComingSoon } from '../../coming-soon';
 import { LessonHeroComponent } from '../../lessons/lesson-hero.component';
 import type { CalendarCelebration, CalendarRepository } from '../../logic/calendar/celebrations';
 import { resolveTone } from '../../logic/calendar/liturgical-tone';
-import { type LocalDate, type YearMonth, localDate } from '../../logic/calendar/local-date';
+import { type LocalDate, type YearMonth, formatLocalDate, localDate } from '../../logic/calendar/local-date';
 import type { CalendarSelection } from '../../logic/calendar/opening-selection';
 import { modeNameKey } from '../../logic/music/mode-resources';
 import { AppTheme, paletteName } from '../../settings/app-theme';
@@ -69,6 +70,7 @@ export interface CelebrationView {
 export class CalendarPage {
   private readonly dataset = inject(CalendarDataset);
   private readonly comingSoon = inject(ComingSoon);
+  private readonly nav = inject(NavController);
   private readonly theme = inject(AppTheme);
   private readonly transloco = inject(TranslocoService);
   private readonly language = toSignal(this.transloco.langChanges$, { initialValue: this.transloco.getActiveLang() });
@@ -181,9 +183,11 @@ export class CalendarPage {
     this.rebuild(pickMonth(this.selection(), month.year, month.month));
   }
 
-  /** A reading's text: its screen comes in the next step of this subtask. */
-  openReading(_readingId: string): void {
-    void this.comingSoon.show();
+  /** The native `openReadingTextPage`: the reading, on the selected day. */
+  openReading(readingId: string): void {
+    void this.nav.navigateForward(READING_TEXT_ROUTE, {
+      queryParams: { id: readingId, date: formatLocalDate(this.selection().date) },
+    });
   }
 
   /** The Anastasimatarion on the tone's mode: its screen comes later in this subtask. */

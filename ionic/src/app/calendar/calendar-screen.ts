@@ -1,4 +1,4 @@
-import type { CalendarCelebrationType, CalendarRepository } from '../logic/calendar/celebrations';
+import type { CalendarCelebrationType, CalendarReadingText, CalendarRepository } from '../logic/calendar/celebrations';
 import {
   type LocalDate,
   type YearMonth,
@@ -6,6 +6,7 @@ import {
   dayOfWeek,
   floorMod,
   lengthOfMonth,
+  parseLocalDate,
   yearMonthOf,
 } from '../logic/calendar/local-date';
 import type { CalendarSelection } from '../logic/calendar/opening-selection';
@@ -18,6 +19,9 @@ import type { CalendarSelection } from '../logic/calendar/opening-selection';
 /** The years the month and year picker steps through. The arrows of the month row go past them, as natively. */
 export const MIN_PICKER_YEAR = 1900;
 export const MAX_PICKER_YEAR = 2100;
+
+/** Where a reading of the calendar opens: `?id=` the reading, `?date=` its day, as the native extras. */
+export const READING_TEXT_ROUTE = '/calendar/reading';
 
 /** One day of the grid. The selection is not here: the screen applies it. */
 export interface DayCell {
@@ -98,4 +102,22 @@ export function coverageNoticeKey(repository: CalendarRepository, month: YearMon
 /** `typeLabelRes`: the name of a kind of day, as the legend, the badges and the days' descriptions say it. */
 export function celebrationTypeKey(type: CalendarCelebrationType): string {
   return `weekly_mode_calendar_type_${type}`;
+}
+
+/**
+ * The reading «Κείμενο αναγνώσματος» shows, as the native `ReadingTextActivity.loadReadingFromIntent` finds it: none
+ * for a blank id or date, or for a date `LocalDate.parse` refuses.
+ */
+export function findReading(
+  repository: CalendarRepository,
+  id: string | undefined,
+  date: string | undefined,
+): CalendarReadingText | null {
+  const readingId = id?.trim() ?? '';
+  const rawDate = date?.trim() ?? '';
+  if (readingId === '' || rawDate === '') {
+    return null;
+  }
+  const day = parseLocalDate(rawDate);
+  return day && repository.readingById(day, readingId);
 }
