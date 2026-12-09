@@ -1,0 +1,76 @@
+<ion-modal
+  class="lbm-m3-dialog"
+  [attr.aria-label]="'weekly_mode_calendar_picker_title' | transloco"
+  [isOpen]="opening() !== null"
+  (willDismiss)="dismissed.emit()"
+>
+  <ng-template>
+    <div class="dialog" data-testid="calendar-picker">
+      <h2 class="lbm-headline-small dialog__title">{{ 'weekly_mode_calendar_picker_title' | transloco }}</h2>
+      <div class="picker">
+        <p class="lbm-label-large picker__label">{{ 'weekly_mode_calendar_picker_year_label' | transloco }}</p>
+        <div class="year">
+          <button
+            type="button"
+            class="year__step ion-activatable"
+            data-testid="calendar-picker-year-down"
+            [disabled]="year() <= minYear"
+            [attr.aria-label]="'weekly_mode_calendar_picker_year_decrement' | transloco"
+            (click)="year.set(year() - 1)"
+          >
+            <ion-ripple-effect type="unbounded"></ion-ripple-effect>
+            <ion-icon name="md-remove" aria-hidden="true"></ion-icon>
+          </button>
+          <p class="lbm-title-large year__value" data-testid="calendar-picker-year">{{ year() }}</p>
+          <button
+            type="button"
+            class="year__step ion-activatable"
+            data-testid="calendar-picker-year-up"
+            [disabled]="year() >= maxYear"
+            [attr.aria-label]="'weekly_mode_calendar_picker_year_increment' | transloco"
+            (click)="year.set(year() + 1)"
+          >
+            <ion-ripple-effect type="unbounded"></ion-ripple-effect>
+            <ion-icon name="md-add" aria-hidden="true"></ion-icon>
+          </button>
+        </div>
+        <p class="lbm-label-large picker__label">{{ 'weekly_mode_calendar_picker_month_label' | transloco }}</p>
+        <div class="months">
+          @for (name of monthShortNames(); track $index) {
+            <button
+              type="button"
+              class="lbm-title-medium lesson-chip ion-activatable"
+              [attr.data-testid]="'calendar-picker-month-' + ($index + 1)"
+              [attr.aria-label]="monthNames()[$index]"
+              [attr.aria-pressed]="month() === $index + 1"
+              (click)="month.set($index + 1)"
+            >
+              <ion-ripple-effect></ion-ripple-effect>
+              {{ name }}
+            </button>
+          }
+        </div>
+      </div>
+      <div class="dialog__actions">
+        <button
+          type="button"
+          class="lbm-label-large dialog__action ion-activatable"
+          data-testid="calendar-picker-cancel"
+          (click)="dismissed.emit()"
+        >
+          <ion-ripple-effect></ion-ripple-effect>
+          {{ 'weekly_mode_calendar_picker_cancel' | transloco }}
+        </button>
+        <button
+          type="button"
+          class="lbm-label-large dialog__action ion-activatable"
+          data-testid="calendar-picker-confirm"
+          (click)="picked.emit({ year: year(), month: month() })"
+        >
+          <ion-ripple-effect></ion-ripple-effect>
+          {{ 'weekly_mode_calendar_picker_confirm' | transloco }}
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</ion-modal>

@@ -1,0 +1,83 @@
+<section class="lesson-card" data-testid="calendar-month">
+  <div class="nav">
+    <button
+      type="button"
+      class="nav__arrow ion-activatable"
+      data-testid="calendar-prev"
+      [attr.aria-label]="'weekly_mode_calendar_prev_month' | transloco"
+      (click)="previous.emit()"
+    >
+      <ion-ripple-effect type="unbounded"></ion-ripple-effect>
+      <ion-icon name="md-chevron-left" aria-hidden="true"></ion-icon>
+    </button>
+    <button
+      type="button"
+      class="nav__month ion-activatable"
+      data-testid="calendar-month-label"
+      [attr.aria-label]="'weekly_mode_calendar_open_picker_content_description' | transloco: { args: [monthLabel()] }"
+      (click)="pickerOpened.emit()"
+    >
+      <ion-ripple-effect></ion-ripple-effect>
+      <span class="lbm-title-medium nav__month-text">{{ monthLabel() }}</span>
+      <ion-icon class="nav__month-arrow" name="md-keyboard-arrow-down" aria-hidden="true"></ion-icon>
+    </button>
+    <button
+      type="button"
+      class="nav__arrow ion-activatable"
+      data-testid="calendar-next"
+      [attr.aria-label]="'weekly_mode_calendar_next_month' | transloco"
+      (click)="next.emit()"
+    >
+      <ion-ripple-effect type="unbounded"></ion-ripple-effect>
+      <ion-icon name="md-chevron-right" aria-hidden="true"></ion-icon>
+    </button>
+    <button type="button" class="nav__today ion-activatable" data-testid="calendar-today" (click)="today.emit()">
+      <ion-ripple-effect></ion-ripple-effect>
+      <ion-icon name="md-today" aria-hidden="true"></ion-icon>
+      <span class="lbm-label-large">{{ 'weekly_mode_calendar_today_action' | transloco }}</span>
+    </button>
+  </div>
+
+  <div class="weekdays">
+    @for (day of weekdays; track day) {
+      <span class="lbm-label-large">{{ day | transloco }}</span>
+    }
+  </div>
+
+  <div class="grid-window">
+    <!-- A new month is a new grid, which slides in; the same month's grid is changed in place. -->
+    @for (key of [monthKey()]; track key) {
+      <div
+        class="grid"
+        data-testid="calendar-grid"
+        [class.grid--forward]="slide() === 'forward'"
+        [class.grid--back]="slide() === 'back'"
+      >
+        @for (week of weeks(); track $index) {
+          <div class="week">
+            @for (cell of week; track $index) {
+              @if (cell) {
+                <button
+                  type="button"
+                  class="day ion-activatable"
+                  [class.day--today]="cell.isToday"
+                  [class.day--selected]="cell.day === selectedDay()"
+                  [attr.data-testid]="'calendar-day-' + cell.day"
+                  [attr.aria-label]="cell.label"
+                  [attr.aria-pressed]="cell.day === selectedDay()"
+                  (click)="daySelected.emit(cell.day)"
+                >
+                  <ion-ripple-effect></ion-ripple-effect>
+                  <span class="lbm-body-medium day__number">{{ cell.day }}</span>
+                  <span class="day__dot" [attr.data-marker]="cell.markerType"></span>
+                </button>
+              } @else {
+                <span class="day-gap"></span>
+              }
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+</section>

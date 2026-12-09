@@ -75,17 +75,22 @@ parses, prints and counts days the way `java.time` does; JavaScript's `Date` is 
 | `calendar/CalendarCelebrationsRepositoryTest` | `calendar/celebrations.fixtures.spec.ts` | 35 datasets: parse, the native error messages, every query |
 | `calendar/CalendarMonthCoverageTest` | `calendar/celebrations.fixtures.spec.ts`, `calendar/celebrations.spec.ts` | the three coverages, February of a leap year, repositories built from dates |
 | `calendar/CalendarMonthCoverageTest` (shipped asset) | `calendar/calendar-asset.fixtures.spec.ts` | the real asset: its hash, a hash of every day and reading parsed, each month's coverage 1900 … 2100 |
-| `calendar/ParsedDatasetCacheTest` | — | parse once per process: the screen's loader, with the asset |
-| `calendar/CalendarCelebrationsAssetSchemaTest` | — | build-time check of the asset, which stays in `app/` until the screen moves it; the asset spec then follows it |
-| `calendar/ui/CalendarCelebrationContrastTest` | — | colours: with the screen |
+| `calendar/ParsedDatasetCacheTest` | `calendar/parsed-dataset-cache.spec.ts` | parse once per session, a failed parse tried again (09, with the calendar screen) |
+| `calendar/CalendarCelebrationsAssetSchemaTest` | `calendar/calendar-asset-schema.spec.ts` | the schema and its validator are in `calendar/calendar-dataset-schema.testing.ts`; every rule rejects a change of the real asset (09) |
+| `calendar/ui/CalendarCelebrationContrastTest` | `theme/palette.spec.ts` | ported with the palettes (04) |
 
 Notes:
 
 - The dataset parser matches the native one, which reads the asset with Android's `org.json`. The fixtures come
   from the JVM's `org.json` (`org.json:json`), which differs from Android's on a few malformed inputs (a `null`
   read as text, a duplicate key, text after the JSON). No case uses those; the build-time schema refuses them.
-- The month grid, the tone label and the coverage notice are built in `WeeklyModeCalendarActivity`: they move
-  with the calendar screen.
+- The month grid, the tone label and the coverage notice are built in `WeeklyModeCalendarActivity`, which has no
+  JVM test: their port is `src/app/calendar/calendar-screen.ts` and the calendar page (09), with specs of their own.
+- The asset stays in `app/src/main/assets` until the port replaces the native app. `scripts/copy-datasets.mjs`
+  copies it into the build (`src/assets/datasets`, not in git), and the app reads it in a Web Worker the first
+  time a screen asks (`src/app/calendar/calendar-dataset.ts`).
+- The native screen writes a month in the nominative beside a day («9 Δεκέμβριος 2026»), as `java.time` does on
+  Android for Greek. `src/app/calendar/calendar-formats.ts` writes the same, measured on the native app.
 
 ## PR 3: theory search
 

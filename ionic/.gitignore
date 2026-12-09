@@ -102,3 +102,6 @@ serviceAccount*.json
 
 # AudioWorklets bundled by scripts/build-worklets.mjs
 /src/assets/worklets
+
+# The native app's datasets copied by scripts/copy-datasets.mjs
+/src/assets/datasets

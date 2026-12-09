@@ -66,8 +66,8 @@ const NIGHT_XML_VARIABLES = paletteVariables(PALETTES.dark);
  * (`EightModesNavigation.showMenu`). Those resources have only a light set and a `values-night` one, which mirrors
  * the dark palette, and `BaseActivity` turns night on for both dark themes: under high contrast these screens keep
  * the dark palette (07 dark check, measured on the native app). Empty where they are drawn in the theme's own.
- * Natively the calendar (`WeeklyModeCalendarScreen`) also reads three XML colours, today's and the selected day's:
- * its port keeps their night values under high contrast too.
+ * The calendar (`WeeklyModeCalendarScreen`) also reads XML colours, for the selected day, today and the dots; those
+ * have a light value only, so its port draws them the same in every theme (`src/theme/_native-colors.scss`).
  */
 export function xmlScreenVariables(mode: AppThemeMode): Readonly<Record<string, string>> {
   return mode === 'high_contrast' ? NIGHT_XML_VARIABLES : {};

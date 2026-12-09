@@ -1,0 +1,90 @@
+// «Επιλογή μήνα και έτους» (`MonthYearPickerDialog`), Material 3's `AlertDialog` (its window in `overlays.scss`),
+// drawn as the Melody Trainer's dialogs: 24 dp around, the title 16 dp above the content and the buttons 24 dp
+// under it, at the end, 8 dp apart.
+.dialog {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+}
+
+.dialog__title {
+  margin: 0 0 16px;
+  color: var(--lbm-text-primary);
+}
+
+.dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px 8px;
+  margin-top: 24px;
+}
+
+// A `TextButton`: drawn 40 dp tall and taking 48 dp, its transparent border the reach, so the ripple, which fills the
+// padding box, stays the size it is drawn. Material 3 merges `labelLarge` into the theme's default `bodyLarge`, whose
+// 0.5 sp letter spacing the native `labelLarge` does not replace.
+.dialog__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 58px;
+  min-height: 48px;
+  padding: 0 12px;
+  border: solid transparent;
+  border-width: 4px 0;
+  border-radius: 20px / 24px;
+  background: none;
+  color: var(--lbm-brown);
+  font-family: inherit;
+  font-weight: 500;
+  letter-spacing: 0.03125rem;
+}
+
+// The content: the year, then the months, each under its label, 14 dp apart.
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.picker__label {
+  margin: calc(-1 * var(--lbm-trim)) 0;
+  color: var(--lbm-text-secondary);
+}
+
+// − the year +, 8 dp apart; the steps are Material 3's `IconButton`s, in the brown even where they do nothing.
+.year {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.year__step {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--lbm-brown);
+  font-size: 24px;
+  overflow: visible;
+}
+
+.year__value {
+  flex: 1 1 0;
+  margin: calc(-1 * var(--lbm-trim)) 0;
+  color: var(--lbm-text-primary);
+  font-weight: 700;
+  text-align: center;
+}
+
+// Four rows of three chips (`LessonChip`, `src/theme/lesson-parts.scss`), 8 dp apart.
+.months {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
