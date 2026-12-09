@@ -1,0 +1,47 @@
+<ion-content class="lesson-page">
+  <app-lesson-hero heading="practice_open_history" subheading="practice_history_subtitle" icon="md-insights" />
+
+  @if (summary(); as s) {
+  <div class="history-column">
+    <section class="lesson-card" data-testid="history-streak">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'practice_history_streak_title' | transloco }}</h2>
+      <div class="lines">
+        <p class="lbm-title-large trim streak" data-testid="history-streak-days">
+          {{ 'practice_streak_days' | transloco: { args: [s.streak] } }}
+        </p>
+        <p class="lbm-body-large" data-testid="history-today">
+          {{ (s.practisedToday ? 'practice_history_today_done' : 'practice_history_today_pending') | transloco }}
+        </p>
+        <p class="lbm-body-medium trim secondary" data-testid="history-best">
+          {{ 'practice_history_best' | transloco: { args: [s.bestStreak] } }}
+        </p>
+      </div>
+    </section>
+
+    <section class="lesson-card" data-testid="history-week">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'practice_history_week_title' | transloco }}</h2>
+      <div class="week">
+        <div class="bars">
+          @for (bar of bars(); track $index) {
+          <div class="bar" data-testid="history-bar">
+            <span class="sr-only"
+              >{{ 'practice_history_bar_cd' | transloco: { args: [bar.fullDay, bar.minutes] } }}</span
+            >
+            <span
+              class="bar__fill"
+              [class.bar__fill--done]="bar.minutes > 0"
+              [style.height.px]="bar.height"
+              aria-hidden="true"
+            ></span>
+            <span class="lbm-label-medium secondary bar__label" aria-hidden="true">{{ bar.label }}</span>
+          </div>
+          }
+        </div>
+        <p class="lbm-body-medium trim secondary" data-testid="history-week-total">
+          {{ 'practice_history_week_total' | transloco: { args: [weekDays(), weekMinutes()] } }}
+        </p>
+      </div>
+    </section>
+  </div>
+  }
+</ion-content>

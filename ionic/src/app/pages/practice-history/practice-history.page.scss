@@ -1,0 +1,80 @@
+// What only «Ιστορικό εξάσκησης» has (`PracticeHistoryScreen.kt`); its shared parts are global
+// (`src/theme/lesson-parts.scss`).
+
+// The native column: 16 dp at the sides, the cards 12 dp apart, and a 24 dp `Spacer` last.
+.history-column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 16px 36px;
+}
+
+// A bare `LbmTypography` text, trimmed as Compose trims it.
+.trim {
+  margin-block: calc(-1 * var(--lbm-trim));
+}
+
+.secondary {
+  color: var(--lbm-text-secondary);
+}
+
+// The streak card's three lines, 6 dp apart.
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+// `titleLarge` with `FontWeight.Bold`.
+.streak {
+  font-weight: 700;
+}
+
+// The chart above its total, 10 dp apart.
+.week {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+// Seven equal columns 8 dp apart, standing on the same line.
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.bar {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+// A day with no session keeps a thin mark in the outline colour.
+.bar__fill {
+  align-self: stretch;
+  border-radius: 4px 4px 0 0;
+  background: var(--lbm-outline);
+}
+
+.bar__fill--done {
+  background: var(--lbm-brown);
+}
+
+.bar__label {
+  margin-top: 4px;
+  text-align: center;
+}
+
+// What a screen reader reads for a bar, as the native `contentDescription`; not drawn.
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

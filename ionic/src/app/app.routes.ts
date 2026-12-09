@@ -63,6 +63,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/melody-trainer/melody-trainer.page').then((m) => m.MelodyTrainerPage),
   },
   {
+    // «Ιστορικό εξάσκησης» (ClickUp 1amndjntq9c).
+    path: 'practice-history',
+    loadComponent: () => import('./pages/practice-history/practice-history.page').then((m) => m.PracticeHistoryPage),
+  },
+  {
     // The look of subtask 04 (ClickUp 1amndjntq98) in one page, to set beside the native app.
     path: 'showcase',
     loadComponent: () => import('./pages/showcase/showcase.page').then((m) => m.ShowcasePage),
