@@ -98,12 +98,13 @@ test('lays the cards and their texts out as native', async ({ page }) => {
   const cards = await page
     .locator('.lesson-card')
     .evaluateAll((all) => all.map((card) => card.getBoundingClientRect().toJSON() as DOMRect));
-  expect(cards).toHaveLength(2);
+  expect(cards).toHaveLength(3);
   for (const card of cards) {
     expect(card.left).toBeCloseTo(16, 1);
     expect(card.right).toBeCloseTo(width - 16, 1);
   }
   expect(cards[1].top - cards[0].bottom).toBeCloseTo(12, 1);
+  expect(cards[2].top - cards[1].bottom).toBeCloseTo(12, 1);
   await expect(page.locator('.history-column')).toHaveCSS('padding-bottom', '36px');
 
   const primary = await colour(page, '--lbm-text-primary');
@@ -143,4 +144,89 @@ test('reads each bar as its day and minutes, as the native contentDescription', 
     - text: "Πέμπτη — λεπτά: 5 Παρασκευή — λεπτά: 0 Σάββατο — λεπτά: 0 Κυριακή — λεπτά: 0 Δευτέρα — λεπτά: 0 Τρίτη — λεπτά: 12 Τετάρτη — λεπτά: 4"
     - paragraph: "Ημέρες: 3 · Λεπτά: 21"
   `);
+});
+
+test('lays the reminder card out as native: the switch row, the time beside «Αλλαγή ώρας», and the note', async ({
+  page,
+}) => {
+  await open(page);
+  const primary = await colour(page, '--lbm-text-primary');
+  const secondary = await colour(page, '--lbm-text-secondary');
+  const brown = await colour(page, '--lbm-brown');
+  await expect(page.getByTestId('history-reminder').locator('.lesson-card__title')).toHaveText('Υπενθύμιση');
+
+  // The native toggleable Row: as tall as its 32 dp switch or its label, the label right up to the switch, the switch
+  // centred at the row's end.
+  const toggle = page.getByTestId('history-reminder-switch');
+  const row = await page.locator('.reminder').evaluate((element) => {
+    const box = (el: Element | null | undefined) => el!.getBoundingClientRect().toJSON() as DOMRect;
+    const switchEl = element.querySelector('ion-toggle')!;
+    return {
+      card: box(element),
+      switchRow: box(switchEl),
+      label: box(switchEl.shadowRoot!.querySelector('.label-text-wrapper')),
+      labelText: box(switchEl.querySelector('.reminder__label')),
+      track: box(switchEl.shadowRoot!.querySelector('.toggle-icon')),
+      timeRow: box(element.querySelector('.reminder__time')),
+      time: box(element.querySelector('[data-testid="history-reminder-time"]')),
+      change: box(element.querySelector('[data-testid="history-reminder-change"]')),
+      pill: box(element.querySelector('[data-testid="history-reminder-change"] .text-button__pill')),
+      note: box(element.querySelector('[data-testid="history-reminder-note"]')),
+    };
+  });
+  expect(row.switchRow.height).toBe(Math.max(32, row.labelText.height));
+  expect(row.track.top + row.track.height / 2).toBeCloseTo(row.switchRow.top + row.switchRow.height / 2, 1);
+  expect(row.switchRow.left).toBeCloseTo(row.card.left, 1);
+  expect(row.track.right).toBeCloseTo(row.card.right, 1);
+  expect(row.label.right).toBeCloseTo(row.track.left, 1);
+  await expect(toggle.locator('.reminder__label')).toHaveCSS('color', primary);
+  await expect(toggle.locator('.reminder__label')).toHaveCSS('font-size', '16px');
+
+  // 8 dp apart; the time in `bodyLarge`, centred beside a 48 px `TextButton` at the row's end.
+  expect(row.timeRow.top - row.switchRow.bottom).toBeCloseTo(8, 1);
+  expect(row.change.height).toBe(48);
+  expect(row.change.right).toBeCloseTo(row.card.right, 1);
+  expect(row.time.top + row.time.height / 2).toBeCloseTo(row.change.top + 24, 1);
+  expect(row.pill.height).toBe(40);
+  await expect(page.getByTestId('history-reminder-time')).toHaveCSS('color', primary);
+  const pill = page.getByTestId('history-reminder-change').locator('.text-button__pill');
+  await expect(pill).toHaveCSS('color', brown);
+  await expect(pill).toHaveCSS('padding-left', '12px');
+  await expect(pill).toHaveCSS('padding-right', '12px');
+  await expect(page.getByTestId('history-reminder-change')).toHaveCSS('font-size', '14px');
+
+  // The note: `bodyMedium`, secondary and trimmed, 8 dp under the time's row.
+  const note = page.getByTestId('history-reminder-note');
+  await expect(note).toHaveCSS('color', secondary);
+  await expect(note).toHaveCSS('font-size', '15px');
+  const trim = await note.evaluate((element) => parseFloat(getComputedStyle(element).marginTop));
+  expect(trim).toBeLessThan(0);
+  expect(row.note.top - trim - row.timeRow.bottom).toBeCloseTo(8, 1);
+
+  // The time input is the picker's only: never seen, never in the way.
+  await expect(page.getByTestId('history-reminder-input')).toHaveCSS('opacity', '0');
+  await expect(page.getByTestId('history-reminder-input')).toHaveCSS('pointer-events', 'none');
+});
+
+test('switching on and picking a time are stored, written as the language does, and kept', async ({ page }) => {
+  await open(page);
+  const stored = (key: string) => page.evaluate((name) => localStorage.getItem(name), `${PREFIX}${key}`);
+
+  await expect(page.getByTestId('history-reminder-time')).toHaveText('Ώρα: 7:00 μ.μ.');
+  await page.getByTestId('history-reminder-switch').click();
+  await expect.poll(() => stored('practice_reminder_enabled')).toBe('true');
+  // In a browser there is nothing to refuse.
+  await expect(page.getByTestId('history-reminder-blocked')).toHaveCount(0);
+
+  await page.getByTestId('history-reminder-input').evaluate((input: HTMLInputElement) => {
+    input.value = '06:30';
+    input.dispatchEvent(new Event('change'));
+  });
+  await expect(page.getByTestId('history-reminder-time')).toHaveText('Ώρα: 6:30 π.μ.');
+  expect(await stored('practice_reminder_minute_of_day')).toBe('390');
+
+  await page.reload();
+  await expect(page.getByTestId('history-reminder-time')).toHaveText('Ώρα: 6:30 π.μ.');
+  await expect(page.getByTestId('history-reminder-switch')).toHaveJSProperty('checked', true);
+  await expect(page.getByTestId('history-reminder-input')).toHaveValue('06:30');
 });

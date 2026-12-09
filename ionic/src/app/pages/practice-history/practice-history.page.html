@@ -42,6 +42,68 @@
         </p>
       </div>
     </section>
+
+    @if (reminder(); as r) {
+    <section class="lesson-card" data-testid="history-reminder">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'practice_reminder_title' | transloco }}</h2>
+      <div class="reminder">
+        <ion-toggle
+          class="reminder__switch"
+          justify="space-between"
+          data-testid="history-reminder-switch"
+          [checked]="r.enabled"
+          (ionChange)="setReminder($event.detail.checked)"
+        >
+          <span class="lbm-body-large reminder__label">{{ 'practice_reminder_switch' | transloco }}</span>
+        </ion-toggle>
+        <div class="reminder__time">
+          <p class="lbm-body-large" data-testid="history-reminder-time">
+            {{ 'practice_reminder_time' | transloco: { args: [timeLabel()] } }}
+          </p>
+          <button
+            type="button"
+            class="text-button ion-activatable"
+            data-testid="history-reminder-change"
+            (click)="pickTime()"
+          >
+            <span class="text-button__pill">
+              <ion-ripple-effect></ion-ripple-effect>
+              {{ 'practice_reminder_change_time' | transloco }}
+            </span>
+          </button>
+          <input
+            #timeInput
+            type="time"
+            class="reminder__input"
+            tabindex="-1"
+            aria-hidden="true"
+            data-testid="history-reminder-input"
+            [value]="timeValue()"
+            (change)="timePicked($event)"
+          />
+        </div>
+        <p class="lbm-body-medium trim secondary" data-testid="history-reminder-note">
+          {{ 'practice_reminder_note' | transloco }}
+        </p>
+        @if (r.enabled && r.blocked) {
+        <p class="lbm-body-medium trim" data-testid="history-reminder-blocked">
+          {{ 'practice_reminder_blocked' | transloco }}
+        </p>
+        <button
+          type="button"
+          class="text-button ion-activatable"
+          data-testid="history-reminder-settings"
+          (click)="openNotificationSettings()"
+        >
+          <span class="text-button__pill">
+            <ion-ripple-effect></ion-ripple-effect>
+            {{ 'practice_reminder_open_settings' | transloco }}
+          </span>
+        </button>
+        }
+      </div>
+    </section>
+    }
   </div>
   }
 </ion-content>

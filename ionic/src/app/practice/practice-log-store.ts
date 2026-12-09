@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 
-import { completeSession, localDateAt } from '../logic/practice/practice-log';
+import { type PracticeLog, completeSession, localDateAt } from '../logic/practice/practice-log';
 import { decodePracticeLog, encodePracticeLog } from '../logic/practice/practice-log-codec';
 import { type PracticeSummary, practiceSummary } from '../logic/practice/practice-summary';
 import { AppPrefStores } from '../prefs/pref-stores';
@@ -11,7 +11,7 @@ export const PRACTICE_LOG_KEY = 'practice_log';
 
 /**
  * The practice history, ported from the native `PracticeLogStore` (ClickUp 1amndjntq9b): the home and «Ιστορικό
- * εξάσκησης» read its summary here, and «Πεντάλεπτο της ημέρας» records each completed session.
+ * εξάσκησης» read its summary here, «Πεντάλεπτο της ημέρας» records each completed session, and the reminders read it.
  */
 @Injectable({ providedIn: 'root' })
 export class PracticeLogStore {
@@ -24,8 +24,13 @@ export class PracticeLogStore {
 
   /** The summary for the device's today at [now]. */
   async summary(now: number = Date.now()): Promise<PracticeSummary> {
+    return practiceSummary(await this.log(), localDateAt(now));
+  }
+
+  /** The whole log, for the reminders set ahead. */
+  async log(): Promise<PracticeLog> {
     const { value } = await this.store.get({ key: PRACTICE_LOG_KEY });
-    return practiceSummary(decodePracticeLog(value), localDateAt(now));
+    return decodePracticeLog(value);
   }
 
   /** Records one session that started at [startedAt] and completed at [now], and returns the new summary. */

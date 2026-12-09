@@ -6,6 +6,7 @@ import { IonApp, IonRouterOutlet, NavController, Platform } from '@ionic/angular
 import { BackgroundIson } from './audio/background-ison';
 import { LanguageFlow } from './i18n/language-flow';
 import { EIGHT_MODES_ROUTE } from './learning/lesson-screens';
+import { PracticeReminders } from './practice/practice-reminders';
 import { AppShortcuts } from './shortcuts/app-shortcuts';
 
 /**
@@ -33,6 +34,7 @@ export class AppComponent implements OnInit {
   private readonly backgroundIson = inject(BackgroundIson);
   private readonly nav = inject(NavController);
   private readonly shortcuts = inject(AppShortcuts);
+  private readonly reminders = inject(PracticeReminders);
   private readonly outlet = viewChild.required(IonRouterOutlet);
 
   ngOnInit(): void {
@@ -48,6 +50,8 @@ export class AppComponent implements OnInit {
     });
     // The app icon's shortcuts «Νέα ηχογράφηση» and «Ίσο» (ClickUp 1amndjntq9b, PR 7).
     this.shortcuts.connect();
+    // The daily practice reminder (ClickUp 1amndjntq9c, PR 9): set again at every start, and a tap opens the practice.
+    this.reminders.connect();
     // Android's back on the home leaves the app, as on the native one (ClickUp 1amndjntq9b): since Android 12 a
     // launcher activity is moved to the back rather than finished, and that is what minimizing does.
     if (Capacitor.getPlatform() === 'android') {
