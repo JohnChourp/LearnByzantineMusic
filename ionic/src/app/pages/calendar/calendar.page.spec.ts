@@ -72,17 +72,23 @@ describe('CalendarPage (native WeeklyModeCalendarActivity, WeeklyModeCalendarScr
   let fixture: ComponentFixture<CalendarPage>;
   let page: CalendarPage;
   let comingSoon: { show: ReturnType<typeof vi.fn> };
+  let nav: {
+    back: ReturnType<typeof vi.fn>;
+    navigateRoot: ReturnType<typeof vi.fn>;
+    navigateForward: ReturnType<typeof vi.fn>;
+  };
   let read: (parsed: ParsedCalendarDataset) => void;
   let fail: (error: Error) => void;
 
   /** Opens the page while the εορτολόγιο is still being read; `loaded` ends the read. */
   async function open(lang = 'el'): Promise<void> {
     comingSoon = { show: vi.fn(() => Promise.resolve()) };
+    nav = { back: vi.fn(), navigateRoot: vi.fn(), navigateForward: vi.fn(() => Promise.resolve(true)) };
     TestBed.configureTestingModule({
       imports: [CalendarPage],
       providers: [
         provideAppTransloco(),
-        { provide: NavController, useValue: { back: vi.fn(), navigateRoot: vi.fn() } },
+        { provide: NavController, useValue: nav },
         { provide: ComingSoon, useValue: comingSoon },
       ],
     });
@@ -359,14 +365,26 @@ describe('CalendarPage (native WeeklyModeCalendarActivity, WeeklyModeCalendarScr
     expect(find('calendar-open-anastasimatarion')).toBeNull();
   });
 
-  it('says «Σύντομα» for a reading and for the Anastasimatarion, whose screens come later', async () => {
+  it('opens a reading on the selected day, as the native extras say which', async () => {
+    await open();
+    await loaded();
+    press('calendar-day-26');
+
+    all('calendar-reading')[0].click();
+    expect(nav.navigateForward).toHaveBeenCalledTimes(1);
+    expect(nav.navigateForward).toHaveBeenCalledWith('/calendar/reading', {
+      queryParams: { id: 'ΚΑΤΑ ΛΟΥΚΑΝ-26', date: '2026-12-26' },
+    });
+    expect(comingSoon.show).not.toHaveBeenCalled();
+  });
+
+  it('says «Σύντομα» for the Anastasimatarion, whose screen comes later', async () => {
     await open();
     await loaded();
 
     press('calendar-open-anastasimatarion');
     expect(comingSoon.show).toHaveBeenCalledTimes(1);
-    all('calendar-reading')[0].click();
-    expect(comingSoon.show).toHaveBeenCalledTimes(2);
+    expect(nav.navigateForward).not.toHaveBeenCalled();
   });
 
   it('takes today again at every press, so the day changes after midnight', async () => {

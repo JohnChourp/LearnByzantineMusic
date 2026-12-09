@@ -1,0 +1,59 @@
+<ion-content class="lesson-page">
+  <app-lesson-hero heading="reading_text_page_title" subheading="reading_text_subtitle" icon="md-menu-book" />
+
+  <div class="lesson-column">
+    <section class="lesson-card lesson-appear" style="--appear-delay: 60ms" data-testid="reading-reference-card">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'reading_text_reference_label' | transloco }}</h2>
+      @if (loading()) {
+      <p class="lbm-title-medium trim" data-testid="reading-reference">
+        {{ 'weekly_mode_calendar_loading' | transloco }}
+      </p>
+      } @else if (reading(); as reading) {
+      <p class="lbm-title-medium trim" data-testid="reading-reference">{{ reading.reference }}</p>
+      } @else {
+      <p class="lbm-title-medium trim" data-testid="reading-reference">
+        {{ 'reading_text_missing_reference' | transloco }}
+      </p>
+      }
+    </section>
+
+    @if (reading()) {
+    <div class="modes lesson-appear" style="--appear-delay: 120ms">
+      <button
+        type="button"
+        class="lesson-chip lbm-title-medium modes__chip ion-activatable"
+        data-testid="reading-mode-ancient"
+        [attr.aria-pressed]="ancientSelected()"
+        (click)="ancientSelected.set(true)"
+      >
+        <ion-ripple-effect></ion-ripple-effect>
+        {{ 'reading_text_mode_ancient' | transloco }}
+      </button>
+      <button
+        type="button"
+        class="lesson-chip lbm-title-medium modes__chip ion-activatable"
+        data-testid="reading-mode-modern"
+        [attr.aria-pressed]="!ancientSelected()"
+        (click)="ancientSelected.set(false)"
+      >
+        <ion-ripple-effect></ion-ripple-effect>
+        {{ 'reading_text_mode_modern' | transloco }}
+      </button>
+    </div>
+    }
+
+    <section class="lesson-card lesson-appear" style="--appear-delay: 180ms" data-testid="reading-text-card">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'reading_text_content_label' | transloco }}</h2>
+      @if (loading()) {
+      <p class="lbm-body-medium trim" data-testid="reading-text">{{ 'weekly_mode_calendar_loading' | transloco }}</p>
+      } @else if (reading()) {
+      <!-- Drawn anew at each choice, so the text fades in, as the native Crossfade does. No space around it: the
+           passage keeps its own line breaks. -->
+      @for (ancient of [ancientSelected()]; track ancient) {
+      <p class="lbm-body-medium trim passage lesson-fade-in" data-testid="reading-text">{{ passage() }}</p>
+      } } @else {
+      <p class="lbm-body-medium trim" data-testid="reading-text">{{ 'reading_text_missing_content' | transloco }}</p>
+      }
+    </section>
+  </div>
+</ion-content>

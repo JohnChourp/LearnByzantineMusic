@@ -5,6 +5,7 @@ import {
   buildMonthGrid,
   celebrationTypeKey,
   coverageNoticeKey,
+  findReading,
   moveMonth,
   pickMonth,
   selectDay,
@@ -160,5 +161,33 @@ describe('celebrationTypeKey', () => {
       'weekly_mode_calendar_type_religious_observance',
       'weekly_mode_calendar_type_normal_day',
     ]);
+  });
+});
+
+/** The native `ReadingTextActivity.loadReadingFromIntent`. */
+describe('findReading', () => {
+  const apostle = { id: 'a-1', reference: 'Προς Γαλάτας', textAncient: 'αρχαίο', textModern: 'νέο' };
+  const gospel = { id: 'g-1', reference: 'Κατά Λουκάν', textAncient: 'αρχαίο Ε', textModern: 'νέο Ε' };
+  const repository = CalendarRepository.of([], [[localDate(2026, 12, 9), { apostle: [apostle], gospel: [gospel] }]]);
+
+  it('finds the day’s reading by its id, the Apostle’s or the Gospel’s, with the extras trimmed', () => {
+    expect(findReading(repository, 'a-1', '2026-12-09')).toEqual(apostle);
+    expect(findReading(repository, ' g-1 ', ' 2026-12-09\n')).toEqual(gospel);
+  });
+
+  it('finds none for a blank id or date, a date LocalDate.parse refuses, another day or another id', () => {
+    const misses: [string | undefined, string | undefined][] = [
+      [undefined, '2026-12-09'],
+      ['a-1', undefined],
+      [' ', '2026-12-09'],
+      ['a-1', ''],
+      ['a-1', '2026-12-9'],
+      ['a-1', '2026-02-30'],
+      ['a-1', '2026-12-10'],
+      ['missing', '2026-12-09'],
+    ];
+    for (const [id, date] of misses) {
+      expect(findReading(repository, id, date)).toBeNull();
+    }
   });
 });

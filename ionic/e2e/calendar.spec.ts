@@ -1,4 +1,4 @@
-import { type Page, expect, test } from '@playwright/test';
+import { type Locator, type Page, expect, test } from '@playwright/test';
 
 import palettes from '../src/app/theme/palettes.json';
 
@@ -14,6 +14,14 @@ const TODAY_TEXT = 'rgb(13, 71, 161)';
 function rgbOf(hex: string): string {
   const value = parseInt(hex.slice(1), 16);
   return `rgb(${value >> 16}, ${(value >> 8) & 0xff}, ${value & 0xff})`;
+}
+
+/**
+ * A text as the page draws it, line breaks included, in one Unicode form: the εορτολόγιο writes some polytonic
+ * accents as other code points than this file does.
+ */
+async function shown(locator: Locator): Promise<string> {
+  return (await locator.evaluate((element) => (element as HTMLElement).innerText)).normalize('NFC');
 }
 
 /** The app on Wednesday 9 December 2026. */
@@ -197,12 +205,58 @@ test('a week with no tone names its period and has no «Αναστάσιμα τ�
   await expect(page.getByTestId('calendar-open-anastasimatarion')).toBeVisible();
 });
 
-test('a reading says «Σύντομα» until its screen is ported', async ({ page }) => {
+test('a reading opens its text on the ancient, Νεοελληνικά swaps it, and back returns to the chosen day', async ({
+  page,
+}) => {
   await open(page);
+  // Not today: back must find the calendar still on the day the reading came from.
+  await page.getByTestId('calendar-day-26').click();
 
   await page.getByTestId('calendar-reading').first().click();
-  await expect(page.locator('ion-toast')).toContainText('Σύντομα');
+  await expect(page).toHaveURL(/\/calendar\/reading\?id=2026-12-26-apostle-1&date=2026-12-26$/);
+  // The calendar stays under it, as the native activity below.
+  const reading = page.locator('app-reading-text');
+  await expect(reading.getByTestId('lesson-title')).toHaveText('Κείμενο αναγνώσματος');
+  await expect(reading.getByTestId('reading-reference')).toHaveText("ΠΡΟΣ ΤΙΜΟΘΕΟΝ Α' Ϛ´ 11 - 16");
+  await expect(reading.getByTestId('reading-mode-ancient')).toHaveAttribute('aria-pressed', 'true');
+  await expect
+    .poll(() => shown(reading.getByTestId('reading-text')))
+    .toContain('11 Σὺ δέ, ὦ ἄνθρωπε τοῦ Θεοῦ, ταῦτα φεῦγε'.normalize('NFC'));
+
+  await reading.getByTestId('reading-mode-modern').click();
+  await expect(reading.getByTestId('reading-mode-modern')).toHaveAttribute('aria-pressed', 'true');
+  await expect(reading.getByTestId('reading-mode-ancient')).toHaveAttribute('aria-pressed', 'false');
+  await expect
+    .poll(() => shown(reading.getByTestId('reading-text')))
+    .toContain('11 Συ δε, ω άνθρωπε του Θεού'.normalize('NFC'));
+
+  for (const testId of ['reading-mode-ancient', 'reading-mode-modern', 'lesson-back']) {
+    const box = await reading.getByTestId(testId).boundingBox();
+    expect(box?.height, testId).toBeGreaterThanOrEqual(TOUCH_TARGET);
+  }
+
+  await reading.getByTestId('lesson-back').click();
   await expect(page).toHaveURL(/\/calendar$/);
+  await expect(page.getByTestId('calendar-day-26')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('calendar-day-9')).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('a reading opened on its own reads the εορτολόγιο, and keeps the passage’s line breaks', async ({ page }) => {
+  await start(page, '/calendar/reading?id=2026-07-06-apostle-1&date=2026-07-06');
+
+  await expect(page.getByTestId('reading-mode-modern')).toBeVisible();
+  await page.getByTestId('reading-mode-modern').click();
+  const text = page.getByTestId('reading-text');
+  await expect.poll(() => shown(text)).toContain('εύχομαι\nνα είναι πάντοτε μαζί σας. Αμήν.'.normalize('NFC'));
+  await expect(text).toHaveCSS('white-space', 'pre-wrap');
+});
+
+test('a reading that is not there says so, with no choice', async ({ page }) => {
+  await start(page, '/calendar/reading?id=missing&date=2026-12-09');
+
+  await expect(page.getByTestId('reading-reference')).toHaveText('Δεν βρέθηκε παραπομπή αναγνώσματος.');
+  await expect(page.getByTestId('reading-text')).toHaveText('Δεν βρέθηκε πλήρες κείμενο για το ανάγνωσμα.');
+  await expect(page.getByTestId('reading-mode-ancient')).toHaveCount(0);
 });
 
 test('in the dark theme the cards follow the palette and the calendar keeps its own blue', async ({ page }) => {
