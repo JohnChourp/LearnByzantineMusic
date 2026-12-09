@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 const ionicDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const nativeAssets = join(ionicDir, '..', 'app', 'src', 'main', 'assets');
 const datasetsDir = join(ionicDir, 'src', 'assets', 'datasets');
-const DATASETS = ['calendar_celebrations_v1.json'];
+const DATASETS = ['calendar_celebrations_v1.json', 'anastasimatarion_v1.json'];
 
 mkdirSync(datasetsDir, { recursive: true });
 for (const file of DATASETS) copyFileSync(join(nativeAssets, file), join(datasetsDir, file));

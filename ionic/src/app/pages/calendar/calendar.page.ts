@@ -4,6 +4,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { IonContent, IonIcon, IonRippleEffect, NavController } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 
+import { ANASTASIMATARION_ROUTE } from '../../anastasimatarion/anastasimatarion-route';
 import { CalendarDataset } from '../../calendar/calendar-dataset';
 import { calendarFormats } from '../../calendar/calendar-formats';
 import {
@@ -16,7 +17,6 @@ import {
   selectDay,
   selectToday,
 } from '../../calendar/calendar-screen';
-import { ComingSoon } from '../../coming-soon';
 import { LessonHeroComponent } from '../../lessons/lesson-hero.component';
 import type { CalendarCelebration, CalendarRepository } from '../../logic/calendar/celebrations';
 import { resolveTone } from '../../logic/calendar/liturgical-tone';
@@ -69,7 +69,6 @@ export interface CelebrationView {
 })
 export class CalendarPage {
   private readonly dataset = inject(CalendarDataset);
-  private readonly comingSoon = inject(ComingSoon);
   private readonly nav = inject(NavController);
   private readonly theme = inject(AppTheme);
   private readonly transloco = inject(TranslocoService);
@@ -190,9 +189,9 @@ export class CalendarPage {
     });
   }
 
-  /** The Anastasimatarion on the tone's mode: its screen comes later in this subtask. */
-  openAnastasimatarion(_modeKey: string): void {
-    void this.comingSoon.show();
+  /** The native `openAnastasimatarion`: the page on the selected week's mode. */
+  openAnastasimatarion(modeKey: string): void {
+    void this.nav.navigateForward(ANASTASIMATARION_ROUTE, { queryParams: { mode: modeKey } });
   }
 
   /** The native `rebuildState`: the new selection, and today's date as it is now. */

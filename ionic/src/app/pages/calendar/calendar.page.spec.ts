@@ -4,7 +4,6 @@ import { TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 
 import { CalendarDataset, type CalendarDatasetReader } from '../../calendar/calendar-dataset';
-import { ComingSoon } from '../../coming-soon';
 import { provideAppTransloco } from '../../i18n/transloco';
 import type {
   CalendarCelebration,
@@ -71,7 +70,6 @@ function dataset(): ParsedCalendarDataset {
 describe('CalendarPage (native WeeklyModeCalendarActivity, WeeklyModeCalendarScreen)', () => {
   let fixture: ComponentFixture<CalendarPage>;
   let page: CalendarPage;
-  let comingSoon: { show: ReturnType<typeof vi.fn> };
   let nav: {
     back: ReturnType<typeof vi.fn>;
     navigateRoot: ReturnType<typeof vi.fn>;
@@ -82,15 +80,10 @@ describe('CalendarPage (native WeeklyModeCalendarActivity, WeeklyModeCalendarScr
 
   /** Opens the page while the εορτολόγιο is still being read; `loaded` ends the read. */
   async function open(lang = 'el'): Promise<void> {
-    comingSoon = { show: vi.fn(() => Promise.resolve()) };
     nav = { back: vi.fn(), navigateRoot: vi.fn(), navigateForward: vi.fn(() => Promise.resolve(true)) };
     TestBed.configureTestingModule({
       imports: [CalendarPage],
-      providers: [
-        provideAppTransloco(),
-        { provide: NavController, useValue: nav },
-        { provide: ComingSoon, useValue: comingSoon },
-      ],
+      providers: [provideAppTransloco(), { provide: NavController, useValue: nav }],
     });
     const transloco = TestBed.inject(TranslocoService);
     await firstValueFrom(transloco.load(lang));
@@ -375,16 +368,19 @@ describe('CalendarPage (native WeeklyModeCalendarActivity, WeeklyModeCalendarScr
     expect(nav.navigateForward).toHaveBeenCalledWith('/calendar/reading', {
       queryParams: { id: 'ΚΑΤΑ ΛΟΥΚΑΝ-26', date: '2026-12-26' },
     });
-    expect(comingSoon.show).not.toHaveBeenCalled();
   });
 
-  it('says «Σύντομα» for the Anastasimatarion, whose screen comes later', async () => {
+  it('opens the Anastasimatarion on the selected week’s mode, as the native extra names it', async () => {
     await open();
     await loaded();
 
+    // The week of 27 September 2026 is in πλ. Δ΄ on the published charts.
+    page.pickMonth({ year: 2026, month: 9 });
+    fixture.detectChanges();
+    press('calendar-day-30');
     press('calendar-open-anastasimatarion');
-    expect(comingSoon.show).toHaveBeenCalledTimes(1);
-    expect(nav.navigateForward).not.toHaveBeenCalled();
+    expect(nav.navigateForward).toHaveBeenCalledTimes(1);
+    expect(nav.navigateForward).toHaveBeenCalledWith('/anastasimatarion', { queryParams: { mode: 'plagal_fourth' } });
   });
 
   it('takes today again at every press, so the day changes after midnight', async () => {

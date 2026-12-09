@@ -4,6 +4,7 @@ import type { PluginListenerHandle } from '@capacitor/core';
 import { IonContent, IonIcon, IonRippleEffect, NavController } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 
+import { ANASTASIMATARION_ROUTE } from '../../anastasimatarion/anastasimatarion-route';
 import { ComingSoon } from '../../coming-soon';
 import { LearningProgress } from '../../learning/learning-progress';
 import { EIGHT_MODES_ROUTE } from '../../learning/lesson-screens';
@@ -134,9 +135,9 @@ export class HomePage implements OnDestroy {
     void this.nav.navigateForward('/daily-practice');
   }
 
-  /** The Anastasimatarion: its screen comes later. */
-  later(): void {
-    void this.comingSoon.show();
+  /** The tone card's «Αναστασιματάριο»: the page on the current mode, as the native one opens with no mode. */
+  openAnastasimatarion(): void {
+    void this.nav.navigateForward(ANASTASIMATARION_ROUTE);
   }
 
   toggleQuantityInfo(): void {

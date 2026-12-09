@@ -1,0 +1,118 @@
+// «Αναστασιματάριο» (`AnastasimatarionScreen.kt`), 1 dp as 1 CSS px. The page, its hero, its cards and its chips are
+// the lesson pages' (`src/theme/lesson-parts.scss`).
+
+// The native list: the hero, then 14 dp between items, 28 dp at the end; the picker and the cards 16 dp in.
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 0 calc(28px + var(--ion-safe-area-bottom, 0px));
+
+  > .modes,
+  > .lesson-card {
+    margin-inline: 16px;
+  }
+}
+
+// A bare text of the native typography, which Compose trims above and below.
+.trim {
+  display: block;
+  margin-block: calc(-1 * var(--lbm-trim));
+}
+
+// The chips scroll sideways, 8 dp apart; the row is their offset parent, so a chip can be scrolled into view.
+.modes__row {
+  position: relative;
+  gap: 8px;
+}
+
+// Each line after the 8 dp `Spacer` the native column puts before it.
+.modes__shown,
+.modes__badge {
+  margin-top: calc(8px - var(--lbm-trim));
+}
+
+.modes__shown {
+  color: var(--lbm-text-primary);
+  font-weight: 500;
+}
+
+.modes__badge {
+  color: var(--lbm-text-secondary);
+}
+
+// A group's label: `titleSmall`, bold and brown, 12 dp after the group before it.
+.group {
+  color: var(--lbm-brown);
+  font-weight: 700;
+
+  &:not(:first-of-type) {
+    margin-top: 12px;
+  }
+}
+
+// A hymn: at least 48 dp, rounded 10 dp for its ripple, 4 × 6 dp in.
+.hymn {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--lbm-text-primary);
+  font-family: inherit;
+  text-align: start;
+}
+
+.hymn__code {
+  flex: none;
+  width: 28px;
+  color: var(--lbm-text-secondary);
+}
+
+.hymn__text {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.hymn__note {
+  color: var(--lbm-text-secondary);
+}
+
+.hymn__arrow {
+  flex: none;
+  color: var(--lbm-text-secondary);
+  font-size: 24px;
+}
+
+// `RecordingsBadge`: 8 dp after the text, a microphone and the count on the orange container.
+.badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  margin-inline-start: 8px;
+  padding: 3px 8px;
+  border-radius: 10px;
+  background: var(--lbm-accent-orange-container);
+  color: var(--lbm-accent-orange-content);
+
+  ion-icon {
+    font-size: 14px;
+  }
+}
+
+.badge__count {
+  font-weight: 700;
+}
+
+// `HintText`: 24 dp from the screen's edges.
+.hint {
+  margin-inline: 24px;
+  color: var(--lbm-text-secondary);
+}

@@ -214,3 +214,30 @@ Notes:
   that rule; the code relies on it.
 - `Math.round` gives -0 just under 0, where Kotlin's `Int` gives 0: the advisor turns it into 0, and a spec checks
   that case, since the fixture comparison cannot tell -0 from 0.
+
+## 09: the Anastasimatarion (ClickUp 1amndjntq9d)
+
+Subtask 09 ports the Anastasimatarion's logic with its page. The TypeScript is in `src/app/logic/anastasimatarion/`,
+and its fixtures are `anastasimatarion-catalog.json`, `anastasimatarion-parser.json`,
+`anastasimatarion-week-mode.json` and `anastasimatarion-rules.json`, written by `fixtures/AnastasimatarionFixtures.kt`.
+
+| Kotlin test | TypeScript coverage | Notes |
+| --- | --- | --- |
+| `anastasimatarion/AnastasimatarionCatalogTest` | `anastasimatarion/catalog.spec.ts`, `anastasimatarion/anastasimatarion.fixtures.spec.ts` | the shipped catalog as the native parser reads it: every hymn's code, incipit, note, note label and folder, each label's string, `find` for every two-digit code; 14 small documents read or refused alike |
+| `anastasimatarion/AnastasimatarionAssetSchemaTest` | `anastasimatarion/anastasimatarion-asset-schema.spec.ts` | no source or URL in the asset; every rule rejects a change of the real asset |
+| `anastasimatarion/AnastasimatarionCodeLockTest` | `anastasimatarion/anastasimatarion-code-lock.spec.ts` | the asset against `scripts/anastasimatarion-codes.lock.json`, message for message; every rule rejects a change of the real files |
+| `anastasimatarion/AnastasimatarionWeekModeTest`, `AnastasimatarionCurrentModeTest`, `AnastasimatarionRequestedModeTest`, `AnastasimatarionFollowsModeTest` | `anastasimatarion/week-mode.spec.ts`, `anastasimatarion/anastasimatarion.fixtures.spec.ts` | the published charts of the native tests; the week's mode and the opening mode with its badge at four times of every day of 2020 … 2035; 64 saved × requested keys; the «Δείχνει» rule for every mode |
+| `anastasimatarion/AnastasimatarionGeneratorModesTest` | `anastasimatarion/catalog.spec.ts` | the generator's list of modes against the app's |
+| `anastasimatarion/HymnFoldersTest`, `StoredModeFolderNamesTest` | `anastasimatarion/hymn-folders.spec.ts`, `anastasimatarion/anastasimatarion.fixtures.spec.ts` | 182 names through `sanitize` (every ASCII and C1 character, Unicode spaces, the 60-unit cut); 64 folder names × codes; the saving folder of 12 folder lists; the mode folders byte for byte |
+
+Notes:
+
+- The asset stays in `app/src/main/assets`; `scripts/copy-datasets.mjs` copies it into the build with the
+  εορτολόγιο. The schema and lock checks run with the unit tests, so `verify:local` runs them.
+- Java's `\p{Cntrl}` and `\s` are ASCII only, and Kotlin's `trim` takes Unicode spaces too: `sanitizeFolderName`
+  follows both, and the fixture's Unicode spaces and C1 controls prove it.
+- The parser throws where the native `getString` reads a number or a boolean as text; the catalog's tests keep every
+  key, code and incipit text.
+- The native page lists the mode's folders through the document provider on every return. The page here scans the
+  recordings index again (at most once in `REINDEX_THROTTLE_MS`) and counts from one query
+  (`HymnRecordings`, `recordingCounts`): the files directly in each folder of a hymn, as the native listing.

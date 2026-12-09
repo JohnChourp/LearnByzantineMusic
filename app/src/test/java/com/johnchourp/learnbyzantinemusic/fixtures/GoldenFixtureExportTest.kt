@@ -132,6 +132,17 @@ class GoldenFixtureExportTest {
         write(dir, "recordings-analysis.json", RecordingsFixtures.analysis())
     }
 
+    @Test
+    fun exportsTheAnastasimatarionFixtures() {
+        assumeTrue("set -P$PROPERTY=<dir> to export the fixtures", outputDir != null)
+        val dir = outputDir!!
+        dir.mkdirs()
+        write(dir, "anastasimatarion-catalog.json", AnastasimatarionFixtures.catalog())
+        write(dir, "anastasimatarion-parser.json", AnastasimatarionFixtures.parser())
+        write(dir, "anastasimatarion-week-mode.json", AnastasimatarionFixtures.weekModes())
+        write(dir, "anastasimatarion-rules.json", AnastasimatarionFixtures.rules())
+    }
+
     private fun write(dir: File, name: String, value: Any) {
         File(dir, name).writeText(FixtureJson.write(mapOf("source" to SOURCE, "data" to value)), Charsets.UTF_8)
     }

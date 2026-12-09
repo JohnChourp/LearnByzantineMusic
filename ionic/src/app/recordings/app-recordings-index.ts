@@ -177,6 +177,11 @@ export class AppRecordingsIndex {
     );
   }
 
+  /** The relative paths of the recordings below the folder at [folderPath], at any depth, as the last scan saw them. */
+  async audioPathsUnder(rootUri: string, folderPath: string): Promise<string[]> {
+    return (await this.table.query(audioUnderPathQuery(rootUri, folderPath))).map((row) => String(row['relativePath']));
+  }
+
   /** The folder at [relativePath], for the way up; the root's own document for the root. */
   async folderUri(rootUri: string, rootDocUri: string, relativePath: string): Promise<string | null> {
     if (relativePath.trim() === '') return rootDocUri;

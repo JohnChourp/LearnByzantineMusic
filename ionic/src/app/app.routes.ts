@@ -83,6 +83,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/reading-text/reading-text.page').then((m) => m.ReadingTextPage),
   },
   {
+    // «Αναστασιματάριο» (ClickUp 1amndjntq9d): ?mode= the mode to open, as the calendar asks for the selected week's.
+    path: 'anastasimatarion',
+    loadComponent: () => import('./pages/anastasimatarion/anastasimatarion.page').then((m) => m.AnastasimatarionPage),
+  },
+  {
     // The look of subtask 04 (ClickUp 1amndjntq98) in one page, to set beside the native app.
     path: 'showcase',
     loadComponent: () => import('./pages/showcase/showcase.page').then((m) => m.ShowcasePage),
