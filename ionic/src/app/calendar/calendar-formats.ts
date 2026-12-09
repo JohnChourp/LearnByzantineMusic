@@ -77,8 +77,9 @@ function year(value: number): string {
 }
 
 /**
- * The native `capitalizeLabel`: the first letter in capitals. Not `toLocaleUpperCase`, which in Greek drops the
- * accent of a capital («ά» → «Α»), where Kotlin's `titlecase` keeps it («Ά»).
+ * The native `capitalizeLabel`: the first letter in capitals. `toUpperCase` keeps the accent of a Greek capital
+ * («ά» → «Ά»), where `toLocaleUpperCase` drops it («Α»). No month or day name starts with an accented letter, so
+ * both give the same labels; which of the two Kotlin's `titlecase` follows on Android was not measured.
  */
 function capitalize(value: string): string {
   const first = value === '' ? '' : String.fromCodePoint(value.codePointAt(0) ?? 0);

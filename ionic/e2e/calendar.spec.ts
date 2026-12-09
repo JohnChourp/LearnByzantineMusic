@@ -197,7 +197,7 @@ test('a week with no tone names its period and has no «Αναστάσιμα τ�
   await expect(page.getByTestId('calendar-open-anastasimatarion')).toBeVisible();
 });
 
-test('a reading and the Anastasimatarion say «Σύντομα» until their screens are ported', async ({ page }) => {
+test('a reading says «Σύντομα» until its screen is ported', async ({ page }) => {
   await open(page);
 
   await page.getByTestId('calendar-reading').first().click();
