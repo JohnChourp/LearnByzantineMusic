@@ -57,7 +57,7 @@ describe('AudioPocEngine.startMic', () => {
     const first = engine.startMic();
     const second = engine.startMic();
     await vi.waitFor(() => expect(getUserMedia).toHaveBeenCalled());
-    grant({ getTracks: () => [{ stop }] } as unknown as MediaStream);
+    grant({ getTracks: () => [{ stop }], getAudioTracks: () => [] } as unknown as MediaStream);
     await Promise.all([first, second]);
     expect(getUserMedia).toHaveBeenCalledTimes(1);
     expect(engine.micOpen).toBe(true);
@@ -69,7 +69,7 @@ describe('AudioPocEngine.startMic', () => {
     type Reader = { port: { onmessage: ((event: { data: unknown }) => void) | null } };
     const readers: Reader[] = [];
     const sources: { connect: () => void; disconnect: () => void }[] = [];
-    const stream = { getTracks: () => [{ stop: vi.fn() }] } as unknown as MediaStream;
+    const stream = { getTracks: () => [{ stop: vi.fn() }], getAudioTracks: () => [] } as unknown as MediaStream;
     vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: vi.fn(() => Promise.resolve(stream)) } });
     vi.stubGlobal(
       'AudioWorkletNode',
@@ -129,5 +129,62 @@ describe('AudioPocEngine levels («Ψάλλε μαζί»)', () => {
       [[destination]],
       0.1,
     ]);
+  });
+
+  it('a microphone lost by itself is closed and said, so the next start opens a new one; a stop is not a loss', async () => {
+    const tracks = [new EventTarget(), new EventTarget()].map((track) => Object.assign(track, { stop: vi.fn() }));
+    const streams = tracks.map(
+      (track) => ({ getTracks: () => [track], getAudioTracks: () => [track] }) as unknown as MediaStream,
+    );
+    const getUserMedia = vi.fn().mockResolvedValueOnce(streams[0]).mockResolvedValueOnce(streams[1]);
+    vi.stubGlobal('navigator', { mediaDevices: { getUserMedia } });
+    vi.stubGlobal(
+      'AudioWorkletNode',
+      class {
+        port = { onmessage: null };
+        disconnect = vi.fn();
+      },
+    );
+    const engine = TestBed.inject(AudioPocEngine);
+    const context = {
+      createMediaStreamSource: () => ({ connect: vi.fn(), disconnect: vi.fn() }),
+    } as unknown as AudioContext;
+    vi.spyOn(engine, 'ensureStarted').mockResolvedValue(context);
+    const lost = vi.fn();
+    engine.onMicLost(lost);
+
+    await engine.startMic();
+    tracks[0].dispatchEvent(new Event('ended'));
+    expect([lost.mock.calls.length, engine.micOpen, tracks[0].stop.mock.calls.length]).toEqual([1, false, 1]);
+    await engine.startMic();
+    expect([getUserMedia.mock.calls.length, engine.micOpen]).toEqual([2, true]);
+    // The first stream, already closed, says nothing more.
+    tracks[0].dispatchEvent(new Event('ended'));
+    engine.stopMic();
+    tracks[1].dispatchEvent(new Event('ended'));
+    expect(lost).toHaveBeenCalledTimes(1);
+  });
+
+  it('a listener taken off is not told of a lost microphone', async () => {
+    const track = Object.assign(new EventTarget(), { stop: vi.fn() });
+    const stream = { getTracks: () => [track], getAudioTracks: () => [track] } as unknown as MediaStream;
+    vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: vi.fn().mockResolvedValue(stream) } });
+    vi.stubGlobal(
+      'AudioWorkletNode',
+      class {
+        port = { onmessage: null };
+        disconnect = vi.fn();
+      },
+    );
+    const engine = TestBed.inject(AudioPocEngine);
+    const context = {
+      createMediaStreamSource: () => ({ connect: vi.fn(), disconnect: vi.fn() }),
+    } as unknown as AudioContext;
+    vi.spyOn(engine, 'ensureStarted').mockResolvedValue(context);
+    const lost = vi.fn();
+    engine.onMicLost(lost)();
+    await engine.startMic();
+    track.dispatchEvent(new Event('ended'));
+    expect(lost).not.toHaveBeenCalled();
   });
 });

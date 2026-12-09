@@ -25,6 +25,7 @@ export class AudioPocEngine {
   private nextRequestId = 1;
   private readonly toneListeners = new Set<(event: ToneEvent) => void>();
   private readonly pitchListeners = new Set<(event: PitchEvent) => void>();
+  private readonly micLostListeners = new Set<() => void>();
   private clickBuffers?: { downbeat: AudioBuffer; beat: AudioBuffer };
 
   get ctx(): AudioContext | undefined {
@@ -53,6 +54,12 @@ export class AudioPocEngine {
   onPitch(listener: (event: PitchEvent) => void): () => void {
     this.pitchListeners.add(listener);
     return () => this.pitchListeners.delete(listener);
+  }
+
+  /** [listener] runs when the open microphone is lost by itself: unplugged, refused from the settings, or taken. */
+  onMicLost(listener: () => void): () => void {
+    this.micLostListeners.add(listener);
+    return () => this.micLostListeners.delete(listener);
   }
 
   /** Starts a voice and returns the request id its `rendering` event will carry. */
@@ -91,10 +98,19 @@ export class AudioPocEngine {
     if (this.pitch) {
       return;
     }
-    this.micStream = await navigator.mediaDevices.getUserMedia({
+    const stream = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
     });
-    const source = context.createMediaStreamSource(this.micStream);
+    this.micStream = stream;
+    // A track that ends by itself, not by `stopMic`, is a microphone lost: it is closed, so the next start opens anew.
+    for (const track of stream.getAudioTracks()) {
+      track.addEventListener('ended', () => {
+        if (this.micStream !== stream) return;
+        this.stopMic();
+        this.zone.run(() => this.micLostListeners.forEach((listener) => listener()));
+      });
+    }
+    const source = context.createMediaStreamSource(stream);
     const pitch = new AudioWorkletNode(context, 'lbm-pitch', { numberOfInputs: 1, numberOfOutputs: 0 });
     pitch.port.onmessage = (event) => this.emit(this.pitchListeners, toPitchEvent(event.data as PitchWorkletEvent));
     source.connect(pitch);

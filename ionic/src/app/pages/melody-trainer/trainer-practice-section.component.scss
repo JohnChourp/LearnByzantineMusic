@@ -1,0 +1,115 @@
+// «Εξάσκηση με τη φωνή» (`PracticeSection`): its title, its intro 4 dp under it, then the three mode cards, 12 dp
+// apart. Compose draws a border over the padding, so where a native box has a 1 dp border, the CSS padding is 1 px less.
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+// A bare `LbmTypography` text, trimmed as Compose trims it.
+.trim {
+  margin-block: calc(-1 * var(--lbm-trim));
+}
+
+.secondary {
+  color: var(--lbm-text-secondary);
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.title {
+  color: var(--lbm-brown);
+  font-weight: 700;
+}
+
+// A `ModeCard`: 16 dp corners and 16 dp in, the surface with the outline; on, the primary container with the brown.
+.mode {
+  padding: 15px;
+  border: 1px solid var(--lbm-outline);
+  border-radius: 16px;
+  background: var(--lbm-surface);
+  transition: background-color 260ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.mode--on {
+  border-color: var(--lbm-brown);
+  background: var(--lbm-primary-container);
+}
+
+// The 40 dp tile with its 22 dp icon, 12 dp before the title; the switch at the end, 48 dp tall to touch.
+.mode__head {
+  display: flex;
+  align-items: center;
+}
+
+.mode__tile {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-right: 12px;
+  border-radius: 12px;
+  background: var(--lbm-primary-container);
+  color: var(--lbm-brown);
+
+  ion-icon {
+    font-size: 22px;
+  }
+
+  .mode--on & {
+    background: var(--lbm-brown);
+    color: #fff;
+  }
+}
+
+.mode__title {
+  flex: 1;
+  min-width: 0;
+  color: var(--lbm-text-primary);
+  font-weight: 700;
+}
+
+// Material's `Switch`, off on the surface rather than the usual container, as the native card sets it.
+.mode__switch {
+  display: flex;
+  flex: none;
+  align-items: center;
+  width: 52px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+
+  ion-toggle {
+    --track-background: var(--lbm-surface);
+  }
+}
+
+// 10 dp under the head: the sentence, and while it runs, 10 dp on, the green chip of the notes right so far.
+.mode__foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.mode__status {
+  flex: 1;
+}
+
+// A `ValueChip`: 8 dp corners, its label 12 dp and 5 dp in; the trim is the label's, inside the padding.
+.value-chip {
+  flex: none;
+  padding: calc(5px - var(--lbm-trim)) 12px;
+  border-radius: 8px;
+  margin-block: 0;
+  background: var(--lbm-accent-green-container);
+  color: var(--lbm-accent-green-content);
+  font-weight: 700;
+}

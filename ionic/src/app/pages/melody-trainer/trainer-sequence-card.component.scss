@@ -89,6 +89,12 @@ button {
   background: #fff1c9;
 }
 
+// A note sung right: the green container with its content as the border; it wins over the glow, as natively.
+.note--matched {
+  border-color: var(--lbm-accent-green-content);
+  background: var(--lbm-accent-green-container);
+}
+
 .note__top {
   display: flex;
   align-items: center;

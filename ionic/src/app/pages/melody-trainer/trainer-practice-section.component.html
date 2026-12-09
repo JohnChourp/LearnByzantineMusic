@@ -1,0 +1,42 @@
+<div class="heading">
+  <h2 class="lbm-title-large trim title">{{ 'melody_trainer_practice_title' | transloco }}</h2>
+  <p class="lbm-body-medium trim secondary">{{ 'melody_trainer_practice_intro' | transloco }}</p>
+</div>
+@for (card of cards(); track card.mode) {
+  @let look = looks[card.mode];
+  <div class="mode" [class.mode--on]="card.checked" [attr.data-testid]="'trainer-practice-' + card.mode">
+    <div class="mode__head">
+      <span class="mode__tile" aria-hidden="true"><ion-icon [name]="look.icon"></ion-icon></span>
+      <!-- The switch says the title, so it is read once, with whether it is on, as the native merged row. -->
+      <p class="lbm-title-medium trim mode__title" aria-hidden="true">{{ look.title | transloco }}</p>
+      <!-- Drawn by the page's state alone: a start the page refuses (no notes yet) leaves it off, as natively. -->
+      <button
+        type="button"
+        role="switch"
+        class="mode__switch"
+        [attr.aria-checked]="card.checked"
+        [attr.aria-label]="look.title | transloco"
+        [attr.data-testid]="'trainer-practice-switch-' + card.mode"
+        [disabled]="!card.enabled"
+        (click)="toggled.emit({ mode: card.mode, on: !card.checked })"
+      >
+        <ion-toggle inert aria-hidden="true" [checked]="card.checked" [disabled]="!card.enabled"></ion-toggle>
+      </button>
+    </div>
+    <div class="mode__foot">
+      <!-- The countdown, «Ξεκίνα!», what to sing and the result are announced as they change. -->
+      <p
+        class="lbm-body-medium trim secondary mode__status"
+        aria-live="polite"
+        [attr.data-testid]="'trainer-practice-status-' + card.mode"
+      >
+        {{ card.text.key | transloco: { args: card.text.args } }}
+      </p>
+      @if (card.progress; as progress) {
+        <span class="lbm-label-large trim value-chip" [attr.data-testid]="'trainer-practice-progress-' + card.mode">
+          {{ 'melody_trainer_correct_progress' | transloco: { args: progress } }}
+        </span>
+      }
+    </div>
+  </div>
+}

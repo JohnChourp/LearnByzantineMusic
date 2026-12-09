@@ -139,6 +139,14 @@
         (volume)="changeVolume($event)"
       />
     </section>
+
+    <app-trainer-practice-section
+      class="lesson-appear"
+      style="--appear-delay: 420ms"
+      data-testid="trainer-practice"
+      [cards]="practiceCards()"
+      (toggled)="togglePractice($event)"
+    />
   </div>
   <app-trainer-syllable-dialog
     [dialog]="syllableDialog()"
