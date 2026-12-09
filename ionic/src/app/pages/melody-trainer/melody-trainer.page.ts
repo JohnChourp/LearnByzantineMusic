@@ -6,6 +6,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LessonHeroComponent } from '../../lessons/lesson-hero.component';
 import { EIGHT_MODES } from '../../logic/modes/eight-modes';
 import { BASE_SHIFT_DEFAULT_MORIA, clampBaseShift } from '../../logic/music/base-shift';
+import { WAIT_HOLD_MS, nextWaitLevel, waitTolerance } from '../../logic/music/intonation-profile';
 import type { Mode } from '../../logic/music/mode';
 import { PHTHONG_DISPLAY, PHTHONG_NAMES, type PhthongName } from '../../logic/music/phthong';
 import { type ExerciseChange, ExerciseBook } from '../../logic/trainer/exercise-book';
@@ -32,7 +33,13 @@ import {
   singAlongLineLabel,
   singAlongVolumes,
 } from '../../logic/trainer/sing-along';
-import { TIMING_RULES_HELP, beatsLabel, inTunePhthong } from '../../logic/trainer/trainer-helpers';
+import {
+  TIMING_RULES_HELP,
+  type TracePoint,
+  VoiceTrace,
+  beatsLabel,
+  inTunePhthong,
+} from '../../logic/trainer/trainer-helpers';
 import {
   type TrainerMelody,
   encodeMelodyString,
@@ -48,6 +55,12 @@ import {
   trainerNote,
 } from '../../logic/trainer/trainer-note';
 import { MAX_NOTE_OCTAVE, MIN_NOTE_OCTAVE, TrainerScale } from '../../logic/trainer/trainer-scale';
+import {
+  type WaitFrame,
+  WaitModeEvaluator,
+  medianLockMillis,
+  waitModeStars,
+} from '../../logic/trainer/wait-mode-evaluator';
 import { EightModesPrefs } from '../../modes/eight-modes-prefs';
 import { registerMaterialIcons } from '../../theme/material-icons';
 import { MelodyTrainerPlayer } from '../../trainer/melody-trainer-player';
@@ -75,6 +88,7 @@ import {
 import { type SyllableDialog, TrainerSyllableDialogComponent } from './trainer-syllable-dialog.component';
 import { TrainerTempoCardComponent } from './trainer-tempo-card.component';
 import { TrainerTransportComponent } from './trainer-transport.component';
+import { TRACE_RANGE_MORIA, TrainerWaitCardComponent, type WaitState } from './trainer-wait-card.component';
 
 /** A row of «Κανόνες χρόνου»: its icon and colours, its title, and what it does with the rules' own numbers. */
 interface TimingRule {
@@ -89,6 +103,21 @@ interface TimingRule {
 /** The locale's decimal separator, as the native `DecimalFormatSymbols` gives it: «,» in Greek, «.» in English. */
 function decimalSeparator(lang: string): string {
   return new Intl.NumberFormat(lang).formatToParts(1.5).find((part) => part.type === 'decimal')?.value ?? '.';
+}
+
+/**
+ * [value] as the native `DecimalFormat` prints it, with [min] to [max] decimals, half to even, in [lang]: «0.#» is 0 to 1
+ * decimal, «0.0» exactly one.
+ */
+function decimal(value: number, lang: string, min: number, max: number): string {
+  // `roundingMode` is newer than the ES2022 typings this project builds with; a WebView without it rounds half up.
+  const options: Intl.NumberFormatOptions & { roundingMode: string } = {
+    minimumFractionDigits: min,
+    maximumFractionDigits: max,
+    useGrouping: false,
+    roundingMode: 'halfEven',
+  };
+  return new Intl.NumberFormat(lang, options).format(value);
 }
 
 /** A level of 0 … 1 as the whole percentage its slider shows, as the native `percentOf`. */
@@ -108,6 +137,17 @@ const PRACTICE_HINTS: Readonly<Record<PracticeMode, string>> = {
 const COUNTDOWN_TICK_MILLIS = 1000;
 const RHYTHM_END_GRACE_MILLIS = 1500;
 
+/** How a run of «Παραλλαγή με αναμονή» ended, kept as numbers so the card prints them in the language shown. */
+interface WaitRun {
+  readonly stars: number;
+  readonly skips: number;
+  /** The median time to lock, or null when every note was skipped. */
+  readonly medianMillis: number | null;
+  /** Why the next tolerance is what it is: a skip kept it, a run without one narrowed it, or it is the narrowest. */
+  readonly nextLevelKey: string;
+  readonly nextToleranceMoria: number;
+}
+
 /** The screen's wake lock, where the WebView has one. */
 interface WakeLockSentinel {
   release(): Promise<void>;
@@ -125,7 +165,9 @@ interface WakeLockSentinel {
  * note can carry the syllable of the text sung on it, and the line can show the syllables instead of the φθόγγοι.
  * «Εξάσκηση με τη φωνή» listens while you sing: «Σωστός φθόγγος» greens each note sung in tune, in order; «Σωστός
  * χρόνος» and «Φθόγγος + Χρόνος», after a 5-second countdown, green each note started and held on time, the second
- * only on the right φθόγγος, in tune. The microphone is open only while a mode runs.
+ * only on the right φθόγγος, in tune. «Παραλλαγή με αναμονή» waits on each note until the voice holds it in tune, or
+ * «Παράλειψη» is pressed, and ends with stars; each run without a skip narrows the tolerance. The microphone is open
+ * only while a mode runs.
  */
 @Component({
   selector: 'app-melody-trainer',
@@ -144,6 +186,7 @@ interface WakeLockSentinel {
     TrainerSyllableDialogComponent,
     TrainerTempoCardComponent,
     TrainerTransportComponent,
+    TrainerWaitCardComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './melody-trainer.page.html',
@@ -201,8 +244,21 @@ export class MelodyTrainerPage implements OnDestroy {
   readonly matched = signal<ReadonlySet<number>>(new Set());
   /** How many notes the run has right so far. */
   readonly correct = signal(0);
+  /** «Παραλλαγή με αναμονή» runs, from «Ξεκίνα» until it ends, as the native `isWaitActive`. */
+  readonly waiting = signal(false);
+  /** The ison sounds while it runs; off unless switched on, each time the page opens, as natively. */
+  readonly waitIson = signal(false);
+  /** How far its tolerance has narrowed: from ±3 each time the page opens, as natively. */
+  private readonly waitLevel = signal(0);
+  /** The last frame the waiting line took, for the arrow and the hold bar. */
+  private readonly waitFrame = signal<WaitFrame | null>(null);
+  /** The voice's last seconds against the note waited on. */
+  private readonly tracePoints = signal<readonly TracePoint[]>([]);
+  private readonly waitRun = signal<WaitRun | null>(null);
+  /** Why it could not start or stopped, as a key; null otherwise. */
+  private readonly waitStatus = signal<string | null>(null);
   /** Something sounds or listens: nothing changes then, as the native `isBusy`. */
-  readonly busy = computed(() => this.playing() || this.singing() || this.practice() !== null);
+  readonly busy = computed(() => this.playing() || this.singing() || this.practice() !== null || this.waiting());
   /** Each ήχος's «Μεταφορά βάσης» as the «8 Ήχοι» page keeps it, or null when it keeps none yet. */
   private shifts = new Map<string, number | null>();
   /**
@@ -223,6 +279,9 @@ export class MelodyTrainerPage implements OnDestroy {
   private timingTotal = 0;
   /** The countdown's next beat, or the timed mode's end. */
   private practiceTimer?: ReturnType<typeof setTimeout>;
+  /** «Παραλλαγή με αναμονή» once the microphone listens; null while it opens. */
+  private waitEvaluator: WaitModeEvaluator | null = null;
+  private readonly voiceTrace = new VoiceTrace();
 
   private readonly language = toSignal(this.transloco.langChanges$, { initialValue: this.transloco.getActiveLang() });
   private readonly separator = computed(() => decimalSeparator(this.language()));
@@ -283,7 +342,7 @@ export class MelodyTrainerPage implements OnDestroy {
   });
   readonly practiceCards = computed<PracticeCard[]>(() => {
     const running = this.practice();
-    const sounding = this.playing() || this.singing();
+    const sounding = this.playing() || this.singing() || this.waiting();
     const texts = this.practiceTexts();
     return PRACTICE_MODES.map((mode) => ({
       mode,
@@ -292,6 +351,63 @@ export class MelodyTrainerPage implements OnDestroy {
       text: texts[mode],
       progress: running === mode ? [this.correct(), this.notes().length] : null,
     }));
+  });
+  /** «Παραλλαγή με αναμονή» as its card draws it, as the native `waitModeUi`. */
+  readonly waitCard = computed<WaitState>(() => {
+    const running = this.waiting();
+    const lang = this.language();
+    const moria = (value: number): string => decimal(value, lang, 0, 1);
+    const index = running && this.activeIndex() >= 0 ? this.activeIndex() : null;
+    const frame = this.waitFrame()?.targetIndex === index ? this.waitFrame() : null;
+    const reading = frame?.reading ?? null;
+    const onTarget = frame?.onTarget === true;
+    let guidance: WaitState['guidance'] = null;
+    if (index !== null) {
+      if (reading === null) guidance = { key: 'melody_trainer_wait_silence', args: [] };
+      else if (onTarget) guidance = { key: 'melody_trainer_wait_hold', args: [] };
+      else {
+        const key = reading.offsetMoria < 0 ? 'melody_trainer_wait_higher' : 'melody_trainer_wait_lower';
+        guidance = { key, args: [moria(Math.abs(reading.offsetMoria))] };
+      }
+    }
+    const scale = this.scale();
+    const note = index === null ? undefined : this.notes()[index];
+    const target = note === undefined ? null : scale.ladder.stepFor(notePitch(note));
+    const tolerance = waitTolerance(this.waitLevel());
+    const run = this.waitRun();
+    return {
+      running,
+      startEnabled: !this.busy() && this.notes().length > 0,
+      targetLabel: index === null ? null : (this.rows()[index]?.lineLabel ?? null),
+      guidance,
+      onTarget,
+      holdProgress: Math.min(1, Math.max(0, (frame?.heldMillis ?? 0) / WAIT_HOLD_MS)),
+      trace: running ? this.tracePoints() : [],
+      rungOffsets:
+        target === null
+          ? []
+          : scale.ladder.steps
+              .map((step) => step.moriaFromNi - target.moriaFromNi)
+              .filter((offset) => Math.abs(offset) <= TRACE_RANGE_MORIA),
+      toleranceMoria: tolerance,
+      toleranceLabel: moria(tolerance),
+      isonOn: this.waitIson(),
+      result:
+        run === null
+          ? null
+          : {
+              stars: run.stars,
+              summary:
+                run.medianMillis === null
+                  ? { key: 'melody_trainer_wait_done_all_skipped', args: [] }
+                  : {
+                      key: 'melody_trainer_wait_done',
+                      args: [run.skips, decimal(run.medianMillis / 1000, lang, 1, 1)],
+                    },
+              nextLevel: { key: run.nextLevelKey, args: [moria(run.nextToleranceMoria)] },
+            },
+      status: this.waitStatus(),
+    };
   });
   readonly canSave = computed(() => this.notes().length > 0 && !this.exercises().isNewerFormat && !this.busy());
   readonly rules = computed<TimingRule[]>(() => {
@@ -377,7 +493,7 @@ export class MelodyTrainerPage implements OnDestroy {
       .catch((error: unknown) => console.error('The Melody Trainer could not read the bases again.', error));
   }
 
-  /** Leaving the page stops the melody, «Ψάλλε μαζί» and a practice mode, whose greens stay, as the native onPause. */
+  /** Leaving the page stops the melody, «Ψάλλε μαζί» and the modes that listen, whose greens stay, as the native onPause. */
   ionViewWillLeave(): void {
     this.silence();
   }
@@ -590,8 +706,7 @@ export class MelodyTrainerPage implements OnDestroy {
     this.player.stop();
     this.singing.set(false);
     this.activeIndex.set(-1);
-    void this.wakeLock?.release().catch(() => undefined);
-    this.wakeLock = undefined;
+    this.letSleep();
   }
 
   /** «Φθόγγους» or «Συλλαβές»: what the line shows, even while the loop runs. */
@@ -667,6 +782,11 @@ export class MelodyTrainerPage implements OnDestroy {
 
   /** One frame, read on the melody's own scale before it is judged; silence, or no usable pitch, is null. */
   private heard(frame: MicFrame): void {
+    // The wait mode reads the frequency on its own, octave-folded against the note it waits on.
+    if (this.waitEvaluator !== null) {
+      this.waitHeard(this.waitEvaluator, frame);
+      return;
+    }
     const mode = this.practice();
     const match = frame.frequency === null ? null : this.scale().match(frame.frequency);
     if (this.greening !== null) this.greeningFrame(this.greening, match);
@@ -771,6 +891,138 @@ export class MelodyTrainerPage implements OnDestroy {
     this.practiceTexts.update((texts) => ({ ...texts, [mode]: { key, args } }));
   }
 
+  /**
+   * «Παραλλαγή με αναμονή»'s «Ξεκίνα»: opens the microphone, which asks for it the first time, then waits on the first
+   * note at its rung of the melody's ladder, at the tolerance reached so far.
+   */
+  async startWait(): Promise<void> {
+    if (this.busy()) return;
+    if (this.notes().length === 0) {
+      this.waitStatus.set('melody_trainer_voice_need_notes');
+      return;
+    }
+    this.waiting.set(true);
+    const opened = await this.mic.start(
+      (frame) => this.heard(frame),
+      () => {
+        this.stopWait(false);
+        this.waitStatus.set('melody_trainer_mic_unavailable');
+      },
+    );
+    if (opened === 'stopped' || !this.waiting()) return;
+    if (opened !== 'listening') {
+      this.waiting.set(false);
+      // Natively the greens and the last stars go once the microphone is allowed, before it fails to open.
+      if (opened === 'unavailable') {
+        this.matched.set(new Set());
+        this.waitRun.set(null);
+      }
+      this.waitStatus.set(
+        opened === 'denied' ? 'melody_trainer_mic_permission_required' : 'melody_trainer_mic_unavailable',
+      );
+      return;
+    }
+    const ladder = this.scale().ladder;
+    const targets = this.notes().map((note) => {
+      const step = ladder.stepFor(notePitch(note));
+      if (!step) throw new Error(`${notePitch(note).label} is outside the Trainer's ladder`);
+      return step;
+    });
+    const evaluator = new WaitModeEvaluator(targets, ladder, waitTolerance(this.waitLevel()));
+    this.waitEvaluator = evaluator;
+    this.matched.set(new Set());
+    this.clearTrace();
+    this.waitRun.set(null);
+    this.waitStatus.set(null);
+    this.activeIndex.set(evaluator.currentIndex ?? -1);
+    this.keepAwake();
+    if (this.waitIson()) this.startWaitIson();
+  }
+
+  /** «Στάση»: the run stops, its greens with it. */
+  stopWaitRun(): void {
+    this.stopWait(true);
+  }
+
+  /** «Παράλειψη»: only ever from a tap. The skipped note stays un-greened. */
+  skipWait(): void {
+    const evaluator = this.waitEvaluator;
+    if (evaluator?.skip()) this.waitNoteChanged(evaluator);
+  }
+
+  /** The ison's switch: on or off at once while it runs, as natively; it may be heard by the microphone. */
+  changeWaitIson(on: boolean): void {
+    this.waitIson.set(on);
+    if (this.waitEvaluator === null) return;
+    if (on) this.startWaitIson();
+    else this.player.stop();
+  }
+
+  private waitHeard(evaluator: WaitModeEvaluator, frame: MicFrame): void {
+    const result = evaluator.onFrame(frame.frequency, frame.atMillis);
+    this.voiceTrace.add(frame.atMillis, result.reading?.offsetMoria ?? null);
+    if (result.advanced) {
+      const index = result.targetIndex;
+      if (index !== null) this.matched.update((matched) => new Set(matched).add(index));
+      this.waitNoteChanged(evaluator);
+    } else {
+      this.waitFrame.set(result);
+      this.tracePoints.set(this.voiceTrace.points());
+    }
+  }
+
+  private waitNoteChanged(evaluator: WaitModeEvaluator): void {
+    this.clearTrace();
+    if (evaluator.isComplete) this.finishWait(evaluator);
+    else this.activeIndex.set(evaluator.currentIndex ?? -1);
+  }
+
+  /** The whole line is done: stars, and the next run's tolerance, narrower only after no skip. */
+  private finishWait(evaluator: WaitModeEvaluator): void {
+    const run = evaluator.result();
+    const level = this.waitLevel();
+    const next = nextWaitLevel(level, run.skips === 0);
+    let nextLevelKey = 'melody_trainer_wait_top_level';
+    if (run.skips > 0) nextLevelKey = 'melody_trainer_wait_same_level';
+    else if (next > level) nextLevelKey = 'melody_trainer_wait_next_level';
+    this.waitRun.set({
+      stars: waitModeStars(run),
+      skips: run.skips,
+      medianMillis: medianLockMillis(run.lockMillis),
+      nextLevelKey,
+      nextToleranceMoria: waitTolerance(next),
+    });
+    this.waitLevel.set(next);
+    this.stopWait(false);
+  }
+
+  /** The run stops: the microphone is released, the ison stops and nothing is lit; [clearGreens] takes the greens off. */
+  private stopWait(clearGreens: boolean): void {
+    if (!this.waiting()) return;
+    this.mic.stop();
+    this.player.stop();
+    this.waiting.set(false);
+    this.waitEvaluator = null;
+    this.clearTrace();
+    if (clearGreens) this.matched.set(new Set());
+    this.activeIndex.set(-1);
+    this.letSleep();
+  }
+
+  private startWaitIson(): void {
+    const isonHz = singAlongIsonFrequencyHz(this.scale());
+    if (isonHz === null) return;
+    this.player.setVolumes(this.volumes());
+    void this.player.ison(isonHz);
+  }
+
+  /** A new note or a new run: the arrow, the hold bar and the trace start again. */
+  private clearTrace(): void {
+    this.voiceTrace.clear();
+    this.tracePoints.set([]);
+    this.waitFrame.set(null);
+  }
+
   /** «Καθαρισμός»: every note goes, at once, as natively. */
   clear(): void {
     if (this.busy() || this.notes().length === 0) return;
@@ -783,23 +1035,29 @@ export class MelodyTrainerPage implements OnDestroy {
     this.activeIndex.set(-1);
   }
 
-  /** Nothing sounds or listens any more: the melody, «Ψάλλε μαζί» and a practice mode stop; the greens stay. */
+  /** Nothing sounds or listens any more: the melody, «Ψάλλε μαζί» and the modes that listen stop; the greens stay. */
   private silence(): void {
     this.stop();
     this.stopSingAlong();
     this.stopPractice(false);
+    this.stopWait(false);
   }
 
-  /** On a stand nobody touches the phone, so the screen must not sleep while the line loops. */
+  /** On a stand nobody touches the phone, so the screen must not sleep while the line loops or waits. */
   private keepAwake(): void {
     const wakeLock = (navigator as { wakeLock?: { request(type: 'screen'): Promise<WakeLockSentinel> } }).wakeLock;
     void wakeLock
       ?.request('screen')
       .then((lock) => {
-        if (this.singing() && this.wakeLock === undefined) this.wakeLock = lock;
+        if ((this.singing() || this.waiting()) && this.wakeLock === undefined) this.wakeLock = lock;
         else void lock.release().catch(() => undefined);
       })
       .catch(() => undefined);
+  }
+
+  private letSleep(): void {
+    void this.wakeLock?.release().catch(() => undefined);
+    this.wakeLock = undefined;
   }
 
   private openExercise(name: string): void {

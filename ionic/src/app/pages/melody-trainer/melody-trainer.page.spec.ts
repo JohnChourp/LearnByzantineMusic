@@ -12,7 +12,7 @@ import { modeOf } from '../../logic/music/mode';
 import { modeNameKey } from '../../logic/music/mode-resources';
 import { Phthong, type PhthongName } from '../../logic/music/phthong';
 import { ExerciseBook } from '../../logic/trainer/exercise-book';
-import { singAlongVolumes } from '../../logic/trainer/sing-along';
+import { singAlongIsonFrequencyHz, singAlongVolumes } from '../../logic/trainer/sing-along';
 import { decodeMelodyString, encodeMelodyString, trainerMelody } from '../../logic/trainer/trainer-melody';
 import { noteHasGorgo, trainerNote } from '../../logic/trainer/trainer-note';
 import { TrainerScale } from '../../logic/trainer/trainer-scale';
@@ -1932,6 +1932,489 @@ describe('MelodyTrainerPage (native MelodyTrainerActivity, MelodyTrainerScreen):
     });
   });
 
+  describe('«Παραλλαγή με αναμονή» (the native J1, `WaitModeEvaluator` and `WaitModeCard`)', () => {
+    /** The native engine's window: one frame each. */
+    const WINDOW = 46.44;
+    const ISON = SING_ALONG_ISON_VOICE;
+    const UNAVAILABLE = 'Το μικρόφωνο δεν είναι διαθέσιμο αυτή τη στιγμή.';
+
+    beforeEach(() => {
+      // jsdom has no canvas to draw on; the test of the trace gives it one.
+      vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    });
+
+    async function wait(millis: number): Promise<void> {
+      await vi.advanceTimersByTimeAsync(millis);
+      fixture.detectChanges();
+    }
+
+    const shown = (id: string): string | null => {
+      const element = root().querySelector(`[data-testid="${id}"]`);
+      return element === null ? null : clean(element);
+    };
+    const greens = (): string[] =>
+      [...root().querySelectorAll('.note--matched')].map((row) => row.getAttribute('data-testid')!);
+    const lit = (): string[] =>
+      [...root().querySelectorAll('.note--active')].map((row) => row.getAttribute('data-testid')!);
+
+    /** Where [name] sounds on the melody's own scale, [moria] off it. */
+    const hz = (name: PhthongName, moria = 0): number =>
+      page().scale().frequencyHz(trainerNote(name, 0)) * 2 ** (moria / 72);
+
+    /** The microphone hears [pitch] (null: silence) for [windows] windows from [from] ms on; returns where it stopped. */
+    function hear(from: number, pitch: number | null, windows: number): number {
+      for (let i = 0; i < windows; i++) {
+        const contextTime = (from + i * WINDOW) / 1000;
+        engine.pitchListeners.forEach((listener) =>
+          listener({ type: 'pitch', contextTime, frequency: pitch ?? -1, rms: pitch === null ? 0 : 0.1 }),
+        );
+      }
+      fixture.detectChanges();
+      return from + windows * WINDOW;
+    }
+
+    /** What the learner sees of the card: its main button ('off' when disabled), and what it says while it waits. */
+    function card(): {
+      button: string | null;
+      skip: boolean;
+      tolerance: string | null;
+      status: string | null;
+      target: string | null;
+      guidance: string | null;
+      hold: string | null;
+      ison: boolean;
+    } {
+      return {
+        button: byId('trainer-wait-start').disabled ? 'off' : shown('trainer-wait-start'),
+        skip: shown('trainer-wait-skip') !== null,
+        tolerance: shown('trainer-wait-tolerance'),
+        status: shown('trainer-wait-status'),
+        target: shown('trainer-wait-target'),
+        guidance: shown('trainer-wait-guidance'),
+        hold: root().querySelector('[data-testid="trainer-wait-hold"]')?.getAttribute('aria-valuenow') ?? null,
+        ison: byId('trainer-wait-ison').getAttribute('aria-checked') === 'true',
+      };
+    }
+
+    const IDLE = {
+      button: 'Ξεκίνα',
+      skip: false,
+      tolerance: 'Ανοχή ±3 μόρια',
+      status: null,
+      target: null,
+      guidance: null,
+      hold: null,
+      ison: false,
+    };
+    const result = (): string[] =>
+      [...root().querySelectorAll('[data-testid="trainer-wait-result"] p')].map((line) => clean(line));
+
+    /** «Ξεκίνα» pressed, and the microphone given its moment to answer. */
+    async function start(): Promise<void> {
+      tap('trainer-wait-start');
+      await wait(1);
+    }
+
+    it('cannot start without notes', async () => {
+      await open();
+      vi.useFakeTimers({ now: 0 });
+      expect(card()).toEqual({ ...IDLE, button: 'off' });
+      act((p) => void p.startWait());
+      expect([card().status, engine.micOpens]).toEqual([
+        'Πρόσθεσε πρώτα φθόγγους για να χρησιμοποιήσεις τον φωνητικό έλεγχο.',
+        0,
+      ]);
+    });
+
+    it('waits on each note until it is held in tune for 300 ms, in any octave; a wrong note or silence never moves it', async () => {
+      await open({ [TRAINER_LAST_MELODY_KEY]: melodyText(60, ['NI', 'PA', 'GA']) });
+      vi.useFakeTimers({ now: 0 });
+      expect(shown('trainer-wait-card')).toContain('Παραλλαγή με αναμονή');
+      expect(card()).toEqual(IDLE);
+
+      await start();
+      const waiting = { ...IDLE, button: 'Στάση', skip: true, target: 'Ψάλλε: Νη', hold: '0' };
+      expect(card()).toEqual({ ...waiting, guidance: 'Δεν σε ακούω ακόμα' });
+      expect([lit(), engine.micOpens]).toEqual([['trainer-note-0'], 1]);
+
+      // Γα for Νη, then Νη 5 μόρια sharp and 4,5 flat: an arrow says which way, the line stays.
+      let at = hear(0, hz('GA'), 10);
+      expect(card().guidance).toBe('↓ 30 μόρια πιο χαμηλά');
+      at = hear(at, hz('NI', 5), 10);
+      expect(card().guidance).toBe('↓ 5 μόρια πιο χαμηλά');
+      at = hear(at, hz('NI', -4.5), 10);
+      expect([card().guidance, card().hold, greens()]).toEqual(['↑ 4,5 μόρια πιο ψηλά', '0', []]);
+
+      // An octave down is the same φθόγγος. Seven frames are 279 ms: not yet; silence starts the hold again.
+      at = hear(at, hz('NI') / 2, 7);
+      expect([card().guidance, card().hold]).toEqual(['Σωστά! Κράτα τον…', '93']);
+      expect(root().querySelector('[data-testid="trainer-wait-guidance"]')!.classList).toContain('guidance--on');
+      const hold = (): HTMLElement => root().querySelector<HTMLElement>('[data-testid="trainer-wait-hold"]')!;
+      expect(hold().classList).toContain('hold--started');
+      expect(hold().style.getPropertyValue('--hold')).toMatch(/^92\.8\d*%$/);
+      at = hear(at, null, 1);
+      expect([card().guidance, card().hold, greens()]).toEqual(['Δεν σε ακούω ακόμα', '0', []]);
+      expect([hold().classList.contains('hold--started'), hold().style.getPropertyValue('--hold')]).toEqual([
+        false,
+        '0%',
+      ]);
+      hear(at, hz('NI', 2), 8);
+      expect(card()).toEqual({ ...waiting, target: 'Ψάλλε: Πα', guidance: 'Δεν σε ακούω ακόμα' });
+      expect([greens(), lit(), page().waitCard().trace]).toEqual([['trainer-note-0'], ['trainer-note-1'], []]);
+    });
+
+    it('ends with stars, and each run without a skip narrows the tolerance: ±3, ±2,5, then ±2 and no further', async () => {
+      await open({ [TRAINER_LAST_MELODY_KEY]: melodyText(60, ['NI', 'PA']) });
+      vi.useFakeTimers({ now: 0 });
+      await start();
+      let at = hear(0, hz('NI'), 8);
+      at = hear(at, hz('PA', -2.9), 8);
+      expect(card()).toEqual({ ...IDLE, tolerance: 'Ανοχή ±2,5 μόρια' });
+      expect(result()).toEqual([
+        '★★★',
+        'Τέλος! Παραλείψεις: 0 · διάμεσος χρόνος εύρεσης: 0,3 δευτ.',
+        'Χωρίς παραλείψεις: την επόμενη φορά η ανοχή στενεύει σε ±2,5 μόρια.',
+      ]);
+      expect(byId('trainer-wait-stars').getAttribute('aria-label')).toBe('3 από 3 αστέρια');
+      expect(
+        root().querySelector('[data-testid="trainer-wait-result"]')!.parentElement!.getAttribute('aria-live'),
+      ).toBe('polite');
+      expect([greens(), lit(), engine.micStops, engine.pitchListeners.size, page().busy()]).toEqual([
+        ['trainer-note-0', 'trainer-note-1'],
+        [],
+        1,
+        0,
+        false,
+      ]);
+
+      // At ±2,5, 2,8 μόρια off is out. A run started again starts with no greens and no stars.
+      await start();
+      expect([greens(), result()]).toEqual([[], []]);
+      at = hear(at, hz('NI', 2.8), 10);
+      expect(card().guidance).toBe('↓ 2,8 μόρια πιο χαμηλά');
+      at = hear(at, hz('NI', 2.4), 8);
+      at = hear(at, hz('PA'), 8);
+      expect([card().tolerance, result()[2]]).toEqual([
+        'Ανοχή ±2 μόρια',
+        'Χωρίς παραλείψεις: την επόμενη φορά η ανοχή στενεύει σε ±2 μόρια.',
+      ]);
+
+      await start();
+      at = hear(at, hz('NI'), 8);
+      hear(at, hz('PA'), 8);
+      expect([card().tolerance, result()[2]]).toEqual([
+        'Ανοχή ±2 μόρια',
+        'Χωρίς παραλείψεις, στη στενότερη ανοχή: ±2 μόρια.',
+      ]);
+    });
+
+    it('«Παράλειψη» is the only other way on: a skipped note stays ungreened, keeps the tolerance and costs stars', async () => {
+      await open({ [TRAINER_LAST_MELODY_KEY]: melodyText(60, ['NI', 'PA', 'GA']) });
+      vi.useFakeTimers({ now: 0 });
+      await start();
+      tap('trainer-wait-skip');
+      expect([card().target, lit(), greens()]).toEqual(['Ψάλλε: Πα', ['trainer-note-1'], []]);
+      hear(hear(0, hz('PA'), 8), hz('GA'), 8);
+      // One skip of three notes: a star less for the skip, one more for skipping over a quarter of them.
+      expect(result()).toEqual([
+        '★☆☆',
+        'Τέλος! Παραλείψεις: 1 · διάμεσος χρόνος εύρεσης: 0,3 δευτ.',
+        'Με παραλείψεις η ανοχή μένει ±3 μόρια· χωρίς αυτές στενεύει.',
+      ]);
+      expect([card().tolerance, greens()]).toEqual(['Ανοχή ±3 μόρια', ['trainer-note-1', 'trainer-note-2']]);
+
+      await start();
+      tap('trainer-wait-skip', 3);
+      expect(result()).toEqual([
+        '☆☆☆',
+        'Τέλος! Όλοι οι φθόγγοι παραλείφθηκαν.',
+        'Με παραλείψεις η ανοχή μένει ±3 μόρια· χωρίς αυτές στενεύει.',
+      ]);
+      expect([byId('trainer-wait-stars').getAttribute('aria-label'), greens()]).toEqual(['0 από 3 αστέρια', []]);
+
+      // Found slowly: over 3 s a note, as the median, is a star less.
+      await start();
+      let at = 0;
+      for (const name of ['NI', 'PA', 'GA'] as const) at = hear(hear(at, null, 70), hz(name), 8);
+      expect(result().slice(0, 2)).toEqual(['★★☆', 'Τέλος! Παραλείψεις: 0 · διάμεσος χρόνος εύρεσης: 3,6 δευτ.']);
+    });
+
+    it('while it waits nothing else changes; «Στάση» stops it and clears the greens; leaving keeps them', async () => {
+      await open({ [TRAINER_LAST_MELODY_KEY]: melodyText(60, ['NI', 'PA']) });
+      vi.useFakeTimers({ now: 0 });
+      await start();
+      hear(0, hz('NI'), 8);
+      const controls = [
+        'trainer-play',
+        'trainer-sing-along',
+        'trainer-clear',
+        'trainer-add-NI',
+        'trainer-syllable-0',
+        'trainer-practice-switch-voice',
+        'trainer-practice-switch-rhythm',
+        'trainer-practice-switch-combo',
+      ];
+      expect(controls.filter((id) => !byId(id).disabled)).toEqual([]);
+      const before = [page().notes(), page().bpm()];
+      act((p) => {
+        p.play();
+        p.startSingAlong();
+        p.add('KE');
+        p.togglePractice({ mode: 'voice', on: true });
+        void p.startWait();
+      });
+      await wait(1);
+      expect([page().notes(), page().bpm(), page().practice(), engine.micOpens]).toEqual([...before, null, 1]);
+
+      tap('trainer-wait-start');
+      expect([card(), greens(), lit(), engine.micStops, page().busy()]).toEqual([IDLE, [], [], 1, false]);
+
+      await start();
+      hear(1000, hz('NI'), 8);
+      page().ionViewWillLeave();
+      fixture.detectChanges();
+      expect([card(), greens(), engine.micStops]).toEqual([IDLE, ['trainer-note-0'], 2]);
+
+      const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+      await start();
+      document.dispatchEvent(new Event('visibilitychange'));
+      fixture.detectChanges();
+      expect([card(), engine.micStops, page().busy()]).toEqual([IDLE, 3, false]);
+      visibility.mockRestore();
+
+      // Nor does it start while the melody plays, «Ψάλλε μαζί» loops or a practice mode listens.
+      tap('trainer-play');
+      expect(card().button).toBe('off');
+      tap('trainer-stop');
+      tap('trainer-sing-along');
+      await wait(1);
+      expect(card().button).toBe('off');
+      tap('trainer-sing-along');
+      tap('trainer-practice-switch-voice');
+      await wait(1);
+      expect(card().button).toBe('off');
+    });
+
+    it('says when the microphone is refused, will not open, or is lost; «Στάση» while it opens closes it', async () => {
+      await open({ [TRAINER_LAST_MELODY_KEY]: melodyText(60, ['NI', 'PA']) });
+      vi.useFakeTimers({ now: 0 });
+      engine.opening = () => Promise.reject(new DOMException('Permission denied', 'NotAllowedError'));
+      await start();
+      expect(card()).toEqual({ ...IDLE, status: 'Χρειάζεται άδεια μικροφώνου για τον φωνητικό έλεγχο.' });
+
+      engine.opening = () => Promise.resolve();
+      await start();
+      expect(card().status).toBeNull();
+      hear(0, hz('NI'), 8);
+      engine.lostListeners.forEach((listener) => listener());
+      fixture.detectChanges();
+      expect(card()).toEqual({ ...IDLE, status: UNAVAILABLE });
+      expect([greens(), engine.pitchListeners.size, page().busy()]).toEqual([['trainer-note-0'], 0, false]);
+
+      // Natively the greens and the last stars go once the microphone is allowed, before it fails to open.
+      await start();
+      hear(hear(1000, hz('NI'), 8), hz('PA'), 8);
+      expect([result()[0], greens()]).toEqual(['★★★', ['trainer-note-0', 'trainer-note-1']]);
+      engine.opening = () => Promise.reject(new DOMException('Busy', 'NotReadableError'));
+      await start();
+      expect([card(), greens(), result()]).toEqual([
+        { ...IDLE, status: UNAVAILABLE, tolerance: 'Ανοχή ±2,5 μόρια' },
+        [],
+        [],
+      ]);
+      // A refusal keeps them, as the native `onDenied`.
+      engine.opening = () => Promise.resolve();
+      await start();
+      hear(hear(2000, hz('NI'), 8), hz('PA'), 8);
+      engine.opening = () => Promise.reject(new DOMException('Permission denied', 'NotAllowedError'));
+      await start();
+      expect([result()[0], greens().length]).toEqual(['★★★', 2]);
+
+      let opened: () => void = () => undefined;
+      engine.opening = () => new Promise<void>((resolve) => (opened = resolve));
+      const stops = engine.micStops;
+      tap('trainer-wait-start');
+      expect(card().button).toBe('Στάση');
+      tap('trainer-wait-start');
+      opened();
+      await wait(1);
+      expect([card(), greens(), engine.micStops - stops, engine.pitchListeners.size]).toEqual([
+        { ...IDLE, status: 'Χρειάζεται άδεια μικροφώνου για τον φωνητικό έλεγχο.', tolerance: 'Ανοχή ±2 μόρια' },
+        [],
+        2,
+        0,
+      ]);
+    });
+
+    it('the ison is off unless switched on; on, it sounds on the loop’s ison voice and volume while it waits', async () => {
+      await open({ [TRAINER_LAST_MELODY_KEY]: melodyText(60, ['NI', 'PA']) });
+      vi.useFakeTimers({ now: 0 });
+      const isonHz = singAlongIsonFrequencyHz(page().scale())!.toFixed(2);
+      const isonCalls = (): string[] =>
+        engine.calls.filter((call) => call.includes(ISON)).map((call) => call.replace(/^\d+ /, ''));
+      const toggle = (): boolean =>
+        (byId('trainer-wait-ison').querySelector('ion-toggle') as unknown as { checked: boolean }).checked;
+      TestBed.inject(MelodyTrainerPlayer).setVolumes(singAlongVolumes(1, 0.1, 0.6));
+
+      expect(toggle()).toBe(false);
+      tap('trainer-wait-ison');
+      await wait(1);
+      expect([card().ison, toggle(), isonCalls()]).toEqual([true, true, []]);
+      await start();
+      expect(isonCalls()).toEqual([`start ${ISON} ${isonHz} CLEAN 0.60`]);
+
+      act((p) => p.changeVolume({ sound: 'ison', percent: 30 }));
+      tap('trainer-wait-ison');
+      tap('trainer-wait-ison');
+      await wait(1);
+      expect(isonCalls().slice(1)).toEqual([
+        `volume ${ISON} 0.30`,
+        `stop ${ISON}`,
+        `start ${ISON} ${isonHz} CLEAN 0.30`,
+      ]);
+
+      tap('trainer-wait-start');
+      expect([card().ison, isonCalls().slice(-1)]).toEqual([true, [`stop ${ISON}`]]);
+      tap('trainer-wait-ison');
+      await start();
+      expect([card().ison, isonCalls().length]).toEqual([false, 5]);
+    });
+
+    it('waits on the line as it shows it: a syllable, when the line shows syllables', async () => {
+      await open({ [TRAINER_LAST_MELODY_KEY]: NATIVE_TEXT });
+      vi.useFakeTimers({ now: 0 });
+      tap('trainer-line-syllables');
+      await start();
+      expect(card().target).toBe('Ψάλλε: Κύ');
+      expect(byId('trainer-wait-trace').getAttribute('aria-label')).toBe(
+        'Η φωνή σου στη σκάλα του ήχου, γύρω από τον Κύ',
+      );
+    });
+
+    it('draws the voice on the rungs around the note, on the device’s pixels, as the native `VoiceTraceView`', async () => {
+      const drawn: string[] = [];
+      const context = {
+        fillStyle: '',
+        strokeStyle: '',
+        lineWidth: 0,
+        lineCap: '',
+        fillRect: (x: number, y: number, w: number, h: number) =>
+          drawn.push(`band ${x} ${y.toFixed(1)} ${w} ${h.toFixed(1)}`),
+        beginPath: () => undefined,
+        moveTo: (x: number, y: number) => drawn.push(`from ${x.toFixed(1)} ${y.toFixed(1)}`),
+        lineTo: (x: number, y: number) => drawn.push(`to ${x.toFixed(1)} ${y.toFixed(1)}`),
+        stroke: () => drawn.push(`stroke ${context.lineWidth}`),
+        arc: (x: number, y: number, r: number) => drawn.push(`dot ${x} ${y.toFixed(1)} ${r}`),
+        fill: () => undefined,
+      };
+      vi.mocked(HTMLCanvasElement.prototype.getContext).mockReturnValue(context as unknown as RenderingContext);
+      vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(368);
+      // Two device pixels a CSS pixel: the canvas is 736 × 240, its middle at 120.
+      const ratio = Object.getOwnPropertyDescriptor(window, 'devicePixelRatio');
+      Object.defineProperty(window, 'devicePixelRatio', { value: 2, configurable: true });
+      try {
+        await open({ [TRAINER_LAST_MELODY_KEY]: melodyText(60, ['NI', 'PA']) });
+        vi.useFakeTimers({ now: 0 });
+        await start();
+        // On «Διατονικός», Πα is 12 μόρια over Νη and Ζω 8 under; Βου and Κε are past the trace's 14.
+        expect(page().waitCard().rungOffsets).toEqual([12, 0, -8]);
+        const y = (moria: number): string => (120 - (moria / 14) * 120).toFixed(1);
+        const rungs = [
+          `band 0 ${y(3)} 736 ${((6 / 14) * 120).toFixed(1)}`,
+          `from 0.0 ${y(12)}`,
+          `to 736.0 ${y(12)}`,
+          'stroke 2',
+          `from 0.0 ${y(0)}`,
+          `to 736.0 ${y(0)}`,
+          'stroke 4',
+          `from 0.0 ${y(-8)}`,
+          `to 736.0 ${y(-8)}`,
+          'stroke 2',
+        ];
+        // Νη 2 μόρια sharp, then a silence: no voice and no dot while silent.
+        hear(0, hz('NI', 2), 1);
+        drawn.length = 0;
+        hear(WINDOW, null, 1);
+        expect(drawn).toEqual(rungs);
+        // Then 2 flat twice: the line starts again after the silence, its dot at the right edge.
+        drawn.length = 0;
+        hear(2 * WINDOW, hz('NI', -2), 2);
+        const x = (millis: number): string => ((736 * (3000 - 3 * WINDOW + millis)) / 3000).toFixed(1);
+        expect(drawn).toEqual([
+          ...rungs,
+          `from ${x(2 * WINDOW)} ${y(-2)}`,
+          `to ${x(3 * WINDOW)} ${y(-2)}`,
+          'stroke 6',
+          `dot 727 ${y(-2)} 9`,
+        ]);
+        expect(
+          page()
+            .waitCard()
+            .trace.map((point) => (point.offsetMoria === null ? null : Math.round(point.offsetMoria))),
+        ).toEqual([2, null, -2, -2]);
+        // Γα, 30 μόρια over, is drawn at the top edge.
+        hear(4 * WINDOW, hz('GA'), 1);
+        expect(drawn.slice(-1)).toEqual(['dot 727 0.0 9']);
+      } finally {
+        if (ratio) Object.defineProperty(window, 'devicePixelRatio', ratio);
+        else delete (window as { devicePixelRatio?: number }).devicePixelRatio;
+      }
+    });
+
+    it('reaches a rung 14 μόρια away, as from Βου in the second ήχος', async () => {
+      await open({ [TRAINER_LAST_MELODY_KEY]: melodyText(60, ['VOU']) });
+      vi.useFakeTimers({ now: 0 });
+      act((p) => p.pickScale(modeOf('second')));
+      await start();
+      expect(page().waitCard().rungOffsets).toEqual([14, 0, -8]);
+    });
+
+    it('prints the seconds as the native «0.0», half to even', async () => {
+      await open({ [TRAINER_LAST_MELODY_KEY]: melodyText(60, ['NI']) });
+      vi.useFakeTimers({ now: 0 });
+      // Held from 1950 ms, so locked 2250 ms after the first frame: 2,25 s is «2,2».
+      await start();
+      hear(0, null, 1);
+      hear(1950, hz('NI'), 1);
+      hear(2250, hz('NI'), 1);
+      expect(result()[1]).toBe('Τέλος! Παραλείψεις: 0 · διάμεσος χρόνος εύρεσης: 2,2 δευτ.');
+      // Exactly 2 s is «2,0».
+      await start();
+      hear(0, null, 1);
+      hear(1700, hz('NI'), 1);
+      hear(2000, hz('NI'), 1);
+      expect(result()[1]).toBe('Τέλος! Παραλείψεις: 0 · διάμεσος χρόνος εύρεσης: 2,0 δευτ.');
+    });
+
+    it('keeps the screen on while it waits, where the WebView can', async () => {
+      const release = vi.fn(() => Promise.resolve());
+      let grant!: () => void;
+      const request = vi.fn(
+        () => new Promise<{ release: () => Promise<void> }>((resolve) => (grant = () => resolve({ release }))),
+      );
+      Object.defineProperty(navigator, 'wakeLock', { value: { request }, configurable: true });
+      try {
+        await open({ [TRAINER_LAST_MELODY_KEY]: melodyText(60, ['NI']) });
+        vi.useFakeTimers({ now: 0 });
+        await start();
+        grant();
+        await wait(1);
+        expect([request.mock.calls.length, release.mock.calls.length]).toEqual([1, 0]);
+        tap('trainer-wait-start');
+        expect(release).toHaveBeenCalledTimes(1);
+
+        // A run that ends lets the screen sleep too.
+        await start();
+        grant();
+        await wait(1);
+        hear(0, hz('NI'), 8);
+        expect([request.mock.calls.length, release.mock.calls.length]).toEqual([2, 2]);
+      } finally {
+        delete (navigator as { wakeLock?: unknown }).wakeLock;
+      }
+    });
+  });
+
   it('has every icon it draws', () => {
     const drawn = ['md-add', 'md-bolt', 'md-close', 'md-keyboard-arrow-down', 'md-keyboard-arrow-up'];
     for (const name of [...drawn, 'md-save', 'md-folder-open', 'md-edit', 'md-delete']) {
@@ -1951,6 +2434,7 @@ describe('MelodyTrainerPage (native MelodyTrainerActivity, MelodyTrainerScreen):
       'md-restore',
       'md-record-voice-over',
       'md-spellcheck',
+      'md-skip-next',
     ]) {
       expect(MATERIAL_ICONS[name]).toBeDefined();
     }

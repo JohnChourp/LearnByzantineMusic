@@ -343,6 +343,25 @@ describe('MelodyTrainerPlayer.playLoop (native MelodySequencePlayer.playLoop, «
     await vi.advanceTimersByTimeAsync(60000);
     expect((player as unknown as { timers: Set<unknown> }).timers.size).toBeLessThan(20);
   });
+
+  it('sounds the ison alone for «Παραλλαγή με αναμονή», at the loop’s level, until a stop', async () => {
+    player.setVolumes(singAlongVolumes(1, 0.3, 0.6));
+    await player.ison(110);
+    expect(sounded()).toEqual([`0 start ${ISON} 110 CLEAN 0.30`]);
+    player.setVolumes(singAlongVolumes(1, 0.5, 0.6));
+    player.stop();
+    expect(sounded().slice(1)).toEqual([`0 volume ${ISON} 0.50`, `0 stop ${A}`, `0 stop ${B}`, `0 stop ${ISON}`]);
+
+    // Stopped while the audio starts: it never sounds.
+    let started!: (context: AudioContext) => void;
+    engine.starting = new Promise((resolve) => (started = resolve));
+    const calls = engine.calls.length;
+    const sounding = player.ison(110);
+    player.stop();
+    started({} as AudioContext);
+    await sounding;
+    expect(engine.calls.slice(calls).filter((call) => call.includes('start'))).toEqual([]);
+  });
 });
 
 describe('clickGain (native MetronomeClicker, ToneGenerator)', () => {
