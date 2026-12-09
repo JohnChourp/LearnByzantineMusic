@@ -1,0 +1,150 @@
+// What only «Πεντάλεπτο της ημέρας» has (`DailyPracticeScreen.kt`); its shared parts are global
+// (`src/theme/lesson-parts.scss`).
+
+// The brown's text: white, and the page's ground on the dark palettes, as the native `onPrimary`.
+:host {
+  --daily-on-brown: #fff;
+}
+
+:host-context(.lbm-theme-dark),
+:host-context(.lbm-theme-high-contrast) {
+  --daily-on-brown: var(--lbm-page-bg);
+}
+
+// The native column: 16 dp at the sides, its parts 12 dp apart, and a 24 dp `Spacer` last.
+.daily-column {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 0 16px 36px;
+
+  > .lesson-card,
+  > .progress,
+  > .row {
+    align-self: stretch;
+  }
+}
+
+// A bare `LbmTypography` text, trimmed as Compose trims it.
+.trim {
+  margin-block: calc(-1 * var(--lbm-trim));
+}
+
+.secondary {
+  color: var(--lbm-text-secondary);
+}
+
+// `titleLarge` with `FontWeight.Bold`.
+.streak {
+  font-weight: 700;
+}
+
+// A card's lines, 10 dp apart; its button keeps its own width.
+.card-lines {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+
+  > .row {
+    align-self: stretch;
+  }
+}
+
+// `LinearProgressIndicator` of Material 3 (1.4): 6 px, the brown, a 4 px gap, the rest of the track on the outline, and
+// the 4 px stop dot at its end. Its round cap reaches 3 px past the progress, and the gap starts there (measured on the
+// native app: 257 of 1000 device px at a quarter).
+.progress {
+  position: relative;
+  height: 6px;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    left: calc(var(--progress) + 7px);
+    border-radius: 3px;
+    background: var(--lbm-outline);
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--lbm-brown);
+  }
+}
+
+.progress__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: min(calc(var(--progress, 0%) + 3px), 100%);
+  border-radius: 3px;
+  background: var(--lbm-brown);
+}
+
+// Two buttons sharing a row, 8 dp apart, at its top as a `Row`'s default.
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+
+  > .button {
+    flex: 1 1 0;
+  }
+}
+
+// Material's buttons: at least 48 px to touch, with the 40 px pill centred in that; a label that wraps grows the pill, 8 dp
+// above and below its lines, which keep to the start, and the button with it (natively, the 48 dp
+// `minimumInteractiveComponentSize` adds room only to a smaller button). They merge `labelLarge` (14 sp on 18 sp) into
+// the theme's default `bodyLarge`, whose 0.5 sp letter spacing the native `labelLarge` does not replace.
+.button {
+  display: grid;
+  align-items: center;
+  min-width: 58px;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: var(--lbm-sp-14, 0.875rem);
+  font-weight: 500;
+  line-height: var(--lbm-sp-18, 1.125rem);
+  letter-spacing: 0.03125rem;
+  text-align: start;
+}
+
+.button__pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 24px;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+// A filled `Button` on the brown.
+.filled .button__pill {
+  background: var(--lbm-brown);
+  color: var(--daily-on-brown);
+}
+
+// Material 3's `OutlinedButton` on the native scheme: the text in `onSurfaceVariant` (the palette's secondary text)
+// and the border in the default `outlineVariant`.
+.outlined .button__pill {
+  box-shadow: inset 0 0 0 1px var(--lbm-m3-outline-variant);
+  color: var(--lbm-text-secondary);
+}
+
+// A `TextButton`: the brown, 12 dp at each side of its label.
+.text .button__pill {
+  padding: 8px 12px;
+  color: var(--lbm-brown);
+}

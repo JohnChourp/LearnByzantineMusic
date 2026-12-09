@@ -147,6 +147,16 @@ test('every control is at least 48 × 48 px to touch, at the smallest letters to
   await expect(page.getByTestId('home-search')).toBeVisible();
   await expectTouchTargets(page.locator('.home-search, .home-button, button.quantity-info__toggle, button.nav-tile'));
 
+  // «Πεντάλεπτο της ημέρας»: a step's buttons, and the result's.
+  await page.getByTestId('home-practice-start').click();
+  await expect(page.getByTestId('daily-counter')).toBeVisible();
+  // Once the page has slid in, with the home hidden under it.
+  await expect(page.locator('app-home')).toHaveClass(/ion-page-hidden/);
+  await expectTouchTargets(page.locator('app-daily-practice button'));
+  for (let step = 0; step < 4; step++) await page.getByTestId('daily-next').click();
+  await expect(page.getByTestId('daily-result')).toBeVisible();
+  await expectTouchTargets(page.locator('app-daily-practice button'));
+
   await page.goto('/theory/trochos');
   await expect(page.getByTestId('theory-topic-title')).toBeVisible();
   await expectTouchTargets(page.locator('.theory-topic__actions button'));

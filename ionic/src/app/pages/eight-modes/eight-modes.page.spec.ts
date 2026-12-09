@@ -588,6 +588,43 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
       expect(page.isonChoice()).toBeNull();
       expect(page.isonState()!.held.phthong.label).toBe(page.isonState()!.choices.base.label);
       expect(page.touring()).toBe(false);
+      expect(page.listening()).toBe(false);
+    });
+
+    it('the daily session’s voice step opens on its mode, the ison on its base and «Πού είμαι» listening', async () => {
+      const { page, data } = await open(
+        { [SELECTED_MODE_KEY]: 'first', [VOICE_RANGE_OFFERED_KEY]: 'false', [TOUR_SHOWN_KEY]: 'false' },
+        'varys',
+        { isonAt: ISON_AT_BASE },
+        (opening) => Object.assign(opening, { listen: signal('1') }),
+      );
+      TestBed.tick();
+      expect(page.row().mode.key).toBe('varys');
+      expect(page.droneOn()).toBe(true);
+      expect(page.isonState()!.held.phthong.label).toBe(page.isonState()!.choices.base.label);
+      // Asked for and opened as a tap on «Πού είμαι» does; nothing offered over it, nothing marked, no mode saved.
+      expect(page.listening()).toBe(true);
+      expect(mirror.start).toHaveBeenCalledTimes(1);
+      expect(page.voiceOffer()).toBe(false);
+      expect(page.touring()).toBe(false);
+      expect(data[VOICE_RANGE_OFFERED_KEY]).toBe('false');
+      expect(data[SELECTED_MODE_KEY]).toBe('first');
+    });
+
+    it('an opening only to listen is busy too: nothing offered over it, nothing marked, the ison silent', async () => {
+      const { page, data } = await open(
+        { [VOICE_RANGE_OFFERED_KEY]: 'false', [TOUR_SHOWN_KEY]: 'false' },
+        undefined,
+        {},
+        (opening) => Object.assign(opening, { listen: signal('1') }),
+      );
+      TestBed.tick();
+      expect(page.listening()).toBe(true);
+      expect(page.droneOn()).toBe(false);
+      expect(page.voiceOffer()).toBe(false);
+      expect(page.touring()).toBe(false);
+      expect(data[VOICE_RANGE_OFFERED_KEY]).toBe('false');
+      expect(data[TOUR_SHOWN_KEY]).toBe('false');
     });
 
     it('offers nothing over an opening to sound the ison, and marks nothing', async () => {
