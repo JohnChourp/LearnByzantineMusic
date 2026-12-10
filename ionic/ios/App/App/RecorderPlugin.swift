@@ -140,9 +140,11 @@ public class RecorderPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelega
     }
 
     /// «Άνοιγμα φακέλου»: Android opens the folder in another app; the iPhone opens Files at it. Resolves `{ opened }`,
-    /// false when no folder is stored or Files did not open.
+    /// false when no folder is stored, it is no longer usable (as `folderStatus` judges it: the page then asks for a
+    /// folder) or Files did not open.
     @objc func openFolder(_ call: CAPPluginCall) {
         guard let uri = RecorderSessions.folderUri(),
+              FolderBookmarks.info(uri: uri)["usable"] as? Bool == true,
               let target = FolderBookmarks.withAccess(uri: uri, { $0.flatMap(RecordingFileOps.filesAppURL(for:)) })
         else {
             call.resolve(["opened": false])

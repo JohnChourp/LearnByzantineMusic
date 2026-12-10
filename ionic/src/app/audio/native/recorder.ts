@@ -77,7 +77,7 @@ export interface RecorderPlugin {
   /**
    * «Άνοιγμα φακέλου»: the stored folder in another app, as natively (Android: a chooser over the folder, then the
    * system picker opened at it), or the Files app at it on the iPhone. [title] is Android's chooser title. False when
-   * no folder is stored or nothing opened it.
+   * no folder is stored, it is no longer usable (as `folderStatus` judges it) or nothing opened it.
    */
   openFolder(options: { title: string }): Promise<{ opened: boolean }>;
   takeFinishedSaves(): Promise<{ entries: FinishedSave[] }>;
