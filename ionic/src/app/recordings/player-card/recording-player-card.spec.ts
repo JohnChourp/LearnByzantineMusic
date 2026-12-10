@@ -78,11 +78,17 @@ describe('RecordingPlayerCardComponent', () => {
   it('snaps speed to 0.05× and shift to whole μόρια, applied on release', () => {
     const { card, session } = setUp();
     card.onKnobStart('speed');
-    card.onInput('speed', input(0.731));
+    // The range counts the speed in steps of 0.05×.
+    card.onInput('speed', input(14.62));
     expect(card.dragSpeed()).toBe(0.75);
     card.onKnobEnd('speed');
     expect(card.dragSpeed()).toBeNull();
     expect(session.setSpeed).not.toHaveBeenCalled();
+
+    card.onChange('speed', input(card.maxSpeed * card.speedSteps));
+    expect(session.setSpeed).toHaveBeenLastCalledWith(1);
+    card.onChange('speed', input(13));
+    expect(session.setSpeed).toHaveBeenLastCalledWith(0.65);
 
     card.onChange('shift', new CustomEvent('ionChange', { detail: { value: -2.6 } }));
     expect(session.setShift).toHaveBeenCalledWith(-3);

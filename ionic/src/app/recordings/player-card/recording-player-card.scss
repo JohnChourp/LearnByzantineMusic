@@ -1,77 +1,242 @@
-// The native `LessonCard` around the player is the shared `.lbm-card` (ClickUp 1amndjntq9a, PR 4a).
+// The native `RecordingPlayerCard`, 1 dp as 1 CSS px, in the shared `LessonCard` (`src/theme/lesson-parts.scss`) with
+// the shared Material 3 sliders (`src/theme/controls.scss`) (ClickUp 1amndjntq9a, PR 4a; its look, 1amndjntq9d).
 :host {
   display: block;
+  margin-bottom: var(--player-card-space-after, 24px);
   scroll-margin-top: 8px;
 }
 
-:where(h2, p) {
+p {
   margin: 0;
 }
 
-.player-card {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-bottom: var(--player-card-space-after, 24px);
-  padding: 12px 16px;
+// A bare text of the native typography, which Compose trims above and below.
+.trim {
+  margin-block: calc(-1 * var(--lbm-trim));
 }
 
-.player-card__head,
-.player-card__transport,
-.player-card__loop,
-.player-card__value,
-.player-card__footer {
+.head,
+.transport,
+.loop,
+.value,
+.footer {
   display: flex;
   align-items: center;
-  gap: 8px;
 }
 
-.player-card__head ion-icon {
-  color: var(--ion-color-primary);
+.head__icon {
+  flex: none;
+  margin-inline-end: 8px;
+  color: var(--lbm-brown);
+  font-size: 24px;
 }
 
-.player-card__title,
-.player-card__loop-text {
-  flex: 1;
+.head__title {
+  flex: 1 1 0;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.player-card__title {
   white-space: nowrap;
 }
 
-.player-card__loop-text,
-.player-card__note {
+// Material 3's `IconButton`: 48 px to touch, its 40 px round ripple in the middle.
+.icon-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--lbm-text-secondary);
+
+  ion-ripple-effect {
+    inset: 4px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    overflow: hidden;
+  }
+
+  ion-icon {
+    font-size: 24px;
+  }
+}
+
+// What the device cannot do, or why it waits, then the 8 dp `Spacer`.
+.note {
+  margin-bottom: calc(8px - var(--lbm-trim));
   color: var(--lbm-text-secondary);
 }
 
-.player-card__play {
-  --padding-start: 0;
-  --padding-end: 0;
+.note--error {
+  color: var(--lbm-accent-crimson-content);
+}
+
+.transport {
+  gap: 12px;
+}
+
+// The `FilledIconButton`: 52 px, white on the brown whatever the theme. Disabled, Material 3's: the primary text at
+// 10 % behind it, at 38 % for the icon; its spinner stays white.
+.play {
+  display: grid;
+  flex: none;
+  place-items: center;
   width: 52px;
   height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--lbm-brown);
+  color: #fff;
+
+  ion-icon {
+    font-size: 24px;
+  }
+
+  ion-spinner {
+    width: 22px;
+    height: 22px;
+    color: #fff;
+  }
+
+  &:disabled {
+    background: color-mix(in srgb, var(--lbm-text-primary) 10%, transparent);
+    color: color-mix(in srgb, var(--lbm-text-primary) 38%, transparent);
+  }
 }
 
-.player-card__clock {
-  font-variant-numeric: tabular-nums;
+// The native `sliderColors()`. The thumb stays inside the card's column, so the track is half of it, 2 px, shorter at
+// each end.
+.slider {
+  --bar-background: var(--lbm-surface-variant);
+
+  padding-inline: 2px;
+  // The gap around the thumb is drawn 4 px past the slider's height, over the play button and the values.
+  clip-path: inset(0 -8px);
+
+  &.range-disabled {
+    --bar-background: color-mix(in srgb, var(--lbm-text-primary) 12%, var(--lbm-surface));
+  }
+}
+
+// A dot on each of the `--steps` steps and on both ends, as Material 3 places them: from 8 px inside the track's start
+// to 8 px inside its end, while the thumb goes all the way. Ionic's own ticks reach the edges, so they are
+// off. The dots repeat past the ends, where the first layers of each part hide them. They hide too the dot
+// that the thumb's gap would cut in half when the thumb is at that end.
+.slider--steps {
+  --dot: var(--lbm-brown);
+  --dot-active: var(--lbm-m3-secondary-container);
+  --active: var(--lbm-brown);
+
+  container-type: inline-size;
+
+  &::part(bar) {
+    background:
+      linear-gradient(var(--bar-background) 0 0) left / 10px 100% no-repeat,
+      linear-gradient(var(--bar-background) 0 0) right / 6px 100% no-repeat,
+      radial-gradient(circle at 2px 50%, var(--dot) 2px, transparent 2.2px) 6px 0 / calc((100% - 16px) / var(--steps))
+        100% repeat-x,
+      var(--bar-background);
+  }
+
+  // Its own width is only the part that is filled: the track's is the slider's.
+  &::part(bar-active) {
+    background:
+      linear-gradient(var(--active) 0 0) left / 6px 100% no-repeat,
+      linear-gradient(var(--active) 0 0) right / 10px 100% no-repeat,
+      radial-gradient(circle at 2px 50%, var(--dot-active) 2px, transparent 2.2px) 6px 0 /
+        calc((100cqi - 16px) / var(--steps)) 100% repeat-x,
+      var(--active);
+  }
+
+  &.range-disabled {
+    --dot: color-mix(in srgb, var(--lbm-text-primary) 38%, transparent);
+    --dot-active: color-mix(in srgb, var(--lbm-text-primary) 12%, transparent);
+    --active: color-mix(in srgb, var(--lbm-text-primary) 38%, var(--lbm-surface));
+  }
+}
+
+.loop {
+  gap: 8px;
+}
+
+.loop__text {
+  flex: 1 1 0;
+  min-width: 0;
+  color: var(--lbm-text-secondary);
+}
+
+.loop__clear {
+  margin-inline-start: -8px;
+}
+
+// Material 3's `OutlinedButton` and `TextButton`: 48 px to touch, at least 58 px wide, a 40 px pill inside.
+// `labelLarge` merged into the theme's `bodyLarge` keeps that one's 0.5 sp.
+.button {
+  display: grid;
+  flex: none;
+  align-items: center;
+  min-width: 58px;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: var(--lbm-sp-14, 0.875rem);
+  font-weight: 500;
+  line-height: var(--lbm-sp-18, 1.125rem);
+  letter-spacing: 0.03125rem;
+
+  &:disabled {
+    pointer-events: none;
+  }
+}
+
+.button__pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 20px;
+  overflow: hidden;
+  color: var(--lbm-brown);
+
+  ion-icon {
+    flex: none;
+    font-size: 18px;
+  }
+}
+
+.button__pill--outlined {
+  padding-inline: 24px;
+  box-shadow: inset 0 0 0 1px var(--lbm-m3-outline-variant);
+
+  .button:disabled & {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lbm-m3-outline-variant) 10%, transparent);
+    color: color-mix(in srgb, var(--lbm-text-secondary) 38%, transparent);
+  }
+}
+
+.external {
+  width: 100%;
+}
+
+.value {
+  justify-content: space-between;
+  color: var(--lbm-text-primary);
+}
+
+.value__number {
+  color: var(--lbm-brown);
   font-weight: 600;
 }
 
-.player-card__value span:first-child {
-  flex: 1;
-}
-
-.player-card__number {
-  font-weight: 600;
-  color: var(--ion-color-primary);
-}
-
-.player-card__error {
-  color: var(--ion-color-danger);
-}
-
-.player-card__spacer {
-  flex: 1;
+.footer__external {
+  margin-inline-start: auto;
 }
