@@ -1,7 +1,7 @@
 import { type WritableSignal, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import type { HymnMode } from '../logic/anastasimatarion/catalog';
+import { type HymnMode, modeHymns } from '../logic/anastasimatarion/catalog';
 import { AppRecordings } from '../recordings/app-recordings';
 import { AppRecordingsIndex } from '../recordings/app-recordings-index';
 
@@ -21,7 +21,24 @@ const MODE: HymnMode = {
   ],
 };
 
-/** The native `HymnRecordingsRepository.rootFolder` and `countsForMode`, over the recordings index. */
+const FOLDER_ITEM = {
+  uri: 'uri:02',
+  name: '02 x',
+  relativePath: 'Αναστασιματάριο/Ήχος Α΄/02 x',
+  isDirectory: true,
+  mimeType: null,
+  updatedTs: 0,
+};
+const RECORDING_ITEM = {
+  uri: 'uri:a',
+  name: 'a.flac',
+  relativePath: 'Αναστασιματάριο/Ήχος Α΄/02 x/a.flac',
+  isDirectory: false,
+  mimeType: 'audio/flac',
+  updatedTs: 9,
+};
+
+/** The native `HymnRecordingsRepository`, over the recordings index. */
 describe('HymnRecordings (native HymnRecordingsRepository)', () => {
   let recordings: {
     available: boolean;
@@ -32,6 +49,7 @@ describe('HymnRecordings (native HymnRecordingsRepository)', () => {
     version: WritableSignal<number>;
     reindex: ReturnType<typeof vi.fn>;
     audioPaths: ReturnType<typeof vi.fn>;
+    items: ReturnType<typeof vi.fn>;
   };
 
   function service(): HymnRecordings {
@@ -60,6 +78,7 @@ describe('HymnRecordings (native HymnRecordingsRepository)', () => {
           'Αναστασιματάριο/Ήχος Α΄/02/b.m4a',
         ]),
       ),
+      items: vi.fn(() => Promise.resolve([FOLDER_ITEM, RECORDING_ITEM])),
     };
   });
 
@@ -76,6 +95,26 @@ describe('HymnRecordings (native HymnRecordingsRepository)', () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     index.audioPaths.mockRejectedValue(new Error('no database'));
     expect((await service().countsForMode(FOLDER, MODE)).size).toBe(0);
+    expect(error).toHaveBeenCalled();
+  });
+
+  it('has a hymn’s recordings and saving folder as the last scan saw the folder, without a new scan', async () => {
+    const [hymn] = modeHymns(MODE);
+    const hymns = service();
+    expect(await hymns.recordingsFor(FOLDER, 'first', hymn)).toEqual({
+      recordings: [RECORDING_ITEM],
+      savingFolder: '02 x',
+    });
+    expect(await hymns.recordingsFor(FOLDER, 'second', hymn)).toEqual({ recordings: [], savingFolder: null });
+    expect(index.items).toHaveBeenCalledWith(FOLDER);
+    expect(index.reindex).not.toHaveBeenCalled();
+
+    // Nothing at all of the folder: the index may never have seen it, or it cannot be read.
+    index.items.mockResolvedValueOnce([]);
+    expect(await hymns.recordingsFor(FOLDER, 'first', hymn)).toBeNull();
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    index.items.mockRejectedValue(new Error('no database'));
+    expect(await hymns.recordingsFor(FOLDER, 'first', hymn)).toBeNull();
     expect(error).toHaveBeenCalled();
   });
 

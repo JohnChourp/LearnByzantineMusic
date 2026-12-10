@@ -3,3 +3,6 @@
  * without loading it. The calendar adds `?mode=` with the selected week's mode.
  */
 export const ANASTASIMATARION_ROUTE = '/anastasimatarion';
+
+/** One hymn's page: `?mode=` its mode's key and `?code=` its code. */
+export const HYMN_ROUTE = `${ANASTASIMATARION_ROUTE}/hymn`;

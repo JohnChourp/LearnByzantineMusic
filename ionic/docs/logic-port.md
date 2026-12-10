@@ -238,6 +238,9 @@ Notes:
   too: `sanitizeFolderName` follows both, and the fixture's Unicode spaces and C1 controls prove it. On an Android
   device the same classes take Unicode (checked on API 35); the catalog's tests keep every incipit free of the
   characters where the two differ, so every hymn's folder has the same name in both apps.
+- A hymn's recordings (`hymnFolderContents`) have no fixture: the native `HymnRecordingsRepository` reads them through
+  Android's document provider and has no test. They are the rules of `HymnFolders`, which the fixture covers, over the
+  recordings index in the order the folder lists its entries.
 - The parser throws where the native `getString` reads a number or a boolean as text; the catalog's tests keep every
   key, code and incipit text.
 - The native page lists the mode's folders through the document provider on every return and every change of mode. The

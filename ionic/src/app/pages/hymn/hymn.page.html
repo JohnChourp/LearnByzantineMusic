@@ -1,0 +1,62 @@
+<ion-content class="lesson-page">
+  <app-lesson-hero [heading]="heading()" [subheading]="subheading()" literal icon="md-library-music" />
+
+  <div class="column">
+    @if (player.state().phase !== 'EMPTY') {
+    <app-recording-player-card class="player" [session]="player" />
+    } @if (ref(); as ref) {
+    <section class="lesson-card lesson-appear" style="--appear-delay: 60ms" data-testid="hymn-record-card">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'anastasimatarion_record_title' | transloco }}</h2>
+      @if (folderPath(); as path) {
+      <p class="lbm-body-medium trim secondary record__folder" data-testid="hymn-folder">
+        {{ 'anastasimatarion_record_folder_template' | transloco: { args: [path] } }}
+      </p>
+      }
+      <button type="button" class="record__button ion-activatable" data-testid="hymn-record" (click)="record(ref)">
+        <ion-ripple-effect></ion-ripple-effect>
+        <ion-icon name="md-mic" aria-hidden="true"></ion-icon>
+        {{ 'anastasimatarion_record_button' | transloco }}
+      </button>
+    </section>
+
+    <section class="lesson-card lesson-appear" style="--appear-delay: 120ms" data-testid="hymn-recordings-card">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'anastasimatarion_my_recordings' | transloco }}</h2>
+      @if (contents(); as contents) { @if (!hasFolder()) {
+      <p class="lbm-body-medium trim secondary" data-testid="hymn-no-folder">
+        {{ 'anastasimatarion_no_folder_hint' | transloco }}
+      </p>
+      } @else if (contents.recordings.length === 0) {
+      <p class="lbm-body-medium trim secondary" data-testid="hymn-no-recordings">
+        {{ 'anastasimatarion_no_recordings' | transloco }}
+      </p>
+      } @else { @for (recording of contents.recordings; track recording.uri) {
+      <div class="recording" data-testid="hymn-recording">
+        <ion-icon class="recording__icon" name="md-graphic-eq" aria-hidden="true"></ion-icon>
+        <div class="recording__text">
+          <span class="lbm-body-large recording__name">{{ recording.name }}</span>
+          @if (recording.updatedTs > 0) {
+          <span class="lbm-body-small secondary">{{ date()(recording.updatedTs) }}</span>
+          }
+        </div>
+        <button type="button" class="text-button" data-testid="hymn-analyze" (click)="analyze(ref, recording)">
+          <span class="text-button__pill ion-activatable">
+            <ion-ripple-effect></ion-ripple-effect>
+            {{ 'anastasimatarion_analyze_recording' | transloco }}
+          </span>
+        </button>
+        <button type="button" class="text-button" data-testid="hymn-open" (click)="open(recording)">
+          <span class="text-button__pill ion-activatable">
+            <ion-ripple-effect></ion-ripple-effect>
+            {{ 'anastasimatarion_open_recording' | transloco }}
+          </span>
+        </button>
+      </div>
+      } } }
+    </section>
+    } @else if (missing()) {
+    <p class="lbm-body-medium trim secondary missing" data-testid="hymn-missing">
+      {{ 'anastasimatarion_hymn_missing' | transloco }}
+    </p>
+    }
+  </div>
+</ion-content>

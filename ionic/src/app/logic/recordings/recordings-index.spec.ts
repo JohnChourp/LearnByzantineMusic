@@ -8,6 +8,7 @@ import {
   folderPageQuery,
   indexRowsOf,
   itemOfRow,
+  itemsQuery,
   moveCandidates,
   moveTargetsOf,
   normalizeForSearch,
@@ -98,6 +99,15 @@ describe('the recordings index', () => {
   it('finds every recording of a folder', () => {
     expect(audioPathsQuery(ROOT)).toEqual({
       statement: 'SELECT relativePath FROM recordings_index WHERE rootUri = ? AND isAudio = 1',
+      values: [ROOT],
+    });
+  });
+
+  it('lists every folder and recording of a folder in the order the scan wrote them', () => {
+    expect(itemsQuery(ROOT)).toEqual({
+      statement:
+        'SELECT docUri, relativePath, name, isDirectory, mimeType, updatedTs FROM recordings_index ' +
+        'WHERE rootUri = ? ORDER BY rowid',
       values: [ROOT],
     });
   });

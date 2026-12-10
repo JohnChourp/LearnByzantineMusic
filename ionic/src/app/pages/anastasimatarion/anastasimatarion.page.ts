@@ -14,14 +14,15 @@ import {
 } from '@angular/core';
 import { App } from '@capacitor/app';
 import type { PluginListenerHandle } from '@capacitor/core';
-import { IonContent, IonIcon, IonRippleEffect } from '@ionic/angular';
+import { IonContent, IonIcon, IonRippleEffect, NavController } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { AnastasimatarionCatalog } from '../../anastasimatarion/anastasimatarion-catalog';
+import { HYMN_ROUTE } from '../../anastasimatarion/anastasimatarion-route';
+import { HymnFolderWatch } from '../../anastasimatarion/hymn-folder-watch';
 import { HymnRecordings } from '../../anastasimatarion/hymn-recordings';
-import { ComingSoon } from '../../coming-soon';
 import { LessonHeroComponent } from '../../lessons/lesson-hero.component';
-import { type HymnCatalog, type HymnMode, catalogMode } from '../../logic/anastasimatarion/catalog';
+import { type Hymn, type HymnCatalog, type HymnMode, catalogMode } from '../../logic/anastasimatarion/catalog';
 import { MODE_ORDER, groupName, modeName, noteLabel, serviceName } from '../../logic/anastasimatarion/labels';
 import {
   type CurrentMode,
@@ -49,8 +50,6 @@ function currentWeekMode(): CurrentMode | null {
  * `?mode=` (the native `EXTRA_OPEN_MODE_KEY`); the badge still names the current mode, and a line says which mode is
  * shown when the two differ. Coming back to the page or to the app counts the recordings again and moves the badge with
  * the clock; the mode on screen stays.
- *
- * A hymn opens its own page in the next PR of this subtask; until then it says «Σύντομα».
  */
 @Component({
   selector: 'app-anastasimatarion',
@@ -59,11 +58,13 @@ function currentWeekMode(): CurrentMode | null {
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './anastasimatarion.page.html',
   styleUrl: './anastasimatarion.page.scss',
+  providers: [HymnFolderWatch],
 })
 export class AnastasimatarionPage implements OnInit, OnDestroy {
   private readonly catalogs = inject(AnastasimatarionCatalog);
   private readonly hymnRecordings = inject(HymnRecordings);
-  private readonly comingSoon = inject(ComingSoon);
+  private readonly folderWatch = inject(HymnFolderWatch);
+  private readonly nav = inject(NavController);
   private readonly injector = inject(Injector);
   private readonly resume: Promise<PluginListenerHandle | null>;
   private readonly modeRow = viewChild<ElementRef<HTMLElement>>('modeRow');
@@ -84,11 +85,9 @@ export class AnastasimatarionPage implements OnInit, OnDestroy {
   readonly selectedModeKey = signal(this.weekMode()?.modeKey ?? MODE_ORDER[0]);
   readonly counts = signal<ReadonlyMap<string, number>>(new Map());
   /** The recordings folder: undefined until the app has looked, null with none, when the page says to choose one. */
-  readonly recordingsFolder = signal<string | null | undefined>(undefined);
+  readonly recordingsFolder = this.folderWatch.folder.asReadonly();
   /** Each read of the counts gets the next number; a slower, older one never writes over a newer one. */
   private countReads = 0;
-  /** The same for each look at the folder. */
-  private folderReads = 0;
   /** The page is on screen, not under another one. */
   private shown = false;
 
@@ -126,8 +125,12 @@ export class AnastasimatarionPage implements OnInit, OnDestroy {
 
   /** Ionic's `onResume` of a page: shown, or shown again after back. */
   ionViewWillEnter(): void {
-    this.shown = true;
     this.refresh();
+  }
+
+  /** Only now: a swipe back to this page that is let go of sends `ionViewWillEnter` alone. */
+  ionViewDidEnter(): void {
+    this.shown = true;
   }
 
   ionViewDidLeave(): void {
@@ -144,8 +147,8 @@ export class AnastasimatarionPage implements OnInit, OnDestroy {
     this.counts.set(new Map());
   }
 
-  openHymn(): void {
-    void this.comingSoon.show();
+  openHymn(mode: HymnMode, hymn: Hymn): void {
+    void this.nav.navigateForward(HYMN_ROUTE, { queryParams: { mode: mode.key, code: hymn.code } });
   }
 
   private async load(): Promise<void> {
@@ -160,24 +163,7 @@ export class AnastasimatarionPage implements OnInit, OnDestroy {
   /** The native `onResume`: the recordings may have changed, and the clock may have passed the vespers hour. */
   private refresh(): void {
     this.weekMode.set(currentWeekMode());
-    void this.refreshRecordings();
-  }
-
-  /** Looks for the folder, then scans it; the counts follow both (the effect above). */
-  private async refreshRecordings(): Promise<void> {
-    const read = ++this.folderReads;
-    const folder = await this.hymnRecordings.folder();
-    // Not known: what the page shows stands.
-    if (folder === undefined || read !== this.folderReads) return;
-    this.showFolder(folder);
-    if (folder === null) return;
-    await this.hymnRecordings.scan(folder);
-    if (read === this.folderReads) this.showFolder(folder);
-  }
-
-  /** A folder that could be looked up but not read is none, as in the native `rootFolder()`. */
-  private showFolder(folder: string | null): void {
-    this.recordingsFolder.set(folder !== null && this.hymnRecordings.readable(folder) ? folder : null);
+    void this.folderWatch.look();
   }
 
   private async readCounts(mode: HymnMode | null, folder: string | null | undefined): Promise<void> {

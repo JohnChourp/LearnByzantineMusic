@@ -32,7 +32,7 @@ function setUp() {
   };
   const fixture = TestBed.createComponent(RecordingPlayerCardComponent);
   fixture.componentRef.setInput('session', session as unknown as RecordingPlayerSession);
-  return { card: fixture.componentInstance, session, toasts };
+  return { card: fixture.componentInstance, fixture, session, toasts };
 }
 
 describe('RecordingPlayerCardComponent', () => {
@@ -50,6 +50,29 @@ describe('RecordingPlayerCardComponent', () => {
     expect(card.dragPosition()).toBeNull();
     card.onInput('position', input(4_240));
     expect(card.dragPosition()).toBeNull();
+  });
+
+  it('comes into view each time a recording is opened, the first one too', async () => {
+    // Only where the card is matters here, not what it draws.
+    TestBed.overrideComponent(RecordingPlayerCardComponent, { set: { template: '' } });
+    const { fixture, session } = setUp();
+    const scroll = vi.fn();
+    (fixture.nativeElement as HTMLElement).scrollIntoView = scroll;
+    const frames = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    const opened = async (openCount: number): Promise<void> => {
+      session.state.update((state) => ({ ...state, openCount }));
+      TestBed.tick();
+      await frames();
+    };
+    // The page draws the card for the first recording it opens.
+    await opened(1);
+    expect(scroll).toHaveBeenCalledTimes(1);
+    session.state.update((state) => ({ ...state, positionMs: 40 }));
+    TestBed.tick();
+    await frames();
+    expect(scroll).toHaveBeenCalledTimes(1);
+    await opened(2);
+    expect(scroll).toHaveBeenCalledTimes(2);
   });
 
   it('snaps speed to 0.05× and shift to whole μόρια, applied on release', () => {

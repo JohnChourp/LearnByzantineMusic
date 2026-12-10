@@ -1,7 +1,7 @@
 import { Injectable, type Signal, inject } from '@angular/core';
 
-import type { HymnMode } from '../logic/anastasimatarion/catalog';
-import { recordingCounts } from '../logic/anastasimatarion/hymn-folders';
+import type { Hymn, HymnMode } from '../logic/anastasimatarion/catalog';
+import { type HymnFolderContents, hymnFolderContents, recordingCounts } from '../logic/anastasimatarion/hymn-folders';
 import { AppRecordings } from '../recordings/app-recordings';
 import { AppRecordingsIndex } from '../recordings/app-recordings-index';
 
@@ -9,7 +9,7 @@ import { AppRecordingsIndex } from '../recordings/app-recordings-index';
  * The hymn folders in the recordings folder the user picked on «Ηχογραφήσεις», as the native
  * `HymnRecordingsRepository` reads them for the Anastasimatarion (ClickUp 1amndjntq9d).
  *
- * The native app lists the mode's folders through the document provider each time; here the counts come from the
+ * The native app lists the mode's folders through the document provider each time; here the recordings come from the
  * recordings index, at once, and a scan then brings the index up to date. Nothing is created: a hymn's folder
  * appears when its first recording is saved.
  */
@@ -18,7 +18,7 @@ export class HymnRecordings {
   private readonly recordings = inject(AppRecordings);
   private readonly index = inject(AppRecordingsIndex);
 
-  /** Rises after each scan that wrote the index: counts read before it may be out of date. */
+  /** Rises after each scan that wrote the index: what was read before it may be out of date. */
   readonly version: Signal<number> = this.index.version.asReadonly();
 
   /** The folder the last scan could not read. */
@@ -66,6 +66,20 @@ export class HymnRecordings {
     } catch (error) {
       console.error('The recordings of the hymns could not be counted.', error);
       return new Map();
+    }
+  }
+
+  /**
+   * `recordingsFor`: the hymn's recordings and the folder of the next one, as the last scan saw [folder]. Null when
+   * the index has nothing of it: no scan may have seen it yet.
+   */
+  async recordingsFor(folder: string, modeKey: string, hymn: Hymn): Promise<HymnFolderContents | null> {
+    try {
+      const items = await this.index.items(folder);
+      return items.length === 0 ? null : hymnFolderContents(modeKey, hymn, items);
+    } catch (error) {
+      console.error('The recordings of the hymn could not be read.', error);
+      return null;
     }
   }
 
