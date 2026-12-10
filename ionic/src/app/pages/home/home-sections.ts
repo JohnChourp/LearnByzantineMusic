@@ -1,3 +1,4 @@
+import { ANASTASIMATARION_ROUTE } from '../../anastasimatarion/anastasimatarion-route';
 import { lessonScreen } from '../../learning/lesson-screens';
 
 /** `TileAccent`: the colour family of a tile's badge. */
@@ -88,7 +89,14 @@ export const HOME_SECTIONS: readonly HomeSection[] = [
         '/calendar',
       ),
       tool('recordings', 'recordings_open', 'home_tile_recordings_sub', 'md-mic', 'orange', '/recordings'),
-      tool('anastasimatarion', 'anastasimatarion_title', 'home_tile_anastasimatarion_sub', 'md-library-music', 'gold'),
+      tool(
+        'anastasimatarion',
+        'anastasimatarion_title',
+        'home_tile_anastasimatarion_sub',
+        'md-library-music',
+        'gold',
+        ANASTASIMATARION_ROUTE,
+      ),
       tool('lectern', 'lectern_title', 'home_tile_lectern_sub', 'md-auto-stories', 'brown'),
       tool('notes', 'notes_open', 'home_tile_notes_sub', 'md-edit-note', 'orange'),
     ],

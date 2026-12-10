@@ -1,0 +1,86 @@
+<ion-content class="lesson-page">
+  <app-lesson-hero heading="anastasimatarion_title" subheading="anastasimatarion_subtitle" icon="md-menu-book" />
+
+  <div class="column">
+    <div class="modes lesson-appear" style="--appear-delay: 60ms" data-testid="anastasimatarion-modes">
+      <div #modeRow class="lesson-scroll-row modes__row">
+        @for (key of modeOrder; track key) {
+        <button
+          type="button"
+          class="lesson-chip lbm-title-medium ion-activatable"
+          [attr.data-mode]="key"
+          [attr.data-testid]="'anastasimatarion-mode-' + key"
+          [attr.aria-pressed]="key === selectedModeKey()"
+          (click)="selectMode(key)"
+        >
+          <ion-ripple-effect></ion-ripple-effect>
+          {{ modeName(key) | transloco }}
+        </button>
+        }
+      </div>
+      @if (showsOtherMode()) {
+      <p class="lbm-body-medium trim modes__shown" data-testid="anastasimatarion-shown-mode">
+        {{ 'anastasimatarion_shown_mode_template' | transloco: { args: [modeName(selectedModeKey()) | transloco] } }}
+      </p>
+      } @if (weekMode(); as week) {
+      <p class="lbm-body-medium trim modes__badge" data-testid="anastasimatarion-week-mode">
+        {{ week.badgeKey | transloco: { args: [modeName(week.modeKey) | transloco] } }}
+      </p>
+      }
+    </div>
+
+    @if (shownMode(); as mode) { @for (service of mode.services; track service.key; let index = $index) {
+    <section
+      class="lesson-card lesson-appear"
+      [style.--appear-delay.ms]="120 + index * 60"
+      [attr.data-testid]="'anastasimatarion-service-' + service.key"
+    >
+      <h2 class="lbm-title-medium lesson-card__title">{{ serviceName(service.key) | transloco }}</h2>
+      @for (group of service.groups; track group.key) {
+      <h3 class="lbm-title-small group" [attr.data-testid]="'anastasimatarion-group-' + group.key">
+        {{ groupName(group.key) | transloco }}
+      </h3>
+      @for (hymn of group.hymns; track hymn.code) { @let count = counts().get(hymn.code) ?? 0;
+      <button
+        type="button"
+        class="hymn ion-activatable"
+        [attr.data-testid]="'anastasimatarion-hymn-' + hymn.code"
+        (click)="openHymn()"
+      >
+        <ion-ripple-effect></ion-ripple-effect>
+        <span class="lbm-label-medium hymn__code">{{ hymn.code }}</span>
+        <span class="hymn__text">
+          <span class="lbm-body-large hymn__incipit">{{ hymn.incipit }}</span>
+          @if (hymn.note; as note) { @let label = noteLabel(note);
+          <span class="lbm-body-small hymn__note">
+            @if (label.key; as key) { {{ key | transloco: { args: label.argument === null ? [] : [label.argument] } }} }
+            @else { {{ label.argument }} }
+          </span>
+          }
+        </span>
+        @if (count > 0) {
+        <span
+          class="badge"
+          role="img"
+          [attr.aria-label]="'anastasimatarion_recordings_count_cd' | transloco: { args: [count] }"
+          [attr.data-testid]="'anastasimatarion-count-' + hymn.code"
+        >
+          <ion-icon name="md-mic" aria-hidden="true"></ion-icon>
+          <span class="lbm-label-medium badge__count">{{ count }}</span>
+        </span>
+        }
+        <ion-icon class="hymn__arrow" name="md-chevron-right" aria-hidden="true"></ion-icon>
+      </button>
+      } }
+    </section>
+    } @if (recordingsFolder() === null) {
+    <p class="lbm-body-small hint" data-testid="anastasimatarion-no-folder">
+      {{ 'anastasimatarion_no_folder_hint' | transloco }}
+    </p>
+    } } @else if (loadFailed()) {
+    <p class="lbm-body-small hint" data-testid="anastasimatarion-load-failed">
+      {{ 'anastasimatarion_load_failed' | transloco }}
+    </p>
+    }
+  </div>
+</ion-content>

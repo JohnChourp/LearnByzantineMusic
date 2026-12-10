@@ -140,6 +140,21 @@ describe('the recordings index service', () => {
     expect((await forced)?.readable).toBe(true);
   });
 
+  it('does not skip an ask for another folder than the last one scanned', async () => {
+    const { index, scans } = setUp();
+    const first = index.reindex(ROOT);
+    await settle();
+    scans[0].finish(readable());
+    await first;
+
+    const other = index.reindex('content://tree/other');
+    await settle();
+    expect(scans).toHaveLength(2);
+    scans[1].finish({ ...readable(), rootDocUri: 'other-doc' });
+    expect((await other)?.rootDocUri).toBe('other-doc');
+    expect(await index.reindex('content://tree/other')).toBeNull();
+  });
+
   it('writes the scan as rows of the root, and leaves them alone when the folder cannot be read', async () => {
     const { index, scans, writes } = setUp();
     const versionBefore = index.version();
@@ -182,6 +197,12 @@ describe('the recordings index service', () => {
     scans[1].finish({ ...readable(), readable: false, errors: 1 });
     expect((await lost)?.readable).toBe(false);
     expect(writes).toHaveLength(1);
+  });
+
+  it('lists the path of every recording the last scan saw', async () => {
+    const { index, answers } = setUp();
+    answers.rows = [{ relativePath: 'a.flac' }, { relativePath: 'A/b.m4a' }];
+    expect(await index.audioPaths(ROOT)).toEqual(['a.flac', 'A/b.m4a']);
   });
 
   it('follows a renamed recording in the list, forgets a vanished one, and scans after each', async () => {
