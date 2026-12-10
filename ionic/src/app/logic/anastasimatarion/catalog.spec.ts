@@ -79,6 +79,12 @@ describe('the shipped catalog (native AnastasimatarionCatalogTest)', () => {
     }
   });
 
+  it('has no control and no space but the plain one in an incipit, so a folder has one name in both apps', () => {
+    // Android's regex engine and the JVM's clean these differently (`hymn-folders.ts`).
+    for (const hymn of catalog.modes.flatMap(modeHymns))
+      expect(hymn.incipit, hymn.incipit).not.toMatch(/\p{Cc}|(?! )\p{Z}/u);
+  });
+
   it('has a label for every key and note', () => {
     for (const mode of catalog.modes) {
       expect(modeName(mode.key), mode.key).not.toBe('anastasimatarion_title');

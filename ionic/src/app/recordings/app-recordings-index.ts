@@ -21,6 +21,7 @@ import {
   type ManagerListItem,
   type MoveTargetFolder,
   type SqlQuery,
+  audioPathsQuery,
   audioUnderPathQuery,
   folderByPathQuery,
   folderPageQuery,
@@ -177,9 +178,9 @@ export class AppRecordingsIndex {
     );
   }
 
-  /** The relative paths of the recordings below the folder at [folderPath], at any depth, as the last scan saw them. */
-  async audioPathsUnder(rootUri: string, folderPath: string): Promise<string[]> {
-    return (await this.table.query(audioUnderPathQuery(rootUri, folderPath))).map((row) => String(row['relativePath']));
+  /** The relative path of every recording in the folder, as the last scan saw them. */
+  async audioPaths(rootUri: string): Promise<string[]> {
+    return (await this.table.query(audioPathsQuery(rootUri))).map((row) => String(row['relativePath']));
   }
 
   /** The folder at [relativePath], for the way up; the root's own document for the root. */

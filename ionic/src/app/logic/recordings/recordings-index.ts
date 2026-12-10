@@ -160,6 +160,14 @@ export function folderByPathQuery(rootUri: string, relativePath: string): SqlQue
   };
 }
 
+/** The relative path of every recording of [rootUri]. */
+export function audioPathsQuery(rootUri: string): SqlQuery {
+  return {
+    statement: 'SELECT relativePath FROM recordings_index WHERE rootUri = ? AND isAudio = 1',
+    values: [rootUri],
+  };
+}
+
 /** The recordings below the folder at [folderPath], at any depth, for the list of own recordings to follow it. */
 export function audioUnderPathQuery(rootUri: string, folderPath: string): SqlQuery {
   const prefix = `${folderPath}/`;

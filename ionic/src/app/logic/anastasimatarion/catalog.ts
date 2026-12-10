@@ -1,4 +1,5 @@
 import { type JsonObject, isJsonObject, optString, parseOrgJson } from '../json/org-json';
+import { kotlinTrim } from '../text/kotlin-text';
 
 /**
  * «Αναστασιματάριο»: the Sunday resurrection hymns of the eight modes, ported from the native
@@ -91,7 +92,7 @@ export function parseAnastasimatarionCatalog(json: string): HymnCatalog {
             return {
               code: string(hymnJson, 'code'),
               incipit: string(hymnJson, 'incipit'),
-              note: note.trim() === '' ? null : note,
+              note: kotlinTrim(note) === '' ? null : note,
             };
           }),
         })),

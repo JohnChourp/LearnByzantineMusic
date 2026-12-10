@@ -1,4 +1,4 @@
-import type { ElementRef, OnInit } from '@angular/core';
+import type { ElementRef, OnDestroy, OnInit } from '@angular/core';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -12,6 +12,8 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { App } from '@capacitor/app';
+import type { PluginListenerHandle } from '@capacitor/core';
 import { IonContent, IonIcon, IonRippleEffect } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 
@@ -19,7 +21,7 @@ import { AnastasimatarionCatalog } from '../../anastasimatarion/anastasimatarion
 import { HymnRecordings } from '../../anastasimatarion/hymn-recordings';
 import { ComingSoon } from '../../coming-soon';
 import { LessonHeroComponent } from '../../lessons/lesson-hero.component';
-import { type HymnCatalog, catalogMode } from '../../logic/anastasimatarion/catalog';
+import { type HymnCatalog, type HymnMode, catalogMode } from '../../logic/anastasimatarion/catalog';
 import { MODE_ORDER, groupName, modeName, noteLabel, serviceName } from '../../logic/anastasimatarion/labels';
 import {
   type CurrentMode,
@@ -45,8 +47,8 @@ function currentWeekMode(): CurrentMode | null {
  * It opens on the current mode: the tone of the week, the day's own tone in Bright Week, from Saturday noon the tone
  * of tonight's vespers, and the first mode in the weeks with no tone. The calendar names the selected week's mode in
  * `?mode=` (the native `EXTRA_OPEN_MODE_KEY`); the badge still names the current mode, and a line says which mode is
- * shown when the two differ. Coming back to the page counts the recordings again and moves the badge with the clock;
- * the mode on screen stays.
+ * shown when the two differ. Coming back to the page or to the app counts the recordings again and moves the badge with
+ * the clock; the mode on screen stays.
  *
  * A hymn opens its own page in the next PR of this subtask; until then it says «Σύντομα».
  */
@@ -58,11 +60,12 @@ function currentWeekMode(): CurrentMode | null {
   templateUrl: './anastasimatarion.page.html',
   styleUrl: './anastasimatarion.page.scss',
 })
-export class AnastasimatarionPage implements OnInit {
+export class AnastasimatarionPage implements OnInit, OnDestroy {
   private readonly catalogs = inject(AnastasimatarionCatalog);
   private readonly hymnRecordings = inject(HymnRecordings);
   private readonly comingSoon = inject(ComingSoon);
   private readonly injector = inject(Injector);
+  private readonly resume: Promise<PluginListenerHandle | null>;
   private readonly modeRow = viewChild<ElementRef<HTMLElement>>('modeRow');
 
   /** The query's `?mode=`: the mode the calendar asks for. */
@@ -80,7 +83,10 @@ export class AnastasimatarionPage implements OnInit {
   readonly weekMode = signal<CurrentMode | null>(currentWeekMode());
   readonly selectedModeKey = signal(this.weekMode()?.modeKey ?? MODE_ORDER[0]);
   readonly counts = signal<ReadonlyMap<string, number>>(new Map());
-  readonly hasRecordingsFolder = signal(false);
+  /** The recordings folder: undefined until the app has looked, null with none, when the page says to choose one. */
+  readonly recordingsFolder = signal<string | null | undefined>(undefined);
+  /** Each read of the counts gets the next number; a slower, older one never writes over a newer one. */
+  private countReads = 0;
 
   readonly shownMode = computed(() => {
     const catalog = this.catalog();
@@ -91,6 +97,14 @@ export class AnastasimatarionPage implements OnInit {
   constructor() {
     registerMaterialIcons();
     void this.load();
+    this.resume = App.addListener('resume', () => this.refresh()).catch(() => null);
+    // The counts follow the mode on screen, the folder, and each scan that ends while the page is shown.
+    effect(() => {
+      const mode = this.shownMode();
+      const folder = this.recordingsFolder();
+      this.hymnRecordings.version();
+      untracked(() => void this.readCounts(mode, folder));
+    });
     // A mode opened from the calendar may sit off the row: it scrolls into view, the row only, once per selection.
     effect(() => {
       const key = this.selectedModeKey();
@@ -103,17 +117,19 @@ export class AnastasimatarionPage implements OnInit {
     if (opening !== null) this.selectMode(opening);
   }
 
-  /** Back from a hymn or from recording: the counts may have changed, and the clock may have passed the vespers hour. */
+  /** Ionic's `onResume` of a page: shown, or shown again after back. */
   ionViewWillEnter(): void {
-    void this.refreshCounts();
-    this.weekMode.set(currentWeekMode());
+    this.refresh();
+  }
+
+  ngOnDestroy(): void {
+    void this.resume.then((handle) => handle?.remove());
   }
 
   selectMode(key: string): void {
     if (key === this.selectedModeKey()) return;
     this.selectedModeKey.set(key);
     this.counts.set(new Map());
-    void this.refreshCounts();
   }
 
   openHymn(): void {
@@ -126,18 +142,28 @@ export class AnastasimatarionPage implements OnInit {
     } catch (error) {
       console.error('The hymn catalog could not be read.', error);
       this.loadFailed.set(true);
-      return;
     }
-    await this.refreshCounts();
   }
 
-  private async refreshCounts(): Promise<void> {
-    const mode = this.shownMode();
-    if (!mode) return;
-    const { hasFolder, counts } = await this.hymnRecordings.countsForMode(mode);
-    if (this.selectedModeKey() !== mode.key) return;
-    this.counts.set(counts);
-    this.hasRecordingsFolder.set(hasFolder);
+  /** The native `onResume`: the recordings may have changed, and the clock may have passed the vespers hour. */
+  private refresh(): void {
+    this.weekMode.set(currentWeekMode());
+    void this.refreshRecordings();
+  }
+
+  /** Looks for the folder, then scans it; the counts follow both (the effect above). */
+  private async refreshRecordings(): Promise<void> {
+    const folder = await this.hymnRecordings.folder();
+    this.recordingsFolder.set(folder);
+    if (folder === null || (await this.hymnRecordings.scan(folder))) return;
+    // It could be looked up but not read: as the native `rootFolder()`, there is no folder now.
+    if (this.recordingsFolder() === folder) this.recordingsFolder.set(null);
+  }
+
+  private async readCounts(mode: HymnMode | null, folder: string | null | undefined): Promise<void> {
+    const read = ++this.countReads;
+    const counts = mode && folder ? await this.hymnRecordings.countsForMode(folder, mode) : new Map<string, number>();
+    if (read === this.countReads) this.counts.set(counts);
   }
 
   /** Scrolls the row to the chip of [key] when the chip is not wholly in view, as the native `animateScrollTo`. */

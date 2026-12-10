@@ -4,7 +4,7 @@ import { kotlinTrim } from '../text/kotlin-text';
 
 /**
  * Catalog keys → string keys, ported from the native `AnastasimatarionLabels.kt` (ClickUp 1amndjntq9d). Every key in
- * the catalog has an entry here (`anastasimatarion-catalog.spec.ts`); an unknown one reads «Αναστασιματάριο».
+ * the catalog has an entry here (`catalog.spec.ts`); an unknown one reads «Αναστασιματάριο».
  */
 
 /** The mode keys in the order of the liturgical cycle, so the index is the calendar's tone index. */

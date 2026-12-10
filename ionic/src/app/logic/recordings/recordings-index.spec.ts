@@ -1,6 +1,7 @@
 import { localMillis } from './recording-names';
 import {
   type ManagerListItem,
+  audioPathsQuery,
   audioUnderPathQuery,
   type ScannedEntry,
   displayPath,
@@ -92,6 +93,13 @@ describe('the recordings index', () => {
     // LIKE's wildcards and its escape match only themselves.
     expect(searchPattern('_take%')).toBe('%\\_take\\%%');
     expect(searchPattern('a\\b')).toBe('%a\\\\b%');
+  });
+
+  it('finds every recording of a folder', () => {
+    expect(audioPathsQuery(ROOT)).toEqual({
+      statement: 'SELECT relativePath FROM recordings_index WHERE rootUri = ? AND isAudio = 1',
+      values: [ROOT],
+    });
   });
 
   it('finds the recordings below a folder without matching a folder that only starts with its name', () => {

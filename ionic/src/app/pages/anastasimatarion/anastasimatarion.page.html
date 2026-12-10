@@ -73,7 +73,7 @@
       </button>
       } }
     </section>
-    } @if (!hasRecordingsFolder()) {
+    } @if (recordingsFolder() === null) {
     <p class="lbm-body-small hint" data-testid="anastasimatarion-no-folder">
       {{ 'anastasimatarion_no_folder_hint' | transloco }}
     </p>

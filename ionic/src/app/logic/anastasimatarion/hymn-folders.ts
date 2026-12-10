@@ -16,10 +16,13 @@ export const HYMN_FOLDERS_ROOT = 'Αναστασιματάριο';
 
 const MAX_NAME_LENGTH = 60;
 
-/** Java's `\s+`, which is ASCII whitespace only. */
+/**
+ * The JVM's `\s+`, ASCII whitespace only, as the fixtures have it. Android's regex engine takes Unicode spaces and
+ * controls too, here and in [isForbidden]; no incipit has one (`catalog.spec.ts`), so every folder has the same name.
+ */
 const SPACES = /[ \t\n\v\f\r]+/g;
 
-/** Java's `[\\/:*?"<>|\p{Cntrl}]`: `\p{Cntrl}` is ASCII's controls only, U+0000 … U+001F and U+007F. */
+/** The JVM's `[\\/:*?"<>|\p{Cntrl}]`: `\p{Cntrl}` is ASCII's controls only, U+0000 … U+001F and U+007F. */
 function isForbidden(char: string): boolean {
   const code = char.charCodeAt(0);
   return code < 0x20 || code === 0x7f || '\\/:*?"<>|'.includes(char);
@@ -73,13 +76,17 @@ export function sanitizeFolderName(name: string): string {
 
 /**
  * The native `HymnRecordingsRepository.countsForMode` over the recordings index: [audioPaths] are the relative paths
- * of the audio files below the mode's folder. A hymn counts the files that sit directly in each of its folders, as
+ * of the audio files in the recordings folder. A hymn counts the files that sit directly in each of its folders, as
  * the native listing of each folder does; hymns with none are left out.
+ *
+ * The iPhone's file system keeps an accent apart from its letter (NFD), so each path is composed (NFC), as the names
+ * here are, before it is compared.
  */
 export function recordingCounts(mode: HymnMode, audioPaths: readonly string[]): Map<string, number> {
   const prefix = `${HYMN_FOLDERS_ROOT}/${modeFolder(mode.key)}/`;
   const perFolder = new Map<string, number>();
-  for (const path of audioPaths) {
+  for (const audioPath of audioPaths) {
+    const path = audioPath.normalize('NFC');
     if (!path.startsWith(prefix)) continue;
     const parts = path.slice(prefix.length).split('/');
     if (parts.length !== 2) continue;

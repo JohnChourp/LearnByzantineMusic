@@ -159,7 +159,7 @@ internal object AnastasimatarionFixtures {
 
     private val NOTES = listOf(
         "Θεοτοκίο", "Ψαλμός 140", "Ωδή α΄", "Ωδή  γ΄ ", "Ωδή ", "Ωδή", "θεοτοκίο", "Θεοτοκίο ", " Θεοτοκίο",
-        "Δοξαστικό", "Ωδή ζ΄", "Ωδή ς΄ ",
+        "Δοξαστικό", "Ωδή\u00a0ζ΄", "Ωδή ς΄\u00a0",
     )
 
     private val PARSER_CASES = listOf(
@@ -169,6 +169,10 @@ internal object AnastasimatarionFixtures {
             """{"modes":[{"key":"m","services":[{"key":"s","groups":[{"key":"g","hymns":[""" +
             """{"code":"01","incipit":"A"},{"code":"02","incipit":"B","note":""},{"code":"03","incipit":"C","note":"   "},""" +
             """{"code":"04","incipit":"D","note":" Ωδή α΄ "}]}]}]}]}""",
+        "notes: what Kotlin calls blank, and a mark it does not" to
+            """{"modes":[{"key":"m","services":[{"key":"s","groups":[{"key":"g","hymns":[""" +
+            """{"code":"01","incipit":"A","note":"\u001c"},{"code":"02","incipit":"B","note":"\u00a0"},""" +
+            """{"code":"03","incipit":"C","note":"\ufeff"}]}]}]}]}""",
         "extra fields are ignored" to
             """{"version":1,"remark":"r","modes":[{"key":"m","extra":2,"services":[{"key":"s","groups":[{"key":"g","hymns":[""" +
             """{"code":"01","incipit":"X","other":true}]}]}]}]}""",
@@ -188,7 +192,7 @@ internal object AnastasimatarionFixtures {
     private val SANITIZE_CASES: List<String> = buildList {
         (0..0x7f).forEach { add("a${it.toChar()}b") }
         (0x80..0x9f).forEach { add("a${it.toChar()}b") }
-        listOf(' ', ' ', ' ', ' ', ' ', ' ', '　', '﻿', '\u001c').forEach { char ->
+        listOf('\u00a0', '\u1680', '\u2000', '\u2007', '\u2028', '\u202f', '\u3000', '\ufeff', '\u001c').forEach { char ->
             add("${char}a${char}b${char}")
         }
         add("a/b\\c:d?e")

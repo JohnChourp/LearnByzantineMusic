@@ -1,55 +1,59 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, type Signal, inject } from '@angular/core';
 
 import type { HymnMode } from '../logic/anastasimatarion/catalog';
-import { HYMN_FOLDERS_ROOT, modeFolder, recordingCounts } from '../logic/anastasimatarion/hymn-folders';
+import { recordingCounts } from '../logic/anastasimatarion/hymn-folders';
 import { AppRecordings } from '../recordings/app-recordings';
 import { AppRecordingsIndex } from '../recordings/app-recordings-index';
-
-/** What the page shows of a mode's recordings. */
-export interface ModeRecordings {
-  /** False with no recordings folder, or one the app can no longer use: the page then says to choose one. */
-  readonly hasFolder: boolean;
-  /** Recordings per hymn code; hymns with none are left out. */
-  readonly counts: ReadonlyMap<string, number>;
-}
 
 /**
  * The hymn folders in the recordings folder the user picked on «Ηχογραφήσεις», as the native
  * `HymnRecordingsRepository` reads them for the Anastasimatarion (ClickUp 1amndjntq9d).
  *
- * The native app lists the mode's folders through the document provider each time; here the recordings index is
- * scanned again (at most once in `REINDEX_THROTTLE_MS`), then read with one query. Nothing is created: a hymn's
- * folder appears when its first recording is saved.
+ * The native app lists the mode's folders through the document provider each time; here the counts come from the
+ * recordings index, at once, and a scan then brings the index up to date. Nothing is created: a hymn's folder
+ * appears when its first recording is saved.
  */
 @Injectable({ providedIn: 'root' })
 export class HymnRecordings {
   private readonly recordings = inject(AppRecordings);
   private readonly index = inject(AppRecordingsIndex);
 
-  /** `rootFolder() != null`: a folder is picked and the app can still use it. The browser has none. */
-  async hasFolder(): Promise<boolean> {
-    if (!this.recordings.available || (await this.recordings.folderUri()) === null) return false;
-    return (await this.recordings.plugin.folderStatus()).usable;
-  }
+  /** Rises after each scan that wrote the index: counts read before it may be out of date. */
+  readonly version: Signal<number> = this.index.version.asReadonly();
 
-  /** `countsForMode`: no counts when there is no folder, or when the folder cannot be read now. */
-  async countsForMode(mode: HymnMode): Promise<ModeRecordings> {
-    const none = new Map<string, number>();
-    let hasFolder = false;
+  /** `rootFolder()`: the picked folder, or null with none or one the app can no longer use. The browser has none. */
+  async folder(): Promise<string | null> {
+    if (!this.recordings.available) return null;
     try {
-      hasFolder = await this.hasFolder();
+      const uri = await this.recordings.folderUri();
+      return uri !== null && (await this.recordings.plugin.folderStatus()).usable ? uri : null;
     } catch (error) {
       console.error('The recordings folder could not be checked.', error);
+      return null;
     }
-    const root = hasFolder ? await this.recordings.folderUri() : null;
-    if (root === null) return { hasFolder: false, counts: none };
+  }
+
+  /**
+   * Scans [folder] again, at most once in `REINDEX_THROTTLE_MS`. False when the folder cannot be read now; a scan
+   * that fails for another reason leaves the index, and so the counts, as they were.
+   */
+  async scan(folder: string): Promise<boolean> {
     try {
-      await this.index.reindex(root);
-      const paths = await this.index.audioPathsUnder(root, `${HYMN_FOLDERS_ROOT}/${modeFolder(mode.key)}`);
-      return { hasFolder, counts: recordingCounts(mode, paths) };
+      const outcome = await this.index.reindex(folder);
+      return outcome === null || outcome.readable;
+    } catch (error) {
+      console.error('The recordings folder could not be scanned.', error);
+      return true;
+    }
+  }
+
+  /** `countsForMode`: recordings per hymn code, as the last scan saw [folder]; hymns with none are left out. */
+  async countsForMode(folder: string, mode: HymnMode): Promise<ReadonlyMap<string, number>> {
+    try {
+      return recordingCounts(mode, await this.index.audioPaths(folder));
     } catch (error) {
       console.error('The recordings of the hymns could not be counted.', error);
-      return { hasFolder, counts: none };
+      return new Map();
     }
   }
 }

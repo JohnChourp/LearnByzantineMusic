@@ -140,6 +140,17 @@ describe('recording counts per hymn', () => {
     ]);
   });
 
+  it('counts the folders whose names the iPhone stores with the accents apart', () => {
+    const path = under('02 Τὰς ἑσπερινὰς ἡμῶν εὐχάς/a.flac');
+    const stored = path.normalize('NFD');
+    expect(stored).not.toBe(path);
+    expect([...recordingCounts(mode, [stored, path])]).toEqual([['02', 2]]);
+    // Only the mode's folder apart, as one copied into a folder another device made.
+    expect([...recordingCounts(mode, [`Αναστασιματάριο/${'Ήχος Α΄'.normalize('NFD')}/02/b.flac`])]).toEqual([
+      ['02', 1],
+    ]);
+  });
+
   it('leaves out recordings deeper in a hymn folder, loose in the mode folder, and in another mode or folder', () => {
     const counts = recordingCounts(mode, [
       under('02 Τὰς/deeper/a.flac'),

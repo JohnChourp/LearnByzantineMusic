@@ -184,6 +184,12 @@ describe('the recordings index service', () => {
     expect(writes).toHaveLength(1);
   });
 
+  it('lists the path of every recording the last scan saw', async () => {
+    const { index, answers } = setUp();
+    answers.rows = [{ relativePath: 'a.flac' }, { relativePath: 'A/b.m4a' }];
+    expect(await index.audioPaths(ROOT)).toEqual(['a.flac', 'A/b.m4a']);
+  });
+
   it('follows a renamed recording in the list, forgets a vanished one, and scans after each', async () => {
     const store = memoryStore({ [OWNED_RECORDINGS_KEY]: encodeOwnedRecordings([owned('a.flac'), owned('b.flac')]) });
     const { index, files, scans } = setUp(store);
