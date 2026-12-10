@@ -34,13 +34,19 @@ jq -n --arg sha "$GITHUB_DEPENDENCY_GRAPH_SHA" --arg ref "$GITHUB_DEPENDENCY_GRA
       manifests: {($c): {name: $c, resolved: ([range($n)] | map({key: "pkg:maven/g/a\(.)@1", value: {}}) | from_entries)}}}' \
     > "$DEPENDENCY_GRAPH_REPORT_DIR/$GITHUB_DEPENDENCY_GRAPH_JOB_CORRELATOR.json"
 EOF
-# Ψεύτικο gh: το master του GitHub είναι το FAKE_REMOTE_SHA (αλλιώς το HEAD)· κάθε POST γράφει το αρχείο που
-# στάλθηκε και απαντά με FAKE_GH_BODY (κενό όταν είναι κενό) και exit FAKE_GH_EXIT.
+# Ψεύτικο gh: το master του GitHub είναι το FAKE_REMOTE_SHA (αλλιώς το HEAD)· με FAKE_REMOTE_MOVES μετακινείται
+# μετά την πρώτη ανάγνωση. Κάθε POST γράφει το αρχείο που στάλθηκε και απαντά με FAKE_GH_BODY (κενό όταν είναι κενό)
+# και exit FAKE_GH_EXIT.
 cat > "$tmp/gh" <<'EOF'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >> "$FAKE_LOG.gh"
 if [[ "$*" == "api repos/JohnChourp/LearnByzantineMusic/commits/master --jq .sha" ]]; then
     [[ -z "${FAKE_GH_MASTER_FAIL:-}" ]] || { echo "HTTP 401" >&2; exit 1; }
+    if [[ -n "${FAKE_REMOTE_MOVES:-}" && -f "$FAKE_LOG.master-read" ]]; then
+        echo 0123456789abcdef0123456789abcdef01234567
+        exit 0
+    fi
+    touch "$FAKE_LOG.master-read"
     echo "${FAKE_REMOTE_SHA:-$(git rev-parse HEAD)}"
     exit 0
 fi
@@ -50,7 +56,7 @@ printf '%s' "${FAKE_GH_BODY-{\"id\": 7, \"result\": \"SUCCESS\"\}}"
 exit "${FAKE_GH_EXIT:-0}"
 EOF
 # Ψεύτικα npm/npx: γράφουν την κλήση· το npm run build φτιάχνει το www/, το npx cap sync android το αρχείο του
-# Cordova, και με FAKE_CAP_TOUCH αλλάζει ένα αρχείο του commit.
+# Cordova· με FAKE_CAP_TOUCH αλλάζει ένα αρχείο του commit, με FAKE_CAP_COMMIT φτιάχνει νέο commit (κινεί το HEAD).
 cat > "$tmp/npm" <<'EOF'
 #!/usr/bin/env bash
 printf '%s|%s\n' "$PWD" "$*" >> "$FAKE_LOG.npm"
@@ -63,6 +69,8 @@ printf '%s|%s\n' "$PWD" "$*" >> "$FAKE_LOG.npm"
 [[ "$*" == "cap sync android" && -f www/index.html ]] || exit 3
 mkdir -p android/capacitor-cordova-android-plugins && touch android/capacitor-cordova-android-plugins/cordova.variables.gradle
 [[ -z "${FAKE_CAP_TOUCH:-}" ]] || echo "// changed" >> android/capacitor.settings.gradle
+[[ -z "${FAKE_CAP_COMMIT:-}" ]] || git -c user.email=t@example.com -c user.name=t -c commit.gpgsign=false \
+    commit -q --allow-empty -m moved
 EOF
 chmod +x "$tmp/gradlew" "$tmp/gh" "$tmp/npm" "$tmp/npx"
 export GH="$tmp/gh" NPM="$tmp/npm" NPX="$tmp/npx"
@@ -118,11 +126,12 @@ local-gradle-ionic-android|$root|unset"
 [[ "$(cut -d'|' -f1 "$FAKE_LOG.gradle")" == "$root
 $root/ionic/android" ]] || fail "dry run: φάκελοι Gradle $(cut -d'|' -f1 "$FAKE_LOG.gradle")"
 [[ "$out" == *"2 πακέτα"* ]] || fail "dry run: δεν τυπώνει τα πακέτα"
-[[ "$(cat "$FAKE_LOG.npm" 2>/dev/null)" == "$root/ionic|install --prefer-offline
+[[ "$(cat "$FAKE_LOG.npm" 2>/dev/null)" == "$root/ionic|install --prefer-offline --ignore-scripts
 $root/ionic|cap sync android" ]] || fail "dry run: κλήσεις npm $(cat "$FAKE_LOG.npm" 2>/dev/null)"
+[[ "$out" == *"Με --apply πηγαίνουν"* && "$out" != *"Προσοχή"* ]] || fail "dry run: μήνυμα τέλους ($out)"
 "$root/scripts/submit-dependency-graph.sh" --help | grep -q -- '--apply' || fail "--help: δεν δείχνει τη χρήση"
 
-# 2β. Χωρίς www/: npm install, npm run build, npx cap sync android στο ionic/, μετά Gradle.
+# 2β. Χωρίς www/: npm install με τα scripts του, npm run build, npx cap sync android στο ionic/, μετά Gradle.
 root="$(fresh_root prepare)"
 rm -rf "${root:?}/ionic/www" "${root:?}/$CORDOVA"
 run "$root"
@@ -137,11 +146,27 @@ FAKE_NPM_EXIT=1 run "$root" --apply
 [[ "$code" -eq 2 && "$(posts)" -eq 0 ]] || fail "αποτυχία προετοιμασίας: code=$code"
 ! grep -q ionic/android "$FAKE_LOG.gradle" 2>/dev/null || fail "αποτυχία προετοιμασίας: έτρεξε το Gradle της Ionic"
 
-# 3. Η προετοιμασία αλλάζει αρχείο του commit: το --apply σταματά πριν από την αποστολή (exit 2).
+# 2δ. Dry run σε άλλο branch: λέει ότι εδώ το --apply θα αρνιόταν.
+root="$(fresh_root drybranch)"
+(cd "$root" && git checkout -q -b feature)
+run "$root"
+[[ "$code" -eq 0 && "$out" == *"το --apply θα αρνιόταν"* ]] || fail "dry run σε branch: code=$code ($out)"
+
+# 3. Η προετοιμασία αλλάζει αρχείο του commit: το --apply σταματά πριν από την αποστολή (exit 2), και το dry run
+#    το λέει με το όνομα του αρχείου.
 root="$(fresh_root captouch)"
 FAKE_CAP_TOUCH=1 run "$root" --apply
 [[ "$code" -eq 2 && "$(posts)" -eq 0 && "$out" == *"μετά την προετοιμασία"* ]] \
     || fail "αλλαγή από την προετοιμασία: code=$code ($out)"
+root="$(fresh_root captouchdry)"
+FAKE_CAP_TOUCH=1 run "$root"
+[[ "$code" -eq 0 && "$out" == *"Προσοχή"*"capacitor.settings.gradle"* && "$out" == *"το --apply θα αρνιόταν"* ]] \
+    || fail "dry run με αλλαγή από την προετοιμασία: code=$code ($out)"
+
+# 3β. Το HEAD μετακινείται όσο τρέχει το script: exit 2, καμία αποστολή.
+root="$(fresh_root headmoved)"
+FAKE_CAP_COMMIT=1 run "$root" --apply
+[[ "$code" -eq 2 && "$(posts)" -eq 0 && "$out" == *"το HEAD άλλαξε"* ]] || fail "HEAD που άλλαξε: code=$code ($out)"
 
 # 4. Snapshot χωρίς πακέτα: exit 2 (ένας έλεγχος που δεν ελέγχει δεν περνά).
 root="$(fresh_root empty)"
@@ -171,10 +196,21 @@ FAKE_REMOTE_SHA=0123456789abcdef0123456789abcdef01234567 run "$root" --apply
 [[ "$code" -eq 2 && "$(posts)" -eq 0 && ! -f "$FAKE_LOG.gradle" \
     && "$out" == *"master του JohnChourp/LearnByzantineMusic"* ]] || fail "άλλο commit στο GitHub: code=$code ($out)"
 
+# 7α. Το master του GitHub μετακινείται όσο τρέχει το Gradle: exit 2, καμία αποστολή.
+root="$(fresh_root remotemoved)"
+FAKE_REMOTE_MOVES=1 run "$root" --apply
+[[ "$code" -eq 2 && "$(posts)" -eq 0 && "$out" == *"μετακινήθηκε όσο έτρεχε"* ]] \
+    || fail "master που μετακινήθηκε: code=$code ($out)"
+
 # 7β. Το master του GitHub δεν διαβάζεται: exit 2, καμία αποστολή.
 root="$(fresh_root nomaster)"
 FAKE_GH_MASTER_FAIL=1 run "$root" --apply
 [[ "$code" -eq 2 && "$(posts)" -eq 0 ]] || fail "master μη αναγνώσιμο: code=$code"
+
+# 7γ. --apply χωρίς gh: exit 2 πριν από το Gradle.
+root="$(fresh_root nogh)"
+GH="$tmp/no-such-gh" run "$root" --apply
+[[ "$code" -eq 2 && ! -f "$FAKE_LOG.gradle" && "$out" == *"χρειάζεται το gh"* ]] || fail "χωρίς gh: code=$code ($out)"
 
 # 8. --apply σε άλλο branch: exit 2.
 root="$(fresh_root branch)"
@@ -182,16 +218,18 @@ root="$(fresh_root branch)"
 run "$root" --apply
 [[ "$code" -eq 2 && "$(gh_calls)" -eq 0 ]] || fail "άλλο branch: code=$code"
 
-# 9. --apply σωστό: ελέγχει πρώτα το master του repo στο GitHub, μετά δύο POST στο σωστό endpoint, ένα για κάθε
-#    έργο, με το commit του HEAD.
+# 9. --apply σωστό: ελέγχει το master του repo στο GitHub πριν από το Gradle και ξανά πριν από την αποστολή, μετά
+#    δύο POST στο σωστό endpoint, ένα για κάθε έργο, με το commit του HEAD.
 root="$(fresh_root apply)"
 run "$root" --apply
 [[ "$code" -eq 0 ]] || fail "apply: code=$code ($out)"
 [[ "$(head -1 "$FAKE_LOG.gh")" == "api repos/JohnChourp/LearnByzantineMusic/commits/master --jq .sha" ]] \
     || fail "apply: πρώτη κλήση $(head -1 "$FAKE_LOG.gh")"
+[[ "$(grep -c '/commits/master' "$FAKE_LOG.gh")" -eq 2 && "$(sed -n 2p "$FAKE_LOG.gh")" == *"/commits/master"* ]] \
+    || fail "apply: το master δεν ελέγχθηκε ξανά πριν από την αποστολή"
 [[ "$(posts)" -eq 2 ]] || fail "apply: $(posts) αποστολές"
 grep -qx 'api --method POST repos/JohnChourp/LearnByzantineMusic/dependency-graph/snapshots --input .*local-gradle-native.json' \
-    "$FAKE_LOG.gh" || fail "apply: endpoint $(sed -n 2p "$FAKE_LOG.gh")"
+    "$FAKE_LOG.gh" || fail "apply: endpoint $(sed -n 3p "$FAKE_LOG.gh")"
 [[ "$(cat "$FAKE_LOG.sent")" == "local-gradle-native
 local-gradle-ionic-android" ]] || fail "apply: στάλθηκαν $(cat "$FAKE_LOG.sent")"
 sha="$(git -C "$root" rev-parse HEAD)"

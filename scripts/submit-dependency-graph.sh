@@ -7,16 +7,19 @@
 #   native         το Android app στη ρίζα (./gradlew)
 #   ionic-android  το Android της Ionic (ionic/android/gradlew)
 # Πριν από το ionic-android, το script φέρνει το ionic/ στο commit: npm install --prefer-offline (το node_modules
-# ταιριάζει με το package-lock.json), npm run build μόνο όταν λείπει το www/ (το θέλει το cap sync), και
-# npx cap sync android (τα αρχεία του Capacitor ταιριάζουν με το node_modules).
-# Κανένα πακέτο δεν δηλώνεται runtime ή development, όπως έστελνε και το Automatic Dependency Submission.
+# ταιριάζει με το package-lock.json), και npx cap sync android (τα αρχεία του Capacitor ταιριάζουν με το
+# node_modules). Όταν υπάρχει ήδη το www/, το npm install τρέχει με --ignore-scripts: το Gradle θέλει μόνο τα
+# αρχεία των πακέτων. Όταν λείπει, τρέχει με τα scripts του και ακολουθεί npm run build (το www/ το θέλει το cap sync).
+# Τα πακέτα στέλνονται χωρίς runtime ή development, όπως τα έστελνε το Automatic Dependency Submission· μόνο το ίδιο
+# το Gradle (org.gradle:gradle-core) το σημειώνει το plugin development.
 #
 # Χρήση:
 #   submit-dependency-graph.sh           φτιάχνει τα snapshots και τυπώνει τι θα στελνόταν· καμία κλήση στο GitHub
 #   submit-dependency-graph.sh --apply   τα στέλνει: POST /repos/<repo>/dependency-graph/snapshots
 # Το --apply τρέχει μόνο σε καθαρό checkout του master, με HEAD ίσο με το master του <repo> στο GitHub, γιατί το
-# snapshot δένεται σε αυτό το commit· και στέλνει μόνο αν το checkout έμεινε καθαρό ως το τέλος. Το τρέχει το AI
-# session μετά από κάθε merge στο master.
+# snapshot δένεται σε αυτό το commit· και στέλνει μόνο αν το checkout έμεινε καθαρό και το master του GitHub δεν
+# μετακινήθηκε ως το τέλος. Το τρέχει το AI session μετά από κάθε merge στο master, με το «ναι» του owner (brain του
+# app, «Gradle dependency graph»).
 # Exit 0 όταν όλα πέρασαν, 1 όταν το GitHub αρνήθηκε ένα snapshot, 2 όταν ο έλεγχος δεν μπορεί να τρέξει.
 # Τα GH, NPM, NPX αντικαθιστούν τα gh, npm, npx (για το scripts/tests/test_submit_dependency_graph.sh).
 set -euo pipefail
@@ -55,11 +58,18 @@ clean_master() {
     [[ "$(git rev-parse HEAD)" == "$SHA" ]] || die "το HEAD άλλαξε όσο έτρεχε το script"
 }
 
+# remote_master: το master του $REPO στο GitHub είναι ακόμα το $SHA.
+remote_master() {
+    local remote
+    remote="$("$GH" api "repos/$REPO/commits/master" --jq .sha)" || die "δεν διαβάστηκε το master του $REPO"
+    [[ "$remote" == "$SHA" ]] || die "το HEAD ($SHA) δεν είναι το master του $REPO ($remote)· $1"
+}
+
+STATUS_BEFORE="$(git status --porcelain)"
 if [[ "$APPLY" -eq 1 ]]; then
     command -v "$GH" >/dev/null || die "χρειάζεται το gh"
     clean_master "πριν από το Gradle"
-    remote="$("$GH" api "repos/$REPO/commits/master" --jq .sha)" || die "δεν διαβάστηκε το master του $REPO"
-    [[ "$remote" == "$SHA" ]] || die "το HEAD ($SHA) δεν είναι το master του $REPO ($remote)· κάνε πρώτα pull ή push"
+    remote_master "κάνε πρώτα pull ή push"
 fi
 
 OUT="$ROOT/build/dependency-graph"
@@ -98,8 +108,8 @@ snapshot() {
 prepare_ionic() {
     local log="$OUT/ionic-prepare.log"
     echo "==> ionic-android: npm install, npx cap sync android"
-    if ! (cd ionic && "$NPM" install --prefer-offline \
-        && { [[ -f www/index.html ]] || "$NPM" run build; } \
+    if ! (cd ionic && if [[ -f www/index.html ]]; then "$NPM" install --prefer-offline --ignore-scripts
+        else "$NPM" install --prefer-offline && "$NPM" run build; fi \
         && "$NPX" cap sync android) >"$log" 2>&1; then
         tail -20 "$log" >&2
         die "ionic-android: η προετοιμασία απέτυχε (όλο το log: $log)"
@@ -111,12 +121,23 @@ prepare_ionic
 snapshot ionic-android "$ROOT/ionic/android"
 
 if [[ "$APPLY" -eq 0 ]]; then
-    echo "Dry run: δεν στάλθηκε τίποτα. Με --apply πηγαίνουν στο $REPO για το $SHA."
+    status_after="$(git status --porcelain)"
+    if [[ "$status_after" != "$STATUS_BEFORE" ]]; then
+        echo "Προσοχή: η προετοιμασία της Ionic άλλαξε αρχεία του repo (το --apply θα σταματούσε):" >&2
+        printf '%s\n' "$status_after" >&2
+    fi
+    if [[ -n "$status_after" || "$(git symbolic-ref -q HEAD || true)" != "$REF" ]]; then
+        echo "Dry run: δεν στάλθηκε τίποτα. Εδώ το --apply θα αρνιόταν: θέλει καθαρό master ίσο με το master του $REPO."
+    else
+        echo "Dry run: δεν στάλθηκε τίποτα. Με --apply πηγαίνουν στο $REPO για το $SHA, αν είναι το master του."
+    fi
     exit 0
 fi
 
-# Η προετοιμασία δεν πρέπει να άλλαξε αρχείο του commit: αλλιώς τα snapshots δεν περιγράφουν το $SHA.
+# Η προετοιμασία δεν πρέπει να άλλαξε αρχείο του commit, και το master του GitHub δεν πρέπει να μετακινήθηκε όσο
+# έτρεχε το Gradle: αλλιώς τα snapshots δεν περιγράφουν το master, ή αντικαθιστούν νεότερα.
 clean_master "μετά την προετοιμασία της Ionic"
+remote_master "μετακινήθηκε όσο έτρεχε το Gradle· ξανάτρεξε από το νέο master"
 
 failed=0
 for file in "${FILES[@]}"; do
