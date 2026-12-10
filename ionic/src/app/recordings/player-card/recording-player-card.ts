@@ -1,13 +1,13 @@
 import { Component, ElementRef, effect, inject, input, signal } from '@angular/core';
-import { IonButton, IonIcon, IonRange, IonSpinner, ToastController } from '@ionic/angular';
+import { IonIcon, IonRange, IonRippleEffect, IonSpinner, ToastController } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { addIcons } from 'ionicons';
-import { close, musicalNotes, openOutline, pause, play } from 'ionicons/icons';
 
 import { BASE_SHIFT_MAX_MORIA, BASE_SHIFT_MIN_MORIA } from '../../logic/music/base-shift';
 import type { LoopMarkResult } from '../../logic/recordings/loop-region';
 import { MAX_SPEED, MIN_SPEED } from '../../logic/recordings/playback-tuning';
 import { controlsEnabled, loopOf } from '../../logic/recordings/player-controller';
+import { RangeValueTextDirective } from '../../pages/eight-modes/range-value-text.directive';
+import { registerMaterialIcons } from '../../theme/material-icons';
 import type { RecordingPlayerSession } from '../player-session';
 
 /** m:ss, or h:mm:ss past an hour (the native card's `clock`). */
@@ -39,7 +39,7 @@ export const LOOP_MARK_TOASTS: Partial<Record<LoopMarkResult, string>> = {
   selector: 'app-recording-player-card',
   templateUrl: 'recording-player-card.html',
   styleUrl: 'recording-player-card.scss',
-  imports: [IonButton, IonIcon, IonRange, IonSpinner, TranslocoPipe],
+  imports: [IonIcon, IonRange, IonRippleEffect, IonSpinner, RangeValueTextDirective, TranslocoPipe],
 })
 export class RecordingPlayerCardComponent {
   readonly session = input.required<RecordingPlayerSession>();
@@ -50,6 +50,7 @@ export class RecordingPlayerCardComponent {
 
   readonly minSpeed = MIN_SPEED;
   readonly maxSpeed = MAX_SPEED;
+  readonly speedSteps = SPEED_STEPS;
   readonly minShift = BASE_SHIFT_MIN_MORIA;
   readonly maxShift = BASE_SHIFT_MAX_MORIA;
   readonly clock = playerClock;
@@ -63,7 +64,7 @@ export class RecordingPlayerCardComponent {
   private seenOpenCount = 0;
 
   constructor() {
-    addIcons({ close, musicalNotes, openOutline, pause, play });
+    registerMaterialIcons();
     effect(() => {
       const count = this.session().state().openCount;
       if (count !== this.seenOpenCount) {
@@ -115,7 +116,7 @@ export class RecordingPlayerCardComponent {
     if (!this.held.has(range)) return;
     const value = valueOf(event);
     if (range === 'position') this.dragPosition.set(value);
-    else if (range === 'speed') this.dragSpeed.set(snapSpeed(value));
+    else if (range === 'speed') this.dragSpeed.set(snapSpeed(value / SPEED_STEPS));
     else this.dragShift.set(Math.round(value));
   }
 
@@ -127,7 +128,7 @@ export class RecordingPlayerCardComponent {
       this.session().seekTo(value);
       this.dragPosition.set(null);
     } else if (range === 'speed') {
-      this.session().setSpeed(snapSpeed(value));
+      this.session().setSpeed(snapSpeed(value / SPEED_STEPS));
       this.dragSpeed.set(null);
     } else {
       this.session().setShift(Math.round(value));
@@ -183,7 +184,10 @@ function valueOf(event: Event): number {
   return Number((event as CustomEvent<{ value: number }>).detail.value);
 }
 
+/** The speed's steps in 1×, 0.05× each: its range counts these, so that it steps by whole numbers. */
+const SPEED_STEPS = 20;
+
 /** 0.05× steps between ½× and 1×. */
 function snapSpeed(value: number): number {
-  return Math.min(MAX_SPEED, Math.max(MIN_SPEED, Math.round(value * 20) / 20));
+  return Math.min(MAX_SPEED, Math.max(MIN_SPEED, Math.round(value * SPEED_STEPS) / SPEED_STEPS));
 }

@@ -1,102 +1,115 @@
 @let state = session().state(); @let enabled = controlsEnabled(state);
-<section
-  class="player-card lbm-card"
-  data-testid="player-card"
-  [attr.aria-label]="'recordings_player_title' | transloco"
->
-  <h2 class="lbm-title-medium">{{ 'recordings_player_title' | transloco }}</h2>
-  <div class="player-card__head">
-    <ion-icon name="musical-notes" aria-hidden="true"></ion-icon>
-    <span class="lbm-title-medium player-card__title" data-testid="player-title">{{ state.title }}</span>
-    <ion-button
-      fill="clear"
+<section class="lesson-card" data-testid="player-card" [attr.aria-label]="'recordings_player_title' | transloco">
+  <h2 class="lbm-title-medium lesson-card__title">{{ 'recordings_player_title' | transloco }}</h2>
+  <div class="head">
+    <ion-icon class="head__icon" name="md-graphic-eq" aria-hidden="true"></ion-icon>
+    <span class="lbm-title-medium head__title" data-testid="player-title">{{ state.title }}</span>
+    <button
+      type="button"
+      class="icon-button ion-activatable"
       data-testid="player-close"
       [attr.aria-label]="'recordings_player_close' | transloco"
       (click)="session().close()"
     >
-      <ion-icon slot="icon-only" name="close"></ion-icon>
-    </ion-button>
+      <ion-ripple-effect></ion-ripple-effect>
+      <ion-icon name="md-close" aria-hidden="true"></ion-icon>
+    </button>
   </div>
 
   @if (state.phase === 'FAILED') {
-  <p class="lbm-body-medium player-card__error" data-testid="player-unsupported">
+  <p class="lbm-body-medium trim note note--error" data-testid="player-unsupported">
     {{ 'recordings_player_unsupported' | transloco }}
   </p>
-  <ion-button fill="outline" expand="block" data-testid="player-open-external" (click)="openExternally()">
-    <ion-icon slot="start" name="open-outline"></ion-icon>
-    {{ 'recordings_player_open_external' | transloco }}
-  </ion-button>
+  <button type="button" class="button external" data-testid="player-open-external" (click)="openExternally()">
+    <span class="button__pill button__pill--outlined ion-activatable">
+      <ion-ripple-effect></ion-ripple-effect>
+      <ion-icon name="md-open-in-new" aria-hidden="true"></ion-icon>
+      {{ 'recordings_player_open_external' | transloco }}
+    </span>
+  </button>
   } @else { @if (state.blocked) {
-  <p class="lbm-body-medium player-card__note" data-testid="player-blocked">
-    {{ 'recordings_player_blocked' | transloco }}
-  </p>
+  <p class="lbm-body-medium trim note" data-testid="player-blocked">{{ 'recordings_player_blocked' | transloco }}</p>
   }
-  <div class="player-card__transport">
-    <ion-button
-      shape="round"
-      class="player-card__play"
+  <div class="transport">
+    <button
+      type="button"
+      class="play ion-activatable"
       data-testid="player-toggle"
       [disabled]="!enabled"
       [attr.aria-label]="(state.phase === 'PLAYING' ? 'recordings_pause' : 'recordings_player_play') | transloco"
       (click)="session().toggle()"
     >
+      <ion-ripple-effect></ion-ripple-effect>
       @if (state.phase === 'LOADING') {
-      <ion-spinner slot="icon-only" name="crescent"></ion-spinner>
+      <ion-spinner name="crescent"></ion-spinner>
       } @else {
-      <ion-icon slot="icon-only" [name]="state.phase === 'PLAYING' ? 'pause' : 'play'"></ion-icon>
+      <ion-icon [name]="state.phase === 'PLAYING' ? 'md-pause' : 'md-play-arrow'" aria-hidden="true"></ion-icon>
       }
-    </ion-button>
-    <span class="lbm-title-medium player-card__clock" data-testid="player-clock">
+    </button>
+    <span class="lbm-title-medium" data-testid="player-clock">
       {{ clock(dragPosition() ?? state.positionMs) }} / {{ clock(state.durationMs) }}
     </span>
   </div>
   <ion-range
+    class="lbm-slider slider"
     data-testid="player-position"
     [min]="0"
     [max]="state.durationMs > 0 ? state.durationMs : 1"
     [value]="dragPosition() ?? state.positionMs"
     [disabled]="!enabled || state.durationMs <= 0"
     [attr.aria-label]="'recordings_player_title' | transloco"
+    [appRangeValueText]="clock(dragPosition() ?? state.positionMs) + ' / ' + clock(state.durationMs)"
     (ionKnobMoveStart)="onKnobStart('position')"
     (ionInput)="onInput('position', $event)"
     (ionChange)="onChange('position', $event)"
     (ionKnobMoveEnd)="onKnobEnd('position')"
   ></ion-range>
 
-  <div class="player-card__loop">
-    <ion-button fill="outline" data-testid="player-loop-a" [disabled]="!enabled" (click)="markLoopStart()">
-      {{ 'recordings_player_loop_a' | transloco }}
-    </ion-button>
-    <ion-button fill="outline" data-testid="player-loop-b" [disabled]="!enabled" (click)="markLoopEnd()">
-      {{ 'recordings_player_loop_b' | transloco }}
-    </ion-button>
-    <span class="lbm-body-small player-card__loop-text" data-testid="player-loop-text">{{ loopText() }}</span>
+  <div class="loop">
+    <button type="button" class="button" data-testid="player-loop-a" [disabled]="!enabled" (click)="markLoopStart()">
+      <span class="button__pill button__pill--outlined ion-activatable">
+        <ion-ripple-effect></ion-ripple-effect>
+        {{ 'recordings_player_loop_a' | transloco }}
+      </span>
+    </button>
+    <button type="button" class="button" data-testid="player-loop-b" [disabled]="!enabled" (click)="markLoopEnd()">
+      <span class="button__pill button__pill--outlined ion-activatable">
+        <ion-ripple-effect></ion-ripple-effect>
+        {{ 'recordings_player_loop_b' | transloco }}
+      </span>
+    </button>
+    <span class="lbm-body-small loop__text" data-testid="player-loop-text">{{ loopText() }}</span>
     @if (state.loopStartMs !== null) {
-    <ion-button
-      fill="clear"
+    <button
+      type="button"
+      class="icon-button loop__clear ion-activatable"
       data-testid="player-loop-clear"
       [attr.aria-label]="'recordings_player_loop_clear' | transloco"
       (click)="session().clearLoop()"
     >
-      <ion-icon slot="icon-only" name="close"></ion-icon>
-    </ion-button>
+      <ion-ripple-effect></ion-ripple-effect>
+      <ion-icon name="md-close" aria-hidden="true"></ion-icon>
+    </button>
     }
   </div>
 
   @let speed = dragSpeed() ?? state.tuning.speed;
-  <div class="player-card__value">
-    <span class="lbm-body-medium">{{ 'recordings_player_speed' | transloco }}</span>
-    <span class="lbm-body-medium player-card__number" data-testid="player-speed-value">{{ speedLabel(speed) }}</span>
+  <div class="lbm-body-medium trim value">
+    <span>{{ 'recordings_player_speed' | transloco }}</span>
+    <span class="value__number" data-testid="player-speed-value">{{ speedLabel(speed) }}</span>
   </div>
   <ion-range
+    class="lbm-slider lbm-slider--steps slider slider--steps slider--speed"
     data-testid="player-speed"
-    [min]="minSpeed"
-    [max]="maxSpeed"
-    [step]="0.05"
+    [min]="minSpeed * speedSteps"
+    [max]="maxSpeed * speedSteps"
+    [step]="1"
     [snaps]="true"
-    [value]="speed"
+    [ticks]="false"
+    [value]="speed * speedSteps"
     [disabled]="!enabled"
     [attr.aria-label]="'recordings_player_speed' | transloco"
+    [appRangeValueText]="speedLabel(speed)"
     (ionKnobMoveStart)="onKnobStart('speed')"
     (ionInput)="onInput('speed', $event)"
     (ionChange)="onChange('speed', $event)"
@@ -104,18 +117,26 @@
   ></ion-range>
 
   @let shift = dragShift() ?? state.tuning.shiftMoria;
-  <div class="player-card__value">
-    <span class="lbm-body-medium">{{ 'recordings_player_shift' | transloco }}</span>
-    <span class="lbm-body-medium player-card__number" data-testid="player-shift-value">{{ shiftLabel(shift) }}</span>
+  <div class="lbm-body-medium trim value">
+    <span>{{ 'recordings_player_shift' | transloco }}</span>
+    <span class="value__number" data-testid="player-shift-value">{{ shiftLabel(shift) }}</span>
   </div>
   <ion-range
+    class="lbm-slider lbm-slider--steps slider slider--steps slider--shift"
     data-testid="player-shift"
     [min]="minShift"
     [max]="maxShift"
     [step]="1"
+    [snaps]="true"
+    [ticks]="false"
     [value]="shift"
     [disabled]="!enabled"
     [attr.aria-label]="'recordings_player_shift' | transloco"
+    [appRangeValueText]="
+      shift === 0
+        ? ('eight_modes_base_shift_default_value' | transloco)
+        : ('eight_modes_base_shift_value_template' | transloco: { args: [shift] })
+    "
     (ionKnobMoveStart)="onKnobStart('shift')"
     (ionInput)="onInput('shift', $event)"
     (ionChange)="onChange('shift', $event)"
@@ -123,21 +144,32 @@
   ></ion-range>
 
   @if (!state.tuningAvailable) {
-  <p class="lbm-body-small player-card__error" data-testid="player-tuning-unavailable">
+  <p class="lbm-body-small note--error" data-testid="player-tuning-unavailable">
     {{ 'recordings_player_tuning_unavailable' | transloco }}
   </p>
   }
-  <div class="player-card__footer">
+  <div class="footer">
     @if (!state.tuning.isDefault) {
-    <ion-button fill="clear" data-testid="player-reset" [disabled]="!enabled" (click)="session().resetTuning()">
-      {{ 'recordings_player_reset' | transloco }}
-    </ion-button>
+    <button
+      type="button"
+      class="button"
+      data-testid="player-reset"
+      [disabled]="!enabled"
+      (click)="session().resetTuning()"
+    >
+      <span class="button__pill ion-activatable">
+        <ion-ripple-effect></ion-ripple-effect>
+        {{ 'recordings_player_reset' | transloco }}
+      </span>
+    </button>
     }
-    <span class="player-card__spacer"></span>
-    <ion-button fill="clear" data-testid="player-open-external" (click)="openExternally()">
-      <ion-icon slot="start" name="open-outline"></ion-icon>
-      {{ 'recordings_player_open_external' | transloco }}
-    </ion-button>
+    <button type="button" class="button footer__external" data-testid="player-open-external" (click)="openExternally()">
+      <span class="button__pill ion-activatable">
+        <ion-ripple-effect></ion-ripple-effect>
+        <ion-icon name="md-open-in-new" aria-hidden="true"></ion-icon>
+        {{ 'recordings_player_open_external' | transloco }}
+      </span>
+    </button>
   </div>
   }
 </section>
