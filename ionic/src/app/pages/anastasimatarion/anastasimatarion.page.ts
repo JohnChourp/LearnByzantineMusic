@@ -88,8 +88,6 @@ export class AnastasimatarionPage implements OnInit, OnDestroy {
   readonly recordingsFolder = this.folderWatch.folder.asReadonly();
   /** Each read of the counts gets the next number; a slower, older one never writes over a newer one. */
   private countReads = 0;
-  /** The page is on screen, not under another one. */
-  private shown = false;
 
   readonly shownMode = computed(() => {
     const catalog = this.catalog();
@@ -102,10 +100,11 @@ export class AnastasimatarionPage implements OnInit, OnDestroy {
     void this.load();
     this.resume = App.addListener('resume', () => {
       // Under another page it waits: it refreshes when it is shown again.
-      if (this.shown) this.refresh();
+      if (this.folderWatch.shown()) this.refresh();
     }).catch(() => null);
     // The counts follow the mode on screen, the folder, and each scan that ends while the page is shown.
     effect(() => {
+      if (this.folderWatch.covered()) return;
       const mode = this.shownMode();
       const folder = this.recordingsFolder();
       this.hymnRecordings.version();
@@ -125,16 +124,16 @@ export class AnastasimatarionPage implements OnInit, OnDestroy {
 
   /** Ionic's `onResume` of a page: shown, or shown again after back. */
   ionViewWillEnter(): void {
-    this.refresh();
+    this.weekMode.set(currentWeekMode());
+    this.folderWatch.willEnter();
   }
 
-  /** Only now: a swipe back to this page that is let go of sends `ionViewWillEnter` alone. */
   ionViewDidEnter(): void {
-    this.shown = true;
+    this.folderWatch.didEnter();
   }
 
   ionViewDidLeave(): void {
-    this.shown = false;
+    this.folderWatch.didLeave();
   }
 
   ngOnDestroy(): void {
@@ -160,7 +159,7 @@ export class AnastasimatarionPage implements OnInit, OnDestroy {
     }
   }
 
-  /** The native `onResume`: the recordings may have changed, and the clock may have passed the vespers hour. */
+  /** The app came back: the recordings may have changed, and the clock may have passed the vespers hour. */
   private refresh(): void {
     this.weekMode.set(currentWeekMode());
     void this.folderWatch.look();

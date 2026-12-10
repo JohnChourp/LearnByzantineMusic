@@ -242,4 +242,17 @@ describe('the contents of a hymn’s folders', () => {
     expect(names(contents.recordings)).toEqual(['a.flac']);
     expect(contents.savingFolder).toBe('02 Τὰς ἑσπερινὰς ἡμῶν εὐχάς');
   });
+
+  it('are listed once each from two folders that differ only in how they store their accents', () => {
+    // Copied from an iPhone to an Android phone, where the next recording then makes the second folder.
+    const path = under('02 Τὰς ἑσπερινὰς ἡμῶν εὐχάς');
+    const contents = hymnFolderContents('first', hymn, [
+      item(path.normalize('NFD'), true),
+      item(path, true),
+      item(`${path.normalize('NFD')}/old.flac`, false, 1),
+      item(`${path}/new.flac`, false, 2),
+    ]);
+    expect(names(contents.recordings)).toEqual(['new.flac', 'old.flac']);
+    expect(contents.savingFolder).toBe('02 Τὰς ἑσπερινὰς ἡμῶν εὐχάς');
+  });
 });

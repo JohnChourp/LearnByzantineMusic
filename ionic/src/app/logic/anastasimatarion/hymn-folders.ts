@@ -126,17 +126,19 @@ export function recordingCounts(mode: HymnMode, audioPaths: readonly string[]): 
  * the order the folder lists them, which is the order saving looks for a folder in.
  */
 export function hymnFolderContents(modeKey: string, hymn: Hymn, items: readonly IndexedItem[]): HymnFolderContents {
-  const folders: string[] = [];
+  // A set: two folders whose names differ only in how they store their accents have one name here.
+  const names = new Set<string>();
   const perFolder = new Map<string, IndexedItem[]>();
   for (const item of items) {
     const parts = partsBelowMode(modeKey, item.relativePath);
     if (parts === null) continue;
     if (item.isDirectory) {
-      if (parts.length === 1) folders.push(parts[0]);
+      if (parts.length === 1) names.add(parts[0]);
     } else if (parts.length === 2) {
       perFolder.set(parts[0], [...(perFolder.get(parts[0]) ?? []), item]);
     }
   }
+  const folders = [...names];
   return {
     recordings: foldersOf(hymn, folders, (folder) => folder)
       .flatMap((folder) => perFolder.get(folder) ?? [])

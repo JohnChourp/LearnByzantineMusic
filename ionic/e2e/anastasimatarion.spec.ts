@@ -4,7 +4,8 @@ import { type Page, expect, test } from '@playwright/test';
 // the build copies it from the native assets. The browser has no recordings folder, so the page says how to keep
 // recordings per hymn; the counts are the unit tests' and the device comparison's.
 const PREFIX = 'CapacitorStorage.';
-const TOUCH_TARGET = 48;
+// A hair under 48 px: a box measured while its card still moves in can come out as 47.99997.
+const TOUCH_TARGET = 47.99;
 
 /** The app on Wednesday 9 December 2026, in the week of Β΄. */
 async function start(page: Page, path: string): Promise<void> {

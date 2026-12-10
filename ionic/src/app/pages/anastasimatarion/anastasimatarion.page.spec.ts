@@ -37,6 +37,7 @@ describe('AnastasimatarionPage (native AnastasimatarionActivity, Anastasimatario
   let requests: { folder: string; mode: string; answer: (counts: ReadonlyMap<string, number>) => void }[];
   let recordings: {
     version: WritableSignal<number>;
+    saves: WritableSignal<number>;
     folder: ReturnType<typeof vi.fn<() => Promise<string | null | undefined>>>;
     readable: ReturnType<typeof vi.fn<(folder: string) => boolean>>;
     scan: ReturnType<typeof vi.fn<(folder: string) => Promise<void>>>;
@@ -49,6 +50,7 @@ describe('AnastasimatarionPage (native AnastasimatarionActivity, Anastasimatario
     vi.setSystemTime(new Date(2026, 8, 23, 18, 0));
     recordings = {
       version: signal(0),
+      saves: signal(0),
       folder: vi.fn(() => Promise.resolve(FOLDER)),
       readable: vi.fn(() => true),
       scan: vi.fn(() => Promise.resolve()),
@@ -434,6 +436,29 @@ describe('AnastasimatarionPage (native AnastasimatarionActivity, Anastasimatario
     expect(recordings.scan).toHaveBeenCalledTimes(2);
 
     document.dispatchEvent(new Event('visibilitychange'));
+    await settle();
+    expect(recordings.scan).toHaveBeenCalledTimes(2);
+  });
+
+  it('counts nothing under another page, and counts when it returns', async () => {
+    await open({ mode: 'first' });
+    await loaded();
+    const counted = requests.length;
+    page.ionViewDidLeave();
+    await settle();
+    await scanEnds();
+    expect(requests).toHaveLength(counted);
+
+    show();
+    await settle();
+    expect(requests.length).toBeGreaterThan(counted);
+  });
+
+  it('scans again for a recording whose saving ends while the page is shown', async () => {
+    await open();
+    await loaded();
+    recordings.saves.set(1);
+    await settle();
     await settle();
     expect(recordings.scan).toHaveBeenCalledTimes(2);
   });

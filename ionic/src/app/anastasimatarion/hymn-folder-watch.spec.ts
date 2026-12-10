@@ -1,3 +1,4 @@
+import { type WritableSignal, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { HymnFolderWatch } from './hymn-folder-watch';
@@ -20,6 +21,7 @@ const settle = () => new Promise<void>((done) => setTimeout(done));
 /** The native pages' `onResume`: the folder, then what it holds. */
 describe('HymnFolderWatch', () => {
   let recordings: {
+    saves: WritableSignal<number>;
     folder: ReturnType<typeof vi.fn<() => Promise<Folder>>>;
     readable: ReturnType<typeof vi.fn<(folder: string) => boolean>>;
     scan: ReturnType<typeof vi.fn<(folder: string) => Promise<void>>>;
@@ -28,6 +30,7 @@ describe('HymnFolderWatch', () => {
 
   beforeEach(() => {
     recordings = {
+      saves: signal(0),
       folder: vi.fn(() => Promise.resolve(FOLDER)),
       readable: vi.fn(() => true),
       scan: vi.fn(() => Promise.resolve()),
@@ -60,6 +63,29 @@ describe('HymnFolderWatch', () => {
     expect(watch.folder()).toBeNull();
     expect(watch.settled()).toBe(true);
     expect(recordings.scan).not.toHaveBeenCalled();
+  });
+
+  it('is not settled for another folder until that one has been scanned', async () => {
+    recordings.folder.mockResolvedValueOnce(null);
+    await watch.look();
+    expect(watch.settled()).toBe(true);
+
+    // A folder chosen on «Ηχογραφήσεις».
+    const scan = later<void>();
+    recordings.scan.mockReturnValueOnce(scan.promise);
+    const look = watch.look();
+    await settle();
+    expect(watch.folder()).toBe(FOLDER);
+    expect(watch.settled()).toBe(false);
+    scan.answer();
+    await look;
+    expect(watch.settled()).toBe(true);
+
+    // Scanned once, it stays so: what the index has of it may be shown while it is scanned again.
+    recordings.scan.mockReturnValueOnce(later<void>().promise);
+    void watch.look();
+    await settle();
+    expect(watch.settled()).toBe(true);
   });
 
   it('has no folder when the scan could not read it', async () => {
@@ -132,5 +158,55 @@ describe('HymnFolderWatch', () => {
     await older;
     expect(watch.folder()).toBeNull();
     expect(watch.settled()).toBe(true);
+  });
+
+  describe('with its page', () => {
+    /** A recording reaches the folder, and the list of own recordings. */
+    async function save(): Promise<void> {
+      recordings.saves.update((saves) => saves + 1);
+      TestBed.tick();
+      await settle();
+    }
+
+    async function enter(): Promise<void> {
+      watch.willEnter();
+      await settle();
+      watch.didEnter();
+      TestBed.tick();
+      await settle();
+    }
+
+    it('looks once as the page is shown, and again when a recording is saved while it is', async () => {
+      await enter();
+      expect(recordings.scan).toHaveBeenCalledTimes(1);
+      await save();
+      expect(recordings.scan).toHaveBeenCalledTimes(2);
+      TestBed.tick();
+      await settle();
+      expect(recordings.scan).toHaveBeenCalledTimes(2);
+    });
+
+    it('looks again for a recording saved while the page was on its way in', async () => {
+      watch.willEnter();
+      await settle();
+      await save();
+      expect(recordings.scan).toHaveBeenCalledTimes(1);
+      watch.didEnter();
+      TestBed.tick();
+      await settle();
+      expect(recordings.scan).toHaveBeenCalledTimes(2);
+    });
+
+    it('waits under another page, and looks once when it returns', async () => {
+      await enter();
+      expect([watch.shown(), watch.covered()]).toEqual([true, false]);
+      watch.didLeave();
+      expect([watch.shown(), watch.covered()]).toEqual([false, true]);
+      await save();
+      expect(recordings.scan).toHaveBeenCalledTimes(1);
+      await enter();
+      expect([watch.shown(), watch.covered()]).toEqual([true, false]);
+      expect(recordings.scan).toHaveBeenCalledTimes(2);
+    });
   });
 });

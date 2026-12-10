@@ -57,9 +57,10 @@ describe('HymnPage (native HymnActivity, HymnScreen)', () => {
     suspend: ReturnType<typeof vi.fn>;
   };
   /** Each request for the hymn's recordings, answered by [answer]. */
-  let requests: { folder: string; hymn: string; answer: (contents: HymnFolderContents | null) => void }[];
+  let requests: { folder: string; hymn: string; answer: (contents: HymnFolderContents | null | undefined) => void }[];
   let recordings: {
     version: WritableSignal<number>;
+    saves: WritableSignal<number>;
     folder: ReturnType<typeof vi.fn<() => Promise<string | null | undefined>>>;
     readable: ReturnType<typeof vi.fn<(folder: string) => boolean>>;
     scan: ReturnType<typeof vi.fn<(folder: string) => Promise<void>>>;
@@ -78,6 +79,7 @@ describe('HymnPage (native HymnActivity, HymnScreen)', () => {
     requests = [];
     recordings = {
       version: signal(0),
+      saves: signal(0),
       folder: vi.fn(() => Promise.resolve(FOLDER)),
       readable: vi.fn(() => true),
       scan: vi.fn(() => Promise.resolve()),
@@ -97,7 +99,7 @@ describe('HymnPage (native HymnActivity, HymnScreen)', () => {
           useValue: {
             ...recordings,
             recordingsFor: (folder: string, mode: string, hymn: Hymn) =>
-              new Promise<HymnFolderContents | null>((answer) =>
+              new Promise<HymnFolderContents | null | undefined>((answer) =>
                 requests.push({ folder, hymn: `${mode} ${hymn.code}`, answer }),
               ),
           },
@@ -142,7 +144,7 @@ describe('HymnPage (native HymnActivity, HymnScreen)', () => {
   }
 
   /** Answers the newest request for the hymn's recordings. */
-  async function answer(contents: HymnFolderContents | null, index = requests.length - 1): Promise<void> {
+  async function answer(contents: HymnFolderContents | null | undefined, index = requests.length - 1): Promise<void> {
     requests[index].answer(contents);
     await settle();
   }
@@ -302,13 +304,83 @@ describe('HymnPage (native HymnActivity, HymnScreen)', () => {
     expect(text('hymn-folder')).toMatch(/› 02 Τὰς ἑσπερινὰς ἡμῶν εὐχάς$/);
     expect(requests).toHaveLength(0);
 
-    // A folder chosen on «Ηχογραφήσεις», then back here.
+    // A folder chosen on «Ηχογραφήσεις», then back here: it says nothing of the recordings in it before it knows.
+    let end: () => void = () => undefined;
+    recordings.scan.mockImplementation(() => new Promise<void>((resolve) => (end = resolve)));
     recordings.folder.mockResolvedValue(FOLDER);
     show();
+    await settle();
+    const saysNothing = () => {
+      expect(find('hymn-no-folder')).toBeNull();
+      expect(find('hymn-no-recordings')).toBeNull();
+      expect(find('hymn-folder')).toBeNull();
+    };
+    saysNothing();
+    await answer(null);
+    saysNothing();
+    recordings.version.set(1);
+    end();
     await settle();
     await answer({ recordings: [recording('a.flac', AFTERNOON)], savingFolder: '02 x' });
     expect(find('hymn-no-folder')).toBeNull();
     expect(rows()).toHaveLength(1);
+  });
+
+  it('lists nothing of the old folder under a new one', async () => {
+    await open();
+    await loaded();
+    await answer({ recordings: [recording('a.flac', AFTERNOON)], savingFolder: '02 x' });
+    recordings.folder.mockResolvedValue('content://tree/other');
+    show();
+    await settle();
+    expect(rows()).toHaveLength(0);
+    expect(find('hymn-no-recordings')).toBeNull();
+    expect(requests.at(-1)!.folder).toBe('content://tree/other');
+  });
+
+  it('keeps the list when the recordings cannot be read again', async () => {
+    await open();
+    await loaded();
+    await answer({ recordings: [recording('a.flac', AFTERNOON)], savingFolder: '02 x' });
+    recordings.version.set(1);
+    await settle();
+    await answer(undefined);
+    expect(rows()).toHaveLength(1);
+    expect(find('hymn-no-recordings')).toBeNull();
+  });
+
+  it('has no recordings, as natively, when they cannot be read at all', async () => {
+    await open();
+    await loaded();
+    await answer(undefined);
+    expect(find('hymn-no-recordings')).not.toBeNull();
+  });
+
+  it('looks again for a recording whose saving ends while the page is shown', async () => {
+    await open();
+    await loaded();
+    expect(recordings.scan).toHaveBeenCalledTimes(1);
+    recordings.saves.set(1);
+    await settle();
+    await settle();
+    expect(recordings.scan).toHaveBeenCalledTimes(2);
+  });
+
+  it('reads nothing under another page, and reads when it returns', async () => {
+    await open();
+    await loaded();
+    await answer(NOTHING);
+    const read = requests.length;
+    page.ionViewDidLeave();
+    await settle();
+    recordings.version.set(1);
+    await settle();
+    expect(requests).toHaveLength(read);
+
+    show();
+    await settle();
+    expect(requests.length).toBeGreaterThan(read);
+    expect(find('hymn-no-recordings')).not.toBeNull();
   });
 
   it('says nothing of the recordings before it knows whether there is a folder', async () => {

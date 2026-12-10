@@ -27,6 +27,13 @@ import { RecordingPlayerCardComponent } from '../../recordings/player-card/recor
 import { RecordingPlayerSession } from '../../recordings/player-session';
 import { registerMaterialIcons } from '../../theme/material-icons';
 
+/** What was last read of a hymn's folders, and in which recordings folder. */
+interface ContentsRead {
+  readonly ref: HymnRef;
+  readonly folder: string | null;
+  readonly contents: HymnFolderContents;
+}
+
 /**
  * One hymn of the Anastasimatarion, ported from the native `HymnActivity`, its view model and `HymnScreen` (ClickUp
  * 1amndjntq9d): where its recordings are saved, «Νέα ηχογράφηση», and the recordings there are, each one to analyse or
@@ -85,11 +92,15 @@ export class HymnPage implements OnInit, OnDestroy {
     return parts.join(' · ');
   });
 
+  private readonly lastRead = signal<ContentsRead | null>(null);
   /**
-   * The hymn's recordings and the folder of the next one; null until they are known, as the native `loading`: an
-   * index with nothing at all of the folder may never have seen it, and waits for a scan.
+   * The hymn's recordings and the folder of the next one; null until they are known of the folder there is now, as
+   * the native `loading`: an index with nothing at all of it may never have seen it, and waits for a scan.
    */
-  readonly contents = signal<HymnFolderContents | null>(null);
+  readonly contents = computed(() => {
+    const read = this.lastRead();
+    return read !== null && read.ref === this.ref() && read.folder === this.folderWatch.folder() ? read.contents : null;
+  });
   /** False when there is no recordings folder, or it cannot be read now. */
   readonly hasFolder = computed(() => this.folderWatch.folder() !== null);
   readonly folderPath = computed(() => {
@@ -103,18 +114,16 @@ export class HymnPage implements OnInit, OnDestroy {
   private readonly is24Hour = signal<boolean | undefined>(undefined);
   readonly date = computed(() => recordingDates(this.language(), this.is24Hour()));
 
-  /** The page is on screen, not under another one. */
-  private shown = false;
-
   constructor() {
     registerMaterialIcons();
     void this.load();
     this.resume = App.addListener('resume', () => {
       // Under another page it waits: it looks again when it is shown.
-      if (this.shown) void this.folderWatch.look();
+      if (this.folderWatch.shown()) void this.folderWatch.look();
     }).catch(() => null);
     // The recordings follow the hymn, the folder, and each scan that ends while the page is shown.
     effect(() => {
+      if (this.folderWatch.covered()) return;
       const ref = this.ref();
       const folder = this.folderWatch.folder();
       const settled = this.folderWatch.settled();
@@ -129,12 +138,11 @@ export class HymnPage implements OnInit, OnDestroy {
 
   /** Ionic's `onResume` of a page: shown, or shown again after back. */
   ionViewWillEnter(): void {
-    void this.folderWatch.look();
+    this.folderWatch.willEnter();
   }
 
-  /** Only now: a swipe back to this page that is let go of sends `ionViewWillEnter` alone. */
   ionViewDidEnter(): void {
-    this.shown = true;
+    this.folderWatch.didEnter();
   }
 
   ionViewWillLeave(): void {
@@ -143,7 +151,7 @@ export class HymnPage implements OnInit, OnDestroy {
   }
 
   ionViewDidLeave(): void {
-    this.shown = false;
+    this.folderWatch.didLeave();
   }
 
   ngOnDestroy(): void {
@@ -206,7 +214,9 @@ export class HymnPage implements OnInit, OnDestroy {
     ]);
     if (read !== this.reads) return;
     this.is24Hour.set(is24Hour);
-    if (contents !== null || settled) this.contents.set(contents ?? NO_CONTENTS);
+    // It could not be read: what the page shows stands.
+    if (contents === undefined && this.contents() !== null) return;
+    if (contents || settled) this.lastRead.set({ ref, folder, contents: contents ?? NO_CONTENTS });
   }
 
   private text(key: string, ...args: string[]): string {

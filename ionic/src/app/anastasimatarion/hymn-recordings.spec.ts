@@ -42,6 +42,7 @@ const RECORDING_ITEM = {
 describe('HymnRecordings (native HymnRecordingsRepository)', () => {
   let recordings: {
     available: boolean;
+    listVersion: WritableSignal<number>;
     folderUri: ReturnType<typeof vi.fn>;
     plugin: { folderStatus: ReturnType<typeof vi.fn> };
   };
@@ -65,6 +66,7 @@ describe('HymnRecordings (native HymnRecordingsRepository)', () => {
   beforeEach(() => {
     recordings = {
       available: true,
+      listVersion: signal(0),
       folderUri: vi.fn(() => Promise.resolve(FOLDER)),
       plugin: { folderStatus: vi.fn(() => Promise.resolve({ usable: true })) },
     };
@@ -109,13 +111,32 @@ describe('HymnRecordings (native HymnRecordingsRepository)', () => {
     expect(index.items).toHaveBeenCalledWith(FOLDER);
     expect(index.reindex).not.toHaveBeenCalled();
 
-    // Nothing at all of the folder: the index may never have seen it, or it cannot be read.
+    // Nothing at all of the folder: the index may never have seen it.
+    index.version.set(1);
     index.items.mockResolvedValueOnce([]);
     expect(await hymns.recordingsFor(FOLDER, 'first', hymn)).toBeNull();
+  });
+
+  it('reads the index once for a hymn too, and tells a read that failed from a folder it has nothing of', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    index.items.mockRejectedValue(new Error('no database'));
-    expect(await hymns.recordingsFor(FOLDER, 'first', hymn)).toBeNull();
-    expect(error).toHaveBeenCalled();
+    const [hymn] = modeHymns(MODE);
+    const hymns = service();
+    index.items.mockRejectedValueOnce(new Error('no database'));
+    expect(await hymns.recordingsFor(FOLDER, 'first', hymn)).toBeUndefined();
+    expect(error).toHaveBeenCalledTimes(1);
+
+    expect((await hymns.recordingsFor(FOLDER, 'first', hymn))?.recordings).toEqual([RECORDING_ITEM]);
+    await hymns.recordingsFor(FOLDER, 'first', hymn);
+    expect(index.items).toHaveBeenCalledTimes(2);
+    index.version.set(1);
+    await hymns.recordingsFor(FOLDER, 'first', hymn);
+    expect(index.items).toHaveBeenCalledTimes(3);
+  });
+
+  it('knows that a recording was saved', () => {
+    const hymns = service();
+    recordings.listVersion.set(4);
+    expect(hymns.saves()).toBe(4);
   });
 
   it('reads the index once for all the modes, and again after a scan has written it or a read has failed', async () => {
