@@ -17,7 +17,7 @@ import {
 import { IonIcon, IonRippleEffect } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 
-import { type DayCell, fitMonthTitle } from '../../calendar/calendar-screen';
+import { type DayCell, fitMonthTitle, todayTextRoom } from '../../calendar/calendar-screen';
 import { registerMaterialIcons } from '../../theme/material-icons';
 
 /** A day of the grid with what a screen reader says for it: «28 Ιούνιος 2026, Θρησκευτική εορτή». */
@@ -80,6 +80,7 @@ export class CalendarMonthCardComponent {
   private readonly month = viewChild.required<ElementRef<HTMLElement>>('month');
   private readonly arrow = viewChild.required<string, ElementRef<HTMLElement>>('arrow', { read: ElementRef });
   private readonly todayButton = viewChild.required<ElementRef<HTMLElement>>('todayButton');
+  private readonly todayIcon = viewChild.required<string, ElementRef<HTMLElement>>('todayIcon', { read: ElementRef });
   private readonly fullTitle = viewChild.required<ElementRef<HTMLElement>>('fullTitle');
   private readonly shortTitle = viewChild.required<ElementRef<HTMLElement>>('shortTitle');
   private readonly todayText = viewChild.required<ElementRef<HTMLElement>>('todayText');
@@ -118,10 +119,16 @@ export class CalendarMonthCardComponent {
       px(box.paddingRight) -
       width(this.arrow());
     // The room the title has while «Σήμερα» shows its text, whatever it shows now, so the choice does not flip back
-    // and forth; 1 px to spare before the text comes back, against the rounding of the layout.
-    const compact = this.compactToday();
-    const gap = px(getComputedStyle(this.todayButton().nativeElement).columnGap);
-    const slotWithTodayText = compact ? slot - width(this.todayText()) - gap - 1 : slot;
+    // and forth: the icon-only pill keeps its 48 px, so the text takes back only what it adds beyond them. 1 px to
+    // spare before the text comes back, against the rounding of the layout.
+    const today = getComputedStyle(this.todayButton().nativeElement);
+    const textRoom = todayTextRoom(
+      width(this.todayText()),
+      px(today.paddingLeft) + px(today.paddingRight) + width(this.todayIcon()),
+      px(today.columnGap),
+      px(today.minWidth),
+    );
+    const slotWithTodayText = this.compactToday() ? slot - textRoom - 1 : slot;
     const fit = fitMonthTitle(
       this.monthLabel(),
       this.monthShortLabel(),

@@ -68,12 +68,14 @@ $ease: cubic-bezier(0.4, 0, 0.2, 1);
   color: var(--lbm-text-secondary);
 }
 
-// `TodayPill`: brown, its 18 dp icon 4 dp before the label.
+// `TodayPill`: brown, its 18 dp icon 4 dp before the label; 48 dp to touch even icon-only (ClickUp 1amndjnte66).
 .nav__today {
   display: flex;
   flex: none;
   align-items: center;
+  justify-content: center;
   gap: 4px;
+  min-width: 48px;
   min-height: 48px;
   padding: 10px 12px;
   border: 0;

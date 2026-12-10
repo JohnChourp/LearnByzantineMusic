@@ -314,6 +314,8 @@ test('the month keeps its year: the short month when the long one does not fit, 
   await expect(title).toHaveText('Δεκ 2026');
   expect(await whole()).toBe(true);
   expect((await arrow.boundingBox())?.width).toBe(20);
+  // Icon-only, it keeps its 48 px to touch.
+  expect((await today.boundingBox())?.width).toBeGreaterThanOrEqual(TOUCH_TARGET);
   // The spoken name keeps the whole month, and a new month is measured as it comes.
   await expectMonth(page, 'Δεκέμβριος 2026');
   await page.getByTestId('calendar-next').click();

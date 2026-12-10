@@ -11,6 +11,7 @@ import {
   pickMonth,
   selectDay,
   selectToday,
+  todayTextRoom,
 } from './calendar-screen';
 
 function celebration(type: CalendarCelebration['type'], priority: number): CalendarCelebration {
@@ -216,5 +217,22 @@ describe('fitMonthTitle', () => {
   it('keeps the full label when there is no short one', () => {
     expect(fitMonthTitle(full, '', 150, 0, 150)).toEqual({ title: full, compactToday: false });
     expect(fitMonthTitle(full, '', 150, 0, 100)).toEqual({ title: full, compactToday: true });
+  });
+});
+
+/** «Σήμερα» stays 48 px wide when it is icon-only, so its text takes back only what it adds beyond that. */
+describe('todayTextRoom', () => {
+  it('counts the text and the gap when the pill is wider than 48 px either way', () => {
+    expect(todayTextRoom(52, 50, 4, 48)).toBe(56);
+  });
+
+  it('counts only what the text adds beyond the 48 px of the icon-only pill', () => {
+    // 12 + 18 + 12 = 42 px icon-only, drawn 48 px wide; with «Σήμερα» (52 px) and its 4 px gap, 98 px.
+    expect(todayTextRoom(52, 42, 4, 48)).toBe(50);
+    expect(todayTextRoom(2, 42, 4, 48)).toBe(0);
+  });
+
+  it('is the text and the gap with no least width', () => {
+    expect(todayTextRoom(52, 42, 4, 0)).toBe(56);
   });
 });

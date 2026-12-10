@@ -144,3 +144,11 @@ export function fitMonthTitle(
   if (short !== '' && shortWidth <= slotWithTodayText) return { title: short, compactToday: false };
   return { title: short || full, compactToday: true };
 }
+
+/**
+ * The room «Σήμερα» takes back from the title when its text returns (ClickUp 1amndjnte66): its width with the text,
+ * less its icon-only width. Both are at least `minWidth`, the 48 px to touch, so the text costs less than its width.
+ */
+export function todayTextRoom(textWidth: number, iconOnlyWidth: number, gap: number, minWidth: number): number {
+  return Math.max(minWidth, iconOnlyWidth + gap + textWidth) - Math.max(minWidth, iconOnlyWidth);
+}

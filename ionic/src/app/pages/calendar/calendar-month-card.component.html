@@ -42,7 +42,7 @@
       (click)="today.emit()"
     >
       <ion-ripple-effect></ion-ripple-effect>
-      <ion-icon name="md-today" aria-hidden="true"></ion-icon>
+      <ion-icon #todayIcon name="md-today" aria-hidden="true"></ion-icon>
       @if (!compactToday()) {
         <span class="lbm-label-large nav__today-text">{{ 'weekly_mode_calendar_today_action' | transloco }}</span>
       }
