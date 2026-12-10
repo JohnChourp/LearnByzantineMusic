@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -276,15 +277,24 @@ private fun MonthNavRow(
                 BoxWithConstraints(modifier = Modifier.weight(1f, fill = false)) {
                     val style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                     val measurer = rememberTextMeasurer()
-                    val todayTextRoom = with(LocalDensity.current) { TodayPillTextGap.roundToPx() }
+                    // The icon-only «Σήμερα» keeps its 48 dp, so its text takes back only what it adds
+                    // beyond them.
+                    val density = LocalDensity.current
+                    val todayGap = with(density) { TodayPillTextGap.roundToPx() }
+                    val todayIconOnly = with(density) { (TodayPillPadding * 2 + TodayPillIconSize).roundToPx() }
+                    val todayMinWidth = with(density) { TodayPillMinSize.roundToPx() }
                     val maxWidth = constraints.maxWidth
-                    val fit = remember(monthLabel, monthShortLabel, style, maxWidth, measurer, compactToday, todayText) {
+                    val fit = remember(
+                        monthLabel, monthShortLabel, style, maxWidth, measurer, compactToday, todayText,
+                        todayGap, todayIconOnly, todayMinWidth,
+                    ) {
                         fun width(text: String, textStyle: TextStyle) =
                             measurer.measure(text = text, style = textStyle, softWrap = false, maxLines = 1).size.width
                         // The room the title has while «Σήμερα» shows its text, whatever it shows now,
                         // so the choice never flips back and forth.
                         val slotWithTodayText = if (compactToday) {
-                            maxWidth - width(todayText, todayStyle) - todayTextRoom
+                            maxWidth -
+                                todayTextRoom(width(todayText, todayStyle), todayIconOnly, todayGap, todayMinWidth)
                         } else {
                             maxWidth
                         }
@@ -330,8 +340,23 @@ private fun MonthNavRow(
 internal const val MONTH_TITLE_PATTERN = "LLLL yyyy"
 internal const val MONTH_TITLE_SHORT_PATTERN = "LLL yyyy"
 
-/** Gap between the «Σήμερα» icon and its text; the room the title gains when the text hides. */
+/** Gap between the «Σήμερα» icon and its text. */
 private val TodayPillTextGap = 4.dp
+
+/** «Σήμερα»'s side padding and icon: 12 + 18 + 12 = 42 dp when icon-only. */
+private val TodayPillPadding = 12.dp
+private val TodayPillIconSize = 18.dp
+
+/** «Σήμερα» is at least 48 dp each way to touch, icon-only too (ClickUp `1amndjnte66`). */
+private val TodayPillMinSize = 48.dp
+
+/**
+ * The room «Σήμερα» takes back from the title when its text returns: its width with the text, less its
+ * icon-only width. Both are at least [minWidth], the 48 dp to touch, so the text costs less than its own
+ * width (ClickUp `1amndjnte66`).
+ */
+internal fun todayTextRoom(textWidth: Int, iconOnlyWidth: Int, gap: Int, minWidth: Int): Int =
+    maxOf(minWidth, iconOnlyWidth + gap + textWidth) - maxOf(minWidth, iconOnlyWidth)
 
 /** What the month row shows: the title, and whether «Σήμερα» is icon-only to make room. */
 internal data class MonthTitleFit(val title: String, val compactToday: Boolean)
@@ -357,7 +382,7 @@ internal fun fitMonthTitle(
 private fun TodayPill(onToday: () -> Unit, text: String, style: TextStyle, compact: Boolean) {
     Surface(
         modifier = Modifier
-            .heightIn(min = 48.dp)
+            .sizeIn(minWidth = TodayPillMinSize, minHeight = TodayPillMinSize)
             .clip(RoundedCornerShape(12.dp))
             .clickable(onClick = onToday)
             // Icon-only: the screen reader still says «Σήμερα».
@@ -366,15 +391,15 @@ private fun TodayPill(onToday: () -> Unit, text: String, style: TextStyle, compa
         shape = RoundedCornerShape(12.dp),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            modifier = Modifier.padding(horizontal = TodayPillPadding, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(TodayPillTextGap),
+            horizontalArrangement = Arrangement.spacedBy(TodayPillTextGap, Alignment.CenterHorizontally),
         ) {
             Icon(
                 imageVector = Icons.Filled.Today,
                 contentDescription = null,
                 tint = Color.White,
-                modifier = Modifier.size(18.dp),
+                modifier = Modifier.size(TodayPillIconSize),
             )
             if (!compact) {
                 Text(
