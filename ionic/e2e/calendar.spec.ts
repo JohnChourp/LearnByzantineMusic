@@ -37,6 +37,16 @@ async function start(page: Page, path: string, saved: Record<string, string> = {
   await page.goto(path);
 }
 
+/**
+ * The month the row is on, by the name it is spoken by: the title itself shows the short month when the long one does
+ * not fit (ClickUp 1amndjnte66), as on the Pixel 7.
+ */
+async function expectMonth(page: Page, month: string): Promise<void> {
+  await expect(page.getByTestId('calendar-month-label')).toHaveAccessibleName(
+    `Επιλογή μήνα και έτους. Τρέχον: ${month}`,
+  );
+}
+
 /** The calendar, with the εορτολόγιο read. */
 async function open(page: Page, saved: Record<string, string> = {}): Promise<void> {
   await start(page, '/calendar', saved);
@@ -51,7 +61,7 @@ test('the home tile opens the calendar on today, and the day fills in when the �
 
   await expect(page).toHaveURL(/\/calendar$/);
   await expect(page.getByTestId('lesson-title')).toHaveText('Ημερολόγιο Ήχου Εβδομάδας');
-  await expect(page.getByTestId('calendar-month-label')).toHaveText('Δεκέμβριος 2026');
+  await expectMonth(page, 'Δεκέμβριος 2026');
   await expect(page.getByTestId('calendar-tone-name')).toHaveText('Β’ Ήχος');
   await expect(page.getByTestId('calendar-week-range')).toHaveText('Εβδομάδα: 6 Δεκ 2026 – 12 Δεκ 2026');
   await expect(page.getByTestId('calendar-selected-date')).toHaveText('Τετάρτη, 9 Δεκέμβριος 2026');
@@ -114,7 +124,7 @@ test('the arrows move a month, «Σήμερα» comes back, and a month that is 
   await page.getByTestId('calendar-day-25').click();
 
   await page.getByTestId('calendar-next').click();
-  await expect(page.getByTestId('calendar-month-label')).toHaveText('Ιανουάριος 2027');
+  await expectMonth(page, 'Ιανουάριος 2027');
   await expect(page.getByTestId('calendar-selected-date')).toHaveText('Δευτέρα, 25 Ιανουάριος 2027');
   // 2027 has its feasts, but no readings yet.
   await expect(page.getByTestId('calendar-coverage-notice')).toContainText('τα αναγνώσματα δεν έχουν συμπληρωθεί');
@@ -123,11 +133,11 @@ test('the arrows move a month, «Σήμερα» comes back, and a month that is 
 
   await page.getByTestId('calendar-prev').click();
   await page.getByTestId('calendar-prev').click();
-  await expect(page.getByTestId('calendar-month-label')).toHaveText('Νοέμβριος 2026');
+  await expectMonth(page, 'Νοέμβριος 2026');
   await expect(page.getByTestId('calendar-coverage-notice')).toHaveCount(0);
 
   await page.getByTestId('calendar-today').click();
-  await expect(page.getByTestId('calendar-month-label')).toHaveText('Δεκέμβριος 2026');
+  await expectMonth(page, 'Δεκέμβριος 2026');
   await expect(page.getByTestId('calendar-selected-date')).toHaveText('Τετάρτη, 9 Δεκέμβριος 2026');
 });
 
@@ -166,7 +176,7 @@ test('the picker opens on the visible month, changes nothing before «Επιλο
   await expect(year).toHaveText('2027');
   await page.getByTestId('calendar-picker-cancel').click();
   await expect(picker).toHaveCount(0);
-  await expect(page.getByTestId('calendar-month-label')).toHaveText('Δεκέμβριος 2026');
+  await expectMonth(page, 'Δεκέμβριος 2026');
 
   await page.getByTestId('calendar-month-label').click();
   await expect(year).toHaveText('2026');
@@ -177,7 +187,7 @@ test('the picker opens on the visible month, changes nothing before «Επιλο
   await page.getByTestId('calendar-picker-confirm').click();
 
   await expect(picker).toHaveCount(0);
-  await expect(page.getByTestId('calendar-month-label')).toHaveText('Απρίλιος 2025');
+  await expectMonth(page, 'Απρίλιος 2025');
   await expect(page.getByTestId('calendar-selected-date')).toHaveText('Τετάρτη, 9 Απρίλιος 2025');
   // Before the εορτολόγιο starts: the day gets the «no entry» card, and the month says why.
   await expect(page.getByTestId('calendar-coverage-notice')).toContainText('Δεν υπάρχουν ακόμη δεδομένα εορτολογίου');
@@ -273,6 +283,47 @@ test('in the dark theme the cards follow the palette and the calendar keeps its 
   await page.getByTestId('calendar-day-10').click();
   await expect(page.getByTestId('calendar-day-9')).toHaveCSS('background-color', TODAY_BACKGROUND);
   await expect(page.getByTestId('calendar-day-9')).toHaveCSS('color', TODAY_TEXT);
+});
+
+test('the month keeps its year: the short month when the long one does not fit, then «Σήμερα» as an icon', async ({
+  page,
+}) => {
+  // ClickUp 1amndjnte66: at large letters the title showed «Δεκέμβριος», with the year and ▾ cut off.
+  const title = page.locator('[data-testid="calendar-month-label"] .nav__month-text');
+  const arrow = page.locator('.nav__month-arrow');
+  const today = page.getByTestId('calendar-today');
+  const whole = () => title.evaluate((element) => element.scrollWidth <= element.clientWidth);
+
+  await page.setViewportSize({ width: 600, height: 839 });
+  await open(page, { app_font_step: '100' });
+  await expect(title).toHaveText('Δεκέμβριος 2026');
+  expect(await whole()).toBe(true);
+  await expect(today).toHaveText('Σήμερα');
+  await expect(today).not.toHaveAttribute('aria-label');
+
+  // The Pixel 7's own width: the long month no longer fits.
+  await page.setViewportSize({ width: 412, height: 839 });
+  await expect(title).toHaveText('Δεκ 2026');
+  expect(await whole()).toBe(true);
+  await expect(today).toHaveText('Σήμερα');
+
+  // A 360 px phone: «Σήμερα» gives up its text, and still says it to the screen reader.
+  await page.setViewportSize({ width: 360, height: 839 });
+  await expect(today).toHaveText('');
+  await expect(today).toHaveAccessibleName('Σήμερα');
+  await expect(title).toHaveText('Δεκ 2026');
+  expect(await whole()).toBe(true);
+  expect((await arrow.boundingBox())?.width).toBe(20);
+  // The spoken name keeps the whole month, and a new month is measured as it comes.
+  await expectMonth(page, 'Δεκέμβριος 2026');
+  await page.getByTestId('calendar-next').click();
+  await expect(title).toHaveText('Ιαν 2027');
+  await expectMonth(page, 'Ιανουάριος 2027');
+
+  // Wide again: the long month and the text come back.
+  await page.setViewportSize({ width: 600, height: 839 });
+  await expect(title).toHaveText('Ιανουάριος 2027');
+  await expect(today).toHaveText('Σήμερα');
 });
 
 test('the month row, the readings and the buttons are at least 48 px to touch', async ({ page }) => {

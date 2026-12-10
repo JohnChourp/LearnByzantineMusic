@@ -55,4 +55,18 @@ describe('calendarFormats (native WeeklyModeCalendarActivity formatters)', () =>
     expect(el.fullDate(localDate(2026, 12, 31))).toBe('Πέμπτη, 31 Δεκέμβριος 2026');
     expect(el.monthYear({ year: 1899, month: 12 })).toBe('Δεκέμβριος 1899');
   });
+
+  it('writes the short month with its year, as the native `LLL yyyy` (ClickUp 1amndjnte66)', () => {
+    expect(calendarFormats('el').monthYearShort({ year: 2026, month: 12 })).toBe('Δεκ 2026');
+    expect(calendarFormats('el').monthYearShort({ year: 2026, month: 5 })).toBe('Μάι 2026');
+    expect(calendarFormats('en').monthYearShort({ year: 2026, month: 9 })).toBe('Sep 2026');
+    for (const language of ['el', 'en']) {
+      const formats = calendarFormats(language);
+      for (let month = 1; month <= 12; month++) {
+        const shortLabel = formats.monthYearShort({ year: 2026, month });
+        expect(shortLabel).toMatch(/ 2026$/);
+        expect(shortLabel.length).toBeLessThanOrEqual(formats.monthYear({ year: 2026, month }).length);
+      }
+    }
+  });
 });

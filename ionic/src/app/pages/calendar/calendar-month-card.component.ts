@@ -1,8 +1,23 @@
-import { ChangeDetectionStrategy, Component, input, linkedSignal, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  afterNextRender,
+  afterRenderEffect,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  output,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { IonIcon, IonRippleEffect } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 
-import type { DayCell } from '../../calendar/calendar-screen';
+import { type DayCell, fitMonthTitle } from '../../calendar/calendar-screen';
 import { registerMaterialIcons } from '../../theme/material-icons';
 
 /** A day of the grid with what a screen reader says for it: «28 Ιούνιος 2026, Θρησκευτική εορτή». */
@@ -28,6 +43,8 @@ export interface DayCellView extends DayCell {
 })
 export class CalendarMonthCardComponent {
   readonly monthLabel = input.required<string>();
+  /** `LLL yyyy`: «Δεκ 2026», the title when [monthLabel] does not fit (ClickUp 1amndjnte66). */
+  readonly monthShortLabel = input.required<string>();
   /** `year × 12 + (month − 1)`. */
   readonly monthKey = input.required<number>();
   readonly weeks = input.required<readonly (readonly (DayCellView | null)[])[]>();
@@ -50,7 +67,72 @@ export class CalendarMonthCardComponent {
     computation: (key, previous) => (previous === undefined ? null : key >= previous.source ? 'forward' : 'back'),
   });
 
+  /**
+   * The title the month row has room for, as the native `MonthNavRow` measures it (ClickUp 1amndjnte66): the full
+   * month, else the short one, else the short one with an icon-only «Σήμερα», so the year is never cut off at large
+   * letters. Kept as a choice, so a new month never shows the last one's title; null until measured, and then the
+   * full month shows. The spoken description stays full.
+   */
+  private readonly fit = signal<{ readonly short: boolean; readonly compactToday: boolean } | null>(null);
+  readonly title = computed(() => (this.fit()?.short ? this.monthShortLabel() : this.monthLabel()));
+  readonly compactToday = computed(() => this.fit()?.compactToday ?? false);
+
+  private readonly month = viewChild.required<ElementRef<HTMLElement>>('month');
+  private readonly arrow = viewChild.required<string, ElementRef<HTMLElement>>('arrow', { read: ElementRef });
+  private readonly todayButton = viewChild.required<ElementRef<HTMLElement>>('todayButton');
+  private readonly fullTitle = viewChild.required<ElementRef<HTMLElement>>('fullTitle');
+  private readonly shortTitle = viewChild.required<ElementRef<HTMLElement>>('shortTitle');
+  private readonly todayText = viewChild.required<ElementRef<HTMLElement>>('todayText');
+
   constructor() {
     registerMaterialIcons();
+    // A new month is measured before it is drawn.
+    afterRenderEffect(() => {
+      this.monthLabel();
+      this.monthShortLabel();
+      untracked(() => this.measure());
+    });
+    // The room changes with the screen and with «Σήμερα»; the texts' widths with the letters' size, the language and
+    // the font once it has loaded.
+    const resized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => this.measure());
+    afterNextRender(() => {
+      for (const element of [this.month(), this.fullTitle(), this.shortTitle(), this.todayText()]) {
+        resized?.observe(element.nativeElement);
+      }
+    });
+    inject(DestroyRef).onDestroy(() => resized?.disconnect());
+  }
+
+  private measure(): void {
+    const width = (element: ElementRef<HTMLElement>) => element.nativeElement.getBoundingClientRect().width;
+    const px = (value: string) => parseFloat(value) || 0;
+    // Not laid out (a page covered by another, or no layout at all in the unit tests): keep what it shows.
+    if (width(this.month()) === 0) return;
+    // The month button's own room, less its border, its padding and the arrow.
+    const box = getComputedStyle(this.month().nativeElement);
+    const slot =
+      width(this.month()) -
+      px(box.borderLeftWidth) -
+      px(box.borderRightWidth) -
+      px(box.paddingLeft) -
+      px(box.paddingRight) -
+      width(this.arrow());
+    // The room the title has while «Σήμερα» shows its text, whatever it shows now, so the choice does not flip back
+    // and forth; 1 px to spare before the text comes back, against the rounding of the layout.
+    const compact = this.compactToday();
+    const gap = px(getComputedStyle(this.todayButton().nativeElement).columnGap);
+    const slotWithTodayText = compact ? slot - width(this.todayText()) - gap - 1 : slot;
+    const fit = fitMonthTitle(
+      this.monthLabel(),
+      this.monthShortLabel(),
+      width(this.fullTitle()),
+      width(this.shortTitle()),
+      slotWithTodayText,
+    );
+    const short = fit.title !== this.monthLabel();
+    const current = this.fit();
+    if (current?.short !== short || current.compactToday !== fit.compactToday) {
+      this.fit.set({ short, compactToday: fit.compactToday });
+    }
   }
 }
