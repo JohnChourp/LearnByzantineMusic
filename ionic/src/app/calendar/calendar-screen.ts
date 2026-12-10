@@ -152,3 +152,21 @@ export function fitMonthTitle(
 export function todayTextRoom(textWidth: number, iconOnlyWidth: number, gap: number, minWidth: number): number {
   return Math.max(minWidth, iconOnlyWidth + gap + textWidth) - Math.max(minWidth, iconOnlyWidth);
 }
+
+/**
+ * The room the title is judged by (ClickUp 1amndjnte66): its `slot` while «Σήμερα» shows its text, whatever it shows
+ * now. Icon-only, the slot is `textRoom` wider than that, so the choice does not flip back and forth; 1 px to spare
+ * before the text comes back, against the rounding of the layout.
+ */
+export function monthTitleSlot(slot: number, compactToday: boolean, textRoom: number): number {
+  return compactToday ? slot - textRoom - 1 : slot;
+}
+
+/**
+ * What the month button is called: `description` («Επιλογή μήνα και έτους. Τρέχον: Δεκέμβριος 2026»), which holds the
+ * `full` month. When the `title` shown is the short one, it comes first, so voice control finds the button by what it
+ * shows (WCAG 2.5.3 Label in Name, ClickUp 1amndjnte66), as the native `monthButtonDescription`.
+ */
+export function monthButtonName(description: string, title: string, full: string): string {
+  return title === full ? description : `${title}. ${description}`;
+}

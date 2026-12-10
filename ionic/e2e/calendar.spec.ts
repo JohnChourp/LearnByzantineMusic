@@ -38,13 +38,16 @@ async function start(page: Page, path: string, saved: Record<string, string> = {
 }
 
 /**
- * The month the row is on, by the name it is spoken by: the title itself shows the short month when the long one does
- * not fit (ClickUp 1amndjnte66), as on the Pixel 7.
+ * The month the row is on. The title shows the month, or its `short` form when the long one does not fit (ClickUp
+ * 1amndjnte66), as on the Pixel 7; the button is named by what it shows, then by the whole month.
  */
-async function expectMonth(page: Page, month: string): Promise<void> {
-  await expect(page.getByTestId('calendar-month-label')).toHaveAccessibleName(
-    `Επιλογή μήνα και έτους. Τρέχον: ${month}`,
-  );
+async function expectMonth(page: Page, month: string, short: string): Promise<void> {
+  const button = page.getByTestId('calendar-month-label');
+  const title = button.locator('.nav__month-text');
+  await expect(title).toHaveText(new RegExp(`^(${month}|${short})$`));
+  const described = `Επιλογή μήνα και έτους. Τρέχον: ${month}`;
+  const shown = (await title.textContent())?.trim();
+  await expect(button).toHaveAccessibleName(shown === month ? described : `${short}. ${described}`);
 }
 
 /** The calendar, with the εορτολόγιο read. */
@@ -61,7 +64,7 @@ test('the home tile opens the calendar on today, and the day fills in when the �
 
   await expect(page).toHaveURL(/\/calendar$/);
   await expect(page.getByTestId('lesson-title')).toHaveText('Ημερολόγιο Ήχου Εβδομάδας');
-  await expectMonth(page, 'Δεκέμβριος 2026');
+  await expectMonth(page, 'Δεκέμβριος 2026', 'Δεκ 2026');
   await expect(page.getByTestId('calendar-tone-name')).toHaveText('Β’ Ήχος');
   await expect(page.getByTestId('calendar-week-range')).toHaveText('Εβδομάδα: 6 Δεκ 2026 – 12 Δεκ 2026');
   await expect(page.getByTestId('calendar-selected-date')).toHaveText('Τετάρτη, 9 Δεκέμβριος 2026');
@@ -124,7 +127,7 @@ test('the arrows move a month, «Σήμερα» comes back, and a month that is 
   await page.getByTestId('calendar-day-25').click();
 
   await page.getByTestId('calendar-next').click();
-  await expectMonth(page, 'Ιανουάριος 2027');
+  await expectMonth(page, 'Ιανουάριος 2027', 'Ιαν 2027');
   await expect(page.getByTestId('calendar-selected-date')).toHaveText('Δευτέρα, 25 Ιανουάριος 2027');
   // 2027 has its feasts, but no readings yet.
   await expect(page.getByTestId('calendar-coverage-notice')).toContainText('τα αναγνώσματα δεν έχουν συμπληρωθεί');
@@ -133,11 +136,11 @@ test('the arrows move a month, «Σήμερα» comes back, and a month that is 
 
   await page.getByTestId('calendar-prev').click();
   await page.getByTestId('calendar-prev').click();
-  await expectMonth(page, 'Νοέμβριος 2026');
+  await expectMonth(page, 'Νοέμβριος 2026', 'Νοέ 2026');
   await expect(page.getByTestId('calendar-coverage-notice')).toHaveCount(0);
 
   await page.getByTestId('calendar-today').click();
-  await expectMonth(page, 'Δεκέμβριος 2026');
+  await expectMonth(page, 'Δεκέμβριος 2026', 'Δεκ 2026');
   await expect(page.getByTestId('calendar-selected-date')).toHaveText('Τετάρτη, 9 Δεκέμβριος 2026');
 });
 
@@ -176,7 +179,7 @@ test('the picker opens on the visible month, changes nothing before «Επιλο
   await expect(year).toHaveText('2027');
   await page.getByTestId('calendar-picker-cancel').click();
   await expect(picker).toHaveCount(0);
-  await expectMonth(page, 'Δεκέμβριος 2026');
+  await expectMonth(page, 'Δεκέμβριος 2026', 'Δεκ 2026');
 
   await page.getByTestId('calendar-month-label').click();
   await expect(year).toHaveText('2026');
@@ -187,7 +190,7 @@ test('the picker opens on the visible month, changes nothing before «Επιλο
   await page.getByTestId('calendar-picker-confirm').click();
 
   await expect(picker).toHaveCount(0);
-  await expectMonth(page, 'Απρίλιος 2025');
+  await expectMonth(page, 'Απρίλιος 2025', 'Απρ 2025');
   await expect(page.getByTestId('calendar-selected-date')).toHaveText('Τετάρτη, 9 Απρίλιος 2025');
   // Before the εορτολόγιο starts: the day gets the «no entry» card, and the month says why.
   await expect(page.getByTestId('calendar-coverage-notice')).toContainText('Δεν υπάρχουν ακόμη δεδομένα εορτολογίου');
@@ -317,15 +320,35 @@ test('the month keeps its year: the short month when the long one does not fit, 
   // Icon-only, it keeps its 48 px to touch.
   expect((await today.boundingBox())?.width).toBeGreaterThanOrEqual(TOUCH_TARGET);
   // The spoken name keeps the whole month, and a new month is measured as it comes.
-  await expectMonth(page, 'Δεκέμβριος 2026');
+  await expectMonth(page, 'Δεκέμβριος 2026', 'Δεκ 2026');
   await page.getByTestId('calendar-next').click();
   await expect(title).toHaveText('Ιαν 2027');
-  await expectMonth(page, 'Ιανουάριος 2027');
+  await expectMonth(page, 'Ιανουάριος 2027', 'Ιαν 2027');
 
   // Wide again: the long month and the text come back.
   await page.setViewportSize({ width: 600, height: 839 });
   await expect(title).toHaveText('Ιανουάριος 2027');
   await expect(today).toHaveText('Σήμερα');
+});
+
+test('a resize draws the new title before the frame is painted, never the old one cut', async ({ page }) => {
+  // ClickUp 1amndjnte66: the title changed one frame after a resize, so that frame showed «Δεκέμβριος 20…».
+  await page.setViewportSize({ width: 600, height: 839 });
+  await open(page, { app_font_step: '100' });
+  await expect(page.locator('[data-testid="calendar-month-label"] .nav__month-text')).toHaveText('Δεκέμβριος 2026');
+
+  // An observer made after the card's is called right after it, in the same frame, before that frame is painted.
+  await page.evaluate(() => {
+    const row = document.querySelector<HTMLElement>('[data-testid="calendar-month"] .nav')!;
+    const titles: string[] = [];
+    Object.assign(window, { shownTitles: titles });
+    new ResizeObserver(() => titles.push(row.querySelector('.nav__month-text')!.textContent!.trim())).observe(row);
+  });
+  const shown = () => page.evaluate(() => (window as unknown as { shownTitles: string[] }).shownTitles);
+  await expect.poll(shown).toEqual(['Δεκέμβριος 2026']);
+
+  await page.setViewportSize({ width: 360, height: 839 });
+  await expect.poll(shown).toEqual(['Δεκέμβριος 2026', 'Δεκ 2026']);
 });
 
 test('the month row, the readings and the buttons are at least 48 px to touch', async ({ page }) => {

@@ -7,6 +7,8 @@ import {
   coverageNoticeKey,
   findReading,
   fitMonthTitle,
+  monthButtonName,
+  monthTitleSlot,
   moveMonth,
   pickMonth,
   selectDay,
@@ -234,5 +236,49 @@ describe('todayTextRoom', () => {
 
   it('is the text and the gap with no least width', () => {
     expect(todayTextRoom(52, 42, 4, 0)).toBe(56);
+  });
+});
+
+describe('monthTitleSlot', () => {
+  // The row's room for the title and «Σήμερα» together. «Σήμερα» is 42 px icon-only, drawn 48 px wide.
+  const pill = (compact: boolean, textWidth: number) => Math.max(48, compact ? 42 : 42 + 4 + textWidth);
+
+  it('judges the title by its room with «Σήμερα»’s text, so the choice settles at once and never flips back', () => {
+    for (const textWidth of [2, 52, 90]) {
+      const room = todayTextRoom(textWidth, 42, 4, 48);
+      for (let row = 0; row <= 300; row++) {
+        const withText = fitMonthTitle('Δεκέμβριος 2026', 'Δεκ 2026', 150, 80, row - pill(false, textWidth));
+        let compact = false;
+        const shown = [1, 2, 3].map(() => {
+          const fit = fitMonthTitle(
+            'Δεκέμβριος 2026',
+            'Δεκ 2026',
+            150,
+            80,
+            monthTitleSlot(row - pill(compact, textWidth), compact, room),
+          );
+          compact = fit.compactToday;
+          return fit;
+        });
+        expect(shown, `text ${textWidth}, row ${row}`).toEqual([withText, withText, withText]);
+      }
+    }
+  });
+
+  it('keeps «Σήμερα» icon-only at the very edge: 1 px to spare against the rounding', () => {
+    expect(monthTitleSlot(200, false, 50)).toBe(200);
+    expect(monthTitleSlot(200, true, 50)).toBe(149);
+  });
+});
+
+describe('monthButtonName', () => {
+  const description = 'Επιλογή μήνα και έτους. Τρέχον: Δεκέμβριος 2026';
+
+  it('is the description when the full month shows', () => {
+    expect(monthButtonName(description, 'Δεκέμβριος 2026', 'Δεκέμβριος 2026')).toBe(description);
+  });
+
+  it('begins with the short month when that is what shows', () => {
+    expect(monthButtonName(description, 'Δεκ 2026', 'Δεκέμβριος 2026')).toBe(`Δεκ 2026. ${description}`);
   });
 });

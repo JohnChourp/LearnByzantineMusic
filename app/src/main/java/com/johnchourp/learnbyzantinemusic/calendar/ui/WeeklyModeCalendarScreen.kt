@@ -259,8 +259,7 @@ private fun MonthNavRow(
                 .weight(1f)
                 .heightIn(min = 48.dp)
                 .clip(RoundedCornerShape(12.dp))
-                .clickable(onClick = onOpenPicker)
-                .semantics { contentDescription = monthContentDescription },
+                .clickable(onClick = onOpenPicker),
             color = LbmPrimaryContainer,
             shape = RoundedCornerShape(12.dp),
             border = BorderStroke(1.dp, LbmOutline),
@@ -273,7 +272,7 @@ private fun MonthNavRow(
                 // Weighted so the arrow keeps its room; the title gets what is left and switches to
                 // the short month ("Δεκ 2026") when the full one would not fit, and then to an
                 // icon-only «Σήμερα», so the year is never cut off at large text (ClickUp
-                // `1amndjnte66`). The spoken description stays full.
+                // `1amndjnte66`). It is spoken as shown, then in full.
                 BoxWithConstraints(modifier = Modifier.weight(1f, fill = false)) {
                     val style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                     val measurer = rememberTextMeasurer()
@@ -286,24 +285,22 @@ private fun MonthNavRow(
                     val maxWidth = constraints.maxWidth
                     val fit = remember(
                         monthLabel, monthShortLabel, style, maxWidth, measurer, compactToday, todayText,
-                        todayGap, todayIconOnly, todayMinWidth,
+                        todayStyle, todayGap, todayIconOnly, todayMinWidth,
                     ) {
                         fun width(text: String, textStyle: TextStyle) =
                             measurer.measure(text = text, style = textStyle, softWrap = false, maxLines = 1).size.width
-                        // The room the title has while «Σήμερα» shows its text, whatever it shows now,
-                        // so the choice never flips back and forth.
-                        val slotWithTodayText = if (compactToday) {
-                            maxWidth -
-                                todayTextRoom(width(todayText, todayStyle), todayIconOnly, todayGap, todayMinWidth)
-                        } else {
-                            maxWidth
-                        }
                         fitMonthTitle(
                             full = monthLabel,
                             short = monthShortLabel,
                             fullWidth = width(monthLabel, style),
                             shortWidth = width(monthShortLabel, style),
-                            slotWithTodayText = slotWithTodayText,
+                            slotWithTodayText = monthTitleSlot(
+                                maxWidth = maxWidth,
+                                compactToday = compactToday,
+                                todayTextRoom = todayTextRoom(
+                                    width(todayText, todayStyle), todayIconOnly, todayGap, todayMinWidth,
+                                ),
+                            ),
                         )
                     }
                     SideEffect {
@@ -311,6 +308,10 @@ private fun MonthNavRow(
                     }
                     Text(
                         text = fit.title,
+                        // Merged into the month button, which it names (WCAG 2.5.3, ClickUp `1amndjnte66`).
+                        modifier = Modifier.semantics {
+                            contentDescription = monthButtonDescription(monthContentDescription, fit.title, monthLabel)
+                        },
                         style = style,
                         color = LbmTextPrimary,
                         maxLines = 1,
@@ -357,6 +358,21 @@ private val TodayPillMinSize = 48.dp
  */
 internal fun todayTextRoom(textWidth: Int, iconOnlyWidth: Int, gap: Int, minWidth: Int): Int =
     maxOf(minWidth, iconOnlyWidth + gap + textWidth) - maxOf(minWidth, iconOnlyWidth)
+
+/**
+ * The room the title is judged by: its room while «Σήμερα» shows its text, whatever it shows now. Icon-only, the
+ * title has [todayTextRoom] more than that, so the choice never flips back and forth (ClickUp `1amndjnte66`).
+ */
+internal fun monthTitleSlot(maxWidth: Int, compactToday: Boolean, todayTextRoom: Int): Int =
+    if (compactToday) maxWidth - todayTextRoom else maxWidth
+
+/**
+ * What the month button is spoken as: [description] («Επιλογή μήνα και έτους. Τρέχον: Δεκέμβριος 2026»), which holds
+ * the [full] month. When the [title] shown is the short one, it comes first, so voice control finds the button by
+ * what it shows (WCAG 2.5.3 Label in Name, ClickUp `1amndjnte66`).
+ */
+internal fun monthButtonDescription(description: String, title: String, full: String): String =
+    if (title == full) description else "$title. $description"
 
 /** What the month row shows: the title, and whether «Σήμερα» is icon-only to make room. */
 internal data class MonthTitleFit(val title: String, val compactToday: Boolean)
