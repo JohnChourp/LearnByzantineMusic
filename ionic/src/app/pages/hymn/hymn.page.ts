@@ -123,7 +123,6 @@ export class HymnPage implements OnInit, OnDestroy {
     }).catch(() => null);
     // The recordings follow the hymn, the folder, and each scan that ends while the page is shown.
     effect(() => {
-      if (this.folderWatch.covered()) return;
       const ref = this.ref();
       const folder = this.folderWatch.folder();
       const settled = this.folderWatch.settled();
@@ -138,11 +137,11 @@ export class HymnPage implements OnInit, OnDestroy {
 
   /** Ionic's `onResume` of a page: shown, or shown again after back. */
   ionViewWillEnter(): void {
-    this.folderWatch.willEnter();
+    void this.folderWatch.look();
   }
 
   ionViewDidEnter(): void {
-    this.folderWatch.didEnter();
+    this.folderWatch.shown.set(true);
   }
 
   ionViewWillLeave(): void {
@@ -151,7 +150,7 @@ export class HymnPage implements OnInit, OnDestroy {
   }
 
   ionViewDidLeave(): void {
-    this.folderWatch.didLeave();
+    this.folderWatch.shown.set(false);
   }
 
   ngOnDestroy(): void {

@@ -83,13 +83,16 @@ export class HymnRecordings {
     }
   }
 
-  /** `countsForMode`: recordings per hymn code, as the last scan saw [folder]; hymns with none are left out. */
-  async countsForMode(folder: string, mode: HymnMode): Promise<ReadonlyMap<string, number>> {
+  /**
+   * `countsForMode`: recordings per hymn code, as the last scan saw [folder]; hymns with none are left out.
+   * Undefined when the index could not be read.
+   */
+  async countsForMode(folder: string, mode: HymnMode): Promise<ReadonlyMap<string, number> | undefined> {
     try {
       return recordingCounts(mode, await this.paths.of(folder));
     } catch (error) {
       console.error('The recordings of the hymns could not be counted.', error);
-      return new Map();
+      return undefined;
     }
   }
 

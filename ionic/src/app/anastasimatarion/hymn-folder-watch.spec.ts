@@ -169,9 +169,9 @@ describe('HymnFolderWatch', () => {
     }
 
     async function enter(): Promise<void> {
-      watch.willEnter();
+      void watch.look();
       await settle();
-      watch.didEnter();
+      watch.shown.set(true);
       TestBed.tick();
       await settle();
     }
@@ -187,11 +187,11 @@ describe('HymnFolderWatch', () => {
     });
 
     it('looks again for a recording saved while the page was on its way in', async () => {
-      watch.willEnter();
+      void watch.look();
       await settle();
       await save();
       expect(recordings.scan).toHaveBeenCalledTimes(1);
-      watch.didEnter();
+      watch.shown.set(true);
       TestBed.tick();
       await settle();
       expect(recordings.scan).toHaveBeenCalledTimes(2);
@@ -199,13 +199,10 @@ describe('HymnFolderWatch', () => {
 
     it('waits under another page, and looks once when it returns', async () => {
       await enter();
-      expect([watch.shown(), watch.covered()]).toEqual([true, false]);
-      watch.didLeave();
-      expect([watch.shown(), watch.covered()]).toEqual([false, true]);
+      watch.shown.set(false);
       await save();
       expect(recordings.scan).toHaveBeenCalledTimes(1);
       await enter();
-      expect([watch.shown(), watch.covered()]).toEqual([true, false]);
       expect(recordings.scan).toHaveBeenCalledTimes(2);
     });
   });

@@ -41,6 +41,15 @@ function currentWeekMode(): CurrentMode | null {
   }
 }
 
+/** What was last counted, of which mode and in which recordings folder. */
+interface CountsRead {
+  readonly mode: HymnMode;
+  readonly folder: string;
+  readonly counts: ReadonlyMap<string, number>;
+}
+
+const NO_COUNTS: ReadonlyMap<string, number> = new Map();
+
 /**
  * «Αναστασιματάριο», ported from the native `AnastasimatarionActivity`, its view model and `AnastasimatarionScreen`
  * (ClickUp 1amndjntq9d): the eight modes → services → hymns, with how many recordings the user keeps for each hymn.
@@ -83,9 +92,15 @@ export class AnastasimatarionPage implements OnInit, OnDestroy {
   /** The current mode and the badge that names it; null in a week with no tone, and then there is no badge. */
   readonly weekMode = signal<CurrentMode | null>(currentWeekMode());
   readonly selectedModeKey = signal(this.weekMode()?.modeKey ?? MODE_ORDER[0]);
-  readonly counts = signal<ReadonlyMap<string, number>>(new Map());
   /** The recordings folder: undefined until the app has looked, null with none, when the page says to choose one. */
   readonly recordingsFolder = this.folderWatch.folder.asReadonly();
+  private readonly lastCounts = signal<CountsRead | null>(null);
+  /** Recordings per hymn code; none until they are known of the mode and the folder there are now. */
+  readonly counts = computed(() => {
+    const read = this.lastCounts();
+    const known = read !== null && read.mode === this.shownMode() && read.folder === this.recordingsFolder();
+    return known ? read.counts : NO_COUNTS;
+  });
   /** Each read of the counts gets the next number; a slower, older one never writes over a newer one. */
   private countReads = 0;
 
@@ -104,7 +119,6 @@ export class AnastasimatarionPage implements OnInit, OnDestroy {
     }).catch(() => null);
     // The counts follow the mode on screen, the folder, and each scan that ends while the page is shown.
     effect(() => {
-      if (this.folderWatch.covered()) return;
       const mode = this.shownMode();
       const folder = this.recordingsFolder();
       this.hymnRecordings.version();
@@ -124,16 +138,15 @@ export class AnastasimatarionPage implements OnInit, OnDestroy {
 
   /** Ionic's `onResume` of a page: shown, or shown again after back. */
   ionViewWillEnter(): void {
-    this.weekMode.set(currentWeekMode());
-    this.folderWatch.willEnter();
+    this.refresh();
   }
 
   ionViewDidEnter(): void {
-    this.folderWatch.didEnter();
+    this.folderWatch.shown.set(true);
   }
 
   ionViewDidLeave(): void {
-    this.folderWatch.didLeave();
+    this.folderWatch.shown.set(false);
   }
 
   ngOnDestroy(): void {
@@ -143,7 +156,6 @@ export class AnastasimatarionPage implements OnInit, OnDestroy {
   selectMode(key: string): void {
     if (key === this.selectedModeKey()) return;
     this.selectedModeKey.set(key);
-    this.counts.set(new Map());
   }
 
   openHymn(mode: HymnMode, hymn: Hymn): void {
@@ -159,7 +171,7 @@ export class AnastasimatarionPage implements OnInit, OnDestroy {
     }
   }
 
-  /** The app came back: the recordings may have changed, and the clock may have passed the vespers hour. */
+  /** The native `onResume`: the recordings may have changed, and the clock may have passed the vespers hour. */
   private refresh(): void {
     this.weekMode.set(currentWeekMode());
     void this.folderWatch.look();
@@ -167,8 +179,10 @@ export class AnastasimatarionPage implements OnInit, OnDestroy {
 
   private async readCounts(mode: HymnMode | null, folder: string | null | undefined): Promise<void> {
     const read = ++this.countReads;
-    const counts = mode && folder ? await this.hymnRecordings.countsForMode(folder, mode) : new Map<string, number>();
-    if (read === this.countReads) this.counts.set(counts);
+    if (!mode || !folder) return;
+    const counts = await this.hymnRecordings.countsForMode(folder, mode);
+    // They could not be read: what the page shows stands.
+    if (read === this.countReads && counts !== undefined) this.lastCounts.set({ mode, folder, counts });
   }
 
   /** Scrolls the row to the chip of [key] when the chip is not wholly in view, as the native `animateScrollTo`. */

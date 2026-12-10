@@ -34,7 +34,7 @@ describe('AnastasimatarionPage (native AnastasimatarionActivity, Anastasimatario
     navigateForward: ReturnType<typeof vi.fn>;
   };
   /** Each count request, answered by [answer]. */
-  let requests: { folder: string; mode: string; answer: (counts: ReadonlyMap<string, number>) => void }[];
+  let requests: { folder: string; mode: string; answer: (counts: ReadonlyMap<string, number> | undefined) => void }[];
   let recordings: {
     version: WritableSignal<number>;
     saves: WritableSignal<number>;
@@ -75,7 +75,9 @@ describe('AnastasimatarionPage (native AnastasimatarionActivity, Anastasimatario
           useValue: {
             ...recordings,
             countsForMode: (folder: string, mode: HymnMode) =>
-              new Promise<ReadonlyMap<string, number>>((answer) => requests.push({ folder, mode: mode.key, answer })),
+              new Promise<ReadonlyMap<string, number> | undefined>((answer) =>
+                requests.push({ folder, mode: mode.key, answer }),
+              ),
           },
         },
       ],
@@ -112,8 +114,8 @@ describe('AnastasimatarionPage (native AnastasimatarionActivity, Anastasimatario
     await settle();
   }
 
-  async function answer(index: number, counts: [string, number][]): Promise<void> {
-    requests[index].answer(new Map(counts));
+  async function answer(index: number, counts: [string, number][] | undefined): Promise<void> {
+    requests[index].answer(counts && new Map(counts));
     await settle();
   }
 
@@ -440,18 +442,20 @@ describe('AnastasimatarionPage (native AnastasimatarionActivity, Anastasimatario
     expect(recordings.scan).toHaveBeenCalledTimes(2);
   });
 
-  it('counts nothing under another page, and counts when it returns', async () => {
+  it('keeps the counts when they cannot be read again, and drops them with their folder', async () => {
     await open({ mode: 'first' });
     await loaded();
-    const counted = requests.length;
-    page.ionViewDidLeave();
-    await settle();
+    await answer(0, [['02', 3]]);
     await scanEnds();
-    expect(requests).toHaveLength(counted);
+    await answer(1, undefined);
+    expect(text('anastasimatarion-count-02')).toBe('3');
 
+    recordings.folder.mockResolvedValue('content://tree/other');
     show();
     await settle();
-    expect(requests.length).toBeGreaterThan(counted);
+    await answer(2, undefined);
+    expect(requests[2].folder).toBe('content://tree/other');
+    expect(find('anastasimatarion-count-02')).toBeNull();
   });
 
   it('scans again for a recording whose saving ends while the page is shown', async () => {

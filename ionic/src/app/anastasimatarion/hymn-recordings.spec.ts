@@ -88,15 +88,15 @@ describe('HymnRecordings (native HymnRecordingsRepository)', () => {
 
   it('counts the recordings of the mode as the last scan saw the folder, without a new scan', async () => {
     const counts = await service().countsForMode(FOLDER, MODE);
-    expect([...counts]).toEqual([['02', 2]]);
+    expect([...counts!]).toEqual([['02', 2]]);
     expect(index.audioPaths).toHaveBeenCalledWith(FOLDER);
     expect(index.reindex).not.toHaveBeenCalled();
   });
 
-  it('counts nothing when the index cannot be read', async () => {
+  it('tells counts that could not be read from none', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     index.audioPaths.mockRejectedValue(new Error('no database'));
-    expect((await service().countsForMode(FOLDER, MODE)).size).toBe(0);
+    expect(await service().countsForMode(FOLDER, MODE)).toBeUndefined();
     expect(error).toHaveBeenCalled();
   });
 
@@ -143,13 +143,13 @@ describe('HymnRecordings (native HymnRecordingsRepository)', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const hymns = service();
     await hymns.countsForMode(FOLDER, MODE);
-    expect([...(await hymns.countsForMode(FOLDER, MODE))]).toEqual([['02', 2]]);
+    expect([...(await hymns.countsForMode(FOLDER, MODE))!]).toEqual([['02', 2]]);
     expect(index.audioPaths).toHaveBeenCalledTimes(1);
 
     index.version.set(1);
     index.audioPaths.mockRejectedValueOnce(new Error('no database'));
-    expect((await hymns.countsForMode(FOLDER, MODE)).size).toBe(0);
-    expect([...(await hymns.countsForMode(FOLDER, MODE))]).toEqual([['02', 2]]);
+    expect(await hymns.countsForMode(FOLDER, MODE)).toBeUndefined();
+    expect([...(await hymns.countsForMode(FOLDER, MODE))!]).toEqual([['02', 2]]);
     expect(index.audioPaths).toHaveBeenCalledTimes(3);
 
     await hymns.countsForMode('content://tree/other', MODE);

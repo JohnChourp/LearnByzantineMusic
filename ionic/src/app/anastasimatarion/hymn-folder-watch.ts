@@ -5,7 +5,7 @@ import { HymnRecordings } from './hymn-recordings';
 /**
  * The recordings folder as one page of the Anastasimatarion sees it (ClickUp 1amndjntq9d): the native pages look for
  * it and list it on every `onResume`, and these look for it and scan it on every [look]. Each page provides its own,
- * and tells it when Ionic shows the page and puts another one over it.
+ * looks in its `ionViewWillEnter`, and says when it is [shown].
  */
 @Injectable()
 export class HymnFolderWatch {
@@ -18,10 +18,11 @@ export class HymnFolderWatch {
   /** A look at this [folder] has ended: from here on, what the index lacks is not there. */
   readonly settled = computed(() => this.folder() !== undefined && this.folder() === this.looked());
 
-  /** The page is on screen, not under another one or on its way. */
+  /**
+   * The page is on screen, from its `ionViewDidEnter` to its `ionViewDidLeave`: a swipe back to it that is let go of
+   * sends `ionViewWillEnter` alone, and leaves it under the other page.
+   */
   readonly shown = signal(false);
-  /** The page is under another one: it has nothing to read until it returns. */
-  readonly covered = signal(false);
 
   private looks = 0;
   /** The newest look that found out whether there is a folder: only what it says counts. */
@@ -35,23 +36,6 @@ export class HymnFolderWatch {
       const saves = this.recordings.saves();
       if (this.shown() && saves !== this.savesSeen) untracked(() => void this.look());
     });
-  }
-
-  /** The page's `ionViewWillEnter`: shown, or shown again after back. */
-  willEnter(): void {
-    this.covered.set(false);
-    void this.look();
-  }
-
-  /** Its `ionViewDidEnter`: only now, since a swipe back to the page that is let go of sends the other one alone. */
-  didEnter(): void {
-    this.shown.set(true);
-  }
-
-  /** Its `ionViewDidLeave`. */
-  didLeave(): void {
-    this.shown.set(false);
-    this.covered.set(true);
   }
 
   /** Looks for the folder, then scans it. */

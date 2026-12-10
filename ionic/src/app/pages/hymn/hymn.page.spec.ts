@@ -366,23 +366,6 @@ describe('HymnPage (native HymnActivity, HymnScreen)', () => {
     expect(recordings.scan).toHaveBeenCalledTimes(2);
   });
 
-  it('reads nothing under another page, and reads when it returns', async () => {
-    await open();
-    await loaded();
-    await answer(NOTHING);
-    const read = requests.length;
-    page.ionViewDidLeave();
-    await settle();
-    recordings.version.set(1);
-    await settle();
-    expect(requests).toHaveLength(read);
-
-    show();
-    await settle();
-    expect(requests.length).toBeGreaterThan(read);
-    expect(find('hymn-no-recordings')).not.toBeNull();
-  });
-
   it('says nothing of the recordings before it knows whether there is a folder', async () => {
     recordings.folder.mockResolvedValue(undefined);
     await open();
