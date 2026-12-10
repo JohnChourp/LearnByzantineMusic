@@ -39,6 +39,17 @@ class MonthTitleChoiceTest {
     }
 
     @Test
+    fun `icon-only today keeps 48 dp, so its text takes back only what it adds`() {
+        // Wider than 48 dp either way: the text and its gap.
+        assertEquals(56, todayTextRoom(textWidth = 52, iconOnlyWidth = 50, gap = 4, minWidth = 48))
+        // 12 + 18 + 12 = 42 dp icon-only, drawn 48 dp wide; with «Σήμερα» (52) and the gap, 98.
+        assertEquals(50, todayTextRoom(textWidth = 52, iconOnlyWidth = 42, gap = 4, minWidth = 48))
+        assertEquals(0, todayTextRoom(textWidth = 2, iconOnlyWidth = 42, gap = 4, minWidth = 48))
+        // No least width: the text and its gap.
+        assertEquals(56, todayTextRoom(textWidth = 52, iconOnlyWidth = 42, gap = 4, minWidth = 0))
+    }
+
+    @Test
     fun `short pattern keeps the year and is shorter for every month`() {
         for (locale in listOf(Locale.forLanguageTag("el"), Locale.ENGLISH)) {
             val fullFormat = DateTimeFormatter.ofPattern(MONTH_TITLE_PATTERN, locale)
