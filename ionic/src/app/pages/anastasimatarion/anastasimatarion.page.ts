@@ -87,6 +87,10 @@ export class AnastasimatarionPage implements OnInit, OnDestroy {
   readonly recordingsFolder = signal<string | null | undefined>(undefined);
   /** Each read of the counts gets the next number; a slower, older one never writes over a newer one. */
   private countReads = 0;
+  /** The same for each look at the folder. */
+  private folderReads = 0;
+  /** The page is on screen, not under another one. */
+  private shown = false;
 
   readonly shownMode = computed(() => {
     const catalog = this.catalog();
@@ -97,7 +101,10 @@ export class AnastasimatarionPage implements OnInit, OnDestroy {
   constructor() {
     registerMaterialIcons();
     void this.load();
-    this.resume = App.addListener('resume', () => this.refresh()).catch(() => null);
+    this.resume = App.addListener('resume', () => {
+      // Under another page it waits: it refreshes when it is shown again.
+      if (this.shown) this.refresh();
+    }).catch(() => null);
     // The counts follow the mode on screen, the folder, and each scan that ends while the page is shown.
     effect(() => {
       const mode = this.shownMode();
@@ -119,7 +126,12 @@ export class AnastasimatarionPage implements OnInit, OnDestroy {
 
   /** Ionic's `onResume` of a page: shown, or shown again after back. */
   ionViewWillEnter(): void {
+    this.shown = true;
     this.refresh();
+  }
+
+  ionViewDidLeave(): void {
+    this.shown = false;
   }
 
   ngOnDestroy(): void {
@@ -153,11 +165,19 @@ export class AnastasimatarionPage implements OnInit, OnDestroy {
 
   /** Looks for the folder, then scans it; the counts follow both (the effect above). */
   private async refreshRecordings(): Promise<void> {
+    const read = ++this.folderReads;
     const folder = await this.hymnRecordings.folder();
-    this.recordingsFolder.set(folder);
-    if (folder === null || (await this.hymnRecordings.scan(folder))) return;
-    // It could be looked up but not read: as the native `rootFolder()`, there is no folder now.
-    if (this.recordingsFolder() === folder) this.recordingsFolder.set(null);
+    // Not known: what the page shows stands.
+    if (folder === undefined || read !== this.folderReads) return;
+    this.showFolder(folder);
+    if (folder === null) return;
+    await this.hymnRecordings.scan(folder);
+    if (read === this.folderReads) this.showFolder(folder);
+  }
+
+  /** A folder that could be looked up but not read is none, as in the native `rootFolder()`. */
+  private showFolder(folder: string | null): void {
+    this.recordingsFolder.set(folder !== null && this.hymnRecordings.readable(folder) ? folder : null);
   }
 
   private async readCounts(mode: HymnMode | null, folder: string | null | undefined): Promise<void> {

@@ -140,6 +140,21 @@ describe('the recordings index service', () => {
     expect((await forced)?.readable).toBe(true);
   });
 
+  it('does not skip an ask for another folder than the last one scanned', async () => {
+    const { index, scans } = setUp();
+    const first = index.reindex(ROOT);
+    await settle();
+    scans[0].finish(readable());
+    await first;
+
+    const other = index.reindex('content://tree/other');
+    await settle();
+    expect(scans).toHaveLength(2);
+    scans[1].finish({ ...readable(), rootDocUri: 'other-doc' });
+    expect((await other)?.rootDocUri).toBe('other-doc');
+    expect(await index.reindex('content://tree/other')).toBeNull();
+  });
+
   it('writes the scan as rows of the root, and leaves them alone when the folder cannot be read', async () => {
     const { index, scans, writes } = setUp();
     const versionBefore = index.version();

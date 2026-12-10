@@ -34,8 +34,9 @@ describe('AnastasimatarionPage (native AnastasimatarionActivity, Anastasimatario
   let requests: { folder: string; mode: string; answer: (counts: ReadonlyMap<string, number>) => void }[];
   let recordings: {
     version: WritableSignal<number>;
-    folder: ReturnType<typeof vi.fn<() => Promise<string | null>>>;
-    scan: ReturnType<typeof vi.fn<(folder: string) => Promise<boolean>>>;
+    folder: ReturnType<typeof vi.fn<() => Promise<string | null | undefined>>>;
+    readable: ReturnType<typeof vi.fn<(folder: string) => boolean>>;
+    scan: ReturnType<typeof vi.fn<(folder: string) => Promise<void>>>;
   };
   let read: { resolve: (catalog: HymnCatalog) => void; reject: (error: Error) => void };
 
@@ -46,7 +47,8 @@ describe('AnastasimatarionPage (native AnastasimatarionActivity, Anastasimatario
     recordings = {
       version: signal(0),
       folder: vi.fn(() => Promise.resolve(FOLDER)),
-      scan: vi.fn(() => Promise.resolve(true)),
+      readable: vi.fn(() => true),
+      scan: vi.fn(() => Promise.resolve()),
     };
   });
 
@@ -232,8 +234,8 @@ describe('AnastasimatarionPage (native AnastasimatarionActivity, Anastasimatario
   });
 
   it('counts again when the scan ends, for the mode then on screen', async () => {
-    let end: (readable: boolean) => void = () => undefined;
-    recordings.scan.mockImplementation(() => new Promise<boolean>((resolve) => (end = resolve)));
+    let end: () => void = () => undefined;
+    recordings.scan.mockImplementation(() => new Promise<void>((resolve) => (end = resolve)));
     await open({ mode: 'first' });
     await loaded();
     // The index is still empty, and the mode changes before the scan has filled it.
@@ -242,7 +244,7 @@ describe('AnastasimatarionPage (native AnastasimatarionActivity, Anastasimatario
     await answer(1, []);
     expect(root().querySelectorAll('.badge')).toHaveLength(0);
 
-    end(true);
+    end();
     await scanEnds();
     expect(requests.map((request) => request.mode)).toEqual(['first', 'second', 'second']);
     await answer(2, [['04', 2]]);
@@ -295,18 +297,65 @@ describe('AnastasimatarionPage (native AnastasimatarionActivity, Anastasimatario
     expect(find('anastasimatarion-no-folder')).toBeNull();
   });
 
-  it('has no folder, and no counts, when the folder cannot be read now', async () => {
-    let end: (readable: boolean) => void = () => undefined;
-    recordings.scan.mockReturnValue(new Promise((resolve) => (end = resolve)));
+  it('has no folder, and no counts, when the folder cannot be read now, until a scan reads it', async () => {
+    let end: () => void = () => undefined;
+    recordings.scan.mockImplementation(() => new Promise<void>((resolve) => (end = resolve)));
     await open({ mode: 'first' });
     await loaded();
     await answer(0, [['02', 3]]);
     expect(text('anastasimatarion-count-02')).toBe('3');
 
-    end(false);
+    recordings.readable.mockReturnValue(false);
+    end();
     await settle();
     expect(find('anastasimatarion-count-02')).toBeNull();
     expect(find('anastasimatarion-no-folder')).not.toBeNull();
+
+    // Back at once: it is scanned again, and until that ends the page says the same, with no old counts.
+    page.ionViewWillEnter();
+    await settle();
+    expect(recordings.scan).toHaveBeenCalledTimes(2);
+    expect(find('anastasimatarion-no-folder')).not.toBeNull();
+    expect(requests).toHaveLength(1);
+
+    recordings.readable.mockReturnValue(true);
+    end();
+    await settle();
+    expect(find('anastasimatarion-no-folder')).toBeNull();
+    await answer(1, [['02', 4]]);
+    expect(text('anastasimatarion-count-02')).toBe('4');
+  });
+
+  it('keeps what it shows when the folder cannot be checked', async () => {
+    recordings.folder.mockResolvedValueOnce(undefined);
+    await open({ mode: 'first' });
+    await loaded();
+    expect(find('anastasimatarion-no-folder')).toBeNull();
+    expect(recordings.scan).not.toHaveBeenCalled();
+
+    page.ionViewWillEnter();
+    await settle();
+    await answer(0, [['02', 3]]);
+    recordings.folder.mockResolvedValueOnce(undefined);
+    page.ionViewWillEnter();
+    await settle();
+    expect(text('anastasimatarion-count-02')).toBe('3');
+    expect(find('anastasimatarion-no-folder')).toBeNull();
+    expect(recordings.scan).toHaveBeenCalledTimes(1);
+  });
+
+  it('drops the folder of an older look that answers after a newer one', async () => {
+    let late: (folder: string | null) => void = () => undefined;
+    recordings.folder.mockReturnValueOnce(new Promise((resolve) => (late = resolve)));
+    await open({ mode: 'first' });
+    await loaded();
+    page.ionViewWillEnter();
+    await settle();
+    expect(page.recordingsFolder()).toBe(FOLDER);
+
+    late(null);
+    await settle();
+    expect(page.recordingsFolder()).toBe(FOLDER);
   });
 
   it('says the catalog could not be loaded, and shows no hymns', async () => {
@@ -351,6 +400,21 @@ describe('AnastasimatarionPage (native AnastasimatarionActivity, Anastasimatario
     document.dispatchEvent(new Event('visibilitychange'));
     await new Promise((done) => setTimeout(done));
     expect(recordings.folder).toHaveBeenCalledTimes(2);
+  });
+
+  it('waits under another page: the app coming back scans nothing until the page is shown again', async () => {
+    await open();
+    await loaded();
+    expect(recordings.scan).toHaveBeenCalledTimes(1);
+
+    page.ionViewDidLeave();
+    document.dispatchEvent(new Event('visibilitychange'));
+    await settle();
+    expect(recordings.scan).toHaveBeenCalledTimes(1);
+
+    page.ionViewWillEnter();
+    await settle();
+    expect(recordings.scan).toHaveBeenCalledTimes(2);
   });
 
   it('says «Σύντομα» for a hymn, whose page comes in the next PR', async () => {

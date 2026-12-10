@@ -243,6 +243,6 @@ Notes:
 - The native page lists the mode's folders through the document provider on every return and every change of mode. The
   page here counts from the recordings index at once (`HymnRecordings`, `recordingCounts`): the files directly in
   each folder of a hymn, as the native listing. When the page opens, and on every return to it or to the app, it
-  scans the index again (at most once in `REINDEX_THROTTLE_MS`), and counts again when the scan ends.
+  scans the folder again, and counts again when the scan ends.
 - The iPhone's file system keeps an accent apart from its letter (NFD). `recordingCounts` composes each path (NFC)
   before it compares it with the Greek folder names.

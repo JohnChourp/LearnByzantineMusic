@@ -52,7 +52,7 @@ describe('HymnRecordings (native HymnRecordingsRepository)', () => {
     };
     index = {
       version: signal(0),
-      reindex: vi.fn(() => Promise.resolve(null)),
+      reindex: vi.fn(() => Promise.resolve({ readable: true })),
       audioPaths: vi.fn(() =>
         Promise.resolve([
           'elsewhere/c.flac',
@@ -62,6 +62,8 @@ describe('HymnRecordings (native HymnRecordingsRepository)', () => {
       ),
     };
   });
+
+  afterEach(() => vi.restoreAllMocks());
 
   it('counts the recordings of the mode as the last scan saw the folder, without a new scan', async () => {
     const counts = await service().countsForMode(FOLDER, MODE);
@@ -75,6 +77,24 @@ describe('HymnRecordings (native HymnRecordingsRepository)', () => {
     index.audioPaths.mockRejectedValue(new Error('no database'));
     expect((await service().countsForMode(FOLDER, MODE)).size).toBe(0);
     expect(error).toHaveBeenCalled();
+  });
+
+  it('reads the index once for all the modes, and again after a scan has written it or a read has failed', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const hymns = service();
+    await hymns.countsForMode(FOLDER, MODE);
+    expect([...(await hymns.countsForMode(FOLDER, MODE))]).toEqual([['02', 2]]);
+    expect(index.audioPaths).toHaveBeenCalledTimes(1);
+
+    index.version.set(1);
+    index.audioPaths.mockRejectedValueOnce(new Error('no database'));
+    expect((await hymns.countsForMode(FOLDER, MODE)).size).toBe(0);
+    expect([...(await hymns.countsForMode(FOLDER, MODE))]).toEqual([['02', 2]]);
+    expect(index.audioPaths).toHaveBeenCalledTimes(3);
+
+    await hymns.countsForMode('content://tree/other', MODE);
+    expect(index.audioPaths).toHaveBeenLastCalledWith('content://tree/other');
+    expect(index.audioPaths).toHaveBeenCalledTimes(4);
   });
 
   it('has the picked folder, and none in the browser, with none picked, or with one the app can no longer use', async () => {
@@ -92,35 +112,47 @@ describe('HymnRecordings (native HymnRecordingsRepository)', () => {
     expect(recordings.folderUri).not.toHaveBeenCalled();
   });
 
-  it('has no folder when the folder cannot be checked', async () => {
+  it('does not know the folder when it cannot be checked', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const hymns = service();
     recordings.folderUri.mockRejectedValueOnce(new Error('no store'));
-    expect(await hymns.folder()).toBeNull();
+    expect(await hymns.folder()).toBeUndefined();
     recordings.plugin.folderStatus.mockRejectedValueOnce(new Error('no plugin'));
-    expect(await hymns.folder()).toBeNull();
+    expect(await hymns.folder()).toBeUndefined();
     expect(error).toHaveBeenCalledTimes(2);
   });
 
-  it('scans the folder, and says when it cannot be read now', async () => {
+  it('scans the folder every time, however soon, and says when it could not be read', async () => {
     const hymns = service();
-    index.reindex.mockResolvedValueOnce({ readable: true });
-    expect(await hymns.scan(FOLDER)).toBe(true);
-    expect(index.reindex).toHaveBeenCalledWith(FOLDER);
+    expect(hymns.readable(FOLDER)).toBe(true);
+    await hymns.scan(FOLDER);
+    expect(index.reindex.mock.calls).toEqual([[FOLDER, true]]);
+    expect(hymns.readable(FOLDER)).toBe(true);
 
     index.reindex.mockResolvedValueOnce({ readable: false });
-    expect(await hymns.scan(FOLDER)).toBe(false);
+    await hymns.scan(FOLDER);
+    expect(hymns.readable(FOLDER)).toBe(false);
+    expect(hymns.readable('content://tree/other')).toBe(true);
 
-    // Skipped by the throttle: the last scan stands.
-    index.reindex.mockResolvedValueOnce(null);
-    expect(await hymns.scan(FOLDER)).toBe(true);
+    await hymns.scan(FOLDER);
+    expect(hymns.readable(FOLDER)).toBe(true);
+    expect(index.reindex).toHaveBeenCalledTimes(3);
   });
 
-  it('keeps the folder when the scan fails for another reason', async () => {
+  it('keeps the answer of the scan before one that fails for another reason', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    index.reindex.mockRejectedValue(new Error('write failed'));
-    expect(await service().scan(FOLDER)).toBe(true);
-    expect(error).toHaveBeenCalled();
+    const hymns = service();
+    index.reindex.mockRejectedValueOnce(new Error('write failed'));
+    await hymns.scan(FOLDER);
+    expect(error).toHaveBeenCalledTimes(1);
+    expect(hymns.readable(FOLDER)).toBe(true);
+
+    index.reindex.mockResolvedValueOnce({ readable: false });
+    await hymns.scan(FOLDER);
+    index.reindex.mockRejectedValueOnce(new Error('write failed'));
+    await hymns.scan(FOLDER);
+    expect(error).toHaveBeenCalledTimes(2);
+    expect(hymns.readable(FOLDER)).toBe(false);
   });
 
   it('tells when a scan has written the index', () => {

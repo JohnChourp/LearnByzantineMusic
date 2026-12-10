@@ -16,7 +16,7 @@ async function start(page: Page, path: string): Promise<void> {
   await page.goto(path);
 }
 
-/** The left and right edges of [testId]'s box and of the row of modes, once the row has stopped scrolling. */
+/** Whether the chip [testId] is wholly in view on the row of modes, as the row is now: it may still be scrolling. */
 async function chipInRow(page: Page, testId: string): Promise<boolean> {
   return page.getByTestId(testId).evaluate((chip) => {
     const row = chip.parentElement!.getBoundingClientRect();

@@ -1,14 +1,19 @@
 // «Αναστασιματάριο» (`AnastasimatarionScreen.kt`), 1 dp as 1 CSS px. The page, its hero, its cards and its chips are
 // the lesson pages' (`src/theme/lesson-parts.scss`).
 
-// The native list: the hero, then 14 dp between items, 28 dp at the end; the picker and the cards 16 dp in.
+// The native list: the hero, then 14 dp between items, 28 dp at the end; the picker and the cards 16 dp in. The
+// picker keeps its 16 dp inside: it fades in as a layer, and on the iPhone a layer cuts what its letters draw before
+// its edge, as the accent of «Ήχος».
 .column {
   display: flex;
   flex-direction: column;
   gap: 14px;
   padding: 14px 0 calc(28px + var(--ion-safe-area-bottom, 0px));
 
-  > .modes,
+  > .modes {
+    padding-inline: 16px;
+  }
+
   > .lesson-card {
     margin-inline: 16px;
   }

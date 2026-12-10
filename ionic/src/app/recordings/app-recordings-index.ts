@@ -100,6 +100,7 @@ export class AppRecordingsIndex {
   private running: Promise<unknown> = Promise.resolve();
   private queued: Promise<IndexOutcome> | null = null;
   private queuedRoot = '';
+  private lastRoot = '';
   private lastStartAt = Number.NEGATIVE_INFINITY;
   private lastEndAt = Number.NEGATIVE_INFINITY;
 
@@ -118,13 +119,13 @@ export class AppRecordingsIndex {
   }
 
   /**
-   * Scans [rootUri] into the index. Null when skipped: a scan started or ended less than [REINDEX_THROTTLE_MS]
-   * ago and [force] is false. Rejects only if the scan or the write failed; the table is then as it was. An ask joins
+   * Scans [rootUri] into the index. Null when skipped: the last scan was of the same folder, it started or ended less
+   * than [REINDEX_THROTTLE_MS] ago and [force] is false. Rejects only if the scan or the write failed; the table is then as it was. An ask joins
    * the queued scan only when it is of the same folder, so it never gets another folder's outcome.
    */
   reindex(rootUri: string, force = false): Promise<IndexOutcome | null> {
     const since = this.now() - Math.max(this.lastStartAt, this.lastEndAt);
-    if (!force && since < REINDEX_THROTTLE_MS) return Promise.resolve(null);
+    if (!force && rootUri === this.lastRoot && since < REINDEX_THROTTLE_MS) return Promise.resolve(null);
     if (this.queued && this.queuedRoot === rootUri) return this.queued;
     this.queuedRoot = rootUri;
     this.indexing.set(true);
@@ -132,6 +133,7 @@ export class AppRecordingsIndex {
       .catch(() => undefined)
       .then(async () => {
         if (this.queued === run) this.queued = null;
+        this.lastRoot = rootUri;
         this.lastStartAt = this.now();
         try {
           return await this.scanOnce(rootUri);

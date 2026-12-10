@@ -21,39 +21,63 @@ export class HymnRecordings {
   /** Rises after each scan that wrote the index: counts read before it may be out of date. */
   readonly version: Signal<number> = this.index.version.asReadonly();
 
-  /** `rootFolder()`: the picked folder, or null with none or one the app can no longer use. The browser has none. */
-  async folder(): Promise<string | null> {
+  /** The folder the last scan could not read. */
+  private unreadable: string | null = null;
+  /** The paths last read from the index, for the next mode: read again once a scan has written it. */
+  private paths: { folder: string; version: number; read: Promise<readonly string[]> } | null = null;
+
+  /**
+   * `rootFolder()`: the picked folder, or null with none or one the app can no longer use. The browser has none.
+   * Undefined when it could not be checked: there may well be one.
+   */
+  async folder(): Promise<string | null | undefined> {
     if (!this.recordings.available) return null;
     try {
       const uri = await this.recordings.folderUri();
       return uri !== null && (await this.recordings.plugin.folderStatus()).usable ? uri : null;
     } catch (error) {
       console.error('The recordings folder could not be checked.', error);
-      return null;
+      return undefined;
     }
   }
 
+  /** False for a folder the last scan could not read, until a scan reads it. */
+  readable(folder: string): boolean {
+    return folder !== this.unreadable;
+  }
+
   /**
-   * Scans [folder] again, at most once in `REINDEX_THROTTLE_MS`. False when the folder cannot be read now; a scan
-   * that fails for another reason leaves the index, and so the counts, as they were.
+   * Scans [folder] again, every time, as the native app lists it every time; [readable] then has its answer. A scan
+   * that fails for another reason leaves that answer and the index, and so the counts, as they were.
    */
-  async scan(folder: string): Promise<boolean> {
+  async scan(folder: string): Promise<void> {
     try {
-      const outcome = await this.index.reindex(folder);
-      return outcome === null || outcome.readable;
+      const outcome = await this.index.reindex(folder, true);
+      if (outcome !== null) this.unreadable = outcome.readable ? null : folder;
     } catch (error) {
       console.error('The recordings folder could not be scanned.', error);
-      return true;
     }
   }
 
   /** `countsForMode`: recordings per hymn code, as the last scan saw [folder]; hymns with none are left out. */
   async countsForMode(folder: string, mode: HymnMode): Promise<ReadonlyMap<string, number>> {
     try {
-      return recordingCounts(mode, await this.index.audioPaths(folder));
+      return recordingCounts(mode, await this.audioPaths(folder));
     } catch (error) {
       console.error('The recordings of the hymns could not be counted.', error);
       return new Map();
     }
+  }
+
+  private audioPaths(folder: string): Promise<readonly string[]> {
+    const version = this.version();
+    if (this.paths?.folder === folder && this.paths.version === version) return this.paths.read;
+    const paths = { folder, version, read: this.index.audioPaths(folder) };
+    this.paths = paths;
+    // A failed read is tried again by the next mode.
+    paths.read.catch(() => {
+      if (this.paths === paths) this.paths = null;
+    });
+    return paths.read;
   }
 }
