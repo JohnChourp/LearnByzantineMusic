@@ -28,6 +28,7 @@ function setUp() {
     }),
     getState: vi.fn(() => new Promise<RecorderState>((resolve) => (resolveState = resolve))),
     folderStatus: vi.fn(async () => ({ uri: 'content://tree/root', usable: true })),
+    openFolder: vi.fn(async () => ({ opened: true })),
     start: vi.fn(async () => ({ started: true, foregroundService: true })),
     stop: vi.fn(async () => ({ stopping: true })),
     discard: vi.fn(async () => ({ discarded: true })),
@@ -97,6 +98,7 @@ function setUp() {
     page,
     plugin,
     player,
+    dialogs,
     removed,
     nav,
     alerts,
@@ -227,6 +229,29 @@ describe('RecordingsPage', () => {
     rig.page.ionViewWillLeave();
     expect(rig.player.suspend).toHaveBeenCalled();
     rig.page.ngOnDestroy();
+  });
+
+  it('opens the folder in another app, and says so when none took it or no folder is ready, as natively', async () => {
+    const rig = setUp();
+    rig.page.folderInfo.set({ uri: 'content://tree/root', usable: true });
+    await rig.page.openFolder();
+    expect(rig.plugin.openFolder).toHaveBeenCalledWith({ title: 'recordings_open_folder_with' });
+    expect(rig.dialogs.toast).not.toHaveBeenCalled();
+
+    rig.plugin.openFolder.mockResolvedValueOnce({ opened: false });
+    await rig.page.openFolder();
+    expect(rig.page.status()).toEqual({ key: 'recordings_open_folder_no_app', args: [] });
+    expect(rig.dialogs.toast).toHaveBeenLastCalledWith('recordings_open_folder_no_app');
+
+    rig.plugin.openFolder.mockRejectedValueOnce(new Error('no activity'));
+    await rig.page.openFolder();
+    expect(rig.dialogs.toast).toHaveBeenCalledTimes(2);
+
+    rig.page.folderInfo.set({ usable: false });
+    await rig.page.openFolder();
+    expect(rig.plugin.openFolder).toHaveBeenCalledTimes(3);
+    expect(rig.page.status()).toEqual({ key: 'recordings_select_folder_first', args: [] });
+    expect(rig.dialogs.toast).toHaveBeenLastCalledWith('recordings_select_folder_first');
   });
 
   it('plays a recent recording of mine in the player', () => {

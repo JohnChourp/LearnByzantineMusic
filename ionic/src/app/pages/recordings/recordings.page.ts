@@ -258,6 +258,24 @@ export class RecordingsPage implements OnInit, OnDestroy {
     }
   }
 
+  /** «Άνοιγμα φακέλου»: the folder in another app, or a message when none opened it, as natively. */
+  async openFolder(): Promise<void> {
+    if (!this.folderInfo()?.usable) {
+      this.say('recordings_select_folder_first');
+      await this.dialogs.toast('recordings_select_folder_first');
+      return;
+    }
+    const opened = await this.recordings.plugin
+      .openFolder({ title: this.transloco.translate('recordings_open_folder_with') })
+      .then(
+        (answer) => answer.opened,
+        () => false,
+      );
+    if (opened) return;
+    this.say('recordings_open_folder_no_app');
+    await this.dialogs.toast('recordings_open_folder_no_app');
+  }
+
   async chooseFormat(name: RecordingFormatName): Promise<void> {
     this.format.set(name);
     await this.recordings.setFormat(name);

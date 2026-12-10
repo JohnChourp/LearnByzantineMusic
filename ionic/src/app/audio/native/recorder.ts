@@ -74,6 +74,12 @@ export interface RecorderPlugin {
   pickFolder(): Promise<FolderInfo & { cancelled: boolean }>;
   /** The folder stored in `lbm_device`, as a save would find it now. */
   folderStatus(): Promise<FolderInfo>;
+  /**
+   * «Άνοιγμα φακέλου»: the stored folder in another app, as natively (Android: a chooser over the folder, then the
+   * system picker opened at it), or the Files app at it on the iPhone. [title] is Android's chooser title. False when
+   * no folder is stored or nothing opened it.
+   */
+  openFolder(options: { title: string }): Promise<{ opened: boolean }>;
   takeFinishedSaves(): Promise<{ entries: FinishedSave[] }>;
   ackFinishedSaves(options: { ids: string[] }): Promise<void>;
   addListener(event: 'state', listener: (state: RecorderState) => void): Promise<PluginListenerHandle>;

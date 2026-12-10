@@ -200,6 +200,23 @@ class RecorderPlugin : Plugin(), RecordingSessions.Listener {
         call.resolve(if (uri == null) JSObject().put("usable", false) else folderInfo(uri))
     }
 
+    /**
+     * «Άνοιγμα φακέλου»: the stored folder in another app, as natively ([FolderOpener]); [title] is the chooser's.
+     * Resolves `{ opened }`, false when no folder is stored or nothing could start.
+     */
+    @PluginMethod
+    fun openFolder(call: PluginCall) {
+        val uri = RecorderAndroid.folderUri(context)
+        if (uri == null) {
+            call.resolve(JSObject().put("opened", false))
+            return
+        }
+        val title = call.getString("title") ?: ""
+        activity.runOnUiThread {
+            call.resolve(JSObject().put("opened", FolderOpener.open(activity, uri, title)))
+        }
+    }
+
     @PluginMethod
     fun takeFinishedSaves(call: PluginCall) {
         val entries = JSArray()
