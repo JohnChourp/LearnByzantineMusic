@@ -58,6 +58,7 @@
     [value]="dragPosition() ?? state.positionMs"
     [disabled]="!enabled || state.durationMs <= 0"
     [attr.aria-label]="'recordings_player_title' | transloco"
+    [appRangeValueText]="clock(dragPosition() ?? state.positionMs) + ' / ' + clock(state.durationMs)"
     (ionKnobMoveStart)="onKnobStart('position')"
     (ionInput)="onInput('position', $event)"
     (ionChange)="onChange('position', $event)"
@@ -98,8 +99,7 @@
     <span class="value__number" data-testid="player-speed-value">{{ speedLabel(speed) }}</span>
   </div>
   <ion-range
-    class="lbm-slider slider slider--steps"
-    [style.--steps]="(maxSpeed - minSpeed) * speedSteps"
+    class="lbm-slider lbm-slider--steps slider slider--steps slider--speed"
     data-testid="player-speed"
     [min]="minSpeed * speedSteps"
     [max]="maxSpeed * speedSteps"
@@ -122,8 +122,7 @@
     <span class="value__number" data-testid="player-shift-value">{{ shiftLabel(shift) }}</span>
   </div>
   <ion-range
-    class="lbm-slider slider slider--steps"
-    [style.--steps]="maxShift - minShift"
+    class="lbm-slider lbm-slider--steps slider slider--steps slider--shift"
     data-testid="player-shift"
     [min]="minShift"
     [max]="maxShift"
@@ -133,6 +132,11 @@
     [value]="shift"
     [disabled]="!enabled"
     [attr.aria-label]="'recordings_player_shift' | transloco"
+    [appRangeValueText]="
+      shift === 0
+        ? ('eight_modes_base_shift_default_value' | transloco)
+        : ('eight_modes_base_shift_value_template' | transloco: { args: [shift] })
+    "
     (ionKnobMoveStart)="onKnobStart('shift')"
     (ionInput)="onInput('shift', $event)"
     (ionChange)="onChange('shift', $event)"

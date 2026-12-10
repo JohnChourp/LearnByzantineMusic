@@ -122,41 +122,55 @@ p {
   }
 }
 
-// A dot on each of the `--steps` steps and on both ends, as Material 3 places them: from 8 px inside the track's start
-// to 8 px inside its end, while the thumb goes all the way. Ionic's own ticks reach the edges, so they are
-// off. The dots repeat past the ends, where the first layers of each part hide them. They hide too the dot
-// that the thumb's gap would cut in half when the thumb is at that end.
+// A dot on each of [$steps] steps and on both ends of a line as wide as the picture. Drawn, and not a repeated
+// background: the browsers round its tile to whole pixels, and over 72 of them the last dots miss their place. The two
+// end dots are drawn by half: the picture ends at their middle.
+@function dots($steps) {
+  @return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cline x2='100%25' y1='2' y2='2' pathLength='#{$steps}' stroke='red' stroke-width='4' stroke-linecap='round' stroke-dasharray='0 1'/%3E%3C/svg%3E");
+}
+
+// The shared `lbm-slider--steps`, with the dots as Material 3 places them: from 8 px inside the track's start to 8 px
+// inside its end, while the thumb goes all the way. Ionic's own ticks reach the edges, so they are off. The dot at the
+// end where the thumb is stays out: the thumb's gap would cut it in half.
 .slider--steps {
   --dot: var(--lbm-brown);
   --dot-active: var(--lbm-m3-secondary-container);
-  --active: var(--lbm-brown);
 
   container-type: inline-size;
 
-  &::part(bar) {
-    background:
-      linear-gradient(var(--bar-background) 0 0) left / 10px 100% no-repeat,
-      linear-gradient(var(--bar-background) 0 0) right / 6px 100% no-repeat,
-      radial-gradient(circle at 2px 50%, var(--dot) 2px, transparent 2.2px) 6px 0 / calc((100% - 16px) / var(--steps))
-        100% repeat-x,
-      var(--bar-background);
+  // Both lay the dots on the whole track, 100cqi: the active part's own width is only what is filled.
+  &::part(bar)::before,
+  &::part(bar-active)::before {
+    position: absolute;
+    inset: 6px 10px 6px 0;
+    background: var(--dot-active);
+    content: '';
+    mask:
+      radial-gradient(circle at var(--end, 8px), #000 1.8px, transparent 2.2px),
+      var(--dots) var(--start, 8px) 0 / calc(100cqi - 16px) no-repeat;
   }
 
-  // Its own width is only the part that is filled: the track's is the slider's.
-  &::part(bar-active) {
-    background:
-      linear-gradient(var(--active) 0 0) left / 6px 100% no-repeat,
-      linear-gradient(var(--active) 0 0) right / 10px 100% no-repeat,
-      radial-gradient(circle at 2px 50%, var(--dot-active) 2px, transparent 2.2px) 6px 0 /
-        calc((100cqi - 16px) / var(--steps)) 100% repeat-x,
-      var(--active);
+  &::part(bar)::before {
+    --start: -2px;
+    --end: calc(100% - 8px);
+
+    inset-inline: 10px 0;
+    background: var(--dot);
   }
 
   &.range-disabled {
     --dot: color-mix(in srgb, var(--lbm-text-primary) 38%, transparent);
     --dot-active: color-mix(in srgb, var(--lbm-text-primary) 12%, transparent);
-    --active: color-mix(in srgb, var(--lbm-text-primary) 38%, var(--lbm-surface));
   }
+}
+
+// One step for each 0.05× from ½× to 1×, and for each μόριο of «Μεταφορά βάσης».
+.slider--speed {
+  --dots: #{dots(10)};
+}
+
+.slider--shift {
+  --dots: #{dots(72)};
 }
 
 .loop {
@@ -237,6 +251,10 @@ p {
   font-weight: 600;
 }
 
+// Beside «Επαναφορά» it takes what is left of the row, in two lines on a narrow screen.
 .footer__external {
+  flex: 0 1 auto;
+  min-width: 0;
   margin-inline-start: auto;
+  text-align: start;
 }
