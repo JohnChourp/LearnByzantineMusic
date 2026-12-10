@@ -258,6 +258,32 @@ export class RecordingsPage implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * «Άνοιγμα φακέλου»: the folder in another app, or a message when none opened it, as natively. A folder that went
+   * away since the page last looked asks for a folder again, not for another app.
+   */
+  async openFolder(): Promise<void> {
+    if (!this.folderInfo()?.usable) {
+      await this.tell('recordings_select_folder_first');
+      return;
+    }
+    const opened = await this.recordings.plugin
+      .openFolder({ title: this.transloco.translate('recordings_open_folder_with') })
+      .then(
+        (answer) => answer.opened,
+        () => false,
+      );
+    if (opened) return;
+    await this.refreshFolder();
+    await this.tell(this.folderInfo()?.usable ? 'recordings_open_folder_no_app' : 'recordings_select_folder_first');
+  }
+
+  /** The status line and a toast, for what a tap could not do. */
+  private async tell(key: string): Promise<void> {
+    this.say(key);
+    await this.dialogs.toast(key);
+  }
+
   async chooseFormat(name: RecordingFormatName): Promise<void> {
     this.format.set(name);
     await this.recordings.setFormat(name);

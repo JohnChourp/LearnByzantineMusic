@@ -129,6 +129,14 @@ struct RecordingFileOps {
         return path == base || path.hasPrefix(base.hasSuffix("/") ? base : base + "/")
     }
 
+    /// «Άνοιγμα φακέλου» on the iPhone: the Files app's address for [folder], `shareddocuments://` and its path, as
+    /// written in its file URL. Nil for a URL that is not a file.
+    static func filesAppURL(for folder: URL) -> URL? {
+        guard folder.isFileURL, var parts = URLComponents(url: folder, resolvingAgainstBaseURL: false) else { return nil }
+        parts.scheme = "shareddocuments"
+        return parts.url
+    }
+
     static func sanitizeName(_ raw: String) -> String {
         raw.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: "/", with: "_")
     }

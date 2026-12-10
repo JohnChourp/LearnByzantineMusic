@@ -32,6 +32,15 @@
       <ion-icon slot="start" name="folder-open"></ion-icon>
       {{ 'recordings_change_folder' | transloco }}
     </ion-button>
+    <ion-button
+      fill="outline"
+      data-testid="recordings-open-folder"
+      [disabled]="!folderInfo()?.usable"
+      (click)="openFolder()"
+    >
+      <ion-icon slot="start" name="folder-open"></ion-icon>
+      {{ 'recordings_open_folder' | transloco }}
+    </ion-button>
     <ion-select
       data-testid="recordings-format"
       interface="popover"

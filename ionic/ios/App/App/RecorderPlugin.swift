@@ -19,7 +19,7 @@ public class RecorderPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelega
     public let jsName = "Recorder"
     public let pluginMethods: [CAPPluginMethod] = [
         "getState", "start", "pause", "resume", "stop", "discard", "savePending", "deletePending", "pickFolder",
-        "folderStatus", "takeFinishedSaves", "ackFinishedSaves",
+        "folderStatus", "openFolder", "takeFinishedSaves", "ackFinishedSaves",
     ].map { CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise) }
 
     private var session: RecorderSession { RecorderSessions.shared }
@@ -137,6 +137,22 @@ public class RecorderPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelega
             return
         }
         call.resolve(FolderBookmarks.info(uri: uri))
+    }
+
+    /// «Άνοιγμα φακέλου»: Android opens the folder in another app; the iPhone opens Files at it. Resolves `{ opened }`,
+    /// false when no folder is stored, it is no longer usable (as `folderStatus` judges it: the page then asks for a
+    /// folder) or Files did not open.
+    @objc func openFolder(_ call: CAPPluginCall) {
+        guard let uri = RecorderSessions.folderUri(),
+              FolderBookmarks.info(uri: uri)["usable"] as? Bool == true,
+              let target = FolderBookmarks.withAccess(uri: uri, { $0.flatMap(RecordingFileOps.filesAppURL(for:)) })
+        else {
+            call.resolve(["opened": false])
+            return
+        }
+        DispatchQueue.main.async {
+            UIApplication.shared.open(target, options: [:]) { opened in call.resolve(["opened": opened]) }
+        }
     }
 
     @objc func takeFinishedSaves(_ call: CAPPluginCall) {

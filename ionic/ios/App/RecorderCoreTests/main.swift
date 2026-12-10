@@ -405,6 +405,14 @@ do { // The cached copy for the player, opening and sharing (PR 4a).
     check(ops.cachedCopy(of: root.appendingPathComponent("gone.flac"), in: caches, folder: "open") == nil, "a gone file has no copy")
 }
 
+do { // «Άνοιγμα φακέλου»: the Files app at the picked folder.
+    let folder = URL(fileURLWithPath: "/private/var/mobile/Ηχογραφήσεις μου", isDirectory: true)
+    check(RecordingFileOps.filesAppURL(for: folder)?.absoluteString
+          == "shareddocuments://" + folder.absoluteString.dropFirst("file://".count),
+          "the Files address is the folder's own path, encoded as in its file URL")
+    check(RecordingFileOps.filesAppURL(for: URL(string: "https://example.com/folder")!) == nil, "only a file URL has one")
+}
+
 do { // The analysis's decoded WAV and its cache (PR 4b).
     let header = RecordingFileOps.monoWavHeader(sampleRate: 22_050, samples: 1_000)
     func u32(_ at: Int) -> UInt32 { header[at..<at + 4].enumerated().reduce(0) { $0 | UInt32($1.element) << (8 * $1.offset) } }
