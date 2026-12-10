@@ -168,6 +168,30 @@ export function audioPathsQuery(rootUri: string): SqlQuery {
   };
 }
 
+/** A folder or a recording, as the index lists it. */
+export interface IndexedItem {
+  readonly uri: string;
+  readonly name: string;
+  readonly relativePath: string;
+  readonly isDirectory: boolean;
+  readonly mimeType: string | null;
+  /** Its last change, in milliseconds; 0 when the folder does not say. */
+  readonly updatedTs: number;
+}
+
+/**
+ * Every folder and recording of [rootUri] in the order the scan saw them, which is the order the folder lists them
+ * in: a scan writes all its rows anew, one after another.
+ */
+export function itemsQuery(rootUri: string): SqlQuery {
+  return {
+    statement:
+      'SELECT docUri, relativePath, name, isDirectory, mimeType, updatedTs FROM recordings_index ' +
+      'WHERE rootUri = ? ORDER BY rowid',
+    values: [rootUri],
+  };
+}
+
 /** The recordings below the folder at [folderPath], at any depth, for the list of own recordings to follow it. */
 export function audioUnderPathQuery(rootUri: string, folderPath: string): SqlQuery {
   const prefix = `${folderPath}/`;

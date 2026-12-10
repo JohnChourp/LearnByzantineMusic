@@ -238,11 +238,14 @@ Notes:
   too: `sanitizeFolderName` follows both, and the fixture's Unicode spaces and C1 controls prove it. On an Android
   device the same classes take Unicode (checked on API 35); the catalog's tests keep every incipit free of the
   characters where the two differ, so every hymn's folder has the same name in both apps.
+- A hymn's recordings (`hymnFolderContents`) have no fixture: the native `HymnRecordingsRepository` reads them through
+  Android's document provider and has no test. They are the rules of `HymnFolders`, which the fixture covers, over the
+  recordings index in the order the folder lists its entries.
 - The parser throws where the native `getString` reads a number or a boolean as text; the catalog's tests keep every
   key, code and incipit text.
 - The native page lists the mode's folders through the document provider on every return and every change of mode. The
   page here counts from the recordings index at once (`HymnRecordings`, `recordingCounts`): the files directly in
-  each folder of a hymn, as the native listing. When the page opens, and on every return to it or to the app, it
-  scans the folder again, and counts again when the scan ends.
+  each folder of a hymn, as the native listing. When the page opens, on every return to it or to the app, and when a
+  recording's saving ends while it is shown, it scans the folder again, and counts again when the scan ends.
 - The iPhone's file system keeps an accent apart from its letter (NFD). `recordingCounts` composes each path (NFC)
   before it compares it with the Greek folder names.

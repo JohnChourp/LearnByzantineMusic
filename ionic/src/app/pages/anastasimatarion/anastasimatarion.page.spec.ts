@@ -8,7 +8,6 @@ import { firstValueFrom } from 'rxjs';
 
 import { AnastasimatarionCatalog } from '../../anastasimatarion/anastasimatarion-catalog';
 import { HymnRecordings } from '../../anastasimatarion/hymn-recordings';
-import { ComingSoon } from '../../coming-soon';
 import { provideAppTransloco } from '../../i18n/transloco';
 import {
   ANASTASIMATARION_ASSET_NAME,
@@ -29,11 +28,16 @@ const FOLDER = 'content://tree/root';
 describe('AnastasimatarionPage (native AnastasimatarionActivity, AnastasimatarionScreen)', () => {
   let fixture: ComponentFixture<AnastasimatarionPage>;
   let page: AnastasimatarionPage;
-  let comingSoon: { show: ReturnType<typeof vi.fn> };
+  let nav: {
+    back: ReturnType<typeof vi.fn>;
+    navigateRoot: ReturnType<typeof vi.fn>;
+    navigateForward: ReturnType<typeof vi.fn>;
+  };
   /** Each count request, answered by [answer]. */
-  let requests: { folder: string; mode: string; answer: (counts: ReadonlyMap<string, number>) => void }[];
+  let requests: { folder: string; mode: string; answer: (counts: ReadonlyMap<string, number> | undefined) => void }[];
   let recordings: {
     version: WritableSignal<number>;
+    saves: WritableSignal<number>;
     folder: ReturnType<typeof vi.fn<() => Promise<string | null | undefined>>>;
     readable: ReturnType<typeof vi.fn<(folder: string) => boolean>>;
     scan: ReturnType<typeof vi.fn<(folder: string) => Promise<void>>>;
@@ -46,6 +50,7 @@ describe('AnastasimatarionPage (native AnastasimatarionActivity, Anastasimatario
     vi.setSystemTime(new Date(2026, 8, 23, 18, 0));
     recordings = {
       version: signal(0),
+      saves: signal(0),
       folder: vi.fn(() => Promise.resolve(FOLDER)),
       readable: vi.fn(() => true),
       scan: vi.fn(() => Promise.resolve()),
@@ -58,20 +63,21 @@ describe('AnastasimatarionPage (native AnastasimatarionActivity, Anastasimatario
 
   /** Opens the page as the given route opens it, while the catalog is still being read. */
   async function open(params: { mode?: string } = {}): Promise<void> {
-    comingSoon = { show: vi.fn(() => Promise.resolve()) };
+    nav = { back: vi.fn(), navigateRoot: vi.fn(), navigateForward: vi.fn() };
     requests = [];
     TestBed.configureTestingModule({
       imports: [AnastasimatarionPage],
       providers: [
         provideAppTransloco(),
-        { provide: NavController, useValue: { back: vi.fn(), navigateRoot: vi.fn() } },
-        { provide: ComingSoon, useValue: comingSoon },
+        { provide: NavController, useValue: nav },
         {
           provide: HymnRecordings,
           useValue: {
             ...recordings,
             countsForMode: (folder: string, mode: HymnMode) =>
-              new Promise<ReadonlyMap<string, number>>((answer) => requests.push({ folder, mode: mode.key, answer })),
+              new Promise<ReadonlyMap<string, number> | undefined>((answer) =>
+                requests.push({ folder, mode: mode.key, answer }),
+              ),
           },
         },
       ],
@@ -87,9 +93,14 @@ describe('AnastasimatarionPage (native AnastasimatarionActivity, Anastasimatario
     fixture = TestBed.createComponent(AnastasimatarionPage);
     page = fixture.componentInstance;
     if (params.mode !== undefined) fixture.componentRef.setInput('mode', params.mode);
-    // Ionic calls it each time the page is shown, the first one too.
-    page.ionViewWillEnter();
+    show();
     await settle();
+  }
+
+  /** Ionic calls both each time the page is shown, the first one too. */
+  function show(): void {
+    page.ionViewWillEnter();
+    page.ionViewDidEnter();
   }
 
   /** The reads are not tasks Angular waits for: a macrotask lets them finish. */
@@ -103,8 +114,8 @@ describe('AnastasimatarionPage (native AnastasimatarionActivity, Anastasimatario
     await settle();
   }
 
-  async function answer(index: number, counts: [string, number][]): Promise<void> {
-    requests[index].answer(new Map(counts));
+  async function answer(index: number, counts: [string, number][] | undefined): Promise<void> {
+    requests[index].answer(counts && new Map(counts));
     await settle();
   }
 
@@ -259,7 +270,7 @@ describe('AnastasimatarionPage (native AnastasimatarionActivity, Anastasimatario
     await settle();
     expect(recordings.scan.mock.calls).toEqual([[FOLDER]]);
 
-    page.ionViewWillEnter();
+    show();
     await settle();
     expect(recordings.scan.mock.calls).toEqual([[FOLDER], [FOLDER]]);
   });
@@ -276,7 +287,7 @@ describe('AnastasimatarionPage (native AnastasimatarionActivity, Anastasimatario
 
     // A folder chosen on «Ηχογραφήσεις», then back here.
     recordings.folder.mockResolvedValue(FOLDER);
-    page.ionViewWillEnter();
+    show();
     await settle();
     expect(find('anastasimatarion-no-folder')).toBeNull();
     expect(requests).toHaveLength(1);
@@ -312,7 +323,7 @@ describe('AnastasimatarionPage (native AnastasimatarionActivity, Anastasimatario
     expect(find('anastasimatarion-no-folder')).not.toBeNull();
 
     // Back at once: it is scanned again, and until that ends the page says the same, with no old counts.
-    page.ionViewWillEnter();
+    show();
     await settle();
     expect(recordings.scan).toHaveBeenCalledTimes(2);
     expect(find('anastasimatarion-no-folder')).not.toBeNull();
@@ -333,11 +344,11 @@ describe('AnastasimatarionPage (native AnastasimatarionActivity, Anastasimatario
     expect(find('anastasimatarion-no-folder')).toBeNull();
     expect(recordings.scan).not.toHaveBeenCalled();
 
-    page.ionViewWillEnter();
+    show();
     await settle();
     await answer(0, [['02', 3]]);
     recordings.folder.mockResolvedValueOnce(undefined);
-    page.ionViewWillEnter();
+    show();
     await settle();
     expect(text('anastasimatarion-count-02')).toBe('3');
     expect(find('anastasimatarion-no-folder')).toBeNull();
@@ -349,7 +360,7 @@ describe('AnastasimatarionPage (native AnastasimatarionActivity, Anastasimatario
     recordings.folder.mockReturnValueOnce(new Promise((resolve) => (late = resolve)));
     await open({ mode: 'first' });
     await loaded();
-    page.ionViewWillEnter();
+    show();
     await settle();
     expect(page.recordingsFolder()).toBe(FOLDER);
 
@@ -375,7 +386,7 @@ describe('AnastasimatarionPage (native AnastasimatarionActivity, Anastasimatario
     expect(text('anastasimatarion-week-mode')).toBe('Ήχος της εβδομάδας: Βαρύς');
 
     vi.setSystemTime(new Date(2026, 8, 26, 13, 0));
-    page.ionViewWillEnter();
+    show();
     fixture.detectChanges();
     expect(text('anastasimatarion-week-mode')).toBe('Από τον εσπερινό απόψε: Πλάγιος του Δ’');
     expect(pressedModes()).toEqual(['first']);
@@ -412,15 +423,56 @@ describe('AnastasimatarionPage (native AnastasimatarionActivity, Anastasimatario
     await settle();
     expect(recordings.scan).toHaveBeenCalledTimes(1);
 
-    page.ionViewWillEnter();
+    show();
     await settle();
     expect(recordings.scan).toHaveBeenCalledTimes(2);
   });
 
-  it('says «Σύντομα» for a hymn, whose page comes in the next PR', async () => {
+  it('waits under another page too after a swipe back to it that was let go of', async () => {
     await open();
     await loaded();
+    page.ionViewDidLeave();
+    // The swipe begins: the page is about to be shown, and never is.
+    page.ionViewWillEnter();
+    await settle();
+    expect(recordings.scan).toHaveBeenCalledTimes(2);
+
+    document.dispatchEvent(new Event('visibilitychange'));
+    await settle();
+    expect(recordings.scan).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the counts when they cannot be read again, and drops them with their folder', async () => {
+    await open({ mode: 'first' });
+    await loaded();
+    await answer(0, [['02', 3]]);
+    await scanEnds();
+    await answer(1, undefined);
+    expect(text('anastasimatarion-count-02')).toBe('3');
+
+    recordings.folder.mockResolvedValue('content://tree/other');
+    show();
+    await settle();
+    await answer(2, undefined);
+    expect(requests[2].folder).toBe('content://tree/other');
+    expect(find('anastasimatarion-count-02')).toBeNull();
+  });
+
+  it('scans again for a recording whose saving ends while the page is shown', async () => {
+    await open();
+    await loaded();
+    recordings.saves.set(1);
+    await settle();
+    await settle();
+    expect(recordings.scan).toHaveBeenCalledTimes(2);
+  });
+
+  it('opens a hymn’s page, by its mode and code', async () => {
+    await open({ mode: 'third' });
+    await loaded();
     press('anastasimatarion-hymn-01');
-    expect(comingSoon.show).toHaveBeenCalledTimes(1);
+    expect(nav.navigateForward).toHaveBeenCalledWith('/anastasimatarion/hymn', {
+      queryParams: { mode: 'third', code: '01' },
+    });
   });
 });

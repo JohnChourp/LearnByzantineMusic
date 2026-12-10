@@ -18,6 +18,7 @@ import {
   selectToday,
 } from '../../calendar/calendar-screen';
 import { LessonHeroComponent } from '../../lessons/lesson-hero.component';
+import { modeKeyOf } from '../../logic/anastasimatarion/week-mode';
 import type { CalendarCelebration, CalendarRepository } from '../../logic/calendar/celebrations';
 import { resolveTone } from '../../logic/calendar/liturgical-tone';
 import { type LocalDate, type YearMonth, formatLocalDate, localDate } from '../../logic/calendar/local-date';
@@ -126,7 +127,7 @@ export class CalendarPage {
   readonly weekStart = computed(() => this.formats().shortDate(this.tone().weekStart));
   readonly weekEnd = computed(() => this.formats().shortDate(this.tone().weekEnd));
   /** The mode «Αναστάσιμα του ήχου» opens; null in a week with no tone, and then there is no button. */
-  readonly anastasimatarionModeKey = computed(() => this.tone().mode?.key ?? null);
+  readonly anastasimatarionModeKey = computed(() => modeKeyOf(this.tone()));
 
   readonly selectedDateLabel = computed(() => this.formats().fullDate(this.selection().date));
   private readonly celebrations = computed<CelebrationView[]>(() => {

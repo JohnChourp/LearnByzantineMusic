@@ -18,6 +18,7 @@ import {
 import {
   type FolderPageRequest,
   type IndexRow,
+  type IndexedItem,
   type ManagerListItem,
   type MoveTargetFolder,
   type SqlQuery,
@@ -27,6 +28,7 @@ import {
   folderPageQuery,
   indexRowsOf,
   itemOfRow,
+  itemsQuery,
   moveTargetsOf,
   moveTargetsQuery,
   parentPathOf,
@@ -183,6 +185,18 @@ export class AppRecordingsIndex {
   /** The relative path of every recording in the folder, as the last scan saw them. */
   async audioPaths(rootUri: string): Promise<string[]> {
     return (await this.table.query(audioPathsQuery(rootUri))).map((row) => String(row['relativePath']));
+  }
+
+  /** Every folder and recording in the folder, as the last scan saw them and in its order. */
+  async items(rootUri: string): Promise<IndexedItem[]> {
+    return (await this.table.query(itemsQuery(rootUri))).map((row) => ({
+      uri: String(row['docUri']),
+      name: String(row['name']),
+      relativePath: String(row['relativePath']),
+      isDirectory: Number(row['isDirectory']) === 1,
+      mimeType: row['mimeType'] == null ? null : String(row['mimeType']),
+      updatedTs: Number(row['updatedTs']),
+    }));
   }
 
   /** The folder at [relativePath], for the way up; the root's own document for the root. */

@@ -1,5 +1,6 @@
 import { modeOf } from '../music/mode';
 import { matchesPrefix, pickFolder } from '../recordings/recording-files';
+import type { IndexedItem } from '../recordings/recordings-index';
 import { kotlinTrim } from '../text/kotlin-text';
 
 import { type Hymn, type HymnMode, modeHymns } from './catalog';
@@ -74,22 +75,37 @@ export function sanitizeFolderName(name: string): string {
     .replace(/[. ]+$/, '');
 }
 
+/** What a hymn's folders hold: its recordings, and the name of the folder that receives the next one. */
+export interface HymnFolderContents {
+  readonly recordings: readonly IndexedItem[];
+  /** Null when saving would make a new one. */
+  readonly savingFolder: string | null;
+}
+
+export const NO_CONTENTS: HymnFolderContents = { recordings: [], savingFolder: null };
+
+/**
+ * The parts of [relativePath] below the mode's folder, or null outside it.
+ *
+ * The iPhone's file system keeps an accent apart from its letter (NFD), so the path is composed (NFC), as the names
+ * here are, before it is compared.
+ */
+function partsBelowMode(modeKey: string, relativePath: string): string[] | null {
+  const prefix = `${HYMN_FOLDERS_ROOT}/${modeFolder(modeKey)}/`;
+  const path = relativePath.normalize('NFC');
+  return path.startsWith(prefix) ? path.slice(prefix.length).split('/') : null;
+}
+
 /**
  * The native `HymnRecordingsRepository.countsForMode` over the recordings index: [audioPaths] are the relative paths
  * of the audio files in the recordings folder. A hymn counts the files that sit directly in each of its folders, as
  * the native listing of each folder does; hymns with none are left out.
- *
- * The iPhone's file system keeps an accent apart from its letter (NFD), so each path is composed (NFC), as the names
- * here are, before it is compared.
  */
 export function recordingCounts(mode: HymnMode, audioPaths: readonly string[]): Map<string, number> {
-  const prefix = `${HYMN_FOLDERS_ROOT}/${modeFolder(mode.key)}/`;
   const perFolder = new Map<string, number>();
-  for (const audioPath of audioPaths) {
-    const path = audioPath.normalize('NFC');
-    if (!path.startsWith(prefix)) continue;
-    const parts = path.slice(prefix.length).split('/');
-    if (parts.length !== 2) continue;
+  for (const path of audioPaths) {
+    const parts = partsBelowMode(mode.key, path);
+    if (parts?.length !== 2) continue;
     perFolder.set(parts[0], (perFolder.get(parts[0]) ?? 0) + 1);
   }
   const folders = [...perFolder.keys()];
@@ -102,4 +118,31 @@ export function recordingCounts(mode: HymnMode, audioPaths: readonly string[]): 
     if (count > 0) counts.set(hymn.code, count);
   }
   return counts;
+}
+
+/**
+ * The native `HymnRecordingsRepository.recordingsFor` over the recordings index: the audio files directly in every
+ * folder of [hymn], newest first, and the folder the next one goes into. [items] are the folders and recordings in
+ * the order the folder lists them, which is the order saving looks for a folder in.
+ */
+export function hymnFolderContents(modeKey: string, hymn: Hymn, items: readonly IndexedItem[]): HymnFolderContents {
+  // A set: two folders whose names differ only in how they store their accents have one name here.
+  const names = new Set<string>();
+  const perFolder = new Map<string, IndexedItem[]>();
+  for (const item of items) {
+    const parts = partsBelowMode(modeKey, item.relativePath);
+    if (parts === null) continue;
+    if (item.isDirectory) {
+      if (parts.length === 1) names.add(parts[0]);
+    } else if (parts.length === 2) {
+      perFolder.set(parts[0], [...(perFolder.get(parts[0]) ?? []), item]);
+    }
+  }
+  const folders = [...names];
+  return {
+    recordings: foldersOf(hymn, folders, (folder) => folder)
+      .flatMap((folder) => perFolder.get(folder) ?? [])
+      .sort((one, other) => other.updatedTs - one.updatedTs),
+    savingFolder: savingFolderOf(hymn, folders, (folder) => folder),
+  };
 }

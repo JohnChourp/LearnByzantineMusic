@@ -45,7 +45,7 @@
         type="button"
         class="hymn ion-activatable"
         [attr.data-testid]="'anastasimatarion-hymn-' + hymn.code"
-        (click)="openHymn()"
+        (click)="openHymn(mode, hymn)"
       >
         <ion-ripple-effect></ion-ripple-effect>
         <span class="lbm-label-medium hymn__code">{{ hymn.code }}</span>

@@ -82,6 +82,8 @@ $lesson-ease: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .lesson-hero__subtitle {
+  // An empty one, as a hymn's until it is found, keeps its line, as an empty Compose `Text`.
+  min-height: sp(20);
   margin-top: calc(6px - #{compose-trim(15, 20)});
   margin-bottom: calc(-1 * #{compose-trim(15, 20)});
   color: var(--lbm-text-secondary);

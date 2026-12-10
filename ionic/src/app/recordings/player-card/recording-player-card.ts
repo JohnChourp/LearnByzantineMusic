@@ -59,18 +59,28 @@ export class RecordingPlayerCardComponent {
   readonly dragSpeed = signal<number | null>(null);
   readonly dragShift = signal<number | null>(null);
 
-  private seenOpenCount: number | null = null;
+  /** The page draws the card for the first recording it opens, so the card's first look is an opening too. */
+  private seenOpenCount = 0;
 
   constructor() {
     addIcons({ close, musicalNotes, openOutline, pause, play });
     effect(() => {
       const count = this.session().state().openCount;
-      // Not on the first look: only a recording opened while the page is shown brings the card into view.
-      if (this.seenOpenCount !== null && count !== this.seenOpenCount) {
-        queueMicrotask(() => this.host.nativeElement.scrollIntoView?.({ behavior: 'smooth', block: 'start' }));
+      if (count !== this.seenOpenCount) {
+        this.scrollIntoView();
       }
       this.seenOpenCount = count;
     });
+  }
+
+  /**
+   * Two frames later: Ionic draws the card's buttons and sliders after the card itself, and until they have their
+   * height the page may be too short to scroll this far.
+   */
+  private scrollIntoView(): void {
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => this.host.nativeElement.scrollIntoView?.({ behavior: 'smooth', block: 'start' })),
+    );
   }
 
   loopText(): string {

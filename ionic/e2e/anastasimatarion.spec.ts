@@ -4,7 +4,8 @@ import { type Page, expect, test } from '@playwright/test';
 // the build copies it from the native assets. The browser has no recordings folder, so the page says how to keep
 // recordings per hymn; the counts are the unit tests' and the device comparison's.
 const PREFIX = 'CapacitorStorage.';
-const TOUCH_TARGET = 48;
+// A hair under 48 px: a box measured while its card still moves in can come out as 47.99997.
+const TOUCH_TARGET = 47.99;
 
 /** The app on Wednesday 9 December 2026, in the week of Β΄. */
 async function start(page: Page, path: string): Promise<void> {
@@ -103,10 +104,58 @@ test('the calendar opens the selected week’s mode, scrolled into view, and bac
   await expect(page.getByTestId('calendar-day-30')).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('a hymn says «Σύντομα» until its page comes', async ({ page }) => {
-  await start(page, '/anastasimatarion');
-  await page.getByTestId('anastasimatarion-hymn-01').click();
-  await expect(page.locator('ion-toast')).toContainText('Σύντομα');
+test('a hymn opens its page, which records into the hymn’s folder, and back returns to its mode', async ({ page }) => {
+  await start(page, '/anastasimatarion?mode=third');
+  const anastasimatarion = page.locator('app-anastasimatarion');
+  const incipit = await anastasimatarion.getByTestId('anastasimatarion-hymn-02').locator('.hymn__incipit').innerText();
+  await anastasimatarion.getByTestId('anastasimatarion-hymn-02').click();
+
+  await expect(page).toHaveURL(/\/anastasimatarion\/hymn\?mode=third&code=02$/);
+  const hymn = page.locator('app-hymn');
+  await expect(hymn.getByTestId('lesson-title')).toHaveText(incipit);
+  await expect(hymn.getByTestId('lesson-subtitle')).toHaveText('Γ’ Ήχος · Εσπερινός · Στιχηρά Αναστάσιμα');
+  await expect(hymn.getByTestId('hymn-folder')).toHaveText(
+    `Οι ηχογραφήσεις αποθηκεύονται στον φάκελο: Αναστασιματάριο › Ήχος Γ΄ › 02 ${incipit}`,
+  );
+  // The browser has no recordings folder.
+  await expect(hymn.getByTestId('hymn-no-folder')).toBeVisible();
+  await expect(hymn.getByTestId('hymn-no-recordings')).toHaveCount(0);
+  expect(await hymn.innerText()).not.toMatch(/https?:|www\./i);
+
+  await hymn.getByTestId('hymn-record').click();
+  await expect(page).toHaveURL(/\/recordings\?/);
+  const query = new URL(page.url()).searchParams;
+  expect(Object.fromEntries(query)).toEqual({
+    folder: `Αναστασιματάριο/Ήχος Γ΄/02 ${incipit}`,
+    matchPrefix: '02 ',
+    label: `Γ’ Ήχος · ${incipit}`,
+  });
+  await page.goBack();
+  await expect(hymn.getByTestId('hymn-record')).toBeVisible();
+
+  await hymn.getByTestId('lesson-back').click();
+  await expect(page).toHaveURL(/\/anastasimatarion\?mode=third$/);
+  await expect(anastasimatarion.getByTestId('anastasimatarion-mode-third')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('a hymn the catalog does not have says so', async ({ page }) => {
+  await start(page, '/anastasimatarion/hymn?mode=third&code=99');
+  await expect(page.getByTestId('hymn-missing')).toHaveText('Ο ύμνος δεν βρέθηκε στον κατάλογο.');
+  await expect(page.getByTestId('hymn-record')).toHaveCount(0);
+});
+
+test('a hymn’s page keeps its back and its button at least 48 px to touch', async ({ page }) => {
+  await start(page, '/anastasimatarion/hymn?mode=first&code=01');
+  for (const testId of ['lesson-back', 'hymn-record']) {
+    const box = await page
+      .getByTestId(testId)
+      .evaluate((element) => element.getBoundingClientRect().toJSON() as DOMRect);
+    expect({ testId, width: box.width >= TOUCH_TARGET, height: box.height >= TOUCH_TARGET }).toEqual({
+      testId,
+      width: true,
+      height: true,
+    });
+  }
 });
 
 test('the modes, the hymns and back are at least 48 px to touch', async ({ page }) => {

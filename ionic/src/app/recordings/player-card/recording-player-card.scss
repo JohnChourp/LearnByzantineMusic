@@ -12,7 +12,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  margin-bottom: 24px;
+  margin-bottom: var(--player-card-space-after, 24px);
   padding: 12px 16px;
 }
 

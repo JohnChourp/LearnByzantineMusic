@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, booleanAttribute, inject, input, output } from '@angular/core';
 import { IonIcon, IonRouterOutlet, NavController } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
@@ -42,8 +42,12 @@ import { registerMaterialIcons } from '../theme/material-icons';
         }
       </div>
       <div class="lesson-hero__badge" aria-hidden="true"><ion-icon [name]="icon()"></ion-icon></div>
-      <h1 class="lbm-headline-medium lesson-hero__title" data-testid="lesson-title">{{ heading() | transloco }}</h1>
-      <p class="lbm-body-medium lesson-hero__subtitle">{{ subheading() | transloco }}</p>
+      <h1 class="lbm-headline-medium lesson-hero__title" data-testid="lesson-title">
+        {{ literal() ? heading() : (heading() | transloco) }}
+      </h1>
+      <p class="lbm-body-medium lesson-hero__subtitle" data-testid="lesson-subtitle">
+        {{ literal() ? subheading() : (subheading() | transloco) }}
+      </p>
     </header>
   `,
 })
@@ -55,6 +59,8 @@ export class LessonHeroComponent {
   readonly heading = input.required<string>();
   readonly subheading = input.required<string>();
   readonly icon = input.required<string>();
+  /** The heading and the subheading are the texts themselves, as a hymn's incipit, not string keys. */
+  readonly literal = input(false, { transform: booleanAttribute });
   /** The string key that names the ☰ for a screen reader; none, no ☰. */
   readonly menuLabel = input<string | null>(null);
   readonly menuClick = output<void>();

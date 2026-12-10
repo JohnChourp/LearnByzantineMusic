@@ -88,6 +88,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/anastasimatarion/anastasimatarion.page').then((m) => m.AnastasimatarionPage),
   },
   {
+    // One hymn of it: ?mode= its mode's key and ?code= its code.
+    path: 'anastasimatarion/hymn',
+    loadComponent: () => import('./pages/hymn/hymn.page').then((m) => m.HymnPage),
+  },
+  {
     // The look of subtask 04 (ClickUp 1amndjntq98) in one page, to set beside the native app.
     path: 'showcase',
     loadComponent: () => import('./pages/showcase/showcase.page').then((m) => m.ShowcasePage),

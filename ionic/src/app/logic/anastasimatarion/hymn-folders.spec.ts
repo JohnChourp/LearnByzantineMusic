@@ -1,11 +1,13 @@
 import { MODES } from '../music/mode';
 import { matchesPrefix } from '../recordings/recording-files';
+import type { IndexedItem } from '../recordings/recordings-index';
 
 import type { Hymn, HymnMode } from './catalog';
 import {
   displaySegments,
   foldersOf,
   hymnFolder,
+  hymnFolderContents,
   hymnFolderPrefix,
   isHymnFolder,
   modeFolder,
@@ -161,5 +163,96 @@ describe('recording counts per hymn', () => {
       'Αναστασιματάριο/Ήχος Α΄ /02 x/e.flac',
     ]);
     expect(counts.size).toBe(0);
+  });
+});
+
+/** The native `HymnRecordingsRepository.recordingsFor`, read from the recordings index. */
+describe('the contents of a hymn’s folders', () => {
+  const under = (path: string): string => `Αναστασιματάριο/Ήχος Α΄/${path}`;
+  const item = (path: string, isDirectory: boolean, updatedTs = 0): IndexedItem => ({
+    uri: `uri:${path}`,
+    name: path.split('/').at(-1)!,
+    relativePath: path,
+    isDirectory,
+    mimeType: null,
+    updatedTs,
+  });
+  const folder = (name: string): IndexedItem => item(under(name), true);
+  const audio = (path: string, updatedTs: number): IndexedItem => item(under(path), false, updatedTs);
+  const names = (items: readonly IndexedItem[]): string[] => items.map(({ name }) => name);
+
+  it('are the recordings of every folder of the hymn, newest first', () => {
+    const contents = hymnFolderContents('first', hymn, [
+      folder('02'),
+      folder('02 Τὰς ἑσπερινὰς ἡμῶν εὐχάς'),
+      folder('020 other'),
+      folder('03 Κυκλώσατε'),
+      audio('02/old.wav', 10),
+      audio('02/newest.flac', 30),
+      audio('02 Τὰς ἑσπερινὰς ἡμῶν εὐχάς/middle.m4a', 20),
+      audio('020 other/a.flac', 40),
+      audio('03 Κυκλώσατε/b.flac', 50),
+    ]);
+    expect(names(contents.recordings)).toEqual(['newest.flac', 'middle.m4a', 'old.wav']);
+    expect(contents.savingFolder).toBe('02 Τὰς ἑσπερινὰς ἡμῶν εὐχάς');
+  });
+
+  it('keep the order of the folder for recordings of the same time', () => {
+    const contents = hymnFolderContents('first', hymn, [
+      folder('02 b'),
+      folder('02 a'),
+      audio('02 b/z.flac', 0),
+      audio('02 b/y.flac', 0),
+      audio('02 a/x.flac', 0),
+    ]);
+    expect(names(contents.recordings)).toEqual(['z.flac', 'y.flac', 'x.flac']);
+    // Saving takes the first one the folder lists, too.
+    expect(contents.savingFolder).toBe('02 b');
+  });
+
+  it('know the folder that receives the next recording before it holds any', () => {
+    expect(hymnFolderContents('first', hymn, [folder('02 my own name')])).toEqual({
+      recordings: [],
+      savingFolder: '02 my own name',
+    });
+    expect(hymnFolderContents('first', hymn, [])).toEqual({ recordings: [], savingFolder: null });
+  });
+
+  it('leave out what is deeper, loose, in another mode, or a file that only has a folder’s name', () => {
+    const contents = hymnFolderContents('first', hymn, [
+      audio('02 x', 1),
+      folder('02'),
+      item(under('02/deeper'), true),
+      audio('02/deeper/a.flac', 1),
+      audio('loose.flac', 1),
+      item('Αναστασιματάριο/Ήχος Β΄/02 y', true),
+      item('Αναστασιματάριο/Ήχος Β΄/02 y/b.flac', false, 1),
+      item('02/c.flac', false, 1),
+    ]);
+    expect(contents).toEqual({ recordings: [], savingFolder: '02' });
+  });
+
+  it('are found, and the folder named, where the iPhone stores the accents apart', () => {
+    const path = under('02 Τὰς ἑσπερινὰς ἡμῶν εὐχάς');
+    const contents = hymnFolderContents('first', hymn, [
+      item(under('02'), true),
+      item(path.normalize('NFD'), true),
+      item(`${path}/a.flac`.normalize('NFD'), false, 1),
+    ]);
+    expect(names(contents.recordings)).toEqual(['a.flac']);
+    expect(contents.savingFolder).toBe('02 Τὰς ἑσπερινὰς ἡμῶν εὐχάς');
+  });
+
+  it('are listed once each from two folders that differ only in how they store their accents', () => {
+    // Copied from an iPhone to an Android phone, where the next recording then makes the second folder.
+    const path = under('02 Τὰς ἑσπερινὰς ἡμῶν εὐχάς');
+    const contents = hymnFolderContents('first', hymn, [
+      item(path.normalize('NFD'), true),
+      item(path, true),
+      item(`${path.normalize('NFD')}/old.flac`, false, 1),
+      item(`${path}/new.flac`, false, 2),
+    ]);
+    expect(names(contents.recordings)).toEqual(['new.flac', 'old.flac']);
+    expect(contents.savingFolder).toBe('02 Τὰς ἑσπερινὰς ἡμῶν εὐχάς');
   });
 });

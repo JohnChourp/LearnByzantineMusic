@@ -205,6 +205,18 @@ describe('the recordings index service', () => {
     expect(await index.audioPaths(ROOT)).toEqual(['a.flac', 'A/b.m4a']);
   });
 
+  it('lists every folder and recording, as the last scan saw them', async () => {
+    const { index, answers } = setUp();
+    answers.rows = [
+      { docUri: 'uri:A', relativePath: 'A', name: 'A', isDirectory: 1, mimeType: null, updatedTs: 5 },
+      { docUri: 'uri:b', relativePath: 'A/b.m4a', name: 'b.m4a', isDirectory: 0, mimeType: 'audio/mp4', updatedTs: 7 },
+    ];
+    expect(await index.items(ROOT)).toEqual([
+      { uri: 'uri:A', relativePath: 'A', name: 'A', isDirectory: true, mimeType: null, updatedTs: 5 },
+      { uri: 'uri:b', relativePath: 'A/b.m4a', name: 'b.m4a', isDirectory: false, mimeType: 'audio/mp4', updatedTs: 7 },
+    ]);
+  });
+
   it('follows a renamed recording in the list, forgets a vanished one, and scans after each', async () => {
     const store = memoryStore({ [OWNED_RECORDINGS_KEY]: encodeOwnedRecordings([owned('a.flac'), owned('b.flac')]) });
     const { index, files, scans } = setUp(store);

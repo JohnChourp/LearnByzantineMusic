@@ -1,0 +1,127 @@
+// One hymn of the Anastasimatarion (`HymnScreen.kt`), 1 dp as 1 CSS px. The page, its hero and its cards are the lesson
+// pages' (`src/theme/lesson-parts.scss`).
+
+// The native list: the hero, then 14 dp between items, 28 dp at the end, the cards 16 dp in.
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 16px calc(28px + var(--ion-safe-area-bottom, 0px));
+}
+
+// A bare text of the native typography, which Compose trims above and below.
+.trim {
+  display: block;
+  margin-block: calc(-1 * var(--lbm-trim));
+}
+
+.secondary {
+  color: var(--lbm-text-secondary);
+}
+
+// The shared player, one more item of the list. A recording opened brings it under the status bar, as the native list
+// scrolls to it.
+.player {
+  --player-card-space-after: 0;
+
+  scroll-margin-top: var(--ion-safe-area-top, 0px);
+}
+
+// The folder's path, then the 12 dp `Spacer`.
+.record__folder {
+  margin-bottom: calc(12px - var(--lbm-trim));
+  overflow-wrap: break-word;
+}
+
+// Material 3's filled `Button`, the card's width and 52 dp tall, its `Icon` at 24 dp. `labelLarge` merged into the
+// theme's `bodyLarge` keeps that one's 0.5 sp.
+.record__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 24px;
+  border: 0;
+  border-radius: 26px;
+  background: var(--lbm-brown);
+  color: #fff;
+  font-family: inherit;
+  font-size: var(--lbm-sp-14, 0.875rem);
+  font-weight: 500;
+  line-height: var(--lbm-sp-18, 1.125rem);
+  letter-spacing: 0.03125rem;
+
+  ion-icon {
+    flex: none;
+    font-size: 24px;
+  }
+}
+
+// A recording: at least 56 dp, 4 dp above and below, a line between two.
+.recording {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  padding-block: 4px;
+
+  + .recording {
+    border-top: 1px solid var(--lbm-outline);
+  }
+}
+
+.recording__icon {
+  flex: none;
+  margin-inline-end: 10px;
+  color: var(--lbm-brown);
+  font-size: 24px;
+}
+
+.recording__text {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.recording__name {
+  overflow: hidden;
+  color: var(--lbm-text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Material 3's `TextButton`: 48 px to touch, at least 58 px wide, its 40 px pill in the brown, 12 dp at each side.
+.text-button {
+  display: grid;
+  flex: none;
+  align-items: center;
+  min-width: 58px;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: var(--lbm-sp-14, 0.875rem);
+  font-weight: 500;
+  line-height: var(--lbm-sp-18, 1.125rem);
+  letter-spacing: 0.03125rem;
+}
+
+.text-button__pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  overflow: hidden;
+  color: var(--lbm-brown);
+}
+
+// 24 dp from the screen's edges.
+.missing {
+  margin-inline: 8px;
+}
