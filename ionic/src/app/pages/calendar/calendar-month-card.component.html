@@ -1,5 +1,5 @@
 <section class="lesson-card" data-testid="calendar-month">
-  <div class="nav">
+  <div #nav class="nav">
     <button
       type="button"
       class="nav__arrow ion-activatable"
@@ -15,7 +15,9 @@
       type="button"
       class="nav__month ion-activatable"
       data-testid="calendar-month-label"
-      [attr.aria-label]="'weekly_mode_calendar_open_picker_content_description' | transloco: { args: [monthLabel()] }"
+      [attr.aria-label]="
+        monthName('weekly_mode_calendar_open_picker_content_description' | transloco: { args: [monthLabel()] })
+      "
       (click)="pickerOpened.emit()"
     >
       <ion-ripple-effect></ion-ripple-effect>

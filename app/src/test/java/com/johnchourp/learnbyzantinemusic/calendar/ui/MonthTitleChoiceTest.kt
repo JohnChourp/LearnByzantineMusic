@@ -50,6 +50,34 @@ class MonthTitleChoiceTest {
     }
 
     @Test
+    fun `the choice settles at once and never flips back`() {
+        // The row's room for the title and «Σήμερα» together. «Σήμερα» is 42 dp icon-only, drawn 48 dp wide.
+        val iconOnly = 42
+        val gap = 4
+        val minWidth = 48
+        for (textWidth in listOf(2, 52, 90)) {
+            val room = todayTextRoom(textWidth, iconOnly, gap, minWidth)
+            fun pill(compact: Boolean) = maxOf(minWidth, if (compact) iconOnly else iconOnly + gap + textWidth)
+            for (rowRoom in 0..300) {
+                val withText = fitMonthTitle(full, short, 150, 80, rowRoom - pill(compact = false))
+                var compact = false
+                val shown = (1..3).map {
+                    val slot = monthTitleSlot(rowRoom - pill(compact), compact, room)
+                    fitMonthTitle(full, short, 150, 80, slot).also { compact = it.compactToday }
+                }
+                assertEquals("text $textWidth, row $rowRoom", List(3) { withText }, shown)
+            }
+        }
+    }
+
+    @Test
+    fun `the month button is spoken as shown, then in full`() {
+        val description = "Επιλογή μήνα και έτους. Τρέχον: $full"
+        assertEquals(description, monthButtonDescription(description, title = full, full = full))
+        assertEquals("$short. $description", monthButtonDescription(description, title = short, full = full))
+    }
+
+    @Test
     fun `short pattern keeps the year and is shorter for every month`() {
         for (locale in listOf(Locale.forLanguageTag("el"), Locale.ENGLISH)) {
             val fullFormat = DateTimeFormatter.ofPattern(MONTH_TITLE_PATTERN, locale)
