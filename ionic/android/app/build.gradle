@@ -84,7 +84,7 @@ dependencies {
     implementation "androidx.documentfile:documentfile:$androidxDocumentFileVersion"
     testImplementation "junit:junit:$junitVersion"
     // Android's org.json is a stub on the JVM; the recorder's sidecar tests need the real one, as in the native app.
-    testImplementation "org.json:json:20240303"
+    testImplementation "org.json:json:20260719"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
     implementation project(':capacitor-cordova-android-plugins')
