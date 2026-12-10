@@ -258,11 +258,13 @@ export class RecordingsPage implements OnInit, OnDestroy {
     }
   }
 
-  /** «Άνοιγμα φακέλου»: the folder in another app, or a message when none opened it, as natively. */
+  /**
+   * «Άνοιγμα φακέλου»: the folder in another app, or a message when none opened it, as natively. A folder that went
+   * away since the page last looked asks for a folder again, not for another app.
+   */
   async openFolder(): Promise<void> {
     if (!this.folderInfo()?.usable) {
-      this.say('recordings_select_folder_first');
-      await this.dialogs.toast('recordings_select_folder_first');
+      await this.tell('recordings_select_folder_first');
       return;
     }
     const opened = await this.recordings.plugin
@@ -272,8 +274,14 @@ export class RecordingsPage implements OnInit, OnDestroy {
         () => false,
       );
     if (opened) return;
-    this.say('recordings_open_folder_no_app');
-    await this.dialogs.toast('recordings_open_folder_no_app');
+    await this.refreshFolder();
+    await this.tell(this.folderInfo()?.usable ? 'recordings_open_folder_no_app' : 'recordings_select_folder_first');
+  }
+
+  /** The status line and a toast, for what a tap could not do. */
+  private async tell(key: string): Promise<void> {
+    this.say(key);
+    await this.dialogs.toast(key);
   }
 
   async chooseFormat(name: RecordingFormatName): Promise<void> {

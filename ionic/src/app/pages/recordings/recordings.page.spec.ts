@@ -231,7 +231,7 @@ describe('RecordingsPage', () => {
     rig.page.ngOnDestroy();
   });
 
-  it('opens the folder in another app, and says so when none took it or no folder is ready, as natively', async () => {
+  it('opens the folder in another app, says so when none took it, and asks for a folder when none is ready, as natively', async () => {
     const rig = setUp();
     rig.page.folderInfo.set({ uri: 'content://tree/root', usable: true });
     await rig.page.openFolder();
@@ -247,9 +247,18 @@ describe('RecordingsPage', () => {
     await rig.page.openFolder();
     expect(rig.dialogs.toast).toHaveBeenCalledTimes(2);
 
+    // The folder went away since the page last looked: a folder is asked for, not another app.
+    rig.plugin.openFolder.mockResolvedValueOnce({ opened: false });
+    rig.plugin.folderStatus.mockResolvedValueOnce({ uri: 'content://tree/root', usable: false });
+    await rig.page.openFolder();
+    expect(rig.page.folderInfo()).toEqual({ uri: 'content://tree/root', usable: false });
+    expect(rig.page.status()).toEqual({ key: 'recordings_select_folder_first', args: [] });
+    expect(rig.dialogs.toast).toHaveBeenLastCalledWith('recordings_select_folder_first');
+    expect(rig.plugin.openFolder).toHaveBeenCalledTimes(4);
+
     rig.page.folderInfo.set({ usable: false });
     await rig.page.openFolder();
-    expect(rig.plugin.openFolder).toHaveBeenCalledTimes(3);
+    expect(rig.plugin.openFolder).toHaveBeenCalledTimes(4);
     expect(rig.page.status()).toEqual({ key: 'recordings_select_folder_first', args: [] });
     expect(rig.dialogs.toast).toHaveBeenLastCalledWith('recordings_select_folder_first');
   });
