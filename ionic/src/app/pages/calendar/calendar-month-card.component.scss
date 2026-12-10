@@ -11,6 +11,7 @@ $ease: cubic-bezier(0.4, 0, 0.2, 1);
 
 // `MonthNavRow`: ‹, the month, ›, «Σήμερα», 4 dp apart.
 .nav {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -49,29 +50,32 @@ $ease: cubic-bezier(0.4, 0, 0.2, 1);
   font-family: inherit;
 }
 
-// One line, cut where the room ends, as the native `maxLines = 1`.
+// One line, the room the arrow leaves, «…» if even the short month does not fit (ClickUp 1amndjnte66).
 .nav__month-text {
-  flex: none;
-  max-width: 100%;
+  flex: 0 1 auto;
+  min-width: 0;
   overflow: hidden;
   font-weight: 700;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-// The 20 dp arrow gets the room the text leaves, as in the native `Row`: beside a long month it is a few dp wide.
+// The 20 dp arrow keeps its room, as the native title is weighted beside it.
 .nav__month-arrow {
-  flex: 0 1 20px;
-  min-width: 0;
+  flex: none;
+  width: 20px;
   height: 20px;
   color: var(--lbm-text-secondary);
 }
 
-// `TodayPill`: brown, its 18 dp icon 4 dp before the label.
+// `TodayPill`: brown, its 18 dp icon 4 dp before the label; 48 dp to touch even icon-only (ClickUp 1amndjnte66).
 .nav__today {
   display: flex;
   flex: none;
   align-items: center;
+  justify-content: center;
   gap: 4px;
+  min-width: 48px;
   min-height: 48px;
   padding: 10px 12px;
   border: 0;
@@ -84,9 +88,25 @@ $ease: cubic-bezier(0.4, 0, 0.2, 1);
   ion-icon {
     font-size: 18px;
   }
+}
+
+.nav__today-text {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+// The measured copies: 0 × 0 and clipped, so they take no room and scroll nothing.
+.nav__measure {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
 
   span {
-    font-weight: 600;
+    position: absolute;
   }
 }
 

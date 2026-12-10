@@ -88,6 +88,7 @@ export class CalendarPage {
   readonly typeKey = celebrationTypeKey;
 
   readonly monthLabel = computed(() => this.formats().monthYear(this.selection().month));
+  readonly monthShortLabel = computed(() => this.formats().monthYearShort(this.selection().month));
   readonly monthNames = computed(() => this.formats().monthNames);
   readonly monthShortNames = computed(() => this.formats().monthShortNames);
 

@@ -12,6 +12,8 @@ import type { LocalDate, YearMonth } from '../logic/calendar/local-date';
 export interface CalendarFormats {
   /** `LLLL yyyy`, capitalised: «Ιούνιος 2026». */
   monthYear(month: YearMonth): string;
+  /** `LLL yyyy`, capitalised: «Δεκ 2026», the month row's title when the long one does not fit (ClickUp 1amndjnte66). */
+  monthYearShort(month: YearMonth): string;
   /** `LLLL` of the twelve months, capitalised: «Ιανουάριος» … */
   readonly monthNames: readonly string[];
   /** `LLL` of the twelve months, capitalised: «Ιαν» … */
@@ -63,6 +65,7 @@ export function calendarFormats(language: string): CalendarFormats {
 
   return {
     monthYear: long,
+    monthYearShort: (date) => `${monthShortNames[date.month - 1]} ${year(date.year)}`,
     monthNames,
     monthShortNames,
     fullDate: (date) => capitalize(`${weekday.format(instant(date))}, ${date.day} ${long(date)}`),

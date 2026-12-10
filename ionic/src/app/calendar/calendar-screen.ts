@@ -121,3 +121,34 @@ export function findReading(
   const day = parseLocalDate(rawDate);
   return day && repository.readingById(day, readingId);
 }
+
+/** What the month row shows: the title, and whether «Σήμερα» is icon-only to make room. */
+export interface MonthTitleFit {
+  readonly title: string;
+  readonly compactToday: boolean;
+}
+
+/**
+ * The native `fitMonthTitle` (ClickUp 1amndjnte66): the month title for a slot of `slotWithTodayText` px, the room
+ * while «Σήμερα» shows its text. `full` («Δεκέμβριος 2026») when it fits, else `short` («Δεκ 2026»); when even that
+ * does not fit, «Σήμερα» turns icon-only so the year stays. An empty `short` keeps `full`.
+ */
+export function fitMonthTitle(
+  full: string,
+  short: string,
+  fullWidth: number,
+  shortWidth: number,
+  slotWithTodayText: number,
+): MonthTitleFit {
+  if (fullWidth <= slotWithTodayText) return { title: full, compactToday: false };
+  if (short !== '' && shortWidth <= slotWithTodayText) return { title: short, compactToday: false };
+  return { title: short || full, compactToday: true };
+}
+
+/**
+ * The room «Σήμερα» takes back from the title when its text returns (ClickUp 1amndjnte66): its width with the text,
+ * less its icon-only width. Both are at least `minWidth`, the 48 px to touch, so the text costs less than its width.
+ */
+export function todayTextRoom(textWidth: number, iconOnlyWidth: number, gap: number, minWidth: number): number {
+  return Math.max(minWidth, iconOnlyWidth + gap + textWidth) - Math.max(minWidth, iconOnlyWidth);
+}

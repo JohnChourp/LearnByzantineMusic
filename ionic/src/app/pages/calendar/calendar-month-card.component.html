@@ -11,6 +11,7 @@
       <ion-icon name="md-chevron-left" aria-hidden="true"></ion-icon>
     </button>
     <button
+      #month
       type="button"
       class="nav__month ion-activatable"
       data-testid="calendar-month-label"
@@ -18,8 +19,8 @@
       (click)="pickerOpened.emit()"
     >
       <ion-ripple-effect></ion-ripple-effect>
-      <span class="lbm-title-medium nav__month-text">{{ monthLabel() }}</span>
-      <ion-icon class="nav__month-arrow" name="md-keyboard-arrow-down" aria-hidden="true"></ion-icon>
+      <span class="lbm-title-medium nav__month-text">{{ title() }}</span>
+      <ion-icon #arrow class="nav__month-arrow" name="md-keyboard-arrow-down" aria-hidden="true"></ion-icon>
     </button>
     <button
       type="button"
@@ -31,11 +32,29 @@
       <ion-ripple-effect type="unbounded"></ion-ripple-effect>
       <ion-icon name="md-chevron-right" aria-hidden="true"></ion-icon>
     </button>
-    <button type="button" class="nav__today ion-activatable" data-testid="calendar-today" (click)="today.emit()">
+    <!-- Icon-only when the title needs its room; the screen reader still says «Σήμερα». -->
+    <button
+      #todayButton
+      type="button"
+      class="nav__today ion-activatable"
+      data-testid="calendar-today"
+      [attr.aria-label]="compactToday() ? ('weekly_mode_calendar_today_action' | transloco) : null"
+      (click)="today.emit()"
+    >
       <ion-ripple-effect></ion-ripple-effect>
-      <ion-icon name="md-today" aria-hidden="true"></ion-icon>
-      <span class="lbm-label-large">{{ 'weekly_mode_calendar_today_action' | transloco }}</span>
+      <ion-icon #todayIcon name="md-today" aria-hidden="true"></ion-icon>
+      @if (!compactToday()) {
+        <span class="lbm-label-large nav__today-text">{{ 'weekly_mode_calendar_today_action' | transloco }}</span>
+      }
     </button>
+    <!-- The titles and «Σήμερα» at their own width, unseen, to tell what fits (ClickUp 1amndjnte66). -->
+    <div class="nav__measure" aria-hidden="true">
+      <span #fullTitle class="lbm-title-medium nav__month-text">{{ monthLabel() }}</span>
+      <span #shortTitle class="lbm-title-medium nav__month-text">{{ monthShortLabel() }}</span>
+      <span #todayText class="lbm-label-large nav__today-text">{{
+        'weekly_mode_calendar_today_action' | transloco
+      }}</span>
+    </div>
   </div>
 
   <div class="weekdays">
