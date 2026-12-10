@@ -21,6 +21,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -59,6 +60,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -68,13 +70,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.johnchourp.learnbyzantinemusic.R
 import com.johnchourp.learnbyzantinemusic.calendar.CalendarCelebrationType
@@ -172,6 +178,7 @@ private fun CalendarCard(
         Column(modifier = Modifier.padding(16.dp)) {
             MonthNavRow(
                 monthLabel = state.monthLabel,
+                monthShortLabel = state.monthShortLabel,
                 monthContentDescription = state.monthContentDescription,
                 onPrevMonth = onPrevMonth,
                 onNextMonth = onNextMonth,
@@ -222,12 +229,18 @@ private fun CalendarCard(
 @Composable
 private fun MonthNavRow(
     monthLabel: String,
+    monthShortLabel: String,
     monthContentDescription: String,
     onPrevMonth: () -> Unit,
     onNextMonth: () -> Unit,
     onToday: () -> Unit,
     onOpenPicker: () -> Unit,
 ) {
+    // Icon-only «Σήμερα» when even the short title does not fit (narrow phone, large text), so the
+    // year stays visible (ClickUp `1amndjnte66`). Set from the title's own measurement below.
+    var compactToday by remember { mutableStateOf(false) }
+    val todayText = stringResource(R.string.weekly_mode_calendar_today_action)
+    val todayStyle = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -256,13 +269,44 @@ private fun MonthNavRow(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = monthLabel,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = LbmTextPrimary,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                )
+                // Weighted so the arrow keeps its room; the title gets what is left and switches to
+                // the short month ("Δεκ 2026") when the full one would not fit, and then to an
+                // icon-only «Σήμερα», so the year is never cut off at large text (ClickUp
+                // `1amndjnte66`). The spoken description stays full.
+                BoxWithConstraints(modifier = Modifier.weight(1f, fill = false)) {
+                    val style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                    val measurer = rememberTextMeasurer()
+                    val todayTextRoom = with(LocalDensity.current) { TodayPillTextGap.roundToPx() }
+                    val maxWidth = constraints.maxWidth
+                    val fit = remember(monthLabel, monthShortLabel, style, maxWidth, measurer, compactToday, todayText) {
+                        fun width(text: String, textStyle: TextStyle) =
+                            measurer.measure(text = text, style = textStyle, softWrap = false, maxLines = 1).size.width
+                        // The room the title has while «Σήμερα» shows its text, whatever it shows now,
+                        // so the choice never flips back and forth.
+                        val slotWithTodayText = if (compactToday) {
+                            maxWidth - width(todayText, todayStyle) - todayTextRoom
+                        } else {
+                            maxWidth
+                        }
+                        fitMonthTitle(
+                            full = monthLabel,
+                            short = monthShortLabel,
+                            fullWidth = width(monthLabel, style),
+                            shortWidth = width(monthShortLabel, style),
+                            slotWithTodayText = slotWithTodayText,
+                        )
+                    }
+                    SideEffect {
+                        if (compactToday != fit.compactToday) compactToday = fit.compactToday
+                    }
+                    Text(
+                        text = fit.title,
+                        style = style,
+                        color = LbmTextPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 Icon(
                     imageVector = Icons.Filled.KeyboardArrowDown,
                     contentDescription = null,
@@ -278,24 +322,53 @@ private fun MonthNavRow(
                 tint = LbmBrown,
             )
         }
-        TodayPill(onToday)
+        TodayPill(onToday = onToday, text = todayText, style = todayStyle, compact = compactToday)
     }
 }
 
+/** Patterns of the month title, shared with the tests (ClickUp `1amndjnte66`). */
+internal const val MONTH_TITLE_PATTERN = "LLLL yyyy"
+internal const val MONTH_TITLE_SHORT_PATTERN = "LLL yyyy"
+
+/** Gap between the «Σήμερα» icon and its text; the room the title gains when the text hides. */
+private val TodayPillTextGap = 4.dp
+
+/** What the month row shows: the title, and whether «Σήμερα» is icon-only to make room. */
+internal data class MonthTitleFit(val title: String, val compactToday: Boolean)
+
+/**
+ * The month title for a slot of [slotWithTodayText] pixels (the room while «Σήμερα» shows its text):
+ * [full] ("Δεκέμβριος 2026") when it fits, else [short] ("Δεκ 2026"); when even that does not fit,
+ * «Σήμερα» turns icon-only so the year stays. An empty [short] keeps [full] (ClickUp `1amndjnte66`).
+ */
+internal fun fitMonthTitle(
+    full: String,
+    short: String,
+    fullWidth: Int,
+    shortWidth: Int,
+    slotWithTodayText: Int,
+): MonthTitleFit = when {
+    fullWidth <= slotWithTodayText -> MonthTitleFit(full, compactToday = false)
+    short.isNotEmpty() && shortWidth <= slotWithTodayText -> MonthTitleFit(short, compactToday = false)
+    else -> MonthTitleFit(short.ifEmpty { full }, compactToday = true)
+}
+
 @Composable
-private fun TodayPill(onToday: () -> Unit) {
+private fun TodayPill(onToday: () -> Unit, text: String, style: TextStyle, compact: Boolean) {
     Surface(
         modifier = Modifier
             .heightIn(min = 48.dp)
             .clip(RoundedCornerShape(12.dp))
-            .clickable(onClick = onToday),
+            .clickable(onClick = onToday)
+            // Icon-only: the screen reader still says «Σήμερα».
+            .then(if (compact) Modifier.semantics { contentDescription = text } else Modifier),
         color = LbmBrown,
         shape = RoundedCornerShape(12.dp),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(TodayPillTextGap),
         ) {
             Icon(
                 imageVector = Icons.Filled.Today,
@@ -303,13 +376,14 @@ private fun TodayPill(onToday: () -> Unit) {
                 tint = Color.White,
                 modifier = Modifier.size(18.dp),
             )
-            Text(
-                text = stringResource(R.string.weekly_mode_calendar_today_action),
-                style = MaterialTheme.typography.labelLarge,
-                color = Color.White,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-            )
+            if (!compact) {
+                Text(
+                    text = text,
+                    style = style,
+                    color = Color.White,
+                    maxLines = 1,
+                )
+            }
         }
     }
 }
