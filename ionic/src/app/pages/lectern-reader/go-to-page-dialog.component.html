@@ -1,0 +1,46 @@
+<ion-modal
+  class="lbm-m3-dialog"
+  [attr.aria-label]="'lectern_go_to_page' | transloco"
+  [isOpen]="open()"
+  (willDismiss)="dismissed.emit()"
+>
+  <ng-template>
+    @let pageOf = 'lectern_page_of' | transloco: { args: [page(), pageCount()] };
+    <div class="dialog" data-testid="go-to-page">
+      <h2 class="lbm-headline-small dialog__title">{{ 'lectern_go_to_page' | transloco }}</h2>
+      <p class="lbm-title-medium dialog__page" data-testid="go-to-page-value">{{ pageOf }}</p>
+      <ion-range
+        class="lbm-slider slider"
+        data-testid="go-to-page-slider"
+        [min]="1"
+        [max]="pageCount()"
+        [step]="1"
+        [value]="page()"
+        [attr.aria-label]="'lectern_go_to_page' | transloco"
+        [appRangeValueText]="pageOf"
+        (ionInput)="move($event.detail.value)"
+        (ionChange)="move($event.detail.value)"
+      />
+      <div class="dialog__actions">
+        <button
+          type="button"
+          class="lbm-label-large dialog__action ion-activatable"
+          data-testid="go-to-page-cancel"
+          (click)="dismissed.emit()"
+        >
+          <ion-ripple-effect></ion-ripple-effect>
+          {{ 'learning_data_cancel' | transloco }}
+        </button>
+        <button
+          type="button"
+          class="lbm-label-large dialog__action ion-activatable"
+          data-testid="go-to-page-confirm"
+          (click)="picked.emit(page() - 1)"
+        >
+          <ion-ripple-effect></ion-ripple-effect>
+          {{ 'lectern_go' | transloco }}
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</ion-modal>

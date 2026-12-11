@@ -558,5 +558,14 @@ do {
     check(missing.failure == .notFound && !FileManager.default.fileExists(atPath: missing.directory.path), "a file that is gone")
 }
 
+// The keys of the lectern's reader (`App/LecternKeys.swift`): the key rules of Android's `LecternKeysTest`.
+do {
+    let turn = { (usage: Int) in LecternKeys.turn(usage: usage, shift: false) }
+    check([0x4E, 0x4F, 0x51, 0x2C].map(turn) == [1, 1, 1, 1], "Page Down, the right and the down arrow, and space go on")
+    check([0x4B, 0x50, 0x52].map(turn) == [-1, -1, -1], "Page Up, the left and the up arrow go back")
+    check(LecternKeys.turn(usage: 0x2C, shift: true) == -1, "Shift+space goes back")
+    check([0x04, 0x28, 0x29, 0x2B, 0x4A, 0x4D, 0x80, 0x81].map(turn).allSatisfy { $0 == nil }, "every other key is the system's")
+}
+
 print("RecorderCore: \(passed) passed, \(failures) failed")
 exit(failures == 0 ? 0 : 1)

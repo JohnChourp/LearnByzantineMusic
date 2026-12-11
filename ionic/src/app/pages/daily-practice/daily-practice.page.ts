@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { IonContent, IonRippleEffect, IonRouterOutlet, NavController } from '@ionic/angular';
+import { IonContent, IonRippleEffect, NavController } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { LearningProgress } from '../../learning/learning-progress';
 import { EIGHT_MODES_ROUTE, ISON_AT_BASE, lessonScreen } from '../../learning/lesson-screens';
 import { LessonHeroComponent } from '../../lessons/lesson-hero.component';
+import { injectPageBack } from '../../lessons/page-back';
 import { toneAnnouncementNow } from '../../logic/calendar/tone-announcement';
 import { nextLearningStepId } from '../../logic/learning/learning-path';
 import { modeNameKey } from '../../logic/music/mode-resources';
@@ -98,7 +99,6 @@ export class DailyPracticePage {
   private readonly reminders = inject(PracticeReminders);
   private readonly progress = inject(LearningProgress);
   private readonly nav = inject(NavController);
-  private readonly outlet = inject(IonRouterOutlet, { optional: true });
 
   /** When the session started: the minutes it counts run from here. */
   private readonly startedAt = Date.now();
@@ -162,10 +162,7 @@ export class DailyPracticePage {
   }
 
   /** The native `finish()`: back to the page below, or to the home when this one opened first. */
-  close(): void {
-    if (this.outlet?.canGoBack()) void this.nav.back();
-    else void this.nav.navigateRoot('/', { animationDirection: 'back' });
-  }
+  readonly close = injectPageBack();
 
   private async move(move: SessionMove): Promise<void> {
     switch (move.kind) {

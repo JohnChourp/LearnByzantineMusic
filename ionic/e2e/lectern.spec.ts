@@ -1,6 +1,6 @@
 import { type Page, expect, test } from '@playwright/test';
 
-// «Ψηφιακό αναλόγιο» (ClickUp 1amndjntq9e, PR 3), against the native `LecternActivity` and `LecternReaderActivity`. The
+// «Ψηφιακό αναλόγιο» (ClickUp 1amndjntq9e), against the native `LecternActivity` and `LecternReaderActivity`. The
 // browser has no picker and no PDF reader, so the page's plugin calls are answered here, as a phone's bridge would.
 const PREFIX = 'CapacitorStorage.';
 const LIBRARY_KEY = 'lbm_device.lectern_library';
@@ -46,6 +46,11 @@ async function start(page: Page, phone: Phone = {}, path = '/lectern'): Promise<
         method: string,
         options: { uri?: string; document?: number; pageIndex?: number; width?: number } = {},
       ): Promise<object> => {
+        if (method === 'set') {
+          const { reading, keys } = options as { reading?: boolean; keys?: boolean };
+          log.push(`window${reading ? ' reading' : ''}${keys ? ' keys' : ''}`);
+          return {};
+        }
         log.push(`${method} ${options.uri ?? options.pageIndex ?? options.document ?? ''}`.trim());
         if (method === 'pick') {
           const pick = picks.shift() ?? null;
@@ -72,7 +77,19 @@ async function start(page: Page, phone: Phone = {}, path = '/lectern'): Promise<
                 rtype: 'promise',
               })),
             },
+            {
+              name: 'LecternWindow',
+              methods: [
+                { name: 'set', rtype: 'promise' },
+                { name: 'addListener', rtype: 'callback' },
+                { name: 'removeListener', rtype: 'callback' },
+              ],
+            },
           ],
+          nativeCallback: (_: string, method: string, __: object, turn: (event: { by: number }) => void) => {
+            if (method === 'addListener') Object.assign(window, { turn });
+            return Promise.resolve('1');
+          },
           nativePromise: (_: string, method: string, options: object) => answer(method, options),
         },
       });
@@ -217,4 +234,130 @@ test('pages turned past quickly are not drawn, and one that cannot be drawn says
   await expect(page.getByTestId('reader-page-failed')).toHaveText('Η σελίδα 10 δεν μπόρεσε να εμφανιστεί.');
   await page.getByTestId('reader-next').click();
   await expect(page.getByTestId('reader-page')).toHaveAttribute('alt', 'Σελίδα 11 από 12');
+});
+
+const pageOf = (page: Page) => page.getByTestId('reader-page-of');
+
+/** A tap at [x], a share of the page's width. */
+async function tap(page: Page, x: number): Promise<void> {
+  const box = (await page.getByTestId('reader-paper').boundingBox())!;
+  await page.getByTestId('reader-paper').click({ position: { x: box.width * x, y: 300 } });
+}
+
+async function drag(page: Page, by: { x: number; y: number }): Promise<void> {
+  await page.mouse.move(200, 400);
+  await page.mouse.down();
+  await page.mouse.move(200 + by.x, 400 + by.y, { steps: 4 });
+  await page.mouse.up();
+}
+
+test('the sides of the page turn it, the middle hides the bar, and a swipe turns it too', async ({ page }) => {
+  await start(page, { library: [entry('Α')], pages: 5 });
+  await page.getByTestId('lectern-row').click();
+  await expect(page.getByTestId('reader-page')).toBeVisible();
+
+  await tap(page, 0.9);
+  await tap(page, 0.7);
+  await expect(pageOf(page)).toHaveText('3 / 5');
+  await tap(page, 0.1);
+  await expect(pageOf(page)).toHaveText('2 / 5');
+
+  await tap(page, 0.5);
+  await expect(page.getByTestId('reader-back')).toHaveCount(0);
+  await tap(page, 0.9);
+  await expect(page.getByTestId('reader-page')).toHaveAttribute('alt', 'Σελίδα 3 από 5');
+  // A screen reader still has its buttons.
+  await page.getByRole('button', { name: 'Επόμενη σελίδα' }).press('Enter');
+  await expect(page.getByTestId('reader-page')).toHaveAttribute('alt', 'Σελίδα 4 από 5');
+  await page.getByRole('button', { name: 'Προηγούμενη σελίδα' }).press('Enter');
+  await expect(page.getByTestId('reader-page')).toHaveAttribute('alt', 'Σελίδα 3 από 5');
+  await tap(page, 0.5);
+  await expect(pageOf(page)).toHaveText('3 / 5');
+
+  // A swipe turns once, though it ends on the side of the page.
+  await drag(page, { x: -150, y: 10 });
+  await expect(pageOf(page)).toHaveText('4 / 5');
+  await drag(page, { x: 150, y: 10 });
+  await expect(pageOf(page)).toHaveText('3 / 5');
+  // A short drag, and one that goes more up than sideways, turn nothing and hide nothing.
+  await drag(page, { x: -40, y: 0 });
+  await drag(page, { x: -70, y: -200 });
+  await drag(page, { x: 100, y: 180 });
+  await expect(pageOf(page)).toHaveText('3 / 5');
+});
+
+test('a key the phone takes turns the page, and «Μετάβαση σε σελίδα» goes to another', async ({ page }) => {
+  await start(page, { library: [entry('Α')], pages: 9 });
+  await page.getByTestId('lectern-row').click();
+  await expect(page.getByTestId('reader-page')).toBeVisible();
+  const turn = (by: number) =>
+    page.evaluate((by) => (window as unknown as { turn: (event: { by: number }) => void }).turn({ by }), by);
+  for (const by of [-1, 1, 1, 1, -1]) await turn(by);
+  await expect(pageOf(page)).toHaveText('3 / 9');
+
+  await pageOf(page).click();
+  const value = page.getByTestId('go-to-page-value');
+  await expect(value).toHaveText('3 / 9');
+  const knob = page.getByTestId('go-to-page-slider').getByRole('slider');
+  for (let press = 0; press < 4; press++) await knob.press('ArrowRight');
+  await expect(value).toHaveText('7 / 9');
+  await page.getByTestId('go-to-page-cancel').click();
+  await expect(page.getByTestId('go-to-page')).toHaveCount(0);
+  await expect(pageOf(page)).toHaveText('3 / 9');
+
+  // It starts from the open page again.
+  await pageOf(page).click();
+  await expect(value).toHaveText('3 / 9');
+  for (let press = 0; press < 5; press++) await knob.press('ArrowRight');
+  await page.getByTestId('go-to-page-confirm').click();
+  await expect(pageOf(page)).toHaveText('8 / 9');
+});
+
+test('the window is the reader’s only while it is open', async ({ page }) => {
+  await start(page, { library: [entry('Α')] });
+  const windows = async () => (await calls(page)).filter((call) => call.startsWith('window'));
+  await page.getByTestId('lectern-row').click();
+  await expect(page.getByTestId('reader-page')).toBeVisible();
+  await expect.poll(async () => (await windows()).at(-1)).toBe('window reading keys');
+  await pageOf(page).click();
+  await expect.poll(async () => (await windows()).at(-1)).toBe('window reading');
+  await page.getByTestId('go-to-page-cancel').click();
+  await expect.poll(async () => (await windows()).at(-1)).toBe('window reading keys');
+  await page.getByTestId('reader-back').click();
+  await expect.poll(async () => (await windows()).at(-1)).toBe('window');
+});
+
+test('the night tint darkens the page and the bar, and is gone with the reader', async ({ page }) => {
+  await start(page, { library: [entry('Α')] });
+  const ground = () => page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--lbm-page-bg').trim());
+  const light = await ground();
+  await page.getByTestId('lectern-row').click();
+  const sheet = page.getByTestId('reader-page');
+  await expect(sheet).toHaveCSS('filter', 'none');
+  await page.getByRole('button', { name: 'Νυχτερινή απόχρωση' }).click();
+  await expect(sheet).toHaveCSS('filter', /lectern-night/);
+  expect(await ground()).not.toBe(light);
+  await page.getByRole('button', { name: 'Κανονικά χρώματα' }).click();
+  await expect(sheet).toHaveCSS('filter', 'none');
+  expect(await ground()).toBe(light);
+
+  await page.getByTestId('reader-night').click();
+  await page.getByTestId('reader-back').click();
+  await expect(page.locator('app-lectern-reader')).toHaveCount(0);
+  expect(await ground()).toBe(light);
+});
+
+test('two quick presses on back leave the reader only', async ({ page }) => {
+  await start(page, { library: [entry('Α')] }, '/');
+  await page.getByTestId('home-tile-lectern').click();
+  await page.locator('app-lectern').getByTestId('lectern-row').click();
+  await expect(page.getByTestId('reader-page')).toBeVisible();
+  await page.getByTestId('reader-back').evaluate(async (back: HTMLElement) => {
+    back.click();
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    back.click();
+  });
+  await expect(page.locator('app-lectern-reader')).toHaveCount(0);
+  await expect(page.locator('app-lectern').getByTestId('lectern-row')).toBeVisible();
+  await expect(page).toHaveURL(/\/lectern$/);
 });

@@ -3,6 +3,11 @@
 // The brown's text: white, and the page's ground on the dark palettes, as the native `onPrimary`.
 :host {
   --lectern-on-brown: #fff;
+
+  // In landscape the bar and the page stay inside the phone's cutout, as natively.
+  padding-right: var(--ion-safe-area-right, 0px);
+  padding-left: var(--ion-safe-area-left, 0px);
+  background: var(--lbm-page-bg);
 }
 
 :host-context(.lbm-theme-dark),
@@ -53,10 +58,16 @@
   white-space: nowrap;
 }
 
-// The native `TextButton`'s label.
+// The native `TextButton`, which opens «Μετάβαση σε σελίδα».
 .bar__page {
+  flex: none;
+  min-height: 48px;
   padding: 0 12px;
+  border: 0;
+  border-radius: 24px;
+  background: none;
   color: var(--lbm-brown);
+  font-family: inherit;
   font-size: var(--lbm-sp-14, 0.875rem);
   font-weight: 600;
   white-space: nowrap;
@@ -64,6 +75,21 @@
 
 .reader {
   --background: var(--lbm-page-bg);
+}
+
+// Read by a screen reader, not drawn.
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// Without the bar the page starts under the status bar.
+.reader--bare {
+  margin-top: var(--ion-safe-area-top, 0px);
 }
 
 // The page as wide as the screen, in the middle of it when it is shorter.
@@ -74,6 +100,8 @@
   justify-content: center;
   min-height: 100%;
   padding-bottom: var(--ion-safe-area-bottom, 0px);
+  // A finger going up or down scrolls; one going sideways is the page's own.
+  touch-action: pan-y;
 
   ion-spinner {
     width: 40px;
@@ -86,6 +114,19 @@
   display: block;
   width: 100%;
   height: auto;
+  // A finger held on the page must not lift the image or select it.
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.page--night {
+  filter: url('#lectern-night');
+}
+
+.tint {
+  position: absolute;
+  width: 0;
+  height: 0;
 }
 
 .message {

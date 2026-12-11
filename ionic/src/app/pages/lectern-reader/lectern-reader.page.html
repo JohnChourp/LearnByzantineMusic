@@ -1,3 +1,4 @@
+@if (barVisible()) {
 <header class="bar">
   <button
     type="button"
@@ -20,9 +21,16 @@
   >
     <ion-icon name="md-chevron-left" aria-hidden="true"></ion-icon>
   </button>
-  <span class="bar__page" data-testid="reader-page-of" aria-live="polite">
+  <button
+    type="button"
+    class="bar__page"
+    data-testid="reader-page-of"
+    aria-live="polite"
+    [disabled]="open.pageCount === 1"
+    (click)="pickingPage.set(true)"
+  >
     {{ 'lectern_page_of' | transloco: { args: [pageIndex() + 1, open.pageCount] } }}
-  </span>
+  </button>
   <button
     type="button"
     class="bar__button"
@@ -33,11 +41,41 @@
   >
     <ion-icon name="md-chevron-right" aria-hidden="true"></ion-icon>
   </button>
+  <button
+    type="button"
+    class="bar__button bar__button--brown"
+    data-testid="reader-night"
+    [attr.aria-label]="(night() ? 'lectern_night_off' : 'lectern_night_on') | transloco"
+    (click)="night.set(!night())"
+  >
+    <ion-icon [name]="night() ? 'md-light-mode' : 'md-dark-mode'" aria-hidden="true"></ion-icon>
+  </button>
   }
 </header>
+} @else if (pdf(); as open) {
+<!-- The native page's own actions: without the bar a screen reader still turns the page. -->
+<div class="sr-only">
+  <button type="button" [disabled]="pageIndex() === 0" (click)="turn(-1)">
+    {{ 'lectern_previous_page' | transloco }}
+  </button>
+  <button type="button" [disabled]="pageIndex() === open.pageCount - 1" (click)="turn(1)">
+    {{ 'lectern_next_page' | transloco }}
+  </button>
+</div>
+}
 
-<ion-content class="reader">
-  <div #paper class="paper">
+<ion-content class="reader" [class.reader--bare]="!barVisible()">
+  <!-- The phone takes the keys before the page (`LecternWindow`), and there is a button for every turn. -->
+  <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+  <div
+    #paper
+    class="paper"
+    data-testid="reader-paper"
+    (pointerdown)="onPointerDown($event)"
+    (pointerup)="onPointerUp($event)"
+    (pointercancel)="onPointerCancel()"
+    (click)="onTap($event)"
+  >
     @if (failure() !== null) {
     <p class="lbm-body-large message" data-testid="reader-failure">{{ failureText() | transloco }}</p>
     @if (removable()) {
@@ -52,6 +90,8 @@
     <img
       class="page"
       data-testid="reader-page"
+      draggable="false"
+      [class.page--night]="night()"
       [src]="page.src"
       [alt]="'lectern_page_cd' | transloco: { args: [page.pageIndex + 1, open.pageCount] }"
     />
@@ -63,3 +103,19 @@
     }
   </div>
 </ion-content>
+
+@if (pdf(); as open) {
+<app-go-to-page-dialog
+  [open]="pickingPage()"
+  [pageIndex]="pageIndex()"
+  [pageCount]="open.pageCount"
+  (picked)="goTo($event)"
+  (dismissed)="pickingPage.set(false)"
+/>
+}
+
+<svg class="tint" aria-hidden="true">
+  <filter id="lectern-night" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feColorMatrix type="matrix" [attr.values]="nightMatrix" />
+  </filter>
+</svg>

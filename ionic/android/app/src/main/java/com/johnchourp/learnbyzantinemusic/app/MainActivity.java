@@ -3,10 +3,13 @@ package com.johnchourp.learnbyzantinemusic.app;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.KeyEvent;
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.PluginHandle;
 import com.johnchourp.learnbyzantinemusic.app.analysis.RecordingDecoderPlugin;
 import com.johnchourp.learnbyzantinemusic.app.files.RecordingFilesPlugin;
 import com.johnchourp.learnbyzantinemusic.app.lectern.LecternPdfPlugin;
+import com.johnchourp.learnbyzantinemusic.app.lectern.LecternWindowPlugin;
 import com.johnchourp.learnbyzantinemusic.app.notes.NotesBackupPlugin;
 import com.johnchourp.learnbyzantinemusic.app.player.RecordingPlayerPlugin;
 import com.johnchourp.learnbyzantinemusic.app.recorder.RecorderPlugin;
@@ -29,11 +32,20 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(AppShortcutsPlugin.class);
         registerPlugin(NotesBackupPlugin.class);
         registerPlugin(LecternPdfPlugin.class);
+        registerPlugin(LecternWindowPlugin.class);
         keepNavigationBarIconsFree();
         super.onCreate(savedInstanceState);
         // The size of the letters is the app's own setting (AppFontScale), which replaces the device's font size
         // as the native BaseActivity does: the WebView would otherwise multiply the page by the system's scale.
         getBridge().getWebView().getSettings().setTextZoom(100);
+    }
+
+    /** The lectern's reader takes the page-turn keys before the system (ClickUp 1amndjntq9e, PR 4). */
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        PluginHandle window = getBridge() == null ? null : getBridge().getPlugin("LecternWindow");
+        if (window != null && ((LecternWindowPlugin) window.getInstance()).takes(event)) return true;
+        return super.dispatchKeyEvent(event);
     }
 
     /**

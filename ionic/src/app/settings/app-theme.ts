@@ -117,6 +117,7 @@ export class AppTheme {
   readonly mode = this.painted.asReadonly();
   private readonly openDialogs = new Set<EventTarget>();
   private watchingDialogs = false;
+  private night = false;
 
   /** For tests: read and write [store] instead of the device's preferences. */
   useStore(store: KeyValueStore): void {
@@ -157,6 +158,30 @@ export class AppTheme {
    * browser's own colour scheme and, on a phone, the system bars' icons, as the native `paintSystemBars` does.
    */
   apply(mode: AppThemeMode): void {
+    this.paint(mode);
+    try {
+      this.document.defaultView?.localStorage.setItem(PAGE_GROUND_HINT_KEY, PALETTES[paletteName(mode)].pageBg);
+    } catch {
+      // Without the hint the next launch only starts on the default ground; the theme itself is painted.
+    }
+    this.painted.set(mode);
+    this.watchDialogs();
+    void this.paintSystemBars();
+  }
+
+  /**
+   * The lectern's night tint over the light theme: the whole screen on the dark palette while it is [on], the dialogs
+   * and the system bars too, as the native `readerPalette`. The user's theme, [mode], does not change.
+   */
+  applyNight(on: boolean): void {
+    const night = on && !isDarkMode(this.mode());
+    if (night === this.night) return;
+    this.night = night;
+    this.paint(night ? 'dark' : this.mode());
+    void this.paintSystemBars();
+  }
+
+  private paint(mode: AppThemeMode): void {
     const palette = PALETTES[paletteName(mode)];
     const root = this.document.documentElement;
     for (const [name, value] of Object.entries(paletteVariables(palette))) {
@@ -166,14 +191,6 @@ export class AppTheme {
     root.classList.add(THEME_CLASSES[mode]);
     root.style.colorScheme = isDarkMode(mode) ? 'dark' : 'light';
     root.style.backgroundColor = palette.pageBg;
-    try {
-      this.document.defaultView?.localStorage.setItem(PAGE_GROUND_HINT_KEY, palette.pageBg);
-    } catch {
-      // Without the hint the next launch only starts on the default ground; the theme itself is painted.
-    }
-    this.painted.set(mode);
-    this.watchDialogs();
-    void this.paintSystemBars();
   }
 
   /** On Android, the bars' icons follow each dialog as it opens and once it is gone, as `systemBarsStyle` says. */
@@ -209,7 +226,7 @@ export class AppTheme {
     );
     try {
       await SystemBars.setStyle({
-        style: systemBarsStyle(isDarkMode(this.mode()), behindBars, this.openDialogs.size > 0),
+        style: systemBarsStyle(this.night || isDarkMode(this.mode()), behindBars, this.openDialogs.size > 0),
       });
     } catch (error) {
       console.error('The system bars could not be styled.', error);

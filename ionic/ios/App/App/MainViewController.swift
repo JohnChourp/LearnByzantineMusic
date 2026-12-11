@@ -4,7 +4,7 @@ import UIKit
 /// The bridge view controller with the app's own plugins registered (Capacitor's way for local
 /// plugins): the native ison of gate subtask 02 (ClickUp 1amndjntq96), the recorder and the recordings
 /// folder for the manager and the in-app player (1amndjntq9a), whether the device can vibrate and the 8 Ήχοι touch tones (1amndjntq9b),
-/// the notes' backup folder and the lectern's PDFs (1amndjntq9e).
+/// the notes' backup folder, the lectern's PDFs and its reader's window (1amndjntq9e).
 class MainViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(IsonPlayerPlugin())
@@ -20,5 +20,26 @@ class MainViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(PracticeReminderPlugin())
         bridge?.registerPluginInstance(NotesBackupPlugin())
         bridge?.registerPluginInstance(LecternPdfPlugin())
+        bridge?.registerPluginInstance(LecternWindowPlugin())
+    }
+
+    /// Set while the lectern's reader is open, the only page that turns to landscape; leaving it turns the phone back.
+    var turnsToLandscape = false {
+        didSet {
+            guard turnsToLandscape != oldValue else { return }
+            if #available(iOS 16.0, *) {
+                setNeedsUpdateOfSupportedInterfaceOrientations()
+            } else {
+                // It follows the way the phone is held, so a phone still on its side has to be told upright first.
+                if !turnsToLandscape {
+                    UIDevice.current.setValue(UIInterfaceOrientation.portrait.rawValue, forKey: "orientation")
+                }
+                UIViewController.attemptRotationToDeviceOrientation()
+            }
+        }
+    }
+
+    override var supportedInterfaceOrientations: UIInterfaceOrientationMask {
+        turnsToLandscape ? .allButUpsideDown : .portrait
     }
 }

@@ -13,14 +13,21 @@ import {
 } from '@angular/core';
 import { App } from '@capacitor/app';
 import { Capacitor, type PluginListenerHandle } from '@capacitor/core';
-import { IonContent, IonIcon, IonRouterOutlet, IonSpinner, NavController, ToastController } from '@ionic/angular';
+import { IonContent, IonIcon, IonSpinner, ToastController } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
 import { arrowBack } from 'ionicons/icons';
 
 import { type LecternOpenFailure, LecternPdfs, type OpenedPdf } from '../../lectern/lectern-pdf-plugin';
 import { LecternShelf } from '../../lectern/lectern-shelf';
+import { LecternWindow } from '../../lectern/lectern-window-plugin';
+import { injectPageBack } from '../../lessons/page-back';
+import { NIGHT_MATRIX } from '../../logic/lectern/night-tint';
+import { type PageTurn, TAP_SLOP, turnForSwipe, turnForTap, turnedPage } from '../../logic/lectern/page-turns';
+import { AppTheme, isDarkMode } from '../../settings/app-theme';
 import { registerMaterialIcons } from '../../theme/material-icons';
+
+import { GoToPageDialogComponent } from './go-to-page-dialog.component';
 
 const FAILURE_TEXT: Readonly<Record<LecternOpenFailure, string>> = {
   NO_ACCESS: 'lectern_failure_no_access',
@@ -38,16 +45,18 @@ interface Wanted {
 
 /**
  * The lectern's reader, ported from the native `LecternReaderActivity` and `LecternReaderScreen`: one PDF, a page as
- * wide as the screen, opened where it was left. This is its first part (ClickUp 1amndjntq9e, PR 3): the page, ‹ and ›,
- * and why a PDF does not open. The taps, the swipe, the keys, the night tint and the turn of the screen come with PR 4,
- * the ison bar with PR 5.
+ * wide as the screen, opened where it was left, and why a PDF does not open (ClickUp 1amndjntq9e, PR 3). The ison bar
+ * comes with PR 5.
+ *
+ * The sides of the page turn it, as do a swipe, a keyboard, a pedal and Android's volume keys; a tap in the middle hides
+ * the bar and shows it again (PR 4). While the page is in front the screen stays on and turns to landscape.
  *
  * The query's `uri` and `title` say which PDF, as the native intent does.
  */
 @Component({
   selector: 'app-lectern-reader',
   standalone: true,
-  imports: [IonContent, IonIcon, IonSpinner, TranslocoPipe],
+  imports: [IonContent, IonIcon, IonSpinner, TranslocoPipe, GoToPageDialogComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './lectern-reader.page.html',
   styleUrl: './lectern-reader.page.scss',
@@ -57,16 +66,19 @@ export class LecternReaderPage implements OnInit, AfterViewInit, OnDestroy {
   readonly title = input<string>();
 
   private readonly shelf = inject(LecternShelf);
-  private readonly nav = inject(NavController);
   private readonly toasts = inject(ToastController);
   private readonly transloco = inject(TranslocoService);
-  private readonly outlet = inject(IonRouterOutlet, { optional: true });
+  private readonly theme = inject(AppTheme);
   private readonly content = viewChild.required(IonContent);
   private readonly paper = viewChild.required<string, ElementRef<HTMLElement>>('paper', { read: ElementRef });
-  private readonly pause: Promise<PluginListenerHandle | null>;
+  /** The app going to the background, and the page-turn keys, which the phone takes before the page. */
+  private readonly listeners: Promise<PluginListenerHandle | null>[] = [];
   private readonly resized = new ResizeObserver(([entry]) =>
     this.width.set(Math.round(entry.contentRect.width * devicePixelRatio)),
   );
+
+  readonly back = injectPageBack('/lectern');
+  readonly nightMatrix = NIGHT_MATRIX.flat().join(' ');
 
   readonly pdf = signal<OpenedPdf | null>(null);
   readonly failure = signal<LecternOpenFailure | null>(null);
@@ -78,6 +90,19 @@ export class LecternReaderPage implements OnInit, AfterViewInit, OnDestroy {
   readonly shown = signal<(Wanted & { src: string }) | null>(null);
   /** The page could not be drawn. */
   readonly failedPage = signal<number | null>(null);
+  /** It starts as the app's theme, a dark page on a dark one, and is then the user's. */
+  readonly night = signal(isDarkMode(this.theme.mode()));
+  readonly barVisible = signal(true);
+  /** «Μετάβαση σε σελίδα» is open. */
+  readonly pickingPage = signal(false);
+
+  /** This page is the one in front. */
+  private readonly inFront = signal(false);
+  private readonly keysTurn = computed(() => this.inFront() && this.pdf() !== null && !this.pickingPage());
+  /** Where the finger went down, while it may still become a swipe. */
+  private press: { id: number; x: number; y: number } | null = null;
+  /** The click that follows a drag of the mouse is no tap. */
+  private dragged = false;
 
   /** The page's width in device pixels; 0 until the screen is laid out. */
   private readonly width = signal(0);
@@ -92,10 +117,14 @@ export class LecternReaderPage implements OnInit, AfterViewInit, OnDestroy {
   constructor() {
     registerMaterialIcons();
     addIcons({ arrowBack });
-    this.pause = App.addListener('pause', () => this.keepPage()).catch(() => null);
+    this.listeners.push(App.addListener('pause', () => this.keepPage()).catch(() => null));
+    if (Capacitor.isPluginAvailable('LecternWindow')) {
+      this.listeners.push(LecternWindow.addListener('turn', ({ by }) => this.turn(by)).catch(() => null));
+    }
     effect(() => {
       if (this.wanted() !== null) untracked(() => void this.draw());
     });
+    effect(() => this.dress());
   }
 
   ngOnInit(): void {
@@ -106,27 +135,70 @@ export class LecternReaderPage implements OnInit, AfterViewInit, OnDestroy {
     this.resized.observe(this.paper().nativeElement);
   }
 
+  ionViewWillEnter(): void {
+    this.inFront.set(true);
+  }
+
   ionViewWillLeave(): void {
+    this.inFront.set(false);
+    // Now: a page that leaves may be gone before its effects run.
+    this.dress();
     this.keepPage();
+  }
+
+  /** The night tint and the phone's window, for as long as this page is in front. */
+  private dress(): void {
+    const [reading, keys] = [this.inFront(), this.keysTurn()];
+    this.theme.applyNight(reading && this.night());
+    if (!Capacitor.isPluginAvailable('LecternWindow')) return;
+    LecternWindow.set({ reading, keys }).catch((error: unknown) => console.error('The window did not change.', error));
   }
 
   ngOnDestroy(): void {
     this.destroyed = true;
     this.resized.disconnect();
-    void this.pause.then((handle) => handle?.remove());
+    for (const listener of this.listeners) void listener.then((handle) => handle?.remove());
     const pdf = this.pdf();
     if (pdf !== null) this.close(pdf);
   }
 
-  /** The page [by] pages on; the first and the last stay where they are. */
-  turn(by: 1 | -1): void {
-    const last = (this.pdf()?.pageCount ?? 1) - 1;
-    this.pageIndex.update((page) => Math.min(Math.max(page + by, 0), last));
+  /** One page on or back; the first and the last stay where they are. */
+  turn(by: PageTurn): void {
+    this.pageIndex.update((page) => turnedPage(page, by, this.pdf()?.pageCount ?? 1));
   }
 
-  back(): void {
-    if (this.outlet?.canGoBack()) void this.nav.back();
-    else void this.nav.navigateRoot('/lectern', { animationDirection: 'back' });
+  goTo(pageIndex: number): void {
+    this.pickingPage.set(false);
+    this.pageIndex.set(pageIndex);
+  }
+
+  onPointerDown(event: PointerEvent): void {
+    this.dragged = false;
+    // A second finger is no swipe.
+    this.press = event.isPrimary ? { id: event.pointerId, x: event.clientX, y: event.clientY } : null;
+  }
+
+  onPointerUp(event: PointerEvent): void {
+    const { press } = this;
+    this.press = null;
+    if (press?.id !== event.pointerId) return;
+    const [x, y] = [event.clientX - press.x, event.clientY - press.y];
+    this.dragged = Math.hypot(x, y) > TAP_SLOP;
+    const turn = turnForSwipe(x, y);
+    if (turn !== null && this.pdf() !== null) this.turn(turn);
+  }
+
+  /** The finger scrolls the page: the browser took it over. */
+  onPointerCancel(): void {
+    this.press = null;
+  }
+
+  onTap(event: MouseEvent): void {
+    if (this.dragged || this.pdf() === null) return;
+    const { left, width } = this.paper().nativeElement.getBoundingClientRect();
+    const zone = turnForTap(event.clientX - left, width);
+    if (zone === 'bars') this.barVisible.update((visible) => !visible);
+    else this.turn(zone);
   }
 
   async removeFromLibrary(): Promise<void> {
