@@ -22,6 +22,8 @@
 		A7B8C9D0E1F20314253647A8 /* BackgroundIsonPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8C9D0E1F20314253647A8B9 /* BackgroundIsonPlugin.swift */; };
 		C9D0E1F20314253647A8B9CA /* AppShortcutsPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0E1F20314253647A8B9CADB /* AppShortcutsPlugin.swift */; };
 		E1F2031425364758A9BACBDC /* PracticeReminderPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2031425364758A9BACBDCED /* PracticeReminderPlugin.swift */; };
+		5E1F13866FC3AB7EF75C7856 /* NotesBackupPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA52C864EFB1D07FA5EA5D50 /* NotesBackupPlugin.swift */; };
+		573ECACE31D746677CF58C22 /* NotesSnapshots.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4054C1EDB3D9915F6BF20C4D /* NotesSnapshots.swift */; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
 		4D22ABE92AF431CB00220026 /* CapApp-SPM in Frameworks */ = {isa = PBXBuildFile; productRef = 4D22ABE82AF431CB00220026 /* CapApp-SPM */; };
 		50379B232058CBB4000EE86E /* capacitor.config.json in Resources */ = {isa = PBXBuildFile; fileRef = 50379B222058CBB4000EE86E /* capacitor.config.json */; };
@@ -50,6 +52,8 @@
 		B8C9D0E1F20314253647A8B9 /* BackgroundIsonPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundIsonPlugin.swift; sourceTree = "<group>"; };
 		D0E1F20314253647A8B9CADB /* AppShortcutsPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppShortcutsPlugin.swift; sourceTree = "<group>"; };
 		F2031425364758A9BACBDCED /* PracticeReminderPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeReminderPlugin.swift; sourceTree = "<group>"; };
+		BA52C864EFB1D07FA5EA5D50 /* NotesBackupPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesBackupPlugin.swift; sourceTree = "<group>"; };
+		4054C1EDB3D9915F6BF20C4D /* NotesSnapshots.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesSnapshots.swift; sourceTree = "<group>"; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
 		50379B222058CBB4000EE86E /* capacitor.config.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = capacitor.config.json; sourceTree = "<group>"; };
 		504EC3041FED79650016851F /* App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = App.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -115,6 +119,8 @@
 				B8C9D0E1F20314253647A8B9 /* BackgroundIsonPlugin.swift */,
 				D0E1F20314253647A8B9CADB /* AppShortcutsPlugin.swift */,
 				F2031425364758A9BACBDCED /* PracticeReminderPlugin.swift */,
+				BA52C864EFB1D07FA5EA5D50 /* NotesBackupPlugin.swift */,
+				4054C1EDB3D9915F6BF20C4D /* NotesSnapshots.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
@@ -226,6 +232,8 @@
 				A7B8C9D0E1F20314253647A8 /* BackgroundIsonPlugin.swift in Sources */,
 				C9D0E1F20314253647A8B9CA /* AppShortcutsPlugin.swift in Sources */,
 				E1F2031425364758A9BACBDC /* PracticeReminderPlugin.swift in Sources */,
+				5E1F13866FC3AB7EF75C7856 /* NotesBackupPlugin.swift in Sources */,
+				573ECACE31D746677CF58C22 /* NotesSnapshots.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

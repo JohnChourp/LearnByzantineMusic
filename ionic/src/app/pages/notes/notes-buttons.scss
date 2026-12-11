@@ -1,0 +1,68 @@
+// The buttons of the notes page and of its backup card (`IconActionButton` in `NotesScreen.kt`).
+
+// Material 3's buttons with an 18 dp icon 8 dp before the label, which is cut rather than wrapped. `labelLarge`
+// merged into the theme's `bodyLarge` keeps that one's 0.5 sp.
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 50px;
+  padding: 8px 24px;
+  border: 0;
+  border-radius: 26px;
+  font-family: inherit;
+  font-size: var(--lbm-sp-14, 0.875rem);
+  font-weight: 600;
+  line-height: var(--lbm-sp-18, 1.125rem);
+  letter-spacing: 0.03125rem;
+
+  ion-icon {
+    flex: none;
+    font-size: 18px;
+  }
+
+  &:disabled {
+    color: color-mix(in srgb, var(--lbm-text-primary) 38%, transparent);
+  }
+}
+
+.button__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.button--primary {
+  background: var(--lbm-brown);
+  color: #fff;
+
+  &:disabled {
+    background: color-mix(in srgb, var(--lbm-text-primary) 12%, transparent);
+  }
+}
+
+.button--tonal {
+  background: var(--lbm-surface-variant);
+  color: var(--lbm-text-primary);
+
+  &:disabled {
+    background: color-mix(in srgb, var(--lbm-text-primary) 12%, transparent);
+  }
+}
+
+.button--outlined {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--lbm-m3-outline-variant);
+  color: var(--lbm-brown);
+
+  &:disabled {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lbm-text-primary) 12%, transparent);
+  }
+}
+
+.button--danger:not(:disabled) {
+  color: var(--lbm-accent-crimson-content);
+}

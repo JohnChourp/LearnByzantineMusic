@@ -45,6 +45,11 @@
   color: var(--lbm-brown);
 }
 
+.stat--pending {
+  background: var(--lbm-accent-gold-container);
+  color: var(--lbm-accent-gold-content);
+}
+
 .stat--save {
   background: var(--lbm-accent-green-container);
   color: var(--lbm-accent-green-content);
@@ -86,7 +91,12 @@
   }
 }
 
-.banner--failed {
+.banner--info {
+  background: var(--lbm-accent-gold-container);
+  color: var(--lbm-accent-gold-content);
+}
+
+.banner--bad {
   background: var(--lbm-accent-crimson-container);
   color: var(--lbm-accent-crimson-content);
 }
@@ -94,66 +104,6 @@
 // A note opened from the list brings the editor under the status bar, as the native list scrolls to it.
 .editor {
   scroll-margin-top: var(--ion-safe-area-top, 0px);
-}
-
-// Material 3's buttons with an 18 dp icon 8 dp before the label, which is cut rather than wrapped. `labelLarge`
-// merged into the theme's `bodyLarge` keeps that one's 0.5 sp.
-.button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  min-width: 0;
-  min-height: 50px;
-  padding: 8px 24px;
-  border: 0;
-  border-radius: 26px;
-  font-family: inherit;
-  font-size: var(--lbm-sp-14, 0.875rem);
-  font-weight: 600;
-  line-height: var(--lbm-sp-18, 1.125rem);
-  letter-spacing: 0.03125rem;
-
-  ion-icon {
-    flex: none;
-    font-size: 18px;
-  }
-
-  &:disabled {
-    color: color-mix(in srgb, var(--lbm-text-primary) 38%, transparent);
-  }
-}
-
-.button__label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.button--new {
-  min-height: 52px;
-  background: var(--lbm-brown);
-  color: #fff;
-}
-
-.button--save {
-  background: var(--lbm-surface-variant);
-  color: var(--lbm-text-primary);
-
-  &:disabled {
-    background: color-mix(in srgb, var(--lbm-text-primary) 12%, transparent);
-  }
-}
-
-.button--delete {
-  background: none;
-  box-shadow: inset 0 0 0 1px var(--lbm-m3-outline-variant);
-  color: var(--lbm-accent-crimson-content);
-
-  &:disabled {
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lbm-text-primary) 12%, transparent);
-  }
 }
 
 // Material 3's `OutlinedTextField`: 8 dp above it for its label, the outline, the brown and 2 dp when focused.
@@ -189,6 +139,10 @@
 
 .search {
   --padding-start: 12px;
+}
+
+.editor__new {
+  min-height: 52px;
 }
 
 .editor__title {
@@ -230,6 +184,10 @@
     flex: none;
     font-size: 16px;
   }
+}
+
+.hint--required {
+  color: var(--lbm-accent-crimson-content);
 }
 
 .editor__actions {

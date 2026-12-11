@@ -6,6 +6,7 @@ import {
   onBodyEdited,
   onDeleteFailed,
   onDeleteRequested,
+  onImportFinished,
   onNoteCreated,
   onNotesChanged,
   onSaveFailed,
@@ -20,7 +21,7 @@ import {
 
 /**
  * The native `NotesEditorSyncTest`, through the same sequences the page goes through: typing, a save starting, the
- * database sending its list back, the save finishing. Its import cases come with the backup.
+ * database sending its list back, the save finishing.
  */
 describe('the notes editor against its own autosave (native NotesEditorSyncTest)', () => {
   function note(id: string, title = '', body = '', updatedAtEpochMs = 1): Note {
@@ -55,6 +56,27 @@ describe('the notes editor against its own autosave (native NotesEditorSyncTest)
     expect([saved.editorTitle, saved.editorBody]).toEqual(['Ήχος ', 'Πρώτη γραμμή\n']);
     // Nothing left to save, so no second backup file.
     expect(saveRequest(saved)).toBeNull();
+  });
+
+  it('takes the imported text although the same note stays open, and saves nothing over it', () => {
+    const imported = note('a', 'Από το backup', 'κείμενο του backup', 5);
+    let state = onNotesChanged(pageWith(note('a', 'Πριν', 'παλιό κείμενο')), [imported]);
+    state = onImportFinished(state);
+    expect([state.editorTitle, state.editorBody]).toEqual(['Από το backup', 'κείμενο του backup']);
+    expect(saveRequest(state)).toBeNull();
+    // From the first letter on, the user's text wins over any list again.
+    state = onNotesChanged(onBodyEdited(state, 'κείμενο του backup, διορθωμένο'), [imported]);
+    expect(state.editorBody).toBe('κείμενο του backup, διορθωμένο');
+  });
+
+  it('opens the first note when the import has not the open one, and forgets saves that failed before it', () => {
+    const [a, b] = [note('a', 'Α', 'α'), note('b', 'Β', 'β')];
+    const step = saveOpenNote(onBodyEdited(pageWith(a, b), 'α που δεν σώθηκε'));
+    const failed = onSaveFailed(openNote(step.state, 'b'), step.save!);
+    const state = onImportFinished(onNotesChanged(failed, [a], true));
+    expect([state.selectedNoteId, state.editorBody]).toEqual(['a', 'α']);
+    expect(retryFailedSaves(state).saves).toEqual([]);
+    expect(onImportFinished(onNotesChanged(failed, [], true)).selectedNoteId).toBeNull();
   });
 
   it('keeps the letters typed while a save runs, and saves them next', () => {

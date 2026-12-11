@@ -1,9 +1,11 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
 
 import type { Note, NoteSaveRequest } from '../logic/notes/notes-editor-sync';
 
-import { AppNotes } from './app-notes';
+import { AppNotes, type StoredChange } from './app-notes';
+import { type BackupResult, type FolderChoice, NotesBackup, type ResyncResult } from './notes-backup';
 import { AUTO_SAVE_DELAY_MS, NotesSession } from './notes-session';
 
 function note(id: string, title: string, body: string, updatedAtEpochMs = 1): Note {
@@ -18,6 +20,16 @@ describe('NotesSession (native NotesViewModel)', () => {
   let pending: { end: () => void; fail: () => void }[];
   let session: NotesSession;
   let changes: Subject<readonly Note[]>;
+  /** How the folder takes the next snapshots. */
+  let folder: Promise<BackupResult>;
+  const sync = signal<{ folderUri: string | null }>({ folderUri: null });
+  const backup = {
+    state: sync,
+    refresh: vi.fn<() => Promise<boolean>>(),
+    chooseFolder: vi.fn<() => Promise<FolderChoice>>(),
+    syncPending: vi.fn<() => Promise<ResyncResult>>(),
+    pickBackup: vi.fn<() => Promise<string | null>>(),
+  };
 
   beforeEach(async () => {
     vi.useFakeTimers();
@@ -26,6 +38,10 @@ describe('NotesSession (native NotesViewModel)', () => {
     saves = [];
     pending = [];
     changes = new Subject();
+    folder = Promise.resolve('done');
+    sync.set({ folderUri: 'content://notes' });
+    vi.resetAllMocks();
+    const stored = (): StoredChange => ({ backup: folder });
     const change = <T>(result: T, apply: () => void): Promise<T> =>
       new Promise((resolve, reject) =>
         pending.push({
@@ -40,16 +56,19 @@ describe('NotesSession (native NotesViewModel)', () => {
     TestBed.configureTestingModule({
       providers: [
         NotesSession,
+        { provide: NotesBackup, useValue: backup },
         {
           provide: AppNotes,
           useValue: {
             changes,
             load: () => change(undefined, () => undefined),
-            create: () => change('new', () => (rows = [note('new', '', '', 3), ...rows])),
-            delete: (id: string) => change(undefined, () => (rows = rows.filter((row) => row.id !== id))),
+            create: () => change({ noteId: 'new', ...stored() }, () => (rows = [note('new', '', '', 3), ...rows])),
+            replaceAll: (notes: readonly Note[]) => change(stored(), () => (rows = [...notes])),
+            export: () => change(stored(), () => undefined),
+            delete: (id: string) => change(stored(), () => (rows = rows.filter((row) => row.id !== id))),
             save: (request: NoteSaveRequest) => {
               saves.push(request);
-              return change(undefined, () => {
+              return change(stored(), () => {
                 rows = rows.map((row) =>
                   row.id === request.noteId ? { ...row, ...request, updatedAtEpochMs: 9 } : row,
                 );
@@ -80,7 +99,7 @@ describe('NotesSession (native NotesViewModel)', () => {
 
   function said(): [string, boolean] | null {
     const status = session.status();
-    return status && [status.key, status.failed];
+    return status && [status.key, status.tone === 'bad'];
   }
 
   it('opens the newest note, and says nothing yet', () => {
@@ -239,5 +258,133 @@ describe('NotesSession (native NotesViewModel)', () => {
     expect(said()).toEqual(['port_notes_change_failed', true]);
     session.saveOpen();
     expect(saves).toEqual([{ noteId: 'a', title: 'Κύριε ἐκέκραξα', body: 'στίχοι και' }]);
+  });
+
+  it('shows a change as running until its snapshot has ended, and says when that did not arrive', async () => {
+    let answer = (_: BackupResult): void => undefined;
+    folder = new Promise((resolve) => (answer = resolve));
+    session.editBody('στίχοι και');
+    void session.saveNow();
+    await end();
+    expect(session.saving()).toBe(true);
+    answer('failed');
+    await settle();
+    expect(session.saving()).toBe(false);
+    expect(said()).toEqual(['notes_status_sync_failed_local_saved', true]);
+
+    folder = Promise.resolve('partial');
+    void session.export();
+    await end();
+    expect(session.status()).toEqual({ key: 'notes_status_sync_partial_pending', tone: 'info' });
+
+    // An autosave says only that the text is stored; the card shows the rest.
+    folder = Promise.resolve('failed');
+    session.editBody('στίχοι και άλλα');
+    vi.advanceTimersByTime(AUTO_SAVE_DELAY_MS);
+    await end();
+    expect(said()).toEqual(['notes_status_auto_saved', false]);
+  });
+
+  it('exports what is typed too', async () => {
+    session.editBody('στίχοι και');
+    void session.export();
+    expect(saves).toHaveLength(1);
+    while (pending.length > 0) await end();
+    expect(said()).toEqual(['notes_status_exported', false]);
+  });
+
+  it('says how sending what waited went', async () => {
+    backup.syncPending.mockResolvedValueOnce('done').mockResolvedValueOnce('nothing').mockResolvedValueOnce('failed');
+    const went = [];
+    for (let i = 0; i < 3; i++) {
+      await session.resync();
+      went.push(session.status());
+    }
+    expect(went).toEqual([
+      { key: 'notes_status_resync_success', tone: 'good' },
+      { key: 'notes_status_resync_nothing', tone: 'info' },
+      { key: 'notes_status_resync_failed', tone: 'bad' },
+    ]);
+  });
+
+  it('saves the open text before an import, and never over it', async () => {
+    const imported = note('a', 'Από το backup', 'κείμενο', 5);
+    backup.pickBackup.mockResolvedValue(JSON.stringify({ schemaVersion: 1, notes: [imported] }));
+    session.editBody('στίχοι και');
+    void session.import();
+    await settle();
+    expect(saves.map(({ body }) => body)).toEqual(['στίχοι και']);
+    expect(session.enabled()).toBe(false);
+    await end();
+    await end();
+    expect(session.enabled()).toBe(true);
+    expect(said()).toEqual(['notes_status_imported', false]);
+    expect([session.state().selectedNoteId, session.state().editorBody]).toEqual(['a', 'κείμενο']);
+    vi.advanceTimersByTime(10 * AUTO_SAVE_DELAY_MS);
+    session.saveOpen();
+    expect(saves).toHaveLength(1);
+  });
+
+  it('changes nothing for no file, a broken one, a newer one, or one that cannot be read', async () => {
+    backup.pickBackup.mockResolvedValueOnce(null);
+    await session.import();
+    expect(said()).toBeNull();
+    backup.pickBackup.mockResolvedValueOnce('{ not json');
+    await session.import();
+    expect(said()).toEqual(['notes_status_import_invalid_json', true]);
+    backup.pickBackup.mockResolvedValueOnce('{"schemaVersion":2,"notes":[]}');
+    await session.import();
+    expect(said()).toEqual(['notes_status_import_newer_version', true]);
+    backup.pickBackup.mockRejectedValueOnce(new Error('read'));
+    await session.import();
+    expect(said()).toEqual(['notes_status_import_read_failed', true]);
+    expect(pending).toEqual([]);
+  });
+
+  it('keeps the notes and the open text when the import fails in the database', async () => {
+    backup.pickBackup.mockResolvedValue('{"schemaVersion":1,"notes":[]}');
+    void session.import();
+    await settle();
+    pending.shift()!.fail();
+    await settle();
+    expect(said()).toEqual(['port_notes_change_failed', true]);
+    expect([session.enabled(), session.saving(), session.state().editorBody]).toEqual([true, false, 'στίχοι']);
+  });
+
+  it('asks for a folder as the page opens, again after each refusal, until one is chosen', async () => {
+    sync.set({ folderUri: null });
+    expect([session.enabled(), session.folderKnown()]).toEqual([false, false]);
+    backup.refresh.mockResolvedValue(false);
+    backup.chooseFolder
+      .mockResolvedValueOnce('cancelled')
+      .mockResolvedValueOnce('denied')
+      .mockImplementationOnce(async () => {
+        sync.set({ folderUri: 'content://new' });
+        return 'chosen';
+      });
+    const said: string[] = [];
+    await session.requireFolder(async (key) => void said.push(key));
+    expect(said).toEqual(['notes_folder_required_hint', 'notes_status_folder_permission_error']);
+    expect(session.status()).toEqual({ key: 'notes_status_folder_selected', tone: 'good' });
+    expect([session.enabled(), session.folderKnown()]).toEqual([true, true]);
+  });
+
+  it('asks for none when it has one, when no picker can open, or once the page is gone', async () => {
+    const say = async (): Promise<void> => undefined;
+    backup.refresh.mockResolvedValueOnce(true);
+    await session.requireFolder(say);
+    expect(backup.chooseFolder).not.toHaveBeenCalled();
+
+    backup.refresh.mockResolvedValue(false);
+    backup.chooseFolder.mockResolvedValueOnce('failed');
+    await session.requireFolder(say);
+    expect(backup.chooseFolder).toHaveBeenCalledTimes(1);
+
+    backup.chooseFolder.mockImplementation(async () => {
+      TestBed.resetTestingModule();
+      return 'cancelled';
+    });
+    await session.requireFolder(say);
+    expect(backup.chooseFolder).toHaveBeenCalledTimes(2);
   });
 });

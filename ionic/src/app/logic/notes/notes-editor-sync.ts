@@ -73,8 +73,10 @@ export interface NotesStep {
  * - An edit that takes the open note out of the search leaves it open until the search changes. Native opens another
  *   note under the user's typing.
  *
- * The native rules for a replaced list (`onImportFinished`) come with the backup. Its `exitSaveRequest` has no place
- * here: it saves again what a save cancelled with its screen would have lost, and no save here is cancelled.
+ * - An import replaces every note, and the editor with them ([onImportFinished]).
+ *
+ * The native `exitSaveRequest` has no place here: it saves again what a save cancelled with its screen would have lost,
+ * and no save here is cancelled. Nor has `editorFollowsDatabase`: an import ends here after its list has arrived.
  */
 
 /**
@@ -170,6 +172,15 @@ export function onDeleteRequested(state: NotesState): NotesState {
 /** The delete did not happen: the note's edits are saved again. */
 export function onDeleteFailed(state: NotesState): NotesState {
   return { ...state, noteBeingDeleted: null };
+}
+
+/**
+ * An import replaced every note, and its list has arrived: the editor takes the open note's imported text, or the first
+ * note if the open one is gone. Text kept from before would be saved over the import.
+ */
+export function onImportFinished(state: NotesState): NotesState {
+  const note = state.notes.find(({ id }) => id === state.selectedNoteId) ?? state.notes[0] ?? null;
+  return { ...load({ ...state, unstored: new Map() }, note), noteToOpen: null };
 }
 
 /** The row a save writes: the title and the body exactly as typed. */

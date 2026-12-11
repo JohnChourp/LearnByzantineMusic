@@ -1,0 +1,87 @@
+<section class="lesson-card">
+  <h2 class="lbm-title-medium lesson-card__title">{{ 'notes_section_backup_title' | transloco }}</h2>
+
+  <div class="folder">
+    <ion-icon name="md-folder" aria-hidden="true"></ion-icon>
+    <span class="lbm-title-medium folder__name" data-testid="notes-folder">
+      {{ sync().folderName ?? ('notes_folder_not_selected' | transloco) }}
+    </span>
+    <span
+      class="folder__dot"
+      role="img"
+      data-testid="notes-folder-dot"
+      [class.folder__dot--ready]="sync().folderName !== null"
+      [attr.aria-label]="
+        (sync().folderName !== null ? 'notes_folder_status_ready' : 'notes_folder_not_selected') | transloco
+      "
+    ></span>
+  </div>
+
+  <p class="sync" [class.sync--failed]="sync().lastSyncError !== null" data-testid="notes-last-sync">
+    <ion-icon [name]="sync().lastSyncError !== null ? 'md-error-outline' : 'md-sync'" aria-hidden="true"></ion-icon>
+    <span class="lbm-body-medium">
+      @if (sync().lastSyncError !== null) {
+        {{ 'notes_last_sync_error_label' | transloco }}
+      } @else if (lastSync(); as at) {
+        {{ 'notes_last_sync_success_template' | transloco: { args: [at] } }}
+      } @else {
+        {{ 'notes_last_sync_never' | transloco }}
+      }
+    </span>
+  </p>
+  @if (sync().pending > 0) {
+    <span class="lbm-body-small pending lesson-fade-in" data-testid="notes-pending-chip">
+      {{ 'notes_pending_sync_template' | transloco: { args: [sync().pending] } }}
+    </span>
+  }
+
+  <div class="actions">
+    <button
+      type="button"
+      class="button button--primary ion-activatable"
+      data-testid="notes-choose-folder"
+      (click)="chooseFolder.emit()"
+    >
+      <ion-ripple-effect></ion-ripple-effect>
+      <ion-icon name="md-folder" aria-hidden="true"></ion-icon>
+      <span class="button__label">{{ 'notes_action_select_folder' | transloco }}</span>
+    </button>
+    <button
+      type="button"
+      class="button button--tonal ion-activatable"
+      data-testid="notes-resync"
+      [disabled]="!enabled()"
+      (click)="resync.emit()"
+    >
+      <ion-ripple-effect></ion-ripple-effect>
+      <ion-icon name="md-sync" aria-hidden="true"></ion-icon>
+      <span class="button__label">{{ 'notes_action_resync_pending' | transloco }}</span>
+    </button>
+  </div>
+
+  <h3 class="lbm-label-large files__title">{{ 'notes_section_backup_actions_title' | transloco }}</h3>
+  <div class="files">
+    <button
+      type="button"
+      class="button button--outlined ion-activatable"
+      data-testid="notes-export"
+      [disabled]="!enabled()"
+      (click)="exportNow.emit()"
+    >
+      <ion-ripple-effect></ion-ripple-effect>
+      <ion-icon name="md-upload" aria-hidden="true"></ion-icon>
+      <span class="button__label">{{ 'notes_action_export_now' | transloco }}</span>
+    </button>
+    <button
+      type="button"
+      class="button button--outlined ion-activatable"
+      data-testid="notes-import"
+      [disabled]="!enabled()"
+      (click)="importBackup.emit()"
+    >
+      <ion-ripple-effect></ion-ripple-effect>
+      <ion-icon name="md-download" aria-hidden="true"></ion-icon>
+      <span class="button__label">{{ 'notes_action_import_backup' | transloco }}</span>
+    </button>
+  </div>
+</section>

@@ -5,11 +5,26 @@
   }
 
   <div class="column">
+    <app-notes-backup-card
+      class="lesson-appear"
+      style="--appear-delay: 60ms"
+      [sync]="session.sync()"
+      [enabled]="session.enabled()"
+      (chooseFolder)="session.chooseFolder(say)"
+      (resync)="session.resync()"
+      (exportNow)="session.export()"
+      (importBackup)="session.import()"
+    />
+
     <div class="lesson-appear" style="--appear-delay: 120ms">
       <div class="stats">
         <div class="stat stat--total">
           <span class="lbm-label-medium stat__title">{{ 'notes_stats_total_title' | transloco }}</span>
           <span class="lbm-title-large trim stat__value" data-testid="notes-total">{{ state().notes.length }}</span>
+        </div>
+        <div class="stat stat--pending">
+          <span class="lbm-label-medium stat__title">{{ 'notes_stats_pending_title' | transloco }}</span>
+          <span class="lbm-title-large trim stat__value" data-testid="notes-pending">{{ session.sync().pending }}</span>
         </div>
         <div class="stat stat--save">
           <span class="lbm-label-medium stat__title">{{ 'notes_stats_save_mode_title' | transloco }}</span>
@@ -19,8 +34,8 @@
         </div>
       </div>
       @if (session.status(); as status) {
-      <div class="banner lesson-fade-in" [class.banner--failed]="status.failed" data-testid="notes-status">
-        <ion-icon [name]="status.failed ? 'md-error-outline' : 'md-check-circle'" aria-hidden="true"></ion-icon>
+      <div [class]="'banner lesson-fade-in banner--' + status.tone" data-testid="notes-status">
+        <ion-icon [name]="statusIcon[status.tone]" aria-hidden="true"></ion-icon>
         <span class="lbm-body-medium trim">{{ status.key | transloco }}</span>
       </div>
       }
@@ -28,7 +43,13 @@
 
     <section #editor class="lesson-card lesson-appear editor" style="--appear-delay: 180ms">
       <h2 class="lbm-title-medium lesson-card__title">{{ 'notes_editor_title' | transloco }}</h2>
-      <button type="button" class="button button--new ion-activatable" data-testid="notes-new" (click)="create()">
+      <button
+        type="button"
+        class="button button--primary editor__new ion-activatable"
+        data-testid="notes-new"
+        [disabled]="!session.enabled()"
+        (click)="create()"
+      >
         <ion-ripple-effect></ion-ripple-effect>
         <ion-icon name="md-add" aria-hidden="true"></ion-icon>
         <span class="button__label">{{ 'notes_action_new_note' | transloco }}</span>
@@ -39,6 +60,7 @@
         fill="outline"
         labelPlacement="floating"
         autocorrect="on"
+        [disabled]="!session.enabled()"
         [value]="state().editorTitle"
         (ionInput)="session.editTitle($event.detail.value ?? '')"
       >
@@ -50,12 +72,18 @@
         fill="outline"
         labelPlacement="floating"
         [autoGrow]="true"
+        [disabled]="!session.enabled()"
         [value]="state().editorBody"
         (ionInput)="session.editBody($event.detail.value ?? '')"
       >
         <div slot="label" class="field__label">{{ 'notes_editor_body_label' | transloco }}</div>
       </ion-textarea>
-      @if (session.loaded() && state().selectedNoteId === null) {
+      @if (session.folderKnown() && session.sync().folderUri === null) {
+      <p class="lbm-body-small hint hint--required" data-testid="notes-folder-hint">
+        <ion-icon name="md-info" aria-hidden="true"></ion-icon>
+        {{ 'notes_folder_required_hint' | transloco }}
+      </p>
+      } @else if (session.enabled() && session.loaded() && state().selectedNoteId === null) {
       <p class="lbm-body-small hint" data-testid="notes-hint">
         <ion-icon name="md-info" aria-hidden="true"></ion-icon>
         {{ 'notes_editor_no_note_hint' | transloco }}
@@ -64,9 +92,9 @@
       <div class="editor__actions">
         <button
           type="button"
-          class="button button--save ion-activatable"
+          class="button button--tonal ion-activatable"
           data-testid="notes-save"
-          [disabled]="state().selectedNoteId === null"
+          [disabled]="!session.enabled() || state().selectedNoteId === null"
           (click)="session.saveNow()"
         >
           <ion-ripple-effect></ion-ripple-effect>
@@ -75,9 +103,9 @@
         </button>
         <button
           type="button"
-          class="button button--delete ion-activatable"
+          class="button button--outlined button--danger ion-activatable"
           data-testid="notes-delete"
-          [disabled]="state().selectedNoteId === null"
+          [disabled]="!session.enabled() || state().selectedNoteId === null"
           (click)="confirmingDelete.set(true)"
         >
           <ion-ripple-effect></ion-ripple-effect>
