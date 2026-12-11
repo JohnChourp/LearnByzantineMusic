@@ -1,0 +1,128 @@
+// The ison bar (`IsonBar` in `LecternReaderScreen.kt`), 1 dp as 1 CSS px.
+:host {
+  --ison-bar-on-brown: #fff;
+
+  z-index: 1;
+  display: block;
+  flex: none;
+  padding: 6px 8px calc(6px + var(--ion-safe-area-bottom, 0px));
+  background: var(--lbm-surface);
+  box-shadow: 0 -1px 6px rgb(0 0 0 / 0.18);
+}
+
+:host-context(.lbm-theme-dark),
+:host-context(.lbm-theme-high-contrast) {
+  --ison-bar-on-brown: var(--lbm-page-bg);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+}
+
+.note {
+  margin: 0;
+  padding: 2px 4px;
+  color: var(--lbm-text-secondary);
+}
+
+.note--moved {
+  flex: 1;
+  padding: 0 4px;
+}
+
+// `FilledIconToggleButton`: 40 dp to see, 48 to touch.
+.toggle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-right: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.toggle__face {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--lbm-m3-surface-container-highest);
+  color: var(--lbm-brown);
+  font-size: 24px;
+
+  .toggle[aria-pressed='true'] & {
+    background: var(--lbm-brown);
+    color: var(--ison-bar-on-brown);
+  }
+
+  .toggle:disabled & {
+    background: color-mix(in srgb, var(--lbm-text-primary) 12%, transparent);
+    color: color-mix(in srgb, var(--lbm-text-primary) 38%, transparent);
+  }
+}
+
+.setting {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 48px;
+  justify-content: center;
+  padding: 4px 6px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font-family: inherit;
+  text-align: start;
+}
+
+.setting__mode {
+  overflow: hidden;
+  color: var(--lbm-text-primary);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.setting__detail {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--lbm-text-secondary);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.text-button {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 58px;
+  min-height: 48px;
+  padding: 0 12px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 24px;
+  background: none;
+  color: var(--lbm-brown);
+  font-family: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+
+  &:disabled {
+    color: color-mix(in srgb, var(--lbm-text-primary) 38%, transparent);
+  }
+
+  ion-icon {
+    flex: none;
+    font-size: 24px;
+  }
+}

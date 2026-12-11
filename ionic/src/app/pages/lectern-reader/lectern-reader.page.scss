@@ -87,9 +87,13 @@
   white-space: nowrap;
 }
 
-// Without the bar the page starts under the status bar.
+// Without the bars the page starts under the status bar, and ends over the system's own.
 .reader--bare {
   margin-top: var(--ion-safe-area-top, 0px);
+
+  .paper {
+    padding-bottom: var(--ion-safe-area-bottom, 0px);
+  }
 }
 
 // The page as wide as the screen, in the middle of it when it is shorter.
@@ -99,7 +103,6 @@
   align-items: center;
   justify-content: center;
   min-height: 100%;
-  padding-bottom: var(--ion-safe-area-bottom, 0px);
   // A finger going up or down scrolls; one going sideways is the page's own.
   touch-action: pan-y;
 

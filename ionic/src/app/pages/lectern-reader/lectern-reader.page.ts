@@ -18,6 +18,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
 import { arrowBack } from 'ionicons/icons';
 
+import { LecternIson } from '../../lectern/lectern-ison';
 import { type LecternOpenFailure, LecternPdfs, type OpenedPdf } from '../../lectern/lectern-pdf-plugin';
 import { LecternShelf } from '../../lectern/lectern-shelf';
 import { LecternWindow } from '../../lectern/lectern-window-plugin';
@@ -28,6 +29,8 @@ import { AppTheme, isDarkMode } from '../../settings/app-theme';
 import { registerMaterialIcons } from '../../theme/material-icons';
 
 import { GoToPageDialogComponent } from './go-to-page-dialog.component';
+import { IsonBarComponent } from './ison-bar.component';
+import { PageSettingDialogComponent } from './page-setting-dialog.component';
 
 const FAILURE_TEXT: Readonly<Record<LecternOpenFailure, string>> = {
   NO_ACCESS: 'lectern_failure_no_access',
@@ -45,18 +48,27 @@ interface Wanted {
 
 /**
  * The lectern's reader, ported from the native `LecternReaderActivity` and `LecternReaderScreen`: one PDF, a page as
- * wide as the screen, opened where it was left, and why a PDF does not open (ClickUp 1amndjntq9e, PR 3). The ison bar
- * comes with PR 5.
+ * wide as the screen, opened where it was left, and why a PDF does not open (ClickUp 1amndjntq9e, PR 3).
  *
  * The sides of the page turn it, as do a swipe, a keyboard, a pedal and Android's volume keys; a tap in the middle hides
  * the bar and shows it again (PR 4). While the page is in front the screen stays on and turns to landscape.
+ * Under the page, the ison bar ([LecternIson], PR 5) holds the ήχος set for it.
  *
  * The query's `uri` and `title` say which PDF, as the native intent does.
  */
 @Component({
   selector: 'app-lectern-reader',
   standalone: true,
-  imports: [IonContent, IonIcon, IonSpinner, TranslocoPipe, GoToPageDialogComponent],
+  imports: [
+    IonContent,
+    IonIcon,
+    IonSpinner,
+    TranslocoPipe,
+    GoToPageDialogComponent,
+    IsonBarComponent,
+    PageSettingDialogComponent,
+  ],
+  providers: [LecternIson],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './lectern-reader.page.html',
   styleUrl: './lectern-reader.page.scss',
@@ -66,6 +78,7 @@ export class LecternReaderPage implements OnInit, AfterViewInit, OnDestroy {
   readonly title = input<string>();
 
   private readonly shelf = inject(LecternShelf);
+  private readonly ison = inject(LecternIson);
   private readonly toasts = inject(ToastController);
   private readonly transloco = inject(TranslocoService);
   private readonly theme = inject(AppTheme);
@@ -95,10 +108,14 @@ export class LecternReaderPage implements OnInit, AfterViewInit, OnDestroy {
   readonly barVisible = signal(true);
   /** «Μετάβαση σε σελίδα» is open. */
   readonly pickingPage = signal(false);
+  /** The page's ήχος is being set. */
+  readonly settingMode = signal(false);
 
   /** This page is the one in front. */
   private readonly inFront = signal(false);
-  private readonly keysTurn = computed(() => this.inFront() && this.pdf() !== null && !this.pickingPage());
+  private readonly keysTurn = computed(
+    () => this.inFront() && this.pdf() !== null && !this.pickingPage() && !this.settingMode(),
+  );
   /** Where the finger went down, while it may still become a swipe. */
   private press: { id: number; x: number; y: number } | null = null;
   /** The click that follows a drag of the mouse is no tap. */
@@ -125,6 +142,10 @@ export class LecternReaderPage implements OnInit, AfterViewInit, OnDestroy {
       if (this.wanted() !== null) untracked(() => void this.draw());
     });
     effect(() => this.dress());
+    effect(() => {
+      const page = this.pageIndex();
+      untracked(() => this.ison.turnedTo(page));
+    });
   }
 
   ngOnInit(): void {
@@ -137,12 +158,14 @@ export class LecternReaderPage implements OnInit, AfterViewInit, OnDestroy {
 
   ionViewWillEnter(): void {
     this.inFront.set(true);
+    this.ison.enter();
   }
 
   ionViewWillLeave(): void {
     this.inFront.set(false);
     // Now: a page that leaves may be gone before its effects run.
     this.dress();
+    this.ison.leave();
     this.keepPage();
   }
 
@@ -220,12 +243,13 @@ export class LecternReaderPage implements OnInit, AfterViewInit, OnDestroy {
         this.failure.set(opened.failure);
         return;
       }
+      const leftAt = library.find((entry) => entry.uri === uri)?.lastPageIndex ?? 0;
+      this.pageIndex.set(Math.min(leftAt, opened.pageCount - 1));
+      if (!this.destroyed) await this.ison.open(opened.sha256, this.pageIndex());
       if (this.destroyed) {
         this.close(opened);
         return;
       }
-      const leftAt = library.find((entry) => entry.uri === uri)?.lastPageIndex ?? 0;
-      this.pageIndex.set(Math.min(leftAt, opened.pageCount - 1));
       this.pdf.set(opened);
     } catch (error) {
       console.error('The PDF did not open.', error);

@@ -361,3 +361,59 @@ test('two quick presses on back leave the reader only', async ({ page }) => {
   await expect(page.locator('app-lectern').getByTestId('lectern-row')).toBeVisible();
   await expect(page).toHaveURL(/\/lectern$/);
 });
+
+test('a ήχος set on a page holds from there on, sounds, and is there the next time', async ({ page }) => {
+  await start(page, { library: [entry('Α')], pages: 5 });
+  await page.getByTestId('lectern-row').click();
+  const [toggle, setting, detail] = ['toggle', 'setting', 'detail'].map((part) => page.getByTestId(`ison-bar-${part}`));
+  await expect(setting).toContainText('Όρισε ήχο');
+  await expect(toggle).toBeDisabled();
+  await expect(page.getByTestId('ison-bar-apichima')).toHaveCount(0);
+
+  await page.getByTestId('reader-next').click();
+  await setting.click();
+  const dialog = page.getByTestId('page-setting');
+  await expect(dialog.getByRole('heading', { level: 2 })).toHaveText('Ήχος από τη σελίδα 2');
+  await expect(dialog.getByTestId('page-setting-slider')).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Πλ. Α’' }).click();
+  await expect(dialog.getByTestId('modes-ison-selector')).toContainText('Κε (βάση)');
+  await dialog.getByTestId('page-setting-slider').getByRole('slider').press('ArrowRight');
+  await expect(dialog.getByTestId('page-setting-shift')).toContainText('1');
+  await dialog.getByTestId('modes-ison-selector').click();
+  await page.getByTestId('modes-ison-option').filter({ hasText: 'Πα' }).click();
+  await expect(dialog.getByTestId('modes-ison-selector')).toContainText('Πα');
+  await dialog.getByTestId('page-setting-done').click();
+  await expect(dialog).toHaveCount(0);
+  await expect(detail).toHaveText('Ίσον σε Πα · +1 μόρια · ορίστηκε σε αυτή τη σελίδα');
+
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('reader-next').click();
+  await expect(detail).toContainText('από τη σελ. 2');
+  await page.getByTestId('ison-bar-apichima').click();
+  await expect(page.getByTestId('ison-bar-apichima')).not.toContainText('Απήχημα');
+  await page.getByTestId('reader-previous').click();
+  await expect(page.getByTestId('ison-bar-apichima')).toContainText('Απήχημα');
+  await page.getByTestId('reader-previous').click();
+  await expect(setting).toContainText('Όρισε ήχο');
+  await expect(toggle).toBeDisabled();
+
+  // The middle of the page hides both bars.
+  await tap(page, 0.5);
+  await expect(page.getByTestId('ison-bar')).toHaveCount(0);
+  await tap(page, 0.5);
+  await page.getByTestId('reader-next').click();
+  await page.getByTestId('reader-back').click();
+  const map = await page.evaluate((key) => localStorage.getItem(key), `${PREFIX}lectern_pages_${'a'.repeat(64)}`);
+  expect(map).toBe(
+    '{"schemaVersion":1,"assignments":[{"pageIndex":1,"mode":"plagal_first","shiftMoria":1,"ison":{"phthong":"PA","octave":0}}]}',
+  );
+
+  await page.getByTestId('lectern-row').click();
+  await expect(detail).toContainText('Ίσον σε Πα');
+  await setting.click();
+  await dialog.getByTestId('page-setting-clear').click();
+  await expect(dialog.getByTestId('page-setting-clear')).toHaveCount(0);
+  await dialog.getByTestId('page-setting-done').click();
+  await expect(setting).toContainText('Όρισε ήχο');
+});

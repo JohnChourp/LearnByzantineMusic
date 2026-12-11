@@ -1,0 +1,68 @@
+@if (bar.readOnly()) {
+  <p class="lbm-body-small note" data-testid="ison-bar-newer">{{ 'lectern_map_newer' | transloco }}</p>
+}
+@if (bar.moved()) {
+  <div class="row">
+    <p class="lbm-body-small note note--moved" data-testid="ison-bar-moved">
+      {{ 'lectern_playing_background_ison' | transloco }}
+    </p>
+    @if (bar.holding()) {
+      <button
+        type="button"
+        class="lbm-label-large text-button ion-activatable"
+        data-testid="ison-bar-use-page"
+        (click)="bar.usePageSetting()"
+      >
+        <ion-ripple-effect></ion-ripple-effect>
+        {{ 'lectern_use_page_setting' | transloco }}
+      </button>
+    }
+  </div>
+}
+<div class="row">
+  <button
+    type="button"
+    class="toggle"
+    data-testid="ison-bar-toggle"
+    [attr.aria-label]="'lectern_ison_toggle' | transloco"
+    [attr.aria-pressed]="bar.on()"
+    [disabled]="!bar.sounding()"
+    (click)="bar.setOn(!bar.on())"
+  >
+    <span class="toggle__face"><ion-icon name="md-graphic-eq" aria-hidden="true"></ion-icon></span>
+  </button>
+  <button
+    type="button"
+    class="setting ion-activatable"
+    data-testid="ison-bar-setting"
+    [disabled]="bar.readOnly()"
+    (click)="edited.emit()"
+  >
+    <ion-ripple-effect></ion-ripple-effect>
+    <span class="lbm-title-small setting__mode">
+      @if (bar.sounding(); as sounding) {
+        {{ modeName(sounding.mode) | transloco }}
+      } @else {
+        {{ 'lectern_set_mode' | transloco }}
+      }
+    </span>
+    <span class="lbm-body-small setting__detail" data-testid="ison-bar-detail">
+      @for (part of detail(); track part.key) {
+        {{ $first ? '' : ' · ' }}{{ part.key | transloco: { args: part.args ?? [] } }}
+      }
+    </span>
+  </button>
+  @if (bar.sounding()) {
+    <button
+      type="button"
+      class="lbm-label-large text-button ion-activatable"
+      data-testid="ison-bar-apichima"
+      [disabled]="!bar.apichimaTones()"
+      (click)="bar.toggleApichima()"
+    >
+      <ion-ripple-effect></ion-ripple-effect>
+      <ion-icon [name]="bar.apichimaIndex() >= 0 ? 'md-stop' : 'md-play-arrow'" aria-hidden="true"></ion-icon>
+      {{ bar.apichimaSteps()[bar.apichimaIndex()]?.syllable ?? ('lectern_apichima' | transloco) }}
+    </button>
+  }
+</div>

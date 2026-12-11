@@ -1,0 +1,110 @@
+// «Ήχος από τη σελίδα …» (`PageSettingDialog`), Material 3's `AlertDialog`: the title and «Τέλος» stay, the rest scrolls.
+.dialog {
+  display: flex;
+  flex-direction: column;
+  // On its side a phone is shorter than the dialog.
+  max-height: calc(100dvh - 32px - var(--ion-safe-area-top, 0px) - var(--ion-safe-area-bottom, 0px));
+  padding: 24px;
+}
+
+.dialog__title {
+  flex: none;
+  margin: 0 0 16px;
+  color: var(--lbm-text-primary);
+}
+
+.dialog__body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  // What scrolls is also cut at the sides: room for a capital's accent, and for the slider's ends.
+  margin: 0 -8px;
+  padding: 0 8px;
+  overflow-y: auto;
+}
+
+.hint,
+.label,
+.global {
+  margin: 0;
+}
+
+.hint {
+  color: var(--lbm-text-secondary);
+}
+
+.label {
+  color: var(--lbm-text-primary);
+  font-weight: 600;
+}
+
+.global {
+  color: var(--lbm-brown);
+}
+
+.modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.shift {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.shift__value {
+  color: var(--lbm-brown);
+  font-weight: 700;
+}
+
+.slider {
+  --bar-background: var(--lbm-outline);
+
+  // The gap around the thumb, in the dialog's colour.
+  &::part(knob) {
+    box-shadow: 0 0 0 6px var(--lbm-m3-surface-container-high);
+  }
+}
+
+.dialog__actions {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+
+// A `TextButton`, as in `go-to-page-dialog.component.scss`.
+.text-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 58px;
+  min-height: 48px;
+  padding: 0 12px;
+  border: solid transparent;
+  border-width: 4px 0;
+  border-radius: 20px / 24px;
+  background: none;
+  color: var(--lbm-brown);
+  font-family: inherit;
+  font-weight: 500;
+  letter-spacing: 0.03125rem;
+
+  &:disabled {
+    color: color-mix(in srgb, var(--lbm-text-primary) 38%, transparent);
+  }
+
+  ion-icon {
+    font-size: 18px;
+  }
+}
+
+.text-button--start {
+  align-self: flex-start;
+  text-align: start;
+}

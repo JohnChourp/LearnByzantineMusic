@@ -104,7 +104,9 @@
   </div>
 </ion-content>
 
-@if (pdf(); as open) {
+@if (pdf(); as open) { @if (barVisible()) {
+<app-ison-bar data-testid="ison-bar" (edited)="settingMode.set(true)" />
+}
 <app-go-to-page-dialog
   [open]="pickingPage()"
   [pageIndex]="pageIndex()"
@@ -112,6 +114,7 @@
   (picked)="goTo($event)"
   (dismissed)="pickingPage.set(false)"
 />
+<app-page-setting-dialog [open]="settingMode()" [pageIndex]="pageIndex()" (dismissed)="settingMode.set(false)" />
 }
 
 <svg class="tint" aria-hidden="true">
