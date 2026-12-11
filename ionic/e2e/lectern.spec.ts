@@ -82,6 +82,7 @@ async function start(page: Page, phone: Phone = {}, path = '/lectern'): Promise<
               methods: [
                 { name: 'set', rtype: 'promise' },
                 { name: 'addListener', rtype: 'callback' },
+                { name: 'removeListener', rtype: 'callback' },
               ],
             },
           ],
@@ -265,13 +266,23 @@ test('the sides of the page turn it, the middle hides the bar, and a swipe turns
   await expect(page.getByTestId('reader-back')).toHaveCount(0);
   await tap(page, 0.9);
   await expect(page.getByTestId('reader-page')).toHaveAttribute('alt', 'Σελίδα 3 από 5');
+  // A screen reader still has its buttons.
+  await page.getByRole('button', { name: 'Επόμενη σελίδα' }).press('Enter');
+  await expect(page.getByTestId('reader-page')).toHaveAttribute('alt', 'Σελίδα 4 από 5');
+  await page.getByRole('button', { name: 'Προηγούμενη σελίδα' }).press('Enter');
+  await expect(page.getByTestId('reader-page')).toHaveAttribute('alt', 'Σελίδα 3 από 5');
   await tap(page, 0.5);
   await expect(pageOf(page)).toHaveText('3 / 5');
 
-  // A swipe turns once, though it ends on the side of the page; a short drag turns nothing.
+  // A swipe turns once, though it ends on the side of the page.
   await drag(page, { x: -150, y: 10 });
   await expect(pageOf(page)).toHaveText('4 / 5');
   await drag(page, { x: 150, y: 10 });
+  await expect(pageOf(page)).toHaveText('3 / 5');
+  // A short drag, and one that goes more up than sideways, turn nothing and hide nothing.
+  await drag(page, { x: -40, y: 0 });
+  await drag(page, { x: -70, y: -200 });
+  await drag(page, { x: 100, y: 180 });
   await expect(pageOf(page)).toHaveText('3 / 5');
 });
 

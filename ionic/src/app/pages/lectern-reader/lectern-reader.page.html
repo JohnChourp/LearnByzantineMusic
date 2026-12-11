@@ -52,10 +52,20 @@
   </button>
   }
 </header>
+} @else if (pdf(); as open) {
+<!-- The native page's own actions: without the bar a screen reader still turns the page. -->
+<div class="sr-only">
+  <button type="button" [disabled]="pageIndex() === 0" (click)="turn(-1)">
+    {{ 'lectern_previous_page' | transloco }}
+  </button>
+  <button type="button" [disabled]="pageIndex() === open.pageCount - 1" (click)="turn(1)">
+    {{ 'lectern_next_page' | transloco }}
+  </button>
+</div>
 }
 
 <ion-content class="reader" [class.reader--bare]="!barVisible()">
-  <!-- The phone takes the keys before the page (`LecternWindow`), and the bar has a button for every turn. -->
+  <!-- The phone takes the keys before the page (`LecternWindow`), and there is a button for every turn. -->
   <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
   <div
     #paper

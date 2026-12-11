@@ -17,7 +17,12 @@ describe('the turns of a page', () => {
   });
 
   it('read a swipe: right to left is on, and a short drag turns nothing', () => {
-    expect([-56, -300, 56, 300, -55, 55, 0].map(turnForSwipe)).toEqual([1, 1, -1, -1, null, null, null]);
+    expect([-56, -300, 56, 300, -55, 55, 0].map((x) => turnForSwipe(x, 0))).toEqual([1, 1, -1, -1, null, null, null]);
+  });
+
+  it('leave a drag that goes more up or down than sideways', () => {
+    expect([turnForSwipe(-70, -300), turnForSwipe(100, 200), turnForSwipe(-60, 60)]).toEqual([null, null, null]);
+    expect([turnForSwipe(-100, 60), turnForSwipe(100, -99)]).toEqual([1, -1]);
   });
 
   it('stop at the first and the last page', () => {

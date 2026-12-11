@@ -23,7 +23,7 @@ import { LecternShelf } from '../../lectern/lectern-shelf';
 import { LecternWindow } from '../../lectern/lectern-window-plugin';
 import { injectPageBack } from '../../lessons/page-back';
 import { NIGHT_MATRIX } from '../../logic/lectern/night-tint';
-import { type PageTurn, turnForSwipe, turnForTap, turnedPage } from '../../logic/lectern/page-turns';
+import { type PageTurn, TAP_SLOP, turnForSwipe, turnForTap, turnedPage } from '../../logic/lectern/page-turns';
 import { AppTheme, isDarkMode } from '../../settings/app-theme';
 import { registerMaterialIcons } from '../../theme/material-icons';
 
@@ -100,9 +100,9 @@ export class LecternReaderPage implements OnInit, AfterViewInit, OnDestroy {
   private readonly inFront = signal(false);
   private readonly keysTurn = computed(() => this.inFront() && this.pdf() !== null && !this.pickingPage());
   /** Where the finger went down, while it may still become a swipe. */
-  private press: { id: number; x: number } | null = null;
-  /** The click that follows a swipe of the mouse is no tap. */
-  private swiped = false;
+  private press: { id: number; x: number; y: number } | null = null;
+  /** The click that follows a drag of the mouse is no tap. */
+  private dragged = false;
 
   /** The page's width in device pixels; 0 until the screen is laid out. */
   private readonly width = signal(0);
@@ -173,17 +173,19 @@ export class LecternReaderPage implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onPointerDown(event: PointerEvent): void {
-    this.swiped = false;
+    this.dragged = false;
     // A second finger is no swipe.
-    this.press = event.isPrimary ? { id: event.pointerId, x: event.clientX } : null;
+    this.press = event.isPrimary ? { id: event.pointerId, x: event.clientX, y: event.clientY } : null;
   }
 
   onPointerUp(event: PointerEvent): void {
-    const turn = this.press?.id === event.pointerId ? turnForSwipe(event.clientX - this.press.x) : null;
+    const { press } = this;
     this.press = null;
-    if (turn === null || this.pdf() === null) return;
-    this.swiped = true;
-    this.turn(turn);
+    if (press?.id !== event.pointerId) return;
+    const [x, y] = [event.clientX - press.x, event.clientY - press.y];
+    this.dragged = Math.hypot(x, y) > TAP_SLOP;
+    const turn = turnForSwipe(x, y);
+    if (turn !== null && this.pdf() !== null) this.turn(turn);
   }
 
   /** The finger scrolls the page: the browser took it over. */
@@ -192,7 +194,7 @@ export class LecternReaderPage implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onTap(event: MouseEvent): void {
-    if (this.swiped || this.pdf() === null) return;
+    if (this.dragged || this.pdf() === null) return;
     const { left, width } = this.paper().nativeElement.getBoundingClientRect();
     const zone = turnForTap(event.clientX - left, width);
     if (zone === 'bars') this.barVisible.update((visible) => !visible);
