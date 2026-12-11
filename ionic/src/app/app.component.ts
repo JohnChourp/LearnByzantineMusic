@@ -8,16 +8,14 @@ import { LanguageFlow } from './i18n/language-flow';
 import { EIGHT_MODES_ROUTE } from './learning/lesson-screens';
 import { PracticeReminders } from './practice/practice-reminders';
 import { AppShortcuts } from './shortcuts/app-shortcuts';
+import { OPEN_OVERLAYS, closeOverlays } from './theme/open-overlays';
 
 /**
  * Whether back leaves the app: on the first page only, and not while a dialog is up. Ionic hands back to an overlay
  * only when it can be dismissed, and the first launch's language dialog cannot: there, as natively, back does nothing.
  */
 export function shouldLeaveApp(canGoBack: boolean, doc: Document): boolean {
-  const overlay = doc.querySelector(
-    ':is(ion-alert, ion-modal, ion-action-sheet, ion-popover, ion-loading, ion-picker):not(.overlay-hidden)',
-  );
-  return !canGoBack && overlay === null;
+  return !canGoBack && doc.querySelector(OPEN_OVERLAYS) === null;
 }
 
 /** After Ionic's own handlers: an open dialog or menu closes, a page goes back, and only then the app leaves. */
@@ -46,6 +44,7 @@ export class AppComponent implements OnInit {
     this.backgroundIson.opens.subscribe((open) => {
       const queryParams: Record<string, string> = { mode: open.modeKey, opened: String(Date.now()) };
       if (open.play && open.index >= 0) queryParams['ison'] = String(open.index);
+      closeOverlays(document);
       void this.nav.navigateForward(EIGHT_MODES_ROUTE, { queryParams });
     });
     // The app icon's shortcuts «Νέα ηχογράφηση» and «Ίσο» (ClickUp 1amndjntq9b, PR 7).

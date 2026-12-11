@@ -1,5 +1,7 @@
 import { type Page, expect, test } from '@playwright/test';
 
+import { openFromOutside } from './from-outside';
+
 // «Ψηφιακό αναλόγιο» (ClickUp 1amndjntq9e), against the native `LecternActivity` and `LecternReaderActivity`. The
 // browser has no picker and no PDF reader, so the page's plugin calls are answered here, as a phone's bridge would.
 const PREFIX = 'CapacitorStorage.';
@@ -333,15 +335,6 @@ test('the window is the reader’s only while it is open', async ({ page }) => {
 
 test('a page opened over the reader finds no dialog of it on top', async ({ page }) => {
   await start(page, { library: [entry('Α')] });
-  // As a tap on the background ison's notification does, from outside the page (`AppComponent`).
-  const open8Modes = () =>
-    page.evaluate(() => {
-      interface Root {
-        nav: { navigateForward(url: string): void };
-      }
-      const { ng } = window as unknown as { ng: { getComponent(element: Element): Root } };
-      ng.getComponent(document.querySelector('app-root')!).nav.navigateForward('/lessons/eight-modes');
-    });
   await page.getByTestId('lectern-row').click();
   for (const [button, dialog] of [
     ['ison-bar-setting', 'page-setting'],
@@ -349,13 +342,24 @@ test('a page opened over the reader finds no dialog of it on top', async ({ page
   ]) {
     await page.getByTestId(button).click();
     await expect(page.getByTestId(dialog)).toBeVisible();
-    await open8Modes();
+    await openFromOutside(page, 'ison');
     await expect(page).toHaveURL(/eight-modes/);
     await expect(page.getByTestId(dialog)).toHaveCount(0);
     await page.goBack();
     await expect(page.getByTestId('reader-page')).toBeVisible();
     await expect(page.getByTestId(dialog)).toHaveCount(0);
   }
+
+  // With the menu of «Ίσον σε…» open inside the dialog, both go.
+  await page.getByTestId('ison-bar-setting').click();
+  await page.getByTestId('page-setting').getByRole('button', { name: 'Πλ. Α’' }).click();
+  await page.getByTestId('page-setting').getByTestId('modes-ison-selector').click();
+  const choices = page.locator('[data-testid="modes-ison-option"]:visible');
+  await expect(choices).not.toHaveCount(0);
+  await openFromOutside(page, 'ison');
+  await expect(page).toHaveURL(/eight-modes/);
+  await expect(page.getByTestId('page-setting')).toHaveCount(0);
+  await expect(choices).toHaveCount(0);
 });
 
 test('a ήχος that the phone could not store is said, once', async ({ page }) => {
@@ -379,6 +383,8 @@ test('a ήχος that the phone could not store is said, once', async ({ page })
 test('the night tint darkens the page and the bar, and is gone with the reader', async ({ page }) => {
   await start(page, { library: [entry('Α')] });
   const ground = () => page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--lbm-page-bg').trim());
+  // Empty until the app has put its theme on.
+  await expect.poll(ground).not.toBe('');
   const light = await ground();
   await page.getByTestId('lectern-row').click();
   const sheet = page.getByTestId('reader-page');

@@ -1,5 +1,7 @@
 import { type Locator, type Page, expect, test } from '@playwright/test';
 
+import { openFromOutside } from './from-outside';
+
 // «8 Ήχοι» (ClickUp 1amndjntq9b, PRs 5 and 6a of subtask 07), against the native `EightModesScreen`.
 const PREFIX = 'CapacitorStorage.';
 
@@ -260,6 +262,19 @@ test('the first visit offers «Βρες τη φωνή σου» before the tour, 
   await expect(page.getByTestId('modes-tour')).toContainText('1 / 4');
   await expect.poll(() => stored(page, 'voice_range_offered')).toBe('true');
   expect(await stored(page, 'eight_modes_tour_shown')).toBe('false');
+});
+
+test('a shortcut that opens another page sets the voice test’s offer aside, unanswered', async ({ page }) => {
+  await seed(page, { voice_range_offered: 'false' });
+  await page.goto('/lessons/eight-modes');
+  const offer = page.getByTestId('voice-dialog');
+  await expect(offer).toBeVisible();
+  await openFromOutside(page, 'shortcut');
+  await expect(page).toHaveURL(/recordings/);
+  await expect(offer).toHaveCount(0);
+  expect(await stored(page, 'voice_range_offered')).toBe('false');
+  await page.goBack();
+  await expect(offer).toBeVisible();
 });
 
 test('a tap outside the voice test’s offer ends it too, and marks it offered', async ({ page }) => {
