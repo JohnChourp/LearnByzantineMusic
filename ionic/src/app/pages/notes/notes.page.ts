@@ -73,6 +73,7 @@ export class NotesPage implements OnDestroy {
   }
 
   ionViewWillLeave(): void {
+    this.session.stopAsking();
     this.session.saveOpen();
   }
 

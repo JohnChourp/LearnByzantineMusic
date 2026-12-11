@@ -60,6 +60,16 @@ struct NotesSnapshots {
         return BackupOutcome(written: false, queued: false, synced: synced, error: error, pending: pendingCount())
     }
 
+    /// A folder deleted in Files waits in its `.Trash`: the app's bookmark follows it there, and it can still be written.
+    static func isInTrash(_ folder: URL) -> Bool { placeOfTrash(folder) != nil }
+
+    /// Where the trash that holds [folder] is, such as «On My iPhone»; nil when [folder] is in none.
+    static func placeOfTrash(_ folder: URL) -> URL? {
+        let parts = folder.pathComponents
+        guard let trash = parts.firstIndex(of: ".Trash") else { return nil }
+        return URL(fileURLWithPath: NSString.path(withComponents: Array(parts[..<trash])), isDirectory: true)
+    }
+
     /// The whole file or nothing, and never over another: a second file of the same name gets `_1`, `_2`…
     static func write(_ data: Data, name: String, into folder: URL) -> Bool {
         let base = (name as NSString).deletingPathExtension

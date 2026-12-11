@@ -460,6 +460,9 @@ do { // The notes' backup files (1amndjntq9e), as `NotesSnapshotsTest.kt` has th
           && listing(folder).contains("1_1.json"), "a file of the same name is never written over")
     check(snapshots.syncPending(folder: folder, whyNoFolder: "")
           == BackupOutcome(written: false, queued: false, synced: 0, error: nil, pending: 0), "nothing waiting is no error")
+    check(NotesSnapshots.isInTrash(folder.appendingPathComponent(".Trash/Notes", isDirectory: true))
+          && !NotesSnapshots.isInTrash(folder.appendingPathComponent("Trash", isDirectory: true)), "a deleted folder is known")
+    check(NotesSnapshots.placeOfTrash(folder.appendingPathComponent(".Trash/Notes"))?.path == folder.path, "and where its trash is")
     let blocked = scratch().appendingPathComponent("file")
     try! Data("x".utf8).write(to: blocked)
     check(NotesSnapshots(pendingDir: blocked).backUp(folder: nil, whyNoFolder: "", name: "1.json", text: "t").error

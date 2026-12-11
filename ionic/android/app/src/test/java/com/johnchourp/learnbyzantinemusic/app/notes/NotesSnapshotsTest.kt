@@ -47,12 +47,13 @@ class NotesSnapshotsTest {
     }
 
     @Test
-    fun `nothing waiting is no error, and only snapshots count`() {
+    fun `nothing waiting is no error, and a half one is neither sent nor kept`() {
         assertEquals(BackupOutcome(false, false, synced = 0, error = null, pending = 0), snapshots.syncPending(works, ""))
         pendingDir.mkdirs()
         File(pendingDir, "half.json.tmp").writeText("{")
         assertEquals(0, snapshots.syncPending(works, "").pending)
         assertTrue(written.isEmpty())
+        assertEquals(emptyList<String>(), pendingDir.list()?.toList())
     }
 
     @Test

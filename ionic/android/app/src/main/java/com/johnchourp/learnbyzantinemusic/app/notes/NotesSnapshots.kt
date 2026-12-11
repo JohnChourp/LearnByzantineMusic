@@ -46,6 +46,8 @@ class NotesSnapshots(private val pendingDir: File) {
 
     /** Sends the waiting snapshots, oldest first, up to the first that fails. */
     fun syncPending(folder: SnapshotFolder?, whyNoFolder: String): BackupOutcome {
+        // Every one that was being queued is whole by now: these are from an app that was killed half-way.
+        pendingDir.listFiles { file -> file.name.endsWith(UNFINISHED) }?.forEach(File::delete)
         var synced = 0
         var error = if (folder == null) whyNoFolder else null
         if (folder != null) {
@@ -62,7 +64,7 @@ class NotesSnapshots(private val pendingDir: File) {
 
     /** Under another name first: an app killed half-way leaves no half snapshot to be sent. */
     private fun queue(name: String, text: String): Boolean {
-        val unfinished = File(pendingDir, "$name.tmp")
+        val unfinished = File(pendingDir, name + UNFINISHED)
         val queued = runCatching {
             pendingDir.mkdirs()
             unfinished.writeText(text, Charsets.UTF_8)
@@ -74,4 +76,8 @@ class NotesSnapshots(private val pendingDir: File) {
 
     private fun pendingFiles(): List<File> =
         pendingDir.listFiles { file -> file.isFile && file.name.endsWith(".json") }.orEmpty().toList()
+
+    private companion object {
+        const val UNFINISHED = ".tmp"
+    }
 }

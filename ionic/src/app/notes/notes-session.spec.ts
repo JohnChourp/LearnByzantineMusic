@@ -293,6 +293,27 @@ describe('NotesSession (native NotesViewModel)', () => {
     expect(said()).toEqual(['notes_status_exported', false]);
   });
 
+  it('does not call an export without the typed text a success (review 4)', async () => {
+    session.editBody('στίχοι και');
+    void session.export();
+    pending.shift()!.fail();
+    await settle();
+    await end();
+    expect(said()).toEqual(['port_notes_change_failed', true]);
+
+    // Nor when the save was already running as the export was asked for.
+    session.saveOpen();
+    void session.export();
+    pending.shift()!.fail();
+    await settle();
+    await end();
+    expect(said()).toEqual(['port_notes_change_failed', true]);
+
+    void session.export();
+    while (pending.length > 0) await end();
+    expect(said()).toEqual(['notes_status_exported', false]);
+  });
+
   it('says how sending what waited went', async () => {
     backup.syncPending.mockResolvedValueOnce('done').mockResolvedValueOnce('nothing').mockResolvedValueOnce('failed');
     const went = [];
@@ -367,6 +388,16 @@ describe('NotesSession (native NotesViewModel)', () => {
     expect(said).toEqual(['notes_folder_required_hint', 'notes_status_folder_permission_error']);
     expect(session.status()).toEqual({ key: 'notes_status_folder_selected', tone: 'good' });
     expect([session.enabled(), session.folderKnown()]).toEqual([true, true]);
+  });
+
+  it('asks no more once the page is being left, and again when it is back (review 6)', async () => {
+    backup.refresh.mockResolvedValue(false);
+    backup.chooseFolder.mockResolvedValue('cancelled');
+    await session.requireFolder(async () => session.stopAsking());
+    expect(backup.chooseFolder).toHaveBeenCalledTimes(1);
+    backup.chooseFolder.mockResolvedValueOnce('chosen');
+    await session.requireFolder(async () => undefined);
+    expect(backup.chooseFolder).toHaveBeenCalledTimes(2);
   });
 
   it('asks for none when it has one, when no picker can open, or once the page is gone', async () => {

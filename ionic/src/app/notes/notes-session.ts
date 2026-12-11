@@ -72,7 +72,10 @@ export class NotesSession {
   /** Each note in its searchable form, made once per list and not on every letter of a search. */
   private indexed = indexNotes(EMPTY_NOTES_STATE.notes);
   private autoSave: ReturnType<typeof setTimeout> | undefined;
-  private left = false;
+  /** Which visit asks for a folder: another one, or the way out, ends the one before. */
+  private visit = 0;
+  /** Saves that did not reach the database so far. */
+  private failedSaves = 0;
   private readonly importing = signal(false);
 
   readonly state = this.current.asReadonly();
@@ -95,7 +98,7 @@ export class NotesSession {
       this.showFound(notes.some(({ id }) => id === this.current().selectedNoteId));
     });
     inject(DestroyRef).onDestroy(() => {
-      this.left = true;
+      this.stopAsking();
       clearTimeout(this.autoSave);
     });
     this.notes.load().catch((error: unknown) => this.failed('port_notes_load_failed', error));
@@ -103,17 +106,24 @@ export class NotesSession {
 
   /**
    * The native `ensureBackupFolderConfigured`: without a folder the app may use, its picker opens, and again each time
-   * it closes without one. [say] shows a string key for a moment. It ends with the page, or if no picker can open.
+   * it closes without one. [say] shows a string key for a moment. It ends as the page is left ([stopAsking]), or if no
+   * picker can open.
    */
   async requireFolder(say: (key: string) => Promise<void>): Promise<void> {
+    const visit = ++this.visit;
     let ready = await this.backup.refresh();
     this.folderKnown.set(true);
-    while (!ready && !this.left) {
+    while (!ready && visit === this.visit) {
       const choice = await this.chooseFolder(say);
-      if (choice === 'failed') return;
+      if (choice === 'failed' || choice === 'busy') return;
       if (choice === 'cancelled') await say('notes_folder_required_hint');
       ready = choice === 'chosen';
     }
+  }
+
+  /** The page is being left: no picker opens over the next one. */
+  stopAsking(): void {
+    this.visit++;
   }
 
   /** «Επιλογή φακέλου». */
@@ -132,10 +142,16 @@ export class NotesSession {
     this.saving.set(false);
   }
 
-  /** «Εξαγωγή τώρα», with what is typed and not saved yet. */
+  /** «Εξαγωγή τώρα», with what is typed and not saved yet; not a success when that text could not be saved. */
   async export(): Promise<void> {
+    const failedBefore = this.failedSaves;
     this.saveOpen();
-    await this.shown('notes_status_exported', () => this.notes.export());
+    await this.shown('notes_status_exported', async () => {
+      // Every save asked for before it, one already running too, has ended by now.
+      const change = await this.notes.export();
+      if (this.failedSaves > failedBefore) throw new Error('The snapshot lacks text that was not saved.');
+      return change;
+    });
   }
 
   /** «Import backup»: the notes of a file the user picks, in place of all of these. A file it refuses changes nothing. */
@@ -273,6 +289,7 @@ export class NotesSession {
     try {
       change = await this.notes.save(save);
     } catch (error) {
+      this.failedSaves++;
       this.current.update((now) => onSaveFailed(now, save));
       throw error;
     }

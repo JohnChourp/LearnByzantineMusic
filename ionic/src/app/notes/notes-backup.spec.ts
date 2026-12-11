@@ -78,6 +78,50 @@ describe('NotesBackup (native NotesBackupManager, NotesPrefs)', () => {
     expect([backup.state().folderUri, backup.state().folderName]).toEqual(['content://new', 'Νέος']);
   });
 
+  it('keeps showing the folder chosen while a backup into the one before it still runs (review 3)', async () => {
+    let end = (_: BackupRun): void => undefined;
+    files.backUp.mockReturnValueOnce(new Promise((resolve) => (end = resolve)));
+    const running = backup.backUp([NOTE]);
+    await vi.waitFor(() => expect(files.backUp).toHaveBeenCalled());
+    files.pickFolder.mockResolvedValueOnce({ cancelled: false, uri: 'content://new', name: 'Νέος', granted: true });
+    await backup.chooseFolder();
+    end(run({ written: false, queued: true, error: 'backup_folder_not_accessible', pending: 1, name: null }));
+    expect(await running).toBe('failed');
+    expect(backup.state()).toMatchObject({ folderUri: 'content://new', folderName: 'Νέος', pending: 1 });
+  });
+
+  it('has a folder when one is chosen while the one before it is looked at (review 3)', async () => {
+    let answer = (_: object): void => undefined;
+    files.status.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    const ready = backup.refresh();
+    await vi.waitFor(() => expect(files.status).toHaveBeenCalled());
+    files.pickFolder.mockResolvedValueOnce({ cancelled: false, uri: 'content://new', name: 'Νέος', granted: true });
+    await backup.chooseFolder();
+    answer({ name: null, granted: false, pending: 2 });
+    expect(await ready).toBe(true);
+    expect(backup.state()).toMatchObject({ folderUri: 'content://new', folderName: 'Νέος', pending: 2 });
+  });
+
+  it('opens one picker for two taps, and is silent while another is open (review 5)', async () => {
+    let close = (_: object): void => undefined;
+    files.pickFolder.mockReturnValueOnce(new Promise((resolve) => (close = resolve)));
+    const taps = [backup.chooseFolder(), backup.chooseFolder()];
+    close({ cancelled: true });
+    expect(await Promise.all(taps)).toEqual(['cancelled', 'cancelled']);
+    expect(files.pickFolder).toHaveBeenCalledTimes(1);
+    files.pickBackup.mockResolvedValueOnce({ cancelled: false, text: '{}' });
+    expect(await Promise.all([backup.pickBackup(), backup.pickBackup()])).toEqual(['{}', null]);
+    expect(files.pickBackup).toHaveBeenCalledTimes(1);
+
+    const open = Object.assign(new Error('A picker is already open'), { code: 'PICKER_OPEN' });
+    files.pickFolder.mockRejectedValueOnce(open);
+    expect(await backup.chooseFolder()).toBe('busy');
+    files.pickBackup.mockRejectedValueOnce(open);
+    expect(await backup.pickBackup()).toBeNull();
+    files.pickBackup.mockRejectedValueOnce(new Error('read'));
+    await expect(backup.pickBackup()).rejects.toThrow('read');
+  });
+
   it('writes every note as one file named by its time, and keeps when', async () => {
     stored.set(LAST_SYNC_ERROR_KEY, 'backup_file_write_failed');
     files.backUp.mockResolvedValue(run());

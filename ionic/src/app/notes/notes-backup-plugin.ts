@@ -29,7 +29,10 @@ export interface BackupRun {
  * that cannot be written waits in the app, and every later run tries it again.
  */
 export interface NotesBackupPlugin {
-  /** The system folder picker. Rejects with `FOLDER_PERMISSION` when the folder's permission cannot be kept. */
+  /**
+   * The system folder picker. Rejects with `FOLDER_PERMISSION` when the folder's permission cannot be kept. On the
+   * iPhone either picker rejects with `PICKER_OPEN` while one is open.
+   */
   pickFolder(options: { uri?: string }): Promise<({ cancelled: false } & BackupFolder) | { cancelled: true }>;
   status(options: { uri?: string }): Promise<{ name: string | null; granted: boolean; pending: number }>;
   backUp(options: { uri?: string; name: string; text: string }): Promise<BackupRun>;

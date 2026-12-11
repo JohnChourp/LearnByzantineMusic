@@ -21,6 +21,8 @@ export interface NotesSyncState {
   readonly lastSyncError: string | null;
 }
 
+const PICKER_OPEN = 'PICKER_OPEN';
+
 const NO_SYNC: NotesSyncState = {
   folderUri: null,
   folderName: null,
@@ -32,7 +34,8 @@ const NO_SYNC: NotesSyncState = {
 /** Everything is in the folder; only older snapshots still wait; or this change's own does. */
 export type BackupResult = 'done' | 'partial' | 'failed';
 export type ResyncResult = 'done' | 'nothing' | 'failed';
-export type FolderChoice = 'chosen' | 'cancelled' | 'denied' | 'failed';
+/** `busy`: the other picker is open, and this one did not open. */
+export type FolderChoice = 'chosen' | 'cancelled' | 'denied' | 'busy' | 'failed';
 
 /**
  * The notes' backup in the user's folder, from the native `NotesBackupManager` and `NotesPrefs` (ClickUp 1amndjntq9e,
@@ -45,6 +48,10 @@ export class NotesBackup {
   private files: NotesBackupPlugin = NotesBackupFiles;
   private now = (): number => Date.now();
   private last: Promise<unknown> = Promise.resolve();
+  /** The folder picker on the screen. */
+  private choosing: Promise<FolderChoice> | null = null;
+  /** The file picker is on the screen. */
+  private pickingFile = false;
   private readonly current = signal<NotesSyncState>(NO_SYNC);
 
   readonly state = this.current.asReadonly();
@@ -60,21 +67,25 @@ export class NotesBackup {
   refresh(): Promise<boolean> {
     return this.inTurn(async () => {
       const lastSync = Number(await this.stored(LAST_SYNC_KEY));
+      const lastSyncError = await this.stored(LAST_SYNC_ERROR_KEY);
+      // Last: a folder chosen while these are read is not shown as the one before it.
       const folderUri = await this.stored(NOTES_FOLDER_KEY);
-      const read = {
-        folderUri,
-        lastSyncEpochMs: lastSync > 0 ? lastSync : null,
-        lastSyncError: await this.stored(LAST_SYNC_ERROR_KEY),
-      };
-      this.current.update((state) => ({ ...state, ...read }));
+      const lastSyncEpochMs = lastSync > 0 ? lastSync : null;
+      this.current.update((state) => ({ ...state, folderUri, lastSyncEpochMs, lastSyncError }));
       const { name, granted, pending } = await this.files.status(optionsOf(folderUri));
-      this.current.update((state) => ({ ...state, folderName: name, pending }));
-      return folderUri !== null && granted;
+      this.current.update((state) => ({ ...state, pending }));
+      // One chosen meanwhile has just been granted.
+      return !(await this.showFolder(folderUri, name)) || (folderUri !== null && granted);
     }, false);
   }
 
-  /** The system's folder picker; the folder chosen is kept for every later backup. */
-  async chooseFolder(): Promise<FolderChoice> {
+  /** The system's folder picker; the folder chosen is kept for every later backup. Asked for twice, it opens once. */
+  chooseFolder(): Promise<FolderChoice> {
+    this.choosing ??= this.pickFolder().finally(() => (this.choosing = null));
+    return this.choosing;
+  }
+
+  private async pickFolder(): Promise<FolderChoice> {
     try {
       // Not in turn: a backup that is still running does not hold the picker back, nor the picker a backup.
       const picked = await this.files.pickFolder(optionsOf(this.current().folderUri));
@@ -83,8 +94,9 @@ export class NotesBackup {
       this.current.update((state) => ({ ...state, folderUri: picked.uri, folderName: picked.name }));
       return 'chosen';
     } catch (error) {
+      if (codeOf(error) === PICKER_OPEN) return 'busy';
       console.error('The backup folder could not be kept.', error);
-      return (error as { code?: string }).code === 'FOLDER_PERMISSION' ? 'denied' : 'failed';
+      return codeOf(error) === 'FOLDER_PERMISSION' ? 'denied' : 'failed';
     }
   }
 
@@ -108,23 +120,27 @@ export class NotesBackup {
     }, 'failed');
   }
 
-  /** The text of a file the user picks; null when they pick none. Rejects when it cannot be read. */
+  /** The text of a file the user picks; null when they pick none, or a picker is open. Rejects when it cannot be read. */
   async pickBackup(): Promise<string | null> {
-    const picked = await this.files.pickBackup();
-    return picked.cancelled ? null : picked.text;
+    if (this.pickingFile) return null;
+    this.pickingFile = true;
+    try {
+      const picked = await this.files.pickBackup();
+      return picked.cancelled ? null : picked.text;
+    } catch (error) {
+      if (codeOf(error) === PICKER_OPEN) return null;
+      throw error;
+    } finally {
+      this.pickingFile = false;
+    }
   }
 
   /** Runs [work] on the folder, and keeps when the last write was and why one failed. */
   private async run(work: (folder: { uri?: string }) => Promise<BackupRun>): Promise<BackupRun> {
     const folderUri = await this.stored(NOTES_FOLDER_KEY);
     const run = await work(optionsOf(folderUri));
-    this.current.update((state) => ({
-      ...state,
-      folderUri,
-      folderName: run.name,
-      pending: run.pending,
-      lastSyncError: run.error,
-    }));
+    this.current.update((state) => ({ ...state, pending: run.pending, lastSyncError: run.error }));
+    await this.showFolder(folderUri, run.name);
     if (run.written || run.synced > 0) {
       const at = this.now();
       this.current.update((state) => ({ ...state, lastSyncEpochMs: at }));
@@ -132,6 +148,13 @@ export class NotesBackup {
     }
     await this.store.set({ key: LAST_SYNC_ERROR_KEY, value: run.error ?? '' });
     return run;
+  }
+
+  /** Shows [folderUri] as it was found, [name]; false, and nothing, when another folder was chosen meanwhile. */
+  private async showFolder(folderUri: string | null, folderName: string | null): Promise<boolean> {
+    if ((await this.stored(NOTES_FOLDER_KEY)) !== folderUri) return false;
+    this.current.update((state) => ({ ...state, folderUri, folderName }));
+    return true;
   }
 
   private async stored(key: string): Promise<string | null> {
@@ -148,6 +171,10 @@ export class NotesBackup {
     this.last = run;
     return run;
   }
+}
+
+function codeOf(error: unknown): string | undefined {
+  return (error as { code?: string }).code;
 }
 
 function optionsOf(uri: string | null): { uri?: string } {

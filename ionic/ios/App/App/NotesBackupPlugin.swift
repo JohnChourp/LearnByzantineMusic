@@ -24,7 +24,8 @@ public class NotesBackupPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDel
     /// The picker on the screen: what it was opened for, and the call waiting for it.
     private var picking: (call: CAPPluginCall, folder: Bool)?
 
-    /// Files' folder picker; rejected with `FOLDER_PERMISSION` when the folder's grant cannot be kept.
+    /// Files' folder picker; rejected with `FOLDER_PERMISSION` when the folder's grant cannot be kept, or the folder
+    /// is a deleted one.
     @objc func pickFolder(_ call: CAPPluginCall) {
         present(call, folder: true)
     }
@@ -34,7 +35,9 @@ public class NotesBackupPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDel
         present(call, folder: false)
     }
 
-    private func present(_ call: CAPPluginCall, folder: Bool) {
+    /// Refused with `PICKER_OPEN` while another picker is open. UIKit shows nothing over a screen that is still closing,
+    /// and says nothing about it: a picker asked for right after another one waits for that one to go, up to [tries].
+    private func present(_ call: CAPPluginCall, folder: Bool, tries: Int = 20) {
         DispatchQueue.main.async {
             guard let presenter = self.bridge?.viewController else {
                 call.reject("No screen to show the picker on")
@@ -42,7 +45,17 @@ public class NotesBackupPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDel
             }
             // One picker at a time: a second tap while it opens is refused, not left waiting.
             guard self.picking == nil else {
-                call.reject("A picker is already open")
+                call.reject("A picker is already open", "PICKER_OPEN")
+                return
+            }
+            guard presenter.presentedViewController == nil else {
+                guard tries > 0 else {
+                    call.reject("Another screen is in front of the picker")
+                    return
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                    self.present(call, folder: folder, tries: tries - 1)
+                }
                 return
             }
             self.picking = (call, folder)
@@ -50,6 +63,11 @@ public class NotesBackupPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDel
                 forOpeningContentTypes: folder ? [.folder] : [.json, .plainText, .data])
             picker.delegate = self
             picker.allowsMultipleSelection = false
+            // Files opens where it was last: not inside the folder that was deleted.
+            if folder, let uri = Self.uri(of: call) {
+                FolderBookmarks.withAccess(uri: uri) { $0.flatMap(NotesSnapshots.placeOfTrash) }
+                    .map { picker.directoryURL = $0 }
+            }
             presenter.present(picker, animated: true)
         }
     }
@@ -65,7 +83,7 @@ public class NotesBackupPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDel
             worker.async { self.read(url, for: call) }
             return
         }
-        guard FolderBookmarks.remember(url) else {
+        guard !NotesSnapshots.isInTrash(url), FolderBookmarks.remember(url) else {
             call.reject("The folder permission could not be kept", "FOLDER_PERMISSION")
             return
         }
@@ -152,12 +170,13 @@ public class NotesBackupPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDel
     }
 
     private static func folderInfo(_ uri: String) -> [String: Any] {
-        let granted = FolderBookmarks.withAccess(uri: uri) { $0 != nil }
+        let granted = FolderBookmarks.withAccess(uri: uri) { $0.map { !NotesSnapshots.isInTrash($0) } ?? false }
         return ["uri": uri, "granted": granted, "name": usableName(uri) ?? NSNull()]
     }
 
-    /// The folder's name, nil when it is gone or cannot be written.
+    /// The folder's name, nil when it is gone, deleted in Files or cannot be written.
     private static func usableName(_ uri: String) -> String? {
+        guard !FolderBookmarks.withAccess(uri: uri, { $0.map(NotesSnapshots.isInTrash) ?? true }) else { return nil }
         let info = FolderBookmarks.info(uri: uri)
         return info["usable"] as? Bool == true ? info["name"] as? String : nil
     }
