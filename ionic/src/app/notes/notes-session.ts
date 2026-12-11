@@ -55,7 +55,8 @@ export class NotesSession {
     this.notes.changes.pipe(takeUntilDestroyed()).subscribe((notes) => {
       this.indexed = indexNotes(notes);
       this.loaded.set(true);
-      this.showFound();
+      // Only a new search, or its delete, takes the open note out of the editor; not an edit that the search misses.
+      this.showFound(notes.some(({ id }) => id === this.current().selectedNoteId));
     });
     inject(DestroyRef).onDestroy(() => clearTimeout(this.autoSave));
     this.notes.load().catch((error: unknown) => this.failed('port_notes_load_failed', error));
@@ -65,7 +66,7 @@ export class NotesSession {
     // The search may hide the open note: its unsaved text is saved now, not by the pending autosave.
     clearTimeout(this.autoSave);
     void this.run(onSearchChanged(this.current(), query));
-    this.showFound();
+    this.showFound(false);
   }
 
   open(noteId: string): void {
@@ -187,8 +188,8 @@ export class NotesSession {
     this.status.set({ key, failed: true });
   }
 
-  private showFound(): void {
+  private showFound(keepOpen: boolean): void {
     const found = filterNotes(this.indexed, this.current().searchQuery);
-    this.current.update((state) => onNotesChanged(state, found));
+    this.current.update((state) => onNotesChanged(state, found, keepOpen));
   }
 }

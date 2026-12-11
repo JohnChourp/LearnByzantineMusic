@@ -149,6 +149,40 @@ describe('NotesSession (native NotesViewModel)', () => {
     expect(saves).toEqual([{ noteId: 'b', title: 'Δόξα', body: 'γραμμένο στο μεταξύ' }]);
   });
 
+  it('keeps the open note while an edit takes it out of the search, until the search changes (review 7)', async () => {
+    session.search('στίχοι');
+    session.editBody('ψαλμοί');
+    vi.advanceTimersByTime(AUTO_SAVE_DELAY_MS);
+    session.editBody('ψαλμοί και');
+    await end();
+    expect(session.state().notes).toEqual([]);
+    expect([session.state().selectedNoteId, session.state().editorBody]).toEqual(['a', 'ψαλμοί και']);
+    // Also after a pause that saved everything.
+    vi.advanceTimersByTime(AUTO_SAVE_DELAY_MS);
+    await end();
+    session.editBody('ψαλμοί και ύμνοι');
+    session.search('δοξα');
+    await end();
+    expect(session.state().selectedNoteId).toBe('b');
+    expect(saves.map(({ noteId, body }) => [noteId, body])).toEqual([
+      ['a', 'ψαλμοί'],
+      ['a', 'ψαλμοί και'],
+      ['a', 'ψαλμοί και ύμνοι'],
+    ]);
+  });
+
+  it('opens another note when the one left out of the search is deleted', async () => {
+    session.search('στίχοι');
+    session.editBody('ψαλμοί');
+    session.saveOpen();
+    await end();
+    void session.delete();
+    await end();
+    expect(session.state().selectedNoteId).toBeNull();
+    session.search('');
+    expect(session.state().selectedNoteId).toBe('b');
+  });
+
   it('never saves a note it is deleting', async () => {
     session.editBody('στίχοι και');
     void session.delete();

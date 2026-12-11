@@ -70,18 +70,23 @@ export interface NotesStep {
  *   ([onSearchChanged]). A note being deleted is the exception: nothing saves it again ([onDeleteRequested]).
  * - The text of a note that was left stays here until the database holds it, so going back to the note never shows an
  *   older one. Native remembers one running save only, and forgets a failed one.
+ * - An edit that takes the open note out of the search leaves it open until the search changes. Native opens another
+ *   note under the user's typing.
  *
  * The native rules for a replaced list (`onImportFinished`) come with the backup. Its `exitSaveRequest` has no place
  * here: it saves again what a save cancelled with its screen would have lost, and no save here is cancelled.
  */
 
-/** A list from the database, already filtered by the search, has arrived. */
-export function onNotesChanged(state: NotesState, notes: readonly Note[]): NotesState {
+/**
+ * A list from the database, already filtered by the search, has arrived. With [keepOpen] the open note stays in the
+ * editor also when the search does not find it: its own text has just changed, and typing may be going on.
+ */
+export function onNotesChanged(state: NotesState, notes: readonly Note[], keepOpen = false): NotesState {
   const listed = { ...state, notes };
   const created = notes.find((note) => note.id === state.noteToOpen);
   if (created) return { ...load(listed, created), noteToOpen: null };
   // The open note left the list (deleted, or hidden by the search), or none was open yet.
-  if (!notes.some((note) => note.id === state.selectedNoteId)) return load(listed, notes[0] ?? null);
+  if (!keepOpen && !notes.some((note) => note.id === state.selectedNoteId)) return load(listed, notes[0] ?? null);
   return listed;
 }
 
