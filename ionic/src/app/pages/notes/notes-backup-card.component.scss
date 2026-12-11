@@ -50,6 +50,11 @@
     flex: none;
     font-size: 18px;
   }
+
+  // Compose trims a text above and below.
+  span {
+    margin-block: calc(-1 * var(--lbm-trim));
+  }
 }
 
 .sync--failed {
@@ -74,7 +79,7 @@
 }
 
 .files__title {
-  margin: 14px 0 8px;
+  margin: calc(14px - var(--lbm-trim)) 0 calc(8px - var(--lbm-trim));
   color: var(--lbm-text-secondary);
   font-weight: 600;
 }
@@ -82,4 +87,9 @@
 .files {
   display: flex;
   gap: 8px;
+
+  // Half the width each: both labels fit a narrower phone too, where the native 24 dp cut them.
+  .button {
+    padding-inline: 12px;
+  }
 }

@@ -103,7 +103,15 @@ async function start(page: Page, rows: NoteRow[], path = '/notes', phone: Phone 
           PluginHeaders: [
             {
               name: 'CapacitorSQLite',
-              methods: methods(['addUpgradeStatement', 'createConnection', 'open', 'query', 'run', 'executeSet']),
+              methods: methods([
+                'checkConnectionsConsistency',
+                'addUpgradeStatement',
+                'createConnection',
+                'open',
+                'query',
+                'run',
+                'executeSet',
+              ]),
             },
             {
               name: 'NotesBackup',
