@@ -1,0 +1,239 @@
+// «Οι Σημειώσεις Μου» (`NotesScreen.kt`), 1 dp as 1 CSS px. The page, its hero and its card are the lesson pages'
+// (`src/theme/lesson-parts.scss`).
+
+// The native list: the hero, then 12 dp between items, 28 dp at the end, everything 16 dp in.
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 16px calc(28px + var(--ion-safe-area-bottom, 0px));
+}
+
+// A bare text of the native typography, which Compose trims above and below.
+.trim {
+  display: block;
+  margin-block: calc(-1 * var(--lbm-trim));
+}
+
+// Material 3's `LinearProgressIndicator`, right under the hero.
+.saving {
+  --background: var(--lbm-surface-variant);
+  --progress-background: var(--lbm-brown);
+
+  height: 4px;
+}
+
+// `StatsStrip`: cards of the same width, 8 dp apart.
+.stats {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.stat {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px;
+  border-radius: 16px;
+}
+
+.stat--total {
+  background: var(--lbm-primary-container);
+  color: var(--lbm-brown);
+}
+
+.stat--save {
+  background: var(--lbm-accent-green-container);
+  color: var(--lbm-accent-green-content);
+}
+
+.stat__title,
+.stat__value {
+  // The accent of a capital («Έτοιμο») stands before its letter: room for it inside the cut.
+  margin-inline-start: -4px;
+  padding-inline-start: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stat__title {
+  font-weight: 600;
+}
+
+.stat__value {
+  color: var(--lbm-text-primary);
+  font-weight: 700;
+}
+
+// `StatusBanner`, 10 dp under the strip.
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--lbm-accent-green-container);
+  color: var(--lbm-accent-green-content);
+
+  ion-icon {
+    flex: none;
+    font-size: 24px;
+  }
+}
+
+.banner--failed {
+  background: var(--lbm-accent-crimson-container);
+  color: var(--lbm-accent-crimson-content);
+}
+
+// A note opened from the list brings the editor under the status bar, as the native list scrolls to it.
+.editor {
+  scroll-margin-top: var(--ion-safe-area-top, 0px);
+}
+
+// Material 3's buttons with an 18 dp icon 8 dp before the label, which is cut rather than wrapped. `labelLarge`
+// merged into the theme's `bodyLarge` keeps that one's 0.5 sp.
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 50px;
+  padding: 8px 24px;
+  border: 0;
+  border-radius: 26px;
+  font-family: inherit;
+  font-size: var(--lbm-sp-14, 0.875rem);
+  font-weight: 600;
+  line-height: var(--lbm-sp-18, 1.125rem);
+  letter-spacing: 0.03125rem;
+
+  ion-icon {
+    flex: none;
+    font-size: 18px;
+  }
+
+  &:disabled {
+    color: color-mix(in srgb, var(--lbm-text-primary) 38%, transparent);
+  }
+}
+
+.button__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.button--new {
+  min-height: 52px;
+  background: var(--lbm-brown);
+  color: #fff;
+}
+
+.button--save {
+  background: var(--lbm-surface-variant);
+  color: var(--lbm-text-primary);
+
+  &:disabled {
+    background: color-mix(in srgb, var(--lbm-text-primary) 12%, transparent);
+  }
+}
+
+.button--delete {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--lbm-m3-outline-variant);
+  color: var(--lbm-accent-crimson-content);
+
+  &:disabled {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lbm-text-primary) 12%, transparent);
+  }
+}
+
+// Material 3's `OutlinedTextField`: 8 dp above it for its label, the outline, the brown and 2 dp when focused.
+.field {
+  margin-top: 8px;
+  --border-color: var(--lbm-outline);
+  --highlight-color-focused: var(--lbm-brown);
+  --color: var(--lbm-text-primary);
+
+  color: var(--lbm-text-primary);
+  letter-spacing: 0.03125rem; // `bodyLarge`'s 0.5 sp
+}
+
+// No darker border under a pointer, which a touch can leave behind; native has none.
+.field:hover:not(.has-focus) {
+  --border-color: var(--lbm-outline);
+}
+
+// Its label, in the secondary text while the field is not focused (Material's `onSurfaceVariant`).
+.field:not(.has-focus) .field__label {
+  color: var(--lbm-text-secondary);
+}
+
+// An empty field's label stays in the middle of its 56 px at every letter size; Ionic moves it down by its own height.
+:is(ion-input, ion-textarea).field:not(.label-floating) ::ng-deep .label-text-wrapper {
+  transform: translateY(calc(28px - 50%));
+}
+
+.field__icon {
+  color: var(--lbm-brown);
+  font-size: 24px;
+}
+
+.search {
+  --padding-start: 12px;
+}
+
+.editor__title {
+  margin-top: 20px;
+}
+
+// 8 to 14 lines of 24 sp, with 16 dp above and below: a longer note scrolls inside the field and leaves the list where
+// it is. Ionic's growing textarea has no most height of its own, so its inner parts get one.
+.editor__body {
+  --note-line: var(--lbm-sp-24, 1.5rem);
+
+  min-height: calc(8 * var(--note-line) + 32px);
+  margin-top: 16px;
+
+  ::ng-deep :is(textarea, .native-wrapper) {
+    line-height: var(--note-line);
+  }
+
+  ::ng-deep .native-wrapper {
+    margin-top: -3px; // Ionic starts the text 19 px down.
+    max-height: calc(14 * var(--note-line) + 32px);
+    overflow: hidden;
+  }
+
+  ::ng-deep textarea {
+    max-height: calc(14 * var(--note-line));
+    overflow-y: auto;
+  }
+}
+
+.hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  color: var(--lbm-text-secondary);
+
+  ion-icon {
+    flex: none;
+    font-size: 16px;
+  }
+}
+
+.editor__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}

@@ -93,6 +93,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/hymn/hymn.page').then((m) => m.HymnPage),
   },
   {
+    // «Σημειώσεις» (ClickUp 1amndjntq9e).
+    path: 'notes',
+    loadComponent: () => import('./pages/notes/notes.page').then((m) => m.NotesPage),
+  },
+  {
     // The look of subtask 04 (ClickUp 1amndjntq98) in one page, to set beside the native app.
     path: 'showcase',
     loadComponent: () => import('./pages/showcase/showcase.page').then((m) => m.ShowcasePage),

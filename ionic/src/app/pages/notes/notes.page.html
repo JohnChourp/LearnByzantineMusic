@@ -1,0 +1,117 @@
+<ion-content class="lesson-page">
+  <app-lesson-hero heading="notes_page_title" subheading="notes_page_subtitle" icon="md-description" />
+  @if (session.saving()) {
+  <ion-progress-bar class="saving" type="indeterminate" data-testid="notes-saving"></ion-progress-bar>
+  }
+
+  <div class="column">
+    <div class="lesson-appear" style="--appear-delay: 120ms">
+      <div class="stats">
+        <div class="stat stat--total">
+          <span class="lbm-label-medium stat__title">{{ 'notes_stats_total_title' | transloco }}</span>
+          <span class="lbm-title-large trim stat__value" data-testid="notes-total">{{ state().notes.length }}</span>
+        </div>
+        <div class="stat stat--save">
+          <span class="lbm-label-medium stat__title">{{ 'notes_stats_save_mode_title' | transloco }}</span>
+          <span class="lbm-title-small stat__value" data-testid="notes-save-mode">
+            {{ (session.saving() ? 'notes_stats_save_mode_saving' : 'notes_stats_save_mode_idle') | transloco }}
+          </span>
+        </div>
+      </div>
+      @if (session.status(); as status) {
+      <div class="banner lesson-fade-in" [class.banner--failed]="status.failed" data-testid="notes-status">
+        <ion-icon [name]="status.failed ? 'md-error-outline' : 'md-check-circle'" aria-hidden="true"></ion-icon>
+        <span class="lbm-body-medium trim">{{ status.key | transloco }}</span>
+      </div>
+      }
+    </div>
+
+    <section #editor class="lesson-card lesson-appear editor" style="--appear-delay: 180ms">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'notes_editor_title' | transloco }}</h2>
+      <button type="button" class="button button--new ion-activatable" data-testid="notes-new" (click)="create()">
+        <ion-ripple-effect></ion-ripple-effect>
+        <ion-icon name="md-add" aria-hidden="true"></ion-icon>
+        <span class="button__label">{{ 'notes_action_new_note' | transloco }}</span>
+      </button>
+      <ion-input
+        class="field editor__title"
+        data-testid="notes-title"
+        fill="outline"
+        labelPlacement="floating"
+        autocorrect="on"
+        [value]="state().editorTitle"
+        (ionInput)="session.editTitle($event.detail.value ?? '')"
+      >
+        <div slot="label" class="field__label">{{ 'notes_editor_title_label' | transloco }}</div>
+      </ion-input>
+      <ion-textarea
+        class="field editor__body"
+        data-testid="notes-body"
+        fill="outline"
+        labelPlacement="floating"
+        [autoGrow]="true"
+        [value]="state().editorBody"
+        (ionInput)="session.editBody($event.detail.value ?? '')"
+      >
+        <div slot="label" class="field__label">{{ 'notes_editor_body_label' | transloco }}</div>
+      </ion-textarea>
+      @if (session.loaded() && state().selectedNoteId === null) {
+      <p class="lbm-body-small hint" data-testid="notes-hint">
+        <ion-icon name="md-info" aria-hidden="true"></ion-icon>
+        {{ 'notes_editor_no_note_hint' | transloco }}
+      </p>
+      }
+      <div class="editor__actions">
+        <button
+          type="button"
+          class="button button--save ion-activatable"
+          data-testid="notes-save"
+          [disabled]="state().selectedNoteId === null"
+          (click)="session.saveNow()"
+        >
+          <ion-ripple-effect></ion-ripple-effect>
+          <ion-icon name="md-save" aria-hidden="true"></ion-icon>
+          <span class="button__label">{{ 'notes_action_save_now' | transloco }}</span>
+        </button>
+        <button
+          type="button"
+          class="button button--delete ion-activatable"
+          data-testid="notes-delete"
+          [disabled]="state().selectedNoteId === null"
+          (click)="confirmingDelete.set(true)"
+        >
+          <ion-ripple-effect></ion-ripple-effect>
+          <ion-icon name="md-delete-outline" aria-hidden="true"></ion-icon>
+          <span class="button__label">{{ 'notes_action_delete_note' | transloco }}</span>
+        </button>
+      </div>
+    </section>
+
+    <ion-input
+      class="field search lesson-appear"
+      style="--appear-delay: 220ms"
+      data-testid="notes-search"
+      fill="outline"
+      labelPlacement="floating"
+      [value]="state().searchQuery"
+      (ionInput)="session.search($event.detail.value ?? '')"
+    >
+      <ion-icon slot="start" class="field__icon" name="md-search" aria-hidden="true"></ion-icon>
+      <div slot="label" class="field__label">{{ 'notes_search_label' | transloco }}</div>
+    </ion-input>
+
+    <app-notes-list
+      [notes]="state().notes"
+      [openNoteId]="state().selectedNoteId"
+      [searching]="searching()"
+      [loaded]="session.loaded()"
+      (opened)="open($event)"
+    />
+  </div>
+</ion-content>
+
+<app-notes-delete-dialog
+  [isOpen]="confirmingDelete()"
+  (dismissed)="confirmingDelete.set(false)"
+  (confirmed)="deleteConfirmed()"
+/>

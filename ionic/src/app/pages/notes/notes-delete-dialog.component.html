@@ -1,0 +1,34 @@
+<ion-modal
+  class="lbm-m3-dialog"
+  [attr.aria-label]="'notes_delete_confirm_title' | transloco"
+  [isOpen]="isOpen()"
+  (willDismiss)="dismissed.emit()"
+>
+  <ng-template>
+    <div class="dialog" data-testid="notes-delete-dialog">
+      <ion-icon class="dialog__icon" name="md-delete-outline" aria-hidden="true"></ion-icon>
+      <h2 class="lbm-headline-small dialog__title">{{ 'notes_delete_confirm_title' | transloco }}</h2>
+      <p class="lbm-body-medium dialog__text">{{ 'notes_delete_confirm_message' | transloco }}</p>
+      <div class="dialog__actions">
+        <button
+          type="button"
+          class="lbm-label-large dialog__action ion-activatable"
+          data-testid="notes-delete-cancel"
+          (click)="dismissed.emit()"
+        >
+          <ion-ripple-effect></ion-ripple-effect>
+          {{ 'notes_delete_cancel_action' | transloco }}
+        </button>
+        <button
+          type="button"
+          class="lbm-label-large dialog__action dialog__action--delete ion-activatable"
+          data-testid="notes-delete-confirm"
+          (click)="confirmed.emit()"
+        >
+          <ion-ripple-effect></ion-ripple-effect>
+          {{ 'notes_delete_confirm_action' | transloco }}
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</ion-modal>
