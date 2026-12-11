@@ -168,6 +168,19 @@ describe('NotesSession (native NotesViewModel)', () => {
     expect(saves).toEqual([{ noteId: 'b', title: 'Δόξα', body: 'γραμμένο στο μεταξύ' }]);
   });
 
+  it('says that the text of the note before was not saved, though the new note was created', async () => {
+    session.editBody('στίχοι και');
+    void session.create();
+    pending.shift()!.fail();
+    await end();
+    expect(session.state().selectedNoteId).toBe('new');
+    expect(said()).toEqual(['port_notes_change_failed', true]);
+    expect(session.saving()).toBe(false);
+    session.saveOpen();
+    await end();
+    expect(rows.find(({ id }) => id === 'a')?.body).toBe('στίχοι και');
+  });
+
   it('keeps the open note while an edit takes it out of the search, until the search changes (review 7)', async () => {
     session.search('στίχοι');
     session.editBody('ψαλμοί');

@@ -274,6 +274,15 @@ enum FolderBookmarks {
         return true
     }
 
+    /// Whether [uri] was picked and kept, wherever it is now.
+    static func isKept(_ uri: String) -> Bool { UserDefaults.standard.dictionary(forKey: key)?[uri] != nil }
+
+    static func forget(uri: String) {
+        var all = UserDefaults.standard.dictionary(forKey: key) as? [String: Data] ?? [:]
+        guard all.removeValue(forKey: uri) != nil else { return }
+        UserDefaults.standard.set(all, forKey: key)
+    }
+
     /// The folder of [uri], open for reading and writing until `release` is called; nil when it cannot be resolved.
     static func open(uri: String) -> (url: URL, release: () -> Void)? {
         guard let data = (UserDefaults.standard.dictionary(forKey: key) as? [String: Data])?[uri] else { return nil }

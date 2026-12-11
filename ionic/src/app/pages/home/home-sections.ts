@@ -97,7 +97,7 @@ export const HOME_SECTIONS: readonly HomeSection[] = [
         'gold',
         ANASTASIMATARION_ROUTE,
       ),
-      tool('lectern', 'lectern_title', 'home_tile_lectern_sub', 'md-auto-stories', 'brown'),
+      tool('lectern', 'lectern_title', 'home_tile_lectern_sub', 'md-auto-stories', 'brown', '/lectern'),
       tool('notes', 'notes_open', 'home_tile_notes_sub', 'md-edit-note', 'orange', '/notes'),
     ],
   },

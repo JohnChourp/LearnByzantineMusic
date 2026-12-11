@@ -1,0 +1,65 @@
+<header class="bar">
+  <button
+    type="button"
+    class="bar__button bar__button--brown"
+    data-testid="reader-back"
+    [attr.aria-label]="'action_back' | transloco"
+    (click)="back()"
+  >
+    <ion-icon name="arrow-back" aria-hidden="true"></ion-icon>
+  </button>
+  <h1 class="lbm-title-small bar__title" data-testid="reader-title">{{ title() }}</h1>
+  @if (pdf(); as open) {
+  <button
+    type="button"
+    class="bar__button"
+    data-testid="reader-previous"
+    [attr.aria-label]="'lectern_previous_page' | transloco"
+    [disabled]="pageIndex() === 0"
+    (click)="turn(-1)"
+  >
+    <ion-icon name="md-chevron-left" aria-hidden="true"></ion-icon>
+  </button>
+  <span class="bar__page" data-testid="reader-page-of" aria-live="polite">
+    {{ 'lectern_page_of' | transloco: { args: [pageIndex() + 1, open.pageCount] } }}
+  </span>
+  <button
+    type="button"
+    class="bar__button"
+    data-testid="reader-next"
+    [attr.aria-label]="'lectern_next_page' | transloco"
+    [disabled]="pageIndex() === open.pageCount - 1"
+    (click)="turn(1)"
+  >
+    <ion-icon name="md-chevron-right" aria-hidden="true"></ion-icon>
+  </button>
+  }
+</header>
+
+<ion-content class="reader">
+  <div #paper class="paper">
+    @if (failure() !== null) {
+    <p class="lbm-body-large message" data-testid="reader-failure">{{ failureText() | transloco }}</p>
+    @if (removable()) {
+    <button type="button" class="remove" data-testid="reader-remove" (click)="removeFromLibrary()">
+      {{ 'lectern_remove_from_library' | transloco }}
+    </button>
+    } } @else if (pdf(); as open) { @if (failedPage() === pageIndex()) {
+    <p class="lbm-body-medium message message--page" data-testid="reader-page-failed">
+      {{ 'lectern_page_failed' | transloco: { args: [pageIndex() + 1] } }}
+    </p>
+    } @else if (shown(); as page) {
+    <img
+      class="page"
+      data-testid="reader-page"
+      [src]="page.src"
+      [alt]="'lectern_page_cd' | transloco: { args: [page.pageIndex + 1, open.pageCount] }"
+    />
+    } @else {
+    <ion-spinner name="crescent"></ion-spinner>
+    } } @else {
+    <ion-spinner name="crescent"></ion-spinner>
+    <p class="lbm-body-large opening" data-testid="reader-opening">{{ 'lectern_opening' | transloco }}</p>
+    }
+  </div>
+</ion-content>

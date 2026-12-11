@@ -1,6 +1,5 @@
 import Capacitor
 import UIKit
-import UniformTypeIdentifiers
 
 /// The folder of the notes' backups on the iPhone (ClickUp 1amndjntq9e, PR 2): the same `NotesBackup` plugin as on
 /// Android (`src/app/notes/notes-backup-plugin.ts`), over `NotesSnapshots.swift`.
@@ -8,7 +7,7 @@ import UniformTypeIdentifiers
 /// The user picks the folder in Files (decision of 2026-12-11); its security-scoped bookmark (`FolderBookmarks`) is kept
 /// under its URL, which the page stores as `notes_folder_tree_uri`. File work runs on one background queue, in order.
 @objc(NotesBackupPlugin)
-public class NotesBackupPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelegate {
+public class NotesBackupPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "NotesBackupPlugin"
     public let jsName = "NotesBackup"
     public let pluginMethods: [CAPPluginMethod] = ["pickFolder", "status", "backUp", "syncPending", "pickBackup"]
@@ -21,82 +20,35 @@ public class NotesBackupPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDel
     private let snapshots = NotesSnapshots(
         pendingDir: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("notes_pending_snapshots", isDirectory: true))
-    /// The picker on the screen: what it was opened for, and the call waiting for it.
-    private var picking: (call: CAPPluginCall, folder: Bool)?
+    private let picker = DocumentPicker()
 
     /// Files' folder picker; rejected with `FOLDER_PERMISSION` when the folder's grant cannot be kept, or the folder
     /// is a deleted one.
     @objc func pickFolder(_ call: CAPPluginCall) {
-        present(call, folder: true)
+        // Files opens where it was last: not inside the folder that was deleted.
+        let outsideTrash = {
+            Self.uri(of: call).flatMap { uri in
+                FolderBookmarks.withAccess(uri: uri) { $0.flatMap(NotesSnapshots.placeOfTrash) }
+            }
+        }
+        picker.open(call, over: bridge, types: [.folder], directory: outsideTrash) { url in
+            guard !NotesSnapshots.isInTrash(url), FolderBookmarks.remember(url) else {
+                call.reject("The folder permission could not be kept", "FOLDER_PERMISSION")
+                return
+            }
+            self.worker.async {
+                var info = Self.folderInfo(url.absoluteString)
+                info["cancelled"] = false
+                call.resolve(info)
+            }
+        }
     }
 
     /// Files' picker for one file, and its text. Rejected with `READ_FAILED` when it cannot be read.
     @objc func pickBackup(_ call: CAPPluginCall) {
-        present(call, folder: false)
-    }
-
-    /// Refused with `PICKER_OPEN` while another picker is open. UIKit shows nothing over a screen that is still closing,
-    /// and says nothing about it: a picker asked for right after another one waits for that one to go, up to [tries].
-    private func present(_ call: CAPPluginCall, folder: Bool, tries: Int = 20) {
-        DispatchQueue.main.async {
-            guard let presenter = self.bridge?.viewController else {
-                call.reject("No screen to show the picker on")
-                return
-            }
-            // One picker at a time: a second tap while it opens is refused, not left waiting.
-            guard self.picking == nil else {
-                call.reject("A picker is already open", "PICKER_OPEN")
-                return
-            }
-            guard presenter.presentedViewController == nil else {
-                guard tries > 0 else {
-                    call.reject("Another screen is in front of the picker")
-                    return
-                }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                    self.present(call, folder: folder, tries: tries - 1)
-                }
-                return
-            }
-            self.picking = (call, folder)
-            let picker = UIDocumentPickerViewController(
-                forOpeningContentTypes: folder ? [.folder] : [.json, .plainText, .data])
-            picker.delegate = self
-            picker.allowsMultipleSelection = false
-            // Files opens where it was last: not inside the folder that was deleted.
-            if folder, let uri = Self.uri(of: call) {
-                FolderBookmarks.withAccess(uri: uri) { $0.flatMap(NotesSnapshots.placeOfTrash) }
-                    .map { picker.directoryURL = $0 }
-            }
-            presenter.present(picker, animated: true)
+        picker.open(call, over: bridge, types: [.json, .plainText, .data]) { url in
+            self.worker.async { self.read(url, for: call) }
         }
-    }
-
-    public func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
-        guard let (call, folder) = picking else { return }
-        picking = nil
-        guard let url = urls.first else {
-            call.resolve(["cancelled": true])
-            return
-        }
-        guard folder else {
-            worker.async { self.read(url, for: call) }
-            return
-        }
-        guard !NotesSnapshots.isInTrash(url), FolderBookmarks.remember(url) else {
-            call.reject("The folder permission could not be kept", "FOLDER_PERMISSION")
-            return
-        }
-        worker.async {
-            var info = Self.folderInfo(url.absoluteString)
-            info["cancelled"] = false
-            call.resolve(info)
-        }
-    }
-
-    public func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
-        picking?.call.resolve(["cancelled": true])
-        picking = nil
     }
 
     /// The folder [uri] as it is now, and how many snapshots wait in the app.

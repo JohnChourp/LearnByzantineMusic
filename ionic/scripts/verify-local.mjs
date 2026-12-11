@@ -67,7 +67,7 @@ if (!args.has('--skip-ios')) {
     'sh',
     [
       '-c',
-      `mkdir -p App/build && swiftc -o ${coreTests} App/App/RecorderCore.swift App/App/RecordingFileOps.swift App/App/NotesSnapshots.swift App/RecorderCoreTests/main.swift && ${coreTests}`,
+      `mkdir -p App/build && swiftc -o ${coreTests} App/App/RecorderCore.swift App/App/RecordingFileOps.swift App/App/NotesSnapshots.swift App/App/LecternPdf.swift App/RecorderCoreTests/main.swift && ${coreTests}`,
     ],
     join(ionicDir, 'ios'),
   ]);

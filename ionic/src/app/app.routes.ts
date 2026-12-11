@@ -98,6 +98,16 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/notes/notes.page').then((m) => m.NotesPage),
   },
   {
+    // «Ψηφιακό αναλόγιο» (ClickUp 1amndjntq9e): the library of the user's own PDFs.
+    path: 'lectern',
+    loadComponent: () => import('./pages/lectern/lectern.page').then((m) => m.LecternPage),
+  },
+  {
+    // One PDF of it: ?uri= and ?title=.
+    path: 'lectern/reader',
+    loadComponent: () => import('./pages/lectern-reader/lectern-reader.page').then((m) => m.LecternReaderPage),
+  },
+  {
     // The look of subtask 04 (ClickUp 1amndjntq98) in one page, to set beside the native app.
     path: 'showcase',
     loadComponent: () => import('./pages/showcase/showcase.page').then((m) => m.ShowcasePage),
