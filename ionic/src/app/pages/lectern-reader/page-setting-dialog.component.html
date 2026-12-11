@@ -1,0 +1,94 @@
+@let title = 'lectern_setting_title' | transloco: { args: [pageIndex() + 1] };
+<ion-modal class="lbm-m3-dialog" [attr.aria-label]="title" [isOpen]="open()" (willDismiss)="dismissed.emit()">
+  <ng-template>
+    <div class="dialog" data-testid="page-setting">
+      <h2 class="lbm-headline-small dialog__title">{{ title }}</h2>
+      <div class="dialog__body">
+        <p class="lbm-body-small hint">{{ 'lectern_setting_hint' | transloco }}</p>
+        <h3 class="lbm-label-large label">{{ 'lectern_setting_mode' | transloco }}</h3>
+        <div class="modes">
+          @for (row of modes; track row.mode.key) {
+            <button
+              type="button"
+              class="lbm-title-medium lesson-chip ion-activatable"
+              data-testid="page-setting-mode"
+              [attr.aria-pressed]="row.mode === bar.holding()?.mode"
+              (click)="choose(row.mode)"
+            >
+              <ion-ripple-effect></ion-ripple-effect>
+              {{ row.name | transloco }}
+            </button>
+          }
+        </div>
+        @if (bar.holding(); as holding) {
+          @let shiftText =
+            holding.baseShiftMoria === 0
+              ? ('eight_modes_base_shift_default_value' | transloco)
+              : ('eight_modes_base_shift_value_template' | transloco: { args: [holding.baseShiftMoria] });
+          <h3 class="lbm-label-large label">{{ 'eight_modes_base_shift_title' | transloco }}</h3>
+          <div>
+            <div class="shift">
+              <span class="lbm-label-large shift__value" data-testid="page-setting-shift">{{ shiftText }}</span>
+              <button
+                type="button"
+                class="lbm-label-large text-button ion-activatable"
+                data-testid="page-setting-shift-reset"
+                [disabled]="holding.baseShiftMoria === defaultShift"
+                (click)="bar.chooseShift(defaultShift)"
+              >
+                <ion-ripple-effect></ion-ripple-effect>
+                <ion-icon name="md-restore" aria-hidden="true"></ion-icon>
+                {{ 'eight_modes_base_shift_reset' | transloco }}
+              </button>
+            </div>
+            <ion-range
+              class="lbm-slider lbm-slider--steps slider"
+              data-testid="page-setting-slider"
+              [min]="minShift"
+              [max]="maxShift"
+              [step]="1"
+              [snaps]="true"
+              [ticks]="true"
+              [value]="holding.baseShiftMoria"
+              [attr.aria-label]="'eight_modes_base_shift_title' | transloco"
+              [appRangeValueText]="shiftText"
+              (ionInput)="moveShift($event.detail.value)"
+              (ionChange)="moveShift($event.detail.value)"
+            />
+          </div>
+          @if (bar.globalShift() !== 0) {
+            <p class="lbm-body-small global">
+              {{ 'voice_global_shift_note' | transloco: { args: [bar.globalShift()] } }}
+            </p>
+          }
+          @if (ison(); as ison) {
+            <h3 class="lbm-label-large label">{{ 'eight_modes_ison_selector_label' | transloco }}</h3>
+            <app-ison-selector [ison]="ison" (chosen)="bar.chooseIson($event)" />
+          }
+          @if (bar.setOnPage()) {
+            <button
+              type="button"
+              class="lbm-label-large text-button text-button--start ion-activatable"
+              data-testid="page-setting-clear"
+              (click)="bar.clear()"
+            >
+              <ion-ripple-effect></ion-ripple-effect>
+              {{ 'lectern_setting_clear' | transloco }}
+            </button>
+          }
+        }
+      </div>
+      <div class="dialog__actions">
+        <button
+          type="button"
+          class="lbm-label-large text-button ion-activatable"
+          data-testid="page-setting-done"
+          (click)="dismissed.emit()"
+        >
+          <ion-ripple-effect></ion-ripple-effect>
+          {{ 'lectern_setting_done' | transloco }}
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</ion-modal>

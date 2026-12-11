@@ -1,19 +1,10 @@
-import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
-import { IonIcon, IonPopover, IonToggle } from '@ionic/angular';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { IonToggle } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 
-import type { IsonChoices } from '../../logic/modes/ison-drone';
-import type { LadderStep } from '../../logic/music/mode-ladder';
 import type { Phthong } from '../../logic/music/phthong';
-import { placeDropdownMenu } from '../../theme/dropdown-menu';
-import { registerMaterialIcons } from '../../theme/material-icons';
 
-/** What the ison can hold for the current mode, and the rung it holds now. */
-export interface IsonState {
-  readonly choices: IsonChoices;
-  readonly held: LadderStep;
-  readonly onBase: boolean;
-}
+import { IsonSelectorComponent, type IsonState } from './ison-selector.component';
 
 /**
  * «Ισοκράτημα», ported from the native `IsonDroneCard` and `IsonNoteSelector` (ClickUp 1amndjntq9b): the switch,
@@ -24,7 +15,7 @@ export interface IsonState {
 @Component({
   selector: 'app-ison-card',
   standalone: true,
-  imports: [IonIcon, IonPopover, IonToggle, TranslocoPipe],
+  imports: [IonToggle, IsonSelectorComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './ison-card.component.html',
   styleUrl: './ison-card.component.scss',
@@ -39,27 +30,4 @@ export class IsonCardComponent {
   /** A φθόγγος to hold, or null for the mode's base. */
   readonly chosen = output<Phthong | null>();
   readonly backgroundChanged = output<boolean>();
-
-  readonly menuOpen = signal(false);
-  /** The tap that opened the menu; it hangs under the field as Material's `DropdownMenu` places it. */
-  menuEvent?: Event;
-
-  constructor() {
-    registerMaterialIcons();
-  }
-
-  openMenu(event: Event): void {
-    this.menuEvent = event;
-    this.menuOpen.set(true);
-  }
-
-  /** The menu, under its [field] (`placeDropdownMenu`). */
-  placeMenu(event: Event, field: HTMLElement): void {
-    placeDropdownMenu(event.target as HTMLElement, field);
-  }
-
-  choose(phthong: Phthong | null): void {
-    this.menuOpen.set(false);
-    this.chosen.emit(phthong);
-  }
 }

@@ -19,6 +19,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 
 import { BackgroundIson } from '../../audio/background-ison';
+import { backgroundIsonCall } from '../../audio/background-ison-call';
 import { AudioRoute } from '../../audio/native/audio-route';
 import type { BackgroundIsonRequest } from '../../audio/native/background-ison';
 import { PageIson } from '../../audio/page-ison';
@@ -28,7 +29,7 @@ import { TouchTones } from '../../audio/touch-tones';
 import { ISON_AT_BASE } from '../../learning/lesson-screens';
 import { LessonHeroComponent } from '../../lessons/lesson-hero.component';
 import { APICHIMA_SPEED_MS, apichimaFrequencies, playableApichima } from '../../logic/modes/apichima';
-import { choiceAt, indexOfChoice, isonChoicesByPitch } from '../../logic/modes/background-ison';
+import { choiceAt, isonChoicesByPitch } from '../../logic/modes/background-ison';
 import {
   EIGHT_MODES,
   type EightMode,
@@ -62,7 +63,8 @@ import { registerMaterialIcons } from '../../theme/material-icons';
 import { VoiceRangeDialogComponent } from '../../voice/voice-range-dialog.component';
 
 import { ApichimaPlayerComponent } from './apichima-player.component';
-import { IsonCardComponent, type IsonState } from './ison-card.component';
+import { IsonCardComponent } from './ison-card.component';
+import type { IsonState } from './ison-selector.component';
 import { RangeValueTextDirective } from './range-value-text.directive';
 import { ScaleLadderComponent } from './scale-ladder.component';
 import { TourPanelComponent } from './tour-panel.component';
@@ -258,32 +260,14 @@ export class EightModesPage implements OnDestroy {
 
   /** What the background ison is asked to hold; null when the ison is off. */
   readonly backgroundRequest = computed((): BackgroundIsonRequest | null => {
-    const state = this.isonState();
-    if (!this.droneOn() || !state) return null;
-    const byPitch = this.isonByPitch();
-    const index = indexOfChoice(byPitch, state.held.phthong);
-    if (index < 0) return null;
+    if (!this.droneOn() || !this.isonState()) return null;
     this.language();
-    const t = (key: string): string => this.transloco.translate(key);
-    return {
-      modeKey: this.row().mode.key,
-      modeName: t(this.row().selectorName),
-      choices: byPitch.map((step) => ({ label: step.phthong.label, frequencyHz: step.frequencyHz })),
-      index,
-      baseIndex: indexOfChoice(byPitch, state.choices.base),
-      timbre: this.timbre(),
-      texts: {
-        title: t('eight_modes_ison_notification_title'),
-        playing: t('eight_modes_ison_notification_text'),
-        stopped: t('eight_modes_ison_notification_stopped'),
-        lower: t('eight_modes_ison_notification_lower'),
-        higher: t('eight_modes_ison_notification_higher'),
-        stop: t('eight_modes_ison_notification_stop'),
-        play: t('eight_modes_ison_notification_play'),
-        channel: t('eight_modes_ison_notification_channel'),
-        channelDescription: t('eight_modes_ison_notification_channel_description'),
-      },
+    const ison = {
+      mode: this.row().mode,
+      baseShiftMoria: combinedBaseShift(this.ownShift(), this.globalShift()),
+      choice: this.isonChoice(),
     };
+    return backgroundIsonCall(ison, this.timbre(), (key) => this.transloco.translate<string>(key));
   });
 
   /** «Πού είμαι»: the heard pitch read against the same ladder the diagram and the ison use. */
