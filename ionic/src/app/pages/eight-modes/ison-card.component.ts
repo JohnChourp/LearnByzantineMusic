@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output, viewChild } from '@angular/core';
 import { IonToggle } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 
@@ -30,4 +30,10 @@ export class IsonCardComponent {
   /** A φθόγγος to hold, or null for the mode's base. */
   readonly chosen = output<Phthong | null>();
   readonly backgroundChanged = output<boolean>();
+  private readonly selector = viewChild(IsonSelectorComponent);
+
+  /** The page is left: the menu of «Ίσον σε…» does not stay over the next one. */
+  closeMenu(): void {
+    this.selector()?.menuOpen.set(false);
+  }
 }

@@ -262,6 +262,42 @@ test('the first visit offers «Βρες τη φωνή σου» before the tour, 
   expect(await stored(page, 'eight_modes_tour_shown')).toBe('false');
 });
 
+test('a page opened over this one finds neither the offer nor a menu on top', async ({ page }) => {
+  await seed(page, { voice_range_offered: 'false' });
+  await page.goto('/lessons/eight-modes');
+  // As a shortcut or a notification does, from outside the page (`AppComponent`).
+  const openAnother = async () => {
+    await page.evaluate(() => {
+      interface Root {
+        nav: { navigateForward(url: string): void };
+      }
+      const { ng } = window as unknown as { ng: { getComponent(element: Element): Root } };
+      ng.getComponent(document.querySelector('app-root')!).nav.navigateForward('/lectern');
+    });
+    await expect(page).toHaveURL(/lectern/);
+  };
+  const offer = page.getByTestId('voice-dialog');
+  await expect(offer).toBeVisible();
+  await openAnother();
+  await expect(offer).toHaveCount(0);
+  // Not answered: it is there again with the page.
+  expect(await stored(page, 'voice_range_offered')).toBe('false');
+  await page.goBack();
+  await expect(offer).toBeVisible();
+  await offer.getByTestId('voice-dismiss').click();
+  await expect(offer).toHaveCount(0);
+
+  for (const button of ['modes-picker', 'modes-ison-selector']) {
+    await page.getByTestId(button).click();
+    const menu = page.locator('ion-popover:not(.overlay-hidden)');
+    await expect(menu).toHaveCount(1);
+    await openAnother();
+    await expect(menu).toHaveCount(0);
+    await page.goBack();
+    await expect(page.getByTestId(button)).toBeVisible();
+  }
+});
+
 test('a tap outside the voice test’s offer ends it too, and marks it offered', async ({ page }) => {
   await seed(page, { voice_range_offered: 'false' });
   await page.goto('/');

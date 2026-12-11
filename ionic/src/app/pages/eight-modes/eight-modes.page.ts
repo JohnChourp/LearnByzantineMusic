@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   ElementRef,
   type OnDestroy,
@@ -145,6 +146,7 @@ export class EightModesPage implements OnDestroy {
   /** When the notification or a shortcut opened the page: a new value is a new opening of a page already there. */
   readonly opened = input<string>();
 
+  private readonly changes = inject(ChangeDetectorRef);
   private readonly prefs = inject(EightModesPrefs);
   private readonly tones = inject(TouchTones);
   private readonly navigation = inject(TheoryNavigation);
@@ -154,6 +156,7 @@ export class EightModesPage implements OnDestroy {
   private readonly transloco = inject(TranslocoService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly content = viewChild(IonContent);
+  private readonly isonCard = viewChild(IsonCardComponent);
   private readonly tourPanel = viewChild('tourPanel', { read: ElementRef<HTMLElement> });
 
   readonly modes = EIGHT_MODES;
@@ -371,7 +374,12 @@ export class EightModesPage implements OnDestroy {
   ionViewWillLeave(): void {
     this.active = false;
     this.setVoiceOfferAside();
+    this.pickerOpen.set(false);
+    this.isonCard()?.closeMenu();
     this.leave();
+    // Ionic has already detached the page that leaves: nothing else would tell the offer and the menus to close, and
+    // they would stay on top of the page that comes.
+    this.changes.detectChanges();
   }
 
   /** Back on the page: Settings may have found the voice, or reset it, while this page waited behind it. */

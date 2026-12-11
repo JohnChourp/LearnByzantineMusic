@@ -356,6 +356,17 @@ test('a page opened over the reader finds no dialog of it on top', async ({ page
     await expect(page.getByTestId('reader-page')).toBeVisible();
     await expect(page.getByTestId(dialog)).toHaveCount(0);
   }
+
+  // With the menu of «Ίσον σε…» open inside the dialog, both go.
+  await page.getByTestId('ison-bar-setting').click();
+  await page.getByTestId('page-setting').getByRole('button', { name: 'Πλ. Α’' }).click();
+  await page.getByTestId('page-setting').getByTestId('modes-ison-selector').click();
+  const choices = page.locator('[data-testid="modes-ison-option"]:visible');
+  await expect(choices).not.toHaveCount(0);
+  await open8Modes();
+  await expect(page).toHaveURL(/eight-modes/);
+  await expect(page.getByTestId('page-setting')).toHaveCount(0);
+  await expect(choices).toHaveCount(0);
 });
 
 test('a ήχος that the phone could not store is said, once', async ({ page }) => {

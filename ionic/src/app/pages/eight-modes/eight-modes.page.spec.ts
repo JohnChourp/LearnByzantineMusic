@@ -1,4 +1,4 @@
-import { ElementRef, type WritableSignal, signal } from '@angular/core';
+import { ChangeDetectorRef, ElementRef, type WritableSignal, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
 import { Subject, of } from 'rxjs';
@@ -102,6 +102,7 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
         { provide: BackgroundIson, useValue: background },
         { provide: TranslocoService, useValue: transloco },
         { provide: ElementRef, useValue: new ElementRef(document.createElement('div')) },
+        { provide: ChangeDetectorRef, useValue: { detectChanges: () => undefined } },
       ],
     });
     const store = memoryStore({ ...seen, ...initial });
