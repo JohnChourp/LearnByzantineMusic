@@ -25,6 +25,9 @@ export const DELETE_NOTE = 'DELETE FROM notes WHERE id = ?';
  * One change runs at a time, in the order asked for, and each sends the whole list to [changes] before it ends. It
  * goes on when the page that asked for it is gone, so the text saved on the way out is stored, and the next page,
  * whose [load] waits its turn, never opens an older one (the native `lastExitFlush`).
+ *
+ * A change that reached the database has succeeded, also when the list cannot be read after it: the last list is then
+ * sent with the change made in it.
  */
 @Injectable({ providedIn: 'root' })
 export class AppNotes {
@@ -38,6 +41,8 @@ export class AppNotes {
   };
   private now = (): number => Date.now();
   private last: Promise<unknown> = Promise.resolve();
+  /** The last list sent. */
+  private sent: readonly Note[] | null = null;
 
   /** Every note, newest first, after [load] and after each change. */
   readonly changes = new Subject<readonly Note[]>();
@@ -49,7 +54,7 @@ export class AppNotes {
   }
 
   load(): Promise<void> {
-    return this.inTurn(() => Promise.resolve());
+    return this.inTurn(async () => this.send(await this.all()));
   }
 
   /** A new, empty note; its id is what the editor opens next. */
@@ -69,23 +74,43 @@ export class AppNotes {
   }
 
   delete(noteId: string): Promise<void> {
-    return this.inTurn(() => this.table.run({ statement: DELETE_NOTE, values: [noteId] }));
+    return this.inTurn(async () => {
+      await this.table.run({ statement: DELETE_NOTE, values: [noteId] });
+      await this.sendAfter((notes) => notes.filter(({ id }) => id !== noteId));
+    });
   }
 
-  private upsert(note: Note): Promise<void> {
+  private async upsert(note: Note): Promise<void> {
     const values = NOTES_SCHEMA.columns.map((column) => note[column as keyof Note]);
-    return this.table.run({ statement: UPSERT_NOTE, values });
+    await this.table.run({ statement: UPSERT_NOTE, values });
+    await this.sendAfter((notes) => [note, ...notes.filter(({ id }) => id !== note.id)]);
   }
 
-  /** Runs [change] after everything asked for before it, whatever came of that, and then sends the list. */
+  /** Sends the list after a change that is in the database; [made] makes it in the last list, if none can be read. */
+  private async sendAfter(made: (notes: readonly Note[]) => readonly Note[]): Promise<void> {
+    let notes: readonly Note[];
+    try {
+      notes = await this.all();
+    } catch (error) {
+      console.error('The notes could not be read after a change.', error);
+      if (this.sent === null) return;
+      notes = made(this.sent);
+    }
+    this.send(notes);
+  }
+
+  private async all(): Promise<readonly Note[]> {
+    return (await this.table.query({ statement: ALL_NOTES, values: [] })).map(noteOfRow);
+  }
+
+  private send(notes: readonly Note[]): void {
+    this.sent = notes;
+    this.changes.next(notes);
+  }
+
+  /** Runs [change] after everything asked for before it, whatever came of that. */
   private inTurn<T>(change: () => Promise<T>): Promise<T> {
-    const run = this.last
-      .catch(() => undefined)
-      .then(async () => {
-        const result = await change();
-        this.changes.next((await this.table.query({ statement: ALL_NOTES, values: [] })).map(noteOfRow));
-        return result;
-      });
+    const run = this.last.catch(() => undefined).then(change);
     this.last = run;
     return run;
   }

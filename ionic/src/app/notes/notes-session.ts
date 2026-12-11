@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import {
   EMPTY_NOTES_STATE,
+  type NoteSaveRequest,
   type NotesState,
   type NotesStep,
   onBodyEdited,
@@ -15,6 +16,7 @@ import {
   onSearchChanged,
   onTitleEdited,
   openNote,
+  retryFailedSaves,
   saveOpenNote,
 } from '../logic/notes/notes-editor-sync';
 import { filterNotes, indexNotes } from '../logic/notes/notes-search';
@@ -112,15 +114,17 @@ export class NotesSession {
   /** «Save τώρα». */
   async saveNow(): Promise<void> {
     clearTimeout(this.autoSave);
+    const retried = this.retryFailed();
     const step = saveOpenNote(this.current());
-    if (step.save === null) return;
-    await this.shown('notes_status_saved', () => this.store(step));
+    if (step.save === null && retried.length === 0) return;
+    await this.shown('notes_status_saved', () => this.store(step, retried));
   }
 
-  /** The open note's unsaved text, saved now: the editor or the page is about to leave it. */
+  /** All unsaved text, saved now: the editor or the page is about to leave the open note. */
   saveOpen(): void {
     clearTimeout(this.autoSave);
-    void this.run(saveOpenNote(this.current()));
+    const retried = this.retryFailed();
+    void this.run(saveOpenNote(this.current()), retried);
   }
 
   private scheduleAutoSave(): void {
@@ -128,24 +132,34 @@ export class NotesSession {
     this.autoSave = setTimeout(() => this.saveOpen(), AUTO_SAVE_DELAY_MS);
   }
 
-  /** Takes [step] on, and its save as an autosave, which says only how it ended. */
-  private async run(step: NotesStep): Promise<void> {
-    if (step.save === null) {
+  /** Starts again the saves that failed for notes left since. */
+  private retryFailed(): Promise<void>[] {
+    const { state, saves } = retryFailedSaves(this.current());
+    this.current.set(state);
+    return saves.map((save) => this.write(save));
+  }
+
+  /** Takes [step] on, and its save and the [retried] ones as an autosave, which says only how it ended. */
+  private async run(step: NotesStep, retried: Promise<void>[] = []): Promise<void> {
+    if (step.save === null && retried.length === 0) {
       this.current.set(step.state);
       return;
     }
     try {
-      await this.store(step);
+      await this.store(step, retried);
       this.status.set({ key: 'notes_status_auto_saved', failed: false });
     } catch (error) {
       this.failed('port_notes_change_failed', error);
     }
   }
 
-  /** Takes [step] on, with its save already recorded as running, and runs that save. */
-  private async store({ state, save }: NotesStep): Promise<void> {
+  /** Takes [step] on, with its save already recorded as running, and waits for that save and the [retried] ones. */
+  private async store({ state, save }: NotesStep, retried: Promise<void>[]): Promise<void> {
     this.current.set(state);
-    if (save === null) return;
+    await Promise.all(save === null ? retried : [...retried, this.write(save)]);
+  }
+
+  private async write(save: NoteSaveRequest): Promise<void> {
     try {
       await this.notes.save(save);
     } catch (error) {

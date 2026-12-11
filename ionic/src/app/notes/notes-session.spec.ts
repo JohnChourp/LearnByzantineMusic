@@ -176,6 +176,27 @@ describe('NotesSession (native NotesViewModel)', () => {
     expect(said()).toEqual(['notes_status_saved', false]);
   });
 
+  it('keeps the text of a save that failed after another note opened, and saves it again (review 2)', async () => {
+    session.editBody('στίχοι και');
+    session.open('b');
+    pending.shift()!.fail();
+    await settle();
+    expect(said()).toEqual(['port_notes_change_failed', true]);
+    // «Save τώρα», with nothing new in the open note, tries the failed one again.
+    void session.saveNow();
+    pending.shift()!.fail();
+    await settle();
+    expect(session.saving()).toBe(false);
+    // So does leaving the page.
+    session.saveOpen();
+    await end();
+    expect(said()).toEqual(['notes_status_auto_saved', false]);
+    expect(rows.find(({ id }) => id === 'a')?.body).toBe('στίχοι και');
+    expect(session.state().selectedNoteId).toBe('b');
+    session.saveOpen();
+    expect(saves).toHaveLength(3);
+  });
+
   it('saves the edits of a note whose delete failed', async () => {
     session.editBody('στίχοι και');
     void session.delete();

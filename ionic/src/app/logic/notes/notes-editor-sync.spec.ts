@@ -13,6 +13,7 @@ import {
   onSearchChanged,
   onTitleEdited,
   openNote,
+  retryFailedSaves,
   saveOpenNote,
   saveRequest,
 } from './notes-editor-sync';
@@ -128,6 +129,39 @@ describe('the notes editor against its own autosave (native NotesEditorSyncTest)
     expect(openNote(openNote(state, 'b'), 'a').editorBody).toBe('α και νέο');
   });
 
+  it('keeps the newest text of every note being saved, not only of the last one (review 1)', () => {
+    const a = note('a', 'Α', 'α');
+    const b = note('b', 'Β', 'β');
+    const first = saveOpenNote(onBodyEdited(pageWith(a, b), 'α νέο'));
+    const second = saveOpenNote(onBodyEdited(openNote(first.state, 'b'), 'β νέο'));
+    let state = openNote(second.state, 'a');
+    expect(state.editorBody).toBe('α νέο');
+    state = onSaveFinished(onNotesChanged(state, [noteToStore(first.save!, a, 2), b]), first.save!);
+    state = onSaveFinished(state, second.save!);
+    expect(state.editorBody).toBe('α νέο');
+    expect(saveRequest(state)).toBeNull();
+    expect(state.unstored.size).toBe(0);
+  });
+
+  it('keeps the text of a failed save after another note opened (review 2)', () => {
+    const typed = onBodyEdited(pageWith(note('a', 'Α', 'α'), note('b', 'Β', 'β')), 'α νέο');
+    const { state: saving, save } = saveOpenNote(typed);
+    const failed = onSaveFailed(openNote(saving, 'b'), save!);
+    expect(failed.editorBody).toBe('β');
+
+    // Back in the note: its text is there, unsaved, and undoing it leaves nothing behind.
+    const back = openNote(failed, 'a');
+    expect(back.editorBody).toBe('α νέο');
+    expect(saveRequest(back)).toEqual(save);
+    expect(openNote(openNote(onBodyEdited(back, 'α'), 'b'), 'a').editorBody).toBe('α');
+
+    // Or it is saved again from where the user is, once at a time.
+    const retried = retryFailedSaves(failed);
+    expect(retried.saves).toEqual([save]);
+    expect(retryFailedSaves(retried.state).saves).toEqual([]);
+    expect(onSaveFinished(retried.state, save!).unstored.size).toBe(0);
+  });
+
   it('opens the first note left when the open one leaves the list', () => {
     const b = note('b', 'Β', 'β');
     const state = onNotesChanged(pageWith(note('a', 'Α', 'α', 2), b), [b]);
@@ -169,6 +203,13 @@ describe('the notes editor against its own autosave (native NotesEditorSyncTest)
     // A backup can bring the same note back, and its edits must be saved again.
     state = onBodyEdited(openNote(onNotesChanged(state, [a, b]), 'a'), 'α ξανά');
     expect(saveRequest(state)).toEqual({ noteId: 'a', title: 'Α', body: 'α ξανά' });
+  });
+
+  it('never retries the failed save of a note being deleted, which would bring it back', () => {
+    const typed = onBodyEdited(pageWith(note('a', 'Α', 'α'), note('b', 'Β', 'β')), 'αβ');
+    const { state, save } = saveOpenNote(typed);
+    const left = openNote(onDeleteRequested(state), 'b');
+    expect(retryFailedSaves(onSaveFailed(left, save!)).saves).toEqual([]);
   });
 
   it('saves the note again when its delete did not happen', () => {

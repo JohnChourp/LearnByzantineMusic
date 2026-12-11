@@ -14,6 +14,12 @@ export interface NoteSaveRequest {
   readonly body: string;
 }
 
+/** A note's text on its way to the database: its newest save still runs, or it failed after another note had opened. */
+export interface UnstoredText {
+  readonly request: NoteSaveRequest;
+  readonly failed: boolean;
+}
+
 /** What the notes page shows, and what the rules below keep beside it. */
 export interface NotesState {
   /** The notes the search finds, newest first. */
@@ -22,11 +28,11 @@ export interface NotesState {
   readonly editorTitle: string;
   readonly editorBody: string;
   readonly searchQuery: string;
-  // Not shown: what the database holds for the open note, the save still running, a created note waiting for its
-  // list, and a note being deleted, which nothing may save again.
+  // Not shown: what the database holds for the open note, the text of each note that it does not hold
+  // yet, a created note waiting for its list, and a note being deleted, which nothing may save again.
   readonly storedTitle: string;
   readonly storedBody: string;
-  readonly saveInFlight: NoteSaveRequest | null;
+  readonly unstored: ReadonlyMap<string, UnstoredText>;
   readonly noteToOpen: string | null;
   readonly noteBeingDeleted: string | null;
 }
@@ -39,7 +45,7 @@ export const EMPTY_NOTES_STATE: NotesState = {
   searchQuery: '',
   storedTitle: '',
   storedBody: '',
-  saveInFlight: null,
+  unstored: new Map(),
   noteToOpen: null,
   noteBeingDeleted: null,
 };
@@ -62,6 +68,8 @@ export interface NotesStep {
  *   ([saveRequest]), never twice for the same text.
  * - Before the editor can lose the open note, its unsaved text is saved: a new search may hide it
  *   ([onSearchChanged]). A note being deleted is the exception: nothing saves it again ([onDeleteRequested]).
+ * - The text of a note that was left stays here until the database holds it, so going back to the note never shows an
+ *   older one. Native remembers one running save only, and forgets a failed one.
  *
  * The native rules for a replaced list (`onImportFinished`) come with the backup. Its `exitSaveRequest` has no place
  * here: it saves again what a save cancelled with its screen would have lost, and no save here is cancelled.
@@ -106,14 +114,20 @@ export function onSearchChanged(state: NotesState, searchQuery: string): NotesSt
 /** The open note's unsaved text handed to a save, recorded as running; or no save ([saveRequest]). */
 export function saveOpenNote(state: NotesState): NotesStep {
   const save = saveRequest(state);
-  return save ? { state: { ...state, saveInFlight: save }, save } : { state, save };
+  return save ? { state: withUnstored(state, { request: save, failed: false }), save } : { state, save };
+}
+
+/** The saves that failed for notes left since, to be run again and recorded as running. */
+export function retryFailedSaves(state: NotesState): { state: NotesState; saves: readonly NoteSaveRequest[] } {
+  const saves = [...state.unstored.values()].filter(({ failed }) => failed).map(({ request }) => request);
+  return { state: saves.reduce((now, request) => withUnstored(now, { request, failed: false }), state), saves };
 }
 
 /** What a save should write now, or null: the database holds the editor's text, or a running save is writing it. */
 export function saveRequest(state: NotesState): NoteSaveRequest | null {
   const noteId = state.selectedNoteId;
   if (noteId === null || noteId === state.noteBeingDeleted) return null;
-  const running = state.saveInFlight?.noteId === noteId ? state.saveInFlight : null;
+  const running = state.unstored.get(noteId)?.request;
   // What the database will hold once the running save of this note, if any, has landed.
   const title = running?.title ?? state.storedTitle;
   const body = running?.body ?? state.storedBody;
@@ -129,17 +143,23 @@ export function onSaveFinished(state: NotesState, request: NoteSaveRequest): Not
     : ended;
 }
 
-/** [request] did not reach the database: the editor's text counts as unsaved again, and the next save takes it. */
+/**
+ * [request] did not reach the database. The open note's text counts as unsaved again, and the next save takes it; that
+ * of a note left since is kept for when it opens again ([load]) or is saved again ([retryFailedSaves]).
+ */
 export function onSaveFailed(state: NotesState, request: NoteSaveRequest): NotesState {
-  return endSave(state, request);
+  if (request.noteId === state.selectedNoteId) return endSave(state, request);
+  return isNewest(state, request) ? withUnstored(state, { request, failed: true }) : state;
 }
 
 /**
  * The open note is being deleted. Until it has left the list no save is asked for it, since one queued behind the
- * delete would write it back. The guard ends once the editor holds another note ([load]).
+ * delete would write it back. The guard ends once the editor holds another note ([load]); a save that was running and
+ * fails is not kept to be tried again either.
  */
 export function onDeleteRequested(state: NotesState): NotesState {
-  return { ...state, noteBeingDeleted: state.selectedNoteId };
+  const noteId = state.selectedNoteId;
+  return noteId === null ? state : { ...withoutUnstored(state, noteId), noteBeingDeleted: noteId };
 }
 
 /** The delete did not happen: the note's edits are saved again. */
@@ -164,18 +184,33 @@ export function noteToStore(
 
 /** A later save may already be running: that one stays the save to wait for. */
 function endSave(state: NotesState, request: NoteSaveRequest): NotesState {
-  return state.saveInFlight === request ? { ...state, saveInFlight: null } : state;
+  return isNewest(state, request) ? withoutUnstored(state, request.noteId) : state;
+}
+
+function isNewest(state: NotesState, request: NoteSaveRequest): boolean {
+  return state.unstored.get(request.noteId)?.request === request;
+}
+
+function withUnstored(state: NotesState, text: UnstoredText): NotesState {
+  return { ...state, unstored: new Map(state.unstored).set(text.request.noteId, text) };
+}
+
+function withoutUnstored(state: NotesState, noteId: string): NotesState {
+  const unstored = new Map(state.unstored);
+  unstored.delete(noteId);
+  return { ...state, unstored };
 }
 
 /** Puts [note] in the editor, or empties it for null, and records it as what is stored. */
 function load(state: NotesState, note: Note | null): NotesState {
-  // A save of this note that still runs holds newer text than the list: show that.
-  const saving = note !== null && state.saveInFlight?.noteId === note.id ? state.saveInFlight : null;
+  // Text of this note that the database does not hold yet is newer than the list: show that. From here on the editor
+  // holds what a failed save left, as unsaved text.
+  const unstored = note === null ? undefined : state.unstored.get(note.id);
   return {
-    ...state,
+    ...(unstored?.failed ? withoutUnstored(state, unstored.request.noteId) : state),
     selectedNoteId: note?.id ?? null,
-    editorTitle: saving?.title ?? note?.title ?? '',
-    editorBody: saving?.body ?? note?.body ?? '',
+    editorTitle: unstored?.request.title ?? note?.title ?? '',
+    editorBody: unstored?.request.body ?? note?.body ?? '',
     storedTitle: note?.title ?? '',
     storedBody: note?.body ?? '',
     // A delete's guard ends with the note it guarded.

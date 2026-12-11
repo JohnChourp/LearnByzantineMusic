@@ -82,6 +82,19 @@ describe('AppNotes (native NotesRepository)', () => {
     expect(lists).toEqual([['a:νεότερο'], ['a:νεότερο']]);
   });
 
+  it('counts a change as made when only the list after it cannot be read (review 3)', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    await notes.load();
+    fails = ALL_NOTES;
+    const id = await notes.create();
+    await notes.save({ noteId: 'a', title: 'Α', body: 'αβ' });
+    await notes.delete(id);
+    expect([...rows.keys()]).toEqual(['a']);
+    expect(lists).toEqual([['a:α'], [`${id}:`, 'a:α'], ['a:αβ', `${id}:`], ['a:αβ']]);
+    await expect(notes.load()).rejects.toThrow('database');
+    error.mockRestore();
+  });
+
   it('rejects a change that failed, sends no list for it, and goes on with the next', async () => {
     fails = UPSERT_NOTE;
     await expect(notes.save({ noteId: 'a', title: 'Α', body: 'αβ' })).rejects.toThrow('database');
