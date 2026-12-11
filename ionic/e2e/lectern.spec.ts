@@ -323,8 +323,57 @@ test('the window is the reader’s only while it is open', async ({ page }) => {
   await expect.poll(async () => (await windows()).at(-1)).toBe('window reading');
   await page.getByTestId('go-to-page-cancel').click();
   await expect.poll(async () => (await windows()).at(-1)).toBe('window reading keys');
+  await page.getByTestId('ison-bar-setting').click();
+  await expect.poll(async () => (await windows()).at(-1)).toBe('window reading');
+  await page.getByTestId('page-setting-done').click();
+  await expect.poll(async () => (await windows()).at(-1)).toBe('window reading keys');
   await page.getByTestId('reader-back').click();
   await expect.poll(async () => (await windows()).at(-1)).toBe('window');
+});
+
+test('a page opened over the reader finds no dialog of it on top', async ({ page }) => {
+  await start(page, { library: [entry('Α')] });
+  // As a tap on the background ison's notification does, from outside the page (`AppComponent`).
+  const open8Modes = () =>
+    page.evaluate(() => {
+      interface Root {
+        nav: { navigateForward(url: string): void };
+      }
+      const { ng } = window as unknown as { ng: { getComponent(element: Element): Root } };
+      ng.getComponent(document.querySelector('app-root')!).nav.navigateForward('/lessons/eight-modes');
+    });
+  await page.getByTestId('lectern-row').click();
+  for (const [button, dialog] of [
+    ['ison-bar-setting', 'page-setting'],
+    ['reader-page-of', 'go-to-page'],
+  ]) {
+    await page.getByTestId(button).click();
+    await expect(page.getByTestId(dialog)).toBeVisible();
+    await open8Modes();
+    await expect(page).toHaveURL(/eight-modes/);
+    await expect(page.getByTestId(dialog)).toHaveCount(0);
+    await page.goBack();
+    await expect(page.getByTestId('reader-page')).toBeVisible();
+    await expect(page.getByTestId(dialog)).toHaveCount(0);
+  }
+});
+
+test('a ήχος that the phone could not store is said, once', async ({ page }) => {
+  await start(page, { library: [entry('Α')] });
+  await page.getByTestId('lectern-row').click();
+  await page.getByTestId('ison-bar-setting').click();
+  await page.evaluate(() => {
+    const { setItem } = Storage.prototype;
+    Storage.prototype.setItem = function (key, value) {
+      if (key.includes('lectern_pages_')) throw new Error('full');
+      setItem.call(this, key, value);
+    };
+  });
+  const dialog = page.getByTestId('page-setting');
+  await dialog.getByRole('button', { name: 'Πλ. Α’' }).click();
+  await dialog.getByTestId('page-setting-slider').getByRole('slider').press('ArrowRight');
+  await expect(page.locator('ion-toast')).toHaveCount(1);
+  await expect(page.locator('ion-toast')).toContainText('Η αλλαγή δεν αποθηκεύτηκε');
 });
 
 test('the night tint darkens the page and the bar, and is gone with the reader', async ({ page }) => {

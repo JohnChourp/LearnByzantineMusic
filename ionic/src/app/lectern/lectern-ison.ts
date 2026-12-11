@@ -1,7 +1,7 @@
 import { Injectable, type OnDestroy, computed, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
-import { firstValueFrom } from 'rxjs';
+import { Subject, firstValueFrom } from 'rxjs';
 
 import { BackgroundIson } from '../audio/background-ison';
 import { backgroundIsonCall, isonOfCall } from '../audio/background-ison-call';
@@ -62,6 +62,8 @@ export class LecternIson implements OnDestroy {
   private readonly page = signal(0);
   /** The map was written by a newer app: nothing is shown for it, and nothing is saved over it. */
   readonly readOnly = signal(false);
+  /** A change of the user's was not stored. */
+  readonly notKept = new Subject<void>();
   readonly on = signal(false);
   /** The background ison as it was put from outside, until a page with a setting of its own. */
   readonly moved = signal<IsonRequest | null>(null);
@@ -95,6 +97,8 @@ export class LecternIson implements OnDestroy {
 
   /** The open PDF's name for its map; null until it is open. */
   private sha256: string | null = null;
+  /** The stored map was read: until it is, nothing is saved over it. */
+  private mapRead = false;
   /** The reader is in front and its preferences are read. */
   private started = false;
   /** The reader is the page in front of the app's stack, though the app itself may be hidden. */
@@ -137,16 +141,23 @@ export class LecternIson implements OnDestroy {
 
   /** The PDF is open on [pageIndex]: its map is read, and the bar is ready. */
   async open(sha256: string, pageIndex: number): Promise<void> {
-    const map = await this.pages.load(sha256).catch((error: unknown) => {
-      console.error('The ήχοι of the PDF could not be read.', error);
-      return [];
-    });
-    this.readOnly.set(map === 'newer');
-    this.assignments.set(typeof map === 'string' ? [] : map);
+    await this.readMap(sha256);
     this.page.set(pageIndex);
     this.sha256 = sha256;
     if (this.inBackground) this.startFollowing();
     this.apply();
+  }
+
+  private async readMap(sha256: string): Promise<void> {
+    try {
+      const map = await this.pages.load(sha256);
+      if (this.mapRead) return;
+      this.mapRead = true;
+      this.readOnly.set(map === 'newer');
+      this.assignments.set(typeof map === 'string' ? [] : map);
+    } catch (error) {
+      console.error('The ήχοι of the PDF could not be read.', error);
+    }
   }
 
   turnedTo(pageIndex: number): void {
@@ -229,6 +240,12 @@ export class LecternIson implements OnDestroy {
 
   private edit(change: (assignments: PageAssignments, page: number) => PageAssignments): void {
     if (this.sha256 === null || this.readOnly()) return;
+    if (!this.mapRead) {
+      // Saved now, it would erase the ήχοι that could not be read: they are read again, for the user's next try.
+      this.notKept.next();
+      void this.readMap(this.sha256).then(() => this.apply());
+      return;
+    }
     const next = change(this.assignments(), this.page());
     const changed = encodePages(next) !== encodePages(this.assignments());
     if (!changed && this.moved() === null) return;
@@ -237,9 +254,10 @@ export class LecternIson implements OnDestroy {
     this.assignments.set(next);
     this.moved.set(null);
     if (changed) {
-      this.pages
-        .save(this.sha256, next)
-        .catch((error: unknown) => console.error('The ήχος of the page was not kept.', error));
+      this.pages.save(this.sha256, next).catch((error: unknown) => {
+        console.error('The ήχος of the page was not kept.', error);
+        this.notKept.next();
+      });
     }
     this.apply();
   }

@@ -2,7 +2,8 @@
 .dialog {
   display: flex;
   flex-direction: column;
-  // On its side a phone is shorter than the dialog.
+  // On its side a phone is shorter than the dialog. The first line is for web views older than `dvh`.
+  max-height: calc(100vh - 32px - var(--ion-safe-area-top, 0px) - var(--ion-safe-area-bottom, 0px));
   max-height: calc(100dvh - 32px - var(--ion-safe-area-top, 0px) - var(--ion-safe-area-bottom, 0px));
   padding: 24px;
 }

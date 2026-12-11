@@ -1,6 +1,7 @@
 import type { AfterViewInit, OnDestroy, OnInit } from '@angular/core';
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   ElementRef,
   computed,
@@ -11,6 +12,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { App } from '@capacitor/app';
 import { Capacitor, type PluginListenerHandle } from '@capacitor/core';
 import { IonContent, IonIcon, IonSpinner, ToastController } from '@ionic/angular';
@@ -79,6 +81,7 @@ export class LecternReaderPage implements OnInit, AfterViewInit, OnDestroy {
 
   private readonly shelf = inject(LecternShelf);
   private readonly ison = inject(LecternIson);
+  private readonly changes = inject(ChangeDetectorRef);
   private readonly toasts = inject(ToastController);
   private readonly transloco = inject(TranslocoService);
   private readonly theme = inject(AppTheme);
@@ -130,6 +133,8 @@ export class LecternReaderPage implements OnInit, AfterViewInit, OnDestroy {
   /** The last one that [draw] took up. */
   private taken: Wanted | null = null;
   private destroyed = false;
+  /** «Η αλλαγή δεν αποθηκεύτηκε» is on the screen: a slider that cannot save says it once, not at every step. */
+  private sayingNotKept = false;
 
   constructor() {
     registerMaterialIcons();
@@ -142,6 +147,7 @@ export class LecternReaderPage implements OnInit, AfterViewInit, OnDestroy {
       if (this.wanted() !== null) untracked(() => void this.draw());
     });
     effect(() => this.dress());
+    this.ison.notKept.pipe(takeUntilDestroyed()).subscribe(() => void this.sayNotKept());
     effect(() => {
       const page = this.pageIndex();
       untracked(() => this.ison.turnedTo(page));
@@ -163,6 +169,11 @@ export class LecternReaderPage implements OnInit, AfterViewInit, OnDestroy {
 
   ionViewWillLeave(): void {
     this.inFront.set(false);
+    // The background ison's notification opens the 8 Ήχοι over the reader: an open dialog would stay on top of it.
+    this.pickingPage.set(false);
+    this.settingMode.set(false);
+    // Ionic has already detached the page that leaves, so nothing else would tell the dialogs to close.
+    this.changes.detectChanges();
     // Now: a page that leaves may be gone before its effects run.
     this.dress();
     this.ison.leave();
@@ -229,11 +240,18 @@ export class LecternReaderPage implements OnInit, AfterViewInit, OnDestroy {
       await this.shelf.remove(this.uri() ?? '');
     } catch (error) {
       console.error('The PDF was not taken off the list.', error);
-      const message = this.transloco.translate<string>('port_notes_change_failed');
-      const toast = await this.toasts.create({ message, duration: 3500, position: 'bottom' });
-      await toast.present();
+      await this.sayNotKept();
     }
     this.back();
+  }
+
+  private async sayNotKept(): Promise<void> {
+    if (this.sayingNotKept) return;
+    this.sayingNotKept = true;
+    const message = this.transloco.translate<string>('port_notes_change_failed');
+    const toast = await this.toasts.create({ message, duration: 3500, position: 'bottom' });
+    void toast.onDidDismiss().then(() => (this.sayingNotKept = false));
+    await toast.present();
   }
 
   private async open(uri = ''): Promise<void> {

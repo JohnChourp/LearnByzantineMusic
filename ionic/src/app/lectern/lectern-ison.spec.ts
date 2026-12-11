@@ -152,6 +152,36 @@ describe('LecternIson (native LecternReaderViewModel)', () => {
     expect(data[lecternPagesKey(SHA)]).toBe(newer);
   });
 
+  it('a map that could not be read is never saved over: it is read again for the next try', async () => {
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const stored = map([3, 'varys']);
+    const load = vi.spyOn(LecternPages.prototype, 'load').mockRejectedValueOnce(new Error('busy'));
+    const { bar, data } = await open(stored);
+    const notKept = vi.fn();
+    bar.notKept.subscribe(notKept);
+    bar.chooseMode(modeOf('second'));
+    expect([data[lecternPagesKey(SHA)], bar.sounding(), notKept.mock.calls.length]).toEqual([stored, null, 1]);
+    await settle();
+    bar.chooseMode(modeOf('second'));
+    expect(data[lecternPagesKey(SHA)]).toBe(map([0, 'second'], [3, 'varys']));
+    expect([load.mock.calls.length, notKept.mock.calls.length]).toEqual([2, 1]);
+    load.mockRestore();
+    quiet.mockRestore();
+  });
+
+  it('says when a change was not stored', async () => {
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const { bar } = await open(null);
+    const notKept = vi.fn();
+    bar.notKept.subscribe(notKept);
+    const save = vi.spyOn(LecternPages.prototype, 'save').mockRejectedValueOnce(new Error('full'));
+    bar.chooseMode(modeOf('second'));
+    await settle();
+    expect([notKept.mock.calls.length, bar.sounding()]).toEqual([1, ison('second')]);
+    save.mockRestore();
+    quiet.mockRestore();
+  });
+
   it('plays the απήχημα on its own, and a page turn cuts it', async () => {
     const { bar } = await open(map([0, 'first']));
     vi.useFakeTimers();
