@@ -24,6 +24,9 @@
 		E1F2031425364758A9BACBDC /* PracticeReminderPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2031425364758A9BACBDCED /* PracticeReminderPlugin.swift */; };
 		5E1F13866FC3AB7EF75C7856 /* NotesBackupPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA52C864EFB1D07FA5EA5D50 /* NotesBackupPlugin.swift */; };
 		573ECACE31D746677CF58C22 /* NotesSnapshots.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4054C1EDB3D9915F6BF20C4D /* NotesSnapshots.swift */; };
+		A9930969DB4F4E922EB3F507 /* LecternPdfPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA65491E815C007CACD21E18 /* LecternPdfPlugin.swift */; };
+		2625AEA98F3446B7D6BD55FB /* LecternPdf.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FF773038F488FD37316F7AD /* LecternPdf.swift */; };
+		20AF46B0BD81B0F1F768B3D6 /* DocumentPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 019A81C02A1102794E146184 /* DocumentPicker.swift */; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
 		4D22ABE92AF431CB00220026 /* CapApp-SPM in Frameworks */ = {isa = PBXBuildFile; productRef = 4D22ABE82AF431CB00220026 /* CapApp-SPM */; };
 		50379B232058CBB4000EE86E /* capacitor.config.json in Resources */ = {isa = PBXBuildFile; fileRef = 50379B222058CBB4000EE86E /* capacitor.config.json */; };
@@ -54,6 +57,9 @@
 		F2031425364758A9BACBDCED /* PracticeReminderPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeReminderPlugin.swift; sourceTree = "<group>"; };
 		BA52C864EFB1D07FA5EA5D50 /* NotesBackupPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesBackupPlugin.swift; sourceTree = "<group>"; };
 		4054C1EDB3D9915F6BF20C4D /* NotesSnapshots.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesSnapshots.swift; sourceTree = "<group>"; };
+		BA65491E815C007CACD21E18 /* LecternPdfPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LecternPdfPlugin.swift; sourceTree = "<group>"; };
+		7FF773038F488FD37316F7AD /* LecternPdf.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LecternPdf.swift; sourceTree = "<group>"; };
+		019A81C02A1102794E146184 /* DocumentPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentPicker.swift; sourceTree = "<group>"; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
 		50379B222058CBB4000EE86E /* capacitor.config.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = capacitor.config.json; sourceTree = "<group>"; };
 		504EC3041FED79650016851F /* App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = App.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -121,6 +127,9 @@
 				F2031425364758A9BACBDCED /* PracticeReminderPlugin.swift */,
 				BA52C864EFB1D07FA5EA5D50 /* NotesBackupPlugin.swift */,
 				4054C1EDB3D9915F6BF20C4D /* NotesSnapshots.swift */,
+				BA65491E815C007CACD21E18 /* LecternPdfPlugin.swift */,
+				7FF773038F488FD37316F7AD /* LecternPdf.swift */,
+				019A81C02A1102794E146184 /* DocumentPicker.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
@@ -234,6 +243,9 @@
 				E1F2031425364758A9BACBDC /* PracticeReminderPlugin.swift in Sources */,
 				5E1F13866FC3AB7EF75C7856 /* NotesBackupPlugin.swift in Sources */,
 				573ECACE31D746677CF58C22 /* NotesSnapshots.swift in Sources */,
+				A9930969DB4F4E922EB3F507 /* LecternPdfPlugin.swift in Sources */,
+				2625AEA98F3446B7D6BD55FB /* LecternPdf.swift in Sources */,
+				20AF46B0BD81B0F1F768B3D6 /* DocumentPicker.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

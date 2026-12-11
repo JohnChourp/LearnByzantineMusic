@@ -12,6 +12,7 @@ import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.ActivityCallback
 import com.getcapacitor.annotation.CapacitorPlugin
+import com.johnchourp.learnbyzantinemusic.app.openPicker
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.InputStream
@@ -48,7 +49,7 @@ class NotesBackupPlugin : Plugin() {
                 Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION,
         )
         uriOf(call)?.let { intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI, it) }
-        startActivityForResult(call, intent, "folderPicked")
+        openPicker(call, intent, "folderPicked")
     }
 
     @ActivityCallback
@@ -96,7 +97,7 @@ class NotesBackupPlugin : Plugin() {
             .addCategory(Intent.CATEGORY_OPENABLE)
             .setType("*/*")
             .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/json", "text/plain", "*/*"))
-        startActivityForResult(call, intent, "backupPicked")
+        openPicker(call, intent, "backupPicked")
     }
 
     @ActivityCallback

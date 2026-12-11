@@ -39,11 +39,11 @@ test('the home shows the tone of the week, the day’s practice and where the pa
 test('a screen of a later subtask looks as native, says «Σύντομα» only when pressed, and counts nothing done', async ({
   page,
 }) => {
-  // Every lesson has its page now; the practice tools come in later subtasks. The tile carries no label the native
+  // Every lesson and practice tool has its page now; the settings come in a later subtask. The tile carries no label the native
   // one lacks (owner's decision, 2026-12-06).
   await openHome(page);
-  await expect(page.getByTestId('home-tile-lectern')).not.toContainText('Σύντομα');
-  await page.getByTestId('home-tile-lectern').click();
+  await expect(page.getByTestId('home-tile-settings')).not.toContainText('Σύντομα');
+  await page.getByTestId('home-tile-settings').click();
   await expect(page.locator('ion-toast')).toContainText('Σύντομα');
   expect(await page.evaluate((key) => localStorage.getItem(key), `${PREFIX}learning_completed_step_ids`)).toBeNull();
   await expect(page.getByTestId('home-path-step')).toHaveText('Βήμα 1 από 9');

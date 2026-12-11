@@ -1,0 +1,45 @@
+<ion-content class="lesson-page">
+  <app-lesson-hero heading="lectern_title" subheading="lectern_subtitle" icon="md-auto-stories" />
+
+  <div class="lesson-column">
+    <button type="button" class="open ion-activatable" data-testid="lectern-open" (click)="pick()">
+      <ion-ripple-effect></ion-ripple-effect>
+      <ion-icon name="md-add" aria-hidden="true"></ion-icon>
+      <span>{{ 'lectern_open_pdf' | transloco }}</span>
+    </button>
+
+    <section class="lesson-card">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'lectern_how_title' | transloco }}</h2>
+      <p class="lbm-body-medium text">{{ 'lectern_how_body' | transloco }}</p>
+    </section>
+
+    <section class="lesson-card">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'lectern_library_title' | transloco }}</h2>
+      @for (entry of library(); track entry.uri) {
+      <div class="row">
+        <button type="button" class="row__open ion-activatable" data-testid="lectern-row" (click)="open(entry)">
+          <ion-ripple-effect></ion-ripple-effect>
+          <span class="lbm-body-large row__title">{{ entry.title }}</span>
+          <span class="lbm-body-small row__page">
+            {{ 'lectern_library_last_page' | transloco: { args: [entry.lastPageIndex + 1] } }}
+          </span>
+        </button>
+        <button
+          type="button"
+          class="row__remove ion-activatable"
+          data-testid="lectern-remove"
+          [attr.aria-label]="'lectern_library_remove' | transloco: { args: [entry.title] }"
+          (click)="remove(entry)"
+        >
+          <ion-ripple-effect type="unbounded"></ion-ripple-effect>
+          <ion-icon name="md-close" aria-hidden="true"></ion-icon>
+        </button>
+      </div>
+      } @empty { @if (library() !== null) {
+      <p class="lbm-body-medium text" data-testid="lectern-empty">{{ 'lectern_library_empty' | transloco }}</p>
+      } } @if (library()?.length) {
+      <p class="lbm-body-small text hint">{{ 'lectern_library_remove_hint' | transloco }}</p>
+      }
+    </section>
+  </div>
+</ion-content>

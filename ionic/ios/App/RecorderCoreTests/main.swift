@@ -1,4 +1,6 @@
+import FileProvider
 import Foundation
+import PDFKit
 
 // The iPhone recorder's core (`App/RecorderCore.swift`), run on the Mac (ClickUp 1amndjntq9a, PR 2b):
 //   swiftc -o <out> ios/App/App/RecorderCore.swift ios/App/RecorderCoreTests/main.swift && <out>
@@ -467,6 +469,93 @@ do { // The notes' backup files (1amndjntq9e), as `NotesSnapshotsTest.kt` has th
     try! Data("x".utf8).write(to: blocked)
     check(NotesSnapshots(pendingDir: blocked).backUp(folder: nil, whyNoFolder: "", name: "1.json", text: "t").error
           == "pending_snapshot_write_failed", "a snapshot that cannot even wait says so")
+}
+
+// The lectern's PDFs (`App/LecternPdf.swift`, ClickUp 1amndjntq9e): the rules of Android's `LecternPdfRulesTest` and
+// `LecternFileKeyTest`, and real PDFs made here.
+do {
+    let size = LecternRenderSize.forPage
+    check(size(595, 842, 1080) == (1080, 1528) && size(842, 595, 1080) == (1080, 763), "a page as wide as it is shown")
+    for (width, height, shown) in [(595.0, 842.0, 2960), (2480, 3508, 2560), (100, 20_000, 1080)] {
+        let (w, h) = size(width, height, shown)
+        check(w * h <= 4_000_000 && abs(Double(h) / Double(w) - height / width) <= height / width * 0.01, "the cap keeps the shape")
+    }
+    check(size(0, 0, 1080) == (1080, 1080) && size(595, 842, 0).width == 1, "a size whatever the page says")
+
+    let dir = scratch()
+    /// A PDF whose pages are white with a black square in their bottom left corner, of 100 by 200 points.
+    func pdf(_ name: String, pages: Int = 1, options: [CFString: Any] = [:]) -> URL {
+        let url = dir.appendingPathComponent(name)
+        var box = CGRect(x: 0, y: 0, width: 100, height: 200)
+        let context = CGContext(url as CFURL, mediaBox: &box, options as CFDictionary)!
+        for _ in 0..<pages {
+            context.beginPDFPage(nil)
+            context.fill(CGRect(x: 0, y: 0, width: 50, height: 50))
+            context.endPDFPage()
+        }
+        context.closePDF()
+        return url
+    }
+    func opened(_ url: URL) -> (pdf: LecternPdf?, failure: LecternOpenFailure?, directory: URL) {
+        let directory = dir.appendingPathComponent(UUID().uuidString)
+        do { return (try LecternPdf.open(url, directory: directory), nil, directory) } catch {
+            return (nil, error as? LecternOpenFailure, directory)
+        }
+    }
+    /// Which corners of an image are black: top left, top right, bottom left, bottom right; and its size.
+    func corners(_ url: URL?) -> String {
+        guard let url, let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+              let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return "none" }
+        let bitmap = NSBitmapImageRep(cgImage: image)
+        let (w, h) = (image.width, image.height)
+        let dark = [(5, 5), (w - 5, 5), (5, h - 5), (w - 5, h - 5)].map { x, y in
+            bitmap.colorAt(x: x, y: y)!.brightnessComponent < 0.5 ? "1" : "0"
+        }
+        return "\(w)x\(h) " + dark.joined()
+    }
+
+    let book = pdf("book.pdf", pages: 9)
+    let (document, _, directory) = opened(book)
+    check(document?.pageCount == 9 && document?.sha256Hex == LecternPdf.sha256(of: book), "a PDF opens, named by its bytes")
+    check(corners(document?.render(0, targetWidth: 400)) == "400x800 0010", "a page is drawn upright, on white")
+    let first = document?.render(0, targetWidth: 400)
+    for page in 1...5 { _ = document?.render(page, targetWidth: 400) }
+    _ = document?.render(0, targetWidth: 400)
+    _ = document?.render(6, targetWidth: 400)
+    check(listing(directory).filter { $0.hasSuffix(".jpg") }.count == 6 && FileManager.default.fileExists(atPath: first!.path)
+          && !listing(directory).contains("page-1-400.jpg"), "the last pages asked for stay")
+    check(document?.render(9, targetWidth: 400) == nil && document?.render(-1, targetWidth: 400) == nil, "no page past the ends")
+    try! FileManager.default.removeItem(at: book)
+    check(document?.render(8, targetWidth: 400) != nil, "a file deleted while it is open is still read")
+    try! FileManager.default.removeItem(at: directory)
+    check(corners(document?.render(8, targetWidth: 400)) == "400x800 0010", "a cache cleared while it is open costs no page")
+    document?.close()
+    check(!FileManager.default.fileExists(atPath: directory.path), "closing leaves nothing behind")
+
+    // Turned on its side, and cut to a box that does not start at zero.
+    let turned = PDFDocument(url: pdf("turned.pdf"))!
+    turned.page(at: 0)!.rotation = 90
+    turned.write(to: dir.appendingPathComponent("turned.pdf"))
+    check(corners(opened(dir.appendingPathComponent("turned.pdf")).pdf?.render(0, targetWidth: 400)) == "400x200 1000", "a turned page")
+    let cut = PDFDocument(url: pdf("cut.pdf"))!
+    cut.page(at: 0)!.setBounds(CGRect(x: 30, y: 0, width: 60, height: 60), for: .cropBox)
+    cut.write(to: dir.appendingPathComponent("cut.pdf"))
+    check(corners(opened(dir.appendingPathComponent("cut.pdf")).pdf?.render(0, targetWidth: 300)) == "300x300 0010", "a cut page")
+
+    let locked = pdf("locked.pdf", options: [kCGPDFContextUserPassword: "a", kCGPDFContextOwnerPassword: "b"])
+    check(opened(locked).failure == .passwordProtected, "a password is said")
+    let noPassword = pdf("owner.pdf", options: [kCGPDFContextOwnerPassword: "b"])
+    check(opened(noPassword).pdf != nil, "a PDF that only restricts printing opens")
+    let notPdf = dir.appendingPathComponent("not.pdf")
+    try! Data("a hymn".utf8).write(to: notPdf)
+    check(opened(notPdf).failure == .damaged, "not a PDF")
+    check(LecternPdf.sha256(of: notPdf)?.count == 64, "64 hex digits")
+    try! Data("abc".utf8).write(to: notPdf)
+    check(LecternPdf.sha256(of: notPdf) == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", "it is SHA-256")
+    let missing = opened(dir.appendingPathComponent("missing.pdf"))
+    check(LecternOpenFailure.whileReading(NSError(domain: NSFileProviderErrorDomain, code: -1005)) == .notFound, "a file deleted for good is gone")
+    check(LecternOpenFailure.whileReading(NSError(domain: NSFileProviderErrorDomain, code: -1004)) == .unreadable, "a provider that does not answer is not a missing file")
+    check(missing.failure == .notFound && !FileManager.default.fileExists(atPath: missing.directory.path), "a file that is gone")
 }
 
 print("RecorderCore: \(passed) passed, \(failures) failed")

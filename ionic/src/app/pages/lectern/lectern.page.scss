@@ -1,0 +1,100 @@
+// «Ψηφιακό αναλόγιο» (`LecternLibraryScreen.kt`), 1 dp as 1 CSS px. The page, its hero and its cards are the lesson
+// pages' (`src/theme/lesson-parts.scss`).
+
+// The brown's text: white, and the page's ground on the dark palettes, as the native `onPrimary`.
+:host {
+  --lectern-on-brown: #fff;
+}
+
+:host-context(.lbm-theme-dark),
+:host-context(.lbm-theme-high-contrast) {
+  --lectern-on-brown: var(--lbm-page-bg);
+}
+
+// A bare text of the native typography, which Compose trims above and below.
+.text {
+  margin-block: calc(-1 * var(--lbm-trim));
+  color: var(--lbm-text-secondary);
+}
+
+// Material 3's filled button, at least 52 dp high, with the icon 8 dp before the label.
+.open {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 8px 24px;
+  border: 0;
+  border-radius: 26px;
+  background: var(--lbm-brown);
+  color: var(--lectern-on-brown);
+  font-family: inherit;
+  font-size: var(--lbm-sp-14, 0.875rem);
+  font-weight: 600;
+  line-height: var(--lbm-sp-18, 1.125rem);
+  letter-spacing: 0.03125rem;
+
+  ion-icon {
+    flex: none;
+    font-size: 24px;
+  }
+}
+
+// `LibraryRow`: the PDF and its page, and the 48 dp ✕ after them, 6 dp above and below it; a line between rows.
+.row {
+  display: flex;
+  align-items: center;
+
+  & + & {
+    border-top: 1px solid var(--lbm-outline);
+  }
+}
+
+.row__open {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  min-height: 60px;
+  padding: 6px 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font-family: inherit;
+  text-align: start;
+}
+
+.row__title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--lbm-text-primary);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.row__page {
+  color: var(--lbm-text-secondary);
+}
+
+.row__remove {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--lbm-text-secondary);
+  font-size: 24px;
+}
+
+// `bodySmall`, which has no trim.
+.hint {
+  margin-block: 8px 0;
+}

@@ -18,6 +18,7 @@ import com.getcapacitor.annotation.ActivityCallback
 import com.getcapacitor.annotation.CapacitorPlugin
 import com.getcapacitor.annotation.Permission
 import com.getcapacitor.annotation.PermissionCallback
+import com.johnchourp.learnbyzantinemusic.app.openPicker
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -170,7 +171,7 @@ class RecorderPlugin : Plugin(), RecordingSessions.Listener {
                 Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
                 Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION,
         )
-        startActivityForResult(call, intent, "folderPicked")
+        openPicker(call, intent, "folderPicked")
     }
 
     @ActivityCallback

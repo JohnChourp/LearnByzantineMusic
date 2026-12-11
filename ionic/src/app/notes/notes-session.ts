@@ -203,7 +203,9 @@ export class NotesSession {
     this.scheduleAutoSave();
   }
 
+  /** A new note, open in the editor; not a success when the text of the note left for it could not be saved. */
   async create(): Promise<void> {
+    const failedBefore = this.failedSaves;
     this.saveOpen();
     // The new note is empty, so a search would keep it out of the list, and so out of the editor too.
     if (this.current().searchQuery !== '') this.search('');
@@ -212,7 +214,11 @@ export class NotesSession {
       // Anything typed into the old note while this one was being created is saved to it.
       this.saveOpen();
       this.current.update((state) => onNoteCreated(state, created.noteId));
-      return created;
+      const backup = created.backup.then((result) => {
+        if (this.failedSaves > failedBefore) throw new Error('The text of the note before was not saved.');
+        return result;
+      });
+      return { backup };
     });
   }
 

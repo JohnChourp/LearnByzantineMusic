@@ -1,0 +1,118 @@
+// The lectern's reader (`LecternReaderScreen.kt`), 1 dp as 1 CSS px.
+
+// The brown's text: white, and the page's ground on the dark palettes, as the native `onPrimary`.
+:host {
+  --lectern-on-brown: #fff;
+}
+
+:host-context(.lbm-theme-dark),
+:host-context(.lbm-theme-high-contrast) {
+  --lectern-on-brown: var(--lbm-page-bg);
+}
+
+// `ReaderTopBar`: back, the title, and ‹ page › in buttons of 48 dp.
+.bar {
+  z-index: 1;
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: calc(2px + var(--ion-safe-area-top, 0px)) 4px 2px;
+  background: var(--lbm-surface);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.18);
+  color: var(--lbm-text-primary);
+}
+
+.bar__button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  font-size: 24px;
+
+  &:disabled {
+    color: color-mix(in srgb, var(--lbm-text-primary) 38%, transparent);
+  }
+}
+
+.bar__button--brown {
+  color: var(--lbm-brown);
+}
+
+.bar__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// The native `TextButton`'s label.
+.bar__page {
+  padding: 0 12px;
+  color: var(--lbm-brown);
+  font-size: var(--lbm-sp-14, 0.875rem);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.reader {
+  --background: var(--lbm-page-bg);
+}
+
+// The page as wide as the screen, in the middle of it when it is shorter.
+.paper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  padding-bottom: var(--ion-safe-area-bottom, 0px);
+
+  ion-spinner {
+    width: 40px;
+    height: 40px;
+    color: var(--lbm-brown);
+  }
+}
+
+.page {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.message {
+  margin: 0;
+  padding: 24px;
+  color: var(--lbm-text-primary);
+  text-align: center;
+}
+
+.message--page,
+.opening {
+  color: var(--lbm-text-secondary);
+}
+
+.opening {
+  margin: 12px 0 0;
+}
+
+.remove {
+  min-height: 48px;
+  margin-top: -8px;
+  padding: 8px 24px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--lbm-brown);
+  color: var(--lectern-on-brown);
+  font-family: inherit;
+  font-size: var(--lbm-sp-14, 0.875rem);
+  font-weight: 500;
+}
