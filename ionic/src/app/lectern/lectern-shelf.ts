@@ -63,23 +63,29 @@ export class LecternShelf {
 
   /** Forgets [uri] and gives its access back; its page → ήχος map stays, for when it is added again. */
   async remove(uri: string): Promise<void> {
-    await this.change(async (library) => {
-      if (!library.some((entry) => entry.uri === uri)) return library;
-      await this.pdfs.release({ uri });
-      return library.filter((entry) => entry.uri !== uri);
-    });
+    await this.change(
+      (library) =>
+        library.some((entry) => entry.uri === uri) ? library.filter((entry) => entry.uri !== uri) : library,
+      // Only once the list is stored without it: an entry left there must still open.
+      () =>
+        this.pdfs.release({ uri }).catch((error: unknown) => console.error('The access was not given back.', error)),
+    );
   }
 
   /**
-   * Runs [next] on the library and stores what it returns, one change after the other. A library that could not be
-   * read is never written over.
+   * Runs [next] on the library and stores what it returns, one change after the other, then runs [stored] if that
+   * changed it. A library that could not be read is never written over, and one that could not be stored is not shown.
    */
-  private change(next: (library: LecternLibrary) => LecternLibrary | Promise<LecternLibrary>): Promise<LecternLibrary> {
+  private change(
+    next: (library: LecternLibrary) => LecternLibrary | Promise<LecternLibrary>,
+    stored?: () => Promise<void>,
+  ): Promise<LecternLibrary> {
     const run = this.last.then(async () => {
       const before = this.current() ?? decodeLibrary((await this.store.get({ key: LECTERN_LIBRARY_KEY })).value);
       const after = await next(before);
-      this.current.set(after);
       if (after !== before) await this.store.set({ key: LECTERN_LIBRARY_KEY, value: encodeLibrary(after) });
+      this.current.set(after);
+      if (after !== before) await stored?.();
       return after;
     });
     this.last = run.catch(() => undefined);

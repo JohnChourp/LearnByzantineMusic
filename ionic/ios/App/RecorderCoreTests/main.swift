@@ -1,3 +1,4 @@
+import FileProvider
 import Foundation
 import PDFKit
 
@@ -526,6 +527,8 @@ do {
     check(document?.render(9, targetWidth: 400) == nil && document?.render(-1, targetWidth: 400) == nil, "no page past the ends")
     try! FileManager.default.removeItem(at: book)
     check(document?.render(8, targetWidth: 400) != nil, "a file deleted while it is open is still read")
+    try! FileManager.default.removeItem(at: directory)
+    check(corners(document?.render(8, targetWidth: 400)) == "400x800 0010", "a cache cleared while it is open costs no page")
     document?.close()
     check(!FileManager.default.fileExists(atPath: directory.path), "closing leaves nothing behind")
 
@@ -550,6 +553,8 @@ do {
     try! Data("abc".utf8).write(to: notPdf)
     check(LecternPdf.sha256(of: notPdf) == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", "it is SHA-256")
     let missing = opened(dir.appendingPathComponent("missing.pdf"))
+    check(LecternOpenFailure.whileReading(NSError(domain: NSFileProviderErrorDomain, code: -1005)) == .notFound, "a file deleted for good is gone")
+    check(LecternOpenFailure.whileReading(NSError(domain: NSFileProviderErrorDomain, code: -1004)) == .unreadable, "a provider that does not answer is not a missing file")
     check(missing.failure == .notFound && !FileManager.default.fileExists(atPath: missing.directory.path), "a file that is gone")
 }
 

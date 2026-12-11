@@ -174,6 +174,21 @@ test('a PDF that does not open says why; one that is gone can leave the list fro
 
   await rows.filter({ hasText: 'gone' }).click();
   await expect(page.getByTestId('reader-failure')).toContainText('Το PDF δεν βρέθηκε');
+  // A list that cannot be stored keeps the PDF, and says so.
+  await page.evaluate(() => {
+    const { setItem } = Storage.prototype;
+    Object.assign(window, { storeAgain: () => (Storage.prototype.setItem = setItem) });
+    Storage.prototype.setItem = () => {
+      throw new Error('full');
+    };
+  });
+  await page.getByTestId('reader-remove').click();
+  await expect(page.locator('ion-toast')).toContainText('Η αλλαγή δεν αποθηκεύτηκε');
+  await expect(rows).toHaveCount(2);
+  expect(await calls(page)).not.toContain('release content://gone');
+
+  await page.evaluate(() => (window as unknown as { storeAgain: () => void }).storeAgain());
+  await rows.filter({ hasText: 'gone' }).click();
   await page.getByTestId('reader-remove').click();
   await expect(rows).toHaveText([/locked/]);
 });

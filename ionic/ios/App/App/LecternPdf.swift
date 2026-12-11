@@ -1,4 +1,5 @@
 import CryptoKit
+import FileProvider
 import Foundation
 import ImageIO
 import PDFKit
@@ -11,8 +12,9 @@ enum LecternOpenFailure: String, Error {
     case damaged = "DAMAGED"
     case unreadable = "UNREADABLE"
 
-    /// A failure while getting at the file's bytes.
+    /// A failure while getting at the file's bytes. A file deleted for good is told by Files in its own words.
     static func whileReading(_ error: Error) -> LecternOpenFailure {
+        if (error as? NSFileProviderError)?.code == .noSuchItem { return .notFound }
         switch (error as? CocoaError)?.code {
         case .fileNoSuchFile, .fileReadNoSuchFile: return .notFound
         case .fileReadNoPermission: return .noAccess
@@ -116,6 +118,8 @@ final class LecternPdf {
         context.interpolationQuality = .high
         context.scaleBy(x: CGFloat(size.width) / shown.width, y: CGFloat(size.height) / shown.height)
         page.draw(with: .cropBox, to: context)
+        // Gone when the phone's cache was cleared while the PDF was open.
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         guard let image = context.makeImage(),
               let output = CGImageDestinationCreateWithURL(file as CFURL, "public.jpeg" as CFString, 1, nil)
         else { return false }

@@ -62,6 +62,8 @@ internal class LecternDocument private constructor(
                 // PdfRenderer draws only what the page paints: the paper is ours.
                 bitmap.eraseColor(Color.WHITE)
                 page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                // Gone when the phone's cache was cleared while the PDF was open.
+                directory.mkdirs()
                 val written = FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it) }
                 if (!written) throw IOException("the page image was not written")
             } finally {

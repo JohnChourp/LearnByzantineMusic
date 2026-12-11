@@ -42,13 +42,15 @@ describe('the lectern’s library (native LecternLibrary)', () => {
     expect(taken).toEqual([uri(1), uri(2)]);
   });
 
-  it('brings a PDF that is already there to the top, with no second grant and on its page', async () => {
+  it('brings a PDF that is already there to the top, with its grant taken again and on its page', async () => {
     const library = withLastPage(await holding(1, 2), uri(1), 7);
     const again = await add(library, 1, 'another name', 300);
     expect(again.outcome).toBe('already_there');
     expect(again.library.map((entry) => entry.uri)).toEqual([uri(1), uri(2)]);
     expect(again.library[0]).toEqual({ uri: uri(1), title: '1', lastPageIndex: 7, openedAtEpochMs: 300 });
-    expect(taken).toEqual([uri(1), uri(2)]);
+    expect(taken).toEqual([uri(1), uri(2), uri(1)]);
+    refused = [uri(1)];
+    expect(await add(library, 1, '1', 300)).toEqual(again);
   });
 
   it('stays as it was when the provider gives no lasting grant', async () => {

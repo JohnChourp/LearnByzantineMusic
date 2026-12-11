@@ -260,6 +260,20 @@ enum RecorderSessions {
 /// Security-scoped bookmarks of the folders the user picked, keyed by the folder's URL.
 enum FolderBookmarks {
     private static let key = "recorder_native.folder_bookmarks"
+    /// The plugins change the bookmarks from queues of their own: one change at a time, or one is lost.
+    private static let lock = NSLock()
+
+    private static func all() -> [String: Data] {
+        UserDefaults.standard.dictionary(forKey: key) as? [String: Data] ?? [:]
+    }
+
+    private static func change(_ body: (inout [String: Data]) -> Void) {
+        lock.lock()
+        defer { lock.unlock() }
+        var bookmarks = all()
+        body(&bookmarks)
+        UserDefaults.standard.set(bookmarks, forKey: key)
+    }
 
     /// Called inside the picker's grant: keeps a bookmark for later launches.
     static func remember(_ url: URL) -> Bool {
@@ -268,32 +282,27 @@ enum FolderBookmarks {
         guard let data = try? url.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil) else {
             return false
         }
-        var all = UserDefaults.standard.dictionary(forKey: key) as? [String: Data] ?? [:]
-        all[url.absoluteString] = data
-        UserDefaults.standard.set(all, forKey: key)
+        change { $0[url.absoluteString] = data }
         return true
     }
 
     /// Whether [uri] was picked and kept, wherever it is now.
-    static func isKept(_ uri: String) -> Bool { UserDefaults.standard.dictionary(forKey: key)?[uri] != nil }
+    static func isKept(_ uri: String) -> Bool { all()[uri] != nil }
 
-    static func forget(uri: String) {
-        var all = UserDefaults.standard.dictionary(forKey: key) as? [String: Data] ?? [:]
-        guard all.removeValue(forKey: uri) != nil else { return }
-        UserDefaults.standard.set(all, forKey: key)
-    }
+    static func forget(uri: String) { change { $0[uri] = nil } }
 
     /// The folder of [uri], open for reading and writing until `release` is called; nil when it cannot be resolved.
-    static func open(uri: String) -> (url: URL, release: () -> Void)? {
-        guard let data = (UserDefaults.standard.dictionary(forKey: key) as? [String: Data])?[uri] else { return nil }
+    static func open(uri: String) -> (url: URL, release: () -> Void)? { try? resolve(uri: uri) }
+
+    /// As [open], and says why not: a file that is gone, or a provider that does not answer.
+    static func resolve(uri: String) throws -> (url: URL, release: () -> Void) {
+        guard let data = all()[uri] else { throw CocoaError(.fileNoSuchFile) }
         var stale = false
-        guard let url = try? URL(resolvingBookmarkData: data, options: [], relativeTo: nil, bookmarkDataIsStale: &stale)
-        else { return nil }
+        let url = try URL(resolvingBookmarkData: data, options: [], relativeTo: nil, bookmarkDataIsStale: &stale)
         let accessing = url.startAccessingSecurityScopedResource()
         if stale, let fresh = try? url.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil) {
-            var all = UserDefaults.standard.dictionary(forKey: key) as? [String: Data] ?? [:]
-            all[uri] = fresh
-            UserDefaults.standard.set(all, forKey: key)
+            // Not over one forgotten, or picked again, meanwhile.
+            change { if $0[uri] == data { $0[uri] = fresh } }
         }
         return (url, { if accessing { url.stopAccessingSecurityScopedResource() } })
     }

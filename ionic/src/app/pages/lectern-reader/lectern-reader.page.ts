@@ -13,8 +13,8 @@ import {
 } from '@angular/core';
 import { App } from '@capacitor/app';
 import { Capacitor, type PluginListenerHandle } from '@capacitor/core';
-import { IonContent, IonIcon, IonRouterOutlet, IonSpinner, NavController } from '@ionic/angular';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { IonContent, IonIcon, IonRouterOutlet, IonSpinner, NavController, ToastController } from '@ionic/angular';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
 import { arrowBack } from 'ionicons/icons';
 
@@ -58,6 +58,8 @@ export class LecternReaderPage implements OnInit, AfterViewInit, OnDestroy {
 
   private readonly shelf = inject(LecternShelf);
   private readonly nav = inject(NavController);
+  private readonly toasts = inject(ToastController);
+  private readonly transloco = inject(TranslocoService);
   private readonly outlet = inject(IonRouterOutlet, { optional: true });
   private readonly content = viewChild.required(IonContent);
   private readonly paper = viewChild.required<string, ElementRef<HTMLElement>>('paper', { read: ElementRef });
@@ -132,6 +134,9 @@ export class LecternReaderPage implements OnInit, AfterViewInit, OnDestroy {
       await this.shelf.remove(this.uri() ?? '');
     } catch (error) {
       console.error('The PDF was not taken off the list.', error);
+      const message = this.transloco.translate<string>('port_notes_change_failed');
+      const toast = await this.toasts.create({ message, duration: 3500, position: 'bottom' });
+      await toast.present();
     }
     this.back();
   }

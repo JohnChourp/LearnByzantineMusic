@@ -24,7 +24,11 @@ const MAX_INT = 2_147_483_647;
 /** `full`: nothing was added. `not_kept`: its provider gives no lasting access. Both PDFs open this time only. */
 export type Added = 'added' | 'already_there' | 'full' | 'not_kept';
 
-/** Adds [uri] at the top. [keep] takes the phone's lasting access to it, only for a PDF that the library will hold. */
+/**
+ * Adds [uri] at the top. [keep] takes the phone's lasting access to it, only for a PDF that the library will hold; for
+ * one already here too, unlike natively: its access may be lost, or on the iPhone still follow a file that this one
+ * replaced.
+ */
 export async function addToLibrary(
   library: LecternLibrary,
   pdf: { uri: string; title: string },
@@ -33,6 +37,7 @@ export async function addToLibrary(
 ): Promise<{ library: LecternLibrary; outcome: Added }> {
   const { uri, title } = pdf;
   if (library.some((entry) => entry.uri === uri)) {
+    await keep(uri);
     return { library: openedInLibrary(library, uri, nowEpochMs), outcome: 'already_there' };
   }
   if (library.length >= MAX_LIBRARY_ENTRIES) return { library, outcome: 'full' };

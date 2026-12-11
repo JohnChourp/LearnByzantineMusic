@@ -116,7 +116,8 @@ public class LecternPdfPlugin: CAPPlugin, CAPBridgedPlugin {
     private func read(_ uri: String) throws -> LecternPdf {
         let directory = images.appendingPathComponent(UUID().uuidString, isDirectory: true)
         if FolderBookmarks.isKept(uri) {
-            guard let access = FolderBookmarks.open(uri: uri) else { throw LecternOpenFailure.notFound }
+            let access: (url: URL, release: () -> Void)
+            do { access = try FolderBookmarks.resolve(uri: uri) } catch { throw LecternOpenFailure.whileReading(error) }
             defer { access.release() }
             guard !NotesSnapshots.isInTrash(access.url) else { throw LecternOpenFailure.notFound }
             return try LecternPdf.open(access.url, directory: directory)

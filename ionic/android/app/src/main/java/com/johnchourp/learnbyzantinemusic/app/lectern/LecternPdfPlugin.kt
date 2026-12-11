@@ -11,6 +11,7 @@ import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.ActivityCallback
 import com.getcapacitor.annotation.CapacitorPlugin
+import com.johnchourp.learnbyzantinemusic.app.openPicker
 import java.io.File
 import java.util.UUID
 import java.util.concurrent.ExecutorService
@@ -49,7 +50,7 @@ class LecternPdfPlugin : Plugin() {
     @PluginMethod
     fun pick(call: PluginCall) {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(PDF_MIME_TYPE)
-        startActivityForResult(call, intent, "pdfPicked")
+        openPicker(call, intent, "pdfPicked")
     }
 
     @ActivityCallback

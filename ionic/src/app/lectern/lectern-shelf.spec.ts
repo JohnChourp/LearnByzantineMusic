@@ -55,6 +55,14 @@ describe('LecternShelf (native LecternPrefs)', () => {
     expect(uris()).toEqual([]);
   });
 
+  it('shows and keeps a PDF whose removal could not be stored', async () => {
+    await shelf.load();
+    store.set.mockRejectedValueOnce(new Error('full'));
+    await expect(shelf.remove('a')).rejects.toThrow('full');
+    expect(uris()).toEqual(['a']);
+    expect(release).not.toHaveBeenCalled();
+  });
+
   it('does not write over a library it could not read, and reads it the next time', async () => {
     store.get.mockRejectedValueOnce(new Error('preferences'));
     await expect(shelf.add({ uri: 'b', title: 'Β' })).rejects.toThrow('preferences');
