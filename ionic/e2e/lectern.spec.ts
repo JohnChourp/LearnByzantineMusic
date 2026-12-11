@@ -390,6 +390,8 @@ test('a ήχος that the phone could not store is said, once', async ({ page })
 test('the night tint darkens the page and the bar, and is gone with the reader', async ({ page }) => {
   await start(page, { library: [entry('Α')] });
   const ground = () => page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--lbm-page-bg').trim());
+  // Empty until the app has put its theme on.
+  await expect.poll(ground).not.toBe('');
   const light = await ground();
   await page.getByTestId('lectern-row').click();
   const sheet = page.getByTestId('reader-page');
