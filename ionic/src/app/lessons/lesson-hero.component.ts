@@ -1,10 +1,12 @@
-import { ChangeDetectionStrategy, Component, booleanAttribute, inject, input, output } from '@angular/core';
-import { IonIcon, IonRouterOutlet, NavController } from '@ionic/angular';
+import { ChangeDetectionStrategy, Component, booleanAttribute, input, output } from '@angular/core';
+import { IonIcon } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
 import { arrowBack, menu } from 'ionicons/icons';
 
 import { registerMaterialIcons } from '../theme/material-icons';
+
+import { injectPageBack } from './page-back';
 
 /**
  * The head of every lesson page, ported from the native `LessonHero` (`ui/components/LessonScaffold.kt`, ClickUp
@@ -65,17 +67,11 @@ export class LessonHeroComponent {
   readonly menuLabel = input<string | null>(null);
   readonly menuClick = output<void>();
 
-  private readonly nav = inject(NavController);
-  private readonly outlet = inject(IonRouterOutlet, { optional: true });
+  readonly back = injectPageBack();
 
   constructor() {
     addIcons({ arrowBack, menu });
     // The hero's own icon: the native screen's Material icon.
     registerMaterialIcons();
-  }
-
-  back(): void {
-    if (this.outlet?.canGoBack()) void this.nav.back();
-    else void this.nav.navigateRoot('/', { animationDirection: 'back' });
   }
 }

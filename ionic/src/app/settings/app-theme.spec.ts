@@ -156,6 +156,26 @@ describe('AppTheme', () => {
     expect(localStorage.getItem(PAGE_GROUND_HINT_KEY)).toBe(PALETTES.light.pageBg);
   });
 
+  it('darkens the light theme for the night tint, and gives it back', () => {
+    const ground = () => document.documentElement.style.getPropertyValue('--lbm-page-bg');
+    theme.apply('light');
+    theme.applyNight(true);
+    expect(ground()).toBe(PALETTES.dark.pageBg);
+    expect(document.documentElement.classList.contains(THEME_CLASSES.dark)).toBe(true);
+    // The user's theme is still the light one, now and at the next start.
+    expect(theme.mode()).toBe('light');
+    expect(localStorage.getItem(PAGE_GROUND_HINT_KEY)).toBe(PALETTES.light.pageBg);
+    theme.applyNight(false);
+    expect(ground()).toBe(PALETTES.light.pageBg);
+
+    // A dark theme is dark already.
+    theme.apply('high_contrast');
+    theme.applyNight(true);
+    expect(ground()).toBe(PALETTES.highContrast.pageBg);
+    theme.applyNight(false);
+    theme.apply('light');
+  });
+
   it('starts light when the saved theme cannot be read', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     theme.useStore({ get: () => Promise.reject(new Error('store')), set: () => Promise.resolve() });

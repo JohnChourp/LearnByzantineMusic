@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Capacitor } from '@capacitor/core';
 import { IonContent, IonIcon, IonRippleEffect, NavController, ToastController } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 
@@ -37,6 +38,8 @@ export class LecternPage {
   private busy = false;
 
   readonly library = this.shelf.library;
+  /** An iPhone gives its volume keys to no app, so its text does not name them. */
+  readonly howBody = Capacitor.getPlatform() === 'ios' ? 'port_lectern_how_body_iphone' : 'lectern_how_body';
 
   constructor() {
     registerMaterialIcons();
