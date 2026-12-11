@@ -156,7 +156,6 @@ export class EightModesPage implements OnDestroy {
   private readonly transloco = inject(TranslocoService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly content = viewChild(IonContent);
-  private readonly isonCard = viewChild(IsonCardComponent);
   private readonly tourPanel = viewChild('tourPanel', { read: ElementRef<HTMLElement> });
 
   readonly modes = EIGHT_MODES;
@@ -374,11 +373,9 @@ export class EightModesPage implements OnDestroy {
   ionViewWillLeave(): void {
     this.active = false;
     this.setVoiceOfferAside();
-    this.pickerOpen.set(false);
-    this.isonCard()?.closeMenu();
     this.leave();
-    // Ionic has already detached the page that leaves: nothing else would tell the offer and the menus to close, and
-    // they would stay on top of the page that comes.
+    // Ionic has already detached the page that leaves: nothing else would tell the offer to close, and it would stay
+    // on top of the page that comes.
     this.changes.detectChanges();
   }
 

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, type OnDestroy, input, output, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
 import { IonIcon, IonPopover } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 
@@ -27,7 +27,7 @@ export interface IsonState {
   templateUrl: './ison-selector.component.html',
   styleUrl: './ison-selector.component.scss',
 })
-export class IsonSelectorComponent implements OnDestroy {
+export class IsonSelectorComponent {
   readonly ison = input.required<IsonState>();
   /** «Ίσον σε» inside the field, where nothing above it says so. */
   readonly labelled = input(false);
@@ -35,17 +35,11 @@ export class IsonSelectorComponent implements OnDestroy {
   readonly chosen = output<Phthong | null>();
 
   readonly menuOpen = signal(false);
-  private readonly menu = viewChild.required(IonPopover);
   /** The tap that opened the menu; it hangs under the field as Material's `DropdownMenu` places it. */
   menuEvent?: Event;
 
   constructor() {
     registerMaterialIcons();
-  }
-
-  /** The menu lies outside the dialog or the page of its field, and would outlive them on the screen. */
-  ngOnDestroy(): void {
-    if (this.menuOpen()) void this.menu().dismiss();
   }
 
   openMenu(event: Event): void {

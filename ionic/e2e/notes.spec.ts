@@ -1,5 +1,7 @@
 import { type Page, expect, test } from '@playwright/test';
 
+import { openFromOutside } from './from-outside';
+
 // «Οι Σημειώσεις Μου» (ClickUp 1amndjntq9e), against the native `NotesScreen` and its view model. The browser has no
 // SQLite and no folder picker, so the page's plugin calls are answered here from a table and a folder in the page itself,
 // as a phone's bridge would.
@@ -231,6 +233,16 @@ test('a note is deleted only after its question', async ({ page }) => {
   await expect(notes.getByTestId('notes-row')).toHaveCount(1);
   expect((await stored(page)).map((row) => row.id)).toEqual(['b']);
   await expect(notes.getByTestId('notes-body').locator(FIELD)).toHaveValue('Θέλει\nαργό χρόνο');
+});
+
+test('the delete question does not stay over a page a shortcut opens, and deletes nothing', async ({ page }) => {
+  await start(page, NOTES);
+  await page.locator('app-notes').getByTestId('notes-delete').click();
+  await expect(page.getByTestId('notes-delete-dialog')).toBeVisible();
+  await openFromOutside(page, 'shortcut');
+  await expect(page).toHaveURL(/\/recordings$/);
+  await expect(page.getByTestId('notes-delete-dialog')).toHaveCount(0);
+  expect(await stored(page)).toHaveLength(2);
 });
 
 test('a long note scrolls inside its field, which never pushes the list away', async ({ page }) => {

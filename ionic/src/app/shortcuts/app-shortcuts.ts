@@ -8,6 +8,7 @@ import { type AppShortcutItem, type AppShortcutsPlugin, AppShortcutsNative } fro
 import { EIGHT_MODES_ROUTE, ISON_AT_BASE } from '../learning/lesson-screens';
 import { AppRecordings } from '../recordings/app-recordings';
 import { isCapturing } from '../recordings/recordings-view';
+import { closeOverlays } from '../theme/open-overlays';
 
 /**
  * The language of the shortcuts' labels, as Android picks the native `shortcuts.xml`'s strings: by the device's
@@ -97,12 +98,14 @@ export class AppShortcuts {
   /** The page of shortcut [id]; an unknown id (an older version's) opens nothing. */
   async open(id: string): Promise<void> {
     if (id === NEW_RECORDING_SHORTCUT) {
+      closeOverlays(this.document);
       await this.nav.navigateForward('/recordings');
     } else if (id === ISON_SHORTCUT) {
       const opened = String(Date.now());
       const queryParams: Record<string, string> = (await this.recording())
         ? { opened }
         : { ison: ISON_AT_BASE, opened };
+      closeOverlays(this.document);
       await this.nav.navigateForward(EIGHT_MODES_ROUTE, { queryParams });
     }
   }

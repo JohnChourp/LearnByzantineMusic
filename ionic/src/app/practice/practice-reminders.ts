@@ -16,6 +16,7 @@ import {
 } from '../logic/practice/practice-reminder-policy';
 import { AppPrefStores } from '../prefs/pref-stores';
 import type { KeyValueStore } from '../settings/app-language';
+import { closeOverlays } from '../theme/open-overlays';
 
 import { type PracticeReminderPlugin, PracticeReminderNative } from './native/practice-reminder';
 import { PracticeLogStore } from './practice-log-store';
@@ -182,6 +183,7 @@ export class PracticeReminders {
    * practice leads to the home, even when the tap started the app.
    */
   private async openPractice(): Promise<void> {
+    closeOverlays(document);
     await this.nav.navigateRoot(HOME_ROUTE, { animated: false });
     await this.nav.navigateForward(DAILY_PRACTICE_ROUTE);
   }
