@@ -435,5 +435,39 @@ do { // The analysis's decoded WAV and its cache (PR 4b).
           "only decoded files older than an hour are removed")
 }
 
+do { // The notes' backup files (1amndjntq9e), as `NotesSnapshotsTest.kt` has them on Android.
+    let folder = scratch()
+    let pending = scratch().appendingPathComponent("notes_pending_snapshots", isDirectory: true)
+    let snapshots = NotesSnapshots(pendingDir: pending)
+    let gone = folder.appendingPathComponent("gone", isDirectory: true)
+    func backUp(_ folder: URL?, _ name: String) -> BackupOutcome {
+        snapshots.backUp(folder: folder, whyNoFolder: "backup_folder_not_accessible", name: name, text: "text of \(name)")
+    }
+    check(backUp(folder, "1.json") == BackupOutcome(written: true, queued: false, synced: 0, error: nil, pending: 0)
+          && text(folder.appendingPathComponent("1.json")) == "text of 1.json", "a snapshot goes to the folder")
+    check(backUp(nil, "2.json") == BackupOutcome(written: false, queued: true, synced: 0, error: "backup_folder_not_accessible", pending: 1),
+          "without a folder it waits")
+    check(backUp(gone, "0.json") == BackupOutcome(written: false, queued: true, synced: 0, error: "backup_file_write_failed", pending: 2),
+          "a folder that refuses it leaves it waiting")
+    for (name, at) in [("2.json", 1_000.0), ("0.json", 2_000.0)] {
+        try! FileManager.default.setAttributes(
+            [.modificationDate: Date(timeIntervalSince1970: at)], ofItemAtPath: pending.appendingPathComponent(name).path)
+    }
+    check(snapshots.syncPending(folder: gone, whyNoFolder: "").pending == 2, "a failed sync loses nothing")
+    check(backUp(folder, "3.json") == BackupOutcome(written: true, queued: false, synced: 2, error: nil, pending: 0)
+          && listing(folder).sorted() == ["0.json", "1.json", "2.json", "3.json"], "the next run sends what waited")
+    check(backUp(folder, "1.json").written && text(folder.appendingPathComponent("1.json")) == "text of 1.json"
+          && listing(folder).contains("1_1.json"), "a file of the same name is never written over")
+    check(snapshots.syncPending(folder: folder, whyNoFolder: "")
+          == BackupOutcome(written: false, queued: false, synced: 0, error: nil, pending: 0), "nothing waiting is no error")
+    check(NotesSnapshots.isInTrash(folder.appendingPathComponent(".Trash/Notes", isDirectory: true))
+          && !NotesSnapshots.isInTrash(folder.appendingPathComponent("Trash", isDirectory: true)), "a deleted folder is known")
+    check(NotesSnapshots.placeOfTrash(folder.appendingPathComponent(".Trash/Notes"))?.path == folder.path, "and where its trash is")
+    let blocked = scratch().appendingPathComponent("file")
+    try! Data("x".utf8).write(to: blocked)
+    check(NotesSnapshots(pendingDir: blocked).backUp(folder: nil, whyNoFolder: "", name: "1.json", text: "t").error
+          == "pending_snapshot_write_failed", "a snapshot that cannot even wait says so")
+}
+
 print("RecorderCore: \(passed) passed, \(failures) failed")
 exit(failures == 0 ? 0 : 1)

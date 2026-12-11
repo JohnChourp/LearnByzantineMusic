@@ -112,6 +112,7 @@ export interface RowSink {
 export class AppDatabases implements RowSink {
   private readonly sqlite = new SQLiteConnection(CapacitorSQLite);
   private readonly open = new Map<string, Promise<SQLiteDBConnection>>();
+  private leftovers: Promise<unknown> | undefined;
 
   /** The open connection to [schema]'s database, created and brought to its latest version on first use. */
   connection(schema: DatabaseSchema): Promise<SQLiteDBConnection> {
@@ -137,6 +138,10 @@ export class AppDatabases implements RowSink {
   }
 
   private async connect(schema: DatabaseSchema): Promise<SQLiteDBConnection> {
+    // A new language loads the app's page again, while the phone still holds what the page before had opened and
+    // refuses to open it twice. Asked before this page opens anything, the plugin closes all of it.
+    this.leftovers ??= this.sqlite.checkConnectionsConsistency().catch(() => undefined);
+    await this.leftovers;
     await this.sqlite.addUpgradeStatement(
       schema.name,
       schema.versions.map((v) => ({ toVersion: v.toVersion, statements: [...v.statements] })),

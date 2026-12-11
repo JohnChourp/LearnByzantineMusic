@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { App } from '@capacitor/app';
 import { NavController } from '@ionic/angular';
@@ -7,6 +8,7 @@ import { Subject, firstValueFrom } from 'rxjs';
 import { provideAppTransloco } from '../../i18n/transloco';
 import type { Note, NoteSaveRequest } from '../../logic/notes/notes-editor-sync';
 import { AppNotes } from '../../notes/app-notes';
+import { NotesBackup, type NotesSyncState } from '../../notes/notes-backup';
 
 import { NotesPage } from './notes.page';
 
@@ -21,6 +23,13 @@ describe('NotesPage (native NotesActivity, NotesScreen)', () => {
   let fixture: ComponentFixture<NotesPage>;
   let saves: NoteSaveRequest[];
   let hidden: boolean;
+  const sync = signal<NotesSyncState>({
+    folderUri: 'content://notes',
+    folderName: 'Σημειώσεις',
+    pending: 0,
+    lastSyncEpochMs: null,
+    lastSyncError: null,
+  });
 
   beforeEach(async () => {
     saves = [];
@@ -32,13 +41,17 @@ describe('NotesPage (native NotesActivity, NotesScreen)', () => {
       providers: [
         provideAppTransloco(),
         { provide: NavController, useValue: {} },
+        { provide: NotesBackup, useValue: { state: sync } },
         {
           provide: AppNotes,
           useValue: {
             changes,
             load: async () =>
               changes.next([note('a', 'Δόξα', 'α'), note('b', ' \n', 'γ'.repeat(5_000)), note('c', 'Χ', ' ')]),
-            save: async (request: NoteSaveRequest) => void saves.push(request),
+            save: async (request: NoteSaveRequest) => {
+              saves.push(request);
+              return { backup: Promise.resolve('done') };
+            },
           },
         },
       ],
@@ -67,6 +80,25 @@ describe('NotesPage (native NotesActivity, NotesScreen)', () => {
     expect(rows('title')).toEqual(['Δόξα', 'Χωρίς τίτλο', 'Χ']);
     expect(rows('body')).toEqual(['α', 'γ'.repeat(400), 'Κενό περιεχόμενο']);
     expect(rows('updated')[0]).toBe('Τελευταία ενημέρωση: 09/12/2026 14:05:07');
+  });
+
+  it('says in the card when the last backup was, that some wait, and that the folder is gone', async () => {
+    const part = (id: string) => (fixture.nativeElement as HTMLElement).querySelector(`[data-testid="${id}"]`);
+    const card = () =>
+      ['notes-folder', 'notes-last-sync', 'notes-pending-chip'].map((id) => part(id)?.textContent.trim());
+    expect(card()).toEqual(['Σημειώσεις', 'Δεν έχει ολοκληρωθεί sync ακόμη', undefined]);
+    sync.update((state) => ({ ...state, lastSyncEpochMs: AT }));
+    await fixture.whenStable();
+    expect(card()[1]).toBe('Τελευταίο sync: 09/12/2026 14:05:07');
+    sync.update((state) => ({ ...state, folderName: null, pending: 2, lastSyncError: 'backup_folder_not_accessible' }));
+    await fixture.whenStable();
+    expect(card()).toEqual([
+      'Δεν έχει οριστεί φάκελος backup',
+      'Τελευταίο sync: αποτυχία (υπάρχουν εκκρεμή backups)',
+      'Εκκρεμή backup για επανασυγχρονισμό: 2',
+    ]);
+    expect(part('notes-folder-dot')?.getAttribute('aria-label')).toBe('Δεν έχει οριστεί φάκελος backup');
+    expect(part('notes-pending')?.textContent.trim()).toBe('2');
   });
 
   it('saves the open text when the app goes to the background, where a timer may not run', async () => {

@@ -1,8 +1,10 @@
 import { type Page, expect, test } from '@playwright/test';
 
 // «Οι Σημειώσεις Μου» (ClickUp 1amndjntq9e), against the native `NotesScreen` and its view model. The browser has no
-// SQLite, so the page's plugin calls are answered here from a table in the page itself, as a phone's bridge would.
+// SQLite and no folder picker, so the page's plugin calls are answered here from a table and a folder in the page itself,
+// as a phone's bridge would.
 const PREFIX = 'CapacitorStorage.';
+const FOLDER_KEY = 'lbm_device.notes_folder_tree_uri';
 // The field itself: Ionic puts a disabled copy beside it while it scrolls it clear of the keyboard.
 const FIELD = ':is(input, textarea):not(.cloned-input)';
 
@@ -20,17 +22,66 @@ const NOTES: NoteRow[] = [
   { id: 'b', title: '', body: 'Θέλει\nαργό χρόνο', createdAtEpochMs: AT, updatedAtEpochMs: AT - 60_000 },
 ];
 
-async function start(page: Page, rows: NoteRow[], path = '/notes'): Promise<void> {
+/** What the phone's pickers answer, in turn, and whether the folder can be written; `storedFiles` is what is in it. */
+interface Phone {
+  folder?: string | null;
+  picks?: (string | null)[];
+  backup?: string | null;
+}
+
+async function start(page: Page, rows: NoteRow[], path = '/notes', phone: Phone = {}): Promise<void> {
   await page.addInitScript(
-    ([prefix, table]) => {
+    ([prefix, table, folderKey, { folder = 'content://notes', picks = [], backup = null }]) => {
       localStorage.setItem(`${prefix}app_language_onboarding_completed`, 'true');
+      if (folder !== null && !localStorage.getItem(folderKey)) localStorage.setItem(folderKey, folder);
+      const files: Record<string, string> = {};
+      const waiting: Record<string, string> = {};
+      const disk = { usable: true };
+      const run = (file: { name: string; text: string } | null) => {
+        if (!disk.usable && file) waiting[file.name] = file.text;
+        const sent = disk.usable ? Object.keys(waiting) : [];
+        // Two in the same millisecond: the folder keeps both, as a phone's does.
+        if (disk.usable && file) {
+          files[file.name in files ? file.name.replace('.json', '_1.json') : file.name] = file.text;
+        }
+        for (const name of sent) {
+          files[name] = waiting[name];
+          delete waiting[name];
+        }
+        return {
+          written: disk.usable && file !== null,
+          queued: !disk.usable && file !== null,
+          synced: sent.length,
+          error: disk.usable ? null : 'backup_folder_not_accessible',
+          pending: Object.keys(waiting).length,
+          name: disk.usable ? 'Σημειώσεις' : null,
+        };
+      };
+      const backupAnswer = (method: string, options: { uri?: string; name?: string; text?: string }) => {
+        if (method === 'pickFolder') {
+          const uri = picks.shift() ?? null;
+          return uri === null ? { cancelled: true } : { cancelled: false, uri, name: 'Σημειώσεις', granted: true };
+        }
+        if (method === 'status') {
+          const granted = options.uri !== undefined;
+          const name = granted && disk.usable ? 'Σημειώσεις' : null;
+          return { name, granted, pending: Object.keys(waiting).length };
+        }
+        if (method === 'pickBackup') return backup === null ? { cancelled: true } : { cancelled: false, text: backup };
+        return run(method === 'backUp' ? { name: options.name!, text: options.text! } : null);
+      };
       const notes = new Map(table.map((row) => [row.id, row]));
-      const answer = (method: string, { statement = '', values = [] as (string | number)[] }) => {
-        if (method === 'query') {
+      type Query = { statement: string; values: (string | number)[] };
+      const answer = (method: string, options: Partial<Query> & { set?: Query[] }) => {
+        const { statement = '', values = [] } = options;
+        if (method === 'executeSet') {
+          for (const query of options.set!) answer('run', query);
+        } else if (method === 'query') {
           const all = [...notes.values()].sort((x, y) => y.updatedAtEpochMs - x.updatedAtEpochMs);
           return { values: statement.includes('WHERE id') ? all.filter((row) => row.id === values[0]) : all };
         }
-        if (statement.startsWith('DELETE')) notes.delete(String(values[0]));
+        if (statement.startsWith('DELETE') && values.length === 0) notes.clear();
+        else if (statement.startsWith('DELETE')) notes.delete(String(values[0]));
         else if (statement.startsWith('INSERT')) {
           const [id, title, body, createdAtEpochMs, updatedAtEpochMs] = values as [
             string,
@@ -43,22 +94,61 @@ async function start(page: Page, rows: NoteRow[], path = '/notes'): Promise<void
         }
         return { changes: { changes: 1 } };
       };
-      const methods = ['addUpgradeStatement', 'createConnection', 'open', 'query', 'run'];
+      const methods = (names: string[]) => names.map((name) => ({ name, rtype: 'promise' }));
       Object.assign(window, {
         storedNotes: () => [...notes.values()],
+        storedFiles: () => files,
+        disk,
         Capacitor: {
-          PluginHeaders: [{ name: 'CapacitorSQLite', methods: methods.map((name) => ({ name, rtype: 'promise' })) }],
-          nativePromise: (_plugin: string, method: string, options: object) => Promise.resolve(answer(method, options)),
+          PluginHeaders: [
+            {
+              name: 'CapacitorSQLite',
+              methods: methods([
+                'checkConnectionsConsistency',
+                'addUpgradeStatement',
+                'createConnection',
+                'open',
+                'query',
+                'run',
+                'executeSet',
+              ]),
+            },
+            {
+              name: 'NotesBackup',
+              methods: methods(['pickFolder', 'status', 'backUp', 'syncPending', 'pickBackup']),
+            },
+          ],
+          nativePromise: (plugin: string, method: string, options: object) =>
+            Promise.resolve(plugin === 'NotesBackup' ? backupAnswer(method, options) : answer(method, options)),
         },
       });
     },
-    [PREFIX, rows] as const,
+    [PREFIX, rows, FOLDER_KEY, phone] as const,
   );
   await page.goto(path);
 }
 
 function stored(page: Page): Promise<NoteRow[]> {
   return page.evaluate(() => (window as unknown as { storedNotes: () => NoteRow[] }).storedNotes());
+}
+
+/** Each backup file of the folder, oldest first, as the notes in it. */
+async function backups(page: Page): Promise<NoteRow[][]> {
+  const files = await page.evaluate(() =>
+    (window as unknown as { storedFiles: () => Record<string, string> }).storedFiles(),
+  );
+  return Object.keys(files)
+    .sort()
+    .map((name) => {
+      expect(name).toMatch(/^notes_snapshot_\d{8}_\d{6}_\d{3}(_1)?\.json$/);
+      return JSON.parse(files[name]).notes;
+    });
+}
+
+function setFolderUsable(page: Page, usable: boolean): Promise<void> {
+  return page.evaluate((value) => {
+    (window as unknown as { disk: { usable: boolean } }).disk.usable = value;
+  }, usable);
 }
 
 test('the home tile opens the notes: the newest in the editor, and each in the list', async ({ page }) => {
@@ -180,4 +270,95 @@ test('without its database the page says so and keeps quiet about notes', async 
     'Οι σημειώσεις δεν διαβάστηκαν. Κλείσε τη σελίδα και άνοιξέ την ξανά.',
   );
   await expect(page.getByTestId('notes-empty')).toHaveCount(0);
+});
+
+test('without a folder the page asks for one again and again, and nothing is written before it', async ({ page }) => {
+  await start(page, [], '/notes', { folder: null, picks: [null, 'content://picked'] });
+  const notes = page.locator('app-notes');
+  // Cancelled once: the reason, and the picker again.
+  await expect(page.locator('ion-toast')).toContainText('Για να συνεχίσεις, επίλεξε φάκελο backup/sync.');
+  await expect(notes.getByTestId('notes-status')).toHaveText('Ο φάκελος backup επιλέχθηκε.');
+  await expect(notes.getByTestId('notes-folder')).toHaveText('Σημειώσεις');
+  expect(await page.evaluate((key) => localStorage.getItem(key), FOLDER_KEY)).toBe('content://picked');
+  await notes.getByTestId('notes-new').click();
+  await expect(notes.getByTestId('notes-status')).toHaveText('Δημιουργήθηκε νέα σημείωση.');
+  expect(await backups(page)).toHaveLength(1);
+});
+
+test('where no picker can open, the notes can be read but not changed', async ({ page }) => {
+  await start(page, NOTES, '/', { folder: null });
+  await page.evaluate(() => {
+    const bridge = (window as unknown as { Capacitor: { nativePromise: (...args: string[]) => Promise<unknown> } })
+      .Capacitor;
+    const answer = bridge.nativePromise;
+    bridge.nativePromise = (plugin, method, ...rest) =>
+      method === 'pickFolder' ? Promise.reject(new Error('no picker')) : answer(plugin, method, ...rest);
+  });
+  await page.getByTestId('home-tile-notes').click();
+  const notes = page.locator('app-notes');
+  await expect(notes.getByTestId('notes-folder-hint')).toHaveText('Για να συνεχίσεις, επίλεξε φάκελο backup/sync.');
+  await expect(notes.getByTestId('notes-title').locator(FIELD)).toHaveValue('Κύριε ἐκέκραξα');
+  await expect(notes.getByTestId('notes-title').locator(FIELD)).toBeDisabled();
+  for (const id of ['notes-new', 'notes-save', 'notes-delete', 'notes-resync', 'notes-export', 'notes-import']) {
+    await expect(notes.getByTestId(id)).toBeDisabled();
+  }
+  await expect(notes.getByTestId('notes-choose-folder')).toBeEnabled();
+});
+
+test('every change writes a backup; what a lost folder could not take waits, and is sent when asked', async ({
+  page,
+}) => {
+  await start(page, NOTES);
+  const notes = page.locator('app-notes');
+  await expect(notes.getByTestId('notes-last-sync')).toHaveText('Δεν έχει ολοκληρωθεί sync ακόμη');
+  await notes.getByTestId('notes-export').click();
+  await expect(notes.getByTestId('notes-status')).toHaveText('Το backup εξήχθη επιτυχώς.');
+  await expect(notes.getByTestId('notes-last-sync')).toContainText('Τελευταίο sync: ');
+  expect(await backups(page)).toEqual([NOTES]);
+
+  await setFolderUsable(page, false);
+  await notes.getByTestId('notes-title').locator(FIELD).fill('Νέος τίτλος');
+  await notes.getByTestId('notes-save').click();
+  await expect(notes.getByTestId('notes-status')).toContainText('Αποθηκεύτηκε τοπικά, αλλά το sync φακέλου απέτυχε.');
+  await expect(notes.getByTestId('notes-pending-chip')).toHaveText('Εκκρεμή backup για επανασυγχρονισμό: 1');
+  await expect(notes.getByTestId('notes-pending')).toHaveText('1');
+  await expect(notes.getByTestId('notes-folder')).toHaveText('Δεν έχει οριστεί φάκελος backup');
+  expect((await stored(page)).find(({ id }) => id === 'a')?.title).toBe('Νέος τίτλος');
+  await notes.getByTestId('notes-resync').click();
+  await expect(notes.getByTestId('notes-status')).toContainText('Ο επανασυγχρονισμός απέτυχε.');
+
+  await setFolderUsable(page, true);
+  await notes.getByTestId('notes-resync').click();
+  await expect(notes.getByTestId('notes-status')).toHaveText('Ο επανασυγχρονισμός ολοκληρώθηκε.');
+  await expect(notes.getByTestId('notes-pending-chip')).toHaveCount(0);
+  expect((await backups(page))[1][0].title).toBe('Νέος τίτλος');
+  await notes.getByTestId('notes-resync').click();
+  await expect(notes.getByTestId('notes-status')).toHaveText('Δεν υπάρχουν εκκρεμή backup για sync.');
+});
+
+test('an import puts the notes of the file in place of all, and a broken file changes nothing', async ({ page }) => {
+  const imported = [{ ...NOTES[0], title: 'Από το backup', body: 'κείμενο', updatedAtEpochMs: AT + 1 }];
+  const file = JSON.stringify({ schemaVersion: 1, exportedAtEpochMs: AT, notes: imported });
+  await start(page, NOTES, '/notes', { backup: file });
+  const notes = page.locator('app-notes');
+  // The same note is open before and after.
+  await notes.getByTestId('notes-title').locator(FIELD).fill('Πριν');
+  await notes.getByTestId('notes-import').click();
+  await expect(notes.getByTestId('notes-status')).toHaveText('Η επαναφορά backup ολοκληρώθηκε.');
+  await expect(notes.getByTestId('notes-title').locator(FIELD)).toHaveValue('Από το backup');
+  await expect(notes.getByTestId('notes-row')).toHaveCount(1);
+  expect(await stored(page)).toEqual(imported);
+  // What was there before, with the text just typed, is in the folder too.
+  const [before, after] = await backups(page);
+  expect(before.map(({ title }) => title)).toEqual(['Πριν', '']);
+  expect(after).toEqual(imported);
+});
+
+test('a file that is not a backup is refused whole', async ({ page }) => {
+  await start(page, NOTES, '/notes', { backup: '{ "schemaVersion": 1 }' });
+  const notes = page.locator('app-notes');
+  await notes.getByTestId('notes-import').click();
+  await expect(notes.getByTestId('notes-status')).toHaveText('Μη έγκυρο backup αρχείο.');
+  expect(await stored(page)).toEqual(NOTES);
+  expect(await backups(page)).toEqual([]);
 });

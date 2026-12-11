@@ -1,0 +1,95 @@
+// «Φάκελος backup & sync» (`BackupSyncCard` in `NotesScreen.kt`), 1 dp as 1 CSS px.
+:host {
+  display: block;
+}
+
+.folder {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--lbm-surface-variant);
+
+  ion-icon {
+    flex: none;
+    color: var(--lbm-brown);
+    font-size: 24px;
+  }
+}
+
+.folder__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// `AccessDot`.
+.folder__dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--lbm-accent-crimson-content);
+}
+
+.folder__dot--ready {
+  background: var(--lbm-accent-green-content);
+}
+
+.sync {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 0;
+  color: var(--lbm-text-secondary);
+
+  ion-icon {
+    flex: none;
+    font-size: 18px;
+  }
+
+  // Compose trims a text above and below.
+  span {
+    margin-block: calc(-1 * var(--lbm-trim));
+  }
+}
+
+.sync--failed {
+  color: var(--lbm-accent-crimson-content);
+}
+
+.pending {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--lbm-accent-gold-container);
+  color: var(--lbm-accent-gold-content);
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.files__title {
+  margin: calc(14px - var(--lbm-trim)) 0 calc(8px - var(--lbm-trim));
+  color: var(--lbm-text-secondary);
+  font-weight: 600;
+}
+
+.files {
+  display: flex;
+  gap: 8px;
+
+  // Half the width each: both labels fit a narrower phone too, where the native 24 dp cut them.
+  .button {
+    padding-inline: 12px;
+  }
+}

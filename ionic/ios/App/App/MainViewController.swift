@@ -3,7 +3,8 @@ import UIKit
 
 /// The bridge view controller with the app's own plugins registered (Capacitor's way for local
 /// plugins): the native ison of gate subtask 02 (ClickUp 1amndjntq96), the recorder and the recordings
-/// folder for the manager and the in-app player (1amndjntq9a), whether the device can vibrate and the 8 Ήχοι touch tones (1amndjntq9b).
+/// folder for the manager and the in-app player (1amndjntq9a), whether the device can vibrate and the 8 Ήχοι touch tones (1amndjntq9b),
+/// and the notes' backup folder (1amndjntq9e).
 class MainViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(IsonPlayerPlugin())
@@ -17,5 +18,6 @@ class MainViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(BackgroundIsonPlugin())
         bridge?.registerPluginInstance(AppShortcutsPlugin())
         bridge?.registerPluginInstance(PracticeReminderPlugin())
+        bridge?.registerPluginInstance(NotesBackupPlugin())
     }
 }

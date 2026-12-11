@@ -5,10 +5,19 @@ import { type Note, type NoteSaveRequest, noteToStore } from '../logic/notes/not
 import type { SqlQuery } from '../logic/recordings/recordings-index';
 import { AppDatabases, NOTES_SCHEMA } from '../storage/app-databases';
 
+import { type BackupResult, NotesBackup } from './notes-backup';
+
 /** The table the notes live in, replaceable in tests. */
 export interface NotesTable {
   query(query: SqlQuery): Promise<Record<string, unknown>[]>;
   run(query: SqlQuery): Promise<void>;
+  /** All of [queries] or none, in one transaction. */
+  runAll(queries: readonly SqlQuery[]): Promise<void>;
+}
+
+/** A change that is in the database. Its snapshot goes to the backup folder on its own time, and never fails it. */
+export interface StoredChange {
+  readonly backup: Promise<BackupResult>;
 }
 
 /** The native `NotesDao` statements. */
@@ -18,6 +27,7 @@ export const UPSERT_NOTE =
   `INSERT OR REPLACE INTO notes (${NOTES_SCHEMA.columns.join(', ')}) ` +
   `VALUES (${NOTES_SCHEMA.columns.map(() => '?').join(', ')})`;
 export const DELETE_NOTE = 'DELETE FROM notes WHERE id = ?';
+export const DELETE_ALL_NOTES = 'DELETE FROM notes';
 
 /**
  * The user's notes, from the native `NotesRepository` and `NotesDao` (ClickUp 1amndjntq9e).
@@ -27,16 +37,22 @@ export const DELETE_NOTE = 'DELETE FROM notes WHERE id = ?';
  * whose [load] waits its turn, never opens an older one (the native `lastExitFlush`).
  *
  * A change that reached the database has succeeded, also when the list cannot be read after it: the last list is then
- * sent with the change made in it.
+ * sent with the change made in it. Every change is followed by a snapshot of that list in the backup folder
+ * ([NotesBackup]); the next change does not wait for it, as a folder in the cloud can be slow.
  */
 @Injectable({ providedIn: 'root' })
 export class AppNotes {
   private readonly databases = inject(AppDatabases);
+  private readonly backup = inject(NotesBackup);
   private table: NotesTable = {
     query: async ({ statement, values }) =>
       (await (await this.databases.connection(NOTES_SCHEMA)).query(statement, values)).values ?? [],
     run: async ({ statement, values }) => {
       await (await this.databases.connection(NOTES_SCHEMA)).run(statement, values);
+    },
+    runAll: async (queries) => {
+      const set = queries.map(({ statement, values }) => ({ statement, values: [...values] }));
+      await (await this.databases.connection(NOTES_SCHEMA)).executeSet(set, true);
     },
   };
   private now = (): number => Date.now();
@@ -58,31 +74,55 @@ export class AppNotes {
   }
 
   /** A new, empty note; its id is what the editor opens next. */
-  create(): Promise<string> {
+  create(): Promise<StoredChange & { noteId: string }> {
     return this.inTurn(async () => {
-      const id = crypto.randomUUID();
-      await this.upsert(noteToStore({ noteId: id, title: '', body: '' }, null, this.now()));
-      return id;
+      const noteId = crypto.randomUUID();
+      await this.upsert(noteToStore({ noteId, title: '', body: '' }, null, this.now()));
+      return { noteId, ...this.backedUp() };
     });
   }
 
-  save(request: NoteSaveRequest): Promise<void> {
+  save(request: NoteSaveRequest): Promise<StoredChange> {
     return this.inTurn(async () => {
       const [existing] = await this.table.query({ statement: NOTE_BY_ID, values: [request.noteId] });
       await this.upsert(noteToStore(request, existing ? noteOfRow(existing) : null, this.now()));
+      return this.backedUp();
     });
   }
 
-  delete(noteId: string): Promise<void> {
+  delete(noteId: string): Promise<StoredChange> {
     return this.inTurn(async () => {
       await this.table.run({ statement: DELETE_NOTE, values: [noteId] });
       await this.sendAfter((notes) => notes.filter(({ id }) => id !== noteId));
+      return this.backedUp();
     });
   }
 
+  /** [notes] in place of every note there is, or, when that fails, the notes there were. */
+  replaceAll(notes: readonly Note[]): Promise<StoredChange> {
+    return this.inTurn(async () => {
+      await this.table.runAll([{ statement: DELETE_ALL_NOTES, values: [] }, ...notes.map(upsertOf)]);
+      await this.sendAfter(() => notes);
+      return this.backedUp();
+    });
+  }
+
+  /** «Εξαγωγή τώρα»: a snapshot without a change. */
+  export(): Promise<StoredChange> {
+    return this.inTurn(async () => {
+      this.send(await this.all());
+      return this.backedUp();
+    });
+  }
+
+  /** The snapshot of the list as it is after the change just made; in an object, so nobody waits for it unasked. */
+  private backedUp(): StoredChange {
+    // Without any list there is nothing true to write: the next change that reads one is backed up whole.
+    return { backup: this.sent === null ? Promise.resolve('failed') : this.backup.backUp(this.sent) };
+  }
+
   private async upsert(note: Note): Promise<void> {
-    const values = NOTES_SCHEMA.columns.map((column) => note[column as keyof Note]);
-    await this.table.run({ statement: UPSERT_NOTE, values });
+    await this.table.run(upsertOf(note));
     await this.sendAfter((notes) => [note, ...notes.filter(({ id }) => id !== note.id)]);
   }
 
@@ -114,6 +154,10 @@ export class AppNotes {
     this.last = run;
     return run;
   }
+}
+
+function upsertOf(note: Note): SqlQuery {
+  return { statement: UPSERT_NOTE, values: NOTES_SCHEMA.columns.map((column) => note[column as keyof Note]) };
 }
 
 function noteOfRow(row: Record<string, unknown>): Note {
