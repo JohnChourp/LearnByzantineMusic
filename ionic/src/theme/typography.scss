@@ -59,3 +59,8 @@
   @include type(12, 16, 400);
   letter-spacing: 0.025rem; // 0.4 sp
 }
+
+.lbm-label-small {
+  @include type(11, 16, 500);
+  letter-spacing: 0.03125rem; // 0.5 sp
+}

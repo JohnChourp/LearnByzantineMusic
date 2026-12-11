@@ -1,0 +1,41 @@
+<div class="list-header lesson-appear" style="--appear-delay: 260ms">
+  <ion-icon name="md-description" aria-hidden="true"></ion-icon>
+  <h2 class="lbm-title-medium trim">{{ 'notes_list_title' | transloco }}</h2>
+  <span class="lbm-label-medium list-header__count" data-testid="notes-count">{{ notes().length }}</span>
+</div>
+
+@for (row of rows(); track row.id) {
+  <button
+    type="button"
+    class="note ion-activatable"
+    data-testid="notes-row"
+    [attr.aria-current]="row.id === openNoteId()"
+    (click)="opened.emit(row.id)"
+  >
+    <ion-ripple-effect></ion-ripple-effect>
+    <span class="note__text">
+      <span class="lbm-title-small note__title">{{ row.title ?? ('notes_untitled_note' | transloco) }}</span>
+      <span class="lbm-body-small note__body">{{ row.body ?? ('notes_body_placeholder_short' | transloco) }}</span>
+      <span class="lbm-label-small note__updated">
+        {{ 'notes_updated_at_template' | transloco: { args: [row.updated] } }}
+      </span>
+    </span>
+  </button>
+} @empty {
+  @if (loaded()) {
+    <div class="empty" data-testid="notes-empty">
+      <span class="empty__badge">
+        <ion-icon [name]="searching() ? 'md-search' : 'md-add'" aria-hidden="true"></ion-icon>
+      </span>
+      <p class="lbm-title-small empty__title">
+        {{ (searching() ? 'notes_list_no_results' : 'notes_list_empty_title') | transloco }}
+      </p>
+      @if (!searching()) {
+        <p class="lbm-body-medium trim empty__text">{{ 'notes_list_empty' | transloco }}</p>
+      }
+    </div>
+  }
+}
+<ion-infinite-scroll [disabled]="!hasMore()" (ionInfinite)="drawMore($event)">
+  <ion-infinite-scroll-content></ion-infinite-scroll-content>
+</ion-infinite-scroll>

@@ -1,0 +1,55 @@
+// The delete's question, Material 3's `AlertDialog` with an icon (its window in `overlays.scss`): 24 dp around, the
+// icon and the title in the middle, 16 dp apart, and the text 24 dp above the buttons.
+.dialog {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+}
+
+.dialog__icon {
+  align-self: center;
+  margin-bottom: 16px;
+  color: var(--lbm-accent-crimson-content);
+  font-size: 24px;
+}
+
+.dialog__title {
+  margin: 0 0 16px;
+  color: var(--lbm-text-primary);
+  text-align: center;
+}
+
+.dialog__text {
+  margin: 0;
+  color: var(--lbm-text-secondary);
+}
+
+.dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px 8px;
+  margin-top: 24px;
+}
+
+// Drawn 40 dp tall, 48 dp to touch: the transparent border is the reach, so the ripple stays the size it is drawn.
+.dialog__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 58px;
+  min-height: 48px;
+  padding: 0 12px;
+  border: solid transparent;
+  border-width: 4px 0;
+  border-radius: 20px / 24px;
+  background: none;
+  color: var(--lbm-brown);
+  font-family: inherit;
+  font-weight: 500;
+  letter-spacing: 0.03125rem;
+}
+
+.dialog__action--delete {
+  color: var(--lbm-accent-crimson-content);
+}

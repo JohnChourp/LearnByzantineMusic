@@ -1,6 +1,7 @@
 import { inject, provideAppInitializer } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { RouteReuseStrategy, provideRouter, withComponentInputBinding } from '@angular/router';
+import { Capacitor } from '@capacitor/core';
 import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular';
 
 import { AppComponent } from './app/app.component';
@@ -16,7 +17,13 @@ bootstrapApplication(AppComponent, {
   providers: [
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
     // Material look on Android and on the iPhone alike (decision 9 of subtask 00: same look as the native app).
-    provideIonicAngular({ mode: 'md' }),
+    provideIonicAngular({
+      mode: 'md',
+      // The iPhone's keyboard with the bar above it is 386 px, not the 290 Ionic counts on, and hid the field being
+      // written in (1amndjntq9e); the rest is room for a message that pushes the field down. Android needs none of
+      // it: there the page gets shorter by itself.
+      ...(Capacitor.getPlatform() === 'ios' ? { keyboardHeight: 420 } : {}),
+    }),
     provideRouter(routes, withComponentInputBinding()),
     provideAppTransloco(),
     provideAppInitializer(() => {

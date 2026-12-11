@@ -1,0 +1,141 @@
+// The notes page's list (`SectionHeader`, `NoteRow`, `NotesEmptyState`), 12 dp between its items as the page's column.
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+// A bare text of the native typography, which Compose trims above and below.
+.trim {
+  display: block;
+  margin-block: calc(-1 * var(--lbm-trim));
+}
+
+// `SectionHeader`: the brown icon, the title and how many, in a round chip.
+.list-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  ion-icon {
+    flex: none;
+    color: var(--lbm-brown);
+    font-size: 24px;
+  }
+
+  h2 {
+    flex: 1;
+    color: var(--lbm-text-primary);
+  }
+}
+
+.list-header__count {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--lbm-primary-container);
+  color: var(--lbm-brown);
+  font-weight: 700;
+}
+
+// `NoteRow`: the open note on the light brown, with a 4 × 56 dp bar at its start.
+.note {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: var(--lbm-surface);
+  color: var(--lbm-text-primary);
+  font-family: inherit;
+  text-align: start;
+  transition: background-color 0.3s;
+
+  &::before {
+    content: '';
+    flex: none;
+    width: 4px;
+    height: 0;
+    background: var(--lbm-brown);
+  }
+
+  &[aria-current='true'] {
+    background: var(--lbm-primary-container);
+
+    &::before {
+      height: 56px;
+    }
+  }
+}
+
+.note__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 14px;
+}
+
+.note__title {
+  // The accent of a first capital stands before its letter: room for it inside the cut.
+  margin-inline-start: -4px;
+  padding-inline-start: 4px;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Two lines, with the note's own line breaks.
+.note__body {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--lbm-text-secondary);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.note__updated {
+  margin-top: 2px;
+  color: var(--lbm-brown);
+}
+
+// `NotesEmptyState`.
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 0;
+  text-align: center;
+}
+
+.empty__badge {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  background: var(--lbm-primary-container);
+  color: var(--lbm-brown);
+  font-size: 30px;
+}
+
+.empty__title {
+  color: var(--lbm-text-primary);
+  font-weight: 600;
+}
+
+.empty__text {
+  margin-top: calc(4px - var(--lbm-trim));
+  color: var(--lbm-text-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .note {
+    transition: none;
+  }
+}
