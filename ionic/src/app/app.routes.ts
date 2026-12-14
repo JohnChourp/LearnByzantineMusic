@@ -53,6 +53,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/eight-modes/eight-modes.page').then((m) => m.EightModesPage),
   },
   {
+    // «Ρυθμίσεις Εφαρμογής» (ClickUp 1amndjntq9f).
+    path: 'settings',
+    loadComponent: () => import('./pages/settings/settings.page').then((m) => m.SettingsPage),
+  },
+  {
     // «Μάντεψε τον ήχο» (ClickUp 1amndjntq9c).
     path: 'ear-trainer',
     loadComponent: () => import('./pages/ear-trainer/ear-trainer.page').then((m) => m.EarTrainerPage),

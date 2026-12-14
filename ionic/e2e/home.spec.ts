@@ -36,16 +36,16 @@ test('the home shows the tone of the week, the day’s practice and where the pa
   await expect(page.locator('.home-footer')).toHaveText(/^poweredby JohnChourp v\.\d+\.\d+\.\d+$/);
 });
 
-test('a screen of a later subtask looks as native, says «Σύντομα» only when pressed, and counts nothing done', async ({
-  page,
-}) => {
-  // Every lesson and practice tool has its page now; the settings come in a later subtask. The tile carries no label the native
-  // one lacks (owner's decision, 2026-12-06).
+test('«Ρυθμίσεις» opens the settings page, and counts nothing done', async ({ page }) => {
+  // The last tile that said «Σύντομα» (ClickUp 1amndjntq9f). The tile carries no label the native one lacks (owner's
+  // decision, 2026-12-06).
   await openHome(page);
   await expect(page.getByTestId('home-tile-settings')).not.toContainText('Σύντομα');
   await page.getByTestId('home-tile-settings').click();
-  await expect(page.locator('ion-toast')).toContainText('Σύντομα');
+  await expect(page.getByTestId('settings-font')).toBeVisible();
+  await expect(page.locator('ion-toast')).toHaveCount(0);
   expect(await page.evaluate((key) => localStorage.getItem(key), `${PREFIX}learning_completed_step_ids`)).toBeNull();
+  await page.goBack();
   await expect(page.getByTestId('home-path-step')).toHaveText('Βήμα 1 από 9');
 });
 

@@ -12,8 +12,7 @@ export interface HomeTile {
   /** The native tile's Material icon, by its `ion-icon` name (`theme/material-icons.ts`). */
   readonly icon: string;
   readonly accent: TileAccent;
-  /** Null: its screen comes in a later subtask, and the tile says «σύντομα». */
-  readonly route: string | null;
+  readonly route: string;
 }
 
 export interface HomeSection {
@@ -103,18 +102,11 @@ export const HOME_SECTIONS: readonly HomeSection[] = [
   },
   {
     title: 'settings_button',
-    tiles: [tool('settings', 'settings_button', 'home_tile_settings_sub', 'md-settings', 'brown')],
+    tiles: [tool('settings', 'settings_button', 'home_tile_settings_sub', 'md-settings', 'brown', '/settings')],
   },
 ];
 
-function tool(
-  id: string,
-  title: string,
-  subtitle: string,
-  icon: string,
-  accent: TileAccent,
-  route: string | null = null,
-): HomeTile {
+function tool(id: string, title: string, subtitle: string, icon: string, accent: TileAccent, route: string): HomeTile {
   return { id, title, subtitle, icon, accent, route };
 }
 

@@ -1,0 +1,312 @@
+// «Ρυθμίσεις Εφαρμογής» (`SettingsScreen.kt`), 1 dp as 1 CSS px. The page, its hero and its cards are the lesson
+// pages' (`src/theme/lesson-parts.scss`).
+
+// The native column: the hero, then 14 dp between cards, everything 16 dp in.
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 2px 16px calc(8px + var(--ion-safe-area-bottom, 0px));
+}
+
+.lesson-text {
+  margin: 0;
+}
+
+.current {
+  margin: 6px 0 0;
+  color: var(--lbm-text-primary);
+  font-weight: 600;
+}
+
+// ---- «Μέγεθος γραμμάτων» -----------------------------------------------------------------------------------------
+
+.percent {
+  display: block;
+  margin-top: 14px;
+  color: var(--lbm-brown);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 48px;
+  text-align: center;
+}
+
+.slider {
+  --bar-background: var(--lbm-outline);
+  margin-top: 6px;
+}
+
+// The stop labels: the first at the start, the last at the end, the selected one bold and brown.
+.stops {
+  display: flex;
+  color: var(--lbm-text-secondary);
+
+  span {
+    flex: 1;
+    text-align: center;
+  }
+
+  span:first-child {
+    text-align: start;
+  }
+
+  span:last-child {
+    text-align: end;
+  }
+}
+
+.stops__selected {
+  color: var(--lbm-brown);
+  font-weight: 700;
+}
+
+.ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  color: var(--lbm-text-secondary);
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--lbm-outline);
+  border-radius: 14px;
+  background: var(--lbm-surface-variant);
+}
+
+.preview__label {
+  color: var(--lbm-text-secondary);
+  font-weight: 600;
+}
+
+.preview__sample {
+  color: var(--lbm-text-primary);
+  font-weight: 600;
+  transition:
+    font-size 240ms cubic-bezier(0.4, 0, 0.2, 1),
+    line-height 240ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hint {
+  margin-top: 12px;
+}
+
+// «Εφαρμογή», and the green «Εφαρμόστηκε» in its place once applied: full width, 52 dp, 14 dp corners.
+.apply,
+.applied {
+  display: flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 16px;
+  padding: 0 16px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: var(--lbm-sp-16, 1rem);
+  font-weight: 600;
+
+  ion-icon {
+    flex: none;
+    font-size: 20px;
+  }
+}
+
+.apply {
+  background: var(--lbm-brown);
+  color: #fff;
+}
+
+.applied {
+  background: var(--lbm-accent-green-container);
+  color: var(--lbm-accent-green-content);
+}
+
+// ---- «Θέμα» ------------------------------------------------------------------------------------------------------
+
+.themes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.theme {
+  display: flex;
+  position: relative;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 12px;
+  background: var(--lbm-surface);
+  color: var(--lbm-text-primary);
+  font-family: inherit;
+  text-align: start;
+}
+
+.theme--selected {
+  background: var(--lbm-primary-container);
+  color: var(--lbm-brown);
+  font-weight: 600;
+}
+
+// Material 3's `RadioButton` with no click of its own, so no touch target: a 20 dp ring, 2 dp, a 10 dp dot when on.
+.radio {
+  flex: none;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  margin: 2px;
+  border: 2px solid var(--lbm-text-secondary);
+  border-radius: 50%;
+}
+
+.radio--on {
+  border-color: var(--lbm-brown);
+  background: radial-gradient(circle, var(--lbm-brown) 5px, transparent 5.5px);
+}
+
+// ---- «Γλώσσα» ----------------------------------------------------------------------------------------------------
+
+.languages {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.language {
+  display: flex;
+  position: relative;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 60px;
+  padding: 12px 14px;
+  overflow: hidden;
+  border: 1px solid var(--lbm-outline);
+  border-radius: 16px;
+  background: var(--lbm-surface);
+  font-family: inherit;
+  text-align: start;
+  transition:
+    background-color 220ms,
+    border-color 220ms;
+}
+
+.language--selected {
+  border-color: var(--lbm-brown);
+  background: var(--lbm-primary-container);
+}
+
+.language__badge {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--lbm-primary-container);
+  color: var(--lbm-brown);
+  font-weight: 700;
+
+  .language--selected & {
+    background: var(--lbm-brown);
+    color: #fff;
+  }
+}
+
+.language__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.language__name {
+  color: var(--lbm-text-primary);
+  font-weight: 600;
+}
+
+.language__current {
+  color: var(--lbm-brown);
+  font-weight: 600;
+}
+
+// The 24 dp selection ring, filled brown with a white check when selected.
+.check {
+  display: flex;
+  flex: none;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--lbm-outline);
+  border-radius: 50%;
+  color: #fff;
+  font-size: 16px;
+}
+
+.check--on {
+  border-color: var(--lbm-brown);
+  background: var(--lbm-brown);
+}
+
+// ---- «Φωνή» ------------------------------------------------------------------------------------------------------
+
+.voice-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+}
+
+.find,
+.reset {
+  display: flex;
+  position: relative;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  overflow: hidden;
+  border: 0;
+  font-family: inherit;
+  font-size: var(--lbm-sp-14, 0.875rem);
+  font-weight: 600;
+}
+
+.find {
+  padding: 0 24px;
+  border-radius: 14px;
+  background: var(--lbm-brown);
+  color: #fff;
+
+  ion-icon {
+    font-size: 20px;
+  }
+}
+
+// Material 3's `TextButton`, brown; disabled through its colours (ClickUp `869f5x281`).
+.reset {
+  padding: 0 12px;
+  border-radius: 20px;
+  background: none;
+  color: var(--lbm-brown);
+
+  &:disabled {
+    color: color-mix(in srgb, var(--lbm-text-primary) 38%, transparent);
+  }
+}
