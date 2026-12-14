@@ -1,12 +1,12 @@
 /**
  * Each lesson's title and page, by its home-tile id (the ids of `LEARNING_PATH_STEP_IDS`), ported from the native
  * `LessonScreens` (ClickUp 1amndjntq9b): the home and the daily session read it here, so they never disagree about
- * which page a lesson is. A null route is a page that a later PR of subtask 07 brings: until then it says «σύντομα».
+ * which page a lesson is.
  */
 export interface LessonScreen {
   /** The string key of its title. */
   readonly title: string;
-  readonly route: string | null;
+  readonly route: string;
 }
 
 /** The «8 Ήχοι» page; the home's tone card opens it on a mode with `?mode=<key>`. */

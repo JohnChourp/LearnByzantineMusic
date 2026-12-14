@@ -16,11 +16,18 @@ import { AppTheme, THEME_MODE_KEY } from '../../settings/app-theme';
 
 import { SettingsPage } from './settings.page';
 
-function memoryStore(initial: Record<string, string>): KeyValueStore & { data: Record<string, string> } {
+/** [read] holds every read until it settles: a slow first read of Preferences. */
+function memoryStore(
+  initial: Record<string, string>,
+  read: Promise<void> = Promise.resolve(),
+): KeyValueStore & { data: Record<string, string> } {
   const data = { ...initial };
   return {
     data,
-    get: ({ key }) => Promise.resolve({ value: key in data ? data[key] : null }),
+    get: async ({ key }) => {
+      await read;
+      return { value: key in data ? data[key] : null };
+    },
     set: ({ key, value }) => {
       data[key] = value;
       return Promise.resolve();
@@ -37,7 +44,7 @@ describe('SettingsPage (native SettingsActivity, SettingsScreen)', () => {
   let events: string[];
   let background: { playing: ReturnType<typeof signal<BackgroundIsonRequest | null>>; stop: ReturnType<typeof vi.fn> };
 
-  async function open(stored: Record<string, string> = {}, lang = 'el'): Promise<void> {
+  async function open(stored: Record<string, string> = {}, lang = 'el', read?: Promise<void>): Promise<void> {
     events = [];
     confirm = vi.fn(() => Promise.resolve());
     background = {
@@ -66,7 +73,7 @@ describe('SettingsPage (native SettingsActivity, SettingsScreen)', () => {
     const transloco = TestBed.inject(TranslocoService);
     await firstValueFrom(transloco.load(lang));
     transloco.setActiveLang(lang);
-    const store = memoryStore(stored);
+    const store = memoryStore(stored, read);
     data = store.data;
     TestBed.inject(AppFontScale).useStore(store);
     TestBed.inject(AppTheme).useStore(store);
@@ -145,6 +152,20 @@ describe('SettingsPage (native SettingsActivity, SettingsScreen)', () => {
       expect(document.documentElement.classList.contains('lbm-theme-high-contrast')).toBe(true);
       expect(el('settings-theme-high_contrast')!.getAttribute('aria-checked')).toBe('true');
     });
+
+    it('keeps a choice made before the saved values are read', async () => {
+      let release!: () => void;
+      await open({ [THEME_MODE_KEY]: 'light', [FONT_STEP_KEY]: '80' }, 'el', new Promise((done) => (release = done)));
+      await page.selectTheme('dark');
+      page.selectStep(0);
+      release();
+      await fixture.whenStable();
+      await new Promise((done) => setTimeout(done));
+      expect(page.themeMode()).toBe('dark');
+      expect(data[THEME_MODE_KEY]).toBe('dark');
+      expect(page.selectedStep()).toBe(20);
+      expect(page.appliedStep()).toBe(80);
+    });
   });
 
   describe('language', () => {
@@ -159,6 +180,19 @@ describe('SettingsPage (native SettingsActivity, SettingsScreen)', () => {
       await click('settings-language-en');
       expect(confirm).toHaveBeenCalledWith('en', false);
       expect(data[LANGUAGE_CODE_KEY]).toBe('el');
+    });
+
+    it('asks once for a double tap', async () => {
+      await open({ [LANGUAGE_CODE_KEY]: 'el' });
+      let shown!: () => void;
+      confirm.mockImplementation(() => new Promise<void>((done) => (shown = done)));
+      el('settings-language-en')!.click();
+      el('settings-language-en')!.click();
+      expect(confirm).toHaveBeenCalledTimes(1);
+      shown();
+      await fixture.whenStable();
+      el('settings-language-en')!.click();
+      expect(confirm).toHaveBeenCalledTimes(2);
     });
   });
 
@@ -211,6 +245,32 @@ describe('SettingsPage (native SettingsActivity, SettingsScreen)', () => {
       page.ionViewWillLeave();
       expect(events.at(-1)).toBe('mic stop');
       expect(page.voiceOpen()).toBe(false);
+    });
+
+    it('lets the microphone go while the app is out of sight, and takes it again when back (native onStop, onStart)', async () => {
+      let state: DocumentVisibilityState = 'visible';
+      vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => state);
+      const turn = (to: DocumentVisibilityState): void => {
+        state = to;
+        document.dispatchEvent(new Event('visibilitychange'));
+      };
+      await open();
+      turn('hidden');
+      turn('visible');
+      expect(events).toEqual([]);
+
+      page.findVoice();
+      page.listen(true);
+      turn('hidden');
+      expect(events).toEqual(['background stop', 'mic start', 'mic stop']);
+      turn('visible');
+      expect(events.at(-1)).toBe('mic start');
+
+      page.closeVoice();
+      fixture.destroy();
+      turn('hidden');
+      turn('visible');
+      expect(events.at(-1)).toBe('mic stop');
     });
   });
 });

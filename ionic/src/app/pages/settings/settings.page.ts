@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, type OnDestroy, computed, inject, signal } from '@angular/core';
 import { IonContent, IonIcon, IonModal, IonRange, IonRippleEffect } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 
@@ -51,7 +51,8 @@ export const LANGUAGE_OPTIONS: readonly { code: LanguageCode; name: string; badg
  * A language still asks first, in that language, and starts the app again from the home ([LanguageFlow]).
  *
  * «Φωνή»: «Βρες τη φωνή σου» is always here. This page owns the microphone it listens with, asked for only on
- * «Ξεκίνα» and released when the test closes or the page goes. A background ison stops when the test starts
+ * «Ξεκίνα» and released when the test closes or the page goes, and while the app is out of sight (native onStop), to be
+ * taken again when it is back (onStart). A background ison stops when the test starts
  * listening, so it measures only the singer, and the test then counts as offered: «8 Ήχοι» does not offer it again.
  */
 @Component({
@@ -72,7 +73,7 @@ export const LANGUAGE_OPTIONS: readonly { code: LanguageCode; name: string; badg
   templateUrl: './settings.page.html',
   styleUrls: ['./settings.page.scss'],
 })
-export class SettingsPage {
+export class SettingsPage implements OnDestroy {
   private readonly document = inject(DOCUMENT);
   private readonly fonts = inject(AppFontScale);
   private readonly theme = inject(AppTheme);
@@ -109,10 +110,24 @@ export class SettingsPage {
   readonly micDenied = this.mirror.denied;
   readonly isonWillStop = computed(() => this.background.playing() !== null);
   private voiceListening = false;
+  /** A language question on its way: a second tap must not stack another. */
+  private askingLanguage = false;
+  /** What the user changed before the saved values were read: the read must not undo it. */
+  private readonly changedBeforeLoad = new Set<'selected' | 'applied' | 'theme' | 'shift'>();
+
+  /** Out of sight the capture stops, as natively on onStop; back in sight it starts again if the test still listens. */
+  private readonly visibilityChanged = (): void => {
+    if (this.voiceListening) this.applyMicrophone();
+  };
 
   constructor() {
     registerMaterialIcons();
+    this.document.addEventListener('visibilitychange', this.visibilityChanged);
     void this.load();
+  }
+
+  ngOnDestroy(): void {
+    this.document.removeEventListener('visibilitychange', this.visibilityChanged);
   }
 
   private async load(): Promise<void> {
@@ -122,16 +137,17 @@ export class SettingsPage {
       this.language.savedLanguageCode(),
       this.prefs.globalShift(),
     ]);
-    this.appliedStep.set(step);
-    this.selectedStep.set(step);
-    this.themeMode.set(mode);
+    if (!this.changedBeforeLoad.has('applied')) this.appliedStep.set(step);
+    if (!this.changedBeforeLoad.has('selected')) this.selectedStep.set(step);
+    if (!this.changedBeforeLoad.has('theme')) this.themeMode.set(mode);
     this.languageCode.set(code);
-    this.globalShift.set(shift);
+    if (!this.changedBeforeLoad.has('shift')) this.globalShift.set(shift);
   }
 
   /** The slider moves the preview only; the app changes on «Εφαρμογή». */
   selectStep(index: unknown): void {
     if (typeof index !== 'number') return;
+    this.changedBeforeLoad.add('selected');
     this.selectedStep.set(normalizeFontStep(FONT_STEPS[Math.round(index)] ?? this.selectedStep()));
   }
 
@@ -142,6 +158,7 @@ export class SettingsPage {
   async applyStep(): Promise<void> {
     const step = this.selectedStep();
     if (step === this.appliedStep()) return;
+    this.changedBeforeLoad.add('applied');
     this.fonts.apply(step);
     this.appliedStep.set(step);
     await this.fonts.save(step);
@@ -149,15 +166,21 @@ export class SettingsPage {
 
   async selectTheme(mode: AppThemeMode): Promise<void> {
     if (mode === this.themeMode()) return;
+    this.changedBeforeLoad.add('theme');
     this.theme.apply(mode);
     this.themeMode.set(mode);
     await this.theme.save(mode);
   }
 
   /** The current language is a no-op, as natively; another asks first, in its own words. */
-  selectLanguage(code: LanguageCode): void {
-    if (code === this.languageCode()) return;
-    void this.languageFlow.confirm(code, false);
+  async selectLanguage(code: LanguageCode): Promise<void> {
+    if (code === this.languageCode() || this.askingLanguage) return;
+    this.askingLanguage = true;
+    try {
+      await this.languageFlow.confirm(code, false);
+    } finally {
+      this.askingLanguage = false;
+    }
   }
 
   findVoice(): void {
@@ -176,14 +199,18 @@ export class SettingsPage {
     if (on) {
       this.background.stop();
       this.mirror.denied.set(false);
-      void this.mirror.start();
-    } else {
-      this.mirror.stop();
     }
+    this.applyMicrophone();
+  }
+
+  private applyMicrophone(): void {
+    if (this.voiceListening && this.document.visibilityState !== 'hidden') void this.mirror.start();
+    else this.mirror.stop();
   }
 
   applyGlobalShift(moria: number): void {
     const bounded = clampBaseShift(moria);
+    this.changedBeforeLoad.add('shift');
     this.globalShift.set(bounded);
     void this.prefs.saveGlobalShift(bounded);
   }

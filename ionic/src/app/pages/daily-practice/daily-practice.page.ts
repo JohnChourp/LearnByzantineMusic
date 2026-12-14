@@ -137,14 +137,14 @@ export class DailyPracticePage {
         });
         break;
       case 'Rhythm':
-        await this.nav.navigateForward(lessonScreen('duotrioquatro').route!);
+        await this.nav.navigateForward(lessonScreen('duotrioquatro').route);
         break;
       case 'NextLesson':
         // Opening a lesson counts as having opened it, exactly as its home tile does.
         await this.progress.markCompleted(step.lessonId).catch((error: unknown) => {
           console.error('The learning path could not be saved.', error);
         });
-        await this.nav.navigateForward(lessonScreen(step.lessonId).route!);
+        await this.nav.navigateForward(lessonScreen(step.lessonId).route);
         break;
     }
   }

@@ -6,8 +6,6 @@ import type { Translation } from '@jsverse/transloco';
  */
 export const PORT_STRINGS: Readonly<Record<'el' | 'en', Translation>> = {
   el: {
-    // A screen of a later subtask of ClickUp 1amndjntq93: its tile is shown, and says so (subtask 07).
-    port_coming_soon: 'Σύντομα',
     // «Σημειώσεις»: the native app crashes where the database cannot be read or written (ClickUp 1amndjntq9e).
     port_notes_load_failed: 'Οι σημειώσεις δεν διαβάστηκαν. Κλείσε τη σελίδα και άνοιξέ την ξανά.',
     port_notes_change_failed: 'Η αλλαγή δεν αποθηκεύτηκε. Δοκίμασε ξανά.',
@@ -16,7 +14,6 @@ export const PORT_STRINGS: Readonly<Record<'el' | 'en', Translation>> = {
       'Για να γυρίσεις σελίδα: πάτησε δεξιά ή αριστερά στη σελίδα, ή σύρε την· δουλεύει και πεντάλ Bluetooth. Ένα πάτημα στη μέση κρύβει και δείχνει τις μπάρες. Η οθόνη μένει αναμμένη όσο διαβάζεις και γυρίζει και οριζόντια. Στη μπάρα του ίσου διαλέγεις ήχο, μεταφορά βάσης και «Ίσον σε…»: ισχύουν από εκείνη τη σελίδα, ώσπου να ορίσεις άλλον ήχο σε επόμενη.',
   },
   en: {
-    port_coming_soon: 'Coming soon',
     port_notes_load_failed: 'The notes could not be read. Close the page and open it again.',
     port_notes_change_failed: 'The change was not saved. Try again.',
     port_lectern_how_body_iphone:

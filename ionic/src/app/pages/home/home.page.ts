@@ -5,7 +5,6 @@ import { IonContent, IonIcon, IonRippleEffect, NavController } from '@ionic/angu
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { ANASTASIMATARION_ROUTE } from '../../anastasimatarion/anastasimatarion-route';
-import { ComingSoon } from '../../coming-soon';
 import { LearningProgress } from '../../learning/learning-progress';
 import { EIGHT_MODES_ROUTE } from '../../learning/lesson-screens';
 import { type ToneAnnouncement, toneAnnouncementNow } from '../../logic/calendar/tone-announcement';
@@ -39,7 +38,6 @@ export class HomePage implements OnDestroy {
   private readonly practiceLog = inject(PracticeLogStore);
   private readonly navigation = inject(TheoryNavigation);
   private readonly nav = inject(NavController);
-  private readonly comingSoon = inject(ComingSoon);
 
   readonly sections = HOME_SECTIONS;
   readonly voices = QUANTITY_VOICES;
@@ -107,12 +105,8 @@ export class HomePage implements OnDestroy {
     this.practice.set(practice);
   }
 
-  /** A tile: a path step counts as done once it opens; a screen of a later subtask says «σύντομα». */
+  /** A tile: a path step counts as done once it opens. */
   async open(tile: HomeTile): Promise<void> {
-    if (tile.route === null) {
-      await this.comingSoon.show();
-      return;
-    }
     if (isLearningPathStep(tile.id)) {
       this.marks += 1;
       this.completed.set(await this.progress.markCompleted(tile.id));
