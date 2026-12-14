@@ -1,0 +1,87 @@
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+/** Platform files that no screen shows but the stores check (ClickUp 1amndjntq9f). */
+const ionic = process.cwd();
+const iosApp = resolve(ionic, 'ios/App/App');
+
+describe('iOS privacy manifest', () => {
+  const manifest = readFileSync(resolve(iosApp, 'PrivacyInfo.xcprivacy'), 'utf8');
+  /** Native sources under [dir], in every folder below it. */
+  const sources = (dir: string): string[] =>
+    readdirSync(dir, { recursive: true, encoding: 'utf8' })
+      .filter((name) => /\.(swift|m|h)$/.test(name))
+      .map((name) => readFileSync(resolve(dir, name), 'utf8'));
+  // The app's own code, and the plugins CapApp-SPM links from node_modules: they are built into the app, and only
+  // Capacitor's core ships a manifest of its own.
+  const spm = resolve(ionic, 'ios/App/CapApp-SPM');
+  const plugins = [...readFileSync(resolve(spm, 'Package.swift'), 'utf8').matchAll(/path: "([^"]+)"/g)].map((m) =>
+    resolve(spm, m[1], 'ios'),
+  );
+  const native = [iosApp, ...plugins].flatMap(sources).join('\n');
+
+  // Apple's required-reason API categories, with the calls of each that this app could make.
+  const categories: Record<string, RegExp> = {
+    NSPrivacyAccessedAPICategoryUserDefaults: /\bUserDefaults\b/,
+    NSPrivacyAccessedAPICategoryFileTimestamp:
+      /\b(\w*(creation|modification|Creation|Modification)Date\w*|f?l?stat|getattrlist(bulk)?|getattrlistat)\b/,
+    NSPrivacyAccessedAPICategorySystemBootTime: /\b(systemUptime|mach_absolute_time)\b/,
+    NSPrivacyAccessedAPICategoryDiskSpace: /\b(volumeAvailableCapacity\w*|systemFreeSize|systemSize|statfs)\b/,
+    NSPrivacyAccessedAPICategoryActiveKeyboards: /\bactiveInputModes\b/,
+  };
+
+  it('tracks nothing and collects nothing, as the app makes no network call', () => {
+    expect(manifest).toMatch(/<key>NSPrivacyTracking<\/key>\s*<false\/>/);
+    expect(manifest).toMatch(/<key>NSPrivacyTrackingDomains<\/key>\s*<array\/>/);
+    expect(manifest).toMatch(/<key>NSPrivacyCollectedDataTypes<\/key>\s*<array\/>/);
+  });
+
+  it('declares exactly the API categories the Swift code calls', () => {
+    const used = Object.keys(categories).filter((category) => categories[category].test(native));
+    const declared = Object.keys(categories).filter((category) => manifest.includes(`<string>${category}</string>`));
+    expect(plugins.length).toBeGreaterThan(0);
+    expect(used.length).toBeGreaterThan(0);
+    expect(declared).toEqual(used);
+  });
+
+  it('is copied into the app', () => {
+    const project = readFileSync(resolve(ionic, 'ios/App/App.xcodeproj/project.pbxproj'), 'utf8');
+    expect(project).toContain('/* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile;');
+    const resources = project.slice(project.indexOf('/* Begin PBXResourcesBuildPhase section */'));
+    expect(resources.slice(0, resources.indexOf('/* End PBXResourcesBuildPhase section */'))).toContain(
+      'PrivacyInfo.xcprivacy in Resources',
+    );
+  });
+});
+
+describe('Android launcher icon', () => {
+  const port = resolve(ionic, 'android/app/src/main/res');
+  // SHA-256 of the native app's files (`app/src/main/res`, master ee50e26). Kept as hashes, not read from the native
+  // app, so the check outlives the removal of the Kotlin app (subtask 14).
+  const nativeIcon: Record<string, string> = {
+    'mipmap-anydpi-v26/ic_launcher.xml': 'd5e2ed9356f8f9ef2d28f1a821ff2aa99b361a5ebd0cddbe3e38c4ecff8c2086',
+    'drawable/ic_launcher_foreground.xml': 'ec48bc68545b5c24679a998745bb66602b596150b2d0fac26d77faee4aa7016c',
+    'mipmap-mdpi/ic_launcher.png': 'e896c2ce1747ccc6af4643dbfe659ee9b5ef1c424032223a1e50a823baf50416',
+    'mipmap-hdpi/ic_launcher.png': '81bcfd80c67fd9511b81efdedbe4454e1811d75e20541f695a3f109d5a6ab9c5',
+    'mipmap-xhdpi/ic_launcher.png': '037c97375f24d02b3901e6c618573ad0873adb685af96794df9435724344aaea',
+    'mipmap-xxhdpi/ic_launcher.png': '62dd009cf73bb69d8fbefa83ae63467bca3019558b028bf79588ccbdf0eedb49',
+    'mipmap-xxxhdpi/ic_launcher.png': '8cc446e4883219f8d62a6d474c155ddbd60c57ee423f5dee83c3e2672c4547fe',
+  };
+
+  it('is the native one, file for file', () => {
+    for (const [file, hash] of Object.entries(nativeIcon)) {
+      expect(
+        createHash('sha256')
+          .update(readFileSync(resolve(port, file)))
+          .digest('hex'),
+        file,
+      ).toBe(hash);
+    }
+  });
+
+  it('uses the same icon when the launcher asks for a round one, as the native manifest does', () => {
+    const manifest = readFileSync(resolve(ionic, 'android/app/src/main/AndroidManifest.xml'), 'utf8');
+    expect(manifest).toContain('android:roundIcon="@mipmap/ic_launcher"');
+  });
+});
