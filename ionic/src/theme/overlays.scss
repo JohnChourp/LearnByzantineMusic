@@ -83,6 +83,51 @@ ion-modal.lbm-voice-dialog {
   }
 }
 
+// «Δεδομένα μάθησης»'s dialogs (`LearningDataDialog`, ClickUp 1amndjntq9f): a Compose `AlertDialog` in the app's
+// palette, as «Βρες τη φωνή σου»'s window above, with the bold 24 sp title (`headlineSmall`), the message scrolling
+// inside the dialog when the import's list is long, and two `TextButton`s in sentence case, 40 dp tall, 8 dp apart,
+// 24 dp in from the window's edge: the confirm one bold brown, «Άκυρο» in the secondary text colour.
+ion-alert.lbm-learning-data-dialog {
+  --width: min(320px, 100%);
+  --max-width: min(320px, 100%);
+  --background: var(--lbm-surface);
+  --backdrop-opacity: 0.6;
+
+  .alert-wrapper {
+    border-radius: 20px;
+    box-shadow: none;
+  }
+
+  .alert-head .alert-title {
+    font-size: var(--lbm-sp-24, 1.5rem);
+    font-weight: 700;
+    line-height: var(--lbm-sp-32, 2rem);
+  }
+
+  .alert-button-group {
+    gap: 8px;
+    padding: 0 24px 24px;
+  }
+
+  .alert-button {
+    min-height: 40px;
+    margin: 0;
+    padding: 0 12px;
+    font-size: var(--lbm-sp-14, 0.875rem);
+    letter-spacing: 0.03125rem;
+    text-transform: none;
+  }
+
+  .alert-button.dialog-confirm {
+    color: var(--lbm-brown);
+    font-weight: 700;
+  }
+
+  .alert-button.dialog-dismiss {
+    color: var(--lbm-text-secondary);
+  }
+}
+
 // A Compose `AlertDialog` left to Material 3 (the Melody Trainer's, ClickUp 1amndjntq9c): the same 320 dp window as
 // tall as its content, with Material's 28 dp corners on `surfaceContainerHigh`, no shadow, and the screen dimmed by
 // 60 %. Its content is the page's.

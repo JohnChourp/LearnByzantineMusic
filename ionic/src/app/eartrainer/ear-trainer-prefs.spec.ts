@@ -40,6 +40,8 @@ describe('EarTrainerPrefs (native EarTrainerStore)', () => {
   it('reads and writes the settings file, which backups keep', async () => {
     const calls: string[] = [];
     TestBed.inject(AppPrefStores).usePreferences({
+      remove: () => Promise.resolve(),
+      keys: () => Promise.resolve({ keys: [] }),
       configure: ({ group }) => {
         calls.push(`configure ${group}`);
         return Promise.resolve();

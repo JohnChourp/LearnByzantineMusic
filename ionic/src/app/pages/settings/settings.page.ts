@@ -30,6 +30,8 @@ import { registerMaterialIcons } from '../../theme/material-icons';
 import { VoiceRangeDialogComponent } from '../../voice/voice-range-dialog.component';
 import { RangeValueTextDirective } from '../eight-modes/range-value-text.directive';
 
+import { LearningDataCardComponent } from './learning-data-card.component';
+
 /** One option per theme, and nothing that follows the device (native `THEME_OPTIONS`, operator decision 2026-09-26). */
 export const THEME_OPTIONS: readonly { mode: AppThemeMode; label: string }[] = [
   { mode: 'light', label: 'settings_theme_option_light' },
@@ -45,7 +47,8 @@ export const LANGUAGE_OPTIONS: readonly { code: LanguageCode; name: string; badg
 
 /**
  * «Ρυθμίσεις Εφαρμογής», ported from the native `SettingsActivity` and `SettingsScreen` (ClickUp 1amndjntq9f): the
- * font size, the theme, the language and the voice, in the native order. «Δεδομένα μάθησης» comes in the next PR.
+ * font size, the theme, the language, the voice and «Δεδομένα μάθησης» ([LearningDataCardComponent]), in the native
+ * order.
  *
  * Natively a new font size or theme recreates the screen; here both apply in place, as the rest of the port does.
  * A language still asks first, in that language, and starts the app again from the home ([LanguageFlow]).
@@ -68,6 +71,7 @@ export const LANGUAGE_OPTIONS: readonly { code: LanguageCode; name: string; badg
     LessonHeroComponent,
     RangeValueTextDirective,
     VoiceRangeDialogComponent,
+    LearningDataCardComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './settings.page.html',
