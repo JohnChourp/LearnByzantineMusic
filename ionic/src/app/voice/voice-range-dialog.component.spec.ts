@@ -68,6 +68,17 @@ describe('VoiceRangeDialogComponent (native VoiceRangeDialog)', () => {
     tap('voice-next');
   }
 
+  it('says on the introduction that a background ison will stop, only when told so (from Settings)', () => {
+    render();
+    const hint = () => (fixture.nativeElement as HTMLElement).querySelector('[data-testid="voice-ison-will-stop"]');
+    expect(hint()).toBeNull();
+    fixture.componentRef.setInput('isonWillStop', true);
+    fixture.detectChanges();
+    expect(hint()!.textContent!.trim()).toBe(TestBed.inject(TranslocoService).translate('voice_test_ison_will_stop'));
+    tap('voice-next');
+    expect(hint()).toBeNull();
+  });
+
   it('opens on the introduction, and asks for the microphone only from «Ξεκίνα» on', () => {
     render();
     expect(text()).toContain('Βρες τη φωνή σου');

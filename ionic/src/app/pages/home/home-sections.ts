@@ -103,7 +103,7 @@ export const HOME_SECTIONS: readonly HomeSection[] = [
   },
   {
     title: 'settings_button',
-    tiles: [tool('settings', 'settings_button', 'home_tile_settings_sub', 'md-settings', 'brown')],
+    tiles: [tool('settings', 'settings_button', 'home_tile_settings_sub', 'md-settings', 'brown', '/settings')],
   },
 ];
 

@@ -1,0 +1,184 @@
+<ion-content class="lesson-page">
+  <app-lesson-hero heading="settings_page_title" subheading="settings_subtitle" icon="md-settings" />
+
+  <div class="column">
+    <!-- «Μέγεθος γραμμάτων»: the slider previews, «Εφαρμογή» applies. -->
+    @let percentText = 'settings_font_size_value' | transloco: { args: [selectedStep()] };
+    <section class="lesson-card lesson-appear" style="--appear-delay: 60ms" data-testid="settings-font">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'settings_font_size_label' | transloco }}</h2>
+      <p class="lbm-body-medium lesson-text">{{ 'settings_font_size_card_intro' | transloco }}</p>
+      <span class="percent" data-testid="settings-font-value">{{ percentText }}</span>
+      <ion-range
+        class="lbm-slider lbm-slider--steps slider"
+        data-testid="settings-font-slider"
+        [min]="0"
+        [max]="fontSteps.length - 1"
+        [step]="1"
+        [snaps]="true"
+        [ticks]="true"
+        [value]="stepIndex(selectedStep())"
+        [attr.aria-label]="'settings_font_size_label' | transloco"
+        [appRangeValueText]="percentText"
+        (ionInput)="selectStep($event.detail.value)"
+        (ionChange)="selectStep($event.detail.value)"
+      />
+      <div class="lbm-body-small stops">
+        @for (step of fontSteps; track step) {
+        <span [class.stops__selected]="step === selectedStep()">{{ step }}</span>
+        }
+      </div>
+      <div class="lbm-label-small ends">
+        <span>{{ 'settings_font_size_smaller' | transloco }}</span>
+        <span>{{ 'settings_font_size_larger' | transloco }}</span>
+      </div>
+      <div class="preview">
+        <span class="lbm-label-small preview__label"
+          >{{ ('settings_font_size_preview_label' | transloco).toUpperCase() }}</span
+        >
+        <span
+          class="preview__sample"
+          data-testid="settings-font-preview"
+          [style.font-size.px]="preview().size"
+          [style.line-height.px]="preview().line"
+          >{{ 'settings_font_size_preview_sample' | transloco }}</span
+        >
+      </div>
+      <p class="lbm-body-small lesson-text hint">{{ 'settings_font_size_hint' | transloco }}</p>
+      @if (isApplied()) {
+      <div class="applied lesson-fade-in" data-testid="settings-font-applied">
+        <ion-icon name="md-check" aria-hidden="true"></ion-icon>
+        <span>{{ 'settings_font_size_applied' | transloco }}</span>
+      </div>
+      } @else {
+      <button
+        type="button"
+        class="apply lesson-fade-in ion-activatable"
+        data-testid="settings-font-apply"
+        (click)="applyStep()"
+      >
+        <ion-ripple-effect></ion-ripple-effect>
+        <ion-icon name="md-check" aria-hidden="true"></ion-icon>
+        <span>{{ 'settings_font_size_apply' | transloco }}</span>
+      </button>
+      }
+    </section>
+
+    <!-- «Θέμα» -->
+    <section
+      class="lesson-card lesson-appear"
+      style="--appear-delay: 100ms"
+      role="radiogroup"
+      data-testid="settings-theme"
+      [attr.aria-label]="'settings_theme_label' | transloco"
+    >
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'settings_theme_label' | transloco }}</h2>
+      <p class="lbm-body-medium lesson-text">{{ 'settings_theme_hint' | transloco }}</p>
+      <div class="themes">
+        @for (option of themeOptions; track option.mode) { @let selected = option.mode === themeMode();
+        <button
+          type="button"
+          role="radio"
+          class="theme ion-activatable"
+          [class.theme--selected]="selected"
+          [attr.aria-checked]="selected"
+          [attr.data-testid]="'settings-theme-' + option.mode"
+          (click)="selectTheme(option.mode)"
+        >
+          <ion-ripple-effect></ion-ripple-effect>
+          <span class="radio" [class.radio--on]="selected" aria-hidden="true"></span>
+          <span class="lbm-body-large theme__label">{{ option.label | transloco }}</span>
+        </button>
+        }
+      </div>
+    </section>
+
+    <!-- «Γλώσσα» -->
+    <section
+      class="lesson-card lesson-appear"
+      style="--appear-delay: 140ms"
+      role="radiogroup"
+      data-testid="settings-language"
+      [attr.aria-label]="'settings_language_label' | transloco"
+    >
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'settings_language_label' | transloco }}</h2>
+      <p class="lbm-body-medium lesson-text">{{ 'settings_language_hint' | transloco }}</p>
+      <p class="lbm-title-small current" data-testid="settings-language-current">
+        {{ 'settings_language_current_value' | transloco: { args: [languageName()] } }}
+      </p>
+      <div class="languages">
+        @for (option of languageOptions; track option.code) { @let selected = option.code === languageCode();
+        <button
+          type="button"
+          role="radio"
+          class="language ion-activatable"
+          [class.language--selected]="selected"
+          [attr.aria-checked]="selected"
+          [attr.data-testid]="'settings-language-' + option.code"
+          (click)="selectLanguage(option.code)"
+        >
+          <ion-ripple-effect></ion-ripple-effect>
+          <span class="lbm-label-large language__badge" aria-hidden="true">{{ option.badge }}</span>
+          <span class="language__text">
+            <span class="lbm-title-medium language__name">{{ option.name | transloco }}</span>
+            @if (selected) {
+            <span class="lbm-label-small language__current">{{ 'settings_language_current_badge' | transloco }}</span>
+            }
+          </span>
+          <span class="check" [class.check--on]="selected" aria-hidden="true">
+            @if (selected) {
+            <ion-icon name="md-check"></ion-icon>
+            }
+          </span>
+        </button>
+        }
+      </div>
+    </section>
+
+    <!-- «Φωνή» -->
+    <section class="lesson-card lesson-appear" style="--appear-delay: 180ms" data-testid="settings-voice">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'settings_voice_label' | transloco }}</h2>
+      <p class="lbm-body-medium lesson-text">{{ 'settings_voice_hint' | transloco }}</p>
+      <p class="lbm-title-small current" data-testid="settings-voice-current">
+        @if (noVoice()) { {{ 'settings_voice_none' | transloco }} } @else { {{ 'settings_voice_current' | transloco: {
+        args: [globalShift()] } }} }
+      </p>
+      <div class="voice-actions">
+        <button type="button" class="find ion-activatable" data-testid="settings-voice-find" (click)="findVoice()">
+          <ion-ripple-effect></ion-ripple-effect>
+          <ion-icon name="md-mic" aria-hidden="true"></ion-icon>
+          <span>{{ 'settings_voice_find' | transloco }}</span>
+        </button>
+        <button
+          type="button"
+          class="reset ion-activatable"
+          data-testid="settings-voice-reset"
+          [disabled]="noVoice()"
+          (click)="resetVoice()"
+        >
+          <ion-ripple-effect></ion-ripple-effect>
+          <span>{{ 'settings_voice_reset' | transloco }}</span>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <ion-modal
+    class="lbm-voice-dialog"
+    aria-labelledby="voice-dialog-title"
+    [isOpen]="voiceOpen()"
+    (willDismiss)="closeVoice()"
+  >
+    <ng-template>
+      <app-voice-range-dialog
+        [heardHz]="heardHz()"
+        [micDenied]="micDenied()"
+        [currentShift]="globalShift()"
+        [open]="voiceOpen()"
+        [isonWillStop]="isonWillStop()"
+        (listen)="listen($event)"
+        (apply)="applyGlobalShift($event)"
+        (closed)="closeVoice()"
+      />
+    </ng-template>
+  </ion-modal>
+</ion-content>

@@ -52,6 +52,11 @@ interface HostView {
     @switch (test().step) {
       @case ('INTRO') {
         <p class="lbm-body-medium voice__body">{{ 'voice_test_intro' | transloco }}</p>
+        @if (isonWillStop()) {
+          <p class="lbm-body-small voice__hint voice__gap" data-testid="voice-ison-will-stop">
+            {{ 'voice_test_ison_will_stop' | transloco }}
+          </p>
+        }
       }
       @case ('RETRY') {
         <p class="lbm-body-medium voice__body">{{ 'voice_test_retry_text' | transloco }}</p>
@@ -120,6 +125,8 @@ export class VoiceRangeDialogComponent {
    * leaves with its last frame, and stops reading.
    */
   readonly open = input(true);
+  /** A background ison plays, and listening will stop it (the native `isonWillStop`, from Settings only). */
+  readonly isonWillStop = input(false);
   /** Whether the test wants the microphone: from «Ξεκίνα» until a step stops listening. */
   readonly listen = output<boolean>();
   /** «Εφαρμογή»: the suggested global shift; [closed] follows. */
