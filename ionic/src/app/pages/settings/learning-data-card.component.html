@@ -1,0 +1,37 @@
+<section class="lesson-card lesson-appear" style="--appear-delay: 220ms" data-testid="settings-learning-data">
+  <h2 class="lbm-title-medium lesson-card__title">{{ 'settings_learning_data_label' | transloco }}</h2>
+  <p class="lbm-body-medium lesson-text">{{ 'settings_learning_data_hint' | transloco }}</p>
+  <div class="row">
+    <button
+      type="button"
+      class="button ion-activatable"
+      data-testid="settings-learning-data-export"
+      (click)="exportData()"
+    >
+      <ion-ripple-effect></ion-ripple-effect>
+      <ion-icon name="md-upload" aria-hidden="true"></ion-icon>
+      <span class="button__label">{{ 'settings_learning_data_export' | transloco }}</span>
+    </button>
+    <button
+      type="button"
+      class="button ion-activatable"
+      data-testid="settings-learning-data-import"
+      (click)="importData()"
+    >
+      <ion-ripple-effect></ion-ripple-effect>
+      <ion-icon name="md-download" aria-hidden="true"></ion-icon>
+      <span class="button__label">{{ 'settings_learning_data_import' | transloco }}</span>
+    </button>
+  </div>
+  <p class="lbm-body-small lesson-text reset-hint">{{ 'settings_learning_data_reset_hint' | transloco }}</p>
+  <button
+    type="button"
+    class="button button--danger ion-activatable"
+    data-testid="settings-learning-data-reset"
+    (click)="resetProgress()"
+  >
+    <ion-ripple-effect></ion-ripple-effect>
+    <ion-icon name="md-restart-alt" aria-hidden="true"></ion-icon>
+    <span class="button__label">{{ 'settings_learning_data_reset' | transloco }}</span>
+  </button>
+</section>

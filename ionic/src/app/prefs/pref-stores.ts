@@ -10,6 +10,8 @@ export interface PreferencesApi {
   configure(options: { group: string }): Promise<void>;
   get(options: { key: string }): Promise<{ value: string | null }>;
   set(options: { key: string; value: string }): Promise<void>;
+  remove(options: { key: string }): Promise<void>;
+  keys(): Promise<{ keys: string[] }>;
 }
 
 /**
@@ -28,6 +30,27 @@ export class AppPrefStores {
 
   readonly settings: KeyValueStore = this.storeOf(SETTINGS_GROUP);
   readonly device: KeyValueStore = this.storeOf(DEVICE_GROUP);
+
+  /**
+   * Every preference of both files by its stored name: what the «Δεδομένα μάθησης» export reads. A name in both files,
+   * which the registry never makes, would keep the device file's value.
+   */
+  async snapshot(): Promise<Map<string, string>> {
+    const all = new Map<string, string>();
+    for (const group of [SETTINGS_GROUP, DEVICE_GROUP]) {
+      const { keys } = await this.inGroup(group, () => this.api.keys());
+      for (const key of keys) {
+        const { value } = await this.inGroup(group, () => this.api.get({ key }));
+        if (value !== null) all.set(key, value);
+      }
+    }
+    return all;
+  }
+
+  /** Removes [key] from the settings file, as the native `remove`: it reads as never set again. */
+  removeSetting(key: string): Promise<void> {
+    return this.inGroup(SETTINGS_GROUP, () => this.api.remove({ key }));
+  }
 
   /** For tests: [api] in place of the device's preferences. */
   usePreferences(api: PreferencesApi): void {

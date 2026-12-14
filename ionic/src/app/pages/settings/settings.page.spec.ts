@@ -102,10 +102,10 @@ describe('SettingsPage (native SettingsActivity, SettingsScreen)', () => {
     fixture.detectChanges();
   };
 
-  it('shows the cards in the native order, «Δεδομένα μάθησης» not yet', async () => {
+  it('shows the cards in the native order', async () => {
     await open();
     const titles = [...root().querySelectorAll('.lesson-card__title')].map((h) => h.textContent!.trim());
-    expect(titles).toEqual(['Μέγεθος γραμμάτων', 'Θέμα εμφάνισης', 'Γλώσσα εφαρμογής', 'Φωνή']);
+    expect(titles).toEqual(['Μέγεθος γραμμάτων', 'Θέμα εμφάνισης', 'Γλώσσα εφαρμογής', 'Φωνή', 'Δεδομένα μάθησης']);
   });
 
   describe('font size', () => {

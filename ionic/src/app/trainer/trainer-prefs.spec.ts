@@ -47,6 +47,8 @@ describe('TrainerPrefs (native TrainerExerciseStore)', () => {
   it('reads and writes the settings file', async () => {
     const calls: string[] = [];
     TestBed.inject(AppPrefStores).usePreferences({
+      remove: () => Promise.resolve(),
+      keys: () => Promise.resolve({ keys: [] }),
       configure: ({ group }) => {
         calls.push(`configure ${group}`);
         return Promise.resolve();

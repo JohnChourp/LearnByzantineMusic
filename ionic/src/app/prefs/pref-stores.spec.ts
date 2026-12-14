@@ -26,6 +26,11 @@ function fakePreferences(): PreferencesApi & { files: Map<string, Map<string, st
       calls.push(`set ${key}`);
       file().set(key, value);
     },
+    remove: async ({ key }) => {
+      calls.push(`remove ${key}`);
+      file().delete(key);
+    },
+    keys: async () => ({ keys: [...file().keys()] }),
   };
 }
 
@@ -81,5 +86,20 @@ describe('AppPrefStores', () => {
     failConfigure = false;
     await stores.device.set({ key: 'x', value: '1' });
     expect(preferences.files.get(DEVICE_GROUP)?.get('x')).toBe('1');
+  });
+
+  it('reads every preference of both files for the export, and removes a setting', async () => {
+    await stores.settings.set({ key: 'app_font_step', value: '80' });
+    await stores.settings.set({ key: 'learning_completed_step_ids', value: '["ascents"]' });
+    await stores.device.set({ key: 'recordings_output_format', value: 'WAV' });
+    expect(await stores.snapshot()).toEqual(
+      new Map([
+        ['app_font_step', '80'],
+        ['learning_completed_step_ids', '["ascents"]'],
+        ['recordings_output_format', 'WAV'],
+      ]),
+    );
+    await stores.removeSetting('learning_completed_step_ids');
+    expect(await stores.settings.get({ key: 'learning_completed_step_ids' })).toEqual({ value: null });
   });
 });
