@@ -32,6 +32,7 @@
 }
 
 .slider {
+  --bar-background: var(--lbm-outline);
   margin-top: 6px;
 }
 
@@ -160,13 +161,13 @@
   font-weight: 600;
 }
 
-// Material 3's `RadioButton`: a 20 dp ring, 2 dp, with a 10 dp dot when on, in a 40 dp touch target.
+// Material 3's `RadioButton` with no click of its own, so no touch target: a 20 dp ring, 2 dp, a 10 dp dot when on.
 .radio {
   flex: none;
   box-sizing: border-box;
   width: 20px;
   height: 20px;
-  margin: 10px;
+  margin: 2px;
   border: 2px solid var(--lbm-text-secondary);
   border-radius: 50%;
 }
@@ -257,7 +258,6 @@
   border-radius: 50%;
   color: #fff;
   font-size: 16px;
-  transition: border-color 220ms;
 }
 
 .check--on {
@@ -289,7 +289,7 @@
 }
 
 .find {
-  padding: 0 24px 0 16px;
+  padding: 0 24px;
   border-radius: 14px;
   background: var(--lbm-brown);
   color: #fff;
