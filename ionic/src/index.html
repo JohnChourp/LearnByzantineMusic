@@ -5,19 +5,17 @@
     <title>LearnByzantineMusic</title>
 
     <base href="/" />
-    <!-- The ground of the theme last painted, before any style loads, so a dark theme never starts white
-         (AppTheme, PAGE_GROUND_HINT_KEY; ClickUp 1amndjntq98). -->
-    <script>
-      try {
-        var ground = localStorage.getItem('lbm-theme-page-ground');
-        if (/^#[0-9A-Fa-f]{6}$/.test(ground || '')) document.documentElement.style.backgroundColor = ground;
-      } catch (e) {}
-    </script>
-    <!-- Android, before any style loads and before Ionic marks the platform, so the first text is already drawn in
-         the system's sans-serif and the shipped Roboto is never fetched there (variables.scss). -->
-    <script>
-      if (/android/i.test(navigator.userAgent)) document.documentElement.classList.add('lbm-android');
-    </script>
+    <!-- The app is 100% offline (ClickUp 1amndjntq9f, PR 4): everything comes from the app itself, nothing from the
+         network, no inline script, no plugin object, no frame. Styles may be inline: Angular's component styles and
+         Ionic's are injected as <style> and style="". Pictures and fonts may be data: URLs (the Material icons, the
+         neumes); blob: is the browser's own export file. Capacitor's bridge is put in before this element, so the
+         policy does not apply to it. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'none'"
+    />
+    <!-- The theme's ground and the Android class, before any style loads (ClickUp 1amndjntq98). -->
+    <script src="assets/boot/first-paint.js"></script>
 
     <meta name="color-scheme" content="light dark" />
     <meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1.0" />

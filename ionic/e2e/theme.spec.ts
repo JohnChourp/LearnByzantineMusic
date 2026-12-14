@@ -79,7 +79,10 @@ test('a dark theme starts on its own ground, its first dialog focused without a 
   // The ground is kept for the next launch, which paints it before any style loads.
   expect(await page.evaluate(() => localStorage.getItem('lbm-theme-page-ground'))).toBe(palettes.dark.pageBg);
   await page.route('**/*.css', (route) => route.abort());
-  await page.route('**/*.js', (route) => route.abort());
+  // Only the page's own first script (`assets/boot/first-paint.js`, inline before the CSP of 1amndjntq9f) still runs.
+  await page.route('**/*.js', (route) =>
+    route.request().url().endsWith('/assets/boot/first-paint.js') ? route.continue() : route.abort(),
+  );
   await page.reload();
   await expect(page.locator('html')).toHaveCSS('background-color', rgbOf(palettes.dark.pageBg));
 });
