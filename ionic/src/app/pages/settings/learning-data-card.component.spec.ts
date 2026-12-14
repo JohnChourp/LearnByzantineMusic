@@ -112,7 +112,16 @@ describe('LearningDataCardComponent (native LearningDataCard, SettingsActivity)'
     fixture.detectChanges();
   }
 
-  afterEach(() => TestBed.resetTestingModule());
+  afterEach(() => {
+    TestBed.resetTestingModule();
+    vi.restoreAllMocks();
+  });
+
+  /** The phone's preferences failing at [operation] from now on. */
+  function failPreferences(operation: 'keys' | 'remove'): void {
+    const broken = () => Promise.reject(new Error('storage'));
+    TestBed.inject(AppPrefStores).usePreferences({ ...fakePreferences(files), [operation]: broken });
+  }
 
   const button = (id: string): HTMLButtonElement =>
     (fixture.nativeElement as HTMLElement).querySelector(`[data-testid="${id}"]`)!;
@@ -159,6 +168,15 @@ describe('LearningDataCardComponent (native LearningDataCard, SettingsActivity)'
         'Η εξαγωγή απέτυχε: το αρχείο δεν γράφτηκε.',
         'Η εξαγωγή απέτυχε: το αρχείο δεν γράφτηκε.',
       ]);
+    });
+
+    it('says that it failed when the preferences cannot be read, and opens no picker', async () => {
+      await open();
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      failPreferences('keys');
+      await card().exportData();
+      expect(saved).toEqual([]);
+      expect(toasts).toEqual(['Η εξαγωγή απέτυχε: το αρχείο δεν γράφτηκε.']);
     });
   });
 
@@ -233,11 +251,21 @@ describe('LearningDataCardComponent (native LearningDataCard, SettingsActivity)'
         expect(alerts.at(-1)!.buttons.map((b) => b.text)).toEqual(['Εντάξει']);
       }
       expect(alerts.at(-1)!.header).toBe('Η εισαγωγή δεν έγινε');
-      picker.open = () => Promise.reject(new Error('READ_FAILED'));
+      picker.open = () => Promise.reject(Object.assign(new Error('unreadable'), { code: 'READ_FAILED' }));
       await card().importData();
       expect(alerts.at(-1)!.message).toBe('Δεν ήταν δυνατό να διαβαστεί το αρχείο. Δεν άλλαξε τίποτα.');
       expect(files[SETTINGS_GROUP]).toEqual({ app_font_step: '40' });
       expect(restarted).toBe(0);
+    });
+
+    it('says nothing when no picker could open: no file was chosen, so none was unreadable', async () => {
+      await open();
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      for (const code of ['NO_PICKER', 'PICKER_OPEN', undefined]) {
+        picker.open = () => Promise.reject(Object.assign(new Error('no picker'), { code }));
+        await card().importData();
+      }
+      expect(alerts).toEqual([]);
     });
 
     it('does nothing when the picker is closed, and opens one picker for a double tap', async () => {
@@ -273,6 +301,15 @@ describe('LearningDataCardComponent (native LearningDataCard, SettingsActivity)'
       await card().resetProgress();
       expect(files[SETTINGS_GROUP]).toEqual({ app_font_step: '80' });
       expect(toasts).toEqual(['Η πρόοδος μηδενίστηκε.']);
+    });
+
+    it('does not say the progress was reset when it was not', async () => {
+      await open({ [SETTINGS_GROUP]: { learning_completed_step_ids: '["ascents"]' } });
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      failPreferences('remove');
+      await card().resetProgress();
+      expect(files[SETTINGS_GROUP]['learning_completed_step_ids']).toBe('["ascents"]');
+      expect(toasts).toEqual([]);
     });
   });
 });

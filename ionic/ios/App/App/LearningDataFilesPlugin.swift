@@ -16,6 +16,7 @@ public class LearningDataFilesPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPic
     /// `LEARNING_DATA_MAX_CHARS` of `learning-data-file.ts`: a file is cut one character past it, so a huge one is
     /// refused rather than read whole.
     private static let maxChars = 1_000_000
+    private static let tries = 20
 
     private let worker = DispatchQueue(label: "learning-data-files")
     private let picker = DocumentPicker()
@@ -37,19 +38,32 @@ public class LearningDataFilesPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPic
             call.resolve(["cancelled": false, "written": false])
             return
         }
-        DispatchQueue.main.async {
-            guard let presenter = self.bridge?.viewController, self.saving == nil,
-                presenter.presentedViewController == nil
-            else {
-                try? FileManager.default.removeItem(at: file)
-                call.reject("A picker is already open", "PICKER_OPEN")
+        DispatchQueue.main.async { self.present(call, file, tries: Self.tries) }
+    }
+
+    /// As `DocumentPicker`: a screen still in front, such as the last sheet closing, is waited for, up to 2 seconds.
+    private func present(_ call: CAPPluginCall, _ file: URL, tries: Int) {
+        guard let presenter = bridge?.viewController, saving == nil else {
+            refuse(call, file, "A picker is already open", "PICKER_OPEN")
+            return
+        }
+        guard presenter.presentedViewController == nil else {
+            guard tries > 0 else {
+                refuse(call, file, "Another screen is in front of the picker", "PICKER_OPEN")
                 return
             }
-            self.saving = (call, file)
-            let sheet = UIDocumentPickerViewController(forExporting: [file], asCopy: true)
-            sheet.delegate = self
-            presenter.present(sheet, animated: true)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { self.present(call, file, tries: tries - 1) }
+            return
         }
+        saving = (call, file)
+        let sheet = UIDocumentPickerViewController(forExporting: [file], asCopy: true)
+        sheet.delegate = self
+        presenter.present(sheet, animated: true)
+    }
+
+    private func refuse(_ call: CAPPluginCall, _ file: URL, _ message: String, _ code: String) {
+        try? FileManager.default.removeItem(at: file)
+        call.reject(message, code)
     }
 
     /// Files' picker for one file, and its text. Rejected with `READ_FAILED` when it cannot be read.

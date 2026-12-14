@@ -100,8 +100,8 @@ export class LearningDataCardComponent {
         this.text('learning_data_reset_confirm'),
       );
       if (!confirmed) return;
-      await this.data.resetProgress();
-      await this.toast('learning_data_reset_done', TOAST_SHORT_MS);
+      // The native reset cannot fail; here, a progress left as it was is not called reset.
+      if (await this.data.resetProgress()) await this.toast('learning_data_reset_done', TOAST_SHORT_MS);
     });
   }
 

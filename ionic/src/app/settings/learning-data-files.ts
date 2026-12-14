@@ -23,6 +23,9 @@ export interface LearningDataFilesPlugin {
 }
 
 /** In a browser (development and the e2e tests): a download, and the browser's own file chooser. */
+/** How long after the page's focus returns a chosen file's `change` may still come. */
+const CHOOSER_CLOSED_MS = 1000;
+
 export class WebLearningDataFiles implements LearningDataFilesPlugin {
   constructor(private readonly document: Document = globalThis.document) {}
 
@@ -41,8 +44,16 @@ export class WebLearningDataFiles implements LearningDataFilesPlugin {
       const input = this.document.createElement('input');
       input.type = 'file';
       input.accept = `${LEARNING_DATA_MIME_TYPE},.json,text/plain`;
-      input.addEventListener('cancel', () => resolve({ cancelled: true }));
+      let answered = false;
+      const closed = () => {
+        if (!answered) resolve({ cancelled: true });
+      };
+      input.addEventListener('cancel', closed);
+      // A browser without the input's `cancel` event: the page gets its focus back when the chooser closes, and a
+      // chosen file's `change` comes within a moment of it.
+      this.document.defaultView?.addEventListener('focus', () => setTimeout(closed, CHOOSER_CLOSED_MS), { once: true });
       input.addEventListener('change', () => {
+        answered = true;
         const file = input.files?.[0];
         if (!file) {
           resolve({ cancelled: true });

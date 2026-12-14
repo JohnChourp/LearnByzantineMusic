@@ -97,8 +97,12 @@ class LearningDataFilesPlugin : Plugin() {
         }
     }
 
-    private fun writeTo(uri: Uri, mode: String, bytes: ByteArray): Boolean =
-        context.contentResolver.openOutputStream(uri, mode)?.use { it.write(bytes); true } ?: false
+    /** Throws when [mode] gives no stream too, so that the caller's fallback runs in both cases. */
+    private fun writeTo(uri: Uri, mode: String, bytes: ByteArray): Boolean {
+        val stream = context.contentResolver.openOutputStream(uri, mode) ?: error("No stream for mode $mode")
+        stream.use { it.write(bytes) }
+        return true
+    }
 
     /** The file's text, cut one character past the import's limit so the import refuses a huge one. */
     private fun readAtMost(uri: Uri): String? =

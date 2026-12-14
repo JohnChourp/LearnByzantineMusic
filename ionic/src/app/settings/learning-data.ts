@@ -20,6 +20,9 @@ import { LearningDataFiles, type LearningDataFilesPlugin } from './learning-data
 /** The notes' backup folder (`learn_byzantine_music_notes`, this phone only): where the native pickers open. */
 const NOTES_FOLDER_KEY = 'notes_folder_tree_uri';
 
+/** The plugin's code for a chosen file it could not read. */
+const READ_FAILED = 'READ_FAILED';
+
 export type LearningDataExport = 'done' | 'failed' | 'cancelled';
 export type LearningDataPick = LearningDataResult | { cancelled: true } | { readFailed: true };
 
@@ -41,32 +44,40 @@ export class LearningData {
   }
 
   /** «Εξαγωγή»: the file, saved where the learner chooses. */
+  /** Anything that goes wrong, reading the preferences included, is 'failed': the native toast says so. */
   async export(): Promise<LearningDataExport> {
     const now = this.now();
-    const [stored, folder, appVersion] = await Promise.all([
-      this.prefs.snapshot(),
-      this.folder(),
-      App.getInfo().then(
-        (info) => info.version,
-        () => null,
-      ),
-    ]);
-    const text = encodeLearningData(stored, now.getTime(), footerVersion(nativeApp.versionName, appVersion));
     try {
+      const [stored, folder, appVersion] = await Promise.all([
+        this.prefs.snapshot(),
+        this.folder(),
+        App.getInfo().then(
+          (info) => info.version,
+          () => null,
+        ),
+      ]);
+      const text = encodeLearningData(stored, now.getTime(), footerVersion(nativeApp.versionName, appVersion));
       const saved = await this.files.save({ fileName: suggestedLearningDataFileName(localDate(now)), text, folder });
       return saved.cancelled ? 'cancelled' : saved.written ? 'done' : 'failed';
-    } catch {
+    } catch (error) {
+      console.error('The learning data were not exported.', error);
       return 'failed';
     }
   }
 
-  /** «Εισαγωγή»: the file the learner chooses, checked whole; nothing is written yet. */
+  /**
+   * «Εισαγωγή»: the file the learner chooses, checked whole; nothing is written yet. Only a chosen file that could
+   * not be read is `readFailed`; a picker that did not open (none on the phone, or another screen in front) is as if
+   * closed, which the native app, ending instead, never shows.
+   */
   async pick(): Promise<LearningDataPick> {
     try {
       const picked = await this.files.open({ folder: await this.folder() });
       return picked.cancelled ? picked : decodeLearningData(picked.text);
-    } catch {
-      return { readFailed: true };
+    } catch (error) {
+      if ((error as { code?: unknown } | null)?.code === READ_FAILED) return { readFailed: true };
+      console.error('The learning data file was not opened.', error);
+      return { cancelled: true };
     }
   }
 
@@ -89,9 +100,15 @@ export class LearningData {
     return written;
   }
 
-  /** «Μηδενισμός προόδου»: the «Από το μηδέν» path starts over, as the native `LearningProgress.reset`. */
-  resetProgress(): Promise<void> {
-    return this.prefs.removeSetting(LEARNING_COMPLETED_STEP_IDS_KEY);
+  /** «Μηδενισμός προόδου»: the «Από το μηδέν» path starts over, as the native `LearningProgress.reset`; false if not. */
+  async resetProgress(): Promise<boolean> {
+    try {
+      await this.prefs.removeSetting(LEARNING_COMPLETED_STEP_IDS_KEY);
+      return true;
+    } catch (error) {
+      console.error('The progress was not reset.', error);
+      return false;
+    }
   }
 
   private async folder(): Promise<string | undefined> {
