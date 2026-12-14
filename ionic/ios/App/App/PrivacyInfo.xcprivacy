@@ -2,8 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
   The app's privacy manifest (ClickUp 1amndjntq9f). No tracking and no data collected: the app makes no network call.
-  Each API category below is one this app's own Swift code calls; privacy-manifest.spec.ts holds the list to the code.
-  The Capacitor plugins bring their own manifests.
+  Each API category below is one that the app's own Swift code, or a plugin built into it, calls; of the plugins only
+  Capacitor's core ships a manifest of its own. src/app/platform-assets.spec.ts holds the list to the code.
 -->
 <plist version="1.0">
 <dict>
