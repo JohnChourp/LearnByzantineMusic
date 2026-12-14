@@ -24,9 +24,10 @@ export const LEGACY_FOLLOW_DEVICE = 'system';
 export const THEME_MODE_KEY = 'app_theme_mode';
 
 /**
- * The page ground of the theme last painted, kept in the WebView's own storage, which a script in `index.html`
- * reads synchronously, before any style loads: the device's preferences can only be read once the app runs, and
- * until then a dark theme would start on a white page. The native app avoids that flash with `values-night`.
+ * The page ground of the theme last painted, kept in the WebView's own storage, which `assets/boot/first-paint.js`
+ * (loaded by `index.html`) reads synchronously, before any style loads: the device's preferences can only be read
+ * once the app runs, and until then a dark theme would start on a white page. The native app avoids that flash with
+ * `values-night`.
  */
 export const PAGE_GROUND_HINT_KEY = 'lbm-theme-page-ground';
 
