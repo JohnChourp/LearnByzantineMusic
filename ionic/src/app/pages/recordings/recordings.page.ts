@@ -2,27 +2,20 @@ import { Component, type OnDestroy, type OnInit, computed, effect, inject, input
 import type { PluginListenerHandle } from '@capacitor/core';
 import {
   AlertController,
-  IonButton,
-  IonButtons,
   IonContent,
-  IonHeader,
   IonIcon,
-  IonSelect,
-  IonSelectOption,
+  IonRippleEffect,
   IonSpinner,
-  IonTitle,
-  IonToolbar,
   NavController,
   Platform,
 } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { addIcons } from 'ionicons';
-import { arrowBack, folderOpen, mic, pause, play, stop } from 'ionicons/icons';
 import type { Subscription } from 'rxjs';
 
 import type { FolderInfo, PendingRecording, RecorderState } from '../../audio/native/recorder';
+import { LessonHeroComponent } from '../../lessons/lesson-hero.component';
 import type { OwnedRecordingEntry } from '../../logic/recordings/owned-recordings';
-import { recordableFormats, type RecordingFormatName } from '../../logic/recordings/recording-format';
+import { recordableFormats, recordingFormat, type RecordingFormatName } from '../../logic/recordings/recording-format';
 import type { ManagerListItem } from '../../logic/recordings/recordings-index';
 import { AppRecordings } from '../../recordings/app-recordings';
 import { AppRecordingsIndex } from '../../recordings/app-recordings-index';
@@ -38,6 +31,7 @@ import {
   sessionStatus,
 } from '../../recordings/recordings-view';
 import { type RowMenuItem, RowMenuComponent } from '../../recordings/row-menu/row-menu.component';
+import { registerMaterialIcons } from '../../theme/material-icons';
 
 /**
  * Above Ionic's own back navigation (0) and below its overlays (100): an open alert closes first, as it always does.
@@ -68,17 +62,12 @@ export const RECENT_MENU: readonly RowMenuItem[] = [
   templateUrl: 'recordings.page.html',
   styleUrl: 'recordings.page.scss',
   imports: [
-    IonHeader,
-    IonToolbar,
-    IonButtons,
-    IonButton,
-    IonTitle,
     IonContent,
     IonIcon,
-    IonSelect,
-    IonSelectOption,
+    IonRippleEffect,
     IonSpinner,
     TranslocoPipe,
+    LessonHeroComponent,
     RecordingPlayerCardComponent,
     RowMenuComponent,
   ],
@@ -103,6 +92,10 @@ export class RecordingsPage implements OnInit, OnDestroy {
   readonly state = signal<RecorderState | null>(null);
   readonly folderInfo = signal<FolderInfo | null>(null);
   readonly format = signal<RecordingFormatName>('FLAC');
+  /** What the chosen format is for, in the gold box under the chips, as natively (`descriptionResId`). */
+  readonly formatDescription = computed(() => recordingFormat(this.format()).descriptionKey);
+  /** The hero's back: with a recording running it asks first, as the native exit dialog. */
+  readonly backAction = (): void => void this.back();
   readonly recent = signal<OwnedRecordingEntry[]>([]);
   readonly recentMenu = RECENT_MENU;
   /** «My recordings» being read again: the loading row under a list already shown, as natively. */
@@ -139,9 +132,11 @@ export class RecordingsPage implements OnInit, OnDestroy {
   private systemBack: Subscription | undefined;
   /** The picker opens by itself once per visit, as natively (`hasAttemptedInitialFolderRequest`). */
   private askedForFolder = false;
+  /** The page is going back: a second press does nothing. */
+  private leaving = false;
 
   constructor() {
-    addIcons({ arrowBack, folderOpen, mic, pause, play, stop });
+    registerMaterialIcons();
     // The list follows every finished save and folder change.
     effect(() => {
       this.recordings.listVersion();
@@ -467,7 +462,11 @@ export class RecordingsPage implements OnInit, OnDestroy {
 
   /** Back: with a recording running, stop and save, discard, or stay (the native exit dialog). */
   async back(): Promise<void> {
+    // Only the first press counts, as every page's own back (`injectPageBack`): a second one, while this page
+    // leaves, would also leave the page below.
+    if (this.leaving) return;
     if (!this.capturing()) {
+      this.leaving = true;
       void this.nav.back();
       return;
     }
@@ -490,6 +489,8 @@ export class RecordingsPage implements OnInit, OnDestroy {
     } else {
       return;
     }
+    if (this.leaving) return;
+    this.leaving = true;
     void this.nav.back();
   }
 

@@ -37,13 +37,13 @@ it looks the same.
 | A: home, lessons, modes, settings | 13 | 126 | 1 | 3 | 30 |
 | B: practice and trainers | 6 | 91 | 0 | 2 | 43 |
 | C: calendar, hymns, notes, lectern | 7 | 118 | 1 | 1 | 29 |
-| D: recordings | 3 | 94 | 0 | 11 | 50 |
-| **Total** | 29 | 429 | 2 | 17 | 152 |
+| D: recordings | 3 | 94 | 0 | 3 | 50 |
+| **Total** | 29 | 429 | 2 | 9 | 152 |
 
 ### Known gaps found while building the list
 
-- **Recordings (part D)** holds 11 of the 19 `no`/`differs` rows. It matches what 06 left open (the page does not
-  yet look like native).
+- **Recordings (part D)** holds 3 of the 11 `no`/`differs` rows: `D-REC-10` (deliberate), `D-REC-12` (for the
+  owner) and `D-MGR-02` (Ionic only).
 - `A-MTHEORY-01`: native `ModeTheoryActivity` has no caller in the app (`exported=false`), so no user can reach it;
   Ionic has no page for it. Nothing to capture.
 - `C-HYMN-07`: opened without a mode and hymn code, native closes at once; Ionic stays and shows «hymn missing».
@@ -584,9 +584,9 @@ Native sources (evidence paths below are relative to `app/src/main/java/com/john
 
 | ID | State | How to reach it | Native evidence | Ionic | Device |
 |---|---|---|---|---|---|
-| D-REC-01 | Overall layout (hero, folder card, record card, format chips card, wide Start button) | Folder chosen, idle → Recordings | `recordings/ui/RecordingsScreen.kt:152-280` | differs: known, no cards / format is a select / narrow Start | any |
+| D-REC-01 | Overall layout (hero, folder card, record card, format chips card, wide Start button) | Folder chosen, idle → Recordings | `recordings/ui/RecordingsScreen.kt:152-280` | yes, fixed in the page look PR: hero, folder, record, format cards, wide Start `recordings.page.html:1-323`, `src/theme/recordings-parts.scss` | any |
 | D-REC-02 | First open: system folder picker opens by itself | Fresh install (no saved folder) → Recordings | `recordings/RecordingsActivity.kt:276-288` | yes, fixed in the folder-flow PR `recordings.page.ts:155-160` | phone |
-| D-REC-03 | No folder chosen: «missing» folder line + red dot, «select folder first» hint row under the list, no empty state | Fresh install → Recordings → cancel the picker | `recordings/ui/RecordingsScreen.kt:270-279`, `:310-319` | differs: hint row now as native `recordings.page.html:165-170`; the red dot waits for the page layout (D-REC-01) | phone |
+| D-REC-03 | No folder chosen: «missing» folder line + red dot, «select folder first» hint row under the list, no empty state | Fresh install → Recordings → cancel the picker | `recordings/ui/RecordingsScreen.kt:270-279`, `:310-319` | yes, fixed in the page look PR: «missing» line with the red dot `recordings.page.html:20-38`, hint row under the list | phone |
 | D-REC-04 | Picker cancelled on first required pick: status «folder required» + toast | Fresh install → Recordings → back out of picker | `recordings/RecordingsActivity.kt:128-133` | yes, fixed in the folder-flow PR `recordings.page.ts:261-265` | phone |
 | D-REC-05 | Folder lost / permission revoked: treated as no folder, picker reopens | Choose folder → revoke access (clear URI grants / delete folder) → reopen Recordings | `recordings/RecordingsActivity.kt:276-288` | yes, fixed in the folder-flow PR `recordings.page.ts:155-160` | phone |
 | D-REC-06 | Folder ready: folder name + green dot, status «ready» | Choose a folder → Recordings | `recordings/RecordingsActivity.kt:277-280`, `recordings/ui/RecordingsScreen.kt:309-319` | yes `recordings.page.html:28` | phone |
@@ -602,22 +602,22 @@ Native sources (evidence paths below are relative to `app/src/main/java/com/john
 | D-REC-16 | Recent list with rows (name + parent path), max 10 | Make 11+ recordings | `recordings/ui/RecordingsScreen.kt:241-256`, `recordings/RecordingsViewModel.kt:113` | yes `recordings.page.html:142-164` | phone |
 | D-REC-17 | Long file name in recent row: one line, ellipsis | Rename a recording to 80+ chars | `recordings/ui/components/RecordingListItemRow.kt:106-120` | yes, fixed in the menus PR: one line, «…» `recordings.page.scss:48-61` | any |
 | D-REC-18 | Row menu open (Open, Analyze, Rename, Share, Delete) | Recent row → ⋮ | `recordings/ui/components/RecordingListItemRow.kt:123-170` | yes, fixed in the menus PR: dropdown menu under ⋮, native order `recordings.page.ts:58-64`, `recordings.page.html:154-158` | any |
-| D-REC-19 | Format chips + description box; selection persists | Tap each format chip, reopen page | `recordings/ui/RecordingsScreen.kt:666-699` | differs: popover select, no description, disabled while active `recordings.page.html:44-55` | any |
+| D-REC-19 | Format chips + description box; selection persists | Tap each format chip, reopen page | `recordings/ui/RecordingsScreen.kt:666-699` | yes, fixed in the page look PR: chips and the gold description box `recordings.page.html:237-262`; a choice made while recording is for the next one, as natively | any |
 | D-REC-20 | Target label banner («for: <hymn>») | Open Recordings from a hymn's record action (Anastasimatarion) | `recordings/ui/RecordingsScreen.kt:383-398` | yes `recordings.page.html:60-64` | any |
-| D-REC-21 | Idle: mic icon, caption «ready», Start enabled | Folder chosen, idle | `recordings/ui/RecordingsScreen.kt:437-450,511-516,866` | differs: no mic icon `recordings.page.html:80-84` | any |
+| D-REC-21 | Idle: mic icon, caption «ready», Start enabled | Folder chosen, idle | `recordings/ui/RecordingsScreen.kt:437-450,511-516,866` | yes, fixed in the page look PR: mic icon, «ready», wide Start `recordings.page.html:106-110,128-140` | any |
 | D-REC-22 | Start without folder: toast + folder picker opens | No folder → Start | `recordings/RecordingsActivity.kt:561-567` | yes, fixed in the folder-flow PR `recordings.page.ts:286-290`, `:323-326` | phone |
 | D-REC-23 | Microphone permission prompt | Fresh install, folder chosen → Start | `recordings/RecordingsActivity.kt:569-577` | yes `RecorderPlugin.kt:92` | phone |
-| D-REC-24 | Microphone denied: toast + status + ERROR state (error icon, crimson text) | Deny the prompt | `recordings/RecordingsActivity.kt:110-118`, `recordings/ui/RecordingsScreen.kt:505-510` | differs: toast and status now as native `recordings.page.ts:348`; the error icon and crimson text wait for the page layout (D-REC-01) | phone |
+| D-REC-24 | Microphone denied: toast + status + ERROR state (error icon, crimson text) | Deny the prompt | `recordings/RecordingsActivity.kt:110-118`, `recordings/ui/RecordingsScreen.kt:505-510` | yes, fixed in the page look PR: error icon and crimson line `recordings.page.html:100-104,119-126` | phone |
 | D-REC-25 | Notifications permission prompt (Android 13+, once) | Fresh install, grant mic → first recording | `recordings/RecordingsActivity.kt:584-591` | yes `RecorderPlugin.kt:107` | phone |
 | D-REC-26 | Recording: pulsing red dot, running MM:SS, Pause + Stop | Start | `recordings/ui/RecordingsScreen.kt:400-413,451-488,498` | yes `recordings.page.html:71-99` | phone |
-| D-REC-27 | Paused: grey dot, timer held, Resume + Stop | Recording → Pause | `recordings/ui/RecordingsScreen.kt:467-473,504` | differs: no grey dot `recordings.page.html:90-94` | phone |
-| D-REC-28 | Saving: spinner, Pause/Stop shown but disabled | Stop a long FLAC/AAC recording | `recordings/ui/RecordingsScreen.kt:458,477,499-503` | differs: disabled Start, no spinner `recordings.page.html:80-81` | phone |
+| D-REC-27 | Paused: grey dot, timer held, Resume + Stop | Recording → Pause | `recordings/ui/RecordingsScreen.kt:467-473,504` | yes, fixed in the page look PR: grey dot, timer held, Resume + Stop `recordings.page.html:96-97,141-175` | phone |
+| D-REC-28 | Saving: spinner, Pause/Stop shown but disabled | Stop a long FLAC/AAC recording | `recordings/ui/RecordingsScreen.kt:458,477,499-503` | yes, fixed in the page look PR: spinner, Pause and Stop shown but disabled `recordings.page.html:98-99,150-175` | phone |
 | D-REC-29 | Saved: status «saved <file>» + toast | Record → Stop | `recordings/session/RecordingSessions.kt:71,82-93` | yes `recordings-view.ts:24-27`, `ionic/android/app/src/main/java/com/johnchourp/learnbyzantinemusic/app/recorder/RecordingSessions.kt:79` | phone |
 | D-REC-30 | Saved as WAV fallback (transcode failed): long status/toast | Device where chosen codec fails | `recordings/session/RecordingSessions.kt:82-83` | yes `recordings-view.ts:27` | phone |
 | D-REC-31 | Kept in app / save failed / start failed status | Revoke folder access mid-recording; mic busy at start | `recordings/session/RecordingSessions.kt:85-87`, `recordings/ui/RecordingsScreen.kt:870` | yes `recordings-view.ts:28-33` | phone |
 | D-REC-32 | Old «saved» not shown on next visit | Save → leave → reopen Recordings | `recordings/RecordingsActivity.kt:255-263` | yes `recordings-view.ts:52-53` | phone |
 | D-REC-33 | Pending section «Not saved yet» rows (duration · label, Save, Delete) | Produce a kept-in-app recording (D-REC-31) | `recordings/ui/RecordingsScreen.kt:210-221,565-663` | yes `recordings.page.html:104-125` | phone |
-| D-REC-34 | Pending row busy: spinner, buttons disabled | Tap Save on a pending row | `recordings/ui/RecordingsScreen.kt:627-653` | differs: disabled, no spinner `recordings.page.html:115-118` | phone |
+| D-REC-34 | Pending row busy: spinner, buttons disabled | Tap Save on a pending row | `recordings/ui/RecordingsScreen.kt:627-653` | yes, fixed in the page look PR: spinner on the busy row, buttons disabled `recordings.page.html:200-206` | phone |
 | D-REC-35 | Pending Save without folder: toast + picker | Pending row, no folder → Save | `recordings/RecordingsActivity.kt:629-636` | yes, fixed in the folder-flow PR `recordings.page.ts:362-366` | phone |
 | D-REC-36 | Pending delete confirm dialog | Pending row → Delete | `recordings/RecordingsActivity.kt:640-651` | yes `recordings.page.ts:334-341` | any |
 | D-REC-37 | Back while recording/paused: Stop & save / Discard / Cancel dialog | Recording → back arrow or system back | `recordings/RecordingsActivity.kt:670-686` | yes `recordings.page.ts:398-422` | phone |

@@ -2,8 +2,10 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AlertController, NavController, Platform } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
+import { firstValueFrom } from 'rxjs';
 
 import type { RecorderState } from '../../audio/native/recorder';
+import { provideAppTransloco } from '../../i18n/transloco';
 import { EMPTY_PLAYER_STATE } from '../../logic/recordings/player-controller';
 import { AppRecordings } from '../../recordings/app-recordings';
 import { AppRecordingsIndex } from '../../recordings/app-recordings-index';
@@ -17,7 +19,7 @@ function state(phase: RecorderState['phase'], extra: Partial<RecorderState> = {}
 }
 
 /** The page against a stand-in recorder whose `addListener` and `getState` resolve when the test says. */
-function setUp() {
+function setUp({ render = false }: { render?: boolean } = {}) {
   let stateListener: ((state: RecorderState) => void) | undefined;
   const removed = vi.fn(async () => undefined);
   let resolveListener: () => void = () => undefined;
@@ -93,7 +95,7 @@ function setUp() {
           }),
         },
       },
-      { provide: TranslocoService, useValue: { translate: (key: string) => key } },
+      render ? provideAppTransloco() : { provide: TranslocoService, useValue: { translate: (key: string) => key } },
       { provide: NavController, useValue: nav },
       {
         provide: Platform,
@@ -109,9 +111,17 @@ function setUp() {
       },
     ],
   });
-  const page = TestBed.runInInjectionContext(() => new RecordingsPage());
+  // Drawn, the page keeps its own player (component provider): the stand-in takes its place there too.
+  if (render) {
+    TestBed.overrideComponent(RecordingsPage, {
+      set: { providers: [{ provide: RecordingPlayerSession, useValue: player }] },
+    });
+  }
+  const fixture = render ? TestBed.createComponent(RecordingsPage) : null;
+  const page = fixture?.componentInstance ?? TestBed.runInInjectionContext(() => new RecordingsPage());
   return {
     page,
+    fixture,
     plugin,
     recordings,
     player,
@@ -389,6 +399,78 @@ describe('RecordingsPage', () => {
   it('has the native recent-row menu: open, analyse, rename, share, delete', () => {
     expect(RECENT_MENU.map((item) => item.id)).toEqual(['open', 'analyze', 'rename', 'share', 'delete']);
     expect(RECENT_MENU.at(-1)?.danger).toBe(true);
+  });
+
+  it('says what the chosen format is for, as the native gold box, and asks before leaving a recording', async () => {
+    const rig = setUp();
+    await opened(rig, state('IDLE'));
+    expect(rig.page.formatDescription()).toBe('recordings_format_flac_description');
+    rig.page.format.set('WAV');
+    expect(rig.page.formatDescription()).toBe('recordings_format_wav_description');
+    const back = vi.spyOn(rig.page, 'back').mockResolvedValue(undefined);
+    rig.page.backAction();
+    expect(back).toHaveBeenCalledOnce();
+    rig.page.ngOnDestroy();
+  });
+
+  it('goes back only once when back is pressed twice while the page leaves', async () => {
+    const rig = setUp();
+    await opened(rig, state('IDLE'));
+    await rig.page.back();
+    await rig.page.back();
+    expect(rig.nav.back).toHaveBeenCalledOnce();
+    rig.page.ngOnDestroy();
+  });
+
+  it('draws each state as natively: mic, dots, saving spinner, error icon and crimson line, busy kept row', async () => {
+    const rig = setUp({ render: true });
+    const transloco = TestBed.inject(TranslocoService);
+    await firstValueFrom(transloco.load('el'));
+    transloco.setActiveLang('el');
+    vi.spyOn(rig.page, 'ngOnInit').mockResolvedValue(undefined);
+    const root = rig.fixture!.nativeElement as HTMLElement;
+    const draw = (next: RecorderState) => {
+      rig.page.state.set(next);
+      rig.fixture!.detectChanges();
+      return {
+        mark: root.querySelector('[data-testid="recordings-state"]')!.firstElementChild,
+        timer: root.querySelector('[data-testid="recordings-elapsed"]'),
+        status: root.querySelector('[data-testid="recordings-status"]')!,
+      };
+    };
+
+    const idle = draw(state('IDLE'));
+    expect(idle.mark?.getAttribute('name')).toBe('md-mic');
+    expect(idle.timer).toBeNull();
+    expect(root.querySelector('[data-testid="recordings-start"]')).not.toBeNull();
+
+    const recording = draw(state('RECORDING'));
+    expect(recording.mark?.classList).toContain('recordings-dot--live');
+    expect(recording.timer?.classList).toContain('recordings-elapsed--live');
+
+    expect(draw(state('PAUSED')).mark?.classList).toContain('recordings-dot--paused');
+    expect(root.querySelector('[data-testid="recordings-resume"]')).not.toBeNull();
+
+    const saving = draw(state('SAVING'));
+    expect(saving.mark?.tagName).toBe('ION-SPINNER');
+    expect(root.querySelector('[data-testid="recordings-start"]')).toBeNull();
+    expect((root.querySelector('[data-testid="recordings-pause"]') as HTMLButtonElement).disabled).toBe(true);
+    expect((root.querySelector('[data-testid="recordings-stop"]') as HTMLButtonElement).disabled).toBe(true);
+
+    const error = draw(state('ERROR'));
+    expect(error.mark?.getAttribute('name')).toBe('md-error-outline');
+    expect(error.status.classList).toContain('recordings-status--error');
+
+    draw(
+      state('IDLE', {
+        pending: [{ id: 'p1', baseName: 'kept', durationMs: 4000, busy: true, meta: { target: {} } } as never],
+      }),
+    );
+    expect(root.querySelector('[data-testid="recordings-pending-busy"]')).not.toBeNull();
+    root
+      .querySelectorAll<HTMLButtonElement>('[data-testid="recordings-pending-row"] button')
+      .forEach((button) => expect(button.disabled).toBe(true));
+    rig.fixture!.destroy();
   });
 
   it('says with a toast when the picked folder cannot be kept, and keeps the folder it had', async () => {
