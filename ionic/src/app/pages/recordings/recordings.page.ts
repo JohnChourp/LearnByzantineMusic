@@ -10,6 +10,7 @@ import {
   IonIcon,
   IonSelect,
   IonSelectOption,
+  IonSpinner,
   IonTitle,
   IonToolbar,
   NavController,
@@ -67,6 +68,7 @@ export const RECORDINGS_BACK_BUTTON_PRIORITY = 10;
     IonIcon,
     IonSelect,
     IonSelectOption,
+    IonSpinner,
     TranslocoPipe,
     RecordingPlayerCardComponent,
   ],
@@ -93,6 +95,8 @@ export class RecordingsPage implements OnInit, OnDestroy {
   readonly folderInfo = signal<FolderInfo | null>(null);
   readonly format = signal<RecordingFormatName>('FLAC');
   readonly recent = signal<OwnedRecordingEntry[]>([]);
+  /** «My recordings» being read again: the loading row under a list already shown, as natively. */
+  readonly recentLoading = signal(0);
   /** The page's own line (ready, choose a folder, a folder outcome), shown when the session has nothing to say. */
   readonly pageStatus = signal<StatusText>({ key: 'recordings_ready', args: [] });
   readonly elapsed = signal('00:00');
@@ -235,7 +239,12 @@ export class RecordingsPage implements OnInit, OnDestroy {
 
   private async loadRecent(): Promise<void> {
     if (!this.available) return;
-    this.recent.set(await this.recordings.recent());
+    this.recentLoading.update((count) => count + 1);
+    try {
+      this.recent.set(await this.recordings.recent());
+    } finally {
+      this.recentLoading.update((count) => count - 1);
+    }
   }
 
   text(status: StatusText): string {

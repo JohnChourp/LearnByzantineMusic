@@ -366,6 +366,19 @@ describe('RecordingsPage', () => {
     rig.page.ngOnDestroy();
   });
 
+  it('counts «my recordings» being read again, for the loading row under the list', async () => {
+    const rig = setUp();
+    const finishes: ((entries: never[]) => void)[] = [];
+    rig.recordings.recent.mockImplementation(() => new Promise((resolve) => finishes.push(resolve)));
+    await opened(rig, state('IDLE'));
+    rig.recordings.listVersion.update((version) => version + 1);
+    TestBed.tick();
+    await vi.waitFor(() => expect(rig.page.recentLoading()).toBeGreaterThan(0));
+    finishes.forEach((finish) => finish([]));
+    await vi.waitFor(() => expect(rig.page.recentLoading()).toBe(0));
+    rig.page.ngOnDestroy();
+  });
+
   it('says with a toast when the picked folder cannot be kept, and keeps the folder it had', async () => {
     const rig = setUp();
     await opened(rig, state('IDLE'));

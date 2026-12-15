@@ -37,14 +37,14 @@ it looks the same.
 | A: home, lessons, modes, settings | 13 | 126 | 1 | 3 | 30 |
 | B: practice and trainers | 6 | 91 | 0 | 2 | 43 |
 | C: calendar, hymns, notes, lectern | 7 | 118 | 1 | 1 | 29 |
-| D: recordings | 3 | 94 | 2 | 21 | 50 |
-| **Total** | 29 | 429 | 4 | 27 | 152 |
+| D: recordings | 3 | 94 | 0 | 19 | 50 |
+| **Total** | 29 | 429 | 2 | 25 | 152 |
 
 ### Known gaps found while building the list
 
-- **Recordings (part D)** holds 23 of the 31 `no`/`differs` rows. It matches what 06 left open (the page does not
-  yet look like native) and adds: no indexing bar or list-loading row, action sheets where native uses menus or
-  dialogs, long names wrap instead of ending in «…».
+- **Recordings (part D)** holds 19 of the 27 `no`/`differs` rows. It matches what 06 left open (the page does not
+  yet look like native) and adds: action sheets where native uses menus or dialogs, long names wrap instead of
+  ending in «…».
 - `A-MTHEORY-01`: native `ModeTheoryActivity` has no caller in the app (`exported=false`), so no user can reach it;
   Ionic has no page for it. Nothing to capture.
 - `C-HYMN-07`: opened without a mode and hymn code, native closes at once; Ionic stays and shows «hymn missing».
@@ -597,8 +597,8 @@ Native sources (evidence paths below are relative to `app/src/main/java/com/john
 | D-REC-10 | «Open folder» without folder: toast + status | No folder → tap «Open folder» | `recordings/RecordingsActivity.kt:328-331`, `recordings/ui/RecordingsScreen.kt:336-344` | differs: button disabled (deliberate) `recordings.page.html:38` | any |
 | D-REC-11 | «Open folder»: chooser / «no app» toast | Folder chosen → «Open folder» (device with/without a file manager) | `recordings/RecordingsActivity.kt:349-365` | yes `recordings.page.ts:265-278` | phone |
 | D-REC-12 | «Manage recordings» without folder: toast | No folder → tap «Manage recordings» | `recordings/RecordingsActivity.kt:371-373` | differs: button disabled `recordings.page.html:132` | any |
-| D-REC-13 | Indexing: linear progress bar under the hero | Folder with many files → open Recordings | `recordings/ui/RecordingsScreen.kt:168-174` | no | any |
-| D-REC-14 | Recent list loading row (spinner + «loading») | Folder with recordings → open Recordings (slow storage) | `recordings/ui/RecordingsScreen.kt:142-144,258-262,755-771` | no | any |
+| D-REC-13 | Indexing: linear progress bar under the hero | Folder with many files → open Recordings | `recordings/ui/RecordingsScreen.kt:168-174` | yes: native never shows it (`RecordingsViewModel.kt:48,59` only set `isIndexing = false`), and Ionic has no bar either | any |
+| D-REC-14 | Recent list loading row (spinner + «loading») | Folder with recordings → open Recordings (slow storage) | `recordings/ui/RecordingsScreen.kt:142-144,258-262,755-771` | yes, fixed in the loading PR `recordings.page.html:165-171`, `recordings.page.ts:99` | any |
 | D-REC-15 | Recent list empty (icon, «no recordings», hint) | Folder chosen, never recorded | `recordings/ui/RecordingsScreen.kt:145-147,264-268,716-752` | yes `recordings.page.html:138-140` | any |
 | D-REC-16 | Recent list with rows (name + parent path), max 10 | Make 11+ recordings | `recordings/ui/RecordingsScreen.kt:241-256`, `recordings/RecordingsViewModel.kt:113` | yes `recordings.page.html:142-164` | phone |
 | D-REC-17 | Long file name in recent row: one line, ellipsis | Rename a recording to 80+ chars | `recordings/ui/components/RecordingListItemRow.kt:106-120` | differs: wraps `recordings.page.scss:53` | any |
@@ -647,8 +647,8 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/recordings
 | D-MGR-01 | No folder / access lost: toast «select folder first», screen closes | Revoke folder access → open manager (e.g. deep link / back stack) | `recordings/RecordingsManagerActivity.kt:66-71` | yes, fixed in the folder-flow PR `recordings-manager.page.ts:160-167` | phone |
 | D-MGR-02 | Folder unreadable after scan | Delete the folder outside the app with manager open, return | — (native closes only at start) | differs: Ionic-only inline «missing» `recordings-manager.page.ts:206-210` | phone |
 | D-MGR-03 | Root listing: breadcrumb «<root> /», folders and audio rows with type label | Folder with sub-folders and files → manager | `recordings/ui/RecordingsManagerScreen.kt:192-206,278-287` | yes `recordings-manager.page.html:23-26,80-101` | phone |
-| D-MGR-04 | Indexing bar under hero (on every resume) | Open manager / return to it | `recordings/ui/RecordingsManagerScreen.kt:148-154`, `recordings/RecordingsManagerViewModel.kt:219` | differs: text only, first load only `recordings-manager.page.html:72-75` | any |
-| D-MGR-05 | Loading/paging row (spinner + «loading») | Folder with 100+ items → scroll to end | `recordings/ui/RecordingsManagerScreen.kt:127,208-226` | differs: ion-infinite-scroll spinner `recordings-manager.page.html:102-104` | any |
+| D-MGR-04 | Indexing bar under hero (on every resume) | Open manager / return to it | `recordings/ui/RecordingsManagerScreen.kt:148-154`, `recordings/RecordingsManagerViewModel.kt:219` | yes, fixed in the loading PR `recordings-manager.page.html:10-13`, `recordings-manager.page.ts:189-191` | any |
+| D-MGR-05 | Loading/paging row (spinner + «loading») | Folder with 100+ items → scroll to end | `recordings/ui/RecordingsManagerScreen.kt:127,208-226` | yes, fixed in the loading PR `recordings-manager.page.html:102-110`, `recordings-manager.page.ts:124` | any |
 | D-MGR-06 | Empty folder (icon + «empty») | Create a new sub-folder → enter it | `recordings/ui/RecordingsManagerScreen.kt:126,228-232,412-440` | yes `recordings-manager.page.html:76-77` | any |
 | D-MGR-07 | At root: Back button disabled | Manager at root | `recordings/ui/RecordingsManagerScreen.kt:170,307-317` | differs: icon-only up arrow `recordings-manager.page.html:27-36` | any |
 | D-MGR-08 | Inside sub-folder: breadcrumb path, Back enabled; system back goes up | Tap a folder row; press back | `recordings/RecordingsManagerActivity.kt:109-110,136-148` | yes `recordings-manager.page.ts:272-278,309-310` | any |

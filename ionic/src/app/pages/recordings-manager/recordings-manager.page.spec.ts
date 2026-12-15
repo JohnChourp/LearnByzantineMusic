@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActionSheetController, NavController, Platform } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
+import { Subject } from 'rxjs';
 
 import { AppRecordings } from '../../recordings/app-recordings';
 import { AppRecordingsIndex } from '../../recordings/app-recordings-index';
@@ -24,10 +25,12 @@ function setUp(folderUri: string | null, usable: boolean) {
     reindex: vi.fn(async () => null),
     exists: vi.fn(async () => true),
     forgetRemoved: vi.fn(async () => undefined),
+    folderPage: vi.fn(async (): Promise<unknown[]> => []),
   };
   const dialogs = { toast: vi.fn(async () => undefined) };
   const nav = { back: vi.fn() };
-  const player = { start: vi.fn(async () => undefined), open: vi.fn() };
+  const player = { start: vi.fn(async () => undefined), open: vi.fn(), suspend: vi.fn(async () => undefined) };
+  const resume = new Subject<void>();
   TestBed.configureTestingModule({
     providers: [
       { provide: AppRecordings, useValue: recordings },
@@ -37,11 +40,14 @@ function setUp(folderUri: string | null, usable: boolean) {
       { provide: ActionSheetController, useValue: {} },
       { provide: TranslocoService, useValue: { translate: (key: string) => key } },
       { provide: NavController, useValue: nav },
-      { provide: Platform, useValue: {} },
+      {
+        provide: Platform,
+        useValue: { resume, backButton: { subscribeWithPriority: () => ({ unsubscribe: () => undefined }) } },
+      },
     ],
   });
   const page = TestBed.runInInjectionContext(() => new RecordingsManagerPage());
-  return { page, index, dialogs, nav, player };
+  return { page, index, dialogs, nav, player, resume };
 }
 
 describe('RecordingsManagerPage', () => {
@@ -107,6 +113,33 @@ describe('RecordingsManagerPage', () => {
 
     rig.page.open(item);
     await vi.waitFor(() => expect(rig.player.open).toHaveBeenCalled());
+    rig.page.ngOnDestroy();
+  });
+
+  it('reads the folder again on every return to the page and to the app, as natively (onResume)', async () => {
+    const rig = setUp('content://tree/root', true);
+    await rig.page.ngOnInit();
+    rig.index.reindex.mockClear();
+    rig.page.ionViewDidEnter();
+    expect(rig.index.reindex).toHaveBeenCalledWith('content://tree/root', false);
+    rig.resume.next();
+    expect(rig.index.reindex).toHaveBeenCalledTimes(2);
+    rig.page.ionViewWillLeave();
+    rig.resume.next();
+    expect(rig.index.reindex).toHaveBeenCalledTimes(2);
+    rig.page.ngOnDestroy();
+  });
+
+  it('counts the pages being read, for the loading row under the list', async () => {
+    const rig = setUp('content://tree/root', true);
+    const finishes: ((rows: unknown[]) => void)[] = [];
+    rig.index.folderPage.mockImplementation(() => new Promise((resolve) => finishes.push(resolve)));
+    await rig.page.ngOnInit();
+    rig.page.currentUri.set('content://tree/root/document');
+    TestBed.tick();
+    await vi.waitFor(() => expect(rig.page.reading()).toBeGreaterThan(0));
+    finishes.forEach((finish) => finish([]));
+    await vi.waitFor(() => expect(rig.page.reading()).toBe(0));
     rig.page.ngOnDestroy();
   });
 });

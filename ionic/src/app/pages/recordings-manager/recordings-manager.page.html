@@ -7,6 +7,10 @@
     </ion-buttons>
     <ion-title>{{ 'recordings_manage_open' | transloco }}</ion-title>
   </ion-toolbar>
+  @if (indexing()) {
+  <!-- The folder is being read: the bar under the hero, as natively, on every return. -->
+  <ion-progress-bar type="indeterminate" class="manager-indexing" data-testid="manager-indexing"></ion-progress-bar>
+  }
 </ion-header>
 
 <ion-content class="ion-padding">
@@ -69,11 +73,7 @@
     </ion-segment>
   </div>
 
-  @if (indexing() && !loaded()) {
-  <p class="lbm-body-medium" data-testid="manager-loading" role="status">
-    {{ 'recordings_manage_status_loading' | transloco }}
-  </p>
-  } @else if (loaded() && items().length === 0) {
+  @if (loaded() && items().length === 0 && reading() === 0) {
   <p class="lbm-body-medium" data-testid="manager-empty">{{ 'recordings_manage_empty' | transloco }}</p>
   }
 
@@ -99,8 +99,15 @@
     </ion-item>
     }
   </ion-list>
+  @if (reading() > 0 || (indexing() && !loaded())) {
+  <!-- A page of the list being read: spinner and «loading» in a row under it, as natively. -->
+  <div class="lbm-body-medium manager-loading" data-testid="manager-loading" role="status">
+    <ion-spinner name="circular"></ion-spinner>
+    <span>{{ 'recordings_manage_status_loading' | transloco }}</span>
+  </div>
+  }
   <ion-infinite-scroll [disabled]="!hasMore()" (ionInfinite)="loadMore($event)">
-    <ion-infinite-scroll-content></ion-infinite-scroll-content>
+    <ion-infinite-scroll-content [loadingSpinner]="null"></ion-infinite-scroll-content>
   </ion-infinite-scroll>
   } }
 
