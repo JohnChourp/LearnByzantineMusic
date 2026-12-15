@@ -24,23 +24,20 @@
   <p class="lbm-body-medium manager-problem" data-testid="manager-problem" role="status">{{ key | transloco }}</p>
   } @if (rootUri() !== null) {
   <div class="manager-bar">
-    <p class="lbm-title-small manager-breadcrumb" data-testid="manager-breadcrumb">
+    <p class="lbm-title-medium manager-breadcrumb" data-testid="manager-breadcrumb">
       {{ 'recordings_manage_breadcrumb_template' | transloco: { args: [rootName() ?? ('recordings_manage_root_label' |
       transloco), breadcrumb()] } }}
     </p>
-    <ion-button
-      fill="clear"
-      size="small"
-      data-testid="manager-up"
-      [disabled]="currentPath() === ''"
-      [attr.aria-label]="'recordings_manage_back' | transloco"
-      (click)="up()"
-    >
-      <ion-icon slot="icon-only" name="arrow-up"></ion-icon>
+  </div>
+  <!-- «Back» (off at the top) and «Create folder», side by side, as natively. -->
+  <div class="manager-actions">
+    <ion-button fill="outline" data-testid="manager-up" [disabled]="currentPath() === ''" (click)="up()">
+      <ion-icon slot="start" name="md-arrow-back" aria-hidden="true"></ion-icon>
+      <span class="manager-action-label">{{ 'recordings_manage_back' | transloco }}</span>
     </ion-button>
-    <ion-button fill="outline" size="small" data-testid="manager-create-folder" (click)="createFolder()">
-      <ion-icon slot="start" name="folder-open"></ion-icon>
-      {{ 'recordings_manage_create_folder' | transloco }}
+    <ion-button fill="outline" data-testid="manager-create-folder" (click)="createFolder()">
+      <ion-icon slot="start" name="md-create-new-folder" aria-hidden="true"></ion-icon>
+      <span class="manager-action-label">{{ 'recordings_manage_create_folder' | transloco }}</span>
     </ion-button>
   </div>
 
@@ -80,7 +77,11 @@
   <ion-list data-testid="manager-list">
     @for (item of items(); track item.uri) {
     <ion-item [button]="true" [detail]="false" (click)="open(item)">
-      <ion-icon slot="start" aria-hidden="true" [name]="item.type === 'FOLDER' ? 'folder' : 'musical-notes'"></ion-icon>
+      <ion-icon
+        slot="start"
+        aria-hidden="true"
+        [name]="item.type === 'FOLDER' ? 'md-folder' : 'md-graphic-eq'"
+      ></ion-icon>
       <ion-label>
         <h3 class="manager-name">{{ item.name }}</h3>
         <p>
@@ -88,14 +89,7 @@
           transloco }}
         </p>
       </ion-label>
-      <ion-button
-        slot="end"
-        fill="clear"
-        [attr.aria-label]="'recordings_action_menu' | transloco"
-        (click)="$event.stopPropagation(); actions(item)"
-      >
-        <ion-icon slot="icon-only" name="ellipsis-vertical"></ion-icon>
-      </ion-button>
+      <app-row-menu slot="end" [items]="menu" (chosen)="action(item, $event)"></app-row-menu>
     </ion-item>
     }
   </ion-list>
@@ -112,32 +106,44 @@
   </ion-infinite-scroll>
   } }
 
-  <ion-modal [isOpen]="moving() !== null" (didDismiss)="closeMove()">
+  <!-- Where to move it: a dialog with the item's name, a search and the folders, as natively (MoveTargetDialog). -->
+  <ion-modal
+    class="lbm-m3-dialog manager-move-dialog"
+    [attr.aria-label]="'recordings_manage_move_confirm_title' | transloco"
+    [isOpen]="moving() !== null"
+    (didDismiss)="closeMove()"
+  >
     <ng-template>
-      <ion-header>
-        <ion-toolbar>
-          <ion-title>{{ 'recordings_action_move_short' | transloco }}</ion-title>
-          <ion-buttons slot="end">
-            <ion-button (click)="closeMove()">{{ 'recordings_delete_cancel_button' | transloco }}</ion-button>
-          </ion-buttons>
-        </ion-toolbar>
-      </ion-header>
-      <ion-content class="ion-padding">
-        <ion-searchbar
+      <div class="move-dialog" data-testid="manager-move-dialog">
+        <h2 class="lbm-headline-small move-dialog__title">{{ 'recordings_manage_move_confirm_title' | transloco }}</h2>
+        <p class="lbm-title-medium move-dialog__source" data-testid="manager-move-source">{{ moving()?.name }}</p>
+        <ion-input
+          class="move-dialog__search"
           data-testid="manager-move-search"
-          [placeholder]="'recordings_manage_move_target_search_label' | transloco"
+          fill="outline"
+          labelPlacement="floating"
           [value]="moveSearch()"
           (ionInput)="moveSearch.set($event.detail.value ?? '')"
-        ></ion-searchbar>
-        <ion-list data-testid="manager-move-targets">
+        >
+          <ion-icon slot="start" name="md-search" aria-hidden="true"></ion-icon>
+          <div slot="label">{{ 'recordings_manage_move_target_search_label' | transloco }}</div>
+        </ion-input>
+        <ul class="move-dialog__targets" data-testid="manager-move-targets">
           @for (target of moveChoices(); track target.uri) {
-          <ion-item [button]="true" [detail]="false" (click)="moveTo(target)">
-            <ion-icon slot="start" aria-hidden="true" name="folder"></ion-icon>
-            <ion-label>{{ target.displayPath }}</ion-label>
-          </ion-item>
+          <li>
+            <button type="button" class="move-dialog__target" (click)="moveTo(target)">
+              <ion-icon name="md-folder" aria-hidden="true"></ion-icon>
+              <span class="lbm-body-medium">{{ target.displayPath }}</span>
+            </button>
+          </li>
           }
-        </ion-list>
-      </ion-content>
+        </ul>
+        <div class="move-dialog__actions">
+          <button type="button" class="lbm-label-large move-dialog__cancel" (click)="closeMove()">
+            {{ 'recordings_delete_cancel_button' | transloco }}
+          </button>
+        </div>
+      </div>
     </ng-template>
   </ion-modal>
 </ion-content>

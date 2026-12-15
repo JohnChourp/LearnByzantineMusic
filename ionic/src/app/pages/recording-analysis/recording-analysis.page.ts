@@ -1,12 +1,12 @@
 import { Component, type OnDestroy, type OnInit, computed, inject, input, signal } from '@angular/core';
 import {
-  ActionSheetController,
   AlertController,
   IonButton,
   IonButtons,
   IonContent,
   IonHeader,
   IonIcon,
+  IonModal,
   IonProgressBar,
   IonTitle,
   IonToolbar,
@@ -27,7 +27,11 @@ import {
   withExpected,
   withNotes,
 } from '../../logic/recordings/analysis/analysis-state';
-import { type ExerciseChoice, exercisePicker } from '../../logic/recordings/analysis/exercise-templates';
+import {
+  type ExerciseChoice,
+  type ExercisePicker,
+  exercisePicker,
+} from '../../logic/recordings/analysis/exercise-templates';
 import { defaultStartPhthong, positionsForMode } from '../../logic/recordings/analysis/mode-scale-positions';
 import { calibrate, phthongAt, segment } from '../../logic/recordings/analysis/phthong-segmenter';
 import type { AlignmentStep, MelodyComparison } from '../../logic/recordings/analysis/sequence-aligner';
@@ -72,6 +76,7 @@ export function analysisClock(ms: number): string {
     IonIcon,
     IonTitle,
     IonContent,
+    IonModal,
     IonProgressBar,
     TranslocoPipe,
     PitchDiagramComponent,
@@ -83,10 +88,11 @@ export class RecordingAnalysisPage implements OnInit, OnDestroy {
   readonly name = input<string>();
   readonly context = input<string>();
   readonly mode = input<string>();
+  /** «Από τις ασκήσεις μου» open: a dialog with the list, or why there is none, as natively (`ExercisePickerDialog`). */
+  readonly exercises = signal<ExercisePicker | null>(null);
 
   private readonly analyzer = inject(RecordingAnalyzer);
   private readonly settings = inject(AnalysisSettingsStore);
-  private readonly sheets = inject(ActionSheetController);
   private readonly alerts = inject(AlertController);
   private readonly transloco = inject(TranslocoService);
   private readonly nav = inject(NavController);
@@ -189,30 +195,13 @@ export class RecordingAnalysisPage implements OnInit, OnDestroy {
 
   /** «Από τις ασκήσεις μου», read afresh: the Trainer may have changed them since this page opened. */
   async openExercises(): Promise<void> {
-    const picker = exercisePicker(await this.settings.exercises().catch(() => ExerciseBook.EMPTY));
-    if (picker.newerFormat || picker.choices.length === 0) {
-      const alert = await this.alerts.create({
-        header: this.text('melody_trainer_exercises_title'),
-        message: this.text(picker.newerFormat ? 'melody_trainer_exercises_newer' : 'analysis_exercises_empty'),
-        buttons: [{ text: this.text('melody_trainer_exercise_cancel'), role: 'cancel' }],
-      });
-      await alert.present();
-      return;
-    }
-    const sheet = await this.sheets.create({
-      header: this.text('melody_trainer_exercises_title'),
-      buttons: [
-        ...picker.choices.map((choice, index) => ({
-          text: `${choice.name} · ${this.text('analysis_exercise_count', choice.phthongs.length)}`,
-          data: index,
-        })),
-        { text: this.text('melody_trainer_exercise_cancel'), role: 'cancel' },
-      ],
-    });
-    await sheet.present();
-    const { data } = await sheet.onDidDismiss<number>();
-    const choice = typeof data === 'number' ? picker.choices[data] : undefined;
-    if (choice && (await this.mayReplaceWith(choice))) this.updateExpected(choice.phthongs);
+    this.exercises.set(exercisePicker(await this.settings.exercises().catch(() => ExerciseBook.EMPTY)));
+  }
+
+  /** The dialog's choice; it closes first, so the «replace?» question is not under it. */
+  async useExercise(choice: ExerciseChoice): Promise<void> {
+    this.exercises.set(null);
+    if (await this.mayReplaceWith(choice)) this.updateExpected(choice.phthongs);
   }
 
   /** A melody already entered is replaced only after a yes, as «Άνοιγμα» asks first in the Melody Trainer. */

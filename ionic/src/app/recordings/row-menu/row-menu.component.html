@@ -1,0 +1,40 @@
+<span #anchor class="row-menu__anchor">
+  <ion-button
+    fill="clear"
+    class="row-menu__button"
+    data-testid="row-menu-button"
+    [attr.aria-label]="'recordings_action_menu' | transloco"
+    [attr.aria-expanded]="open()"
+    aria-haspopup="menu"
+    (click)="show($event)"
+  >
+    <ion-icon slot="icon-only" name="md-more-vert" aria-hidden="true"></ion-icon>
+  </ion-button>
+</span>
+<ion-popover
+  class="lbm-dropdown-menu"
+  [isOpen]="open()"
+  [event]="menuEvent"
+  [showBackdrop]="false"
+  (willPresent)="place($event, anchor)"
+  (didPresent)="presented($any($event.target))"
+  (didDismiss)="closed(anchor)"
+>
+  <ng-template>
+    <div class="row-menu" role="menu" tabindex="-1" (keydown)="keydown($event)">
+      @for (item of items(); track item.id) {
+        <button
+          type="button"
+          role="menuitem"
+          class="lbm-body-large row-menu__item"
+          [class.row-menu__item--danger]="item.danger"
+          [attr.data-testid]="'row-menu-' + item.id"
+          (click)="pick(item.id)"
+        >
+          <ion-icon [name]="item.icon" aria-hidden="true"></ion-icon>
+          <span>{{ item.labelKey | transloco }}</span>
+        </button>
+      }
+    </div>
+  </ng-template>
+</ion-popover>

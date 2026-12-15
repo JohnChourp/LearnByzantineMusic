@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ActionSheetController, AlertController, NavController, Platform } from '@ionic/angular';
+import { AlertController, NavController, Platform } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 
 import type { RecorderState } from '../../audio/native/recorder';
@@ -10,7 +10,7 @@ import { AppRecordingsIndex } from '../../recordings/app-recordings-index';
 import { RecordingPlayerSession } from '../../recordings/player-session';
 import { FRAMEWORK_DIALOG, RecordingDialogs } from '../../recordings/recording-dialogs';
 
-import { RECORDINGS_BACK_BUTTON_PRIORITY, RecordingsPage } from './recordings.page';
+import { RECENT_MENU, RECORDINGS_BACK_BUTTON_PRIORITY, RecordingsPage } from './recordings.page';
 
 function state(phase: RecorderState['phase'], extra: Partial<RecorderState> = {}): RecorderState {
   return { phase, elapsedMs: 0, running: phase === 'RECORDING', target: null, lastEvent: null, pending: [], ...extra };
@@ -75,22 +75,12 @@ function setUp() {
     exists: vi.fn(async () => true),
     forgetRemoved: vi.fn(async () => undefined),
   };
-  let sheetChoice: string | undefined;
   TestBed.configureTestingModule({
     providers: [
       { provide: AppRecordings, useValue: recordings },
       { provide: RecordingPlayerSession, useValue: player },
       { provide: RecordingDialogs, useValue: dialogs },
       { provide: AppRecordingsIndex, useValue: index },
-      {
-        provide: ActionSheetController,
-        useValue: {
-          create: async () => ({
-            present: async () => undefined,
-            onDidDismiss: async () => ({ data: sheetChoice }),
-          }),
-        },
-      },
       {
         provide: AlertController,
         useValue: {
@@ -127,7 +117,6 @@ function setUp() {
     player,
     dialogs,
     index,
-    chooseInSheet: (choice: string) => (sheetChoice = choice),
     removed,
     nav,
     alerts,
@@ -311,8 +300,7 @@ describe('RecordingsPage', () => {
     expect(rig.page.status().key).toBe('recordings_error_removed');
     expect(rig.index.forgetRemoved).toHaveBeenCalledWith(expect.objectContaining({ uri: OWNED.uri }));
 
-    rig.chooseInSheet('share');
-    await rig.page.recentActions(OWNED);
+    await rig.page.recentAction(OWNED, 'share');
     expect(rig.player.share).not.toHaveBeenCalled();
     expect(rig.index.forgetRemoved).toHaveBeenCalledTimes(2);
 
@@ -326,8 +314,7 @@ describe('RecordingsPage', () => {
     const rig = setUp();
     await opened(rig, state('IDLE'));
     rig.dialogs.rename.mockResolvedValueOnce('REMOVED');
-    rig.chooseInSheet('rename');
-    await rig.page.recentActions(OWNED);
+    await rig.page.recentAction(OWNED, 'rename');
     expect(rig.dialogs.rename).toHaveBeenCalledWith(
       OWNED.rootUri,
       expect.anything(),
@@ -337,8 +324,7 @@ describe('RecordingsPage', () => {
     expect(rig.page.status().key).toBe('recordings_error_removed');
 
     rig.dialogs.delete.mockResolvedValueOnce('SUCCESS');
-    rig.chooseInSheet('delete');
-    await rig.page.recentActions(OWNED);
+    await rig.page.recentAction(OWNED, 'delete');
     expect(rig.dialogs.delete).toHaveBeenCalledWith(
       OWNED.rootUri,
       expect.anything(),
@@ -398,6 +384,11 @@ describe('RecordingsPage', () => {
     expect(rig.page.recent()).toBe(newer);
     expect(rig.page.showRecentLoading()).toBe(false);
     rig.page.ngOnDestroy();
+  });
+
+  it('has the native recent-row menu: open, analyse, rename, share, delete', () => {
+    expect(RECENT_MENU.map((item) => item.id)).toEqual(['open', 'analyze', 'rename', 'share', 'delete']);
+    expect(RECENT_MENU.at(-1)?.danger).toBe(true);
   });
 
   it('says with a toast when the picked folder cannot be kept, and keeps the folder it had', async () => {

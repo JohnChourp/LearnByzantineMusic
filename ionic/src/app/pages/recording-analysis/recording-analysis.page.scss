@@ -89,3 +89,64 @@
 .tone-extra {
   color: var(--lbm-text-secondary);
 }
+
+// «Από τις ασκήσεις μου» (`ExercisePickerDialog`): Material 3's dialog with the list, each row the name over its count.
+.exercise-dialog {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+}
+
+.exercise-dialog__title {
+  margin: 0 0 16px;
+  color: var(--lbm-text-primary);
+}
+
+.exercise-dialog__text {
+  margin: 0;
+  color: var(--lbm-text-secondary);
+}
+
+.exercise-dialog__list {
+  max-height: 360px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.exercise-dialog__choice {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  text-align: start;
+}
+
+.exercise-dialog__name {
+  color: var(--lbm-text-primary);
+  font-weight: 600;
+}
+
+.exercise-dialog__count {
+  color: var(--lbm-text-secondary);
+}
+
+.exercise-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+
+.exercise-dialog__cancel {
+  min-height: 48px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 20px;
+  background: none;
+  color: var(--lbm-brown);
+  font-family: inherit;
+}

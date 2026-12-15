@@ -9,7 +9,7 @@ import { AppRecordingsIndex } from '../../recordings/app-recordings-index';
 import { RecordingPlayerSession } from '../../recordings/player-session';
 import { RecordingDialogs } from '../../recordings/recording-dialogs';
 
-import { RecordingsManagerPage } from './recordings-manager.page';
+import { MANAGER_MENU, RecordingsManagerPage } from './recordings-manager.page';
 
 /** The page's opening against a stand-in folder: stored or not, usable or not. */
 function setUp(folderUri: string | null, usable: boolean) {
@@ -183,6 +183,18 @@ describe('RecordingsManagerPage', () => {
     expect(rig.page.showEmpty()).toBe(false);
     expect(rig.page.showLoading()).toBe(true);
     finishes.splice(0).forEach((finish) => finish([]));
+    rig.page.ngOnDestroy();
+  });
+
+  it('has the native row menu, «Open» for folders too, which goes into the folder', async () => {
+    expect(MANAGER_MENU.map((item) => item.id)).toEqual(['open', 'rename', 'move', 'delete']);
+    const rig = setUp('content://tree/root', true);
+    await rig.page.action(
+      { uri: 'content://tree/root/sub', name: 'sub', type: 'FOLDER', relativePath: 'sub' } as never,
+      'open',
+    );
+    expect(rig.page.currentUri()).toBe('content://tree/root/sub');
+    expect(rig.page.currentPath()).toBe('sub');
     rig.page.ngOnDestroy();
   });
 });

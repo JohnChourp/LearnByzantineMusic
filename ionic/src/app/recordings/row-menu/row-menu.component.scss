@@ -1,0 +1,40 @@
+:host,
+.row-menu__anchor {
+  display: inline-flex;
+}
+
+.row-menu__button {
+  --color: var(--lbm-text-secondary);
+}
+
+.row-menu {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 0;
+}
+
+// `DropdownMenuItem`: 48 px, 12 px in, the leading icon 24 px; Delete in the app's red, as natively (`LbmMeasureBar`).
+.row-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--lbm-text-primary);
+  font-family: inherit;
+  text-align: start;
+
+  ion-icon {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    color: var(--lbm-text-secondary);
+  }
+}
+
+.row-menu__item--danger,
+.row-menu__item--danger ion-icon {
+  color: var(--lbm-measure-bar);
+}

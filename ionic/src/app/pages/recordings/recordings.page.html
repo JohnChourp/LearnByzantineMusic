@@ -151,14 +151,11 @@
           <span class="lbm-body-large">{{ entry.name }}</span>
           <span class="lbm-body-medium">{{ entry.parentRelativePath }}</span>
         </button>
-        <ion-button
-          fill="clear"
+        <app-row-menu
           data-testid="recordings-recent-menu"
-          [attr.aria-label]="'recordings_action_menu' | transloco"
-          (click)="recentActions(entry)"
-        >
-          <ion-icon slot="icon-only" name="ellipsis-vertical"></ion-icon>
-        </ion-button>
+          [items]="recentMenu"
+          (chosen)="recentAction(entry, $event)"
+        ></app-row-menu>
       </li>
       }
     </ul>

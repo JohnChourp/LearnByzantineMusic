@@ -142,4 +142,47 @@
     }
   </section>
   }
+
+  <ion-modal
+    class="lbm-m3-dialog"
+    [attr.aria-label]="'melody_trainer_exercises_title' | transloco"
+    [isOpen]="exercises() !== null"
+    (didDismiss)="exercises.set(null)"
+  >
+    <ng-template>
+      @if (exercises(); as picker) {
+      <div class="exercise-dialog" data-testid="analysis-exercise-dialog">
+        <h2 class="lbm-headline-small exercise-dialog__title">{{ 'melody_trainer_exercises_title' | transloco }}</h2>
+        @if (picker.newerFormat) {
+        <p class="lbm-body-medium exercise-dialog__text">{{ 'melody_trainer_exercises_newer' | transloco }}</p>
+        } @else if (picker.choices.length === 0) {
+        <p class="lbm-body-medium exercise-dialog__text">{{ 'analysis_exercises_empty' | transloco }}</p>
+        } @else {
+        <ul class="exercise-dialog__list">
+          @for (choice of picker.choices; track choice.name) {
+          <li>
+            <button
+              type="button"
+              class="exercise-dialog__choice"
+              data-testid="analysis-exercise-choice"
+              (click)="useExercise(choice)"
+            >
+              <span class="lbm-body-large exercise-dialog__name">{{ choice.name }}</span>
+              <span class="lbm-body-small exercise-dialog__count">
+                {{ 'analysis_exercise_count' | transloco: { args: [choice.phthongs.length] } }}
+              </span>
+            </button>
+          </li>
+          }
+        </ul>
+        }
+        <div class="exercise-dialog__actions">
+          <button type="button" class="lbm-label-large exercise-dialog__cancel" (click)="exercises.set(null)">
+            {{ 'melody_trainer_exercise_cancel' | transloco }}
+          </button>
+        </div>
+      </div>
+      }
+    </ng-template>
+  </ion-modal>
 </ion-content>
