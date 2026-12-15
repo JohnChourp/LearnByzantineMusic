@@ -35,12 +35,15 @@ export class RowMenuComponent {
   /** The tap that opened the menu. */
   menuEvent?: Event;
   private picked: string | null = null;
+  /** A choice made, its menu still closing: the ⋮ waits, so the choice is neither lost nor the menu shut at once. */
+  private closing = false;
 
   constructor() {
     registerMaterialIcons();
   }
 
   show(event: Event): void {
+    if (this.open() || this.closing) return;
     this.menuEvent = event;
     this.picked = null;
     this.open.set(true);
@@ -51,15 +54,42 @@ export class RowMenuComponent {
   }
 
   pick(id: string): void {
+    if (this.closing) return;
     this.picked = id;
+    this.closing = true;
     this.open.set(false);
   }
 
   /** The action runs once the menu is gone, so a dialog it opens is not under it. */
-  closed(): void {
+  closed(anchor?: HTMLElement): void {
     this.open.set(false);
+    this.closing = false;
     const picked = this.picked;
     this.picked = null;
+    // Focus goes back to the ⋮, as a native menu returns it (TalkBack, VoiceOver, keyboard).
+    anchor?.querySelector<HTMLElement>('ion-button')?.focus();
     if (picked !== null) this.chosen.emit(picked);
+  }
+
+  /** Focus starts on the first line, as natively. */
+  presented(menu: HTMLElement): void {
+    menu.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+  }
+
+  /** Up and down arrows (and Home, End) move between the lines, wrapping round; Escape is Ionic's own. */
+  keydown(event: KeyboardEvent): void {
+    const lines = Array.from((event.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('[role="menuitem"]'));
+    if (lines.length === 0) return;
+    const at = lines.indexOf(event.target as HTMLElement);
+    const next: Record<string, number> = {
+      ArrowDown: (at + 1) % lines.length,
+      ArrowUp: (at - 1 + lines.length) % lines.length,
+      Home: 0,
+      End: lines.length - 1,
+    };
+    const to = next[event.key];
+    if (to === undefined) return;
+    event.preventDefault();
+    lines[to]?.focus();
   }
 }

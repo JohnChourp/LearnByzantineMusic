@@ -27,7 +27,7 @@ import {
 } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
-import { arrowBack, folder, musicalNotes } from 'ionicons/icons';
+import { arrowBack } from 'ionicons/icons';
 import type { Subscription } from 'rxjs';
 
 import { sanitizeName } from '../../logic/recordings/recording-names';
@@ -57,13 +57,6 @@ export const SEARCH_DEBOUNCE_MS = 250;
 /** Above Ionic's own back navigation and below its overlays, as on «Ηχογραφήσεις». */
 export const MANAGER_BACK_BUTTON_PRIORITY = 10;
 
-/**
- * «Διαχείριση ηχογραφήσεων», ported from the native `RecordingsManagerActivity` (ClickUp 1amndjntq9a, PR 3): the
- * picked folder's sub-folders and recordings from the index, with search, sort and filter, a new folder, and
- * rename, move and delete. A recording plays in the page's own player (PR 4a), whose card is above the list.
- *
- * Back goes up a folder first, and leaves the page from the top one, as the native back did.
- */
 /** A row's ⋮ menu, folders' too, as natively (`ManagerListItemRow`): open, rename, move, delete. */
 export const MANAGER_MENU: readonly RowMenuItem[] = [
   { id: 'open', labelKey: 'recordings_action_open_short', icon: 'md-play-arrow' },
@@ -72,6 +65,13 @@ export const MANAGER_MENU: readonly RowMenuItem[] = [
   { id: 'delete', labelKey: 'recordings_action_delete_short', icon: 'md-delete-outline', danger: true },
 ];
 
+/**
+ * «Διαχείριση ηχογραφήσεων», ported from the native `RecordingsManagerActivity` (ClickUp 1amndjntq9a, PR 3): the
+ * picked folder's sub-folders and recordings from the index, with search, sort and filter, a new folder, and
+ * rename, move and delete. A recording plays in the page's own player (PR 4a), whose card is above the list.
+ *
+ * Back goes up a folder first, and leaves the page from the top one, as the native back did.
+ */
 @Component({
   selector: 'app-recordings-manager',
   templateUrl: 'recordings-manager.page.html',
@@ -165,7 +165,7 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
   private destroyed = false;
 
   constructor() {
-    addIcons({ arrowBack, folder, musicalNotes });
+    addIcons({ arrowBack });
     registerMaterialIcons();
     // A finished scan, or a change of folder, sort or filter, reads the list again from the top.
     effect(() => {

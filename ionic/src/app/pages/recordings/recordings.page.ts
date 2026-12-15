@@ -44,6 +44,15 @@ import { type RowMenuItem, RowMenuComponent } from '../../recordings/row-menu/ro
  */
 export const RECORDINGS_BACK_BUTTON_PRIORITY = 10;
 
+/** The recent row's ⋮ menu, as natively (`RecordingListItemRow`): open, analyse, rename, share, delete. */
+export const RECENT_MENU: readonly RowMenuItem[] = [
+  { id: 'open', labelKey: 'recordings_action_open_short', icon: 'md-play-arrow' },
+  { id: 'analyze', labelKey: 'recordings_action_analyze_short', icon: 'md-graphic-eq' },
+  { id: 'rename', labelKey: 'recordings_action_rename_short', icon: 'md-drive-file-rename-outline' },
+  { id: 'share', labelKey: 'recordings_action_share', icon: 'md-share' },
+  { id: 'delete', labelKey: 'recordings_action_delete_short', icon: 'md-delete-outline', danger: true },
+];
+
 /**
  * «Ηχογραφήσεις», ported from the native `RecordingsActivity` (ClickUp 1amndjntq9a, PR 2a): the folder, the format,
  * the recorder with its timer, the recordings kept in the app, and the last 10 of mine. Managing them is the
@@ -54,15 +63,6 @@ export const RECORDINGS_BACK_BUTTON_PRIORITY = 10;
  * Opened for a hymn, the route's `folder` (sub-folders joined by `/`), `matchPrefix` and `label` say where the
  * recording goes, as the native `EXTRA_TARGET_*` did.
  */
-/** The recent row's ⋮ menu, as natively (`RecordingListItemRow`): open, analyse, rename, share, delete. */
-export const RECENT_MENU: readonly RowMenuItem[] = [
-  { id: 'open', labelKey: 'recordings_action_open_short', icon: 'md-play-arrow' },
-  { id: 'analyze', labelKey: 'recordings_action_analyze_short', icon: 'md-graphic-eq' },
-  { id: 'rename', labelKey: 'recordings_action_rename_short', icon: 'md-drive-file-rename-outline' },
-  { id: 'share', labelKey: 'recordings_action_share', icon: 'md-share' },
-  { id: 'delete', labelKey: 'recordings_action_delete_short', icon: 'md-delete-outline', danger: true },
-];
-
 @Component({
   selector: 'app-recordings',
   templateUrl: 'recordings.page.html',

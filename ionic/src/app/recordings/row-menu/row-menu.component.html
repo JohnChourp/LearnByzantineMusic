@@ -17,10 +17,11 @@
   [event]="menuEvent"
   [showBackdrop]="false"
   (willPresent)="place($event, anchor)"
-  (didDismiss)="closed()"
+  (didPresent)="presented($any($event.target))"
+  (didDismiss)="closed(anchor)"
 >
   <ng-template>
-    <div class="row-menu" role="menu">
+    <div class="row-menu" role="menu" tabindex="-1" (keydown)="keydown($event)">
       @for (item of items(); track item.id) {
         <button
           type="button"

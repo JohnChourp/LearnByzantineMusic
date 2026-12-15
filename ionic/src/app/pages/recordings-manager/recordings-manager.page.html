@@ -77,7 +77,11 @@
   <ion-list data-testid="manager-list">
     @for (item of items(); track item.uri) {
     <ion-item [button]="true" [detail]="false" (click)="open(item)">
-      <ion-icon slot="start" aria-hidden="true" [name]="item.type === 'FOLDER' ? 'folder' : 'musical-notes'"></ion-icon>
+      <ion-icon
+        slot="start"
+        aria-hidden="true"
+        [name]="item.type === 'FOLDER' ? 'md-folder' : 'md-graphic-eq'"
+      ></ion-icon>
       <ion-label>
         <h3 class="manager-name">{{ item.name }}</h3>
         <p>
