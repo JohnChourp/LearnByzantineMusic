@@ -37,12 +37,12 @@ it looks the same.
 | A: home, lessons, modes, settings | 13 | 126 | 1 | 3 | 30 |
 | B: practice and trainers | 6 | 91 | 0 | 2 | 43 |
 | C: calendar, hymns, notes, lectern | 7 | 118 | 1 | 1 | 29 |
-| D: recordings | 3 | 91 | 6 | 28 | 47 |
-| **Total** | 29 | 426 | 8 | 34 | 149 |
+| D: recordings | 3 | 94 | 6 | 29 | 50 |
+| **Total** | 29 | 429 | 8 | 35 | 152 |
 
 ### Known gaps found while building the list
 
-- **Recordings (part D)** holds 34 of the 42 `no`/`differs` rows. It matches what 06 left open (the page does not
+- **Recordings (part D)** holds 35 of the 43 `no`/`differs` rows. It matches what 06 left open (the page does not
   yet look like native) and adds: no folder picker on first open, no indexing bar or list-loading row, no handling
   of a file deleted outside the app, action sheets where native uses menus or dialogs, long names wrap instead of
   ending in «…».
@@ -629,6 +629,8 @@ Native sources (evidence paths below are relative to `app/src/main/java/com/john
 | D-REC-49 | A-B loop states: hint → «A at m:ss» with clear X → «A–B» region | Playing: tap A, then B later | `recordings/ui/components/RecordingPlayerCard.kt:203`, `:212` | yes `recording-player-card.html:81`, `:82` | phone |
 | D-REC-50 | Speed/shift changed: values shown + «Επαναφορά» button | Drag speed to 0.75x and shift to +2 | `recordings/ui/components/RecordingPlayerCard.kt:225`, `:263` | yes `recording-player-card.html:152` | phone |
 | D-REC-51 | Player closed with X: card gone, list as before | Open the player, tap X | `recordings/ui/components/RecordingPlayerCard.kt:94-97` | yes `recording-player-card.html:10-15` | any |
+| D-REC-52 | Player → «Άνοιγμα σε άλλη εφαρμογή»: system chooser; with no app, «no app» toast and status line | Open a recording in the player, tap open in another app (device without audio apps for the toast) | `recordings/RecordingsActivity.kt:528-545` | differs: toast only, no status line `recording-player-card.ts:160-163` | phone |
+| D-REC-53 | Loop toasts: B without A / B before A / too short | Playing: tap B first; set A then B before it; set A then B at once | `recordings/player/InAppPlayerViewModel.kt:123` | yes `recording-player-card.ts:148`, `:152`, `:166-169` | phone |
 | D-REC-40 | Player failed: «unsupported» + «Open in another app» | Play a file the device cannot decode | `recordings/ui/components/RecordingPlayerCard.kt:102-115` | yes `recording-player-card.html:19-27` | phone |
 | D-REC-41 | Player blocked while recording (text, controls disabled) | Open player → Start recording | `recordings/ui/components/RecordingPlayerCard.kt:144-151` | yes `recording-player-card.html:30-31` | phone |
 | D-REC-42 | Player tuning unavailable text | Device without pitch/speed support | `recordings/ui/components/RecordingPlayerCard.kt:255-260` | yes `recording-player-card.html:146-148` | phone |
@@ -670,6 +672,9 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/recordings
 | D-MGR-25 | Move target search with no match → empty list | Move → type «zzz» | `recordings/ui/RecordingsManagerScreen.kt:118-122` | yes `recordings-manager.page.html:118-131` | any |
 | D-MGR-26 | Move confirm dialog («from → to») | Move → pick a folder | `recordings/RecordingsManagerActivity.kt:285-320` | yes `recordings-manager.page.ts:385-395` | any |
 | D-MGR-27 | Move outcome toasts (success, same parent, invalid target, failed) | Move file; move folder into itself | `recordings/RecordingsManagerActivity.kt:296-314` | yes `recordings-manager.page.ts:397-402` | any |
+| D-MGR-28 | Player → «Άνοιγμα σε άλλη εφαρμογή»: system chooser; with no app, «no app» toast | Open a file in the manager's player, tap open in another app (device without audio apps) | `recordings/RecordingsManagerActivity.kt:372-392` | yes `recording-player-card.ts:160-163` | phone |
+
+The manager's player card is the same component as on Recordings (`recordings/ui/RecordingsManagerScreen.kt:160`, Ionic `recordings-manager.page.html:18`). Its other states are captured once, as D-REC-39..42, 48..51, 53; D-MGR-16 and D-MGR-28 cover what the manager does differently.
 
 ## Recording Analysis (RecordingAnalysisActivity) → `/recordings/analysis`
 Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/recordings/analysis/RecordingAnalysisActivity.kt`, `app/src/main/java/com/johnchourp/learnbyzantinemusic/recordings/analysis/ui/RecordingAnalysisScreen.kt`, `app/src/main/java/com/johnchourp/learnbyzantinemusic/recordings/analysis/ui/PitchDiagram.kt` · Ionic sources: `ionic/src/app/pages/recording-analysis/recording-analysis.page.html`, `ionic/src/app/pages/recording-analysis/recording-analysis.page.ts`
