@@ -12,7 +12,9 @@ import {
   IonLabel,
   IonList,
   IonModal,
+  IonProgressBar,
   IonSearchbar,
+  IonSpinner,
   IonSegment,
   IonSegmentButton,
   IonSelect,
@@ -83,6 +85,8 @@ export const MANAGER_BACK_BUTTON_PRIORITY = 10;
     IonInfiniteScroll,
     IonInfiniteScrollContent,
     IonModal,
+    IonProgressBar,
+    IonSpinner,
     TranslocoPipe,
     RecordingPlayerCardComponent,
   ],
@@ -116,6 +120,15 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
   readonly items = signal<ManagerListItem[]>([]);
   readonly hasMore = signal(false);
   readonly loaded = signal(false);
+  /** Pages being read from the index: the loading row under the list, as natively (`showLoading`). */
+  readonly reading = signal(0);
+  /** «Empty» stays up while an empty folder is read again: no blink to «loading» on every return. */
+  readonly showEmpty = computed(() => this.loaded() && this.items().length === 0);
+  /** The loading row: the first read, or a read of a list that has rows, as natively (`showLoading`). */
+  readonly showLoading = computed(
+    () =>
+      (!this.loaded() && (this.reading() > 0 || this.indexing())) || (this.reading() > 0 && this.items().length > 0),
+  );
   readonly indexing = this.index.indexing;
   /** The line under the title: no folder, or the folder cannot be read. */
   readonly problem = signal<string | null>(null);
@@ -133,7 +146,10 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
   private searchTimer: ReturnType<typeof setTimeout> | undefined;
   /** Each load gets the next number; a slower, older one never writes over a newer list. */
   private loadSerial = 0;
+  /** The list on screen (folder, sort, filter): a scan of the same list keeps it up while it is read again. */
+  private listKey: string | null = null;
   private systemBack: Subscription | undefined;
+  private appResume: Subscription | undefined;
   private destroyed = false;
 
   constructor() {
@@ -141,10 +157,12 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
     // A finished scan, or a change of folder, sort or filter, reads the list again from the top.
     effect(() => {
       this.index.version();
-      this.currentUri();
-      this.sort();
-      this.filter();
-      untracked(() => void this.reload());
+      const key = `${this.currentUri()}|${this.sort()}|${this.filter()}`;
+      untracked(() => {
+        // Another list (folder, sort, filter) is read as a first read: loading row, no «empty» left from before.
+        if (key !== this.listKey) this.startNewList(key);
+        void this.reload();
+      });
     });
     // A recording saved meanwhile shows up: the scan is throttled, as on the native screen's resume.
     effect(() => {
@@ -172,24 +190,29 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroyed = true;
     clearTimeout(this.searchTimer);
-    this.releaseSystemBack();
+    this.releasePageSubscriptions();
   }
 
   ionViewDidEnter(): void {
     this.systemBack ??= this.platform.backButton.subscribeWithPriority(MANAGER_BACK_BUTTON_PRIORITY, () => {
       void this.back();
     });
+    // Every return to the page, and to the app, reads the folder again (throttled), as natively (`onResume`).
+    this.rescan(false);
+    this.appResume ??= this.platform.resume.subscribe(() => this.rescan(false));
   }
 
   ionViewWillLeave(): void {
-    this.releaseSystemBack();
+    this.releasePageSubscriptions();
     // Nothing plays on a page that is not shown.
     void this.player.suspend();
   }
 
-  private releaseSystemBack(): void {
+  private releasePageSubscriptions(): void {
     this.systemBack?.unsubscribe();
     this.systemBack = undefined;
+    this.appResume?.unsubscribe();
+    this.appResume = undefined;
   }
 
   /** Scans the folder; the first scan also says where its top is. */
@@ -216,6 +239,13 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
     );
   }
 
+  private startNewList(key: string | null): void {
+    this.listKey = key;
+    this.items.set([]);
+    this.hasMore.set(false);
+    this.loaded.set(false);
+  }
+
   private async reload(): Promise<void> {
     const serial = ++this.loadSerial;
     const page = await this.readPage(0);
@@ -239,6 +269,7 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
     const root = this.rootUri();
     const parent = this.currentUri();
     if (root === null || parent === null) return null;
+    this.reading.update((count) => count + 1);
     try {
       return await this.index.folderPage({
         rootUri: root,
@@ -252,6 +283,8 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
     } catch (error) {
       console.error('The recordings index could not be read.', error);
       return null;
+    } finally {
+      this.reading.update((count) => count - 1);
     }
   }
 
@@ -260,6 +293,7 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
     clearTimeout(this.searchTimer);
     this.searchTimer = setTimeout(() => {
       this.appliedSearch.set(this.search());
+      this.startNewList(this.listKey);
       void this.reload();
     }, SEARCH_DEBOUNCE_MS);
   }

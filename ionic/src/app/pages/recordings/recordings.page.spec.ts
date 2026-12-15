@@ -366,6 +366,40 @@ describe('RecordingsPage', () => {
     rig.page.ngOnDestroy();
   });
 
+  it('counts «my recordings» being read again, for the loading row under the list', async () => {
+    const rig = setUp();
+    const finishes: ((entries: never[]) => void)[] = [];
+    rig.recordings.recent.mockImplementation(() => new Promise((resolve) => finishes.push(resolve)));
+    await opened(rig, state('IDLE'));
+    rig.recordings.listVersion.update((version) => version + 1);
+    TestBed.tick();
+    await vi.waitFor(() => expect(rig.page.recentLoading()).toBeGreaterThan(0));
+    finishes.forEach((finish) => finish([]));
+    await vi.waitFor(() => expect(rig.page.recentLoading()).toBe(0));
+    rig.page.ngOnDestroy();
+  });
+
+  it('keeps the newer «my recordings» list when an older read ends last', async () => {
+    const rig = setUp();
+    const finishes: ((entries: never[]) => void)[] = [];
+    await opened(rig, state('IDLE'));
+    rig.recordings.recent.mockImplementation(() => new Promise((resolve) => finishes.push(resolve)));
+    rig.recordings.listVersion.update((version) => version + 1);
+    TestBed.tick();
+    rig.recordings.listVersion.update((version) => version + 1);
+    TestBed.tick();
+    await vi.waitFor(() => expect(finishes.length).toBe(2));
+    const newer = [{ uri: 'newer' }] as never[];
+    finishes[1](newer);
+    await vi.waitFor(() => expect(rig.page.recent()).toBe(newer));
+    expect(rig.page.showRecentLoading()).toBe(rig.page.folderInfo()?.usable === true);
+    finishes[0]([{ uri: 'older' }] as never[]);
+    await vi.waitFor(() => expect(rig.page.recentLoading()).toBe(0));
+    expect(rig.page.recent()).toBe(newer);
+    expect(rig.page.showRecentLoading()).toBe(false);
+    rig.page.ngOnDestroy();
+  });
+
   it('says with a toast when the picked folder cannot be kept, and keeps the folder it had', async () => {
     const rig = setUp();
     await opened(rig, state('IDLE'));

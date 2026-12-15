@@ -162,6 +162,13 @@
       </li>
       }
     </ul>
+    } @if (showRecentLoading()) {
+    <!-- The list being read again: spinner and «loading» under it, as natively (RecordingsLoadingRow). Not announced:
+         the list is already on screen. -->
+    <div class="lbm-body-medium recordings-loading" data-testid="recordings-loading">
+      <ion-spinner name="circular"></ion-spinner>
+      <span>{{ 'recordings_status_loading_list' | transloco }}</span>
+    </div>
     } @if (folderInfo() !== null && !folderInfo()?.usable) {
     <!-- No folder: a hint under the list in place of the empty state, as natively (no-folder-hint). -->
     <p class="lbm-body-medium recordings-no-folder" data-testid="recordings-no-folder-hint">
