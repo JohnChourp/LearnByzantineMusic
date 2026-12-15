@@ -12,7 +12,9 @@ by screen. This file is the list of states to capture. It was read from the Kotl
   state.
 - On the iPhone only the Ionic app runs; its captures are compared with the Android pair.
 - Screenshots show only app screens (brain rule for anything that leaves the Mac).
-- Done when every state has a pair of captures and every difference has an owner decision.
+- Done when every state has a pair of captures and every difference has an owner decision. A state that has only
+  one side (unreachable in native, such as `A-MTHEORY-01`, or Ionic-only, listed in each part's Notes) needs an
+  owner decision instead of a pair.
 
 ## How to read the tables
 
@@ -21,8 +23,8 @@ by screen. This file is the list of states to capture. It was read from the Kotl
 | ID | `<part>-<screen>-<nn>`, stable; refer to it in reviews and decisions |
 | State | What is visible |
 | How to reach it | Steps and data that put both apps in that state |
-| Native evidence | `file:line`; paths are relative to `app/src/main/java/com/johnchourp/learnbyzantinemusic/` unless they start with `app/` |
-| Ionic | `yes <file:line>`: the same state exists; `no`: missing; `differs: …`: exists but behaves or looks different |
+| Native evidence | `file:line`; paths are relative to `app/src/main/java/com/johnchourp/learnbyzantinemusic/` unless they start with `app/`; `:n` alone means the same file |
+| Ionic | `yes <file:line>`: the same state exists; `no`: missing; `differs: …`: exists but behaves or looks different. A bare file name is unique under `ionic/`; `:n` alone means the same file |
 | Device | `any`: emulator, simulator or browser can show it; `phone`: needs a real device (microphone, audio, notifications, folder picker, pedal, screen reader) |
 
 The `Ionic` column comes from reading code. A `yes` still needs its capture pair: it says the branch exists, not that
@@ -30,17 +32,17 @@ it looks the same.
 
 ## Summary (master 333e74b)
 
-| Part | Screens | States | `no` | `differs` | `phone` |
+| Part | Sections | States | `no` | `differs` | `phone` |
 |---|---|---|---|---|---|
-| A: home, lessons, modes, settings | 13 | 134 | 1 | 3 | 37 |
+| A: home, lessons, modes, settings | 13 | 126 | 1 | 3 | 30 |
 | B: practice and trainers | 6 | 92 | 0 | 2 | 43 |
-| C: calendar, hymns, notes, lectern | 7 | 117 | 0 | 1 | 29 |
-| D: recordings | 3 | 86 | 6 | 27 | 43 |
-| **Total** | 29 | 429 | 7 | 33 | 152 |
+| C: calendar, hymns, notes, lectern | 7 | 118 | 1 | 1 | 29 |
+| D: recordings | 3 | 87 | 6 | 28 | 44 |
+| **Total** | 29 | 423 | 8 | 34 | 146 |
 
 ### Known gaps found while building the list
 
-- **Recordings (part D)** holds 33 of the 40 `no`/`differs` rows. It matches what 06 left open (the page does not
+- **Recordings (part D)** holds 34 of the 42 `no`/`differs` rows. It matches what 06 left open (the page does not
   yet look like native) and adds: no folder picker on first open, no indexing bar or list-loading row, no handling
   of a file deleted outside the app, action sheets where native uses menus or dialogs, long names wrap instead of
   ending in «…».
@@ -48,13 +50,15 @@ it looks the same.
   Ionic has no page for it. Nothing to capture.
 - `C-HYMN-07`: opened without a mode and hymn code, native closes at once; Ionic stays and shows «hymn missing».
   Only reachable by a broken link.
+- `C-NOTE-23` (`no`): reopening Notes while the last exit save still runs shows a progress bar in native only.
 - The `differs` rows in parts A–C are small: `A-HOME-20` (press feedback), `A-SRCH-04` (keyboard on search),
   `A-MODES-14` (background switch shows only in a native build), `B-HIST-08` (time picker), `B-MELODY-45`
   (screen reader labels not traced).
 - Ionic-only states with no native counterpart (blank screen until saved data loads on three practice pages, Notes
   and Lectern error banners) are listed in each part's Notes; they need no capture pair, only a look.
-- No Playwright spec exists yet for Recordings, Recordings Manager, Recording Analysis, Hymn, Reading text or
-  Settings.
+- Recordings, Recordings Manager and Recording Analysis have no Playwright spec of their own: `csp.spec.ts`
+  only opens them. Hymn (`anastasimatarion.spec.ts`), Reading text (`calendar.spec.ts`) and Settings
+  (`learning-data.spec.ts`) have specs.
 
 ### Sample for the other axes
 
@@ -70,25 +74,25 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/MainActivi
 | A-HOME-01 | First launch: language picker dialog (Ελληνικά / English), cannot be cancelled | Clear app data, launch | `MainActivity.kt:373` | yes `language-flow.ts:82` | any |
 | A-HOME-02 | First launch: confirm dialog in the target language; Cancel goes back to the picker | In A-HOME-01 tap English (or Ελληνικά) | `MainActivity.kt:410` | yes `language-flow.ts:95` | any |
 | A-HOME-03 | First launch: system Back pressed while the picker shows (stays) | In A-HOME-01 press Back | `MainActivity.kt:376` | yes `language-flow.ts:78` | phone |
-| A-HOME-04 | Default after onboarding: hero, search row, tone card, daily card, path card "Start", 6 sections, footer | Confirm a language, no lessons opened | `HomeScreen.kt:51` | yes `home.page.html:2` | any |
-| A-HOME-05 | Tone card, ordinary week: "This week: Tone X", both buttons | Device date on an ordinary weekday before 12:00 (e.g. 2027-01-13 10:00) | `WeeklyToneCard.kt:47`, `HomeModels.kt:92` | yes `home.page.html:22` | any |
-| A-HOME-06 | Tone card with "from vespers" second line | Saturday after 12:00 of an ordinary week (e.g. 2027-01-16 13:00) | `WeeklyToneCard.kt:72` | yes `home.page.html:26` | any |
-| A-HOME-07 | Tone card, Bright Week day tone | Date in Bright Week (e.g. 2027-05-04 10:00) | `HomeModels.kt:93` | yes `home-cards.ts:62` | any |
-| A-HOME-08 | Tone card, Holy Week: no tone, no "Open in 8 Modes" button | Date in Holy Week before 12:00 (e.g. 2027-04-26 10:00) | `HomeModels.kt:94`, `WeeklyToneCard.kt:88` | yes `home.page.html:32` | any |
-| A-HOME-09 | Tone card, week of Pentecost: no tone, no 8 Modes button | Date in Pentecost week before 12:00 (e.g. 2027-06-22 10:00) | `HomeModels.kt:95` | yes `home.page.html:32` | any |
-| A-HOME-10 | Tone card, narrow screen / largest font: action buttons wrap to two rows | Settings font at max, or a narrow phone | `WeeklyToneCard.kt:83` | yes `home.page.html:31` | any |
-| A-HOME-11 | Daily practice card, no streak: no status line | Fresh install | `DailyPracticeCard.kt:43` | yes `home-cards.ts:73` | any |
-| A-HOME-12 | Daily practice card, streak running, not yet today ("pending") | Complete a daily session yesterday, open today | `DailyPracticeCard.kt:42` | yes `home-cards.ts:72` | any |
-| A-HOME-13 | Daily practice card, done today | Complete a daily session today, return to home | `DailyPracticeCard.kt:41` | yes `home-cards.ts:71` | any |
-| A-HOME-14 | Path card, nothing done: "Step 1/9", button "Start", empty bar | Fresh install | `LearningPathCard.kt:107` | yes `home.page.html:111` | any |
-| A-HOME-15 | Path card, some done: "Continue", partial bar; step label differs from count when jumped ahead | Open tile "Ascents" only (step 3 done, next step 1) | `LearningPathCard.kt:50`, `MainActivity.kt:198` | yes `home.page.html:84` | any |
+| A-HOME-04 | Default after onboarding: hero, search row, tone card, daily card, path card "Start", 6 sections, footer | Confirm a language, no lessons opened | `home/HomeScreen.kt:51` | yes `home.page.html:2` | any |
+| A-HOME-05 | Tone card, ordinary week: "This week: Tone X", both buttons | Device date on an ordinary weekday before 12:00 (e.g. 2027-01-13 10:00) | `home/WeeklyToneCard.kt:47`, `home/HomeModels.kt:92` | yes `home.page.html:22` | any |
+| A-HOME-06 | Tone card with "from vespers" second line | Saturday after 12:00 of an ordinary week (e.g. 2027-01-16 13:00) | `home/WeeklyToneCard.kt:72` | yes `home.page.html:26` | any |
+| A-HOME-07 | Tone card, Bright Week day tone | Date in Bright Week (e.g. 2027-05-04 10:00) | `home/HomeModels.kt:93` | yes `home-cards.ts:62` | any |
+| A-HOME-08 | Tone card, Holy Week: no tone, no "Open in 8 Modes" button | Date in Holy Week before 12:00 (e.g. 2027-04-26 10:00) | `home/HomeModels.kt:94`, `home/WeeklyToneCard.kt:88` | yes `home.page.html:32` | any |
+| A-HOME-09 | Tone card, week of Pentecost: no tone, no 8 Modes button | Date in Pentecost week before 12:00 (e.g. 2027-06-22 10:00) | `home/HomeModels.kt:95` | yes `home.page.html:32` | any |
+| A-HOME-10 | Tone card, narrow screen / largest font: action buttons wrap to two rows | Settings font at max, or a narrow phone | `home/WeeklyToneCard.kt:83` | yes `home.page.html:31` | any |
+| A-HOME-11 | Daily practice card, no streak: no status line | Fresh install | `home/DailyPracticeCard.kt:43` | yes `home-cards.ts:73` | any |
+| A-HOME-12 | Daily practice card, streak running, not yet today ("pending") | Complete a daily session yesterday, open today | `home/DailyPracticeCard.kt:42` | yes `home-cards.ts:72` | any |
+| A-HOME-13 | Daily practice card, done today | Complete a daily session today, return to home | `home/DailyPracticeCard.kt:41` | yes `home-cards.ts:71` | any |
+| A-HOME-14 | Path card, nothing done: "Step 1/9", button "Start", empty bar | Fresh install | `home/LearningPathCard.kt:107` | yes `home.page.html:111` | any |
+| A-HOME-15 | Path card, some done: "Continue", partial bar; step label differs from count when jumped ahead | Open tile "Ascents" only (step 3 done, next step 1) | `home/LearningPathCard.kt:50`, `MainActivity.kt:198` | yes `home.page.html:84` | any |
 | A-HOME-16 | Path card hidden: all 9 steps done | Open all 9 lesson tiles once (or import progress) | `MainActivity.kt:193` | yes `home-cards.ts:29` | any |
 | A-HOME-17 | Path card advanced after back from a lesson (onResume) | Tap "Start", press Back | `MainActivity.kt:139` | yes `home.page.ts:80` | any |
-| A-HOME-18 | Quantity-characters info card expanded (default) | Scroll to "Quantity characters" section | `HomeComponents.kt:299` | yes `home.page.ts:52` | any |
-| A-HOME-19 | Quantity-characters info card collapsed | Tap the info card header | `HomeComponents.kt:340` | yes `home.page.html:145` | any |
-| A-HOME-20 | Tile pressed (scale-down feedback) | Long-press any tile | `HomeComponents.kt:238` | differs: ripple, no scale | any |
+| A-HOME-18 | Quantity-characters info card expanded (default) | Scroll to "Quantity characters" section | `home/HomeComponents.kt:299` | yes `home.page.ts:52` | any |
+| A-HOME-19 | Quantity-characters info card collapsed | Tap the info card header | `home/HomeComponents.kt:340` | yes `home.page.html:145` | any |
+| A-HOME-20 | Tile pressed (scale-down feedback) | Long-press any tile | `home/HomeComponents.kt:238` | differs: ripple, no scale | any |
 | A-HOME-21 | Theory search dialog opened from home (see SRCH) | Tap the search row | `MainActivity.kt:123` | yes `home.page.html:11` | any |
-| A-HOME-22 | Footer "powered by ... vX" | Scroll to the bottom | `HomeComponents.kt:394` | yes `home.page.html:173` | any |
+| A-HOME-22 | Footer "powered by ... vX" | Scroll to the bottom | `home/HomeComponents.kt:394` | yes `home.page.html:173` | any |
 | A-HOME-23 | Each tile opens its screen (17 tiles in 6 sections) | Tap each tile | `MainActivity.kt:206` | yes `home.page.html:157` | any |
 
 ## Theory search / pages menu (dialog) → overlay (modal, no route)
@@ -96,185 +100,179 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/modes/Eigh
 
 | ID | State | How to reach it | Native evidence | Ionic | Device |
 |---|---|---|---|---|---|
-| A-SRCH-01 | Open from home: all rows, "8 Modes" home row marked selected | Home → search row | `EightModesNavigation.kt:236` | yes `pages-menu.html:25` | any |
-| A-SRCH-02 | Open from a theory page: that page's row marked selected | Theory page → menu button | `EightModesNavigation.kt:236` | yes `pages-menu.html:20` | any |
-| A-SRCH-03 | Starred pages listed first | Star "Trochos", reopen menu | `EightModesNavigation.kt:132` | yes `theory-navigation.ts:54` | any |
-| A-SRCH-04 | Field focused on open, keyboard state | Open the menu, observe keyboard | `EightModesNavigation.kt:273` | differs: keyboard held until field tapped | phone |
-| A-SRCH-05 | Keyboard open while typing | Tap the field | `EightModesNavigation.kt:187` | yes `pages-menu.html:4` | phone |
-| A-SRCH-06 | Filtered results (accent/case-insensitive) | Type "τροχος" | `EightModesNavigation.kt:222` | yes `pages-menu.html:15` | any |
-| A-SRCH-07 | No results message | Type "zzzz" | `EightModesNavigation.kt:223` | yes `pages-menu.html:29` | any |
-| A-SRCH-08 | Long list scrolls inside dialog (82% height) | Small phone / largest font, empty query | `EightModesNavigation.kt:271` | yes `pages-menu.html:14` | any |
-| A-SRCH-09 | Tap result → theory page with term highlighted | Type "τροχ", tap "Trochos" | `EightModesNavigation.kt:250` | yes `theory-navigation.ts:97` | any |
-| A-SRCH-10 | Tap "8 Modes" row from home → opens 8 Modes | From home, tap first row | `EightModesNavigation.kt:337` | yes `theory-navigation.ts:92` | any |
-| A-SRCH-11 | Tap "8 Modes" row inside 8 Modes, or own row on a topic → dialog closes, no navigation | 8 Modes → menu → first row | `EightModesNavigation.kt:337`, `:342` | yes `theory-navigation.ts:95` | any |
-| A-SRCH-12 | Dismissed by outside tap / Back | Tap outside the dialog | `EightModesNavigation.kt:160` | yes `theory-navigation.ts:88` | any |
+| A-SRCH-01 | Open from home: all rows, "8 Modes" home row marked selected | Home → search row | `modes/EightModesNavigation.kt:236` | yes `pages-menu.html:25` | any |
+| A-SRCH-02 | Open from a theory page: that page's row marked selected | Theory page → menu button | `modes/EightModesNavigation.kt:236` | yes `pages-menu.html:20` | any |
+| A-SRCH-03 | Starred pages listed first | Star "Trochos", reopen menu | `modes/EightModesNavigation.kt:132` | yes `theory-navigation.ts:54` | any |
+| A-SRCH-04 | Field focused on open, keyboard state | Open the menu, observe keyboard | `modes/EightModesNavigation.kt:273` | differs: keyboard held until field tapped | phone |
+| A-SRCH-05 | Keyboard open while typing | Tap the field | `modes/EightModesNavigation.kt:187` | yes `pages-menu.html:4` | phone |
+| A-SRCH-06 | Filtered results (accent/case-insensitive) | Type "τροχος" | `modes/EightModesNavigation.kt:222` | yes `pages-menu.html:15` | any |
+| A-SRCH-07 | No results message | Type "zzzz" | `modes/EightModesNavigation.kt:223` | yes `pages-menu.html:29` | any |
+| A-SRCH-08 | Long list scrolls inside dialog (82% height) | Small phone / largest font, empty query | `modes/EightModesNavigation.kt:271` | yes `pages-menu.html:14` | any |
+| A-SRCH-09 | Tap result → theory page with term highlighted | Type "τροχ", tap "Trochos" | `modes/EightModesNavigation.kt:250` | yes `theory-navigation.ts:97` | any |
+| A-SRCH-10 | Tap "8 Modes" row from home → opens 8 Modes | From home, tap first row | `modes/EightModesNavigation.kt:337` | yes `theory-navigation.ts:92` | any |
+| A-SRCH-11 | Tap "8 Modes" row inside 8 Modes, or own row on a topic → dialog closes, no navigation | 8 Modes → menu → first row | `modes/EightModesNavigation.kt:337`, `:342` | yes `theory-navigation.ts:95` | any |
+| A-SRCH-12 | Dismissed by outside tap / Back | Tap outside the dialog | `modes/EightModesNavigation.kt:160` | yes `theory-navigation.ts:88` | any |
 
 ## Theory topic (TheoryTopicActivity) → `/theory/:key`
 Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/modes/TheoryTopicActivity.kt`, `modes/TheoryTopicCatalog.kt`, `modes/TheoryTopicLinks.kt`, `modes/TheoryTopicFavorites.kt` · Ionic sources: `ionic/src/app/pages/theory-topic/theory-topic.page.html`, `ionic/src/app/pages/theory-topic/theory-topic.page.ts`
 
 | ID | State | How to reach it | Native evidence | Ionic | Device |
 |---|---|---|---|---|---|
-| A-TOPIC-01 | Page with body card (cross-links shown) | Menu → "Octave/diapason" | `TheoryTopicActivity.kt:130` | yes `theory-topic.page.html:38` | any |
-| A-TOPIC-02 | Hub page, body card hidden | Menu → "Scale" | `TheoryTopicActivity.kt:126` | yes `theory-topic.page.ts:71` | any |
-| A-TOPIC-03 | Search term highlighted in title and body | Search "τροχ" → "Trochos" | `TheoryTopicActivity.kt:90` | yes `theory-topic.page.html:56` | any |
-| A-TOPIC-04 | Breadcrumb grows when following a cross-link | Octave page → tap a linked term | `TheoryTopicActivity.kt:123`, `TheoryTopicLinks.kt:141` | yes `theory-topic.page.html:42` | any |
-| A-TOPIC-05 | Star off (☆) | Open an unstarred page | `TheoryTopicActivity.kt:112` | yes `theory-topic.page.html:25` | any |
-| A-TOPIC-06 | Star on (★) after tap | Tap the star | `TheoryTopicActivity.kt:71` | yes `theory-topic.page.html:23` | any |
-| A-TOPIC-07 | Unknown key falls back to first topic | Ionic: `/theory/xyz`; native: intent with bad key | `TheoryTopicCatalog.kt:58` | yes `theory-topic.page.ts:44` | any |
-| A-TOPIC-08 | Pages menu opened on this page | Tap menu button | `TheoryTopicActivity.kt:73` | yes `theory-topic.page.html:9` | any |
-| A-TOPIC-09 | Each topic opens (7 topics: 3 with body, 4 hubs) | Menu → each row | `TheoryTopicCatalog.kt:23` | yes `app.routes.ts:12` | any |
+| A-TOPIC-01 | Page with body card (cross-links shown) | Menu → "Octave/diapason" | `modes/TheoryTopicActivity.kt:130` | yes `theory-topic.page.html:38` | any |
+| A-TOPIC-02 | Hub page, body card hidden | Menu → "Scale" | `modes/TheoryTopicActivity.kt:126` | yes `theory-topic.page.ts:71` | any |
+| A-TOPIC-03 | Search term highlighted in title and body | Search "τροχ" → "Trochos" | `modes/TheoryTopicActivity.kt:90` | yes `theory-topic.page.html:56` | any |
+| A-TOPIC-04 | Breadcrumb grows when following a cross-link | Octave page → tap a linked term | `modes/TheoryTopicActivity.kt:123`, `modes/TheoryTopicLinks.kt:141` | yes `theory-topic.page.html:42` | any |
+| A-TOPIC-05 | Star off (☆) | Open an unstarred page | `modes/TheoryTopicActivity.kt:112` | yes `theory-topic.page.html:25` | any |
+| A-TOPIC-06 | Star on (★) after tap | Tap the star | `modes/TheoryTopicActivity.kt:71` | yes `theory-topic.page.html:23` | any |
+| A-TOPIC-07 | Unknown key falls back to first topic | Ionic: `/theory/xyz`; native: intent with bad key | `modes/TheoryTopicCatalog.kt:58` | yes `theory-topic.page.ts:44` | any |
+| A-TOPIC-08 | Pages menu opened on this page | Tap menu button | `modes/TheoryTopicActivity.kt:73` | yes `theory-topic.page.html:9` | any |
+| A-TOPIC-09 | Each topic opens (7 topics: 3 with body, 4 hubs) | Menu → each row | `modes/TheoryTopicCatalog.kt:23` | yes `app.routes.ts:12` | any |
 
 ## 8 Modes (EightModesActivity) → `/lessons/eight-modes`
 Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/modes/EightModesActivity.kt`, `modes/ui/EightModesScreen.kt`, `modes/EightModesFirstRun.kt`, `modes/SpeakerIsonHint.kt`, `voice/ui/VoiceRangeDialog.kt` · Ionic sources: `ionic/src/app/pages/eight-modes/eight-modes.page.html`, `eight-modes.page.ts`, `ison-card.component.html`, `ison-selector.component.html`, `apichima-player.component.html`, `tour-panel.component.ts`
 
 | ID | State | How to reach it | Native evidence | Ionic | Device |
 |---|---|---|---|---|---|
-| A-MODES-01 | First visit: voice-test offer dialog (states as A-SET-16..23) | Clear data, open 8 Modes tile | `EightModesScreen.kt:438` | yes `eight-modes.page.html:310` | any |
-| A-MODES-02 | Tour step 1 of 4 (Mode), panel at bottom, card outlined | Dismiss the offer ("Not now") | `EightModesScreen.kt:423`, `:292` | yes `eight-modes.page.html:298` | any |
-| A-MODES-03 | Tour last step (Mirror): button "Finish" | Tap Next 3 times | `EightModesScreen.kt:508` | yes `tour-panel.component.ts:25` | any |
-| A-MODES-04 | Tour skipped/finished, never shown again | Tap Skip, reopen page | `EightModesActivity.kt:277` | yes `eight-modes.page.ts:738` | any |
-| A-MODES-05 | Opened busy (ison shortcut / over background ison): no offer, no tour | Launcher shortcut "Ison" on a fresh install | `EightModesFirstRun.kt:26` | yes `eight-modes.page.ts:736` | phone |
-| A-MODES-06 | Default: saved mode, ison off, mirror off | Open after first run | `EightModesActivity.kt:179` | yes `eight-modes.page.html:10` | any |
-| A-MODES-07 | Opened one-shot on the tone of the week (not saved) | Home tone card → "Open in 8 Modes" | `EightModesActivity.kt:177` | yes `home.page.ts:124` | any |
-| A-MODES-08 | Mode dropdown menu open (8 options, current bold) | Tap mode picker | `EightModesScreen.kt:606` | yes `eight-modes.page.html:52` | any |
-| A-MODES-09 | Each mode selected (8): legend chip, diagram, details change | Pick each option | `EightModesScreen.kt:326` | yes `eight-modes.page.html:71` | any |
-| A-MODES-10 | Diagram touched: "Now playing X" readout, tone sounds | Press and hold a rung | `EightModesScreen.kt:707` | yes `eight-modes.page.html:101` | phone |
-| A-MODES-11 | Ison on: "Ison on X", drone sounds | Toggle ison switch | `EightModesScreen.kt:798` | yes `ison-card.component.html:15` | phone |
-| A-MODES-12 | "Ison on…" dropdown open (dominants / others / back to base) | Tap ison selector | `EightModesScreen.kt:894` | yes `ison-selector.component.html:36` | any |
-| A-MODES-13 | Ison on a non-base note; "back to base" enabled (disabled while on base) | Choose a dominant in A-MODES-12 | `EightModesScreen.kt:914` | yes `ison-selector.component.html:72` | any |
-| A-MODES-14 | "Continue in background" on; Android 13+ notification permission prompt (first time) | Toggle background switch | `EightModesActivity.kt:338` | differs: switch hidden on web, native only | phone |
-| A-MODES-15 | Mirror on, mic permission prompt | Toggle "Where am I" first time | `EightModesActivity.kt:374` | yes `eight-modes.page.ts:282` | phone |
-| A-MODES-16 | Mirror denied message, switch off | Deny the mic prompt | `EightModesScreen.kt:993` | yes `eight-modes.page.ts:282` | phone |
-| A-MODES-17 | Mirror listening, no pitch yet | Grant mic, stay silent | `EightModesScreen.kt:995` | yes `eight-modes.page.ts:285` | phone |
-| A-MODES-18 | Mirror on pitch (green) / sharp / flat by N moria | Sing on, above, below a rung | `EightModesScreen.kt:996` | yes `eight-modes.page.html:154` | phone |
-| A-MODES-19 | Speaker-ison hint under mirror | Ison on + mirror on, no headphones | `EightModesScreen.kt:1019` | yes `eight-modes.page.html:158` | phone |
-| A-MODES-20 | Timbre chip selected (Clean/Soft/Crystal) | Tap each chip | `EightModesScreen.kt:386` | yes `eight-modes.page.html:170` | any |
-| A-MODES-21 | Base shift "default" vs "+N moria" | Drag slider right | `EightModesScreen.kt:1070` | yes `eight-modes.page.html:185` | any |
-| A-MODES-22 | Global voice-shift note under base shift | Apply a voice-test result (A-SET-19) | `EightModesScreen.kt:1137` | yes `eight-modes.page.html:220` | any |
-| A-MODES-23 | Apichima playing: Stop button, syllable lit | Details card → Play short | `EightModesScreen.kt:1392` | yes `apichima-player.component.html:9` | phone |
-| A-MODES-24 | Apichima buttons disabled (no tones) | Mode whose apichima has no playable steps (if any) | `EightModesScreen.kt:1393` | yes `apichima-player.component.html:9` | any |
-| A-MODES-25 | Pages menu opened from hero menu button | Tap hero menu icon | `EightModesActivity.kt:219` | yes `eight-modes.page.html:7` | any |
+| A-MODES-01 | First visit: voice-test offer dialog (states as B-VOICE-01..12) | Clear data, open 8 Modes tile | `modes/ui/EightModesScreen.kt:438` | yes `eight-modes.page.html:310` | any |
+| A-MODES-02 | Tour step 1 of 4 (Mode), panel at bottom, card outlined | Dismiss the offer ("Not now") | `modes/ui/EightModesScreen.kt:423`, `:292` | yes `eight-modes.page.html:298` | any |
+| A-MODES-03 | Tour last step (Mirror): button "Finish" | Tap Next 3 times | `modes/ui/EightModesScreen.kt:508` | yes `tour-panel.component.ts:25` | any |
+| A-MODES-04 | Tour skipped/finished, never shown again | Tap Skip, reopen page | `modes/EightModesActivity.kt:277` | yes `eight-modes.page.ts:738` | any |
+| A-MODES-05 | Opened busy (ison shortcut / over background ison): no offer, no tour | Launcher shortcut "Ison" on a fresh install | `modes/EightModesFirstRun.kt:26` | yes `eight-modes.page.ts:736` | phone |
+| A-MODES-06 | Default: saved mode, ison off, mirror off | Open after first run | `modes/EightModesActivity.kt:179` | yes `eight-modes.page.html:10` | any |
+| A-MODES-07 | Opened one-shot on the tone of the week (not saved) | Home tone card → "Open in 8 Modes" | `modes/EightModesActivity.kt:177` | yes `home.page.ts:124` | any |
+| A-MODES-08 | Mode dropdown menu open (8 options, current bold) | Tap mode picker | `modes/ui/EightModesScreen.kt:606` | yes `eight-modes.page.html:52` | any |
+| A-MODES-09 | Each mode selected (8): legend chip, diagram, details change | Pick each option | `modes/ui/EightModesScreen.kt:326` | yes `eight-modes.page.html:71` | any |
+| A-MODES-10 | Diagram touched: "Now playing X" readout, tone sounds | Press and hold a rung | `modes/ui/EightModesScreen.kt:707` | yes `eight-modes.page.html:101` | phone |
+| A-MODES-11 | Ison on: "Ison on X", drone sounds | Toggle ison switch | `modes/ui/EightModesScreen.kt:798` | yes `ison-card.component.html:15` | phone |
+| A-MODES-12 | "Ison on…" dropdown open (dominants / others / back to base) | Tap ison selector | `modes/ui/EightModesScreen.kt:894` | yes `ison-selector.component.html:36` | any |
+| A-MODES-13 | Ison on a non-base note; "back to base" enabled (disabled while on base) | Choose a dominant in A-MODES-12 | `modes/ui/EightModesScreen.kt:914` | yes `ison-selector.component.html:72` | any |
+| A-MODES-14 | "Continue in background" on; Android 13+ notification permission prompt (first time) | Toggle background switch | `modes/EightModesActivity.kt:338` | differs: switch hidden on web, native only | phone |
+| A-MODES-15 | Mirror on, mic permission prompt | Toggle "Where am I" first time | `modes/EightModesActivity.kt:374` | yes `eight-modes.page.ts:282` | phone |
+| A-MODES-16 | Mirror denied message, switch off | Deny the mic prompt | `modes/ui/EightModesScreen.kt:993` | yes `eight-modes.page.ts:282` | phone |
+| A-MODES-17 | Mirror listening, no pitch yet | Grant mic, stay silent | `modes/ui/EightModesScreen.kt:995` | yes `eight-modes.page.ts:285` | phone |
+| A-MODES-18 | Mirror on pitch (green) / sharp / flat by N moria | Sing on, above, below a rung | `modes/ui/EightModesScreen.kt:996` | yes `eight-modes.page.html:154` | phone |
+| A-MODES-19 | Speaker-ison hint under mirror | Ison on + mirror on, no headphones | `modes/ui/EightModesScreen.kt:1019` | yes `eight-modes.page.html:158` | phone |
+| A-MODES-20 | Timbre chip selected (Clean/Soft/Crystal) | Tap each chip | `modes/ui/EightModesScreen.kt:386` | yes `eight-modes.page.html:170` | any |
+| A-MODES-21 | Base shift "default" vs "+N moria" | Drag slider right | `modes/ui/EightModesScreen.kt:1070` | yes `eight-modes.page.html:185` | any |
+| A-MODES-22 | Global voice-shift note under base shift | Apply a voice-test result (B-VOICE-10) | `modes/ui/EightModesScreen.kt:1137` | yes `eight-modes.page.html:220` | any |
+| A-MODES-23 | Apichima playing: Stop button, syllable lit | Details card → Play short | `modes/ui/EightModesScreen.kt:1392` | yes `apichima-player.component.html:9` | phone |
+| A-MODES-24 | Apichima buttons disabled (no tones) | Mode whose apichima has no playable steps (if any) | `modes/ui/EightModesScreen.kt:1393` | yes `apichima-player.component.html:9` | any |
+| A-MODES-25 | Pages menu opened from hero menu button | Tap hero menu icon | `modes/EightModesActivity.kt:219` | yes `eight-modes.page.html:7` | any |
 
 ## Mode theory (ModeTheoryActivity) → none
 Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/modes/ModeTheoryActivity.kt`, `modes/ModeTheoryCatalog.kt` · Ionic sources: none
 
 | ID | State | How to reach it | Native evidence | Ionic | Device |
 |---|---|---|---|---|---|
-| A-MTHEORY-01 | Default page (no caller in app; exported=false) | Not reachable from UI | `ModeTheoryActivity.kt:54` | no | any |
+| A-MTHEORY-01 | Default page (no caller in app; exported=false) | Not reachable from UI | `modes/ModeTheoryActivity.kt:54` | no | any |
 
 ## Phthongs names (PhthongsNames) → `/lessons/phthongs-names`
 Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/lessons/PhthongsNames.kt`, `lessons/ui/PhthongsNamesScreen.kt`, `lessons/ui/PhthongStaircase.kt` · Ionic sources: `ionic/src/app/pages/lessons/phthongs-names/phthongs-names.page.html`, `phthongs-names.page.ts`
 
 | ID | State | How to reach it | Native evidence | Ionic | Device |
 |---|---|---|---|---|---|
-| A-PHN-01 | Default: Νη selected, staircase at bottom, ascending, paused | Open tile | `PhthongsNamesScreen.kt:83` | yes `phthongs-names.page.html:5` | any |
-| A-PHN-02 | Octave chip selected (incl. upper Νη); strip scrolls horizontally | Tap "Δι", then upper "Νη" | `PhthongsNamesScreen.kt:191` | yes `phthongs-names.page.html:28` | any |
-| A-PHN-03 | Staircase playing: Pause icon, marker climbing | Tap Play | `PhthongStaircase.kt:72` | yes `phthongs-names.page.html:48` | any |
-| A-PHN-04 | Staircase descending label | Let it reach the top while playing | `PhthongStaircase.kt:150` | yes `phthongs-names.page.html:57` | any |
-| A-PHN-05 | Tread tapped: playback stops, that step active | Tap "Κε" tread while playing | `PhthongStaircase.kt:191` | yes `phthongs-names.page.html:69` | any |
+| A-PHN-01 | Default: Νη selected, staircase at bottom, ascending, paused | Open tile | `lessons/ui/PhthongsNamesScreen.kt:83` | yes `phthongs-names.page.html:5` | any |
+| A-PHN-02 | Octave chip selected (incl. upper Νη); strip scrolls horizontally | Tap "Δι", then upper "Νη" | `lessons/ui/PhthongsNamesScreen.kt:191` | yes `phthongs-names.page.html:28` | any |
+| A-PHN-03 | Staircase playing: Pause icon, marker climbing | Tap Play | `lessons/ui/PhthongStaircase.kt:72` | yes `phthongs-names.page.html:48` | any |
+| A-PHN-04 | Staircase descending label | Let it reach the top while playing | `lessons/ui/PhthongStaircase.kt:150` | yes `phthongs-names.page.html:57` | any |
+| A-PHN-05 | Tread tapped: playback stops, that step active | Tap "Κε" tread while playing | `lessons/ui/PhthongStaircase.kt:191` | yes `phthongs-names.page.html:69` | any |
 
 ## Duotrioquatro (Duotrioquatro) → `/lessons/duotrioquatro`
 Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/lessons/Duotrioquatro.kt`, `lessons/ui/DuotrioquatroScreen.kt`, `lessons/ui/BeatPulse.kt`, `lessons/ui/MetronomeBeats.kt` · Ionic sources: `ionic/src/app/pages/lessons/duotrioquatro/duotrioquatro.page.html`, `beat-pulse.component.html`
 
 | ID | State | How to reach it | Native evidence | Ionic | Device |
 |---|---|---|---|---|---|
-| A-DTQ-01 | Default: Disimos, beat 1/2, paused, saved BPM | Open tile | `DuotrioquatroScreen.kt:197` | yes `duotrioquatro.page.html:31` | any |
-| A-DTQ-02 | Grouping Trisimos / Tetrasimos: cells, diagram, caption change | Tap each chip | `DuotrioquatroScreen.kt:205` | yes `duotrioquatro.page.html:31` | any |
-| A-DTQ-03 | Playing: Pause icon, counter and hand move, clicks, screen kept on | Tap Play | `BeatPulse.kt:141` | yes `beat-pulse.component.html:7` | phone |
-| A-DTQ-04 | Tempo changed (label "N BPM") | Drag tempo slider | `BeatPulse.kt:158` | yes `beat-pulse.component.html:39` | any |
-| A-DTQ-05 | Beat cell tapped: stops, that beat active | Tap cell 2 while playing | `BeatPulse.kt:178` | yes `beat-pulse.component.html:61` | any |
-| A-DTQ-06 | Vibration + Silent options shown (device has vibrator) | Phone with vibrator | `BeatPulse.kt:192` | yes `beat-pulse.component.html:71` | phone |
-| A-DTQ-07 | Vibration/Silent hidden (no vibrator) | Emulator/tablet without vibrator | `BeatPulse.kt:192` | yes `beat-pulse.component.html:71` | any |
-| A-DTQ-08 | Silent disabled while Vibration off | Vibration switch off | `BeatPulse.kt:203` | yes `beat-pulse.component.html:87` | phone |
-| A-DTQ-09 | Vibration on + Silent on while playing (no click, haptics only) | Both on, Play | `BeatPulse.kt:200` | yes `beat-pulse.component.html:82` | phone |
-| A-DTQ-10 | Foot option on | Toggle "Foot" | `BeatPulse.kt:207` | yes `beat-pulse.component.html:94` | any |
-| A-DTQ-11 | Playback stops when app goes to background | Play, press Home, return | `BeatPulse.kt:112` | yes `beat-pulse.component.ts:91` | phone |
+| A-DTQ-01 | Default: Disimos, beat 1/2, paused, saved BPM | Open tile | `lessons/ui/DuotrioquatroScreen.kt:197` | yes `duotrioquatro.page.html:31` | any |
+| A-DTQ-02 | Grouping Trisimos / Tetrasimos: cells, diagram, caption change | Tap each chip | `lessons/ui/DuotrioquatroScreen.kt:205` | yes `duotrioquatro.page.html:31` | any |
+| A-DTQ-03 | Playing: Pause icon, counter and hand move, clicks, screen kept on | Tap Play | `lessons/ui/BeatPulse.kt:141` | yes `beat-pulse.component.html:7` | phone |
+| A-DTQ-04 | Tempo changed (label "N BPM") | Drag tempo slider | `lessons/ui/BeatPulse.kt:158` | yes `beat-pulse.component.html:39` | any |
+| A-DTQ-05 | Beat cell tapped: stops, that beat active | Tap cell 2 while playing | `lessons/ui/BeatPulse.kt:178` | yes `beat-pulse.component.html:61` | any |
+| A-DTQ-06 | Vibration + Silent options shown (device has vibrator) | Phone with vibrator | `lessons/ui/BeatPulse.kt:192` | yes `beat-pulse.component.html:71` | phone |
+| A-DTQ-07 | Vibration/Silent hidden (no vibrator) | Emulator/tablet without vibrator | `lessons/ui/BeatPulse.kt:192` | yes `beat-pulse.component.html:71` | any |
+| A-DTQ-08 | Silent disabled while Vibration off | Vibration switch off | `lessons/ui/BeatPulse.kt:203` | yes `beat-pulse.component.html:87` | phone |
+| A-DTQ-09 | Vibration on + Silent on while playing (no click, haptics only) | Both on, Play | `lessons/ui/BeatPulse.kt:200` | yes `beat-pulse.component.html:82` | phone |
+| A-DTQ-10 | Foot option on | Toggle "Foot" | `lessons/ui/BeatPulse.kt:207` | yes `beat-pulse.component.html:94` | any |
+| A-DTQ-11 | Playback stops when app goes to background | Play, press Home, return | `lessons/ui/BeatPulse.kt:112` | yes `beat-pulse.component.ts:91` | phone |
 
 ## Ascents / Descents (summary_theory Ascents, Descents) → `/lessons/ascents`, `/lessons/descents`
 Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/summary_theory/Ascents.kt`, `summary_theory/Descents.kt`, `summary_theory/ui/AscentsScreen.kt`, `summary_theory/ui/DescentsScreen.kt` · Ionic sources: `ionic/src/app/pages/lessons/intervals/intervals.page.html`, `intervals.page.ts`
 
 | ID | State | How to reach it | Native evidence | Ionic | Device |
 |---|---|---|---|---|---|
-| A-INT-01 | Default: first character selected, ladder at its level | Open "Ascents" (or "Descents") | `AscentsScreen.kt:154`, `DescentsScreen.kt:148` | yes `intervals.page.html:13` | any |
-| A-INT-02 | Character chip selected → ladder animates, caption updates | Tap another chip | `AscentsScreen.kt:171`, `DescentsScreen.kt:165` | yes `intervals.page.html:19` | any |
-| A-INT-03 | Ascents caption for 0-voice character ("zero" wording) | Ascents → tap a 0-voice sign (e.g. Ison) | `AscentsScreen.kt:187` | yes `intervals.page.ts:119` | any |
-| A-INT-04 | Replay re-runs the ladder | Tap Replay | `AscentsScreen.kt:205`, `DescentsScreen.kt:196` | yes `intervals.page.html:50` | any |
-| A-INT-05 | Leaping chip selected → meter animates, forms change | Tap a leap chip | `AscentsScreen.kt:439`, `DescentsScreen.kt:432` | yes `intervals.page.html:96` | any |
-| A-INT-06 | Each topic opens (2 pages share this layout) | Home tiles Ascents, Descents | `AscentsScreen.kt:103`, `DescentsScreen.kt:97` | yes `app.routes.ts:29` | any |
+| A-INT-01 | Default: first character selected, ladder at its level | Open "Ascents" (or "Descents") | `summary_theory/ui/AscentsScreen.kt:154`, `summary_theory/ui/DescentsScreen.kt:148` | yes `intervals.page.html:13` | any |
+| A-INT-02 | Character chip selected → ladder animates, caption updates | Tap another chip | `summary_theory/ui/AscentsScreen.kt:171`, `summary_theory/ui/DescentsScreen.kt:165` | yes `intervals.page.html:19` | any |
+| A-INT-03 | Ascents caption for 0-voice character ("zero" wording) | Ascents → tap a 0-voice sign (e.g. Ison) | `summary_theory/ui/AscentsScreen.kt:187` | yes `intervals.page.ts:119` | any |
+| A-INT-04 | Replay re-runs the ladder | Tap Replay | `summary_theory/ui/AscentsScreen.kt:205`, `summary_theory/ui/DescentsScreen.kt:196` | yes `intervals.page.html:50` | any |
+| A-INT-05 | Leaping chip selected → meter animates, forms change | Tap a leap chip | `summary_theory/ui/AscentsScreen.kt:439`, `summary_theory/ui/DescentsScreen.kt:432` | yes `intervals.page.html:96` | any |
+| A-INT-06 | Each topic opens (2 pages share this layout) | Home tiles Ascents, Descents | `summary_theory/ui/AscentsScreen.kt:103`, `summary_theory/ui/DescentsScreen.kt:97` | yes `app.routes.ts:29` | any |
 
 ## Climbing compositions (ClimbingCompositions) → `/lessons/climbing-compositions`
 Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/lessons/ClimbingCompositions.kt`, `lessons/ui/ClimbingCompositionsScreen.kt` · Ionic sources: `ionic/src/app/pages/lessons/climbing/climbing.page.html`, `climbing-row.component.ts`
 
 | ID | State | How to reach it | Native evidence | Ionic | Device |
 |---|---|---|---|---|---|
-| A-CLMB-01 | Default: rows reveal on appear | Open tile | `ClimbingCompositionsScreen.kt:290` | yes `climbing-row.component.ts:12` | any |
-| A-CLMB-02 | One row tapped → its decomposition replays | Tap a row | `ClimbingCompositionsScreen.kt:311` | yes `climbing-row.component.ts:27` | any |
-| A-CLMB-03 | Gorgo / Digorgo section Replay → all rows and badge replay | Tap Replay under each card | `ClimbingCompositionsScreen.kt:211`, `:229` | yes `climbing.page.html:57`, `:97` | any |
+| A-CLMB-01 | Default: rows reveal on appear | Open tile | `lessons/ui/ClimbingCompositionsScreen.kt:290` | yes `climbing-row.component.ts:12` | any |
+| A-CLMB-02 | One row tapped → its decomposition replays | Tap a row | `lessons/ui/ClimbingCompositionsScreen.kt:311` | yes `climbing-row.component.ts:27` | any |
+| A-CLMB-03 | Gorgo / Digorgo section Replay → all rows and badge replay | Tap Replay under each card | `lessons/ui/ClimbingCompositionsScreen.kt:211`, `:229` | yes `climbing.page.html:57`, `:97` | any |
 
 ## Quality characters (Quality) → `/lessons/quality`
 Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/summary_theory/Quality.kt`, `summary_theory/ui/QualityScreen.kt`, `summary_theory/ui/QualitySigns.kt` · Ionic sources: `ionic/src/app/pages/lessons/quality/quality.page.html`, `quality-example.component.ts`
 
 | ID | State | How to reach it | Native evidence | Ionic | Device |
 |---|---|---|---|---|---|
-| A-QUAL-01 | Default: intro, legend, one card per sign | Open tile | `QualityScreen.kt:87` | yes `quality.page.html:9` | any |
-| A-QUAL-02 | Sign card with counter-example image | Scroll to a sign with counter image | `QualityScreen.kt:249` | yes `quality.page.html:65` | any |
-| A-QUAL-03 | Endofonon card with nasal hint | Scroll to Endofonon | `QualityScreen.kt:253` | yes `quality.page.html:75` | any |
-| A-QUAL-04 | Do / Don't pill on an example | Any example with a tone | `QualityScreen.kt:360` | yes `quality-example.component.ts:50` | any |
-| A-QUAL-05 | Example tapped → replays (only with parts) | Tap an example row with parts | `QualityScreen.kt:353` | yes `quality-example.component.ts:43` | any |
-| A-QUAL-06 | Card Replay shown only when it has parts; tap replays all | Tap Replay on a card | `QualityScreen.kt:258` | yes `quality.page.html:83` | any |
+| A-QUAL-01 | Default: intro, legend, one card per sign | Open tile | `summary_theory/ui/QualityScreen.kt:87` | yes `quality.page.html:9` | any |
+| A-QUAL-02 | Sign card with counter-example image | Scroll to a sign with counter image | `summary_theory/ui/QualityScreen.kt:249` | yes `quality.page.html:65` | any |
+| A-QUAL-03 | Endofonon card with nasal hint | Scroll to Endofonon | `summary_theory/ui/QualityScreen.kt:253` | yes `quality.page.html:75` | any |
+| A-QUAL-04 | Do / Don't pill on an example | Any example with a tone | `summary_theory/ui/QualityScreen.kt:360` | yes `quality-example.component.ts:50` | any |
+| A-QUAL-05 | Example tapped → replays (only with parts) | Tap an example row with parts | `summary_theory/ui/QualityScreen.kt:353` | yes `quality-example.component.ts:43` | any |
+| A-QUAL-06 | Card Replay shown only when it has parts; tap replays all | Tap Replay on a card | `summary_theory/ui/QualityScreen.kt:258` | yes `quality.page.html:83` | any |
 
 ## Time characters (Time) → `/lessons/time`
 Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/summary_theory/Time.kt`, `summary_theory/ui/TimeScreen.kt`, `summary_theory/ui/TimeExamplePlayer.kt` · Ionic sources: `ionic/src/app/pages/lessons/time/time.page.html`, `time.page.ts`
 
 | ID | State | How to reach it | Native evidence | Ionic | Device |
 |---|---|---|---|---|---|
-| A-TIME-01 | Default: all equations, nothing playing | Open tile | `TimeScreen.kt:93` | yes `time.page.html:5` | any |
-| A-TIME-02 | Symbol row playing: Stop icon, glyph lit, beat dots | Tap Play on an intro row | `TimeScreen.kt:257`, `:263` | yes `time.page.html:116`, `:125` | phone |
-| A-TIME-03 | Equation "Listen" playing: "Stop", dot advances | Tap Listen under an equation | `TimeScreen.kt:509` | yes `time.page.html:80` | phone |
-| A-TIME-04 | Equation "Slow" playing (half tempo) | Tap Slow | `TimeScreen.kt:526` | yes `time.page.html:89` | phone |
-| A-TIME-05 | Starting another example stops the previous one | Play row A, then row B | `TimeScreen.kt:466` | yes `time.page.ts:172` | phone |
-| A-TIME-06 | Playback stops on background | Play, press Home, return | `TimeScreen.kt:99` | yes `time.page.ts:78` | phone |
+| A-TIME-01 | Default: all equations, nothing playing | Open tile | `summary_theory/ui/TimeScreen.kt:93` | yes `time.page.html:5` | any |
+| A-TIME-02 | Symbol row playing: Stop icon, glyph lit, beat dots | Tap Play on an intro row | `summary_theory/ui/TimeScreen.kt:257`, `:263` | yes `time.page.html:116`, `:125` | phone |
+| A-TIME-03 | Equation "Listen" playing: "Stop", dot advances | Tap Listen under an equation | `summary_theory/ui/TimeScreen.kt:509` | yes `time.page.html:80` | phone |
+| A-TIME-04 | Equation "Slow" playing (half tempo) | Tap Slow | `summary_theory/ui/TimeScreen.kt:526` | yes `time.page.html:89` | phone |
+| A-TIME-05 | Starting another example stops the previous one | Play row A, then row B | `summary_theory/ui/TimeScreen.kt:466` | yes `time.page.ts:172` | phone |
+| A-TIME-06 | Playback stops on background | Play, press Home, return | `summary_theory/ui/TimeScreen.kt:99` | yes `time.page.ts:78` | phone |
 
 ## Testimonies (Testimonies) → `/lessons/testimonies`
 Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/summary_theory/Testimonies.kt`, `summary_theory/ui/TestimoniesScreen.kt`, `summary_theory/ui/TestimoniesModel.kt` · Ionic sources: `ionic/src/app/pages/lessons/testimonies/testimonies.page.html`, `testimonies.page.ts`
 
 | ID | State | How to reach it | Native evidence | Ionic | Device |
 |---|---|---|---|---|---|
-| A-TEST-01 | Default: no column selected, detail hidden | Open tile | `TestimoniesScreen.kt:182` | yes `testimonies.page.html:20` | any |
-| A-TEST-02 | Column selected → detail card expands with modes | Tap a column | `TestimoniesScreen.kt:208` | yes `testimonies.page.html:40` | any |
-| A-TEST-03 | Detail for a martyria with no modes | Tap a column whose modes list is empty | `TestimoniesScreen.kt:319` | yes `testimonies.page.html:45` | any |
-| A-TEST-04 | Same column tapped again → collapses | Tap selected column | `TestimoniesScreen.kt:201` | yes `testimonies.page.html:28` | any |
+| A-TEST-01 | Default: no column selected, detail hidden | Open tile | `summary_theory/ui/TestimoniesScreen.kt:182` | yes `testimonies.page.html:20` | any |
+| A-TEST-02 | Column selected → detail card expands with modes | Tap a column | `summary_theory/ui/TestimoniesScreen.kt:208` | yes `testimonies.page.html:40` | any |
+| A-TEST-03 | Detail for a martyria with no modes | Tap a column whose modes list is empty | `summary_theory/ui/TestimoniesScreen.kt:319` | yes `testimonies.page.html:45` | any |
+| A-TEST-04 | Same column tapped again → collapses | Tap selected column | `summary_theory/ui/TestimoniesScreen.kt:201` | yes `testimonies.page.html:28` | any |
 
 ## Settings (SettingsActivity) → `/settings`
 Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/SettingsActivity.kt`, `settings/ui/SettingsScreen.kt`, `settings/LearningDataFile.kt`, `voice/ui/VoiceRangeDialog.kt` · Ionic sources: `ionic/src/app/pages/settings/settings.page.html`, `settings.page.ts`, `learning-data-card.component.ts`, `ionic/src/app/voice/voice-range-dialog.component.ts`, `ionic/src/app/i18n/language-flow.ts`
 
 | ID | State | How to reach it | Native evidence | Ionic | Device |
 |---|---|---|---|---|---|
-| A-SET-01 | Default: font "Applied" chip, theme/language selected, voice "none" | Open Settings tile | `SettingsScreen.kt:185` | yes `settings.page.html:7` | any |
-| A-SET-02 | Font slider moved: live preview, "Apply" button replaces chip | Drag font slider | `SettingsScreen.kt:400`, `:462` | yes `settings.page.html:11`, `:56` | any |
+| A-SET-01 | Default: font "Applied" chip, theme/language selected, voice "none" | Open Settings tile | `settings/ui/SettingsScreen.kt:185` | yes `settings.page.html:7` | any |
+| A-SET-02 | Font slider moved: live preview, "Apply" button replaces chip | Drag font slider | `settings/ui/SettingsScreen.kt:400`, `:462` | yes `settings.page.html:11`, `:56` | any |
 | A-SET-03 | Font applied: screen recreated at new size, chip back | Tap Apply | `SettingsActivity.kt:130` | yes `settings.page.ts:162` | any |
-| A-SET-04 | Theme Dark / High contrast selected (screen restarts) | Tap each theme row | `SettingsScreen.kt:587` | yes `settings.page.html:85` | any |
-| A-SET-05 | Language confirm dialog in target language | Tap "English" while Greek | `SettingsScreen.kt:222` | yes `language-flow.ts:95` | any |
+| A-SET-04 | Theme Dark / High contrast selected (screen restarts) | Tap each theme row | `settings/ui/SettingsScreen.kt:587` | yes `settings.page.html:85` | any |
+| A-SET-05 | Language confirm dialog in target language | Tap "English" while Greek | `settings/ui/SettingsScreen.kt:222` | yes `language-flow.ts:95` | any |
 | A-SET-06 | Tap current language: nothing happens | Tap selected language | `SettingsActivity.kt:153` | yes `settings.page.ts:181` | any |
-| A-SET-07 | Voice set: "+N moria", Reset enabled (disabled when none) | Apply a voice result (A-SET-19) | `SettingsScreen.kt:773`, `:804` | yes `settings.page.html:142`, `:155` | any |
+| A-SET-07 | Voice set: "+N moria", Reset enabled (disabled when none) | Apply a voice result (B-VOICE-10) | `settings/ui/SettingsScreen.kt:773`, `:804` | yes `settings.page.html:142`, `:155` | any |
 | A-SET-08 | Export: system save picker | Tap Export | `SettingsActivity.kt:66` | yes `learning-data-card.component.ts:78` | phone |
 | A-SET-09 | Export toast done / failed | Save a file / pick an unwritable target | `SettingsActivity.kt:206` | yes `learning-data-card.component.ts:82` | phone |
 | A-SET-10 | Import: open picker; read failed notice | Tap Import, pick unreadable file | `SettingsActivity.kt:221` | yes `learning-data-card.component.ts:90` | phone |
 | A-SET-11 | Import rejected notice (not a file / newer / not importable / bad value) | Pick a random .json | `SettingsActivity.kt:225` | yes `learning-data-card.component.ts:114` | phone |
 | A-SET-12 | Import with no changes notice | Re-import the file just exported | `SettingsActivity.kt:228` | yes `learning-data-card.component.ts:115` | phone |
-| A-SET-13 | Import confirm with long scrolling list of changes | Import a file from another install | `SettingsActivity.kt:252`, `SettingsScreen.kt:353` | yes `learning-data-card.component.ts:126` | phone |
+| A-SET-13 | Import confirm with long scrolling list of changes | Import a file from another install | `SettingsActivity.kt:252`, `settings/ui/SettingsScreen.kt:353` | yes `learning-data-card.component.ts:126` | phone |
 | A-SET-14 | Import write failed notice ("unfinished") | Storage failure during write (hard to force) | `SettingsActivity.kt:268` | yes `learning-data-card.component.ts:135` | phone |
 | A-SET-15 | Reset progress confirm dialog, then toast | Tap "Reset progress", confirm | `SettingsActivity.kt:308`, `:317` | yes `learning-data-card.component.ts:98`, `:104` | any |
-| A-SET-16 | Voice test intro (Start / Not now) | Tap "Find your voice" | `VoiceRangeDialog.kt:78` | yes `voice-range-dialog.component.ts:54` | any |
-| A-SET-17 | Intro with "ison will stop" warning | Background ison playing, then open voice test | `VoiceRangeDialog.kt:79` | yes `voice-range-dialog.component.ts:55` | phone |
-| A-SET-18 | Lowest/highest step: waiting; mic prompt; "Done" disabled | Tap Start, stay silent | `VoiceRangeDialog.kt:97`, `:132` | yes `voice-range-dialog.component.ts:89`, `:104` | phone |
-| A-SET-19 | Hearing N Hz; Done enabled | Sing a sustained note | `VoiceRangeDialog.kt:96` | yes `voice-range-dialog.component.ts:87` | phone |
-| A-SET-20 | Mic denied text | Deny mic prompt | `VoiceRangeDialog.kt:94` | yes `voice-range-dialog.component.ts:85` | phone |
-| A-SET-21 | Result: suggested shift (Apply / Decline) | Finish both steps with new range | `VoiceRangeDialog.kt:116`, `:138` | yes `voice-range-dialog.component.ts:74`, `:161` | phone |
-| A-SET-22 | Result same as current (Close only, no dismiss) | Repeat test with same range | `VoiceRangeDialog.kt:114`, `:152` | yes `voice-range-dialog.component.ts:176` | phone |
-| A-SET-23 | Retry step text | Range too narrow/invalid → retry | `VoiceRangeDialog.kt:120` | yes `voice-range-dialog.component.ts:61` | phone |
 
-### Notes
+A-SET-16..23 are not used: the voice range dialog that Settings opens is listed once, as B-VOICE-01..12.
+
+### Notes, part A
 - `ModeTheoryActivity` has no caller and is `exported=false`; it is unreachable and has no Ionic page.
 - Ionic 8 Modes renders no body until saved prefs load (`eight-modes.page.html:10`); native has no such state.
 - Ionic star on a theory page is disabled briefly while the favourite is read (`theory-topic.page.html:20`); native is not.
@@ -409,7 +407,7 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/voice/ui/V
 | B-VOICE-11 | Result same as current (only «Κλείσιμο») | Apply once, redo test with same range | `voice/ui/VoiceRangeDialog.kt:114`, `:136`, `:152` | yes `voice/voice-range-dialog.component.ts:95` | phone |
 | B-VOICE-12 | Dismiss by tapping outside (mic released) | Tap scrim in any step | `voice/ui/VoiceRangeDialog.kt:72` | yes `pages/settings/settings.page.html:171` | any |
 
-### Notes
+### Notes, part B
 - Native screens have no loading state; Ionic melody-trainer, ear-trainer and practice-history render nothing until async prefs load (`loaded()` / `summary()` gates). Capture this as an Ionic-only blank state.
 - B-MELODY-45: Ionic row aria/state wording not traced in detail; verify with a screen reader.
 - Exercise name TOO_LONG / NEWER_FORMAT errors look unreachable from the UI (field capped at 40, Save disabled for a newer format).
@@ -524,6 +522,7 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/notes/Note
 | C-NOTE-20 | Import: document picker → «imported» (replace-all) | «Εισαγωγή» → pick an exported `notes_backup*.json` | `notes/NotesActivity.kt:78`, `notes/NotesViewModel.kt:168` | yes `notes-backup-card.component.html:79` | any |
 | C-NOTE-21 | Import errors: invalid JSON / newer version / read failed (red banners) | Import a .txt file; a backup with `"version": 99`; a cloud file offline | `notes/NotesRepository.kt:69`, `:78`, `:83` | yes `notes-session.ts` (keys mapped) | phone |
 | C-NOTE-22 | Back with unsaved edits: flushed, reopen shows the text | Type, press Back within 1 s, reopen Notes | `notes/NotesActivity.kt:92`, `notes/NotesViewModel.kt:148` | yes `notes.page.ts:75` | any |
+| C-NOTE-23 | Reopened while the last exit save still runs: progress bar under the header until it finishes | Type a long note, press Back, reopen Notes at once | `notes/NotesViewModel.kt:45-47`, `notes/ui/NotesScreen.kt:159-160` | no | any |
 
 ## Lectern (library) → `/lectern`
 Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/lectern/LecternActivity.kt`, `lectern/ui/LecternLibraryScreen.kt`, `lectern/LecternLibrary.kt` · Ionic sources: `ionic/src/app/pages/lectern/lectern.page.html`, `lectern.page.ts`, `ionic/src/app/lectern/lectern-shelf.ts`
@@ -575,9 +574,9 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/lectern/Le
 | C-LRD-28 | Screen stays on | Leave the reader idle past screen timeout | `lectern/LecternReaderActivity.kt:54` | yes `lectern-window-plugin.ts:11` | phone |
 | C-LRD-29 | Screen reader: page image description, next/previous custom actions with bars hidden | TalkBack on, hide bars | `lectern/ui/LecternReaderScreen.kt:285`, `:302` | yes `lectern-reader.page.html:57`, `:96` | phone |
 
-### Notes
+### Notes, part C
 - Native's KDoc in `HymnActivity.kt` says recording is disabled when there's no folder, but `HymnScreen.kt:137` never disables the button. Rows follow the code.
-- Not listed: the native Notes re-entry wait (`NotesViewModel.kt:45`, progress bar while a previous exit flush finishes). I could not find an Ionic equivalent.
+- Listed as C-NOTE-23: the native Notes re-entry wait (`NotesViewModel.kt:45`, progress bar while a previous exit flush finishes). I could not find an Ionic equivalent.
 - Ionic-only states with no native counterpart: Notes `port_notes_load_failed`/`port_notes_change_failed` banners, the folder `failed` banner (`notes-session.ts:134`), and the Lectern library-read failure toast (`lectern.page.ts:95`).
 - C-NOTE-21 and C-LRD-23 need crafted files or prefs. Sample PDFs (`sample-*.pdf`) aren't in the repo, so testers have to provide them.
 
@@ -632,13 +631,14 @@ Native sources (evidence paths below are relative to `app/src/main/java/com/john
 | D-REC-44 | Delete confirm + deleted / failed toasts | Row ⋮ → Delete | `recordings/RecordingsActivity.kt:379-406` | yes `recording-dialogs.ts:114-138` | any |
 | D-REC-45 | Share sheet / «share failed» toast | Row ⋮ → Share | `recordings/RecordingsActivity.kt:476-494` | yes `recordings.page.ts:378-383` | phone |
 | D-REC-46 | Recording deleted outside app → open/share: «removed» toast, row dropped | Delete file in Files app → tap row / Share | `recordings/RecordingsActivity.kt:477-480,501-503,655-662` | no | phone |
+| D-REC-47 | Rename/delete of a file removed outside the app: error text and status line | Delete file in Files app → rename or delete it from Recordings | `recordings/RecordingsActivity.kt:450-451`, `:655-657` | differs: toast only, manager wording `recording-dialogs.ts:106`, `:134` | phone |
 
 ## Recordings Manager (RecordingsManagerActivity) → `/recordings/manage`
 Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/recordings/RecordingsManagerActivity.kt`, `app/src/main/java/com/johnchourp/learnbyzantinemusic/recordings/RecordingsManagerViewModel.kt`, `app/src/main/java/com/johnchourp/learnbyzantinemusic/recordings/ui/RecordingsManagerScreen.kt`, `app/src/main/java/com/johnchourp/learnbyzantinemusic/recordings/ui/components/ManagerListItemRow.kt` · Ionic sources: `ionic/src/app/pages/recordings-manager/recordings-manager.page.html`, `ionic/src/app/pages/recordings-manager/recordings-manager.page.ts`, `ionic/src/app/pages/recordings-manager/recordings-manager.page.scss`, `ionic/src/app/recordings/recording-dialogs.ts`
 
 | ID | State | How to reach it | Native evidence | Ionic | Device |
 |---|---|---|---|---|---|
-| D-MGR-01 | No folder / access lost: toast «select folder first», screen closes | Revoke folder access → open manager (e.g. deep link / back stack) | `recordings/RecordingsManagerActivity.kt:66-71` | differs: stays open with inline message `recordings-manager.page.ts:160-162`, `.html:19-20` | phone |
+| D-MGR-01 | No folder / access lost: toast «select folder first», screen closes | Revoke folder access → open manager (e.g. deep link / back stack) | `recordings/RecordingsManagerActivity.kt:66-71` | differs: stays open with inline message `recordings-manager.page.ts:160-162`, `recordings-manager.page.html:19-20` | phone |
 | D-MGR-02 | Folder unreadable after scan | Delete the folder outside the app with manager open, return | — (native closes only at start) | differs: Ionic-only inline «missing» `recordings-manager.page.ts:206-210` | phone |
 | D-MGR-03 | Root listing: breadcrumb «<root> /», folders and audio rows with type label | Folder with sub-folders and files → manager | `recordings/ui/RecordingsManagerScreen.kt:192-206,278-287` | yes `recordings-manager.page.html:23-26,80-101` | phone |
 | D-MGR-04 | Indexing bar under hero (on every resume) | Open manager / return to it | `recordings/ui/RecordingsManagerScreen.kt:148-154`, `recordings/RecordingsManagerViewModel.kt:219` | differs: text only, first load only `recordings-manager.page.html:72-75` | any |
@@ -675,20 +675,20 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/recordings
 | D-ANA-02 | Hero with recording name (long name) | Recordings → row ⋮ → Analyze (80+ char name) | `recordings/analysis/ui/RecordingAnalysisScreen.kt:105-111` | yes `recording-analysis.page.html:14` | any |
 | D-ANA-03 | Decoding: text + indeterminate bar | Analyze a long FLAC/AAC recording | `recordings/analysis/ui/RecordingAnalysisScreen.kt:223-235` | yes `recording-analysis.page.html:49-51` | phone |
 | D-ANA-04 | Analyzing: text + determinate progress | Same, after decoding | `recordings/analysis/ui/RecordingAnalysisScreen.kt:232-233` | yes `recording-analysis.page.html:52-54` | phone |
-| D-ANA-05 | Failed: crimson text + Retry | Analyze a recording whose file was corrupted/removed outside the app | `recordings/analysis/ui/RecordingAnalysisScreen.kt:239-242`, `RecordingAnalysisActivity.kt:176-178` | yes `recording-analysis.page.html:55-59` | phone |
+| D-ANA-05 | Failed: crimson text + Retry | Analyze a recording whose file was corrupted/removed outside the app | `recordings/analysis/ui/RecordingAnalysisScreen.kt:239-242`, `recordings/analysis/RecordingAnalysisActivity.kt:176-178` | yes `recording-analysis.page.html:55-59` | phone |
 | D-ANA-06 | No pitch found | Record 5 s of silence → Analyze | `recordings/analysis/ui/RecordingAnalysisScreen.kt:244-248` | yes `recording-analysis.page.html:61-62` | phone |
 | D-ANA-07 | Ready: sung card (summary, green/orange chips), pitch diagram + legend | Record a sung scale → Analyze | `recordings/analysis/ui/RecordingAnalysisScreen.kt:126-152,256-284` | yes `recording-analysis.page.html:66-90` | phone |
-| D-ANA-08 | Mode / start-phthong chips change and persist | Tap another mode and start; reopen | `recordings/analysis/ui/RecordingAnalysisScreen.kt:172-218`, `RecordingAnalysisActivity.kt:185-197` | yes `recording-analysis.page.html:17-46` | any |
+| D-ANA-08 | Mode / start-phthong chips change and persist | Tap another mode and start; reopen | `recordings/analysis/ui/RecordingAnalysisScreen.kt:172-218`, `recordings/analysis/RecordingAnalysisActivity.kt:185-197` | yes `recording-analysis.page.html:17-46` | any |
 | D-ANA-09 | Compare empty: hint, backspace disabled | Ready state, no expected notes | `recordings/analysis/ui/RecordingAnalysisScreen.kt:308,314-315` | yes `recording-analysis.page.html:104-116` | phone |
 | D-ANA-10 | Compare filled: expected chips, score (green ≥80% / orange), steps match/sub/missing/extra, extras line | Tap expected phthongs | `recordings/analysis/ui/RecordingAnalysisScreen.kt:316-390` | yes `recording-analysis.page.html:117-140` | phone |
 | D-ANA-11 | Exercise picker with list | «From my exercises» with saved Melody Trainer exercises | `recordings/analysis/ui/RecordingAnalysisScreen.kt:421-437` | differs: action sheet `recording-analysis.page.ts:202-212` | any |
 | D-ANA-12 | Exercise picker: none saved / newer format | «From my exercises» with no exercises | `recordings/analysis/ui/RecordingAnalysisScreen.kt:425-427` | yes `recording-analysis.page.ts:193-199` | any |
 | D-ANA-13 | Replace-melody confirm | Expected notes entered → pick an exercise | `recordings/analysis/ui/RecordingAnalysisScreen.kt:408-419` | yes `recording-analysis.page.ts:219-229` | any |
 
-### Notes
+### Notes, part D
 - Native Recordings Manager has no Share action and no multi-selection mode (`ManagerListItemRow.kt:139-170`); none were listed. Ionic doesn't have them either.
 - Native manager `statusMessage` is only ever set to "" (`RecordingsManagerViewModel.kt:84-228`), so its status line never shows; no row.
 - Ionic shows an extra «recordings unavailable» state in the browser (`recordings.page.html:19-21`, `recordings-manager.page.html:15-16`) that has no native counterpart.
 - I could not confirm from code that Ionic's iOS recorder matches the Android-plugin rows (D-REC-23/25/29/38).
-- Recordings page, rename/delete REMOVED: native uses `recordings_error_removed` and also sets the status line (`RecordingsActivity.kt:450-451,655-657`). Ionic uses `recordings_manage_error_entry_removed` as a toast only (`recording-dialogs.ts:106,134`). The text may differ.
+- Listed as D-REC-47. Recordings page, rename/delete REMOVED: native uses `recordings_error_removed` and also sets the status line (`RecordingsActivity.kt:450-451,655-657`). Ionic uses `recordings_manage_error_entry_removed` as a toast only (`recording-dialogs.ts:106,134`). The text may differ.
 
