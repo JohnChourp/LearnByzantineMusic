@@ -21,7 +21,29 @@
 .manager-breadcrumb {
   flex: 1 1 auto;
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+// «Back» and «Create folder»: two equal 48 px buttons, their text on one line, as natively.
+.manager-actions {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0 8px;
+
+  ion-button {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 48px;
+    margin: 0;
+  }
+}
+
+.manager-action-label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .manager-controls {
@@ -31,8 +53,96 @@
   margin-bottom: 8px;
 }
 
+// A long name on one line, ending in «…», as natively (`maxLines = 1`).
 .manager-name {
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+// The move dialog (`MoveTargetDialog`): the surface, 18 dp corners.
+ion-modal.manager-move-dialog {
+  --background: var(--lbm-surface);
+  --border-radius: 18px;
+}
+
+.move-dialog {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+}
+
+.move-dialog__title {
+  margin: 0 0 16px;
+  color: var(--lbm-text-primary);
+  font-weight: 600;
+}
+
+.move-dialog__source {
+  padding: 10px 12px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--lbm-page-bg);
+  color: var(--lbm-text-primary);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.move-dialog__search {
+  margin-top: 10px;
+}
+
+.move-dialog__targets {
+  height: 220px;
+  margin: 10px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.move-dialog__target {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 3px 0;
+  padding: 12px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--lbm-text-primary);
+  font-family: inherit;
+  text-align: start;
+
+  ion-icon {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    color: var(--lbm-brown);
+  }
+
+  span {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+
+.move-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+
+.move-dialog__cancel {
+  min-height: 48px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 20px;
+  background: none;
+  color: var(--lbm-brown);
+  font-family: inherit;
 }
 
 .manager-indexing {

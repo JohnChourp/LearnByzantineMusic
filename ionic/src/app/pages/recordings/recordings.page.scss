@@ -50,7 +50,14 @@
   flex: 1;
   flex-direction: column;
   min-width: 0;
-  overflow-wrap: anywhere;
+
+  // Name and folder on one line each, ending in «…», as natively (`maxLines = 1`, `TextOverflow.Ellipsis`).
+  span {
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
 }
 
 // A recent recording opens in the player when tapped (PR 4a): the whole text is the button, looking as before.

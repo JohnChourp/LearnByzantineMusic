@@ -1,6 +1,5 @@
 import { Component, type OnDestroy, type OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
 import {
-  ActionSheetController,
   IonButton,
   IonButtons,
   IonContent,
@@ -11,6 +10,7 @@ import {
   IonItem,
   IonLabel,
   IonList,
+  IonInput,
   IonModal,
   IonProgressBar,
   IonSearchbar,
@@ -27,7 +27,7 @@ import {
 } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
-import { arrowBack, arrowUp, ellipsisVertical, folder, folderOpen, musicalNotes } from 'ionicons/icons';
+import { arrowBack, folder, musicalNotes } from 'ionicons/icons';
 import type { Subscription } from 'rxjs';
 
 import { sanitizeName } from '../../logic/recordings/recording-names';
@@ -47,6 +47,8 @@ import { AppRecordingsIndex } from '../../recordings/app-recordings-index';
 import { RecordingPlayerCardComponent } from '../../recordings/player-card/recording-player-card';
 import { RecordingPlayerSession } from '../../recordings/player-session';
 import { RecordingDialogs } from '../../recordings/recording-dialogs';
+import { type RowMenuItem, RowMenuComponent } from '../../recordings/row-menu/row-menu.component';
+import { registerMaterialIcons } from '../../theme/material-icons';
 
 /** Rows read at a time, as Paging3's page in the native manager; more come as the list is scrolled. */
 export const MANAGER_PAGE_SIZE = 60;
@@ -62,6 +64,14 @@ export const MANAGER_BACK_BUTTON_PRIORITY = 10;
  *
  * Back goes up a folder first, and leaves the page from the top one, as the native back did.
  */
+/** A row's ⋮ menu, folders' too, as natively (`ManagerListItemRow`): open, rename, move, delete. */
+export const MANAGER_MENU: readonly RowMenuItem[] = [
+  { id: 'open', labelKey: 'recordings_action_open_short', icon: 'md-play-arrow' },
+  { id: 'rename', labelKey: 'recordings_action_rename_short', icon: 'md-drive-file-rename-outline' },
+  { id: 'move', labelKey: 'recordings_action_move_short', icon: 'md-drive-file-move' },
+  { id: 'delete', labelKey: 'recordings_action_delete_short', icon: 'md-delete-outline', danger: true },
+];
+
 @Component({
   selector: 'app-recordings-manager',
   templateUrl: 'recordings-manager.page.html',
@@ -84,11 +94,13 @@ export const MANAGER_BACK_BUTTON_PRIORITY = 10;
     IonLabel,
     IonInfiniteScroll,
     IonInfiniteScrollContent,
+    IonInput,
     IonModal,
     IonProgressBar,
     IonSpinner,
     TranslocoPipe,
     RecordingPlayerCardComponent,
+    RowMenuComponent,
   ],
   providers: [RecordingPlayerSession],
 })
@@ -96,7 +108,6 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
   private readonly recordings = inject(AppRecordings);
   private readonly index = inject(AppRecordingsIndex);
   private readonly dialogs = inject(RecordingDialogs);
-  private readonly sheets = inject(ActionSheetController);
   private readonly transloco = inject(TranslocoService);
   private readonly nav = inject(NavController);
   private readonly platform = inject(Platform);
@@ -118,6 +129,7 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
   readonly sort = signal<ManagerSort>('NAME');
   readonly filter = signal<ManagerFilter>('ALL');
   readonly items = signal<ManagerListItem[]>([]);
+  readonly menu = MANAGER_MENU;
   readonly hasMore = signal(false);
   readonly loaded = signal(false);
   /** Pages being read from the index: the loading row under the list, as natively (`showLoading`). */
@@ -153,7 +165,8 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
   private destroyed = false;
 
   constructor() {
-    addIcons({ arrowBack, arrowUp, ellipsisVertical, folder, folderOpen, musicalNotes });
+    addIcons({ arrowBack, folder, musicalNotes });
+    registerMaterialIcons();
     // A finished scan, or a change of folder, sort or filter, reads the list again from the top.
     effect(() => {
       this.index.version();
@@ -360,20 +373,9 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
     return this.transloco.translate(key, { args });
   }
 
-  async actions(item: ManagerListItem): Promise<void> {
-    const sheet = await this.sheets.create({
-      header: item.name,
-      buttons: [
-        ...(item.type === 'FOLDER' ? [] : [{ text: this.text('recordings_action_open_short'), data: 'open' }]),
-        { text: this.text('recordings_action_rename_short'), data: 'rename' },
-        { text: this.text('recordings_action_move_short'), data: 'move' },
-        { text: this.text('recordings_action_delete_short'), role: 'destructive', data: 'delete' },
-        { text: this.text('recordings_delete_cancel_button'), role: 'cancel' },
-      ],
-    });
-    await sheet.present();
-    const { data } = await sheet.onDidDismiss<string>();
-    if (data === 'open') this.play(item);
+  /** What a row's menu chose (`MANAGER_MENU`): a folder's «Open» goes into it, as tapping its row does. */
+  async action(item: ManagerListItem, data: string): Promise<void> {
+    if (data === 'open') this.open(item);
     else if (data === 'rename') await this.rename(item);
     else if (data === 'move') await this.chooseMoveTarget(item);
     else if (data === 'delete') await this.delete(item);

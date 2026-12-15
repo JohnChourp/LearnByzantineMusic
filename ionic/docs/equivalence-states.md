@@ -37,14 +37,13 @@ it looks the same.
 | A: home, lessons, modes, settings | 13 | 126 | 1 | 3 | 30 |
 | B: practice and trainers | 6 | 91 | 0 | 2 | 43 |
 | C: calendar, hymns, notes, lectern | 7 | 118 | 1 | 1 | 29 |
-| D: recordings | 3 | 94 | 0 | 19 | 50 |
-| **Total** | 29 | 429 | 2 | 25 | 152 |
+| D: recordings | 3 | 94 | 0 | 11 | 50 |
+| **Total** | 29 | 429 | 2 | 17 | 152 |
 
 ### Known gaps found while building the list
 
-- **Recordings (part D)** holds 19 of the 27 `no`/`differs` rows. It matches what 06 left open (the page does not
-  yet look like native) and adds: action sheets where native uses menus or dialogs, long names wrap instead of
-  ending in «…».
+- **Recordings (part D)** holds 11 of the 19 `no`/`differs` rows. It matches what 06 left open (the page does not
+  yet look like native).
 - `A-MTHEORY-01`: native `ModeTheoryActivity` has no caller in the app (`exported=false`), so no user can reach it;
   Ionic has no page for it. Nothing to capture.
 - `C-HYMN-07`: opened without a mode and hymn code, native closes at once; Ionic stays and shows «hymn missing».
@@ -601,8 +600,8 @@ Native sources (evidence paths below are relative to `app/src/main/java/com/john
 | D-REC-14 | Recent list loading row (spinner + «loading») | Folder with recordings → open Recordings (slow storage) | `recordings/ui/RecordingsScreen.kt:142-144,258-262,755-771` | yes, fixed in the loading PR `recordings.page.html:165-172`, `recordings.page.ts:99-104` | any |
 | D-REC-15 | Recent list empty (icon, «no recordings», hint) | Folder chosen, never recorded | `recordings/ui/RecordingsScreen.kt:145-147,264-268,716-752` | yes `recordings.page.html:138-140` | any |
 | D-REC-16 | Recent list with rows (name + parent path), max 10 | Make 11+ recordings | `recordings/ui/RecordingsScreen.kt:241-256`, `recordings/RecordingsViewModel.kt:113` | yes `recordings.page.html:142-164` | phone |
-| D-REC-17 | Long file name in recent row: one line, ellipsis | Rename a recording to 80+ chars | `recordings/ui/components/RecordingListItemRow.kt:106-120` | differs: wraps `recordings.page.scss:53` | any |
-| D-REC-18 | Row menu open (Open, Analyze, Rename, Share, Delete) | Recent row → ⋮ | `recordings/ui/components/RecordingListItemRow.kt:123-170` | differs: action sheet, Share before Rename `recordings.page.ts:359-367` | any |
+| D-REC-17 | Long file name in recent row: one line, ellipsis | Rename a recording to 80+ chars | `recordings/ui/components/RecordingListItemRow.kt:106-120` | yes, fixed in the menus PR: one line, «…» `recordings.page.scss:48-61` | any |
+| D-REC-18 | Row menu open (Open, Analyze, Rename, Share, Delete) | Recent row → ⋮ | `recordings/ui/components/RecordingListItemRow.kt:123-170` | yes, fixed in the menus PR: dropdown menu under ⋮, native order `recordings.page.ts:58-64`, `recordings.page.html:154-158` | any |
 | D-REC-19 | Format chips + description box; selection persists | Tap each format chip, reopen page | `recordings/ui/RecordingsScreen.kt:666-699` | differs: popover select, no description, disabled while active `recordings.page.html:44-55` | any |
 | D-REC-20 | Target label banner («for: <hymn>») | Open Recordings from a hymn's record action (Anastasimatarion) | `recordings/ui/RecordingsScreen.kt:383-398` | yes `recordings.page.html:60-64` | any |
 | D-REC-21 | Idle: mic icon, caption «ready», Start enabled | Folder chosen, idle | `recordings/ui/RecordingsScreen.kt:437-450,511-516,866` | differs: no mic icon `recordings.page.html:80-84` | any |
@@ -650,15 +649,15 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/recordings
 | D-MGR-04 | Indexing bar under hero (on every resume) | Open manager / return to it | `recordings/ui/RecordingsManagerScreen.kt:148-154`, `recordings/RecordingsManagerViewModel.kt:219` | yes, fixed in the loading PR `recordings-manager.page.html:10-13`, `recordings-manager.page.ts:200-202` | any |
 | D-MGR-05 | Loading/paging row (spinner + «loading») | Folder with 100+ items → scroll to end | `recordings/ui/RecordingsManagerScreen.kt:127,208-226` | yes, fixed in the loading PR `recordings-manager.page.html:102-112`, `recordings-manager.page.ts:124-131` | any |
 | D-MGR-06 | Empty folder (icon + «empty») | Create a new sub-folder → enter it | `recordings/ui/RecordingsManagerScreen.kt:126,228-232,412-440` | yes `recordings-manager.page.html:76-77` | any |
-| D-MGR-07 | At root: Back button disabled | Manager at root | `recordings/ui/RecordingsManagerScreen.kt:170,307-317` | differs: icon-only up arrow `recordings-manager.page.html:27-36` | any |
+| D-MGR-07 | At root: Back button disabled | Manager at root | `recordings/ui/RecordingsManagerScreen.kt:170,307-317` | yes, fixed in the menus PR: «Back» button beside «Create folder», off at the top `recordings-manager.page.html:33-42` | any |
 | D-MGR-08 | Inside sub-folder: breadcrumb path, Back enabled; system back goes up | Tap a folder row; press back | `recordings/RecordingsManagerActivity.kt:109-110,136-148` | yes `recordings-manager.page.ts:272-278,309-310` | any |
 | D-MGR-09 | Search typed (keyboard open) + clear (x) | Type in search | `recordings/ui/RecordingsManagerScreen.kt:349-367` | yes `recordings-manager.page.html:43-49` | any |
 | D-MGR-10 | Search with no match → empty state | Search «zzz» | `recordings/ui/RecordingsManagerScreen.kt:126` | yes `recordings-manager.page.html:76-77` | any |
 | D-MGR-11 | Filter All / Folders / Audio | Tap each filter | `recordings/ui/RecordingsManagerScreen.kt:370-384` | yes `recordings-manager.page.html:63-69` | any |
 | D-MGR-12 | Sort menu open (Name / Created / Updated) | Tap «Sort: …» | `recordings/ui/RecordingsManagerScreen.kt:387-405` | yes `recordings-manager.page.html:52-62` | any |
-| D-MGR-13 | File row menu (Open, Rename, Move, Delete) | ⋮ on an audio row | `recordings/ui/components/ManagerListItemRow.kt:130-170` | differs: action sheet `recordings-manager.page.ts:317-325` | any |
-| D-MGR-14 | Folder row menu includes Open | ⋮ on a folder row | `recordings/ui/components/ManagerListItemRow.kt:139-147` | differs: no Open for folders `recordings-manager.page.ts:321` | any |
-| D-MGR-15 | Long name: one line, ellipsis | Rename an item to 80+ chars | `recordings/ui/components/ManagerListItemRow.kt:118` | differs: wraps `recordings-manager.page.scss:34-35` | any |
+| D-MGR-13 | File row menu (Open, Rename, Move, Delete) | ⋮ on an audio row | `recordings/ui/components/ManagerListItemRow.kt:130-170` | yes, fixed in the menus PR: dropdown menu under ⋮ `recordings-manager.page.ts:68-73`, `recordings-manager.page.html:88` | any |
+| D-MGR-14 | Folder row menu includes Open | ⋮ on a folder row | `recordings/ui/components/ManagerListItemRow.kt:139-147` | yes, fixed in the menus PR: «Open» for folders too, goes into it `recordings-manager.page.ts:68-73` | any |
+| D-MGR-15 | Long name: one line, ellipsis | Rename an item to 80+ chars | `recordings/ui/components/ManagerListItemRow.kt:118` | yes, fixed in the menus PR: one line, «…» `recordings-manager.page.scss:57-62` | any |
 | D-MGR-16 | Tap audio row → player card at top | Tap a file row | `recordings/RecordingsManagerActivity.kt:324-337`, `recordings/ui/RecordingsManagerScreen.kt:158-162` | yes `recordings-manager.page.html:17-18` | phone |
 | D-MGR-17 | File removed outside app → tap: «entry removed» toast + reindex | Delete file in Files app → tap row | `recordings/RecordingsManagerActivity.kt:326-334` | yes, fixed in the removed-files PR `recordings-manager.page.ts:286-295` | phone |
 | D-MGR-18 | Create-folder dialog (keyboard open) | Tap «New folder» | `recordings/RecordingsManagerActivity.kt:151-182` | yes `recordings-manager.page.ts:336-340` | any |
@@ -667,7 +666,7 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/recordings
 | D-MGR-21 | Rename outcome toasts (invalid, renamed, exists, removed, failed) | Rename to blank / new / existing name | `recordings/RecordingsManagerActivity.kt:205-236` | yes `recording-dialogs.ts:95-108` | any |
 | D-MGR-22 | Delete confirm: file wording vs folder wording | ⋮ → Delete on a file, then on a folder | `recordings/RecordingsManagerActivity.kt:245-282` | yes `recording-dialogs.ts:114-127` | any |
 | D-MGR-23 | Delete outcome toasts (deleted, removed, failed) | Confirm delete | `recordings/RecordingsManagerActivity.kt:262-276` | yes `recording-dialogs.ts:129-136` | any |
-| D-MGR-24 | Move target dialog: source name, search, folder list (own parent excluded) | ⋮ → Move | `recordings/ui/RecordingsManagerScreen.kt:113-123,443-520` | differs: full-screen modal, no source name `recordings-manager.page.html:107-134` | any |
+| D-MGR-24 | Move target dialog: source name, search, folder list (own parent excluded) | ⋮ → Move | `recordings/ui/RecordingsManagerScreen.kt:113-123,443-520` | yes, fixed in the menus PR: dialog with the source name, search and folder list `recordings-manager.page.html:106-144` | any |
 | D-MGR-25 | Move target search with no match → empty list | Move → type «zzz» | `recordings/ui/RecordingsManagerScreen.kt:118-122` | yes `recordings-manager.page.html:118-131` | any |
 | D-MGR-26 | Move confirm dialog («from → to») | Move → pick a folder | `recordings/RecordingsManagerActivity.kt:285-320` | yes `recordings-manager.page.ts:385-395` | any |
 | D-MGR-27 | Move outcome toasts (success, same parent, invalid target, failed) | Move file; move folder into itself | `recordings/RecordingsManagerActivity.kt:296-314` | yes `recordings-manager.page.ts:397-402` | any |
@@ -690,7 +689,7 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/recordings
 | D-ANA-08 | Mode / start-phthong chips change and persist | Tap another mode and start; reopen | `recordings/analysis/ui/RecordingAnalysisScreen.kt:172-218`, `recordings/analysis/RecordingAnalysisActivity.kt:185-197` | yes `recording-analysis.page.html:17-46` | any |
 | D-ANA-09 | Compare empty: hint, backspace disabled | Ready state, no expected notes | `recordings/analysis/ui/RecordingAnalysisScreen.kt:308,314-315` | yes `recording-analysis.page.html:104-116` | phone |
 | D-ANA-10 | Compare filled: expected chips, score (green ≥80% / orange), steps match/sub/missing/extra, extras line | Tap expected phthongs | `recordings/analysis/ui/RecordingAnalysisScreen.kt:316-390` | yes `recording-analysis.page.html:117-140` | phone |
-| D-ANA-11 | Exercise picker with list | «From my exercises» with saved Melody Trainer exercises | `recordings/analysis/ui/RecordingAnalysisScreen.kt:421-437` | differs: action sheet `recording-analysis.page.ts:202-212` | any |
+| D-ANA-11 | Exercise picker with list | «From my exercises» with saved Melody Trainer exercises | `recordings/analysis/ui/RecordingAnalysisScreen.kt:421-437` | yes, fixed in the menus PR: dialog with the list `recording-analysis.page.html:146-187`, `recording-analysis.page.ts:197-205` | any |
 | D-ANA-12 | Exercise picker: none saved / newer format | «From my exercises» with no exercises | `recordings/analysis/ui/RecordingAnalysisScreen.kt:425-427` | yes `recording-analysis.page.ts:193-199` | any |
 | D-ANA-13 | Replace-melody confirm | Expected notes entered → pick an exercise | `recordings/analysis/ui/RecordingAnalysisScreen.kt:408-419` | yes `recording-analysis.page.ts:219-229` | any |
 

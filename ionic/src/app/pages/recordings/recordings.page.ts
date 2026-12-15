@@ -1,7 +1,6 @@
 import { Component, type OnDestroy, type OnInit, computed, effect, inject, input, signal } from '@angular/core';
 import type { PluginListenerHandle } from '@capacitor/core';
 import {
-  ActionSheetController,
   AlertController,
   IonButton,
   IonButtons,
@@ -18,7 +17,7 @@ import {
 } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
-import { arrowBack, ellipsisVertical, folderOpen, mic, pause, play, stop } from 'ionicons/icons';
+import { arrowBack, folderOpen, mic, pause, play, stop } from 'ionicons/icons';
 import type { Subscription } from 'rxjs';
 
 import type { FolderInfo, PendingRecording, RecorderState } from '../../audio/native/recorder';
@@ -38,6 +37,7 @@ import {
   pendingCaption,
   sessionStatus,
 } from '../../recordings/recordings-view';
+import { type RowMenuItem, RowMenuComponent } from '../../recordings/row-menu/row-menu.component';
 
 /**
  * Above Ionic's own back navigation (0) and below its overlays (100): an open alert closes first, as it always does.
@@ -54,6 +54,15 @@ export const RECORDINGS_BACK_BUTTON_PRIORITY = 10;
  * Opened for a hymn, the route's `folder` (sub-folders joined by `/`), `matchPrefix` and `label` say where the
  * recording goes, as the native `EXTRA_TARGET_*` did.
  */
+/** The recent row's ⋮ menu, as natively (`RecordingListItemRow`): open, analyse, rename, share, delete. */
+export const RECENT_MENU: readonly RowMenuItem[] = [
+  { id: 'open', labelKey: 'recordings_action_open_short', icon: 'md-play-arrow' },
+  { id: 'analyze', labelKey: 'recordings_action_analyze_short', icon: 'md-graphic-eq' },
+  { id: 'rename', labelKey: 'recordings_action_rename_short', icon: 'md-drive-file-rename-outline' },
+  { id: 'share', labelKey: 'recordings_action_share', icon: 'md-share' },
+  { id: 'delete', labelKey: 'recordings_action_delete_short', icon: 'md-delete-outline', danger: true },
+];
+
 @Component({
   selector: 'app-recordings',
   templateUrl: 'recordings.page.html',
@@ -71,6 +80,7 @@ export const RECORDINGS_BACK_BUTTON_PRIORITY = 10;
     IonSpinner,
     TranslocoPipe,
     RecordingPlayerCardComponent,
+    RowMenuComponent,
   ],
   providers: [RecordingPlayerSession],
 })
@@ -84,7 +94,6 @@ export class RecordingsPage implements OnInit, OnDestroy {
   private readonly transloco = inject(TranslocoService);
   private readonly nav = inject(NavController);
   private readonly platform = inject(Platform);
-  private readonly sheets = inject(ActionSheetController);
   private readonly dialogs = inject(RecordingDialogs);
   private readonly index = inject(AppRecordingsIndex);
   readonly player = inject(RecordingPlayerSession);
@@ -95,6 +104,7 @@ export class RecordingsPage implements OnInit, OnDestroy {
   readonly folderInfo = signal<FolderInfo | null>(null);
   readonly format = signal<RecordingFormatName>('FLAC');
   readonly recent = signal<OwnedRecordingEntry[]>([]);
+  readonly recentMenu = RECENT_MENU;
   /** «My recordings» being read again: the loading row under a list already shown, as natively. */
   readonly recentLoading = signal(0);
   /** The loading row under «my recordings»: a list already shown, being read again (`RecordingsLoadingRow`). */
@@ -131,7 +141,7 @@ export class RecordingsPage implements OnInit, OnDestroy {
   private askedForFolder = false;
 
   constructor() {
-    addIcons({ arrowBack, ellipsisVertical, folderOpen, mic, pause, play, stop });
+    addIcons({ arrowBack, folderOpen, mic, pause, play, stop });
     // The list follows every finished save and folder change.
     effect(() => {
       this.recordings.listVersion();
@@ -426,21 +436,8 @@ export class RecordingsPage implements OnInit, OnDestroy {
     });
   }
 
-  /** The recent row's menu, as natively: open, analyse, share, rename, delete. */
-  async recentActions(entry: OwnedRecordingEntry): Promise<void> {
-    const sheet = await this.sheets.create({
-      header: entry.name,
-      buttons: [
-        { text: this.transloco.translate('recordings_action_open_short'), data: 'open' },
-        { text: this.transloco.translate('recordings_action_analyze_short'), data: 'analyze' },
-        { text: this.transloco.translate('recordings_action_share'), data: 'share' },
-        { text: this.transloco.translate('recordings_action_rename_short'), data: 'rename' },
-        { text: this.transloco.translate('recordings_action_delete_short'), role: 'destructive', data: 'delete' },
-        { text: this.transloco.translate('recordings_delete_cancel_button'), role: 'cancel' },
-      ],
-    });
-    await sheet.present();
-    const { data } = await sheet.onDidDismiss<string>();
+  /** What the recent row's menu chose (`RECENT_MENU`). */
+  async recentAction(entry: OwnedRecordingEntry, data: string): Promise<void> {
     const item = itemOf(entry);
     if (data === 'open') {
       await this.play(entry);

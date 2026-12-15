@@ -1,5 +1,5 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActionSheetController, AlertController, NavController } from '@ionic/angular';
+import { AlertController, NavController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 
 import type { PitchTrack } from '../../logic/recordings/analysis/pitch-track';
@@ -32,7 +32,6 @@ function setUp(options: { stored?: Record<string, string>; track?: () => Promise
     providers: [
       { provide: AnalysisSettingsStore, useValue: settings },
       { provide: RecordingAnalyzer, useValue: analyzer },
-      { provide: ActionSheetController, useValue: { create: vi.fn() } },
       { provide: AlertController, useValue: { create: vi.fn() } },
       { provide: NavController, useValue: { back: vi.fn() } },
       { provide: TranslocoService, useValue: { translate: (key: string) => key } },
@@ -154,5 +153,17 @@ describe('RecordingAnalysisPage', () => {
   it('writes times as m:ss', () => {
     expect(analysisClock(0)).toBe('0:00');
     expect(analysisClock(65_400)).toBe('1:05');
+  });
+
+  it('opens «my exercises» as a dialog, says when there are none, and uses the one chosen', async () => {
+    const { page, fixture, settings } = setUp();
+    await settled(fixture, page);
+    await page.openExercises();
+    expect(settings.exercises).toHaveBeenCalled();
+    expect(page.exercises()).toEqual({ choices: [], newerFormat: false });
+
+    await page.useExercise({ name: 'Άσκηση', phthongs: ['PA', 'VOU'] as never });
+    expect(page.exercises()).toBeNull();
+    expect(page.state().expected).toEqual(['PA', 'VOU']);
   });
 });
