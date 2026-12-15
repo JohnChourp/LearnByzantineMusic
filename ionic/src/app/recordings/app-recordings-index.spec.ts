@@ -68,6 +68,7 @@ function parts() {
     rename: vi.fn(),
     move: vi.fn(),
     delete: vi.fn(),
+    exists: vi.fn(async () => ({ exists: true })),
   };
   const writes: { rootUri: string; rows: readonly IndexRow[] }[] = [];
   const answers = { rows: [] as Record<string, unknown>[] };
@@ -305,6 +306,26 @@ describe('the recordings index service', () => {
     expect(decodeOwnedRecordings(store.values[OWNED_RECORDINGS_KEY])).toEqual([]);
     // Every page's player hears of the move and the delete, never of the failed delete.
     expect(gone).toEqual([audio('a.flac').uri, entry.uri]);
+  });
+
+  it('tells whether a recording is still there, and says yes when the folder cannot be asked', async () => {
+    const { index, files } = setUp();
+    expect(await index.exists(ROOT, audio('a.flac').uri)).toBe(true);
+    expect(files.exists).toHaveBeenCalledWith({ rootUri: ROOT, uri: audio('a.flac').uri });
+    files.exists.mockResolvedValueOnce({ exists: false });
+    expect(await index.exists(ROOT, audio('a.flac').uri)).toBe(false);
+    files.exists.mockRejectedValueOnce(new Error('FOLDER_UNAVAILABLE'));
+    expect(await index.exists(ROOT, audio('a.flac').uri)).toBe(true);
+  });
+
+  it('forgets a recording deleted outside the app: out of my recordings and every player', async () => {
+    const store = memoryStore({ [OWNED_RECORDINGS_KEY]: encodeOwnedRecordings([owned('a.flac'), owned('b.flac')]) });
+    const { index } = setUp(store);
+    const gone: string[] = [];
+    index.gone.subscribe((item) => gone.push(item.uri));
+    await index.forgetRemoved(audio('a.flac'));
+    expect(decodeOwnedRecordings(store.values[OWNED_RECORDINGS_KEY]).map((entry) => entry.name)).toEqual(['b.flac']);
+    expect(gone).toEqual([audio('a.flac').uri]);
   });
 
   it('reports a change even when the scan after it fails', async () => {

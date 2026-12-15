@@ -299,6 +299,23 @@ export class AppRecordingsIndex {
     return outcome;
   }
 
+  /**
+   * Whether [uri] is still in the folder. True when the plugin cannot tell (the folder itself cannot be opened): only a
+   * recording known to be gone leaves the list.
+   */
+  async exists(rootUri: string, uri: string): Promise<boolean> {
+    return this.files
+      .exists({ rootUri, uri })
+      .then((answer) => answer.exists)
+      .catch(() => true);
+  }
+
+  /** A recording deleted or moved outside the app leaves «my recordings» and every player, as natively. */
+  async forgetRemoved(item: ManagerListItem): Promise<void> {
+    await this.recordings.updateOwned((entries) => removeEntry(entries, item.uri));
+    this.leave(item);
+  }
+
   private leave(item: ManagerListItem): void {
     this.gone.next({ type: item.type, uri: item.uri, relativePath: item.relativePath });
   }

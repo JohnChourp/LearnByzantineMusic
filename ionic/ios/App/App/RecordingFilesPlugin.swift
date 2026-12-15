@@ -11,7 +11,7 @@ import UIKit
 public class RecordingFilesPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "RecordingFilesPlugin"
     public let jsName = "RecordingFiles"
-    public let pluginMethods: [CAPPluginMethod] = ["scan", "createFolder", "rename", "move", "delete", "openExternally", "share"]
+    public let pluginMethods: [CAPPluginMethod] = ["scan", "createFolder", "rename", "move", "delete", "exists", "openExternally", "share"]
         .map { CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise) }
 
     private let worker = DispatchQueue(label: "recording-files")
@@ -70,6 +70,14 @@ public class RecordingFilesPlugin: CAPPlugin, CAPBridgedPlugin {
         guard let uri = call.getString("uri") else { return reject(call) }
         inFolder(call, [uri]) { urls in
             call.resolve(["outcome": self.ops.delete(urls[0]).rawValue])
+        }
+    }
+
+    /// Whether the recording is still in the folder, as on Android (`checkRecordingExists`). Resolves `{ exists }`.
+    @objc func exists(_ call: CAPPluginCall) {
+        guard let uri = call.getString("uri") else { return reject(call) }
+        inFolder(call, [uri]) { urls in
+            call.resolve(["exists": FileManager.default.fileExists(atPath: urls[0].path)])
         }
     }
 

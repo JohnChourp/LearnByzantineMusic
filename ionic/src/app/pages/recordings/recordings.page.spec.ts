@@ -1,11 +1,12 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { AlertController, NavController, Platform } from '@ionic/angular';
+import { ActionSheetController, AlertController, NavController, Platform } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 
 import type { RecorderState } from '../../audio/native/recorder';
 import { EMPTY_PLAYER_STATE } from '../../logic/recordings/player-controller';
 import { AppRecordings } from '../../recordings/app-recordings';
+import { AppRecordingsIndex } from '../../recordings/app-recordings-index';
 import { RecordingPlayerSession } from '../../recordings/player-session';
 import { FRAMEWORK_DIALOG, RecordingDialogs } from '../../recordings/recording-dialogs';
 
@@ -65,12 +66,31 @@ function setUp() {
     share: vi.fn(async () => true),
     pause: vi.fn(async () => undefined),
   };
-  const dialogs = { toast: vi.fn(async () => undefined), rename: vi.fn(), delete: vi.fn() };
+  const dialogs = {
+    toast: vi.fn(async () => undefined),
+    rename: vi.fn(async (): Promise<string | null> => 'SUCCESS'),
+    delete: vi.fn(async (): Promise<string | null> => 'SUCCESS'),
+  };
+  const index = {
+    exists: vi.fn(async () => true),
+    forgetRemoved: vi.fn(async () => undefined),
+  };
+  let sheetChoice: string | undefined;
   TestBed.configureTestingModule({
     providers: [
       { provide: AppRecordings, useValue: recordings },
       { provide: RecordingPlayerSession, useValue: player },
       { provide: RecordingDialogs, useValue: dialogs },
+      { provide: AppRecordingsIndex, useValue: index },
+      {
+        provide: ActionSheetController,
+        useValue: {
+          create: async () => ({
+            present: async () => undefined,
+            onDidDismiss: async () => ({ data: sheetChoice }),
+          }),
+        },
+      },
       {
         provide: AlertController,
         useValue: {
@@ -106,6 +126,8 @@ function setUp() {
     recordings,
     player,
     dialogs,
+    index,
+    chooseInSheet: (choice: string) => (sheetChoice = choice),
     removed,
     nav,
     alerts,
@@ -121,6 +143,19 @@ function setUp() {
     },
   };
 }
+
+/** A recording of mine in «πρόσφατες». */
+const OWNED = {
+  rootUri: 'content://tree/root',
+  uri: 'content://tree/root/document/a.flac',
+  name: 'a.flac',
+  mimeType: 'audio/flac',
+  parentUri: 'content://tree/root/document',
+  relativePath: 'a.flac',
+  parentRelativePath: '/',
+  createdTs: 1,
+  updatedTs: 1,
+};
 
 /** ngOnInit up to the end, with the plugin answering at once. */
 async function opened(rig: ReturnType<typeof setUp>, initial: RecorderState): Promise<void> {
@@ -265,6 +300,72 @@ describe('RecordingsPage', () => {
     rig.page.ngOnDestroy();
   });
 
+  it('drops a recording deleted outside the app when it is opened or shared, with the native status and toast', async () => {
+    const rig = setUp();
+    await opened(rig, state('IDLE'));
+    rig.index.exists.mockResolvedValue(false);
+
+    await rig.page.play(OWNED);
+    expect(rig.player.open).not.toHaveBeenCalled();
+    expect(rig.dialogs.toast).toHaveBeenCalledWith('recordings_error_removed');
+    expect(rig.page.status().key).toBe('recordings_error_removed');
+    expect(rig.index.forgetRemoved).toHaveBeenCalledWith(expect.objectContaining({ uri: OWNED.uri }));
+
+    rig.chooseInSheet('share');
+    await rig.page.recentActions(OWNED);
+    expect(rig.player.share).not.toHaveBeenCalled();
+    expect(rig.index.forgetRemoved).toHaveBeenCalledTimes(2);
+
+    rig.index.exists.mockResolvedValue(true);
+    await rig.page.play(OWNED);
+    expect(rig.player.open).toHaveBeenCalled();
+    rig.page.ngOnDestroy();
+  });
+
+  it("says a rename or delete of a recording removed outside the app in this page's words, on the status line too", async () => {
+    const rig = setUp();
+    await opened(rig, state('IDLE'));
+    rig.dialogs.rename.mockResolvedValueOnce('REMOVED');
+    rig.chooseInSheet('rename');
+    await rig.page.recentActions(OWNED);
+    expect(rig.dialogs.rename).toHaveBeenCalledWith(
+      OWNED.rootUri,
+      expect.anything(),
+      expect.any(Function),
+      'recordings_error_removed',
+    );
+    expect(rig.page.status().key).toBe('recordings_error_removed');
+
+    rig.dialogs.delete.mockResolvedValueOnce('SUCCESS');
+    rig.chooseInSheet('delete');
+    await rig.page.recentActions(OWNED);
+    expect(rig.dialogs.delete).toHaveBeenCalledWith(
+      OWNED.rootUri,
+      expect.anything(),
+      expect.any(Function),
+      'recordings_error_removed',
+    );
+    rig.page.ngOnDestroy();
+  });
+
+  it('says a refused microphone with a toast as well as on the status line, as natively', async () => {
+    const rig = setUp();
+    await opened(rig, state('IDLE'));
+    rig.plugin.start.mockRejectedValueOnce(Object.assign(new Error('denied'), { code: 'MIC_DENIED' }));
+    await rig.page.start();
+    expect(rig.dialogs.toast).toHaveBeenCalledWith('recordings_microphone_permission_required');
+    expect(rig.page.status().key).toBe('recordings_microphone_permission_required');
+    rig.page.ngOnDestroy();
+  });
+
+  it("puts the player card's «no app» on the status line", async () => {
+    const rig = setUp();
+    await opened(rig, state('IDLE'));
+    rig.page.cardTold('recordings_open_recording_no_app');
+    expect(rig.page.status().key).toBe('recordings_open_recording_no_app');
+    rig.page.ngOnDestroy();
+  });
+
   it('says with a toast when the picked folder cannot be kept, and keeps the folder it had', async () => {
     const rig = setUp();
     await opened(rig, state('IDLE'));
@@ -376,9 +477,9 @@ describe('RecordingsPage', () => {
     expect(rig.dialogs.toast).toHaveBeenLastCalledWith('recordings_select_folder_first');
   });
 
-  it('plays a recent recording of mine in the player', () => {
+  it('plays a recent recording of mine in the player', async () => {
     const rig = setUp();
-    rig.page.play({
+    await rig.page.play({
       rootUri: 'content://tree/root',
       uri: 'content://doc/a.flac',
       name: 'a.flac',

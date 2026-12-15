@@ -36,6 +36,9 @@ function setUp() {
     setSpeed: vi.fn(),
     setShift: vi.fn(),
     markLoopEnd: vi.fn(async () => 'TOO_SHORT' as const),
+    openSource: { rootUri: 'r', uri: 'u', name: 'a.flac', mimeType: null, relativePath: 'a.flac' },
+    pause: vi.fn(async () => undefined),
+    openExternally: vi.fn(async () => false),
   };
   const fixture = TestBed.createComponent(RecordingPlayerCardComponent);
   fixture.componentRef.setInput('session', session as unknown as RecordingPlayerSession);
@@ -105,6 +108,15 @@ describe('RecordingPlayerCardComponent', () => {
     const { card, toasts } = setUp();
     await card.markLoopEnd();
     expect(toasts).toEqual(['recordings_player_loop_too_short']);
+  });
+
+  it('says «no app» with a toast and tells the page, for its status line', async () => {
+    const { card, toasts } = setUp();
+    const told: string[] = [];
+    card.told.subscribe((key) => told.push(key));
+    await card.openExternally();
+    expect(toasts).toEqual(['recordings_open_recording_no_app']);
+    expect(told).toEqual(['recordings_open_recording_no_app']);
   });
 
   it('writes the clock as m:ss, and h:mm:ss past an hour', () => {

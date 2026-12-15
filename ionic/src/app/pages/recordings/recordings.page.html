@@ -20,7 +20,7 @@
   <!-- Android and the iPhone record; the browser of the tests never does. -->
   <p class="lbm-body-medium" data-testid="recordings-unavailable">{{ 'recordings_error_start' | transloco }}</p>
   } @else { @if (player.state().phase !== 'EMPTY') {
-  <app-recording-player-card [session]="player"></app-recording-player-card>
+  <app-recording-player-card [session]="player" (told)="cardTold($event)"></app-recording-player-card>
   }
   <section class="recordings-section" aria-labelledby="recordings-folder-title">
     <h2 class="lbm-title-medium" id="recordings-folder-title">{{ 'recordings_section_folder' | transloco }}</h2>

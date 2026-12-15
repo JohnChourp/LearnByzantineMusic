@@ -1,4 +1,4 @@
-import { Component, ElementRef, effect, inject, input, signal } from '@angular/core';
+import { Component, ElementRef, effect, inject, input, output, signal } from '@angular/core';
 import { IonIcon, IonRange, IonRippleEffect, IonSpinner, ToastController } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 
@@ -43,6 +43,8 @@ export const LOOP_MARK_TOASTS: Partial<Record<LoopMarkResult, string>> = {
 })
 export class RecordingPlayerCardComponent {
   readonly session = input.required<RecordingPlayerSession>();
+  /** What «Άνοιγμα σε άλλη εφαρμογή» could not do, for a page that has a status line (Recordings, as natively). */
+  readonly told = output<string>();
 
   private readonly transloco = inject(TranslocoService);
   private readonly toasts = inject(ToastController);
@@ -159,6 +161,7 @@ export class RecordingPlayerCardComponent {
     // Nothing plays behind the other app.
     await session.pause();
     if (!(await session.openExternally(source, this.text('recordings_open_recording_with')))) {
+      this.told.emit('recordings_open_recording_no_app');
       await this.toast('recordings_open_recording_no_app');
     }
   }

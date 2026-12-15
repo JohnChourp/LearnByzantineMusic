@@ -37,15 +37,14 @@ it looks the same.
 | A: home, lessons, modes, settings | 13 | 126 | 1 | 3 | 30 |
 | B: practice and trainers | 6 | 91 | 0 | 2 | 43 |
 | C: calendar, hymns, notes, lectern | 7 | 118 | 1 | 1 | 29 |
-| D: recordings | 3 | 94 | 4 | 23 | 50 |
-| **Total** | 29 | 429 | 6 | 29 | 152 |
+| D: recordings | 3 | 94 | 2 | 21 | 50 |
+| **Total** | 29 | 429 | 4 | 27 | 152 |
 
 ### Known gaps found while building the list
 
-- **Recordings (part D)** holds 27 of the 35 `no`/`differs` rows. It matches what 06 left open (the page does not
-  yet look like native) and adds: no indexing bar or list-loading row, no handling
-  of a file deleted outside the app, action sheets where native uses menus or dialogs, long names wrap instead of
-  ending in «…».
+- **Recordings (part D)** holds 23 of the 31 `no`/`differs` rows. It matches what 06 left open (the page does not
+  yet look like native) and adds: no indexing bar or list-loading row, action sheets where native uses menus or
+  dialogs, long names wrap instead of ending in «…».
 - `A-MTHEORY-01`: native `ModeTheoryActivity` has no caller in the app (`exported=false`), so no user can reach it;
   Ionic has no page for it. Nothing to capture.
 - `C-HYMN-07`: opened without a mode and hymn code, native closes at once; Ionic stays and shows «hymn missing».
@@ -609,7 +608,7 @@ Native sources (evidence paths below are relative to `app/src/main/java/com/john
 | D-REC-21 | Idle: mic icon, caption «ready», Start enabled | Folder chosen, idle | `recordings/ui/RecordingsScreen.kt:437-450,511-516,866` | differs: no mic icon `recordings.page.html:80-84` | any |
 | D-REC-22 | Start without folder: toast + folder picker opens | No folder → Start | `recordings/RecordingsActivity.kt:561-567` | yes, fixed in the folder-flow PR `recordings.page.ts:286-290`, `:323-326` | phone |
 | D-REC-23 | Microphone permission prompt | Fresh install, folder chosen → Start | `recordings/RecordingsActivity.kt:569-577` | yes `RecorderPlugin.kt:92` | phone |
-| D-REC-24 | Microphone denied: toast + status + ERROR state (error icon, crimson text) | Deny the prompt | `recordings/RecordingsActivity.kt:110-118`, `recordings/ui/RecordingsScreen.kt:505-510` | differs: status only, no toast/icon `recordings.page.ts:314` | phone |
+| D-REC-24 | Microphone denied: toast + status + ERROR state (error icon, crimson text) | Deny the prompt | `recordings/RecordingsActivity.kt:110-118`, `recordings/ui/RecordingsScreen.kt:505-510` | differs: toast and status now as native `recordings.page.ts:348`; the error icon and crimson text wait for the page layout (D-REC-01) | phone |
 | D-REC-25 | Notifications permission prompt (Android 13+, once) | Fresh install, grant mic → first recording | `recordings/RecordingsActivity.kt:584-591` | yes `RecorderPlugin.kt:107` | phone |
 | D-REC-26 | Recording: pulsing red dot, running MM:SS, Pause + Stop | Start | `recordings/ui/RecordingsScreen.kt:400-413,451-488,498` | yes `recordings.page.html:71-99` | phone |
 | D-REC-27 | Paused: grey dot, timer held, Resume + Stop | Recording → Pause | `recordings/ui/RecordingsScreen.kt:467-473,504` | differs: no grey dot `recordings.page.html:90-94` | phone |
@@ -629,7 +628,7 @@ Native sources (evidence paths below are relative to `app/src/main/java/com/john
 | D-REC-49 | A-B loop states: hint → «A at m:ss» with clear X → «A–B» region | Playing: tap A, then B later | `recordings/ui/components/RecordingPlayerCard.kt:203`, `:212` | yes `recording-player-card.html:81`, `:82` | phone |
 | D-REC-50 | Speed/shift changed: values shown + «Επαναφορά» button | Drag speed to 0.75x and shift to +2 | `recordings/ui/components/RecordingPlayerCard.kt:225`, `:263` | yes `recording-player-card.html:152` | phone |
 | D-REC-51 | Player closed with X: card gone, list as before | Open the player, tap X | `recordings/ui/components/RecordingPlayerCard.kt:94-97` | yes `recording-player-card.html:10-15` | any |
-| D-REC-52 | Player → «Άνοιγμα σε άλλη εφαρμογή»: system chooser; with no app, «no app» toast and status line | Open a recording in the player, tap open in another app (device without audio apps for the toast) | `recordings/RecordingsActivity.kt:528-545` | differs: toast only, no status line `recording-player-card.ts:160-163` | phone |
+| D-REC-52 | Player → «Άνοιγμα σε άλλη εφαρμογή»: system chooser; with no app, «no app» toast and status line | Open a recording in the player, tap open in another app (device without audio apps for the toast) | `recordings/RecordingsActivity.kt:528-545` | yes, fixed in the removed-files PR `recording-player-card.ts:164`, `recordings.page.ts:391-393` | phone |
 | D-REC-53 | Loop toasts: B without A / B before A / too short | Playing: tap B first; set A then B before it; set A then B at once | `recordings/player/InAppPlayerViewModel.kt:123` | yes `recording-player-card.ts:148`, `:152`, `:166-169` | phone |
 | D-REC-40 | Player failed: «unsupported» + «Open in another app» | Play a file the device cannot decode | `recordings/ui/components/RecordingPlayerCard.kt:102-115` | yes `recording-player-card.html:19-27` | phone |
 | D-REC-41 | Player blocked while recording (text, controls disabled) | Open player → Start recording | `recordings/ui/components/RecordingPlayerCard.kt:144-151` | yes `recording-player-card.html:30-31` | phone |
@@ -637,8 +636,8 @@ Native sources (evidence paths below are relative to `app/src/main/java/com/john
 | D-REC-43 | Rename dialog (keyboard open) + invalid / exists / renamed / failed toasts | Row ⋮ → Rename; try blank, existing name, valid | `recordings/RecordingsActivity.kt:409-465` | yes `recording-dialogs.ts:81-110` | any |
 | D-REC-44 | Delete confirm + deleted / failed toasts | Row ⋮ → Delete | `recordings/RecordingsActivity.kt:379-406` | yes `recording-dialogs.ts:114-138` | any |
 | D-REC-45 | Share sheet / «share failed» toast | Row ⋮ → Share | `recordings/RecordingsActivity.kt:476-494` | yes `recordings.page.ts:378-383` | phone |
-| D-REC-46 | Recording deleted outside app → open/share: «removed» toast, row dropped | Delete file in Files app → tap row / Share | `recordings/RecordingsActivity.kt:477-480,501-503,655-662` | no | phone |
-| D-REC-47 | Rename/delete of a file removed outside the app: error text and status line | Delete file in Files app → rename or delete it from Recordings | `recordings/RecordingsActivity.kt:450-451`, `:655-657` | differs: toast only, manager wording `recording-dialogs.ts:106`, `:134` | phone |
+| D-REC-46 | Recording deleted outside app → open/share: «removed» toast, row dropped | Delete file in Files app → tap row / Share | `recordings/RecordingsActivity.kt:477-480,501-503,655-662` | yes, fixed in the removed-files PR `recordings.page.ts:385-401`, `:432-433` | phone |
+| D-REC-47 | Rename/delete of a file removed outside the app: error text and status line | Delete file in Files app → rename or delete it from Recordings | `recordings/RecordingsActivity.kt:450-451`, `:655-657` | yes, fixed in the removed-files PR `recordings.page.ts:439-446`, `recording-dialogs.ts` | phone |
 
 ## Recordings Manager (RecordingsManagerActivity) → `/recordings/manage`
 Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/recordings/RecordingsManagerActivity.kt`, `app/src/main/java/com/johnchourp/learnbyzantinemusic/recordings/RecordingsManagerViewModel.kt`, `app/src/main/java/com/johnchourp/learnbyzantinemusic/recordings/ui/RecordingsManagerScreen.kt`, `app/src/main/java/com/johnchourp/learnbyzantinemusic/recordings/ui/components/ManagerListItemRow.kt` · Ionic sources: `ionic/src/app/pages/recordings-manager/recordings-manager.page.html`, `ionic/src/app/pages/recordings-manager/recordings-manager.page.ts`, `ionic/src/app/pages/recordings-manager/recordings-manager.page.scss`, `ionic/src/app/recordings/recording-dialogs.ts`
@@ -661,7 +660,7 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/recordings
 | D-MGR-14 | Folder row menu includes Open | ⋮ on a folder row | `recordings/ui/components/ManagerListItemRow.kt:139-147` | differs: no Open for folders `recordings-manager.page.ts:321` | any |
 | D-MGR-15 | Long name: one line, ellipsis | Rename an item to 80+ chars | `recordings/ui/components/ManagerListItemRow.kt:118` | differs: wraps `recordings-manager.page.scss:34-35` | any |
 | D-MGR-16 | Tap audio row → player card at top | Tap a file row | `recordings/RecordingsManagerActivity.kt:324-337`, `recordings/ui/RecordingsManagerScreen.kt:158-162` | yes `recordings-manager.page.html:17-18` | phone |
-| D-MGR-17 | File removed outside app → tap: «entry removed» toast + reindex | Delete file in Files app → tap row | `recordings/RecordingsManagerActivity.kt:326-334` | no | phone |
+| D-MGR-17 | File removed outside app → tap: «entry removed» toast + reindex | Delete file in Files app → tap row | `recordings/RecordingsManagerActivity.kt:326-334` | yes, fixed in the removed-files PR `recordings-manager.page.ts:286-295` | phone |
 | D-MGR-18 | Create-folder dialog (keyboard open) | Tap «New folder» | `recordings/RecordingsManagerActivity.kt:151-182` | yes `recordings-manager.page.ts:336-340` | any |
 | D-MGR-19 | Create folder: invalid / created / failed toasts | Confirm blank; valid name; duplicate | `recordings/RecordingsManagerActivity.kt:162-176` | yes `recordings-manager.page.ts:350-356` | any |
 | D-MGR-20 | Rename dialog prefilled with base name (no extension) | ⋮ → Rename | `recordings/RecordingsManagerActivity.kt:185-202` | yes `recording-dialogs.ts:81-91` | any |

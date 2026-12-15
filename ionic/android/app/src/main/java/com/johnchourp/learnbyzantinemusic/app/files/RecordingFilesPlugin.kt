@@ -1,6 +1,7 @@
 package com.johnchourp.learnbyzantinemusic.app.files
 
 import android.net.Uri
+import androidx.documentfile.provider.DocumentFile
 import com.getcapacitor.JSArray
 import com.getcapacitor.JSObject
 import com.getcapacitor.Plugin
@@ -89,6 +90,14 @@ class RecordingFilesPlugin : Plugin() {
     fun delete(call: PluginCall) = run(call) {
         val uri = uriOf(call, "uri") ?: return@run reject(call)
         call.resolve(JSObject().put("outcome", RecordingFileOps.delete(context, uri).name))
+    }
+
+    /** Whether the recording is still there, as natively (`checkRecordingExists`). Resolves `{ exists }`. */
+    @PluginMethod
+    fun exists(call: PluginCall) = run(call) {
+        val uri = uriOf(call, "uri") ?: return@run reject(call)
+        val exists = runCatching { DocumentFile.fromSingleUri(context, uri)?.exists() == true }.getOrDefault(false)
+        call.resolve(JSObject().put("exists", exists))
     }
 
     /**

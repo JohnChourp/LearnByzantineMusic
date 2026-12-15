@@ -48,6 +48,8 @@ export interface RecordingFilesPlugin {
     targetUri: string;
   }): Promise<{ moved: boolean } & DocumentPlace>;
   delete(options: { rootUri: string; uri: string }): Promise<{ outcome: DeleteOutcome }>;
+  /** Whether the recording is still in the folder: one deleted or moved outside the app is not (`checkRecordingExists`). */
+  exists(options: { rootUri: string; uri: string }): Promise<{ exists: boolean }>;
   /**
    * Another app opens the recording (PR 4a): Android's chooser, the iPhone's share sheet with a copy. [title] is the
    * chooser's. False when no app took it.
