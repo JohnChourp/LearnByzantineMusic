@@ -259,8 +259,9 @@ export class RecordingsPage implements OnInit, OnDestroy {
    * the folder is required, with a toast, as natively (`FolderPickMode.INITIAL_REQUIRED`).
    */
   private async pickRequiredFolder(): Promise<void> {
+    if (this.destroyed) return;
     const picked = await this.pickFolder();
-    if (picked === 'cancelled') await this.tell('recordings_folder_required');
+    if (picked === 'cancelled' && !this.destroyed) await this.tell('recordings_folder_required');
   }
 
   /** The system picker; a folder whose permission cannot be kept is said with a toast, and nothing changes. */
@@ -270,10 +271,13 @@ export class RecordingsPage implements OnInit, OnDestroy {
       if (picked.cancelled || picked.uri === undefined) return 'cancelled';
       await this.recordings.setFolderUri(picked.uri);
       this.folderInfo.set(picked);
+      // A failed save's error gives way to the new folder, as natively (ERROR back to IDLE on a pick).
+      const state = this.state();
+      if (state?.phase === 'ERROR') this.state.set({ ...state, phase: 'IDLE' });
       this.say('recordings_folder_selected');
       return 'picked';
     } catch {
-      await this.tell('recordings_folder_permission_error');
+      if (!this.destroyed) await this.tell('recordings_folder_permission_error');
       return 'failed';
     }
   }
@@ -281,6 +285,7 @@ export class RecordingsPage implements OnInit, OnDestroy {
   /** «Έναρξη» or «Αποθήκευση» without a folder: say so with a toast, then the picker, as natively. */
   private async needFolder(): Promise<void> {
     await this.tell('recordings_select_folder_first');
+    // A page left while the toast came up opens no picker (`pickRequiredFolder`).
     await this.pickRequiredFolder();
   }
 

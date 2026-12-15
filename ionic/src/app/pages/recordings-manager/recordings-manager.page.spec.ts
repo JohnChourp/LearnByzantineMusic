@@ -61,6 +61,17 @@ describe('RecordingsManagerPage', () => {
     rig.page.ngOnDestroy();
   });
 
+  it('does not go back a second time when the page was left while the toast came up', async () => {
+    const rig = setUp(null, false);
+    rig.dialogs.toast.mockImplementationOnce(async () => {
+      rig.page.ngOnDestroy();
+      return undefined;
+    });
+    await rig.page.ngOnInit();
+    expect(rig.dialogs.toast).toHaveBeenCalledWith('recordings_select_folder_first');
+    expect(rig.nav.back).not.toHaveBeenCalled();
+  });
+
   it('opens and scans a usable folder', async () => {
     const rig = setUp('content://tree/root', true);
     await rig.page.ngOnInit();

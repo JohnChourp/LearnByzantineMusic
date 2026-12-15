@@ -240,6 +240,31 @@ describe('RecordingsPage', () => {
     rig.page.ngOnDestroy();
   });
 
+  it('opens no picker when the page was left while «Έναρξη» said a folder is needed', async () => {
+    const rig = setUp();
+    rig.recordings.folderUri.mockResolvedValue(null);
+    await opened(rig, state('IDLE'));
+    rig.plugin.pickFolder.mockClear();
+    rig.dialogs.toast.mockImplementationOnce(async () => {
+      rig.page.ngOnDestroy();
+      return undefined;
+    });
+    await rig.page.start();
+    expect(rig.plugin.pickFolder).not.toHaveBeenCalled();
+  });
+
+  it("lets a failed save's error give way to a newly picked folder, as natively", async () => {
+    const rig = setUp();
+    await opened(rig, state('ERROR', { lastEvent: { kind: 'saveFailed' } }));
+    expect(rig.page.status().key).toBe('recordings_error_save');
+    rig.setAlertRole('confirm');
+    rig.plugin.pickFolder.mockResolvedValueOnce({ uri: 'content://tree/new', usable: true });
+    await rig.page.chooseFolder();
+    expect(rig.page.phase()).toBe('IDLE');
+    expect(rig.page.status().key).toBe('recordings_folder_selected');
+    rig.page.ngOnDestroy();
+  });
+
   it('says with a toast when the picked folder cannot be kept, and keeps the folder it had', async () => {
     const rig = setUp();
     await opened(rig, state('IDLE'));
