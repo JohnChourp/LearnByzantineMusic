@@ -24,7 +24,7 @@ by screen. This file is the list of states to capture. It was read from the Kotl
 | State | What is visible |
 | How to reach it | Steps and data that put both apps in that state |
 | Native evidence | `file:line`; paths are relative to `app/src/main/java/com/johnchourp/learnbyzantinemusic/` unless they start with `app/`; `:n` alone means the same file |
-| Ionic | `yes <file:line>`: the same state exists; `no`: missing; `differs: …`: exists but behaves or looks different. A bare file name is unique under `ionic/`; `:n` alone means the same file |
+| Ionic | `yes <file:line>`: the same state exists; `no`: missing; `differs: …`: exists but behaves or looks different. A bare file name is unique under `ionic/`; a path with a folder is relative to `ionic/src/app/` unless it starts with `ionic/`; `:n` alone means the same file |
 | Device | `any`: emulator, simulator or browser can show it; `phone`: needs a real device (microphone, audio, notifications, folder picker, pedal, screen reader) |
 
 The `Ionic` column comes from reading code. A `yes` still needs its capture pair: it says the branch exists, not that
@@ -35,10 +35,10 @@ it looks the same.
 | Part | Sections | States | `no` | `differs` | `phone` |
 |---|---|---|---|---|---|
 | A: home, lessons, modes, settings | 13 | 126 | 1 | 3 | 30 |
-| B: practice and trainers | 6 | 92 | 0 | 2 | 43 |
+| B: practice and trainers | 6 | 91 | 0 | 2 | 43 |
 | C: calendar, hymns, notes, lectern | 7 | 118 | 1 | 1 | 29 |
 | D: recordings | 3 | 87 | 6 | 28 | 44 |
-| **Total** | 29 | 423 | 8 | 34 | 146 |
+| **Total** | 29 | 422 | 8 | 34 | 146 |
 
 ### Known gaps found while building the list
 
@@ -62,7 +62,7 @@ it looks the same.
 
 ### Sample for the other axes
 
-English, dark, high contrast and font sizes are captured on the default state (`-01`) of: Home, a lesson, 8 Modes,
+English, dark, high contrast and font sizes are captured on the default state (`-01`) of: Home, Phthongs names (`A-PHN-01`), 8 Modes,
 Melody Trainer, Calendar, Hymn, Notes, Lectern Reader, Recordings, Settings. A screen that shows a problem there
 gets its other states in that axis too.
 
@@ -133,7 +133,7 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/modes/Eigh
 
 | ID | State | How to reach it | Native evidence | Ionic | Device |
 |---|---|---|---|---|---|
-| A-MODES-01 | First visit: voice-test offer dialog (states as B-VOICE-01..12) | Clear data, open 8 Modes tile | `modes/ui/EightModesScreen.kt:438` | yes `eight-modes.page.html:310` | any |
+| A-MODES-01 | First visit: voice-test offer dialog (then the dialog states B-VOICE-01, 02, 04..12) | Clear data, open 8 Modes tile | `modes/ui/EightModesScreen.kt:438` | yes `eight-modes.page.html:310` | any |
 | A-MODES-02 | Tour step 1 of 4 (Mode), panel at bottom, card outlined | Dismiss the offer ("Not now") | `modes/ui/EightModesScreen.kt:423`, `:292` | yes `eight-modes.page.html:298` | any |
 | A-MODES-03 | Tour last step (Mirror): button "Finish" | Tap Next 3 times | `modes/ui/EightModesScreen.kt:508` | yes `tour-panel.component.ts:25` | any |
 | A-MODES-04 | Tour skipped/finished, never shown again | Tap Skip, reopen page | `modes/EightModesActivity.kt:277` | yes `eight-modes.page.ts:738` | any |
@@ -396,7 +396,6 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/voice/ui/V
 |---|---|---|---|---|---|
 | B-VOICE-01 | Intro (Ξεκίνα / Όχι τώρα) | Settings → Φωνή → «Βρες τη φωνή σου» | `voice/ui/VoiceRangeDialog.kt:77`, `:148` | yes `voice/voice-range-dialog.component.ts:53` | any |
 | B-VOICE-02 | Intro with «ison will stop» hint | Start background ison in 8 Ήχοι → Settings → open test | `voice/ui/VoiceRangeDialog.kt:79` | yes `voice/voice-range-dialog.component.ts:55` | phone |
-| B-VOICE-03 | First-run offer on 8 Ήχοι | Fresh install → open 8 Ήχοι | `modes/ui/EightModesScreen.kt:438`, `modes/EightModesFirstRun.kt:27` | yes `pages/eight-modes/eight-modes.page.html:317` | any |
 | B-VOICE-04 | Mic permission prompt | Fresh install → Ξεκίνα | `voice/VoiceMicrophone.kt:70` | yes `pages/settings/settings.page.ts:205` | phone |
 | B-VOICE-05 | Lowest step, waiting (Έτοιμο disabled) | Grant mic, stay silent | `voice/ui/VoiceRangeDialog.kt:87`, `:97`, `:132` | yes `voice/voice-range-dialog.component.ts:88`, `:104` | phone |
 | B-VOICE-06 | Lowest step, hearing «N Hz» (Έτοιμο enabled after held note) | Hum a steady low note | `voice/ui/VoiceRangeDialog.kt:96` | yes `voice/voice-range-dialog.component.ts:86` | phone |
@@ -406,6 +405,8 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/voice/ui/V
 | B-VOICE-10 | Result with new shift (Εφαρμογή / Όχι) | Sing a real low and high note | `voice/ui/VoiceRangeDialog.kt:116`, `:138` | yes `voice/voice-range-dialog.component.ts:74` | phone |
 | B-VOICE-11 | Result same as current (only «Κλείσιμο») | Apply once, redo test with same range | `voice/ui/VoiceRangeDialog.kt:114`, `:136`, `:152` | yes `voice/voice-range-dialog.component.ts:95` | phone |
 | B-VOICE-12 | Dismiss by tapping outside (mic released) | Tap scrim in any step | `voice/ui/VoiceRangeDialog.kt:72` | yes `pages/settings/settings.page.html:171` | any |
+
+B-VOICE-03 is not used: the first-run offer on 8 Modes is `A-MODES-01`.
 
 ### Notes, part B
 - Native screens have no loading state; Ionic melody-trainer, ear-trainer and practice-history render nothing until async prefs load (`loaded()` / `summary()` gates). Capture this as an Ionic-only blank state.
@@ -613,7 +614,7 @@ Native sources (evidence paths below are relative to `app/src/main/java/com/john
 | D-REC-26 | Recording: pulsing red dot, running MM:SS, Pause + Stop | Start | `recordings/ui/RecordingsScreen.kt:400-413,451-488,498` | yes `recordings.page.html:71-99` | phone |
 | D-REC-27 | Paused: grey dot, timer held, Resume + Stop | Recording → Pause | `recordings/ui/RecordingsScreen.kt:467-473,504` | differs: no grey dot `recordings.page.html:90-94` | phone |
 | D-REC-28 | Saving: spinner, Pause/Stop shown but disabled | Stop a long FLAC/AAC recording | `recordings/ui/RecordingsScreen.kt:458,477,499-503` | differs: disabled Start, no spinner `recordings.page.html:80-81` | phone |
-| D-REC-29 | Saved: status «saved <file>» + toast | Record → Stop | `recordings/session/RecordingSessions.kt:71,82-93` | yes `recordings-view.ts:24-27`, `ionic/android/.../recorder/RecordingSessions.kt:79` | phone |
+| D-REC-29 | Saved: status «saved <file>» + toast | Record → Stop | `recordings/session/RecordingSessions.kt:71,82-93` | yes `recordings-view.ts:24-27`, `ionic/android/app/src/main/java/com/johnchourp/learnbyzantinemusic/app/recorder/RecordingSessions.kt:79` | phone |
 | D-REC-30 | Saved as WAV fallback (transcode failed): long status/toast | Device where chosen codec fails | `recordings/session/RecordingSessions.kt:82-83` | yes `recordings-view.ts:27` | phone |
 | D-REC-31 | Kept in app / save failed / start failed status | Revoke folder access mid-recording; mic busy at start | `recordings/session/RecordingSessions.kt:85-87`, `recordings/ui/RecordingsScreen.kt:870` | yes `recordings-view.ts:28-33` | phone |
 | D-REC-32 | Old «saved» not shown on next visit | Save → leave → reopen Recordings | `recordings/RecordingsActivity.kt:255-263` | yes `recordings-view.ts:52-53` | phone |
@@ -622,7 +623,7 @@ Native sources (evidence paths below are relative to `app/src/main/java/com/john
 | D-REC-35 | Pending Save without folder: toast + picker | Pending row, no folder → Save | `recordings/RecordingsActivity.kt:629-636` | no | phone |
 | D-REC-36 | Pending delete confirm dialog | Pending row → Delete | `recordings/RecordingsActivity.kt:640-651` | yes `recordings.page.ts:334-341` | any |
 | D-REC-37 | Back while recording/paused: Stop & save / Discard / Cancel dialog | Recording → back arrow or system back | `recordings/RecordingsActivity.kt:670-686` | yes `recordings.page.ts:398-422` | phone |
-| D-REC-38 | Recording continues with screen off; notification shown | Start → lock screen / home | `recordings/RecordingsActivity.kt:606-610` | yes `ionic/android/.../recorder/RecordingService.kt` | phone |
+| D-REC-38 | Recording continues with screen off; notification shown | Start → lock screen / home | `recordings/RecordingsActivity.kt:606-610` | yes `ionic/android/app/src/main/java/com/johnchourp/learnbyzantinemusic/app/recorder/RecordingService.kt` | phone |
 | D-REC-39 | Player card: loading → playing/paused, loop A-B text, speed/shift, close | Tap a recent row | `recordings/ui/components/RecordingPlayerCard.kt:82-120,140-270` | yes `recording-player-card.html:1-170` | phone |
 | D-REC-40 | Player failed: «unsupported» + «Open in another app» | Play a file the device cannot decode | `recordings/ui/components/RecordingPlayerCard.kt:102-115` | yes `recording-player-card.html:19-27` | phone |
 | D-REC-41 | Player blocked while recording (text, controls disabled) | Open player → Start recording | `recordings/ui/components/RecordingPlayerCard.kt:144-151` | yes `recording-player-card.html:30-31` | phone |
