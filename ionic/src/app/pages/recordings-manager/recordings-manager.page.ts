@@ -122,6 +122,13 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
   readonly loaded = signal(false);
   /** Pages being read from the index: the loading row under the list, as natively (`showLoading`). */
   readonly reading = signal(0);
+  /** «Empty» stays up while an empty folder is read again: no blink to «loading» on every return. */
+  readonly showEmpty = computed(() => this.loaded() && this.items().length === 0);
+  /** The loading row: the first read, or a read of a list that has rows, as natively (`showLoading`). */
+  readonly showLoading = computed(
+    () =>
+      (!this.loaded() && (this.reading() > 0 || this.indexing())) || (this.reading() > 0 && this.items().length > 0),
+  );
   readonly indexing = this.index.indexing;
   /** The line under the title: no folder, or the folder cannot be read. */
   readonly problem = signal<string | null>(null);
@@ -179,7 +186,7 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroyed = true;
     clearTimeout(this.searchTimer);
-    this.releaseSystemBack();
+    this.releasePageSubscriptions();
   }
 
   ionViewDidEnter(): void {
@@ -192,12 +199,12 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
   }
 
   ionViewWillLeave(): void {
-    this.releaseSystemBack();
+    this.releasePageSubscriptions();
     // Nothing plays on a page that is not shown.
     void this.player.suspend();
   }
 
-  private releaseSystemBack(): void {
+  private releasePageSubscriptions(): void {
     this.systemBack?.unsubscribe();
     this.systemBack = undefined;
     this.appResume?.unsubscribe();

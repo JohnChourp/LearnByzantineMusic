@@ -40,6 +40,11 @@
   --progress-background: var(--lbm-brown);
 }
 
+// The row above is the paging spinner: the infinite scroll keeps no empty block of its own under it.
+ion-infinite-scroll-content {
+  min-height: 0;
+}
+
 .manager-loading {
   display: flex;
   align-items: center;

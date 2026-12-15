@@ -162,9 +162,10 @@
       </li>
       }
     </ul>
-    } @if (recentLoading() > 0 && recent().length > 0 && folderInfo()?.usable) {
-    <!-- The list being read again: spinner and «loading» under it, as natively (RecordingsLoadingRow). -->
-    <div class="lbm-body-medium recordings-loading" data-testid="recordings-loading" role="status">
+    } @if (showRecentLoading()) {
+    <!-- The list being read again: spinner and «loading» under it, as natively (RecordingsLoadingRow). Not announced:
+         the list is already on screen. -->
+    <div class="lbm-body-medium recordings-loading" data-testid="recordings-loading">
       <ion-spinner name="circular"></ion-spinner>
       <span>{{ 'recordings_status_loading_list' | transloco }}</span>
     </div>

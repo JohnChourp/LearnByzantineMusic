@@ -97,6 +97,12 @@ export class RecordingsPage implements OnInit, OnDestroy {
   readonly recent = signal<OwnedRecordingEntry[]>([]);
   /** «My recordings» being read again: the loading row under a list already shown, as natively. */
   readonly recentLoading = signal(0);
+  /** The loading row under «my recordings»: a list already shown, being read again (`RecordingsLoadingRow`). */
+  readonly showRecentLoading = computed(
+    () => this.recentLoading() > 0 && this.recent().length > 0 && this.folderInfo()?.usable === true,
+  );
+  /** Each read gets the next number; a slower, older one never writes over a newer list. */
+  private recentSerial = 0;
   /** The page's own line (ready, choose a folder, a folder outcome), shown when the session has nothing to say. */
   readonly pageStatus = signal<StatusText>({ key: 'recordings_ready', args: [] });
   readonly elapsed = signal('00:00');
@@ -239,9 +245,11 @@ export class RecordingsPage implements OnInit, OnDestroy {
 
   private async loadRecent(): Promise<void> {
     if (!this.available) return;
+    const serial = ++this.recentSerial;
     this.recentLoading.update((count) => count + 1);
     try {
-      this.recent.set(await this.recordings.recent());
+      const entries = await this.recordings.recent();
+      if (serial === this.recentSerial) this.recent.set(entries);
     } finally {
       this.recentLoading.update((count) => count - 1);
     }

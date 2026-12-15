@@ -142,4 +142,20 @@ describe('RecordingsManagerPage', () => {
     await vi.waitFor(() => expect(rig.page.reading()).toBe(0));
     rig.page.ngOnDestroy();
   });
+
+  it('keeps «empty» up while an empty folder is read again, and shows the loading row only for the first read or rows', () => {
+    const rig = setUp('content://tree/root', true);
+    rig.page.reading.set(1);
+    expect(rig.page.showLoading()).toBe(true);
+    expect(rig.page.showEmpty()).toBe(false);
+    rig.page.loaded.set(true);
+    expect(rig.page.showEmpty()).toBe(true);
+    expect(rig.page.showLoading()).toBe(false);
+    rig.page.items.set([{ uri: 'u', name: 'a.flac', type: 'AUDIO' } as never]);
+    expect(rig.page.showLoading()).toBe(true);
+    expect(rig.page.showEmpty()).toBe(false);
+    rig.page.reading.set(0);
+    expect(rig.page.showLoading()).toBe(false);
+    rig.page.ngOnDestroy();
+  });
 });

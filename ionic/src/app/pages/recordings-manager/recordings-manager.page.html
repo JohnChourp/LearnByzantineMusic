@@ -73,7 +73,7 @@
     </ion-segment>
   </div>
 
-  @if (loaded() && items().length === 0 && reading() === 0) {
+  @if (showEmpty()) {
   <p class="lbm-body-medium" data-testid="manager-empty">{{ 'recordings_manage_empty' | transloco }}</p>
   }
 
@@ -99,9 +99,10 @@
     </ion-item>
     }
   </ion-list>
-  @if (reading() > 0 || (indexing() && !loaded())) {
-  <!-- A page of the list being read: spinner and «loading» in a row under it, as natively. -->
-  <div class="lbm-body-medium manager-loading" data-testid="manager-loading" role="status">
+  @if (showLoading()) {
+  <!-- A page of the list being read: spinner and «loading» in a row under it, as natively. Announced only on the
+       first read, so a screen reader does not repeat it on every return. -->
+  <div class="lbm-body-medium manager-loading" data-testid="manager-loading" [attr.role]="loaded() ? null : 'status'">
     <ion-spinner name="circular"></ion-spinner>
     <span>{{ 'recordings_manage_status_loading' | transloco }}</span>
   </div>
