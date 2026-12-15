@@ -391,6 +391,18 @@ describe('RecordingsPage', () => {
     expect(RECENT_MENU.at(-1)?.danger).toBe(true);
   });
 
+  it('says what the chosen format is for, as the native gold box, and asks before leaving a recording', async () => {
+    const rig = setUp();
+    await opened(rig, state('IDLE'));
+    expect(rig.page.formatDescription()).toBe('recordings_format_flac_description');
+    rig.page.format.set('WAV');
+    expect(rig.page.formatDescription()).toBe('recordings_format_wav_description');
+    const back = vi.spyOn(rig.page, 'back').mockResolvedValue(undefined);
+    rig.page.backAction();
+    expect(back).toHaveBeenCalledOnce();
+    rig.page.ngOnDestroy();
+  });
+
   it('says with a toast when the picked folder cannot be kept, and keeps the folder it had', async () => {
     const rig = setUp();
     await opened(rig, state('IDLE'));

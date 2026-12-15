@@ -27,7 +27,7 @@ import { injectPageBack } from './page-back';
           class="lesson-hero__back"
           data-testid="lesson-back"
           [attr.aria-label]="'action_back' | transloco"
-          (click)="back()"
+          (click)="pressBack()"
         >
           <ion-icon name="arrow-back" aria-hidden="true"></ion-icon>
         </button>
@@ -66,8 +66,16 @@ export class LessonHeroComponent {
   /** The string key that names the ☰ for a screen reader; none, no ☰. */
   readonly menuLabel = input<string | null>(null);
   readonly menuClick = output<void>();
+  /** A page whose back asks first (a recording running, as «Ηχογραφήσεις»): its own back in place of `finish()`. */
+  readonly backAction = input<(() => void) | null>(null);
 
   readonly back = injectPageBack();
+
+  pressBack(): void {
+    const own = this.backAction();
+    if (own) own();
+    else this.back();
+  }
 
   constructor() {
     addIcons({ arrowBack, menu });

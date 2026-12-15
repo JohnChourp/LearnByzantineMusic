@@ -1,0 +1,462 @@
+// «Ηχογραφήσεις» as the native `RecordingsScreen` (ClickUp 1amndjntq9h): the lesson hero, then cards, 1 dp as 1 CSS
+// px. Here and not in the page's own styles: they are more than a component's 4 kB budget, as the home's and the
+// lessons' parts.
+
+.recordings-page {
+  // The folder's row (`FolderSection`): on `surfaceVariant`, the brown folder, the name on one line, the access dot.
+  .recordings-folder {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--lbm-surface-variant);
+
+    > ion-icon {
+      flex: none;
+      font-size: 24px;
+      color: var(--lbm-brown);
+    }
+  }
+
+  .recordings-folder__name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--lbm-text-primary);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  // `AccessDot`: 10 px, green with a usable folder, crimson without one.
+  .recordings-access-dot {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    margin-left: -2px;
+    border-radius: 50%;
+    background: var(--lbm-accent-crimson-content);
+
+    &--ready {
+      background: var(--lbm-accent-green-content);
+    }
+  }
+
+  .recordings-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  // The card's buttons (`IconLabelButton`, `Button`, `OutlinedButton`): full width, a pill, the 18 px icon 8 px before
+  // the semibold label on one line.
+  .rec-button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+    height: 50px;
+    padding: 0 24px;
+    overflow: hidden;
+    border: 0;
+    border-radius: 25px;
+    font-family: inherit;
+    font-weight: 600;
+
+    ion-icon {
+      flex: none;
+      font-size: 18px;
+    }
+
+    span {
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    // Disabled, as Material 3: the text at 38 % and the container at 12 % of it.
+    &:disabled {
+      background: color-mix(in srgb, var(--lbm-text-primary) 12%, transparent);
+      box-shadow: none;
+      color: color-mix(in srgb, var(--lbm-text-primary) 38%, transparent);
+    }
+  }
+
+  .rec-button--tonal {
+    background: var(--lbm-surface-variant);
+    color: var(--lbm-text-primary);
+  }
+
+  .rec-button--gold {
+    background: var(--lbm-accent-gold-container);
+    color: var(--lbm-accent-gold-content);
+  }
+
+  .rec-button--outlined {
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--lbm-outline);
+    color: var(--lbm-brown);
+
+    &:disabled {
+      background: none;
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lbm-text-primary) 12%, transparent);
+    }
+  }
+
+  .rec-button--danger {
+    height: 48px;
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--lbm-outline);
+    color: var(--lbm-accent-crimson-content);
+
+    &:disabled {
+      background: none;
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lbm-text-primary) 12%, transparent);
+    }
+  }
+
+  // Start: the wide 56 px brown button; Stop: the measure bar's red, beside Pause or Resume.
+  .rec-button--start {
+    height: 56px;
+    border-radius: 28px;
+    background: var(--lbm-brown);
+    color: #fff;
+  }
+
+  .rec-button--stop {
+    background: var(--lbm-measure-bar);
+    color: #fff;
+  }
+
+  // The recording card's content is centred, as the native `Column`.
+  .recordings-record {
+    text-align: center;
+  }
+
+  .recordings-target {
+    margin-bottom: 12px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: var(--lbm-accent-gold-container);
+    color: var(--lbm-accent-gold-content);
+  }
+
+  // The state's mark (`RecordStateIndicator`), the timer 12 px after it while recording or paused.
+  .recordings-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 32px;
+  }
+
+  .recordings-state__icon {
+    font-size: 26px;
+    color: var(--lbm-brown);
+
+    &--error {
+      color: var(--lbm-accent-crimson-content);
+    }
+  }
+
+  .recordings-dot {
+    flex: none;
+    border-radius: 50%;
+  }
+
+  // Recording: 16 px in the measure bar's red, pulsing between 70 % and 115 %, 55 % and full, 700 ms each way.
+  .recordings-dot--live {
+    width: 16px;
+    height: 16px;
+    background: var(--lbm-measure-bar);
+    animation: recordings-pulse 700ms cubic-bezier(0.4, 0, 0.2, 1) infinite alternate;
+  }
+
+  // Paused: a still 14 px dot in the secondary text.
+  .recordings-dot--paused {
+    width: 14px;
+    height: 14px;
+    background: var(--lbm-text-secondary);
+  }
+
+  .recordings-saving {
+    width: 22px;
+    height: 22px;
+    color: var(--lbm-brown);
+  }
+
+  .recordings-elapsed {
+    color: var(--lbm-text-secondary);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+
+    &--live {
+      color: var(--lbm-measure-bar);
+    }
+  }
+
+  .recordings-status {
+    margin-top: 8px;
+    color: var(--lbm-text-secondary);
+
+    &--error {
+      color: var(--lbm-accent-crimson-content);
+    }
+  }
+
+  .recordings-controls {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+
+    .rec-button {
+      flex: 1;
+    }
+
+    .rec-button--tonal,
+    .rec-button--stop {
+      height: 52px;
+      padding: 0 12px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .recordings-dot--live {
+      animation: none;
+    }
+  }
+
+  // Kept in the app (`PendingRow`): rows on `surfaceVariant`, 12 px apart.
+  .recordings-pending {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .recordings-pending__row {
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--lbm-surface-variant);
+  }
+
+  .recordings-pending__head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    > ion-icon {
+      flex: none;
+      font-size: 24px;
+      color: var(--lbm-brown);
+    }
+  }
+
+  .recordings-pending__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+
+    :first-child {
+      overflow: hidden;
+      color: var(--lbm-text-primary);
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    :last-child {
+      color: var(--lbm-text-secondary);
+    }
+  }
+
+  .recordings-pending__busy {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    color: var(--lbm-brown);
+  }
+
+  .recordings-pending__actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+
+    .rec-button {
+      flex: 1;
+      height: 48px;
+      padding: 0 12px;
+    }
+  }
+
+  // The format's chips, 8 px apart, then the gold box with what the chosen one is for.
+  .recordings-formats {
+    gap: 8px;
+
+    // While a recording runs the format waits for the next one: the chips are greyed, as a disabled Material chip.
+    .lesson-chip:disabled {
+      opacity: 0.38;
+    }
+  }
+
+  .recordings-format-description {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--lbm-accent-gold-container);
+    color: var(--lbm-accent-gold-content);
+  }
+
+  // «My recordings»: no card, the header with its icon, then a card per recording, 14 px apart.
+  .recordings-recent {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .recordings-recent__title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--lbm-text-primary);
+    font-weight: 600;
+
+    ion-icon {
+      flex: none;
+      font-size: 24px;
+      color: var(--lbm-brown);
+    }
+  }
+
+  .recordings-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  // `RecordingListItemRow`: an elevated 16 px card, 12 px in, pressed to 97 %.
+  .recordings-row {
+    display: flex;
+    align-items: center;
+    padding: 12px;
+    border-radius: 16px;
+    background: var(--lbm-surface);
+    box-shadow:
+      0 1px 3px rgb(0 0 0 / 0.18),
+      0 1px 2px rgb(0 0 0 / 0.12);
+    color: var(--lbm-text-primary);
+    transition: transform 120ms;
+
+    &:has(.recordings-row__open:active) {
+      transform: scale(0.97);
+    }
+  }
+
+  .recordings-row__open {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .recordings-row__badge {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--lbm-accent-gold-container);
+    color: var(--lbm-accent-gold-content);
+    font-size: 22px;
+  }
+
+  // Name and folder on one line each, ending in «…», as natively (`maxLines = 1`, `TextOverflow.Ellipsis`).
+  .recordings-row__lines {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+
+    span {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+  }
+
+  .recordings-row__name {
+    font-weight: 600;
+  }
+
+  .recordings-row__path {
+    color: var(--lbm-text-secondary);
+  }
+
+  // `RecordingsEmptyState`: the 72 px gold badge with the microphone, the line and the hint, centred.
+  .recordings-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 24px 0;
+    text-align: center;
+  }
+
+  .recordings-empty__badge {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    margin-bottom: 8px;
+    border-radius: 50%;
+    background: var(--lbm-accent-gold-container);
+    color: var(--lbm-accent-gold-content);
+    font-size: 34px;
+  }
+
+  .recordings-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 12px 16px;
+    color: var(--lbm-text-secondary);
+
+    ion-spinner {
+      width: 22px;
+      height: 22px;
+      color: var(--lbm-brown);
+    }
+  }
+
+  .recordings-no-folder {
+    padding: 4px 8px;
+    color: var(--lbm-text-secondary);
+  }
+}
+
+@keyframes recordings-pulse {
+  from {
+    opacity: 0.55;
+    transform: scale(0.7);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
