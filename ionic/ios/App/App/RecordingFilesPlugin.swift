@@ -11,10 +11,12 @@ import UIKit
 public class RecordingFilesPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "RecordingFilesPlugin"
     public let jsName = "RecordingFiles"
-    public let pluginMethods: [CAPPluginMethod] = ["scan", "createFolder", "rename", "move", "delete", "openExternally", "share"]
+    public let pluginMethods: [CAPPluginMethod] = ["scan", "createFolder", "rename", "move", "delete", "exists", "openExternally", "share"]
         .map { CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise) }
 
     private let worker = DispatchQueue(label: "recording-files")
+    /// `exists` only reads, so it does not queue behind the worker's scans.
+    private let checker = DispatchQueue(label: "recording-files-exists")
     private let ops = RecordingFileOps()
 
     @objc func scan(_ call: CAPPluginCall) {
@@ -73,6 +75,15 @@ public class RecordingFilesPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
+    /// Whether the recording is still in the folder, as on Android (`checkRecordingExists`). Resolves `{ exists }`.
+    @objc func exists(_ call: CAPPluginCall) {
+        guard let uri = call.getString("uri") else { return reject(call) }
+        // Its own queue: a tap does not wait for a scan of the whole folder, as natively (the IO pool).
+        inFolder(call, [uri], on: checker) { urls in
+            call.resolve(["exists": self.ops.exists(urls[0])])
+        }
+    }
+
     /// Another app opens the recording (PR 4a). The iPhone has no "open with" for a file in a picked folder, so it is
     /// the share sheet with a copy, as sharing: its "Open in…" apps are there. Resolves `{ opened }`.
     @objc func openExternally(_ call: CAPPluginCall) {
@@ -107,9 +118,11 @@ public class RecordingFilesPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     /// Runs [body] on the worker with the picked folder open and [uris] as URLs inside it.
-    private func inFolder(_ call: CAPPluginCall, _ uris: [String], _ body: @escaping ([URL]) -> Void) {
+    private func inFolder(
+        _ call: CAPPluginCall, _ uris: [String], on queue: DispatchQueue? = nil, _ body: @escaping ([URL]) -> Void
+    ) {
         guard let rootUri = call.getString("rootUri") else { return reject(call) }
-        worker.async {
+        (queue ?? worker).async {
             guard let access = FolderBookmarks.open(uri: rootUri) else {
                 call.reject("The recordings folder cannot be opened", "FOLDER_UNAVAILABLE")
                 return

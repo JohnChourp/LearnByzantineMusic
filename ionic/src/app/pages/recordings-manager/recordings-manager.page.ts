@@ -275,16 +275,24 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
   /** A folder opens in the list; a recording, in the player. */
   open(item: ManagerListItem): void {
     if (item.type !== 'FOLDER') {
-      this.play(item);
+      void this.play(item);
       return;
     }
     this.currentPath.set(item.relativePath);
     this.currentUri.set(item.uri);
   }
 
-  private play(item: ManagerListItem): void {
+  /** A recording deleted outside the app is dropped, the folder read again and a toast says so, as natively. */
+  private async play(item: ManagerListItem): Promise<void> {
     const root = this.rootUri();
     if (root === null) return;
+    if (!(await this.index.exists(root, item.uri))) {
+      await this.index.forgetRemoved(item);
+      this.rescan(true);
+      if (!this.destroyed) await this.dialogs.toast('recordings_manage_error_entry_removed');
+      return;
+    }
+    if (this.destroyed) return;
     this.player.open({
       rootUri: root,
       uri: item.uri,

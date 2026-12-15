@@ -25,6 +25,7 @@ import type { OwnedRecordingEntry } from '../../logic/recordings/owned-recording
 import { recordableFormats, type RecordingFormatName } from '../../logic/recordings/recording-format';
 import type { ManagerListItem } from '../../logic/recordings/recordings-index';
 import { AppRecordings } from '../../recordings/app-recordings';
+import { AppRecordingsIndex } from '../../recordings/app-recordings-index';
 import { RecordingPlayerCardComponent } from '../../recordings/player-card/recording-player-card';
 import { type PlayerSource, RecordingPlayerSession } from '../../recordings/player-session';
 import { FRAMEWORK_DIALOG, RecordingDialogs } from '../../recordings/recording-dialogs';
@@ -83,6 +84,7 @@ export class RecordingsPage implements OnInit, OnDestroy {
   private readonly platform = inject(Platform);
   private readonly sheets = inject(ActionSheetController);
   private readonly dialogs = inject(RecordingDialogs);
+  private readonly index = inject(AppRecordingsIndex);
   readonly player = inject(RecordingPlayerSession);
 
   readonly available = this.recordings.available;
@@ -342,7 +344,9 @@ export class RecordingsPage implements OnInit, OnDestroy {
     } catch (error) {
       this.player.releaseHold();
       const code = (error as { code?: string }).code;
-      this.say(code === 'MIC_DENIED' ? 'recordings_microphone_permission_required' : 'recordings_error_start');
+      // A refused microphone is said with a toast too, as natively.
+      if (code === 'MIC_DENIED') await this.tell('recordings_microphone_permission_required');
+      else this.say('recordings_error_start');
     }
   }
 
@@ -377,9 +381,23 @@ export class RecordingsPage implements OnInit, OnDestroy {
     if (confirmed) void this.recordings.plugin.deletePending({ id: recording.id });
   }
 
-  /** A recording of mine in the player (PR 4a). */
-  play(entry: OwnedRecordingEntry): void {
+  /** A recording of mine in the player (PR 4a); one deleted outside the app leaves the list instead, as natively. */
+  async play(entry: OwnedRecordingEntry): Promise<void> {
+    if (!(await this.stillThere(entry))) return;
     this.player.open(sourceOf(entry));
+  }
+
+  /** The player card's «no app» goes to the status line too, as natively (`openRecordingInExternalPlayer`). */
+  cardTold(key: string): void {
+    this.say(key);
+  }
+
+  /** False, with the native «removed» status, toast and list update, when [entry] was deleted outside the app. */
+  private async stillThere(entry: OwnedRecordingEntry): Promise<boolean> {
+    if (await this.index.exists(entry.rootUri, entry.uri)) return true;
+    if (!this.destroyed) await this.tell('recordings_error_removed');
+    await this.index.forgetRemoved(itemOf(entry));
+    return false;
   }
 
   /** «Ανάλυση φθόγγων» of a recording of mine (PR 4b): its own settings, as natively from this list. */
@@ -408,10 +426,11 @@ export class RecordingsPage implements OnInit, OnDestroy {
     const { data } = await sheet.onDidDismiss<string>();
     const item = itemOf(entry);
     if (data === 'open') {
-      this.play(entry);
+      await this.play(entry);
     } else if (data === 'analyze') {
       this.analyze(entry);
     } else if (data === 'share') {
+      if (!(await this.stillThere(entry))) return;
       const shared = await this.player.share(
         sourceOf(entry),
         this.transloco.translate('recordings_share_chooser_title'),
@@ -419,9 +438,11 @@ export class RecordingsPage implements OnInit, OnDestroy {
       if (!shared) await this.dialogs.toast('recordings_share_failed');
     } else if (data === 'rename') {
       // The player lets go of it through `AppRecordingsIndex.gone`.
-      await this.dialogs.rename(entry.rootUri, item, () => !this.destroyed);
+      const outcome = await this.dialogs.rename(entry.rootUri, item, () => !this.destroyed, 'recordings_error_removed');
+      if (outcome === 'REMOVED' && !this.destroyed) this.say('recordings_error_removed');
     } else if (data === 'delete') {
-      await this.dialogs.delete(entry.rootUri, item, () => !this.destroyed);
+      const outcome = await this.dialogs.delete(entry.rootUri, item, () => !this.destroyed, 'recordings_error_removed');
+      if (outcome === 'REMOVED' && !this.destroyed) this.say('recordings_error_removed');
     }
   }
 

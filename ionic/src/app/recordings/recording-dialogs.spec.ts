@@ -47,4 +47,51 @@ describe('RecordingDialogs', () => {
     await expect(dialogs.askText('Νέος φάκελος', null, '', 'Όνομα φακέλου', 'Δημιουργία')).resolves.toBe('Νέος');
     expect(created.map((options) => options.cssClass)).toEqual([[FRAMEWORK_DIALOG, FRAMEWORK_TEXT_DIALOG]]);
   });
+
+  it("says a recording removed outside the app in the words of the page that asked, the manager's by default", async () => {
+    const toasts: string[] = [];
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: AppRecordingsIndex,
+          useValue: { delete: async () => 'REMOVED', rename: async () => 'REMOVED' },
+        },
+        {
+          provide: ToastController,
+          useValue: {
+            create: async ({ message }: { message: string }) => ({ present: async () => toasts.push(message) }),
+          },
+        },
+        { provide: TranslocoService, useValue: { translate: (key: string) => key } },
+        {
+          provide: AlertController,
+          useValue: {
+            create: async () => ({
+              present: async () => undefined,
+              onDidDismiss: async () => ({ role: 'confirm', data: { values: { name: 'new' } } }),
+            }),
+          },
+        },
+      ],
+    });
+    const dialogs = TestBed.inject(RecordingDialogs);
+    const item = {
+      type: 'AUDIO_FILE' as const,
+      name: 'a.flac',
+      uri: 'content://doc/a.flac',
+      parentUri: 'content://doc',
+      mimeType: 'audio/flac',
+      relativePath: 'a.flac',
+      createdTs: 0,
+      updatedTs: 0,
+    };
+    expect(await dialogs.delete('content://tree/root', item)).toBe('REMOVED');
+    expect(await dialogs.delete('content://tree/root', item, () => true, 'recordings_error_removed')).toBe('REMOVED');
+    expect(await dialogs.rename('content://tree/root', item, () => true, 'recordings_error_removed')).toBe('REMOVED');
+    expect(toasts).toEqual([
+      'recordings_manage_error_entry_removed',
+      'recordings_error_removed',
+      'recordings_error_removed',
+    ]);
+  });
 });

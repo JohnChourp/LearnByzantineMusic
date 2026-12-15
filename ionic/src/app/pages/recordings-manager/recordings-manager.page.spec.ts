@@ -22,10 +22,12 @@ function setUp(folderUri: string | null, usable: boolean) {
     version: signal(0),
     indexing: signal(false),
     reindex: vi.fn(async () => null),
+    exists: vi.fn(async () => true),
+    forgetRemoved: vi.fn(async () => undefined),
   };
   const dialogs = { toast: vi.fn(async () => undefined) };
   const nav = { back: vi.fn() };
-  const player = { start: vi.fn(async () => undefined) };
+  const player = { start: vi.fn(async () => undefined), open: vi.fn() };
   TestBed.configureTestingModule({
     providers: [
       { provide: AppRecordings, useValue: recordings },
@@ -39,7 +41,7 @@ function setUp(folderUri: string | null, usable: boolean) {
     ],
   });
   const page = TestBed.runInInjectionContext(() => new RecordingsManagerPage());
-  return { page, index, dialogs, nav };
+  return { page, index, dialogs, nav, player };
 }
 
 describe('RecordingsManagerPage', () => {
@@ -79,6 +81,32 @@ describe('RecordingsManagerPage', () => {
     expect(rig.nav.back).not.toHaveBeenCalled();
     expect(rig.page.rootUri()).toBe('content://tree/root');
     expect(rig.index.reindex).toHaveBeenCalledWith('content://tree/root', true);
+    rig.page.ngOnDestroy();
+  });
+
+  it('drops a recording deleted outside the app when tapped, reads the folder again and says so, as natively', async () => {
+    const rig = setUp('content://tree/root', true);
+    await rig.page.ngOnInit();
+    const item = {
+      type: 'AUDIO_FILE' as const,
+      name: 'a.flac',
+      uri: 'content://tree/root/document/a.flac',
+      parentUri: 'content://tree/root/document',
+      mimeType: 'audio/flac',
+      relativePath: 'a.flac',
+      createdTs: 0,
+      updatedTs: 0,
+    };
+    rig.index.exists.mockResolvedValueOnce(false);
+    rig.index.reindex.mockClear();
+    rig.page.open(item);
+    await vi.waitFor(() => expect(rig.dialogs.toast).toHaveBeenCalledWith('recordings_manage_error_entry_removed'));
+    expect(rig.index.forgetRemoved).toHaveBeenCalledWith(item);
+    expect(rig.index.reindex).toHaveBeenCalledWith('content://tree/root', true);
+    expect(rig.player.open).not.toHaveBeenCalled();
+
+    rig.page.open(item);
+    await vi.waitFor(() => expect(rig.player.open).toHaveBeenCalled());
     rig.page.ngOnDestroy();
   });
 });

@@ -82,6 +82,7 @@ export class RecordingDialogs {
     rootUri: string,
     item: ManagerListItem,
     shown: () => boolean = () => true,
+    removedKey = 'recordings_manage_error_entry_removed',
   ): Promise<RenameOutcome | null> {
     const typed = await this.askText(
       this.text('recordings_rename_confirm_title'),
@@ -103,7 +104,7 @@ export class RecordingDialogs {
         {
           SUCCESS: 'recordings_renamed_ok',
           NAME_EXISTS: 'recordings_error_rename_name_exists',
-          REMOVED: 'recordings_manage_error_entry_removed',
+          REMOVED: removedKey,
           FAILED: 'recordings_error_rename',
         }[outcome],
       );
@@ -115,6 +116,7 @@ export class RecordingDialogs {
     rootUri: string,
     item: ManagerListItem,
     shown: () => boolean = () => true,
+    removedKey = 'recordings_manage_error_entry_removed',
   ): Promise<DeleteOutcome | null> {
     const folder = item.type === 'FOLDER';
     const confirmed = await this.ask(
@@ -131,7 +133,7 @@ export class RecordingDialogs {
       await this.toast(
         {
           SUCCESS: 'recordings_deleted_ok',
-          REMOVED: 'recordings_manage_error_entry_removed',
+          REMOVED: removedKey,
           FAILED: 'recordings_error_delete',
         }[outcome],
       );
