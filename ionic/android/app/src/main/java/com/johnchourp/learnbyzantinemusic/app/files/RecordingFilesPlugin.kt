@@ -22,9 +22,12 @@ import org.json.JSONObject
 @CapacitorPlugin(name = "RecordingFiles")
 class RecordingFilesPlugin : Plugin() {
     private val worker: ExecutorService = Executors.newSingleThreadExecutor()
+    /** `exists` only reads, so it does not queue behind the worker's scans (natively it runs on the IO pool). */
+    private val checker: ExecutorService = Executors.newSingleThreadExecutor()
 
     override fun handleOnDestroy() {
         worker.shutdown()
+        checker.shutdown()
         super.handleOnDestroy()
     }
 
@@ -94,7 +97,7 @@ class RecordingFilesPlugin : Plugin() {
 
     /** Whether the recording is still there, as natively (`checkRecordingExists`). Resolves `{ exists }`. */
     @PluginMethod
-    fun exists(call: PluginCall) = run(call) {
+    fun exists(call: PluginCall) = run(call, checker) {
         val uri = uriOf(call, "uri") ?: return@run reject(call)
         val exists = runCatching { DocumentFile.fromSingleUri(context, uri)?.exists() == true }.getOrDefault(false)
         call.resolve(JSObject().put("exists", exists))
@@ -141,8 +144,8 @@ class RecordingFilesPlugin : Plugin() {
         }
     }
 
-    private fun run(call: PluginCall, body: () -> Unit) {
-        worker.execute {
+    private fun run(call: PluginCall, executor: ExecutorService = worker, body: () -> Unit) {
+        executor.execute {
             try {
                 body()
             } catch (error: Exception) {

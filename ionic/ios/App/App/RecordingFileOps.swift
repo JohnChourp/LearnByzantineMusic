@@ -102,6 +102,14 @@ struct RecordingFileOps {
         return (.SUCCESS, target)
     }
 
+    /// Still in the folder, as Android's `checkRecordingExists`: here, or only in iCloud Drive (a file iOS took off the
+    /// phone to make room leaves a `.name.icloud` placeholder, and is brought back when it is opened).
+    func exists(_ url: URL) -> Bool {
+        if manager.fileExists(atPath: url.path) { return true }
+        let placeholder = url.deletingLastPathComponent().appendingPathComponent(".\(url.lastPathComponent).icloud")
+        return manager.fileExists(atPath: placeholder.path) || manager.isUbiquitousItem(at: url)
+    }
+
     func delete(_ url: URL) -> FileDeleteOutcome {
         guard manager.fileExists(atPath: url.path) else { return .REMOVED }
         if (try? removeItem(url)) != nil { return .SUCCESS }

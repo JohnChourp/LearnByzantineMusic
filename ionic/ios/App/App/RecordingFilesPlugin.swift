@@ -15,6 +15,8 @@ public class RecordingFilesPlugin: CAPPlugin, CAPBridgedPlugin {
         .map { CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise) }
 
     private let worker = DispatchQueue(label: "recording-files")
+    /// `exists` only reads, so it does not queue behind the worker's scans.
+    private let checker = DispatchQueue(label: "recording-files-exists")
     private let ops = RecordingFileOps()
 
     @objc func scan(_ call: CAPPluginCall) {
@@ -76,8 +78,9 @@ public class RecordingFilesPlugin: CAPPlugin, CAPBridgedPlugin {
     /// Whether the recording is still in the folder, as on Android (`checkRecordingExists`). Resolves `{ exists }`.
     @objc func exists(_ call: CAPPluginCall) {
         guard let uri = call.getString("uri") else { return reject(call) }
-        inFolder(call, [uri]) { urls in
-            call.resolve(["exists": FileManager.default.fileExists(atPath: urls[0].path)])
+        // Its own queue: a tap does not wait for a scan of the whole folder, as natively (the IO pool).
+        inFolder(call, [uri], on: checker) { urls in
+            call.resolve(["exists": self.ops.exists(urls[0])])
         }
     }
 
@@ -115,9 +118,11 @@ public class RecordingFilesPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     /// Runs [body] on the worker with the picked folder open and [uris] as URLs inside it.
-    private func inFolder(_ call: CAPPluginCall, _ uris: [String], _ body: @escaping ([URL]) -> Void) {
+    private func inFolder(
+        _ call: CAPPluginCall, _ uris: [String], on queue: DispatchQueue? = nil, _ body: @escaping ([URL]) -> Void
+    ) {
         guard let rootUri = call.getString("rootUri") else { return reject(call) }
-        worker.async {
+        (queue ?? worker).async {
             guard let access = FolderBookmarks.open(uri: rootUri) else {
                 call.reject("The recordings folder cannot be opened", "FOLDER_UNAVAILABLE")
                 return

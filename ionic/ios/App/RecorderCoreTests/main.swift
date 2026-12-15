@@ -301,6 +301,14 @@ func listing(_ folder: URL) -> [String] {
 
 func text(_ url: URL) -> String? { (try? Data(contentsOf: url)).map { String(decoding: $0, as: UTF8.self) } }
 
+do { // Still there: on the phone, or only in iCloud Drive (its placeholder); gone otherwise.
+    let root = folderWith(["here.flac": "x", ".evicted.flac.icloud": "placeholder"])
+    let ops = RecordingFileOps()
+    check(ops.exists(root.appendingPathComponent("here.flac")), "a recording on the phone is there")
+    check(ops.exists(root.appendingPathComponent("evicted.flac")), "one kept only in iCloud Drive is there too")
+    check(!ops.exists(root.appendingPathComponent("deleted.flac")), "a deleted one is not")
+}
+
 do { // Source gone: REMOVED, and no empty ghost under the new name.
     let root = folderWith([:])
     let (outcome, _) = RecordingFileOps().rename(
