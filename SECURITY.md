@@ -13,7 +13,7 @@ The app's privacy policy is in [PRIVACY.md](PRIVACY.md): the app collects, trans
 If you discover a vulnerability in our software, please report it privately and do not open a public issue:
 
 Preferred: Use GitHub private vulnerability reporting via the "Report a vulnerability" button on the repository's Security tab (https://github.com/JohnChourp/LearnByzantineMusic/security/advisories/new).
-Email: Alternatively, send a detailed description of the vulnerability to jonhiedarn@gmail.com.
+Email: Alternatively, send a detailed description of the vulnerability to johniedarn@gmail.com.
 Subject Line: Use the subject line "Vulnerability Report - LearnByzantineMusic".
 Information to Include: Provide as much detail as possible, including:
 A description of the issue
