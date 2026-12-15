@@ -2,7 +2,7 @@
 
 buildscript {
     // Read here, before variables.gradle is applied below: the buildscript block runs first.
-    ext.kotlinVersion = '2.4.20'
+    ext.kotlinVersion = '2.5.0'
 
     repositories {
         google()
