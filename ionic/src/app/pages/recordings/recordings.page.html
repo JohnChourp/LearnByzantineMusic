@@ -135,10 +135,10 @@
       <ion-icon slot="start" name="folder-open"></ion-icon>
       {{ 'recordings_manage_open' | transloco }}
     </ion-button>
-    @if (recent().length === 0) {
+    @if (recent().length === 0) { @if (folderInfo()?.usable) {
     <p class="lbm-body-medium">{{ 'recordings_list_empty' | transloco }}</p>
     <p class="lbm-body-medium">{{ 'recordings_empty_hint' | transloco }}</p>
-    } @else {
+    } } @else {
     <ul class="recordings-list">
       @for (entry of recent(); track entry.uri) {
       <li class="recordings-row">
@@ -162,6 +162,11 @@
       </li>
       }
     </ul>
+    } @if (folderInfo() !== null && !folderInfo()?.usable) {
+    <!-- No folder: a hint under the list in place of the empty state, as natively (no-folder-hint). -->
+    <p class="lbm-body-medium recordings-no-folder" data-testid="recordings-no-folder-hint">
+      {{ 'recordings_select_folder_first' | transloco }}
+    </p>
     }
   </section>
   }

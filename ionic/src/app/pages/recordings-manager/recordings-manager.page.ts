@@ -157,8 +157,12 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
     if (!this.available) return;
     void this.player.start();
     const root = await this.recordings.folderUri();
-    if (root === null) {
-      this.problem.set('recordings_select_folder_first');
+    // No folder, or one no longer usable: say so and close, as natively (`RecordingsManagerActivity.onCreate`).
+    if (root === null || !(await this.recordings.plugin.folderStatus()).usable) {
+      if (this.destroyed) return;
+      await this.dialogs.toast('recordings_select_folder_first');
+      // Left while the toast came up: going back again would close the page under it too.
+      if (!this.destroyed) void this.nav.back();
       return;
     }
     this.rootUri.set(root);

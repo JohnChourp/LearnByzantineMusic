@@ -1,0 +1,84 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { ActionSheetController, NavController, Platform } from '@ionic/angular';
+import { TranslocoService } from '@jsverse/transloco';
+
+import { AppRecordings } from '../../recordings/app-recordings';
+import { AppRecordingsIndex } from '../../recordings/app-recordings-index';
+import { RecordingPlayerSession } from '../../recordings/player-session';
+import { RecordingDialogs } from '../../recordings/recording-dialogs';
+
+import { RecordingsManagerPage } from './recordings-manager.page';
+
+/** The page's opening against a stand-in folder: stored or not, usable or not. */
+function setUp(folderUri: string | null, usable: boolean) {
+  const recordings = {
+    available: true,
+    listVersion: signal(0),
+    folderUri: vi.fn(async () => folderUri),
+    plugin: { folderStatus: vi.fn(async () => ({ uri: folderUri ?? undefined, usable })) },
+  };
+  const index = {
+    version: signal(0),
+    indexing: signal(false),
+    reindex: vi.fn(async () => null),
+  };
+  const dialogs = { toast: vi.fn(async () => undefined) };
+  const nav = { back: vi.fn() };
+  const player = { start: vi.fn(async () => undefined) };
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: AppRecordings, useValue: recordings },
+      { provide: AppRecordingsIndex, useValue: index },
+      { provide: RecordingDialogs, useValue: dialogs },
+      { provide: RecordingPlayerSession, useValue: player },
+      { provide: ActionSheetController, useValue: {} },
+      { provide: TranslocoService, useValue: { translate: (key: string) => key } },
+      { provide: NavController, useValue: nav },
+      { provide: Platform, useValue: {} },
+    ],
+  });
+  const page = TestBed.runInInjectionContext(() => new RecordingsManagerPage());
+  return { page, index, dialogs, nav };
+}
+
+describe('RecordingsManagerPage', () => {
+  it('says a folder is needed and closes when none is stored, as natively', async () => {
+    const rig = setUp(null, false);
+    await rig.page.ngOnInit();
+    expect(rig.dialogs.toast).toHaveBeenCalledWith('recordings_select_folder_first');
+    expect(rig.nav.back).toHaveBeenCalled();
+    expect(rig.index.reindex).not.toHaveBeenCalled();
+    rig.page.ngOnDestroy();
+  });
+
+  it('says a folder is needed and closes when the stored one is no longer usable', async () => {
+    const rig = setUp('content://tree/root', false);
+    await rig.page.ngOnInit();
+    expect(rig.dialogs.toast).toHaveBeenCalledWith('recordings_select_folder_first');
+    expect(rig.nav.back).toHaveBeenCalled();
+    expect(rig.index.reindex).not.toHaveBeenCalled();
+    rig.page.ngOnDestroy();
+  });
+
+  it('does not go back a second time when the page was left while the toast came up', async () => {
+    const rig = setUp(null, false);
+    rig.dialogs.toast.mockImplementationOnce(async () => {
+      rig.page.ngOnDestroy();
+      return undefined;
+    });
+    await rig.page.ngOnInit();
+    expect(rig.dialogs.toast).toHaveBeenCalledWith('recordings_select_folder_first');
+    expect(rig.nav.back).not.toHaveBeenCalled();
+  });
+
+  it('opens and scans a usable folder', async () => {
+    const rig = setUp('content://tree/root', true);
+    await rig.page.ngOnInit();
+    expect(rig.dialogs.toast).not.toHaveBeenCalled();
+    expect(rig.nav.back).not.toHaveBeenCalled();
+    expect(rig.page.rootUri()).toBe('content://tree/root');
+    expect(rig.index.reindex).toHaveBeenCalledWith('content://tree/root', true);
+    rig.page.ngOnDestroy();
+  });
+});
