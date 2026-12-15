@@ -110,12 +110,19 @@ export class RecordingsPage implements OnInit, OnDestroy {
   readonly pageStatus = signal<StatusText>({ key: 'recordings_ready', args: [] });
   readonly elapsed = signal('00:00');
 
-  readonly phase = computed(() => this.state()?.phase ?? 'IDLE');
+  /**
+   * The microphone was refused: the page shows the error (its icon, the crimson line) until a folder pick or a
+   * recording that runs, as natively (`RecordingsActivity`, `RecordingStateUi.ERROR`). The page's own, so neither a
+   * missing first snapshot nor a later idle state from the session drops it.
+   */
+  readonly micRefused = signal(false);
+  readonly phase = computed(() => (this.micRefused() ? 'ERROR' : (this.state()?.phase ?? 'IDLE')));
   readonly capturing = computed(() => isCapturing(this.phase()));
   readonly active = computed(() => isActive(this.phase()));
   readonly pending = computed<PendingRecording[]>(() => this.state()?.pending ?? []);
   readonly status = computed<StatusText>(() => {
     const state = this.state();
+    if (this.micRefused()) return this.pageStatus();
     return (state && sessionStatus(state, this.sawSessionChange())) ?? this.pageStatus();
   });
   /** What the recording is for: the session's while one runs, else this page's hymn. */
@@ -213,6 +220,8 @@ export class RecordingsPage implements OnInit, OnDestroy {
   private applyState(state: RecorderState): void {
     if (this.destroyed) return;
     this.state.set(state);
+    // A recording that runs, or a save of one, ends the refused microphone's error.
+    if (isActive(state.phase)) this.micRefused.set(false);
     this.stateReceivedAt = Date.now();
     this.tick();
     if (state.running) {
@@ -298,6 +307,7 @@ export class RecordingsPage implements OnInit, OnDestroy {
       // A failed save's error gives way to the new folder, as natively (ERROR back to IDLE on a pick).
       const state = this.state();
       if (state?.phase === 'ERROR') this.state.set({ ...state, phase: 'IDLE' });
+      this.micRefused.set(false);
       this.say('recordings_folder_selected');
       return 'picked';
     } catch {
@@ -366,9 +376,11 @@ export class RecordingsPage implements OnInit, OnDestroy {
     } catch (error) {
       this.player.releaseHold();
       const code = (error as { code?: string }).code;
-      // A refused microphone is said with a toast too, as natively.
-      if (code === 'MIC_DENIED') await this.tell('recordings_microphone_permission_required');
-      else this.say('recordings_error_start');
+      // A refused microphone is said with a toast too, and shown as the error (`micRefused`), as natively.
+      if (code === 'MIC_DENIED') {
+        this.micRefused.set(true);
+        await this.tell('recordings_microphone_permission_required');
+      } else this.say('recordings_error_start');
     }
   }
 

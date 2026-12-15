@@ -344,13 +344,43 @@ describe('RecordingsPage', () => {
     rig.page.ngOnDestroy();
   });
 
-  it('says a refused microphone with a toast as well as on the status line, as natively', async () => {
+  it('says a refused microphone with a toast, on the status line and as the error state, as natively', async () => {
     const rig = setUp();
     await opened(rig, state('IDLE'));
     rig.plugin.start.mockRejectedValueOnce(Object.assign(new Error('denied'), { code: 'MIC_DENIED' }));
     await rig.page.start();
     expect(rig.dialogs.toast).toHaveBeenCalledWith('recordings_microphone_permission_required');
     expect(rig.page.status().key).toBe('recordings_microphone_permission_required');
+    // The error state, as natively: its icon and crimson line, and Start stays to try again.
+    expect(rig.page.phase()).toBe('ERROR');
+    expect(rig.page.active()).toBe(false);
+    // An idle state from the session keeps it; a recording that runs ends it.
+    rig.emit(state('IDLE', { lastEvent: { type: 'SAVED', name: 'old.flac' } as never }));
+    expect(rig.page.phase()).toBe('ERROR');
+    expect(rig.page.status().key).toBe('recordings_microphone_permission_required');
+    rig.emit(state('RECORDING'));
+    expect(rig.page.phase()).toBe('RECORDING');
+    rig.page.ngOnDestroy();
+  });
+
+  it('shows a refused microphone even before the first snapshot, and a folder pick ends it', async () => {
+    const rig = setUp();
+    const init = rig.page.ngOnInit();
+    rig.plugin.start.mockRejectedValueOnce(Object.assign(new Error('denied'), { code: 'MIC_DENIED' }));
+    rig.page.folderInfo.set({ uri: 'content://tree/root', usable: true } as never);
+    await rig.page.start();
+    expect(rig.page.state()).toBeNull();
+    expect(rig.page.phase()).toBe('ERROR');
+    await vi.waitFor(() => expect(rig.plugin.addListener).toHaveBeenCalled());
+    rig.resolveListener();
+    await vi.waitFor(() => expect(rig.plugin.getState).toHaveBeenCalled());
+    rig.resolveState(state('IDLE'));
+    await init;
+    expect(rig.page.phase()).toBe('ERROR');
+    rig.setAlertRole('confirm');
+    rig.plugin.pickFolder.mockResolvedValueOnce({ uri: 'content://tree/other', usable: true });
+    await rig.page.chooseFolder();
+    expect(rig.page.phase()).toBe('IDLE');
     rig.page.ngOnDestroy();
   });
 
