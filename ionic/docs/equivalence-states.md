@@ -37,8 +37,8 @@ it looks the same.
 | A: home, lessons, modes, settings | 13 | 126 | 1 | 3 | 30 |
 | B: practice and trainers | 6 | 91 | 0 | 2 | 43 |
 | C: calendar, hymns, notes, lectern | 7 | 118 | 1 | 1 | 29 |
-| D: recordings | 3 | 87 | 6 | 28 | 44 |
-| **Total** | 29 | 422 | 8 | 34 | 146 |
+| D: recordings | 3 | 91 | 6 | 28 | 47 |
+| **Total** | 29 | 426 | 8 | 34 | 149 |
 
 ### Known gaps found while building the list
 
@@ -624,7 +624,11 @@ Native sources (evidence paths below are relative to `app/src/main/java/com/john
 | D-REC-36 | Pending delete confirm dialog | Pending row → Delete | `recordings/RecordingsActivity.kt:640-651` | yes `recordings.page.ts:334-341` | any |
 | D-REC-37 | Back while recording/paused: Stop & save / Discard / Cancel dialog | Recording → back arrow or system back | `recordings/RecordingsActivity.kt:670-686` | yes `recordings.page.ts:398-422` | phone |
 | D-REC-38 | Recording continues with screen off; notification shown | Start → lock screen / home | `recordings/RecordingsActivity.kt:606-610` | yes `ionic/android/app/src/main/java/com/johnchourp/learnbyzantinemusic/app/recorder/RecordingService.kt` | phone |
-| D-REC-39 | Player card: loading → playing/paused, loop A-B text, speed/shift, close | Tap a recent row | `recordings/ui/components/RecordingPlayerCard.kt:82-120,140-270` | yes `recording-player-card.html:1-170` | phone |
+| D-REC-39 | Player card loading (spinner in play button, controls disabled) | Tap a recent row | `recordings/ui/components/RecordingPlayerCard.kt:160`, `:130` | yes `recording-player-card.html:43`, `recording-player-card.ts:71` | phone |
+| D-REC-48 | Player playing / paused (pause↔play icon, seek slider moves) | Tap a recent row, tap play, then pause | `recordings/ui/components/RecordingPlayerCard.kt:164`, `:180` | yes `recording-player-card.html:45`, `:59` | phone |
+| D-REC-49 | A-B loop states: hint → «A at m:ss» with clear X → «A–B» region | Playing: tap A, then B later | `recordings/ui/components/RecordingPlayerCard.kt:203`, `:212` | yes `recording-player-card.html:81`, `:82` | phone |
+| D-REC-50 | Speed/shift changed: values shown + «Επαναφορά» button | Drag speed to 0.75x and shift to +2 | `recordings/ui/components/RecordingPlayerCard.kt:225`, `:263` | yes `recording-player-card.html:152` | phone |
+| D-REC-51 | Player closed with X: card gone, list as before | Open the player, tap X | `recordings/ui/components/RecordingPlayerCard.kt:94-97` | yes `recording-player-card.html:10-15` | any |
 | D-REC-40 | Player failed: «unsupported» + «Open in another app» | Play a file the device cannot decode | `recordings/ui/components/RecordingPlayerCard.kt:102-115` | yes `recording-player-card.html:19-27` | phone |
 | D-REC-41 | Player blocked while recording (text, controls disabled) | Open player → Start recording | `recordings/ui/components/RecordingPlayerCard.kt:144-151` | yes `recording-player-card.html:30-31` | phone |
 | D-REC-42 | Player tuning unavailable text | Device without pitch/speed support | `recordings/ui/components/RecordingPlayerCard.kt:255-260` | yes `recording-player-card.html:146-148` | phone |
