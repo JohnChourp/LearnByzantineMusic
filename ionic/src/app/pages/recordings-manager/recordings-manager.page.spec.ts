@@ -158,4 +158,31 @@ describe('RecordingsManagerPage', () => {
     expect(rig.page.showLoading()).toBe(false);
     rig.page.ngOnDestroy();
   });
+
+  it('reads another folder as a first read: loading row, not the «empty» of the folder before', async () => {
+    const rig = setUp('content://tree/root', true);
+    const finishes: ((rows: unknown[]) => void)[] = [];
+    rig.index.folderPage.mockImplementation(() => new Promise((resolve) => finishes.push(resolve)));
+    await rig.page.ngOnInit();
+    rig.page.currentUri.set('content://tree/root/empty');
+    TestBed.tick();
+    await vi.waitFor(() => expect(finishes.length).toBeGreaterThan(0));
+    finishes.splice(0).forEach((finish) => finish([]));
+    await vi.waitFor(() => expect(rig.page.showEmpty()).toBe(true));
+    // A scan of the same folder keeps «empty» up.
+    rig.index.version.update((version) => version + 1);
+    TestBed.tick();
+    await vi.waitFor(() => expect(rig.page.reading()).toBe(1));
+    expect(rig.page.showEmpty()).toBe(true);
+    finishes.splice(0).forEach((finish) => finish([]));
+    await vi.waitFor(() => expect(rig.page.reading()).toBe(0));
+    // Another folder: no «empty» from before, the loading row instead.
+    rig.page.currentUri.set('content://tree/root');
+    TestBed.tick();
+    await vi.waitFor(() => expect(rig.page.reading()).toBe(1));
+    expect(rig.page.showEmpty()).toBe(false);
+    expect(rig.page.showLoading()).toBe(true);
+    finishes.splice(0).forEach((finish) => finish([]));
+    rig.page.ngOnDestroy();
+  });
 });

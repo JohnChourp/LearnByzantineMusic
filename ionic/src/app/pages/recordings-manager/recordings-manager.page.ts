@@ -146,6 +146,8 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
   private searchTimer: ReturnType<typeof setTimeout> | undefined;
   /** Each load gets the next number; a slower, older one never writes over a newer list. */
   private loadSerial = 0;
+  /** The list on screen (folder, sort, filter): a scan of the same list keeps it up while it is read again. */
+  private listKey: string | null = null;
   private systemBack: Subscription | undefined;
   private appResume: Subscription | undefined;
   private destroyed = false;
@@ -155,10 +157,12 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
     // A finished scan, or a change of folder, sort or filter, reads the list again from the top.
     effect(() => {
       this.index.version();
-      this.currentUri();
-      this.sort();
-      this.filter();
-      untracked(() => void this.reload());
+      const key = `${this.currentUri()}|${this.sort()}|${this.filter()}`;
+      untracked(() => {
+        // Another list (folder, sort, filter) is read as a first read: loading row, no «empty» left from before.
+        if (key !== this.listKey) this.startNewList(key);
+        void this.reload();
+      });
     });
     // A recording saved meanwhile shows up: the scan is throttled, as on the native screen's resume.
     effect(() => {
@@ -235,6 +239,13 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
     );
   }
 
+  private startNewList(key: string | null): void {
+    this.listKey = key;
+    this.items.set([]);
+    this.hasMore.set(false);
+    this.loaded.set(false);
+  }
+
   private async reload(): Promise<void> {
     const serial = ++this.loadSerial;
     const page = await this.readPage(0);
@@ -282,6 +293,7 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
     clearTimeout(this.searchTimer);
     this.searchTimer = setTimeout(() => {
       this.appliedSearch.set(this.search());
+      this.startNewList(this.listKey);
       void this.reload();
     }, SEARCH_DEBOUNCE_MS);
   }
