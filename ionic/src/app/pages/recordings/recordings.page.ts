@@ -115,6 +115,8 @@ export class RecordingsPage implements OnInit, OnDestroy {
   private stateEvents = 0;
   private destroyed = false;
   private systemBack: Subscription | undefined;
+  /** The picker opens by itself once per visit, as natively (`hasAttemptedInitialFolderRequest`). */
+  private askedForFolder = false;
 
   constructor() {
     addIcons({ arrowBack, ellipsisVertical, folderOpen, mic, pause, play, stop });
@@ -151,6 +153,11 @@ export class RecordingsPage implements OnInit, OnDestroy {
     this.format.set((await this.recordings.format()).name);
     await this.refreshFolder();
     void this.recordings.drainFinishedSaves();
+    // No folder, or one that is gone or no longer granted: the picker opens by itself, once (`restoreSavedFolder`).
+    if (!this.folderInfo()?.usable && !this.askedForFolder && !this.destroyed) {
+      this.askedForFolder = true;
+      await this.pickRequiredFolder();
+    }
   }
 
   ngOnDestroy(): void {
@@ -237,25 +244,44 @@ export class RecordingsPage implements OnInit, OnDestroy {
     return pendingCaption(recording.durationMs, recording.label);
   }
 
+  /**
+   * «Αλλαγή φακέλου»: asked first, with a folder or without one, as natively. «Ακύρωση» in the dialog changes
+   * nothing and says nothing; backing out of the picker keeps the folder and says so.
+   */
   async chooseFolder(): Promise<void> {
-    if (this.folderInfo()?.uri !== undefined && !(await this.confirm('recordings_change_folder_confirm'))) {
-      this.say('recordings_folder_change_canceled');
-      return;
-    }
+    if (!(await this.confirm('recordings_change_folder_confirm'))) return;
+    const picked = await this.pickFolder();
+    if (picked === 'cancelled') this.say('recordings_folder_change_canceled');
+  }
+
+  /**
+   * The picker when a folder is needed (the first visit, «Έναρξη» or «Αποθήκευση» without one): backing out says
+   * the folder is required, with a toast, as natively (`FolderPickMode.INITIAL_REQUIRED`).
+   */
+  private async pickRequiredFolder(): Promise<void> {
+    const picked = await this.pickFolder();
+    if (picked === 'cancelled') await this.tell('recordings_folder_required');
+  }
+
+  /** The system picker; a folder whose permission cannot be kept is said with a toast, and nothing changes. */
+  private async pickFolder(): Promise<'picked' | 'cancelled' | 'failed'> {
     try {
       const picked = await this.recordings.plugin.pickFolder();
-      if (picked.cancelled || picked.uri === undefined) {
-        if (this.folderInfo()?.uri !== undefined) {
-          this.say('recordings_folder_change_canceled');
-        }
-        return;
-      }
+      if (picked.cancelled || picked.uri === undefined) return 'cancelled';
       await this.recordings.setFolderUri(picked.uri);
       this.folderInfo.set(picked);
       this.say('recordings_folder_selected');
+      return 'picked';
     } catch {
-      this.say('recordings_folder_permission_error');
+      await this.tell('recordings_folder_permission_error');
+      return 'failed';
     }
+  }
+
+  /** «Έναρξη» or «Αποθήκευση» without a folder: say so with a toast, then the picker, as natively. */
+  private async needFolder(): Promise<void> {
+    await this.tell('recordings_select_folder_first');
+    await this.pickRequiredFolder();
   }
 
   /**
@@ -291,7 +317,7 @@ export class RecordingsPage implements OnInit, OnDestroy {
 
   async start(): Promise<void> {
     if (!this.folderInfo()?.usable) {
-      this.say('recordings_select_folder_first');
+      await this.needFolder();
       return;
     }
     const folder = this.folder();
@@ -327,7 +353,12 @@ export class RecordingsPage implements OnInit, OnDestroy {
     void this.recordings.plugin.stop();
   }
 
-  savePending(recording: PendingRecording): void {
+  /** «Αποθήκευση» of a recording kept in the app: into the folder chosen now, or choose one first. */
+  async savePending(recording: PendingRecording): Promise<void> {
+    if (!this.folderInfo()?.usable) {
+      await this.needFolder();
+      return;
+    }
     void this.recordings.plugin.savePending({ id: recording.id });
   }
 

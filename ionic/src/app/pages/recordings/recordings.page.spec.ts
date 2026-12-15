@@ -32,6 +32,11 @@ function setUp() {
     start: vi.fn(async () => ({ started: true, foregroundService: true })),
     stop: vi.fn(async () => ({ stopping: true })),
     discard: vi.fn(async () => ({ discarded: true })),
+    pickFolder: vi.fn(async (): Promise<{ cancelled?: boolean; uri?: string; usable: boolean }> => ({
+      cancelled: true,
+      usable: false,
+    })),
+    savePending: vi.fn(async () => undefined),
   };
   const recordings = {
     available: true,
@@ -39,7 +44,8 @@ function setUp() {
     listVersion: signal(0),
     recent: vi.fn(async () => []),
     format: vi.fn(async () => ({ name: 'FLAC' })),
-    folderUri: vi.fn(async () => 'content://tree/root'),
+    folderUri: vi.fn(async (): Promise<string | null> => 'content://tree/root'),
+    setFolderUri: vi.fn(async () => undefined),
     drainFinishedSaves: vi.fn(async () => undefined),
   };
   /** The dialogs answered, with the class that gives them their native look. */
@@ -97,6 +103,7 @@ function setUp() {
   return {
     page,
     plugin,
+    recordings,
     player,
     dialogs,
     removed,
@@ -150,17 +157,98 @@ describe('RecordingsPage', () => {
     rig.page.ngOnDestroy();
   });
 
-  it('asks in the framework dialog before changing a chosen folder, and keeps it on «Ακύρωση»', async () => {
+  it('asks in the framework dialog before changing a chosen folder, and «Ακύρωση» there changes and says nothing', async () => {
     const rig = setUp();
     await opened(rig, state('IDLE'));
     await vi.waitFor(() => expect(rig.page.folderInfo()?.uri).toBe('content://tree/root'));
-    const pickFolder = vi.fn();
-    Object.assign(rig.plugin, { pickFolder });
     await rig.page.chooseFolder();
     expect(rig.alerts).toEqual([{ role: 'cancel', cssClass: FRAMEWORK_DIALOG }]);
-    expect(pickFolder).not.toHaveBeenCalled();
+    expect(rig.plugin.pickFolder).not.toHaveBeenCalled();
     expect(rig.page.folderInfo()?.uri).toBe('content://tree/root');
+    expect(rig.page.pageStatus().key).toBe('recordings_ready');
+    rig.page.ngOnDestroy();
+  });
+
+  it('asks before the picker even with no folder, and backing out of the picker says the change was cancelled', async () => {
+    const rig = setUp();
+    rig.recordings.folderUri.mockResolvedValue(null);
+    await opened(rig, state('IDLE'));
+    rig.dialogs.toast.mockClear();
+    rig.setAlertRole('confirm');
+    await rig.page.chooseFolder();
+    expect(rig.alerts).toEqual([{ role: 'confirm', cssClass: FRAMEWORK_DIALOG }]);
+    expect(rig.plugin.pickFolder).toHaveBeenCalledTimes(2);
     expect(rig.page.pageStatus().key).toBe('recordings_folder_change_canceled');
+    expect(rig.dialogs.toast).not.toHaveBeenCalled();
+    rig.page.ngOnDestroy();
+  });
+
+  it('opens the picker by itself on a visit with no folder, once, and says with a toast that one is required', async () => {
+    const rig = setUp();
+    rig.recordings.folderUri.mockResolvedValue(null);
+    await opened(rig, state('IDLE'));
+    expect(rig.plugin.pickFolder).toHaveBeenCalledTimes(1);
+    expect(rig.page.pageStatus().key).toBe('recordings_folder_required');
+    expect(rig.dialogs.toast).toHaveBeenCalledWith('recordings_folder_required');
+    expect(rig.plugin.folderStatus).not.toHaveBeenCalled();
+    rig.page.ngOnDestroy();
+  });
+
+  it('opens the picker by itself when the stored folder is no longer usable, and keeps the folder picked there', async () => {
+    const rig = setUp();
+    rig.plugin.folderStatus.mockResolvedValue({ uri: 'content://tree/root', usable: false });
+    rig.plugin.pickFolder.mockResolvedValueOnce({ uri: 'content://tree/new', usable: true });
+    await opened(rig, state('IDLE'));
+    expect(rig.plugin.pickFolder).toHaveBeenCalledTimes(1);
+    expect(rig.recordings.setFolderUri).toHaveBeenCalledWith('content://tree/new');
+    expect(rig.page.folderInfo()).toEqual({ uri: 'content://tree/new', usable: true });
+    expect(rig.page.pageStatus().key).toBe('recordings_folder_selected');
+    expect(rig.dialogs.toast).not.toHaveBeenCalled();
+    rig.page.ngOnDestroy();
+  });
+
+  it('does not open the picker by itself when the folder is ready', async () => {
+    const rig = setUp();
+    await opened(rig, state('IDLE'));
+    expect(rig.plugin.pickFolder).not.toHaveBeenCalled();
+    rig.page.ngOnDestroy();
+  });
+
+  it('says with a toast that a folder is needed, then opens the picker, on «Έναρξη» or «Αποθήκευση» without one', async () => {
+    const rig = setUp();
+    rig.recordings.folderUri.mockResolvedValue(null);
+    await opened(rig, state('IDLE'));
+    rig.plugin.pickFolder.mockClear();
+    rig.dialogs.toast.mockClear();
+
+    await rig.page.start();
+    expect(rig.plugin.start).not.toHaveBeenCalled();
+    expect(rig.dialogs.toast.mock.calls).toEqual([['recordings_select_folder_first'], ['recordings_folder_required']]);
+    expect(rig.plugin.pickFolder).toHaveBeenCalledTimes(1);
+
+    rig.dialogs.toast.mockClear();
+    rig.plugin.pickFolder.mockResolvedValueOnce({ uri: 'content://tree/new', usable: true });
+    const kept = { id: 'p1', baseName: 'a', durationMs: 1000, label: null, busy: false };
+    await rig.page.savePending(kept as never);
+    expect(rig.dialogs.toast.mock.calls).toEqual([['recordings_select_folder_first']]);
+    expect(rig.plugin.pickFolder).toHaveBeenCalledTimes(2);
+    expect(rig.plugin.savePending).not.toHaveBeenCalled();
+    expect(rig.page.pageStatus().key).toBe('recordings_folder_selected');
+
+    await rig.page.savePending(kept as never);
+    expect(rig.plugin.savePending).toHaveBeenCalledWith({ id: 'p1' });
+    rig.page.ngOnDestroy();
+  });
+
+  it('says with a toast when the picked folder cannot be kept, and keeps the folder it had', async () => {
+    const rig = setUp();
+    await opened(rig, state('IDLE'));
+    rig.setAlertRole('confirm');
+    rig.plugin.pickFolder.mockRejectedValueOnce(new Error('no permission'));
+    await rig.page.chooseFolder();
+    expect(rig.dialogs.toast).toHaveBeenCalledWith('recordings_folder_permission_error');
+    expect(rig.page.pageStatus().key).toBe('recordings_folder_permission_error');
+    expect(rig.page.folderInfo()?.uri).toBe('content://tree/root');
     rig.page.ngOnDestroy();
   });
 
