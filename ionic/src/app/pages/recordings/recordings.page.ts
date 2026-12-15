@@ -366,9 +366,13 @@ export class RecordingsPage implements OnInit, OnDestroy {
     } catch (error) {
       this.player.releaseHold();
       const code = (error as { code?: string }).code;
-      // A refused microphone is said with a toast too, as natively.
-      if (code === 'MIC_DENIED') await this.tell('recordings_microphone_permission_required');
-      else this.say('recordings_error_start');
+      // A refused microphone is said with a toast too, and the page shows the error (its icon, the crimson line)
+      // until a folder pick or a recording that starts, as natively (`RecordingsActivity`, `RecordingStateUi.ERROR`).
+      if (code === 'MIC_DENIED') {
+        const state = this.state();
+        if (state) this.state.set({ ...state, phase: 'ERROR', lastEvent: null });
+        await this.tell('recordings_microphone_permission_required');
+      } else this.say('recordings_error_start');
     }
   }
 

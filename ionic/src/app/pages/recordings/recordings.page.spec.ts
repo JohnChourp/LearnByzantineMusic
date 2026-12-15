@@ -344,13 +344,16 @@ describe('RecordingsPage', () => {
     rig.page.ngOnDestroy();
   });
 
-  it('says a refused microphone with a toast as well as on the status line, as natively', async () => {
+  it('says a refused microphone with a toast, on the status line and as the error state, as natively', async () => {
     const rig = setUp();
     await opened(rig, state('IDLE'));
     rig.plugin.start.mockRejectedValueOnce(Object.assign(new Error('denied'), { code: 'MIC_DENIED' }));
     await rig.page.start();
     expect(rig.dialogs.toast).toHaveBeenCalledWith('recordings_microphone_permission_required');
     expect(rig.page.status().key).toBe('recordings_microphone_permission_required');
+    // The error state, as natively: its icon and crimson line, and Start stays to try again.
+    expect(rig.page.phase()).toBe('ERROR');
+    expect(rig.page.active()).toBe(false);
     rig.page.ngOnDestroy();
   });
 
