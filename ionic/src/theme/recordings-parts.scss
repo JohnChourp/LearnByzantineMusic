@@ -297,11 +297,6 @@
   // The format's chips, 8 px apart, then the gold box with what the chosen one is for.
   .recordings-formats {
     gap: 8px;
-
-    // While a recording runs the format waits for the next one: the chips are greyed, as a disabled Material chip.
-    .lesson-chip:disabled {
-      opacity: 0.38;
-    }
   }
 
   .recordings-format-description {
@@ -458,5 +453,13 @@
   to {
     opacity: 1;
     transform: scale(1.15);
+  }
+}
+
+// Engines without `color-mix` (Safari before 16.2, Chrome before 111) drop the disabled colours above: a disabled
+// button still looks disabled there, at Material's 38 %.
+@supports not (color: color-mix(in srgb, red, blue)) {
+  .recordings-page .rec-button:disabled {
+    opacity: 0.38;
   }
 }

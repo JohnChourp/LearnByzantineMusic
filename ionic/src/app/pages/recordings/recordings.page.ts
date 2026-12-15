@@ -132,6 +132,8 @@ export class RecordingsPage implements OnInit, OnDestroy {
   private systemBack: Subscription | undefined;
   /** The picker opens by itself once per visit, as natively (`hasAttemptedInitialFolderRequest`). */
   private askedForFolder = false;
+  /** The page is going back: a second press does nothing. */
+  private leaving = false;
 
   constructor() {
     registerMaterialIcons();
@@ -460,7 +462,11 @@ export class RecordingsPage implements OnInit, OnDestroy {
 
   /** Back: with a recording running, stop and save, discard, or stay (the native exit dialog). */
   async back(): Promise<void> {
+    // Only the first press counts, as every page's own back (`injectPageBack`): a second one, while this page
+    // leaves, would also leave the page below.
+    if (this.leaving) return;
     if (!this.capturing()) {
+      this.leaving = true;
       void this.nav.back();
       return;
     }
@@ -483,6 +489,8 @@ export class RecordingsPage implements OnInit, OnDestroy {
     } else {
       return;
     }
+    if (this.leaving) return;
+    this.leaving = true;
     void this.nav.back();
   }
 

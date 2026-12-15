@@ -250,7 +250,6 @@
           class="lbm-label-large lesson-chip"
           [attr.data-testid]="'recordings-format-' + option.name"
           [attr.aria-pressed]="option.name === format()"
-          [disabled]="active()"
           (click)="chooseFormat(option.name)"
         >
           {{ option.labelKey | transloco }}
