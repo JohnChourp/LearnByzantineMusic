@@ -1,11 +1,18 @@
 // The theory sheet of the «Χρόα» card; its diagram follows the theme through the same tokens as the ladder.
 
+// The text ends above the navigation bar, whose buttons then stand on the sheet's own ground and not on words.
+:host {
+  padding-bottom: var(--ion-safe-area-bottom, 0px);
+  background: var(--lbm-surface);
+  box-sizing: border-box;
+}
+
 .sheet {
   --background: var(--lbm-surface);
   --padding-start: 20px;
   --padding-end: 20px;
   --padding-top: 8px;
-  --padding-bottom: calc(32px + var(--ion-safe-area-bottom, 0px));
+  --padding-bottom: 32px;
 }
 
 .sheet__head,
