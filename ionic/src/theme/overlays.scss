@@ -236,8 +236,10 @@ ion-alert:is(.lbm-language-selection, .lbm-language-confirmation, .lbm-framework
 }
 
 // The «Χρόα» card's theory sheet (ClickUp 1amndjnu38p): a bottom sheet on the app's surface, its content in
-// `chroa-sheet.component.scss`.
+// `chroa-sheet.component.scss`. Its height leaves the page in sight above it, not a lower breakpoint: only at breakpoint
+// 1 does Ionic let a scrolled text scroll back, where below it any finger moving down drags the sheet away.
 ion-modal.lbm-chroa-sheet {
+  --height: 92%;
   --background: var(--lbm-surface);
   --border-radius: 20px;
   --backdrop-opacity: 0.4;

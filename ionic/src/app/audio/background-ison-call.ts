@@ -2,6 +2,7 @@ import { choiceAt, indexOfChoice, isonChoicesByPitch } from '../logic/modes/back
 import { CHROAI } from '../logic/modes/chroai';
 import { EIGHT_MODES } from '../logic/modes/eight-modes';
 import { type IsonRequest, heldIson, isonBase, isonChoices, isonLadder } from '../logic/modes/ison-drone';
+import { modeLadder } from '../logic/modes/scales';
 import { modeFromKey } from '../logic/music/mode';
 
 import type { BackgroundIsonRequest } from './native/background-ison';
@@ -17,7 +18,7 @@ export function backgroundIsonCall(
   translate: (key: string) => string,
 ): BackgroundIsonRequest | null {
   const ladder = isonLadder(ison);
-  const choices = isonChoices(ison.mode, ladder);
+  const choices = isonChoices(ison.mode, modeLadder(ison.mode, ison.baseShiftMoria));
   const held = heldIson(ison);
   if (!choices || !held) return null;
   const byPitch = isonChoicesByPitch(choices, ladder);
@@ -57,7 +58,7 @@ export function isonOfCall(call: BackgroundIsonRequest | null): IsonRequest | nu
     const unshiftedHz = heldIson({ mode, baseShiftMoria: 0, chroa })!.frequencyHz;
     const ison = { mode, baseShiftMoria: Math.round(moriaBetween(unshiftedHz, baseHz)) || 0, ...(chroa && { chroa }) };
     const ladder = isonLadder(ison);
-    const choices = isonChoices(mode, ladder);
+    const choices = isonChoices(mode, modeLadder(mode, ison.baseShiftMoria));
     return { ison, byPitch: choices ? isonChoicesByPitch(choices, ladder) : [] };
   });
   const { ison, byPitch } =

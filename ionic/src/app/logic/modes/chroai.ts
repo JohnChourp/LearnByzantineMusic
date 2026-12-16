@@ -65,6 +65,11 @@ export interface ChroaMove {
   readonly moria: number;
 }
 
+/** A move as the page writes it, with a real minus: «+8», «−6». */
+export function signedMoria(moria: number): string {
+  return `${moria > 0 ? '+' : '−'}${Math.abs(moria)}`;
+}
+
 /** [scale] with [chroa] on it. */
 export interface ChroaScale {
   readonly scale: ModeScaleDefinition;

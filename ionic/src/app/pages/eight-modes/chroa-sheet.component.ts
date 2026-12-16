@@ -3,7 +3,7 @@ import { IonContent, IonIcon, IonRippleEffect } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { chroaDiagram, chroaMovesText } from '../../logic/modes/chroa-diagram';
-import { CHROAI, type ChroaName } from '../../logic/modes/chroai';
+import { CHROAI, type ChroaName, signedMoria } from '../../logic/modes/chroai';
 import type { ModeScaleDefinition } from '../../logic/modes/scales';
 
 /** px per μόριο of the diagram: one octave is 216 px. */
@@ -51,10 +51,7 @@ export class ChroaSheetComponent {
     }),
   );
 
-  /** Signed, with a real minus: «+8», «−6». */
-  signed(moria: number): string {
-    return `${moria > 0 ? '+' : '−'}${Math.abs(moria)}`;
-  }
+  readonly signed = signedMoria;
 
   private y(moria: number): number {
     return TOP + (72 - moria) * PX;

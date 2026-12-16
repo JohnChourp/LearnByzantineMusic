@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 
+import { signedMoria } from '../../logic/modes/chroai';
 import {
   type GenusAccent,
   PILL_HEIGHT_PX,
@@ -60,10 +61,8 @@ export class ScaleLadderComponent {
       moria: this.intervals()[i],
     })),
   );
-  /** «+8», «−6»: a rung's move, with a real minus; empty for none. */
-  readonly deltas = computed(() =>
-    (this.chroa()?.moved ?? []).map((moria) => (moria === 0 ? '' : `${moria > 0 ? '+' : '−'}${Math.abs(moria)}`)),
-  );
+  /** «+8», «−6»: a rung's move; empty for none. */
+  readonly deltas = computed(() => (this.chroa()?.moved ?? []).map((moria) => (moria === 0 ? '' : signedMoria(moria))));
   readonly tonicLines = computed(() => this.centres().filter((_, i) => this.tonics().has(i)));
 
   private pointer: number | null = null;

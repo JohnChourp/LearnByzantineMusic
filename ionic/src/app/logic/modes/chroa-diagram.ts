@@ -1,6 +1,6 @@
 import { PHTHONG_DISPLAY, type PhthongName } from '../music/phthong';
 
-import { type ChroaDefinition, applyChroa, chroaLadder } from './chroai';
+import { type ChroaDefinition, applyChroa, chroaLadder, signedMoria } from './chroai';
 import { type ModeScaleDefinition, modeLadder } from './scales';
 
 /**
@@ -75,6 +75,6 @@ export function chroaMovesText(plain: ModeScaleDefinition, chroa: ChroaDefinitio
   const applied = applyChroa(plain, chroa);
   if (!applied) return null;
   return applied.moves
-    .map((move) => `${PHTHONG_DISPLAY[move.phthong].displayName} ${move.moria > 0 ? '+' : '−'}${Math.abs(move.moria)}`)
+    .map((move) => `${PHTHONG_DISPLAY[move.phthong].displayName} ${signedMoria(move.moria)}`)
     .join(', ');
 }

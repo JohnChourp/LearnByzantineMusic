@@ -129,6 +129,7 @@
         [tonics]="tonics()"
         [accent]="genus.accent"
         [activeIndex]="activeIndex()"
+        [chroa]="chroaMarks()"
         (active)="touch($event)"
         (pulse)="pulse($event)"
       />
@@ -376,8 +377,8 @@
     class="lbm-chroa-sheet"
     aria-labelledby="chroa-sheet-title"
     [isOpen]="chroaSheetOpen()"
-    [initialBreakpoint]="0.92"
-    [breakpoints]="[0, 0.92]"
+    [initialBreakpoint]="1"
+    [breakpoints]="[0, 1]"
     [handle]="false"
     (willDismiss)="closeChroaSheet()"
   >

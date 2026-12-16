@@ -34,6 +34,7 @@
         data-testid="keyboard-key"
         [class.key--tonic]="tonics().has(index)"
         [class.key--active]="index === activeIndex()"
+        [class.key--centre]="chroa()?.centres?.has(index)"
         [style.top.px]="band.top"
         [style.height.px]="band.height"
         [style.right.px]="gapColumn"
@@ -47,11 +48,18 @@
         (click)="activate($event, index)"
       >
         {{ label }}
+        @if (chroa()?.centres?.has(index)) {
+          <span class="key__sign" aria-hidden="true">{{ chroa()!.sign }}</span>
+        }
+        @if (deltas()[index]) {
+          <span class="key__delta" data-testid="keyboard-key-delta" aria-hidden="true">{{ deltas()[index] }}</span>
+        }
       </button>
     }
     @for (gap of gaps(); track $index) {
       <span
         class="gap lbm-label-medium"
+        [class.gap--chroa]="chroa()?.changed?.has(gap.index)"
         aria-hidden="true"
         [style.top.px]="gap.top"
         [style.width.px]="gapColumn - 12"

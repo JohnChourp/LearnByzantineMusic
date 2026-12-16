@@ -18,6 +18,7 @@ import { modeOf } from '../../logic/music/mode';
 import {
   EightModesPrefs,
   GLOBAL_BASE_SHIFT_KEY,
+  ISON_IN_BACKGROUND_KEY,
   SELECTED_MODE_KEY,
   TOUR_SHOWN_KEY,
   VOICE_RANGE_OFFERED_KEY,
@@ -260,6 +261,37 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
       expect(tones.stop).toHaveBeenCalled();
       expect(page.isonState()!.held.frequencyHz).toBeCloseTo(hzOf(page, 'Γα'), 9);
       expect(page.isonState()!.held.frequencyHz).toBeGreaterThan(ga.frequencyHz);
+    });
+
+    it('no χρόα takes the φθόγγος held off «Ίσον σε…», so the background ison never stops', async () => {
+      const { page } = await open({ [ISON_IN_BACKGROUND_KEY]: 'true' }, undefined, { available: true });
+      page.setDrone(true);
+      for (const [index, row] of EIGHT_MODES.entries()) {
+        page.pick(index);
+        page.chooseChroa(null);
+        const offered = page.isonByPitch().map((step) => step.phthong.label);
+        for (const step of page.isonByPitch()) {
+          page.chooseIson(step.phthong);
+          for (const { chroa, fits } of page.chroaOptions()) {
+            if (!fits) continue;
+            page.chooseChroa(chroa.name);
+            const request = page.backgroundRequest();
+            const at = `${row.mode.key} ${chroa.name} ${step.phthong.label}`;
+            expect(request?.choices[request.index].label, at).toBe(step.phthong.label);
+            expect(request?.choices[request.index].frequencyHz, at).toBe(page.isonState()!.held.frequencyHz);
+            expect(page.isonByPitch().map((s) => s.phthong.label)).toEqual(offered);
+          }
+          page.chooseChroa(null);
+        }
+      }
+    });
+
+    it('the απήχημα stays the mode’s own', async () => {
+      const { page } = await open({ [SELECTED_MODE_KEY]: 'first' });
+      await vi.waitFor(() => expect(page.apichimaTones()).not.toBeNull());
+      const plain = page.apichimaTones();
+      page.chooseChroa('ZYGOS');
+      expect(page.apichimaTones()).toEqual(plain);
     });
 
     it('«Άκου τη διαφορά» plays Δι Γα Βου Πα without the χρόα, then with it', async () => {

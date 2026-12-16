@@ -271,6 +271,8 @@ export class EightModesPage implements OnDestroy {
   readonly ownShift = computed(() => this.shifts()[this.row().mode.key] ?? BASE_SHIFT_DEFAULT_MORIA);
   private readonly combinedShift = computed(() => combinedBaseShift(this.ownShift(), this.globalShift()));
   readonly ladder = computed(() => chroaLadder(this.chroaScale(), this.combinedShift()));
+  /** The mode's own ladder, without its χρόα. */
+  private readonly plainLadder = computed(() => modeLadder(this.plainScale(), this.combinedShift()));
   readonly intervals = computed(() => this.scale().repeatedIntervals(LADDER_OCTAVES).reverse());
   readonly tonics = computed(() => tonicIndices(this.ladder(), this.scale()));
   readonly nowPlaying = computed(() => this.ladder().labels[this.activeIndex()] ?? null);
@@ -297,7 +299,7 @@ export class EightModesPage implements OnDestroy {
   readonly chroaMarks = computed((): LadderChroaMarks | null => {
     const chroa = this.chroa();
     if (!chroa) return null;
-    const plain = modeLadder(this.plainScale(), this.combinedShift());
+    const plain = this.plainLadder();
     const plainIntervals = this.plainScale().repeatedIntervals(LADDER_OCTAVES).reverse();
     const intervals = this.intervals();
     const steps = this.ladder().steps;
@@ -312,7 +314,7 @@ export class EightModesPage implements OnDestroy {
   /** What the ison can hold on this ladder, and the rung it holds; null when the base is not on it. */
   readonly isonState = computed((): IsonState | null => {
     const ladder = this.ladder();
-    const choices = isonChoices(this.row().mode, ladder);
+    const choices = isonChoices(this.row().mode, this.plainLadder());
     if (!choices) return null;
     const held = ladder.stepFor(this.isonChoice() ?? choices.base);
     return held ? { choices, held, onBase: held.phthong.equals(choices.base) } : null;
@@ -369,8 +371,11 @@ export class EightModesPage implements OnDestroy {
     return playableApichima(this.transloco.translate(key, {}, LANGUAGE_GREEK), this.transloco.translate(key));
   });
 
-  /** Null when a φθόγγος of the απήχημα is not on the ladder: better silent than a wrong pitch. */
-  readonly apichimaTones = computed(() => apichimaFrequencies(this.apichimaSteps(), this.ladder()));
+  /**
+   * On the mode's own ladder, whatever its χρόα: the απήχημα intones the ήχος. Null when a φθόγγος of it is not on the
+   * ladder: better silent than a wrong pitch.
+   */
+  readonly apichimaTones = computed(() => apichimaFrequencies(this.apichimaSteps(), this.plainLadder()));
 
   private pulseTimer?: ReturnType<typeof setTimeout>;
   private chroaDemoTimer?: ReturnType<typeof setTimeout>;
@@ -626,7 +631,7 @@ export class EightModesPage implements OnDestroy {
   chooseChroa(name: ChroaName | null): void {
     const key = this.row().mode.key;
     if ((this.chroa()?.name ?? null) === name) return;
-    // The held tone and the απήχημα's pitches were the old ladder's.
+    // The held tone was the old ladder's, and the απήχημα sounds on the same voice.
     this.silence();
     this.stopApichima();
     this.chroas.update((chroas) => ({ ...chroas, [key]: name }));

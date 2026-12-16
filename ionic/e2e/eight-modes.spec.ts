@@ -19,6 +19,12 @@ async function seed(page: Page, given: Record<string, string> = {}): Promise<voi
   );
 }
 
+/** What the tests ask of an `ion-content`. */
+interface IonContent {
+  getScrollElement(): Promise<HTMLElement>;
+  scrollToTop(ms: number): Promise<void>;
+}
+
 function stored(page: Page, key: string): Promise<string | null> {
   return page.evaluate((name) => localStorage.getItem(name), `${PREFIX}${key}`);
 }
@@ -439,4 +445,43 @@ test('«Χρόα»: Κλιτόν on Α΄ changes the ladder, is kept for the mod
   await expect(modes.getByTestId('modes-chroa-none')).toHaveAttribute('aria-checked', 'true');
   await expect.poll(cells).toContain('12,8,10,12,12,8,10');
   expect(await stored(page, 'eight_modes_chroa_first')).toBe('');
+});
+
+test('a finger moving down in the scrolled theory of «Χρόα» scrolls it back, and closes the sheet only from its top (1amndjnu38p)', async ({
+  page,
+}) => {
+  await seed(page);
+  await page.goto('/lessons/eight-modes');
+  await page.getByTestId('modes-chroa-info').click();
+  const sheet = page.locator('app-chroa-sheet');
+  await expect(sheet.locator('svg.diagram').first()).toBeVisible();
+  const scrolled = (): Promise<number> =>
+    sheet.locator('ion-content').evaluate(async (content) => {
+      return (await (content as unknown as IonContent).getScrollElement()).scrollTop;
+    });
+  const touch = await page.context().newCDPSession(page);
+  const swipe = async (from: number, to: number): Promise<void> => {
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 200, y: from }] });
+    for (let i = 1; i <= 15; i++) {
+      const y = from + ((to - from) * i) / 15;
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 200, y }] });
+      await page.waitForTimeout(16);
+    }
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    // The text glides on, and the sheet settles.
+    await page.waitForTimeout(1000);
+  };
+  // Ionic's own opening animation ends before the sheet takes a finger.
+  await page.waitForTimeout(800);
+
+  await swipe(600, 200);
+  const down = await scrolled();
+  expect(down).toBeGreaterThan(200);
+  await swipe(250, 400);
+  await expect(sheet).toBeVisible();
+  expect(await scrolled()).toBeLessThan(down);
+
+  await sheet.locator('ion-content').evaluate((content) => (content as unknown as IonContent).scrollToTop(0));
+  await swipe(250, 650);
+  await expect(sheet).toHaveCount(0);
 });

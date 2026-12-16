@@ -56,7 +56,8 @@ export function isonDominants(mode: Mode): readonly Phthong[] {
 /**
  * The chips of the ison picker on [ladder]: the base, its dominants that are on the ladder, then each
  * other φθόγγος at its rung nearest the base (the lower one on a tie), lowest first. Null when the base
- * itself is not on the ladder.
+ * itself is not on the ladder. With a χρόα, [ladder] is still the mode's own: the χρόα moves their pitches, never which
+ * φθόγγοι are offered, so the one held cannot drop off the list (ClickUp 1amndjnu38p).
  */
 export function isonChoices(mode: Mode, ladder: ModeLadder): IsonChoices | null {
   const base = isonBase(mode);

@@ -1,6 +1,6 @@
 import { sameIson } from '../logic/lectern/background-sync';
 import { CHROAI, chroaFits } from '../logic/modes/chroai';
-import { allIsonChoices, heldIson, isonChoices, isonLadder } from '../logic/modes/ison-drone';
+import { allIsonChoices, heldIson, isonChoices } from '../logic/modes/ison-drone';
 import { modeLadder, scaleOf } from '../logic/modes/scales';
 import { BASE_SHIFT_MAX_MORIA, BASE_SHIFT_MIN_MORIA } from '../logic/music/base-shift';
 import { MODES, modeOf } from '../logic/music/mode';
@@ -30,7 +30,7 @@ describe('an ison as the background service takes it', () => {
       for (const chroa of CHROAI.filter((c) => chroaFits(scaleOf(mode), c)).map((c) => c.name)) {
         for (const shift of [BASE_SHIFT_MIN_MORIA, -6, 0, 6, BASE_SHIFT_MAX_MORIA]) {
           const on = { mode, baseShiftMoria: shift, chroa };
-          for (const choice of allIsonChoices(isonChoices(mode, isonLadder(on))!)) {
+          for (const choice of allIsonChoices(isonChoices(mode, modeLadder(mode, shift))!)) {
             const ison = { ...on, choice };
             const call = JSON.parse(JSON.stringify(backgroundIsonCall(ison, 'CLEAN', (key) => key)));
             expect(call.choices[call.index].frequencyHz).toBe(heldIson(ison)!.frequencyHz);
