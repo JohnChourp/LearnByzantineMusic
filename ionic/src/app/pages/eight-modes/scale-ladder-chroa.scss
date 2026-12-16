@@ -27,4 +27,8 @@
   left: auto;
   color: var(--lbm-accent-crimson-content);
   font-size: 0.78em;
+
+  .pill--active & {
+    color: inherit;
+  }
 }
