@@ -357,3 +357,44 @@ test('the voice test says when the microphone is refused', async ({ page }) => {
   );
   await expect(dialog.getByTestId('voice-next')).toBeDisabled();
 });
+
+test('«Πληκτρολόγιο»: one octave of big keys, played with the ladder’s tones (869f4tqcn)', async ({ page }) => {
+  await seed(page);
+  await page.goto('/lessons/eight-modes');
+  const modes = page.locator('app-eight-modes');
+  await expect(modes.getByTestId('modes-view-ladder')).toHaveAttribute('aria-pressed', 'true');
+
+  await modes.getByTestId('modes-view-keyboard').click();
+  await expect(modes.getByTestId('modes-view-keyboard')).toHaveAttribute('aria-pressed', 'true');
+  await expect(modes.getByTestId('ladder-pill')).toHaveCount(0);
+  await expect(modes.getByTestId('keyboard-octave').nth(1)).toHaveAttribute('aria-pressed', 'true');
+  const keys = modes.getByTestId('keyboard-key');
+  await expect(keys).toHaveCount(8);
+  for (const key of await keys.all()) {
+    const box = await key.boundingBox();
+    expect(box?.height ?? 0).toBeGreaterThanOrEqual(40);
+    expect(box?.width ?? 0).toBeGreaterThanOrEqual(200);
+  }
+
+  // Held, a key sounds and lights; dragged to the next, it takes over; let go, it stops.
+  const key = keys.nth(3);
+  await key.scrollIntoViewIfNeeded();
+  const box = await key.boundingBox();
+  if (!box) throw new Error('no key');
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await expect(modes.getByTestId('modes-readout')).toHaveText(`Ακούγεται: ${(await key.innerText()).trim()}`);
+  await expect(key).toHaveClass(/key--active/);
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height * 1.5);
+  await expect(keys.nth(4)).toHaveClass(/key--active/);
+  await page.mouse.up();
+  await expect(modes.locator('.key--active')).toHaveCount(0);
+
+  // Another octave shows its own φθόγγοι; the ladder comes back as it was.
+  const middle = (await keys.allInnerTexts()).map((text) => text.trim());
+  await modes.getByTestId('keyboard-octave').nth(0).click();
+  await expect(keys).toHaveCount(8);
+  await expect.poll(async () => (await keys.allInnerTexts()).map((text) => text.trim())).not.toEqual(middle);
+  await modes.getByTestId('modes-view-ladder').click();
+  await expect(modes.getByTestId('ladder-pill')).toHaveCount(22);
+});

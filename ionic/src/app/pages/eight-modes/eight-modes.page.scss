@@ -164,13 +164,20 @@
   margin-top: 12px;
 }
 
+.views {
+  display: flex;
+  gap: 10px;
+  margin: 4px 0 8px;
+}
+
 .timbres {
   display: flex;
   gap: 10px;
   margin-top: 12px;
 }
 
-.timbres__chip {
+.timbres__chip,
+.views__chip {
   flex: 1;
   min-width: 0;
   padding: 10px 4px;

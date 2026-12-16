@@ -46,6 +46,7 @@ import {
 import { TOUR_STOPS, type TourStopKey, nextFirstRun } from '../../logic/modes/eight-modes-first-run';
 import { isonChoices } from '../../logic/modes/ison-drone';
 import { readLadderPitch, readingInTune, readingLabel } from '../../logic/modes/ladder-pitch-mirror';
+import { SCALE_VIEW_OPTIONS, type ScaleView } from '../../logic/modes/mode-keyboard';
 import { LADDER_OCTAVES, modeLadder } from '../../logic/modes/scales';
 import {
   BASE_SHIFT_DEFAULT_MORIA,
@@ -66,6 +67,7 @@ import { VoiceRangeDialogComponent } from '../../voice/voice-range-dialog.compon
 import { ApichimaPlayerComponent } from './apichima-player.component';
 import { IsonCardComponent } from './ison-card.component';
 import type { IsonState } from './ison-selector.component';
+import { ModeKeyboardComponent } from './mode-keyboard.component';
 import { RangeValueTextDirective } from './range-value-text.directive';
 import { ScaleLadderComponent } from './scale-ladder.component';
 import { TourPanelComponent } from './tour-panel.component';
@@ -123,6 +125,7 @@ const TOUR_PANEL_MARGIN_PX = 12;
     ApichimaPlayerComponent,
     IsonCardComponent,
     RangeValueTextDirective,
+    ModeKeyboardComponent,
     ScaleLadderComponent,
     TourPanelComponent,
     VoiceRangeDialogComponent,
@@ -161,6 +164,8 @@ export class EightModesPage implements OnDestroy {
   readonly modes = EIGHT_MODES;
   readonly genera = GENUS_ORDER;
   readonly timbres = TIMBRE_OPTIONS;
+  /** «Σκάλα» or «Πληκτρολόγιο» (ClickUp 869f4tqcn): two views of the same ladder, the same tones. */
+  readonly views = SCALE_VIEW_OPTIONS;
   readonly minShift = BASE_SHIFT_MIN_MORIA;
   readonly maxShift = BASE_SHIFT_MAX_MORIA;
   readonly genusAccent = genusAccent;
@@ -179,6 +184,8 @@ export class EightModesPage implements OnDestroy {
   readonly shifts = signal<Record<string, number>>({});
   readonly globalShift = signal(BASE_SHIFT_DEFAULT_MORIA);
   readonly activeIndex = signal(-1);
+  /** The view of the ladder; the ladder on every opening, never saved. */
+  readonly view = signal<ScaleView>('ladder');
   readonly pickerOpen = signal(false);
   /** The tap that opened the picker; the menu hangs under the field as Material's `DropdownMenu` places it. */
   pickerEvent?: Event;
@@ -558,6 +565,13 @@ export class EightModesPage implements OnDestroy {
     const frequency = this.ladder().frequencies[index];
     if (frequency === undefined) this.tones.stop();
     else this.tones.start(frequency, this.timbre());
+  }
+
+  /** A change of view stops the tone held on the other one. */
+  chooseView(view: ScaleView): void {
+    if (view === this.view()) return;
+    this.silence();
+    this.view.set(view);
   }
 
   /** A screen reader's activation: the tone for a moment; a newer one cuts the older one's release. */

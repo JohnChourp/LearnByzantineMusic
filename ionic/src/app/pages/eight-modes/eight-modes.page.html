@@ -88,6 +88,20 @@
       [class.tour-target]="isTourStop('diagram')"
     >
       <h2 class="lbm-title-medium lesson-card__title">{{ 'eight_modes_scale_card_title' | transloco }}</h2>
+      <div class="views" role="group" [attr.aria-label]="'eight_modes_view_label' | transloco">
+        @for (option of views; track option.view) {
+        <button
+          type="button"
+          class="lbm-label-large lesson-chip views__chip ion-activatable"
+          [attr.data-testid]="'modes-view-' + option.view"
+          [attr.aria-pressed]="option.view === view()"
+          (click)="chooseView(option.view)"
+        >
+          <ion-ripple-effect></ion-ripple-effect>
+          {{ option.label | transloco }}
+        </button>
+        }
+      </div>
       <p class="hint">
         <ion-icon name="md-touch-app" aria-hidden="true"></ion-icon>
         <span class="lbm-body-medium lesson-text">{{ 'eight_modes_scale_card_hint' | transloco }}</span>
@@ -101,6 +115,18 @@
         @if (nowPlaying(); as label) { {{ 'eight_modes_scale_now_playing' | transloco: { args: [label] } }} } @else { {{
         'eight_modes_scale_moria_legend' | transloco }} }
       </p>
+      @if (view() === 'keyboard') {
+      <app-mode-keyboard
+        class="ladder"
+        [labels]="ladder().labels"
+        [intervals]="intervals()"
+        [tonics]="tonics()"
+        [accent]="genus.accent"
+        [activeIndex]="activeIndex()"
+        (active)="touch($event)"
+        (pulse)="pulse($event)"
+      />
+      } @else {
       <app-scale-ladder
         class="ladder"
         [labels]="ladder().labels"
@@ -111,6 +137,7 @@
         (active)="touch($event)"
         (pulse)="pulse($event)"
       />
+      }
     </section>
 
     <section
