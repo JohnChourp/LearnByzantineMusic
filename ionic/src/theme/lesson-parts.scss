@@ -193,6 +193,18 @@ $lesson-ease: cubic-bezier(0.4, 0, 0.2, 1);
   }
 }
 
+// A row of equal chips that share its width: «Σκάλα | Πληκτρολόγιο» and the keyboard's octaves (869f4tqcn).
+.lesson-chip-row {
+  display: flex;
+  gap: 10px;
+
+  > .lesson-chip {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 4px;
+  }
+}
+
 // A row that scrolls sideways, as Compose's `horizontalScroll`.
 .lesson-scroll-row {
   display: flex;

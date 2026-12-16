@@ -1,0 +1,87 @@
+// «Πληκτρολόγιο»: the octave chips, then full-width keys tinted like the ladder's γένος, the μόρια between them.
+
+:host {
+  display: block;
+
+  &.accent-gold {
+    --key-fill: var(--lbm-accent-gold-container);
+    --key-ink: var(--lbm-accent-gold-content);
+  }
+
+  &.accent-purple {
+    --key-fill: var(--lbm-accent-purple-container);
+    --key-ink: var(--lbm-accent-purple-content);
+  }
+
+  &.accent-blue {
+    --key-fill: var(--lbm-accent-blue-container);
+    --key-ink: var(--lbm-accent-blue-content);
+  }
+
+  &.accent-orange {
+    --key-fill: var(--lbm-accent-orange-container);
+    --key-ink: var(--lbm-accent-orange-content);
+  }
+}
+
+.octaves {
+  margin-bottom: 12px;
+}
+
+.keys {
+  position: relative;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+}
+
+// Each key fills its band but for a 2 px seam, so the finger always lands on the key it sees.
+.key {
+  position: absolute;
+  left: 0;
+  margin: 1px 0;
+  padding: 0 0 0 20px;
+  border: 1px solid color-mix(in srgb, var(--key-ink) 25%, transparent);
+  border-radius: 12px;
+  background: var(--lbm-surface);
+  color: var(--lbm-text-primary);
+  font-weight: 600;
+  text-align: left;
+  transition:
+    background-color 0.12s,
+    border-color 0.12s,
+    box-shadow 0.12s;
+  box-sizing: border-box;
+}
+
+.key--tonic {
+  border: 1.5px solid var(--key-ink);
+  background: var(--key-fill);
+  color: var(--key-ink);
+  font-weight: 700;
+}
+
+.key--active {
+  z-index: 1;
+  border: 1.5px solid var(--lbm-brown);
+  background: var(--lbm-brown);
+  box-shadow: 0 4px 10px rgb(0 0 0 / 25%);
+  color: #fff;
+  font-weight: 700;
+}
+
+// The μόρια of an interval, on the seam between its two keys, in the column beside them (not a touch target).
+.gap {
+  display: grid;
+  position: absolute;
+  right: 0;
+  height: 24px;
+  margin-top: -12px;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--key-fill);
+  color: var(--key-ink);
+  font-weight: 700;
+  pointer-events: none;
+}

@@ -180,6 +180,27 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
     expect(tones.close).toHaveBeenCalled();
   });
 
+  it('«Πληκτρολόγιο» plays the same ladder, and a change of view cuts a held tone (869f4tqcn)', async () => {
+    const { page } = await open();
+    expect(page.view()).toBe('ladder');
+    page.touch(4);
+    page.chooseView('keyboard');
+    expect(page.view()).toBe('keyboard');
+    expect(page.activeIndex()).toBe(-1);
+    expect(tones.stop).toHaveBeenCalledTimes(1);
+
+    page.touch(10);
+    expect(tones.start).toHaveBeenLastCalledWith(page.ladder().frequencies[10], 'CLEAN');
+    page.chooseView('keyboard');
+    expect(tones.stop).toHaveBeenCalledTimes(1);
+
+    // The octave chosen on the keyboard outlives a switch to the ladder and back.
+    page.keyboardOctave.set(2);
+    page.chooseView('ladder');
+    page.chooseView('keyboard');
+    expect(page.keyboardOctave()).toBe(2);
+  });
+
   it('a screen reader’s activation pulses the tone for a moment', async () => {
     vi.useFakeTimers();
     try {

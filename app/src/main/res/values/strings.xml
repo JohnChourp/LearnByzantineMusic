@@ -395,6 +395,13 @@
     <string name="eight_modes_tour_mirror_text">Ψάλε και δες σε ποιον φθόγγο είσαι και πόσα μόρια ψηλά ή χαμηλά.</string>
     <string name="eight_modes_scale_card_title">Η κλίμακα</string>
     <string name="eight_modes_scale_card_hint">Κράτα πατημένο έναν φθόγγο για να ακούσεις τον τόνο — σύρε πάνω-κάτω για γλίστρημα.</string>
+    <string name="eight_modes_view_label">Προβολή της κλίμακας</string>
+    <string name="eight_modes_view_ladder">Σκάλα</string>
+    <string name="eight_modes_view_keyboard">Πληκτρολόγιο</string>
+    <string name="eight_modes_keyboard_octave_label">Οκτάβα</string>
+    <string name="eight_modes_keyboard_octave_high">Ψηλά</string>
+    <string name="eight_modes_keyboard_octave_middle">Μεσαία</string>
+    <string name="eight_modes_keyboard_octave_low">Χαμηλά</string>
     <string name="eight_modes_scale_moria_legend">οι αριθμοί δείχνουν τα μόρια κάθε διαστήματος</string>
     <string name="eight_modes_scale_now_playing">Ακούγεται: %1$s</string>
     <string name="eight_modes_genus_legend_title">Γένη</string>

@@ -1,0 +1,62 @@
+@if (window() !== null) {
+  <div class="octaves lesson-chip-row" role="group" [attr.aria-label]="'eight_modes_keyboard_octave_label' | transloco">
+    @for (label of octaveButtons(); track $index; let i = $index) {
+      <button
+        type="button"
+        class="lbm-label-large lesson-chip ion-activatable"
+        data-testid="keyboard-octave"
+        [attr.aria-pressed]="i === octave()"
+        (click)="chooseOctave(i)"
+      >
+        <ion-ripple-effect></ion-ripple-effect>
+        {{ label | transloco }}
+      </button>
+    }
+  </div>
+  <div
+    class="keys"
+    data-testid="keyboard-keys"
+    [style.height.px]="height()"
+    (pointerdown)="down($event)"
+    (pointermove)="move($event)"
+    (pointerup)="up($event)"
+    (pointercancel)="up($event)"
+    (lostpointercapture)="up($event)"
+    (contextmenu)="$event.preventDefault()"
+  >
+    @for (index of indices(); track index; let i = $index) {
+      @let label = labels()[index];
+      @let moria = moriaFromBase()[index];
+      @let band = bands()[i];
+      <button
+        type="button"
+        class="key lbm-title-medium"
+        data-testid="keyboard-key"
+        [class.key--tonic]="tonics().has(index)"
+        [class.key--active]="index === activeIndex()"
+        [style.top.px]="band.top"
+        [style.height.px]="band.height"
+        [style.right.px]="gapColumn"
+        [attr.aria-label]="
+          tonics().has(index)
+            ? ('cd_eight_modes_base_note_pill' | transloco: { args: [label] })
+            : moria !== null
+              ? ('cd_eight_modes_note_pill_moria' | transloco: { args: [label, moria] })
+              : ('cd_eight_modes_note_pill' | transloco: { args: [label] })
+        "
+        (click)="activate($event, index)"
+      >
+        {{ label }}
+      </button>
+    }
+    @for (gap of gaps(); track $index) {
+      <span
+        class="gap lbm-label-medium"
+        aria-hidden="true"
+        [style.top.px]="gap.top"
+        [style.width.px]="gapColumn - 12"
+        >{{ gap.moria }}</span
+      >
+    }
+  </div>
+}
