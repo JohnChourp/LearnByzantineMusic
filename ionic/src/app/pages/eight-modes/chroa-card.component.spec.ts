@@ -8,6 +8,8 @@ import { ChroaCardComponent } from './chroa-card.component';
 describe('ChroaCardComponent (ClickUp 1amndjnu38p)', () => {
   let fixture: ComponentFixture<ChroaCardComponent>;
   let chosen: (ChroaName | null)[];
+  /** What was told to take the focus: the document is shared with other tests, whose open dialogs take it back. */
+  let focused: HTMLElement[];
 
   const chips = (): HTMLButtonElement[] => [...fixture.nativeElement.querySelectorAll('[role="radio"]')];
   const press = (index: number, key: string): void => {
@@ -25,23 +27,25 @@ describe('ChroaCardComponent (ClickUp 1amndjnu38p)', () => {
     fixture.componentRef.setInput('selected', null);
     fixture.componentRef.setInput('summary', { key: 'chroa_summary_none', args: [] });
     chosen = [];
+    focused = [];
+    vi.spyOn(HTMLElement.prototype, 'focus').mockImplementation(function (this: HTMLElement) {
+      focused.push(this);
+    });
     fixture.componentInstance.chosen.subscribe((name) => chosen.push(name));
-    document.body.append(fixture.nativeElement);
     fixture.detectChanges();
   }
 
-  afterEach(() => fixture.nativeElement.remove());
+  afterEach(() => vi.restoreAllMocks());
 
   it('the arrows choose the next chip and focus it at once, before the choice is drawn', () => {
     open(true);
-    chips()[0].focus();
     press(0, 'ArrowRight');
     expect(chosen).toEqual(['ZYGOS']);
-    expect(document.activeElement).toBe(chips()[1]);
+    expect(focused).toEqual([chips()[1]]);
     press(1, 'ArrowLeft');
     press(0, 'ArrowLeft');
     expect(chosen).toEqual(['ZYGOS', null, 'SPATHI']);
-    expect(document.activeElement).toBe(chips()[3]);
+    expect(focused.at(-1)).toBe(chips()[3]);
   });
 
   it('a χρόα that does not fit is disabled, named by its reason, and passed over by the arrows', () => {
@@ -51,7 +55,7 @@ describe('ChroaCardComponent (ClickUp 1amndjnu38p)', () => {
     expect(chips()[3].getAttribute('aria-describedby')).toBe(misfit.id);
     press(2, 'ArrowRight');
     expect(chosen).toEqual([null]);
-    expect(document.activeElement).toBe(chips()[0]);
+    expect(focused).toEqual([chips()[0]]);
   });
 
   it('gives no reason when all three fit', () => {
