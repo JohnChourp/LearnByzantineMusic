@@ -11,6 +11,9 @@ export const KEY_MIN_GAP_PX = 44;
 /** The room above the top key's centre and below the bottom one's: half a key's height. */
 export const KEY_END_PX = 30;
 
+/** The column beside the keys that holds the μόρια: a touch there plays nothing, as no key is drawn under it. */
+export const KEY_GAP_COLUMN_PX = 56;
+
 /** One octave of the ladder: the indices of its top and bottom base, both included. */
 export interface KeyboardOctave {
   readonly from: number;
@@ -53,6 +56,11 @@ export function keyBands(centres: readonly number[]): { top: number; height: num
 }
 
 /** Where each interval's μόρια are written: on the line between its two keys. */
+/** Whether a touch [x] px from the keyboard's left edge, of [width], is on the keys rather than beside them. */
+export function onKeys(x: number, width: number): boolean {
+  return x >= 0 && x <= width - KEY_GAP_COLUMN_PX;
+}
+
 export function gapLabelTops(centres: readonly number[]): number[] {
   return centres.slice(1).map((centre, i) => (centres[i] + centre) / 2);
 }

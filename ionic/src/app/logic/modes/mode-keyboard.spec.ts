@@ -3,6 +3,7 @@ import { modeOf } from '../music/mode';
 import { indexForY, tonicIndices } from './eight-modes';
 import {
   KEY_END_PX,
+  KEY_GAP_COLUMN_PX,
   KEY_MIN_GAP_PX,
   KEY_PX_PER_MORIA,
   defaultOctave,
@@ -11,6 +12,7 @@ import {
   keyCentres,
   keyboardHeight,
   keyboardOctaves,
+  onKeys,
 } from './mode-keyboard';
 import { modeLadder, scaleOf } from './scales';
 
@@ -70,5 +72,12 @@ describe('the «Πληκτρολόγιο» geometry (ClickUp 869f4tqcn)', () => 
       expect(indexForY(band.top + band.height - 1, centres, height)).toBe(i);
     });
     expect(gapLabelTops(centres)).toEqual(bands.slice(1).map((band) => band.top));
+  });
+
+  it('takes a touch on the keys, not in the μόρια column beside them or past either side', () => {
+    expect(onKeys(0, 400)).toBe(true);
+    expect(onKeys(400 - KEY_GAP_COLUMN_PX, 400)).toBe(true);
+    expect(onKeys(400 - KEY_GAP_COLUMN_PX + 1, 400)).toBe(false);
+    expect(onKeys(-1, 400)).toBe(false);
   });
 });

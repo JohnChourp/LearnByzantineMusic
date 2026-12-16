@@ -193,6 +193,12 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
     expect(tones.start).toHaveBeenLastCalledWith(page.ladder().frequencies[10], 'CLEAN');
     page.chooseView('keyboard');
     expect(tones.stop).toHaveBeenCalledTimes(1);
+
+    // The octave chosen on the keyboard outlives a switch to the ladder and back.
+    page.keyboardOctave.set(2);
+    page.chooseView('ladder');
+    page.chooseView('keyboard');
+    expect(page.keyboardOctave()).toBe(2);
   });
 
   it('a screen reader’s activation pulses the tone for a moment', async () => {

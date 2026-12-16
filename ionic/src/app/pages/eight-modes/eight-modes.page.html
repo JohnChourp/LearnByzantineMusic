@@ -88,11 +88,16 @@
       [class.tour-target]="isTourStop('diagram')"
     >
       <h2 class="lbm-title-medium lesson-card__title">{{ 'eight_modes_scale_card_title' | transloco }}</h2>
-      <div class="views" role="group" [attr.aria-label]="'eight_modes_view_label' | transloco">
+      <div
+        class="lesson-chip-row"
+        style="margin: 4px 0 8px"
+        role="group"
+        [attr.aria-label]="'eight_modes_view_label' | transloco"
+      >
         @for (option of views; track option.view) {
         <button
           type="button"
-          class="lbm-label-large lesson-chip views__chip ion-activatable"
+          class="lbm-label-large lesson-chip ion-activatable"
           [attr.data-testid]="'modes-view-' + option.view"
           [attr.aria-pressed]="option.view === view()"
           (click)="chooseView(option.view)"
@@ -118,6 +123,7 @@
       @if (view() === 'keyboard') {
       <app-mode-keyboard
         class="ladder"
+        [(octave)]="keyboardOctave"
         [labels]="ladder().labels"
         [intervals]="intervals()"
         [tonics]="tonics()"

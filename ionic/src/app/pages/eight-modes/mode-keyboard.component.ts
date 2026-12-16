@@ -1,15 +1,17 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
 import { IonRippleEffect } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { type GenusAccent, indexForY, moriaFromNearestBaseBelow } from '../../logic/modes/eight-modes';
 import {
+  KEY_GAP_COLUMN_PX,
   defaultOctave,
   gapLabelTops,
   keyBands,
   keyCentres,
   keyboardHeight,
   keyboardOctaves,
+  onKeys,
 } from '../../logic/modes/mode-keyboard';
 
 /** The octave buttons, top → bottom like the ladder's three octaves. */
@@ -46,8 +48,11 @@ export class ModeKeyboardComponent {
   readonly pulse = output<number>();
 
   readonly octaves = computed(() => keyboardOctaves(this.tonics()));
-  /** The octave chosen here; null until one is, then the middle one. Never saved. */
-  private readonly chosen = signal<number | null>(null);
+  /**
+   * The octave chosen, kept by the page ([(octave)]) so it outlives a switch to the ladder and back; null until one is
+   * chosen, which shows the middle one. Never saved.
+   */
+  readonly chosen = model<number | null>(null, { alias: 'octave' });
   readonly octave = computed(() => {
     const count = this.octaves().length;
     const chosen = this.chosen();
@@ -76,6 +81,7 @@ export class ModeKeyboardComponent {
     const moria = this.intervals().slice(window.from, window.to);
     return gapLabelTops(this.centres()).map((top, i) => ({ top, moria: moria[i] }));
   });
+  readonly gapColumn = KEY_GAP_COLUMN_PX;
   readonly moriaFromBase = computed(() => moriaFromNearestBaseBelow(this.intervals(), this.tonics()));
 
   private pointer: number | null = null;
@@ -116,8 +122,7 @@ export class ModeKeyboardComponent {
 
   private resolve(event: PointerEvent): number {
     const keys = (event.currentTarget as HTMLElement).getBoundingClientRect();
-    const x = event.clientX - keys.left;
-    if (x < 0 || x > keys.width) return -1;
+    if (!onKeys(event.clientX - keys.left, keys.width)) return -1;
     const local = indexForY(event.clientY - keys.top, this.centres(), keys.height);
     return local < 0 ? -1 : (this.indices()[local] ?? -1);
   }

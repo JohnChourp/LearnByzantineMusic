@@ -1,9 +1,9 @@
 @if (window() !== null) {
-  <div class="octaves" role="group" [attr.aria-label]="'eight_modes_keyboard_octave_label' | transloco">
+  <div class="octaves lesson-chip-row" role="group" [attr.aria-label]="'eight_modes_keyboard_octave_label' | transloco">
     @for (label of octaveButtons(); track $index; let i = $index) {
       <button
         type="button"
-        class="lbm-label-large lesson-chip octaves__chip ion-activatable"
+        class="lbm-label-large lesson-chip ion-activatable"
         data-testid="keyboard-octave"
         [attr.aria-pressed]="i === octave()"
         (click)="chooseOctave(i)"
@@ -36,6 +36,7 @@
         [class.key--active]="index === activeIndex()"
         [style.top.px]="band.top"
         [style.height.px]="band.height"
+        [style.right.px]="gapColumn"
         [attr.aria-label]="
           tonics().has(index)
             ? ('cd_eight_modes_base_note_pill' | transloco: { args: [label] })
@@ -49,7 +50,13 @@
       </button>
     }
     @for (gap of gaps(); track $index) {
-      <span class="gap lbm-label-medium" aria-hidden="true" [style.top.px]="gap.top">{{ gap.moria }}</span>
+      <span
+        class="gap lbm-label-medium"
+        aria-hidden="true"
+        [style.top.px]="gap.top"
+        [style.width.px]="gapColumn - 12"
+        >{{ gap.moria }}</span
+      >
     }
   </div>
 }

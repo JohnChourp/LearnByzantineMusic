@@ -186,6 +186,8 @@ export class EightModesPage implements OnDestroy {
   readonly activeIndex = signal(-1);
   /** The view of the ladder; the ladder on every opening, never saved. */
   readonly view = signal<ScaleView>('ladder');
+  /** The keyboard's octave, kept while the page is open so a switch to the ladder and back keeps it; null: the middle. */
+  readonly keyboardOctave = signal<number | null>(null);
   readonly pickerOpen = signal(false);
   /** The tap that opened the picker; the menu hangs under the field as Material's `DropdownMenu` places it. */
   pickerEvent?: Event;

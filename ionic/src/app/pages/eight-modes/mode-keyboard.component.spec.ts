@@ -66,10 +66,12 @@ describe('ModeKeyboardComponent (ClickUp 869f4tqcn)', () => {
     const centres = keyCentres(scale.repeatedIntervals(3).reverse().slice(7, 14));
     at('down', centres[0]);
     at('down', centres[5], 100, 2);
-    at('move', centres[0], 400);
+    at('move', centres[0], 260);
+    at('move', centres[1]);
     at('move', -5);
 
-    expect(reported).toEqual([7, -1]);
+    // 260 px is in the μόρια column of a 300 px keyboard: no key is drawn there.
+    expect(reported).toEqual([7, -1, 8, -1]);
   });
 
   it('another octave silences a held key and plays its own φθόγγοι', () => {
@@ -80,6 +82,18 @@ describe('ModeKeyboardComponent (ClickUp 869f4tqcn)', () => {
     at('down', centres[0]);
 
     expect(reported).toEqual([7, -1, 14]);
+  });
+
+  it('takes its octave from the page and gives the chosen one back, so the page can keep it', () => {
+    const given: (number | null)[] = [];
+    keyboard.chosen.subscribe((octave) => given.push(octave));
+    fixture.componentRef.setInput('octave', 2);
+    fixture.detectChanges();
+    expect(keyboard.octave()).toBe(2);
+
+    keyboard.chooseOctave(0);
+    expect(given).toEqual([0]);
+    expect(keyboard.octave()).toBe(0);
   });
 
   it('a screen reader’s activation pulses the key, a finger’s click does not', () => {

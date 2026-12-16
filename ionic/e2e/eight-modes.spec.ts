@@ -397,4 +397,8 @@ test('«Πληκτρολόγιο»: one octave of big keys, played with the ladd
   await expect.poll(async () => (await keys.allInnerTexts()).map((text) => text.trim())).not.toEqual(middle);
   await modes.getByTestId('modes-view-ladder').click();
   await expect(modes.getByTestId('ladder-pill')).toHaveCount(22);
+
+  // Back to the keyboard: the octave chosen before is still the one shown.
+  await modes.getByTestId('modes-view-keyboard').click();
+  await expect(modes.getByTestId('keyboard-octave').nth(0)).toHaveAttribute('aria-pressed', 'true');
 });
