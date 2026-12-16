@@ -9,14 +9,15 @@ import type { ToneTimbreName } from './tone-voice';
 
 /**
  * [ison] as the background service takes it: «Ίσον σε…»'s choices by pitch, the one held, and the notification's words
- * from [translate]. Null when the ladder does not hold it. The 8 Ήχοι page and the lectern both send this.
+ * from [translate]. Null when the ladder does not hold it. The 8 Ήχοι page and the lectern both send this; the page
+ * passes its own [ladder], which carries its χρόα (ClickUp 1amndjnu38p), so the background keeps the pitch it hears.
  */
 export function backgroundIsonCall(
   ison: IsonRequest,
   timbre: ToneTimbreName,
   translate: (key: string) => string,
+  ladder = modeLadder(ison.mode, ison.baseShiftMoria),
 ): BackgroundIsonRequest | null {
-  const ladder = modeLadder(ison.mode, ison.baseShiftMoria);
   const choices = isonChoices(ison.mode, ladder);
   const held = heldIson(ison);
   if (!choices || !held) return null;

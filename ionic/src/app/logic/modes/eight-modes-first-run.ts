@@ -12,10 +12,11 @@ export function nextFirstRun(voiceTestOffered: boolean, tourShown: boolean, star
   return 'NOTHING';
 }
 
-/** The four places the tour points at, in order, each with its title and text. */
+/** The places the tour points at, in order, each with its title and text; «Χρόα» is the Ionic app's (1amndjnu38p). */
 export const TOUR_STOPS = [
   { key: 'mode', title: 'eight_modes_tour_mode_title', text: 'eight_modes_tour_mode_text' },
   { key: 'diagram', title: 'eight_modes_tour_diagram_title', text: 'eight_modes_tour_diagram_text' },
+  { key: 'chroa', title: 'eight_modes_tour_chroa_title', text: 'eight_modes_tour_chroa_text' },
   { key: 'ison', title: 'eight_modes_tour_ison_title', text: 'eight_modes_tour_ison_text' },
   { key: 'mirror', title: 'eight_modes_tour_mirror_title', text: 'eight_modes_tour_mirror_text' },
 ] as const;

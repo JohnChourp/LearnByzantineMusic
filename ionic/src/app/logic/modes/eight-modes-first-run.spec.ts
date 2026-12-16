@@ -12,7 +12,7 @@ describe('nextFirstRun (native EightModesFirstRun)', () => {
     expect(nextFirstRun(false, false, true)).toBe('NOTHING');
   });
 
-  it('has the native four stops in order', () => {
-    expect(TOUR_STOPS.map((stop) => stop.key)).toEqual(['mode', 'diagram', 'ison', 'mirror']);
+  it('has the native four stops in order, and «Χρόα» after the ladder', () => {
+    expect(TOUR_STOPS.map((stop) => stop.key)).toEqual(['mode', 'diagram', 'chroa', 'ison', 'mirror']);
   });
 });

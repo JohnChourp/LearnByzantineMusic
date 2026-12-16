@@ -61,6 +61,8 @@ class ExportPolicyTest {
         "notifications_permission_asked" to NO,
         // Once per phone, like those: 8 Ήχοι offering «Βρες τη φωνή σου», and its tour (ClickUp 869f5x2dd).
         "voice_range_offered" to NO,
+        // The χρόα shown per mode (1amndjnu38p): a way to look at the scale, kept on the phone only.
+        "eight_modes_chroa_<modeKey>" to NO,
         "eight_modes_tour_shown" to NO,
         // The daily reminder: switching it on is where Android asks for notifications, on that phone.
         "practice_reminder_enabled" to NO,

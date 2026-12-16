@@ -198,14 +198,14 @@ test('the ison, «Ίσον σε…», «Πού είμαι» and the απήχημ
   await expect(play).toHaveText(/Άκου το απήχημα/);
 });
 
-test('the first visit shows the four-stop tour once', async ({ page }) => {
+test('the first visit shows the five-stop tour once, «Χρόα» after the ladder', async ({ page }) => {
   await seed(page, { eight_modes_tour_shown: 'false' });
   await page.goto('/lessons/eight-modes');
   const tour = page.getByTestId('modes-tour');
-  await expect(tour).toContainText('1 / 4');
+  await expect(tour).toContainText('1 / 5');
   await expect(tour).toContainText('Διάλεξε ήχο');
   await expect(page.locator('[data-tour="mode"]')).toHaveClass(/tour-target/);
-  for (const title of ['Πάτα έναν φθόγγο', 'Ισοκράτημα', 'Πού είμαι']) {
+  for (const title of ['Πάτα έναν φθόγγο', 'Χρόα', 'Ισοκράτημα', 'Πού είμαι']) {
     await page.getByTestId('modes-tour-next').click();
     await expect(tour).toContainText(title);
   }
@@ -259,7 +259,7 @@ test('the first visit offers «Βρες τη φωνή σου» before the tour, 
   // «Ακύρωση» ends the offer for good; the tour follows.
   await dismiss.click();
   await expect(dialog).toHaveCount(0);
-  await expect(page.getByTestId('modes-tour')).toContainText('1 / 4');
+  await expect(page.getByTestId('modes-tour')).toContainText('1 / 5');
   await expect.poll(() => stored(page, 'voice_range_offered')).toBe('true');
   expect(await stored(page, 'eight_modes_tour_shown')).toBe('false');
 });
@@ -401,4 +401,42 @@ test('«Πληκτρολόγιο»: one octave of big keys, played with the ladd
   // Back to the keyboard: the octave chosen before is still the one shown.
   await modes.getByTestId('modes-view-keyboard').click();
   await expect(modes.getByTestId('keyboard-octave').nth(0)).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('«Χρόα»: Κλιτόν on Α΄ changes the ladder, is kept for the mode, and «Επαναφορά» clears it (1amndjnu38p)', async ({
+  page,
+}) => {
+  await seed(page, { selected_mode_key: 'first' });
+  await page.goto('/lessons/eight-modes');
+  const modes = page.locator('app-eight-modes');
+  const card = modes.getByTestId('modes-chroa-card');
+  const cells = async (): Promise<string> =>
+    (await modes.locator('app-scale-ladder .cell').allInnerTexts()).map((text) => text.trim()).join(',');
+  await expect(card.getByTestId('modes-chroa-none')).toHaveAttribute('aria-checked', 'true');
+  // Top → bottom, one octave: Πα΄–Νη 12, Νη–Ζω 8, Ζω–Κε 10, Κε–Δι 12, Δι–Γα 12, Γα–Βου 8, Βου–Πα 10.
+  expect(await cells()).toContain('12,8,10,12,12,8,10');
+
+  await card.getByTestId('modes-chroa-KLITON').click();
+  await expect(card.getByTestId('modes-chroa-KLITON')).toHaveAttribute('aria-checked', 'true');
+  await expect(card.getByTestId('modes-chroa-summary')).toHaveText('Κλιτόν στον Δι: Βου +4, Γα +8 μόρια');
+  // Πα 14 Βου 12 Γα 4 Δι, read top → bottom.
+  await expect.poll(cells).toContain('12,8,10,12,4,12,14');
+  await expect(modes.locator('app-scale-ladder .cell--chroa').first()).toBeVisible();
+  await expect(modes.getByTestId('ladder-pill-delta').first()).toHaveText('+8');
+  expect(await stored(page, 'eight_modes_chroa_first')).toBe('KLITON');
+
+  // «Τι είναι;» opens the theory, with a diagram for each χρόα that fits.
+  await card.getByTestId('modes-chroa-info').click();
+  const sheet = page.locator('app-chroa-sheet');
+  await expect(sheet.getByText('Χρόες: Ζυγός, Κλιτόν, Σπάθη')).toBeVisible();
+  await expect(sheet.locator('svg.diagram')).toHaveCount(3);
+  await sheet.getByTestId('modes-chroa-sheet-close').click();
+  await expect(sheet).toHaveCount(0);
+
+  await page.reload();
+  await expect(modes.getByTestId('modes-chroa-KLITON')).toHaveAttribute('aria-checked', 'true');
+  await modes.getByTestId('modes-shift-reset').click();
+  await expect(modes.getByTestId('modes-chroa-none')).toHaveAttribute('aria-checked', 'true');
+  await expect.poll(cells).toContain('12,8,10,12,12,8,10');
+  expect(await stored(page, 'eight_modes_chroa_first')).toBe('');
 });

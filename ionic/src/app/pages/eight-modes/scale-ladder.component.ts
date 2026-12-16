@@ -10,6 +10,15 @@ import {
   segmentHeights,
 } from '../../logic/modes/eight-modes';
 
+/** What the ladder marks of a χρόα: the intervals it changed, its centre's rungs and sign, and each rung's move. */
+export interface LadderChroaMarks {
+  readonly changed: ReadonlySet<number>;
+  readonly centres: ReadonlySet<number>;
+  readonly sign: string;
+  /** μόρια each rung moved, up positive; 0 for one it left. */
+  readonly moved: readonly number[];
+}
+
 /**
  * The interactive ladder of «8 Ήχοι», ported from the native `ModeScaleDiagram` (ClickUp 1amndjntq9b): cells tinted by
  * the γένος whose heights are the μόρια of each interval, dashed lines on the base in every octave, and the φθόγγοι as
@@ -32,6 +41,8 @@ export class ScaleLadderComponent {
   readonly tonics = input.required<ReadonlySet<number>>();
   readonly accent = input.required<GenusAccent>();
   readonly activeIndex = input(-1);
+  /** The χρόα's marks (ClickUp 1amndjnu38p, 04.2), all top → bottom: none without a χρόα. */
+  readonly chroa = input<LadderChroaMarks | null>(null);
 
   readonly active = output<number>();
   readonly pulse = output<number>();
@@ -48,6 +59,10 @@ export class ScaleLadderComponent {
       height: height - 3.2,
       moria: this.intervals()[i],
     })),
+  );
+  /** «+8», «−6»: a rung's move, with a real minus; empty for none. */
+  readonly deltas = computed(() =>
+    (this.chroa()?.moved ?? []).map((moria) => (moria === 0 ? '' : `${moria > 0 ? '+' : '−'}${Math.abs(moria)}`)),
   );
   readonly tonicLines = computed(() => this.centres().filter((_, i) => this.tonics().has(i)));
 

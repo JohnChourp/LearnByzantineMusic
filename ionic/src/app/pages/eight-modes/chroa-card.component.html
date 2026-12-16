@@ -1,0 +1,52 @@
+@let current = selected();
+<div class="head">
+  <h2 class="lbm-title-medium lesson-card__title">{{ 'chroa_card_title' | transloco }}</h2>
+  <button
+    type="button"
+    class="lbm-label-large info ion-activatable"
+    data-testid="modes-chroa-info"
+    (click)="info.emit()"
+  >
+    <ion-ripple-effect></ion-ripple-effect>
+    <ion-icon name="md-info" aria-hidden="true"></ion-icon>
+    {{ 'chroa_info' | transloco }}
+  </button>
+</div>
+<p class="lbm-body-small lesson-text">{{ 'chroa_card_hint' | transloco }}</p>
+<div class="chips" role="radiogroup" [attr.aria-label]="'chroa_group_label' | transloco">
+  <button
+    type="button"
+    role="radio"
+    class="lbm-label-large lesson-chip chip ion-activatable"
+    data-testid="modes-chroa-none"
+    [attr.aria-checked]="current === null"
+    [tabindex]="current === null ? 0 : -1"
+    (click)="chosen.emit(null)"
+    (keydown)="step($event, 0)"
+  >
+    <ion-ripple-effect></ion-ripple-effect>
+    <span class="chip__sign" aria-hidden="true">–</span>
+    {{ 'chroa_none' | transloco }}
+  </button>
+  @for (option of options(); track option.chroa.name; let i = $index) {
+    <button
+      type="button"
+      role="radio"
+      class="lbm-label-large lesson-chip chip ion-activatable"
+      [attr.data-testid]="'modes-chroa-' + option.chroa.name"
+      [attr.aria-checked]="current === option.chroa.name"
+      [tabindex]="current === option.chroa.name ? 0 : -1"
+      [disabled]="!option.fits"
+      (click)="chosen.emit(option.chroa.name)"
+      (keydown)="step($event, i + 1)"
+    >
+      <ion-ripple-effect></ion-ripple-effect>
+      <span class="chip__sign" aria-hidden="true">{{ option.chroa.sign }}</span>
+      {{ option.chroa.label | transloco }}
+    </button>
+  }
+</div>
+@let line = summary();
+<p class="lbm-body-medium summary" data-testid="modes-chroa-summary" aria-live="polite" [class.summary--on]="current">
+  {{ line.key | transloco: { args: line.args } }}
+</p>

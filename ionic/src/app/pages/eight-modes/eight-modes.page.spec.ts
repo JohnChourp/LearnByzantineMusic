@@ -11,6 +11,7 @@ import { TouchTones } from '../../audio/touch-tones';
 import greek from '../../i18n/strings/el.json';
 import { ISON_AT_BASE } from '../../learning/lesson-screens';
 import { choiceAt } from '../../logic/modes/background-ison';
+import { EIGHT_MODES } from '../../logic/modes/eight-modes';
 import { isonBase } from '../../logic/modes/ison-drone';
 import { modeLadder, scaleOf } from '../../logic/modes/scales';
 import { modeOf } from '../../logic/music/mode';
@@ -201,6 +202,83 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
     expect(page.keyboardOctave()).toBe(2);
   });
 
+  describe('«Χρόα» (1amndjnu38p)', () => {
+    const hzOf = (page: EightModesPage, label: string): number =>
+      page.ladder().steps.find((step) => step.phthong.label === label)!.frequencyHz;
+
+    it('Κλιτόν on Α΄ raises Βου 4 and Γα 8, keeps Δι, says so and marks the ladder', async () => {
+      const { page, data } = await open({ [SELECTED_MODE_KEY]: 'first' });
+      expect(page.chroa()).toBeNull();
+      expect(page.chroaMarks()).toBeNull();
+      expect(page.chroaSummary().key).toBe('chroa_summary_none');
+      const di = hzOf(page, 'Δι');
+      const ga = hzOf(page, 'Γα');
+
+      page.chooseChroa('KLITON');
+      await Promise.resolve();
+      expect(data['eight_modes_chroa_first']).toBe('KLITON');
+      expect(page.scale().intervals).toEqual([14, 12, 4, 12, 10, 8, 12]);
+      expect(hzOf(page, 'Δι')).toBeCloseTo(di, 9);
+      expect(1200 * Math.log2(hzOf(page, 'Γα') / ga)).toBeCloseTo(133.33, 1);
+      expect(page.chroaSummary()).toEqual({ key: 'chroa_summary', args: ['Κλιτόν', 'Δι', 'Βου +4, Γα +8'] });
+      const marks = page.chroaMarks()!;
+      const labels = page.ladder().labels;
+      expect([...marks.centres].map((i) => labels[i])).toEqual(['Δι΄', 'Δι', 'Δι,']);
+      expect(marks.moved[labels.indexOf('Γα')]).toBe(8);
+      expect(marks.moved[labels.indexOf('Κε')]).toBe(0);
+      expect(marks.changed.size).toBe(9);
+    });
+
+    it('keeps a χρόα per mode, and «Επαναφορά» clears it with the shift', async () => {
+      const { page, data } = await open({ [SELECTED_MODE_KEY]: 'first', eight_modes_chroa_fourth: 'ZYGOS' });
+      expect(page.chroa()).toBeNull();
+      page.pick(EIGHT_MODES.findIndex((row) => row.mode.key === 'fourth'));
+      expect(page.chroa()?.name).toBe('ZYGOS');
+      page.moveShift(6);
+      page.resetShift();
+      await Promise.resolve();
+      expect(page.chroa()).toBeNull();
+      expect(page.ownShift()).toBe(0);
+      expect(data['eight_modes_chroa_fourth']).toBe('');
+    });
+
+    it('offers Σπάθη disabled on Πλ. Β΄, and reads a stored one there as none', async () => {
+      const { page } = await open({ [SELECTED_MODE_KEY]: 'plagal_second', eight_modes_chroa_plagal_second: 'SPATHI' });
+      expect(page.chroa()).toBeNull();
+      expect(page.chroaOptions().map((option) => option.fits)).toEqual([true, true, false]);
+      expect(page.chroaSummary()).toEqual({ key: 'chroa_not_fitting', args: ['Σπάθη'] });
+    });
+
+    it('a χρόα cuts a held tone, and the ison on a moved φθόγγος sounds its new pitch', async () => {
+      const { page } = await open({ [SELECTED_MODE_KEY]: 'first' });
+      page.touch(3);
+      const ga = page.ladder().stepFor(page.ladder().steps.find((step) => step.phthong.label === 'Γα')!.phthong)!;
+      page.chooseIson(ga.phthong);
+      page.setDrone(true);
+      page.chooseChroa('KLITON');
+      expect(page.activeIndex()).toBe(-1);
+      expect(tones.stop).toHaveBeenCalled();
+      expect(page.isonState()!.held.frequencyHz).toBeCloseTo(hzOf(page, 'Γα'), 9);
+      expect(page.isonState()!.held.frequencyHz).toBeGreaterThan(ga.frequencyHz);
+    });
+
+    it('«Άκου τη διαφορά» plays Δι Γα Βου Πα without the χρόα, then with it', async () => {
+      vi.useFakeTimers();
+      try {
+        const { page } = await open({ [SELECTED_MODE_KEY]: 'first' });
+        page.playChroaDemo('KLITON');
+        await vi.runAllTimersAsync();
+        const played = tones.start.mock.calls.map(([hz]) => hz as number);
+        expect(played.length).toBe(8);
+        expect(played[0]).toBeCloseTo(played[4], 9);
+        expect(played[1]).toBeLessThan(played[5]);
+        expect(tones.stop).toHaveBeenCalled();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+  });
+
   it('a screen reader’s activation pulses the tone for a moment', async () => {
     vi.useFakeTimers();
     try {
@@ -354,7 +432,7 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
     }
   });
 
-  it('offers «Βρες τη φωνή σου» first, then the four-stop tour, each once and marked however it ends', async () => {
+  it('offers «Βρες τη φωνή σου» first, then the five-stop tour, each once and marked however it ends', async () => {
     const { page, data } = await open({ [VOICE_RANGE_OFFERED_KEY]: 'false', [TOUR_SHOWN_KEY]: 'false' });
     expect(page.voiceOffer()).toBe(true);
     expect(page.touring()).toBe(false);
@@ -369,6 +447,8 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
     page.tourNext();
     page.endVoiceOffer();
     expect(page.isTourStop('diagram')).toBe(true);
+    page.tourNext();
+    expect(page.isTourStop('chroa')).toBe(true);
     page.tourNext();
     page.tourNext();
     expect(page.isTourStop('mirror')).toBe(true);

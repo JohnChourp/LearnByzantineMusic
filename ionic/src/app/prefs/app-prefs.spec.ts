@@ -10,7 +10,7 @@ import {
 
 /** The native registry as the app reads it (ClickUp 1amndjntq99); `native-prefs.json` is checked by `prefs:check`. */
 describe('the native preferences registry', () => {
-  it('has the twelve native files and the 36 keys, their names as they are on the phones', () => {
+  it('has the twelve native files and the 37 keys, their names as they are on the phones', () => {
     expect(NATIVE_STORES.map((s) => s.fileName)).toEqual([
       'learn_byzantine_music_settings',
       'learn_byzantine_music_recordings',
@@ -25,7 +25,7 @@ describe('the native preferences registry', () => {
       'learn_byzantine_music_lectern_pages',
       'learn_byzantine_music_device',
     ]);
-    expect(NATIVE_PREF_KEYS).toHaveLength(36);
+    expect(NATIVE_PREF_KEYS).toHaveLength(37);
     expect(NATIVE_PREF_KEYS.find((k) => k.id === 'FontStep')).toEqual({
       id: 'FontStep',
       name: 'app_font_step',
