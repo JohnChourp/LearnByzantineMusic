@@ -8,6 +8,7 @@ import { backgroundIsonCall } from '../audio/background-ison-call';
 import type { BackgroundIsonRequest } from '../audio/native/background-ison';
 import { TouchTones } from '../audio/touch-tones';
 import greek from '../i18n/strings/el.json';
+import { sameIson } from '../logic/lectern/background-sync';
 import { type IsonRequest, heldIson } from '../logic/modes/ison-drone';
 import { modeOf } from '../logic/music/mode';
 import { Phthong } from '../logic/music/phthong';
@@ -245,6 +246,16 @@ describe('LecternIson (native LecternReaderViewModel)', () => {
       expect(background.play).not.toHaveBeenCalled();
       bar.turnedTo(2);
       expect(sent()).toEqual(callOf(ison('varys')));
+    });
+
+    it('keeps a χρόα the 8 Ήχοι page left on the ison, until a page has its own ήχος, without it (1amndjnu38p)', async () => {
+      const left: IsonRequest = { ...ison('first', 0, new Phthong('PA')), chroa: 'ZYGOS' };
+      const { bar } = await open(map([2, 'first']), on, callOf(left));
+      expect(sameIson(bar.sounding(), left)).toBe(true);
+      expect(bar.sounding()?.baseShiftMoria).toBe(0);
+      expect(background.play).not.toHaveBeenCalled();
+      bar.turnedTo(2);
+      expect(sent()).toEqual(callOf(ison('first')));
     });
 
     it('a refused service leaves it to the reader, until the service sounds one after all', async () => {

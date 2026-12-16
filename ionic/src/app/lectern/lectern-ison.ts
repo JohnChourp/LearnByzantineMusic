@@ -22,8 +22,7 @@ import {
 import { encodePages } from '../logic/lectern/pages-codec';
 import { APICHIMA_SPEED_MS, apichimaFrequencies, playableApichima } from '../logic/modes/apichima';
 import { EIGHT_MODES } from '../logic/modes/eight-modes';
-import { type IsonRequest, heldIson } from '../logic/modes/ison-drone';
-import { modeLadder } from '../logic/modes/scales';
+import { type IsonRequest, heldIson, isonLadder } from '../logic/modes/ison-drone';
 import { BASE_SHIFT_DEFAULT_MORIA } from '../logic/music/base-shift';
 import { MODES, type Mode } from '../logic/music/mode';
 import type { Phthong } from '../logic/music/phthong';
@@ -92,7 +91,7 @@ export class LecternIson implements OnDestroy {
   /** Null when a φθόγγος of it is not on the ladder: better silent than a wrong pitch. */
   readonly apichimaTones = computed(() => {
     const sounding = this.sounding();
-    return sounding && apichimaFrequencies(this.apichimaSteps(), modeLadder(sounding.mode, sounding.baseShiftMoria));
+    return sounding && apichimaFrequencies(this.apichimaSteps(), isonLadder(sounding));
   });
 
   /** The open PDF's name for its map; null until it is open. */

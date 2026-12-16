@@ -1,7 +1,13 @@
 // The ladder's look, from the native `ModeScaleDiagram`: γένος-tinted cells beside a 96 px column of pills.
 
 :host {
+  --glide: 0.25s;
+
   display: block;
+
+  @media (prefers-reduced-motion: reduce) {
+    --glide: 0s;
+  }
 
   &.accent-gold {
     --cell-fill: var(--lbm-accent-gold-container);
@@ -45,6 +51,9 @@
   background: var(--cell-fill);
   color: var(--cell-ink);
   font-weight: 700;
+  transition:
+    top var(--glide),
+    height var(--glide);
 }
 
 .line {
@@ -87,6 +96,7 @@
   font-weight: 600;
   line-height: 1;
   transition:
+    top var(--glide),
     transform 0.15s,
     background-color 0.15s,
     border-color 0.15s,
@@ -115,54 +125,5 @@
   background: var(--lbm-brown);
   box-shadow: 0 4px 10px rgb(0 0 0 / 25%);
   color: #fff;
-  font-weight: 700;
-}
-
-// A χρόα (ClickUp 1amndjnu38p, 04.2): the intervals it changed in crimson, its centre ringed with its sign, and each
-// rung it moved with how far; the rungs glide to their new places unless less motion is asked for.
-@media (prefers-reduced-motion: no-preference) {
-  .cell {
-    transition:
-      top 0.25s,
-      height 0.25s;
-  }
-
-  .pill {
-    transition:
-      top 0.25s,
-      transform 0.15s,
-      background-color 0.15s,
-      border-color 0.15s,
-      box-shadow 0.15s;
-  }
-}
-
-.cell--chroa {
-  border: 1.5px solid var(--lbm-accent-crimson-content);
-  background: var(--lbm-accent-crimson-container);
-  color: var(--lbm-accent-crimson-content);
-}
-
-.pill--centre {
-  box-shadow: 0 0 0 2.5px var(--lbm-accent-gold-content);
-}
-
-.pill__sign,
-.pill__delta {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 0.78em;
-}
-
-.pill__sign {
-  left: 4px;
-  font-family: 'Noto Sans Byzantine Music', sans-serif;
-  font-size: 1.7em;
-}
-
-.pill__delta {
-  right: 6px;
-  color: var(--lbm-accent-crimson-content);
   font-weight: 700;
 }

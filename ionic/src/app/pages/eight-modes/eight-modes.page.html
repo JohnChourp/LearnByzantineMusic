@@ -379,10 +379,10 @@
     [initialBreakpoint]="0.92"
     [breakpoints]="[0, 0.92]"
     [handle]="false"
-    (didDismiss)="chroaSheetOpen.set(false)"
+    (willDismiss)="closeChroaSheet()"
   >
     <ng-template>
-      <app-chroa-sheet [plain]="plainScale()" (listen)="playChroaDemo($event)" (closed)="chroaSheetOpen.set(false)" />
+      <app-chroa-sheet [plain]="plainScale()" (listen)="playChroaDemo($event)" (closed)="closeChroaSheet()" />
     </ng-template>
   </ion-modal>
   <ion-modal

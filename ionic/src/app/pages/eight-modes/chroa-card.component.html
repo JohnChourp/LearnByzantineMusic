@@ -37,6 +37,7 @@
       [attr.aria-checked]="current === option.chroa.name"
       [tabindex]="current === option.chroa.name ? 0 : -1"
       [disabled]="!option.fits"
+      [attr.aria-describedby]="option.fits ? null : 'chroa-misfit-' + option.chroa.name"
       (click)="chosen.emit(option.chroa.name)"
       (keydown)="step($event, i + 1)"
     >
@@ -50,3 +51,10 @@
 <p class="lbm-body-medium summary" data-testid="modes-chroa-summary" aria-live="polite" [class.summary--on]="current">
   {{ line.key | transloco: { args: line.args } }}
 </p>
+@for (option of options(); track option.chroa.name) {
+  @if (!option.fits) {
+    <p class="lbm-body-small lesson-text" data-testid="modes-chroa-misfit" [id]="'chroa-misfit-' + option.chroa.name">
+      {{ 'chroa_not_fitting' | transloco: { args: [option.chroa.label | transloco] } }}
+    </p>
+  }
+}

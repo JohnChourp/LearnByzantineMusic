@@ -1,0 +1,30 @@
+// A χρόα (ClickUp 1amndjnu38p, 04.2): the intervals it changed in crimson, its centre ringed with its sign, and each
+// rung it moved with how far; the rungs glide to their new places unless less motion is asked for (--glide).
+.cell--chroa {
+  --cell-fill: var(--lbm-accent-crimson-container);
+  --cell-ink: var(--lbm-accent-crimson-content);
+
+  border-color: var(--cell-ink);
+}
+
+// Ringed inside and drawn over the pill under it, which 4 μόρια away lies on its edge.
+.pill--centre {
+  z-index: 1;
+  box-shadow: inset 0 0 0 2px var(--lbm-accent-gold-content);
+}
+
+.pill__sign,
+.pill__delta {
+  position: absolute;
+  top: 50%;
+  left: 4px;
+  transform: translateY(-50%);
+  font-size: 1.7em;
+}
+
+.pill__delta {
+  right: 6px;
+  left: auto;
+  color: var(--lbm-accent-crimson-content);
+  font-size: 0.78em;
+}

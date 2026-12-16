@@ -2,7 +2,8 @@ import type { Mode, ModeName } from '../music/mode';
 import type { LadderStep, ModeLadder } from '../music/mode-ladder';
 import { PHTHONG_NAMES, Phthong, type PhthongName } from '../music/phthong';
 
-import { modeLadder } from './scales';
+import { type ChroaName, applyChroa, chroaByName, chroaLadder } from './chroai';
+import { modeLadder, scaleOf } from './scales';
 
 /**
  * The ison of each ήχος, ported from the native `modes/IsonDrone` (ClickUp 1amndjntq97): the base it is
@@ -91,16 +92,26 @@ export function isonChoices(mode: Mode, ladder: ModeLadder): IsonChoices | null 
   return { base, dominants, others };
 }
 
-/** What the ison should hold: a mode, its shift, and the chosen φθόγγος (null: the base). */
+/**
+ * What the ison should hold: a mode, its shift, the chosen φθόγγος (null: the base), and the χρόα on its ladder, which
+ * only the 8 Ήχοι page sets (ClickUp 1amndjnu38p).
+ */
 export interface IsonRequest {
   readonly mode: Mode;
   readonly baseShiftMoria: number;
   readonly choice?: Phthong | null;
+  readonly chroa?: ChroaName | null;
 }
 
-/** The rung the ison sounds at on the mode's ladder, or null when the choice is not on it. */
+/** The ladder [request] sounds on: its mode's, with its χρόα if it has one that fits. */
+export function isonLadder(request: IsonRequest): ModeLadder {
+  const applied = request.chroa ? applyChroa(scaleOf(request.mode), chroaByName(request.chroa)) : null;
+  return applied ? chroaLadder(applied, request.baseShiftMoria) : modeLadder(request.mode, request.baseShiftMoria);
+}
+
+/** The rung the ison sounds at on its ladder, or null when the choice is not on it. */
 export function heldIson(request: IsonRequest): LadderStep | null {
-  return modeLadder(request.mode, request.baseShiftMoria).stepFor(request.choice ?? isonBase(request.mode));
+  return isonLadder(request).stepFor(request.choice ?? isonBase(request.mode));
 }
 
 /** Index of [basePhthong] in the diagram's labels, top to bottom; -1 when absent. */

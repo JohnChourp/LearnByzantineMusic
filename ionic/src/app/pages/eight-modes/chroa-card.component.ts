@@ -19,8 +19,8 @@ export interface ChroaSummary {
 /**
  * «Χρόα» (ClickUp 1amndjnu38p, 04.1), right under the ladder so its change shows at once: «Καμία», Ζυγός, Κλιτόν and
  * Σπάθη as one radio group, each with its sign from the app's font; a line saying what moved, which a screen reader
- * hears as it changes; and «Τι είναι;» for the theory sheet. A χρόα that does not fit the scale is disabled, and its
- * line says why. The page owns the choice.
+ * hears as it changes; and «Τι είναι;» for the theory sheet. A χρόα that does not fit the scale is disabled, with the
+ * reason on a line of its own. The page owns the choice.
  */
 @Component({
   selector: 'app-chroa-card',
@@ -51,7 +51,8 @@ export class ChroaCardComponent {
     const current = names.indexOf(from === 0 ? null : this.options()[from - 1].chroa.name);
     const next = names[(current + delta + names.length) % names.length];
     this.chosen.emit(next);
-    const host = (event.currentTarget as HTMLElement).parentElement;
-    queueMicrotask(() => host?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus());
+    // By its place, not by what is checked: the new choice is drawn only later.
+    const chips = (event.currentTarget as HTMLElement).parentElement?.querySelectorAll<HTMLElement>('[role="radio"]');
+    chips?.[next === null ? 0 : this.options().findIndex((o) => o.chroa.name === next) + 1]?.focus();
   }
 }

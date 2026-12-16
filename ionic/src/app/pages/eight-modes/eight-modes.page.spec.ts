@@ -246,7 +246,7 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
       const { page } = await open({ [SELECTED_MODE_KEY]: 'plagal_second', eight_modes_chroa_plagal_second: 'SPATHI' });
       expect(page.chroa()).toBeNull();
       expect(page.chroaOptions().map((option) => option.fits)).toEqual([true, true, false]);
-      expect(page.chroaSummary()).toEqual({ key: 'chroa_not_fitting', args: ['Σπάθη'] });
+      expect(page.chroaSummary().key).toBe('chroa_summary_none');
     });
 
     it('a χρόα cuts a held tone, and the ison on a moved φθόγγος sounds its new pitch', async () => {
@@ -273,6 +273,15 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
         expect(played[0]).toBeCloseTo(played[4], 9);
         expect(played[1]).toBeLessThan(played[5]);
         expect(tones.stop).toHaveBeenCalled();
+
+        // Closing the sheet cuts it.
+        tones.start.mockClear();
+        page.chroaSheetOpen.set(true);
+        page.playChroaDemo('KLITON');
+        page.closeChroaSheet();
+        await vi.runAllTimersAsync();
+        expect(page.chroaSheetOpen()).toBe(false);
+        expect(tones.start).toHaveBeenCalledTimes(1);
       } finally {
         vi.useRealTimers();
       }

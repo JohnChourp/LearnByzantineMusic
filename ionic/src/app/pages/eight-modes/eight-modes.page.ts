@@ -281,7 +281,7 @@ export class EightModesPage implements OnDestroy {
     CHROAI.map((chroa) => ({ chroa, fits: chroaFits(this.plainScale(), chroa) })),
   );
 
-  /** «Κλιτόν στον Δι: Βου +4, Γα +8 μόρια», or what does not fit, or no χρόα. */
+  /** «Κλιτόν στον Δι: Βου +4, Γα +8 μόρια», or no χρόα. */
   readonly chroaSummary = computed((): ChroaSummary => {
     this.language();
     const chroa = this.chroa();
@@ -290,10 +290,7 @@ export class EightModesPage implements OnDestroy {
       const centre = PHTHONG_DISPLAY[chroa.centre].displayName;
       return { key: 'chroa_summary', args: [name, centre, chroaMovesText(this.plainScale(), chroa) ?? ''] };
     }
-    const misfit = this.chroaOptions().find((option) => !option.fits);
-    return misfit
-      ? { key: 'chroa_not_fitting', args: [this.transloco.translate<string>(misfit.chroa.label)] }
-      : { key: 'chroa_summary_none', args: [] };
+    return { key: 'chroa_summary_none', args: [] };
   });
 
   /** What the ladder marks of the χρόα: the rungs and intervals that differ from the mode's own ladder. */
@@ -338,9 +335,9 @@ export class EightModesPage implements OnDestroy {
       mode: this.row().mode,
       baseShiftMoria: combinedBaseShift(this.ownShift(), this.globalShift()),
       choice: this.isonChoice(),
+      chroa: this.chroa()?.name ?? null,
     };
-    // The page's own ladder, with its χρόα: the background keeps the pitch the page sounds.
-    return backgroundIsonCall(ison, this.timbre(), (key) => this.transloco.translate<string>(key), this.ladder());
+    return backgroundIsonCall(ison, this.timbre(), (key) => this.transloco.translate<string>(key));
   });
 
   /** «Πού είμαι»: the heard pitch read against the same ladder the diagram and the ison use. */
@@ -660,6 +657,12 @@ export class EightModesPage implements OnDestroy {
     step(0);
   }
 
+  /** The sheet closes, by its button or a swipe: its «Άκου τη διαφορά» does not play on over the page. */
+  closeChroaSheet(): void {
+    this.stopChroaDemo();
+    this.chroaSheetOpen.set(false);
+  }
+
   private stopChroaDemo(): void {
     if (this.chroaDemoTimer === undefined) return;
     clearTimeout(this.chroaDemoTimer);
@@ -710,8 +713,7 @@ export class EightModesPage implements OnDestroy {
   }
 
   private leave(): void {
-    this.stopChroaDemo();
-    this.chroaSheetOpen.set(false);
+    this.closeChroaSheet();
     clearTimeout(this.pulseTimer);
     this.stopApichima();
     this.activeIndex.set(-1);

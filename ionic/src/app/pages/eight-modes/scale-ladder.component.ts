@@ -32,7 +32,7 @@ export interface LadderChroaMarks {
   imports: [TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './scale-ladder.component.html',
-  styleUrl: './scale-ladder.component.scss',
+  styleUrls: ['./scale-ladder.component.scss', './scale-ladder-chroa.scss'],
   host: { '[class]': "'accent-' + accent()" },
 })
 export class ScaleLadderComponent {
