@@ -3,6 +3,7 @@ package com.johnchourp.learnbyzantinemusic.app
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.TimePickerDialog
+import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
 import android.content.res.Configuration
@@ -32,6 +33,9 @@ import java.util.Locale
  */
 @CapacitorPlugin(name = "PracticeReminder")
 class PracticeReminderPlugin : Plugin() {
+
+    /** Closes the clock dialog of [pickTime] that is open, answering its call; null when none is. */
+    private var closePicker: (() -> Unit)? = null
 
     /** Creates the channel, or renames it in the app's language; Android keeps whatever else the user set on it. */
     @PluginMethod
@@ -79,24 +83,42 @@ class PracticeReminderPlugin : Plugin() {
             return
         }
         activity.runOnUiThread {
-            val language = Configuration().apply { setLocale(Locale.forLanguageTag(RecorderAndroid.languageCode(activity))) }
-            // The native app's theme (`Theme.LearnByzantineMusic`): the activity's AppCompat theme lacks what the
-            // platform's clock needs, and the dialog crashed with it.
-            val themed = ContextThemeWrapper(activity, android.R.style.Theme_Material_Light_NoActionBar).apply {
-                applyOverrideConfiguration(language)
+            closePicker?.invoke()
+            val dark = appThemeIsDark()
+            val language = Configuration().apply {
+                setLocale(Locale.forLanguageTag(RecorderAndroid.languageCode(activity)))
+                // The native `BaseActivity` sets the night flag from the app's own theme, not the device's.
+                uiMode = if (dark) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
             }
+            // The native app's theme (`Theme.LearnByzantineMusic`, its `values-night` when the app is dark): the
+            // activity's AppCompat theme lacks what the platform's clock needs, and the dialog crashed with it.
+            val theme =
+                if (dark) android.R.style.Theme_Material_NoActionBar else android.R.style.Theme_Material_Light_NoActionBar
+            val themed = ContextThemeWrapper(activity, theme).apply { applyOverrideConfiguration(language) }
             var answered = false
+            fun answer(result: JSObject) {
+                if (answered) return
+                answered = true
+                call.resolve(result)
+            }
             val dialog = TimePickerDialog(
                 themed,
                 { _, pickedHour, pickedMinute ->
-                    answered = true
-                    call.resolve(JSObject().put("picked", true).put("hour", pickedHour).put("minute", pickedMinute))
+                    answer(JSObject().put("picked", true).put("hour", pickedHour).put("minute", pickedMinute))
                 },
                 hour,
                 minute,
                 DateFormat.is24HourFormat(activity),
             )
-            dialog.setOnDismissListener { if (!answered) call.resolve(JSObject().put("picked", false)) }
+            dialog.setOnDismissListener {
+                closePicker = null
+                answer(JSObject().put("picked", false))
+            }
+            // A window that goes with its activity calls no dismiss listener: the call is answered here instead.
+            closePicker = {
+                answer(JSObject().put("picked", false))
+                dialog.dismiss()
+            }
             dialog.show()
             // «Άκυρο / OK» as written, as on the native dialog: the wrapper keeps the activity's AppCompat attributes,
             // which put the buttons in capitals («ΆΚΥΡΟ»), seen on the phone 2026-12-17.
@@ -105,6 +127,25 @@ class PracticeReminderPlugin : Plugin() {
             }
         }
     }
+
+    override fun handleOnDestroy() {
+        closePicker?.invoke()
+        closePicker = null
+        super.handleOnDestroy()
+    }
+
+    /**
+     * The app's own theme is dark (`app-theme.ts`: `app_theme_mode`, dark or high contrast, as the native
+     * `AppThemeMode.isDark`). `system`, stored by native v1.16.0–v1.17.3 and not yet replaced, is the device's.
+     */
+    private fun appThemeIsDark(): Boolean =
+        when (context.getSharedPreferences(SETTINGS_PREFS, Context.MODE_PRIVATE).getString(KEY_THEME_MODE, null)) {
+            "dark", "high_contrast" -> true
+            "system" ->
+                (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                    Configuration.UI_MODE_NIGHT_YES
+            else -> false
+        }
 
     @PluginMethod
     fun timeFormat(call: PluginCall) {
@@ -117,5 +158,9 @@ class PracticeReminderPlugin : Plugin() {
          * the channel, and whatever the user set on it, stays the same. Stored for good by the system: never rename it.
          */
         const val CHANNEL_ID = "practice_reminder"
+
+        /** The settings file (`app-prefs.ts` SETTINGS_GROUP) and its theme key (`app-theme.ts` THEME_MODE_KEY). */
+        private const val SETTINGS_PREFS = "CapacitorStorage"
+        private const val KEY_THEME_MODE = "app_theme_mode"
     }
 }
