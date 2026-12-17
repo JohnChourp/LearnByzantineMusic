@@ -112,7 +112,10 @@ public class RecordingDecoderPlugin: CAPPlugin, CAPBridgedPlugin {
     private static func withAccess<T>(to source: URL, rootUri: String?, _ body: (URL) throws -> T) throws -> T {
         guard let rootUri, let access = FolderBookmarks.open(uri: rootUri) else { return try body(source) }
         defer { access.release() }
-        guard RecordingFileOps.contains(root: access.url, source) else { throw DecodeError.notReadable }
+        // A folder deleted in Files counts as no folder (ClickUp 1amndjnvy94).
+        guard !NotesSnapshots.isInTrash(access.url), RecordingFileOps.contains(root: access.url, source) else {
+            throw DecodeError.notReadable
+        }
         return try body(source)
     }
 

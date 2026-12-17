@@ -22,7 +22,7 @@ public class RecordingFilesPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func scan(_ call: CAPPluginCall) {
         guard let rootUri = call.getString("rootUri") else { return reject(call) }
         worker.async {
-            guard let access = FolderBookmarks.open(uri: rootUri) else {
+            guard let access = FolderBookmarks.openRecordings(uri: rootUri) else {
                 call.resolve(["readable": false, "rootDocUri": rootUri, "rootName": NSNull(), "entries": [], "errors": 1])
                 return
             }
@@ -123,7 +123,7 @@ public class RecordingFilesPlugin: CAPPlugin, CAPBridgedPlugin {
     ) {
         guard let rootUri = call.getString("rootUri") else { return reject(call) }
         (queue ?? worker).async {
-            guard let access = FolderBookmarks.open(uri: rootUri) else {
+            guard let access = FolderBookmarks.openRecordings(uri: rootUri) else {
                 call.reject("The recordings folder cannot be opened", "FOLDER_UNAVAILABLE")
                 return
             }

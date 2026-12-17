@@ -241,6 +241,23 @@ describe('RecordingsPage', () => {
     rig.page.ngOnDestroy();
   });
 
+  it('shows no «my recordings» while the stored folder is not usable, as natively, and lists them again once it is', async () => {
+    const rig = setUp();
+    rig.recordings.recent.mockResolvedValue([OWNED] as never[]);
+    // A folder deleted in Files keeps its uri, but the iPhone says it is not usable (ClickUp 1amndjnvy94).
+    rig.plugin.folderStatus.mockResolvedValue({ uri: 'content://tree/root', usable: false });
+    rig.plugin.pickFolder.mockResolvedValueOnce({ cancelled: true, usable: false });
+    await opened(rig, state('IDLE'));
+    TestBed.tick();
+    await vi.waitFor(() => expect(rig.page.recentLoading()).toBe(0));
+    expect(rig.page.recent()).toEqual([]);
+    rig.plugin.folderStatus.mockResolvedValue({ uri: 'content://tree/root', usable: true });
+    // A save is where a folder turns out back: the folder line, and the list with it, follow it.
+    rig.emit(state('IDLE'));
+    await vi.waitFor(() => expect(rig.page.recent()).toEqual([OWNED]));
+    rig.page.ngOnDestroy();
+  });
+
   it('does not open the picker by itself when the folder is ready', async () => {
     const rig = setUp();
     await opened(rig, state('IDLE'));
