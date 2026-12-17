@@ -246,7 +246,11 @@ export class RecordingsPage implements OnInit, OnDestroy {
   private async refreshFolder(): Promise<void> {
     const uri = await this.recordings.folderUri();
     const info = uri === null ? { usable: false } : await this.recordings.plugin.folderStatus();
+    const wasUnusable = this.folderInfo()?.usable === false;
     this.folderInfo.set(info);
+    // No usable folder, no «my recordings», as natively (`clearRootFolder`): a folder deleted in Files keeps its uri.
+    if (!info.usable) this.clearRecent();
+    else if (wasUnusable) void this.loadRecent();
     // Under a save's outcome, not in its place: only what the user does next replaces that line.
     this.pageStatus.set({ key: info.usable ? 'recordings_ready' : 'recordings_select_folder_first', args: [] });
   }
@@ -263,10 +267,16 @@ export class RecordingsPage implements OnInit, OnDestroy {
     this.recentLoading.update((count) => count + 1);
     try {
       const entries = await this.recordings.recent();
-      if (serial === this.recentSerial) this.recent.set(entries);
+      if (serial === this.recentSerial) this.recent.set(this.folderInfo()?.usable === false ? [] : entries);
     } finally {
       this.recentLoading.update((count) => count - 1);
     }
+  }
+
+  /** Empties «my recordings»; a read still on its way is not shown either. */
+  private clearRecent(): void {
+    this.recentSerial += 1;
+    this.recent.set([]);
   }
 
   text(status: StatusText): string {
