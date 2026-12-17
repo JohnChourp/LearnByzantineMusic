@@ -19,11 +19,12 @@ tmp="$(cd "$tmp" && pwd -P)" || exit 1
 # δύο αρχεία της έκδοσης όπως ήταν, στο $tmp/<όνομα>.gradle-before και $tmp/<όνομα>.app-before.
 fresh_root() {
     local root="$tmp/$1"
-    mkdir -p "$root/scripts" "$root/app/src/main" "$root/ionic/scripts" "$root/$(dirname "$PALETTE")" \
+    mkdir -p "$root/scripts" "$root/app/src/main/assets/fonts" "$root/ionic/scripts" "$root/$(dirname "$PALETTE")" \
         "$root/$(dirname "$NATIVE_APP")"
     cp "$REPO/scripts/bump-version.sh" "$root/scripts/"
     cp "$REPO/app/build.gradle.kts" "$root/app/"
     cp -R "$REPO/app/src/main/res" "$root/app/src/main/"
+    cp "$REPO/app/src/main/assets/fonts/OFL.txt" "$root/app/src/main/assets/fonts/"
     cp "$REPO/$PALETTE" "$root/$PALETTE"
     cp "$REPO/ionic/scripts/native-theme.mjs" "$root/ionic/scripts/"
     cp "$REPO/$NATIVE_APP" "$root/$NATIVE_APP"
