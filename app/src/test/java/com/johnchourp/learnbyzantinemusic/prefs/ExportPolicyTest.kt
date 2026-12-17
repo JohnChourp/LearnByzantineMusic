@@ -67,6 +67,8 @@ class ExportPolicyTest {
         "<analysisContext>|chroa" to NO,
         // The χρόα of the Melody Trainer (1amndjnu39n): kept on the phone only, as the χρόα of each mode.
         "trainer_chroa" to NO,
+        // The scores of the χρόα exercise of «Μάντεψε τον ήχο» (1amndjnu39p): kept on the phone only.
+        "ear_trainer_chroa_scores" to NO,
         "eight_modes_tour_shown" to NO,
         // The daily reminder: switching it on is where Android asks for notifications, on that phone.
         "practice_reminder_enabled" to NO,

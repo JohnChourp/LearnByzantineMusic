@@ -1494,6 +1494,13 @@
     <string name="ear_trainer_scores_title">Your scores</string>
     <string name="ear_trainer_score">%1$s: %2$d right of %3$d</string>
     <string name="ear_trainer_score_none">%1$s: no answers yet</string>
+    <string name="ear_trainer_exercise_title">What you guess</string>
+    <string name="ear_trainer_exercise_mode">The mode</string>
+    <string name="ear_trainer_exercise_chroa">The chroa</string>
+    <string name="ear_trainer_chroa_question_title">Which chroa do you hear?</string>
+    <string name="ear_trainer_chroa_question_hint">Over the ison on Pa you hear the First Mode, from Pa up to Ke and back. Does it have Zygos, Kliton, Spathi or no chroa?</string>
+    <string name="ear_trainer_chroa_listen_first">Listen first, then choose a chroa.</string>
+    <string name="ear_trainer_chroa_moves">Moves, in moria: %1$s</string>
     <!-- Live voice mirror (E1) -->
     <string name="eight_modes_mirror_card_title">Where am I</string>
     <string name="eight_modes_mirror_hint">Turn the microphone on and chant: it tells you which phthong you are on, and how many moria away.</string>

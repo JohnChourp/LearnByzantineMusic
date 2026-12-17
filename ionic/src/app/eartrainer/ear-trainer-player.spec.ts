@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { AudioPocEngine } from '../audio/audio-poc-engine';
 import { PHRASE_LAST_NOTE_MILLIS, PHRASE_NOTE_MILLIS, phraseIson, phraseRungs } from '../logic/eartrainer/ear-trainer';
+import { chroaPhraseIson, chroaPhraseRungs } from '../logic/eartrainer/ear-trainer-chroa';
 import { modeOf } from '../logic/music/mode';
 
 import { EarTrainerPlayer, ISON_LEAD_MILLIS, PHRASE_ISON_VOICE, PHRASE_VOICE } from './ear-trainer-player';
@@ -135,5 +136,29 @@ describe('EarTrainerPlayer (native EarTrainerActivity.play)', () => {
     await player.play(modeOf('first'), true, () => ended++);
     expect(ended).toBe(1);
     expect(engine.calls.some((call) => call.includes(' start '))).toBe(false);
+  });
+
+  it('plays the χρόα phrase over the ison of Πα, as the χρόα puts them (1amndjnu39p)', async () => {
+    let ended = 0;
+    await player.playChroa('ZYGOS', () => ended++);
+    await vi.advanceTimersByTimeAsync(20_000);
+    let at = ISON_LEAD_MILLIS;
+    const rungs = chroaPhraseRungs('ZYGOS');
+    const phrase = rungs.map((rung, index) => {
+      const call =
+        index === 0
+          ? `${at} start ${PHRASE_VOICE} ${rung.frequencyHz.toFixed(2)} SOFT`
+          : `${at} retune ${PHRASE_VOICE} ${rung.frequencyHz.toFixed(2)}`;
+      at += index === rungs.length - 1 ? PHRASE_LAST_NOTE_MILLIS : PHRASE_NOTE_MILLIS;
+      return call;
+    });
+    expect(at).toBe(ISON_LEAD_MILLIS + 8 * PHRASE_NOTE_MILLIS + PHRASE_LAST_NOTE_MILLIS);
+    expect(after(2)).toEqual([
+      `0 start ${PHRASE_ISON_VOICE} ${chroaPhraseIson('ZYGOS').frequencyHz.toFixed(2)} SOFT`,
+      ...phrase,
+      `${at} stop ${PHRASE_VOICE}`,
+      `${at} stop ${PHRASE_ISON_VOICE}`,
+    ]);
+    expect(ended).toBe(1);
   });
 });

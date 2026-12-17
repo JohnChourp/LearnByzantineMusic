@@ -3,7 +3,9 @@ import { Injectable, NgZone, inject } from '@angular/core';
 import { AudioPocEngine } from '../audio/audio-poc-engine';
 import type { ToneTimbreName } from '../audio/tone-voice';
 import { PHRASE_LAST_NOTE_MILLIS, PHRASE_NOTE_MILLIS, phraseIson, phraseRungs } from '../logic/eartrainer/ear-trainer';
+import { type ChroaAnswer, chroaPhraseIson, chroaPhraseRungs } from '../logic/eartrainer/ear-trainer-chroa';
 import type { Mode } from '../logic/music/mode';
+import type { LadderStep } from '../logic/music/mode-ladder';
 
 /** The phrase and its ison: two voices of their own in the worklet. */
 export const PHRASE_VOICE = 'ear-trainer-phrase';
@@ -29,7 +31,19 @@ export class EarTrainerPlayer {
   private timers: ReturnType<typeof setTimeout>[] = [];
 
   /** Plays [mode]'s phrase; [onEnd] once it ends by itself, or at once if there is no audio. */
-  async play(mode: Mode, withIson: boolean, onEnd: () => void): Promise<void> {
+  play(mode: Mode, withIson: boolean, onEnd: () => void): Promise<void> {
+    return this.playRungs(withIson ? phraseIson(mode) : null, phraseRungs(mode), onEnd);
+  }
+
+  /**
+   * Plays the phrase of «Ποια χρόα ακούς;» with [answer]'s χρόα, always over its ison (ClickUp 1amndjnu39p); [onEnd] as
+   * [play].
+   */
+  playChroa(answer: ChroaAnswer, onEnd: () => void): Promise<void> {
+    return this.playRungs(chroaPhraseIson(answer), chroaPhraseRungs(answer), onEnd);
+  }
+
+  private async playRungs(isonRung: LadderStep | null, rungs: readonly LadderStep[], onEnd: () => void): Promise<void> {
     this.stop();
     const token = this.session;
     try {
@@ -41,12 +55,11 @@ export class EarTrainerPlayer {
     if (token !== this.session) return;
     const cues: { at: number; action: () => void }[] = [];
     let at = 0;
-    if (withIson) {
-      const ison = phraseIson(mode).frequencyHz;
+    if (isonRung !== null) {
+      const ison = isonRung.frequencyHz;
       cues.push({ at, action: () => this.engine.startTone(PHRASE_ISON_VOICE, ison, TIMBRE) });
       at = ISON_LEAD_MILLIS;
     }
-    const rungs = phraseRungs(mode);
     rungs.forEach((rung, index) => {
       const hz = rung.frequencyHz;
       cues.push({

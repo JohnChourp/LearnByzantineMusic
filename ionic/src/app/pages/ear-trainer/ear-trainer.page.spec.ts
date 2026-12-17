@@ -7,13 +7,18 @@ import { firstValueFrom } from 'rxjs';
 import { BackgroundIson } from '../../audio/background-ison';
 import type { BackgroundIsonRequest } from '../../audio/native/background-ison';
 import { EarTrainerPlayer } from '../../eartrainer/ear-trainer-player';
-import { EAR_TRAINER_LEVEL_KEY, EAR_TRAINER_SCORES_KEY, EarTrainerPrefs } from '../../eartrainer/ear-trainer-prefs';
+import {
+  EAR_TRAINER_CHROA_SCORES_KEY,
+  EAR_TRAINER_LEVEL_KEY,
+  EAR_TRAINER_SCORES_KEY,
+  EarTrainerPrefs,
+} from '../../eartrainer/ear-trainer-prefs';
 import { provideAppTransloco } from '../../i18n/transloco';
 import { modeOf } from '../../logic/music/mode';
 import type { KeyValueStore } from '../../settings/app-language';
 import { MATERIAL_ICONS } from '../../theme/material-icons';
 
-import { EarTrainerPage, modeFacts } from './ear-trainer.page';
+import { EarTrainerPage, chroaMovesText, modeFacts } from './ear-trainer.page';
 
 function memoryStore(initial: Record<string, string>): KeyValueStore & { data: Record<string, string> } {
   const data = { ...initial };
@@ -33,6 +38,7 @@ describe('EarTrainerPage (native EarTrainerActivity, EarTrainerScreen)', () => {
   let page: EarTrainerPage;
   let data: Record<string, string>;
   let played: { mode: string; withIson: boolean; end: () => void }[];
+  let playedChroa: { answer: string; end: () => void }[];
   /** The phrase's starts and the background ison's stops, in order. */
   let events: string[];
   let stops: number;
@@ -44,6 +50,7 @@ describe('EarTrainerPage (native EarTrainerActivity, EarTrainerScreen)', () => {
     change: (store: KeyValueStore) => void = () => undefined,
   ): Promise<void> {
     played = [];
+    playedChroa = [];
     events = [];
     stops = 0;
     background = {
@@ -54,6 +61,11 @@ describe('EarTrainerPage (native EarTrainerActivity, EarTrainerScreen)', () => {
       play: (mode: { key: string }, withIson: boolean, end: () => void) => {
         played.push({ mode: mode.key, withIson, end });
         events.push(`play ${mode.key}`);
+        return Promise.resolve();
+      },
+      playChroa: (answer: string, end: () => void) => {
+        playedChroa.push({ answer, end });
+        events.push(`play chroa ${answer}`);
         return Promise.resolve();
       },
       stop: () => stops++,
@@ -376,5 +388,150 @@ describe('EarTrainerPage (native EarTrainerActivity, EarTrainerScreen)', () => {
       'eight_modes_genus_enharmonic',
       'eight_modes_genus_hard_chromatic',
     ]);
+  });
+
+  describe('«Ποια χρόα ακούς;» (1amndjnu39p)', () => {
+    function chroaAnswers(): { key: string; label: string; enabled: boolean; look: string }[] {
+      return [...root().querySelectorAll<HTMLButtonElement>('button[data-testid^="ear-chroa-answer-"]')].map(
+        (button) => ({
+          key: button.dataset['testid']!.slice('ear-chroa-answer-'.length),
+          label: button.textContent!.trim(),
+          enabled: !button.disabled,
+          look: ['right', 'wrong'].filter((look) => button.classList.contains(`outlined--${look}`)).join(' '),
+        }),
+      );
+    }
+
+    it('names what each answer moves on the Α΄ ήχος, with a real minus', () => {
+      expect(chroaMovesText('NONE')).toBe('');
+      expect(chroaMovesText('ZYGOS')).toBe('Πα +6, Γα +8');
+      expect(chroaMovesText('KLITON')).toBe('Βου +4, Γα +8');
+      expect(chroaMovesText('SPATHI')).toBe('Δι +8, Ζω −6');
+    });
+
+    it('opens on the ήχος exercise; the χρόα one swaps the cards and stops what sounds', async () => {
+      vi.spyOn(Math, 'random').mockReturnValue(0);
+      await open();
+      expect(byId('ear-exercise-mode').getAttribute('aria-pressed')).toBe('true');
+      expect(byId('ear-exercise-chroa').getAttribute('aria-pressed')).toBe('false');
+      expect(root().querySelector('[data-testid="ear-chroa-play"]')).toBeNull();
+      tap('ear-play');
+      const before = stops;
+      tap('ear-exercise-chroa');
+      expect(stops).toBeGreaterThan(before);
+      expect(byId('ear-exercise-chroa').getAttribute('aria-pressed')).toBe('true');
+      expect(root().querySelector('[data-testid="ear-play"]')).toBeNull();
+      expect(root().querySelector('[data-testid="ear-level-kyrioi"]')).toBeNull();
+      expect(text()).toContain('Ποια χρόα ακούς;');
+      expect(text()).toContain('Πάνω στο ίσο του Πα ακούς τον Α΄ ήχο, από τον Πα ως τον Κε και πίσω.');
+      expect(byId('ear-chroa-listen-first').textContent!.trim()).toBe('Άκου πρώτα και μετά διάλεξε χρόα.');
+      expect(chroaAnswers()).toEqual([
+        { key: 'NONE', label: 'Καμία', enabled: false, look: '' },
+        { key: 'ZYGOS', label: 'Ζυγός', enabled: false, look: '' },
+        { key: 'KLITON', label: 'Κλιτόν', enabled: false, look: '' },
+        { key: 'SPATHI', label: 'Σπάθη', enabled: false, look: '' },
+      ]);
+      expect(root().querySelectorAll('[data-testid="ear-chroa-scores"] li')).toHaveLength(4);
+      expect(text()).toContain('Κλιτόν: καμία απάντηση ακόμη');
+      // Back: the ήχος question is the one it was.
+      const asked = page.asked().key;
+      tap('ear-exercise-mode');
+      expect(page.asked().key).toBe(asked);
+      expect(byId('ear-play')).not.toBeNull();
+    });
+
+    it('plays the asked χρόα, stopping a background ison, and only then lets it be answered', async () => {
+      vi.spyOn(Math, 'random').mockReturnValue(0.99);
+      await open();
+      tap('ear-exercise-chroa');
+      expect(page.chroaAsked()).toBe('SPATHI');
+      background.playing.set({ frequencyHz: 220 } as unknown as BackgroundIsonRequest);
+      tap('ear-chroa-play');
+      expect(events).toEqual(['background stop', 'play chroa SPATHI']);
+      expect(byId('ear-chroa-play').textContent!.trim()).toBe('Σταμάτα');
+      expect(chroaAnswers().every((a) => a.enabled)).toBe(true);
+      playedChroa[0].end();
+      fixture.detectChanges();
+      expect(byId('ear-chroa-play').textContent!.trim()).toBe('Άκου');
+    });
+
+    it('a wrong answer: counted once and saved, both χρόες explained and playable, then the next question', async () => {
+      vi.spyOn(Math, 'random').mockReturnValue(0.5);
+      await open({ [EAR_TRAINER_SCORES_KEY]: 'kept' });
+      tap('ear-exercise-chroa');
+      expect(page.chroaAsked()).toBe('KLITON');
+      tap('ear-chroa-play');
+      tap('ear-chroa-answer-ZYGOS');
+      tap('ear-chroa-answer-KLITON');
+      expect(chroaAnswers().map((a) => [a.key, a.enabled, a.look])).toEqual([
+        ['NONE', false, ''],
+        ['ZYGOS', false, 'wrong'],
+        ['KLITON', false, 'right'],
+        ['SPATHI', false, ''],
+      ]);
+      expect(byId('ear-chroa-answer-card').querySelector('h2')!.textContent!.trim()).toBe('Ήταν Κλιτόν, όχι Ζυγός');
+      expect(byId('ear-chroa-facts-KLITON').textContent).toContain('Μετακινεί, σε μόρια: Βου +4, Γα +8');
+      expect(byId('ear-chroa-facts-ZYGOS').textContent).toContain('Μετακινεί, σε μόρια: Πα +6, Γα +8');
+      expect(text()).toContain('Κλιτόν: 0 σωστά από 1');
+      await fixture.whenStable();
+      expect(data[EAR_TRAINER_CHROA_SCORES_KEY]).toBe(
+        '{"schemaVersion":1,"chroai":[{"chroa":"KLITON","answered":1,"correct":0}]}',
+      );
+      expect(data[EAR_TRAINER_SCORES_KEY]).toBe('kept');
+      tap('ear-chroa-play-ZYGOS');
+      expect(playedChroa.map((p) => p.answer)).toEqual(['KLITON', 'ZYGOS']);
+      expect(byId('ear-chroa-play-ZYGOS').textContent!.trim()).toBe('Σταμάτα');
+
+      tap('ear-chroa-next');
+      expect(page.chroaAsked()).not.toBe('KLITON');
+      expect(playedChroa.at(-1)!.answer).toBe(page.chroaAsked());
+      expect(root().querySelector('[data-testid="ear-chroa-answer-card"]')).toBeNull();
+      expect(chroaAnswers().every((a) => a.enabled && a.look === '')).toBe(true);
+    });
+
+    it('«Καμία» right: green, and explained as the scale as it is', async () => {
+      vi.spyOn(Math, 'random').mockReturnValue(0);
+      await open({
+        [EAR_TRAINER_CHROA_SCORES_KEY]: '{"schemaVersion":1,"chroai":[{"chroa":"NONE","answered":2,"correct":1}]}',
+      });
+      tap('ear-exercise-chroa');
+      expect(text()).toContain('Καμία: 1 σωστά από 2');
+      tap('ear-chroa-play');
+      tap('ear-chroa-answer-NONE');
+      expect(byId('ear-chroa-answer-card').querySelector('h2')!.textContent!.trim()).toBe('Σωστά: Καμία');
+      expect(byId('ear-chroa-facts-NONE').textContent).toContain('Χωρίς χρόα: η σκάλα του ήχου όπως είναι.');
+      expect(root().querySelector('[data-testid="ear-chroa-facts-ZYGOS"]')).toBeNull();
+      expect(text()).toContain('Καμία: 2 σωστά από 3');
+    });
+
+    it('if only the χρόα scores cannot be read, the ήχος scores stay and no χρόα answer writes over them', async () => {
+      vi.spyOn(Math, 'random').mockReturnValue(0);
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      await open(
+        {
+          [EAR_TRAINER_SCORES_KEY]: '{"schemaVersion":1,"modes":[{"mode":"first","answered":2,"correct":2}]}',
+          [EAR_TRAINER_CHROA_SCORES_KEY]: 'stored',
+        },
+        'el',
+        (store) => {
+          const get = store.get.bind(store);
+          store.get = (options) =>
+            options.key === EAR_TRAINER_CHROA_SCORES_KEY ? Promise.reject(new Error('unreadable')) : get(options);
+        },
+      );
+      expect(text()).toContain('Α’ Ήχος: 2 σωστά από 2');
+      tap('ear-exercise-chroa');
+      tap('ear-chroa-play');
+      tap('ear-chroa-answer-NONE');
+      await fixture.whenStable();
+      expect(text()).toContain('Καμία: 1 σωστά από 1');
+      expect(data[EAR_TRAINER_CHROA_SCORES_KEY]).toBe('stored');
+      // The ήχος answers still save.
+      tap('ear-exercise-mode');
+      tap('ear-play');
+      tap('ear-answer-first');
+      await fixture.whenStable();
+      expect(data[EAR_TRAINER_SCORES_KEY]).toContain('"answered":3');
+    });
   });
 });

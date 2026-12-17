@@ -25,6 +25,7 @@ class AppPrefsRegistryTest {
                 "app_language_code",
                 "app_language_onboarding_completed",
                 "app_theme_mode",
+                "ear_trainer_chroa_scores",
                 "ear_trainer_level",
                 "ear_trainer_scores",
                 "eight_modes_chroa_<modeKey>",

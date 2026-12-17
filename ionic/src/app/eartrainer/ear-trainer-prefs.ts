@@ -5,6 +5,7 @@ import {
   type EarTrainerLevel,
   earTrainerLevelFromKey,
 } from '../logic/eartrainer/ear-trainer';
+import { type ChroaScores, decodeChroaScores, encodeChroaScores } from '../logic/eartrainer/ear-trainer-chroa';
 import {
   type EarTrainerScores,
   decodeEarTrainerScores,
@@ -16,6 +17,8 @@ import type { KeyValueStore } from '../settings/app-language';
 /** The native `AppPrefs` names, frozen: the move from the native app keeps them. */
 export const EAR_TRAINER_SCORES_KEY = 'ear_trainer_scores';
 export const EAR_TRAINER_LEVEL_KEY = 'ear_trainer_level';
+/** Ionic only (ClickUp 1amndjnu39p), registered in `AppPrefs.kt` as `EarTrainerChroaScoresJson`; it never leaves the phone. */
+export const EAR_TRAINER_CHROA_SCORES_KEY = 'ear_trainer_chroa_scores';
 
 /**
  * What «Μάντεψε τον ήχο» keeps, ported from the native `EarTrainerStore` (ClickUp 1amndjntq9c): the scores of each
@@ -46,5 +49,14 @@ export class EarTrainerPrefs {
 
   async saveScores(scores: EarTrainerScores): Promise<void> {
     await this.store.set({ key: EAR_TRAINER_SCORES_KEY, value: encodeEarTrainerScores(scores) });
+  }
+
+  /** The scores of «Ποια χρόα ακούς;». */
+  async chroaScores(): Promise<ChroaScores> {
+    return decodeChroaScores((await this.store.get({ key: EAR_TRAINER_CHROA_SCORES_KEY })).value);
+  }
+
+  async saveChroaScores(scores: ChroaScores): Promise<void> {
+    await this.store.set({ key: EAR_TRAINER_CHROA_SCORES_KEY, value: encodeChroaScores(scores) });
   }
 }
