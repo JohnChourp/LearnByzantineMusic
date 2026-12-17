@@ -129,8 +129,27 @@ export class PracticeHistoryPage implements OnDestroy {
     await this.refreshReminder();
   }
 
-  /** Opens the phone's time picker; where `showPicker` is missing, a tap on the input does it. */
-  pickTime(): void {
+  /** The native clock dialog is open. */
+  private picking = false;
+
+  /**
+   * «Αλλαγή ώρας». On Android, the native app's own clock dialog, in the app's language (B-HIST-08). Elsewhere the
+   * phone's time picker of the input; where `showPicker` is missing, a tap on the input does it.
+   */
+  async pickTime(): Promise<void> {
+    if (this.reminders.platform === 'android') {
+      const card = this.reminder();
+      // One dialog at a time: a second quick tap opens no second one.
+      if (card === null || this.picking) return;
+      this.picking = true;
+      try {
+        const picked = await this.reminders.pickTime(card.time);
+        if (picked !== null) await this.storeTime(picked);
+      } finally {
+        this.picking = false;
+      }
+      return;
+    }
     const input = this.timeInput()?.nativeElement;
     if (input === undefined) return;
     // iOS's WebView has `showPicker()` but opens nothing from it: its time wheel opens when the tap focuses the input.
@@ -154,8 +173,12 @@ export class PracticeHistoryPage implements OnDestroy {
       input.value = this.timeValue();
       return;
     }
+    await this.storeTime({ hour, minute });
+  }
+
+  private async storeTime(time: ReminderTime): Promise<void> {
     try {
-      await this.reminders.setTime({ hour, minute });
+      await this.reminders.setTime(time);
     } catch (error) {
       console.error('The practice reminder could not be saved.', error);
     }

@@ -9,6 +9,8 @@ export interface PracticeReminderPlugin {
   ensureChannel(options: { name: string; description: string }): Promise<void>;
   openNotificationSettings(): Promise<void>;
   timeFormat(): Promise<{ is24Hour: boolean }>;
+  /** Android only: the native clock dialog, in the app's language; `picked` false when closed without a time. */
+  pickTime(options: { hour: number; minute: number }): Promise<{ picked: boolean; hour?: number; minute?: number }>;
 }
 
 export const PracticeReminderNative = registerPlugin<PracticeReminderPlugin>('PracticeReminder');

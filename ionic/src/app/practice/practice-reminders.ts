@@ -125,6 +125,19 @@ export class PracticeReminders {
     }
   }
 
+  /** Android's own clock dialog on [current], as the native one; null when it closes without a time or cannot open. */
+  async pickTime(current: ReminderTime): Promise<ReminderTime | null> {
+    try {
+      const answer = await this.native.pickTime({ hour: current.hour, minute: current.minute });
+      return answer.picked && answer.hour !== undefined && answer.minute !== undefined
+        ? { hour: answer.hour, minute: answer.minute }
+        : null;
+    } catch (error) {
+      console.error('The time picker could not open.', error);
+      return null;
+    }
+  }
+
   openNotificationSettings(): void {
     void this.native.openNotificationSettings().catch(() => undefined);
   }
