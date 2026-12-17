@@ -152,7 +152,8 @@
 // 8 to 14 lines of 24 sp, with 16 dp above and below: a longer note scrolls inside the field and leaves the list where
 // it is. Ionic's growing textarea has no most height of its own, so its inner parts get one.
 .editor__body {
-  --note-line: var(--lbm-sp-24, 1.5rem);
+  // `bodyLarge`'s 24 sp line, scaled with its 16 sp text as Android does (`sp-line`).
+  --note-line: calc(var(--lbm-sp-16, 1rem) * 24 / 16);
 
   min-height: calc(8 * var(--note-line) + 32px);
   margin-top: 16px;

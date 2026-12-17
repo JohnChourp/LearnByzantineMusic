@@ -24,7 +24,7 @@
 .passage {
   --lbm-trim: #{compose-trim(15, 24)};
 
-  line-height: sp(24);
+  line-height: sp-line(15, 24);
   white-space: pre-wrap;
   overflow-wrap: break-word;
 }
