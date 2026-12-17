@@ -12,6 +12,7 @@ import {
   TOUR_SHOWN_KEY,
   VOICE_RANGE_OFFERED_KEY,
   baseShiftKey,
+  chroaKey,
 } from './eight-modes-prefs';
 
 function memoryStore(initial: Record<string, string>): KeyValueStore & { data: Record<string, string> } {
@@ -44,6 +45,19 @@ describe('EightModesPrefs (native EightModesActivity)', () => {
     expect(names).toContain(ISON_IN_BACKGROUND_KEY);
     expect(names).toContain('mode_base_shift_moria_<modeKey>');
     expect(baseShiftKey('plagal_second')).toBe('mode_base_shift_moria_plagal_second');
+  });
+
+  it('keeps a χρόα per mode, and reads an empty or unknown one as none (1amndjnu38p, 02.4)', async () => {
+    expect(NATIVE_PREF_KEYS.map((key) => key.name)).toContain('eight_modes_chroa_<modeKey>');
+    const { prefs: p, data } = prefs({ [chroaKey('third')]: 'SOMETHING' });
+    expect(await p.savedChroa('first')).toBeNull();
+    expect(await p.savedChroa('third')).toBeNull();
+    await p.saveChroa('first', 'KLITON');
+    expect(data['eight_modes_chroa_first']).toBe('KLITON');
+    expect(await p.savedChroa('first')).toBe('KLITON');
+    expect(await p.savedChroa('fourth')).toBeNull();
+    await p.saveChroa('first', null);
+    expect(await p.savedChroa('first')).toBeNull();
   });
 
   it('reads the defaults from an empty store', async () => {

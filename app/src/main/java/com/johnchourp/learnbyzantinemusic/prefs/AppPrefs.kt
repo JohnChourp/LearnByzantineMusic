@@ -383,6 +383,24 @@ object AppPrefs {
     /** Stored name of the base-shift key for [modeKey]. */
     fun baseShiftKeyName(modeKey: String): String = BASE_SHIFT_KEY_PREFIX + modeKey
 
+    /**
+     * The χρόα each mode shows on the 8 Ήχοι page (ClickUp 1amndjnu38p), a **family** of keys like
+     * [BaseShiftMoria]: this prefix followed by the mode's `theoryKey`. Written by the Ionic app only; the native app
+     * never reads it (it is being retired, 1amndjntq9k).
+     */
+    const val CHROA_KEY_PREFIX = "eight_modes_chroa_"
+
+    val EightModesChroa = Key(
+        name = "$CHROA_KEY_PREFIX<modeKey>",
+        store = Store.EIGHT_MODES,
+        type = Type.STRING,
+        default = "absent or empty — no χρόα",
+        allowed = "ZYGOS, KLITON or SPATHI; any other value reads as no χρόα",
+        writtenBy = "the «Χρόα» card of the 8 Ήχοι page, per mode; «Καμία» and «Επαναφορά» store it empty",
+        readBy = "the same page, which applies it to the mode's ladder, touch tones, ison and voice mirror",
+        export = Export.NO,
+    )
+
     val IsonInBackground = Key(
         name = "ison_in_background",
         store = Store.EIGHT_MODES,
@@ -625,6 +643,7 @@ object AppPrefs {
         SelectedModeKey,
         SelectedToneTimbre,
         BaseShiftMoria,
+        EightModesChroa,
         IsonInBackground,
         VoiceRangeOffered,
         EightModesTourShown,

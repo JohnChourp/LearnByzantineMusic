@@ -129,6 +129,7 @@
         [tonics]="tonics()"
         [accent]="genus.accent"
         [activeIndex]="activeIndex()"
+        [chroa]="chroaMarks()"
         (active)="touch($event)"
         (pulse)="pulse($event)"
       />
@@ -140,10 +141,27 @@
         [tonics]="tonics()"
         [accent]="genus.accent"
         [activeIndex]="activeIndex()"
+        [chroa]="chroaMarks()"
         (active)="touch($event)"
         (pulse)="pulse($event)"
       />
       }
+    </section>
+
+    <section
+      class="lesson-card lesson-appear"
+      style="--appear-delay: 195ms"
+      data-testid="modes-chroa-card"
+      data-tour="chroa"
+      [class.tour-target]="isTourStop('chroa')"
+    >
+      <app-chroa-card
+        [options]="chroaOptions()"
+        [selected]="chroa()?.name ?? null"
+        [summary]="chroaSummary()"
+        (chosen)="chooseChroa($event)"
+        (info)="chroaSheetOpen.set(true)"
+      />
     </section>
 
     <section
@@ -326,6 +344,21 @@
       <ng-container
         *ngTemplateOutlet="section; context: { n: 8, title: 'mode_theory_section_phthores', body: t.phthores | transloco }"
       />
+      @if (current.mode.key === 'first') {
+      <div class="section" data-testid="modes-details-chroai">
+        <ng-container *ngTemplateOutlet="header; context: { n: 9, title: 'mode_theory_section_chroai' }" />
+        <p class="lbm-body-medium section__body">{{ 'mode_theory_chroai_first' | transloco }}</p>
+        <button
+          type="button"
+          class="lbm-label-large lesson-chip ion-activatable"
+          data-testid="modes-details-chroa-try"
+          (click)="tryChroa('KLITON')"
+        >
+          <ion-ripple-effect></ion-ripple-effect>
+          {{ 'chroa_try' | transloco }}
+        </button>
+      </div>
+      }
     </section>
   </div>
   } @if (touring()) { @let stop = tourStops[tourStep()];
@@ -340,6 +373,19 @@
     (skip)="endTour()"
   />
   }
+  <ion-modal
+    class="lbm-chroa-sheet"
+    aria-labelledby="chroa-sheet-title"
+    [isOpen]="chroaSheetOpen()"
+    [initialBreakpoint]="1"
+    [breakpoints]="[0, 1]"
+    [handle]="false"
+    (willDismiss)="closeChroaSheet()"
+  >
+    <ng-template>
+      <app-chroa-sheet [plain]="plainScale()" (listen)="playChroaDemo($event)" (closed)="closeChroaSheet()" />
+    </ng-template>
+  </ion-modal>
   <ion-modal
     class="lbm-voice-dialog"
     [isOpen]="voiceOffer()"

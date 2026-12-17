@@ -26,6 +26,7 @@ class AppPrefsRegistryTest {
                 "app_theme_mode",
                 "ear_trainer_level",
                 "ear_trainer_scores",
+                "eight_modes_chroa_<modeKey>",
                 "eight_modes_tour_shown",
                 "favorite_topic_ids",
                 "global_base_shift_moria",

@@ -1,6 +1,6 @@
 import { isSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { SystemBarsStyle } from '@capacitor/core';
+import { Capacitor, SystemBarType, SystemBarsStyle } from '@capacitor/core';
 
 import { PALETTES, paletteVariables } from '../theme/palette';
 
@@ -174,6 +174,53 @@ describe('AppTheme', () => {
     expect(ground()).toBe(PALETTES.highContrast.pageBg);
     theme.applyNight(false);
     theme.apply('light');
+  });
+
+  it('over a bottom sheet keeps the theme’s icons on the navigation bar, which the sheet lies under (1amndjnu38p)', async () => {
+    vi.spyOn(Capacitor, 'getPlatform').mockReturnValue('android');
+    vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Linux; Android 15) Chrome/159.0.0.0');
+    /** The icons of each bar after every call so far. */
+    const bars: Record<string, SystemBarsStyle> = {};
+    theme.systemBars = {
+      setStyle: ({ bar, style }) => {
+        for (const each of bar ? [bar] : [SystemBarType.StatusBar, SystemBarType.NavigationBar]) bars[each] = style;
+        return Promise.resolve();
+      },
+    };
+    const settled = async (): Promise<SystemBarsStyle[]> => {
+      await new Promise((resolve) => setTimeout(resolve));
+      return [bars[SystemBarType.StatusBar], bars[SystemBarType.NavigationBar]];
+    };
+    const { Dark: light, Light: dark } = SystemBarsStyle;
+    const modal = (className: string): HTMLElement => {
+      const element = Object.assign(document.createElement('div'), { className });
+      document.body.append(element);
+      return element;
+    };
+    const tell = (element: HTMLElement, event: string): boolean =>
+      element.dispatchEvent(new CustomEvent(event, { bubbles: true }));
+    const dialog = modal('modal-default');
+    const sheet = modal('modal-sheet');
+
+    theme.apply('light');
+    expect(await settled()).toEqual([dark, dark]);
+    tell(dialog, 'ionModalWillPresent');
+    expect(await settled()).toEqual([light, light]);
+    tell(sheet, 'ionModalWillPresent');
+    expect(await settled()).toEqual([light, dark]);
+    tell(sheet, 'ionModalDidDismiss');
+    expect(await settled()).toEqual([light, light]);
+    tell(dialog, 'ionModalDidDismiss');
+    expect(await settled()).toEqual([dark, dark]);
+
+    theme.apply('dark');
+    tell(sheet, 'ionModalWillPresent');
+    expect(await settled()).toEqual([light, light]);
+    tell(sheet, 'ionModalDidDismiss');
+    theme.apply('light');
+    dialog.remove();
+    sheet.remove();
   });
 
   it('starts light when the saved theme cannot be read', async () => {

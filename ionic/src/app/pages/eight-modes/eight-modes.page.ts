@@ -31,6 +31,8 @@ import { ISON_AT_BASE } from '../../learning/lesson-screens';
 import { LessonHeroComponent } from '../../lessons/lesson-hero.component';
 import { APICHIMA_SPEED_MS, apichimaFrequencies, playableApichima } from '../../logic/modes/apichima';
 import { choiceAt, isonChoicesByPitch } from '../../logic/modes/background-ison';
+import { chroaDiagram, chroaMovesText } from '../../logic/modes/chroa-diagram';
+import { CHROAI, type ChroaName, applyChroa, chroaByName, chroaFits, chroaLadder } from '../../logic/modes/chroai';
 import {
   EIGHT_MODES,
   type EightMode,
@@ -55,7 +57,7 @@ import {
   clampBaseShift,
   combinedBaseShift,
 } from '../../logic/music/base-shift';
-import type { Phthong } from '../../logic/music/phthong';
+import { PHTHONG_DISPLAY, type Phthong } from '../../logic/music/phthong';
 import { EightModesPrefs } from '../../modes/eight-modes-prefs';
 import { LinkedTheoryTextComponent } from '../../modes/linked-theory-text.component';
 import { TheoryNavigation } from '../../modes/theory-navigation';
@@ -65,15 +67,21 @@ import { registerMaterialIcons } from '../../theme/material-icons';
 import { VoiceRangeDialogComponent } from '../../voice/voice-range-dialog.component';
 
 import { ApichimaPlayerComponent } from './apichima-player.component';
+import { ChroaCardComponent, type ChroaOption, type ChroaSummary } from './chroa-card.component';
+import { ChroaSheetComponent } from './chroa-sheet.component';
 import { IsonCardComponent } from './ison-card.component';
 import type { IsonState } from './ison-selector.component';
 import { ModeKeyboardComponent } from './mode-keyboard.component';
 import { RangeValueTextDirective } from './range-value-text.directive';
-import { ScaleLadderComponent } from './scale-ladder.component';
+import { type LadderChroaMarks, ScaleLadderComponent } from './scale-ladder.component';
 import { TourPanelComponent } from './tour-panel.component';
 
 /** How long a screen reader's activation of a pill sounds its tone. */
 const PULSE_MS = 650;
+
+/** «Άκου τη διαφορά»: each φθόγγος of the χρόα, and the pause between the scale without it and with it. */
+const CHROA_DEMO_STEP_MS = 520;
+const CHROA_DEMO_PAUSE_MS = 700;
 
 /**
  * The tour panel's gap from the screen's edge. Each stop is kept clear of the panel and of the same gap above it, as
@@ -123,6 +131,8 @@ const TOUR_PANEL_MARGIN_PX = 12;
     LessonHeroComponent,
     LinkedTheoryTextComponent,
     ApichimaPlayerComponent,
+    ChroaCardComponent,
+    ChroaSheetComponent,
     IsonCardComponent,
     RangeValueTextDirective,
     ModeKeyboardComponent,
@@ -241,20 +251,71 @@ export class EightModesPage implements OnDestroy {
   /** The Greek strings are loaded: the απήχημα's φθόγγοι are read from them whatever the language shown. */
   private readonly greekLoaded = signal(false);
 
+  /** Each mode's χρόα (ClickUp 1amndjnu38p), kept per mode (decision 02.4); a mode not here has none. */
+  readonly chroas = signal<Record<string, ChroaName | null>>({});
+  /** The theory sheet of the «Χρόα» card is open. */
+  readonly chroaSheetOpen = signal(false);
+
   readonly row = computed(() => EIGHT_MODES[this.selected() ?? 0]);
-  readonly scale = computed(() => eightModeScale(this.row()));
+  /** The mode's own scale, without its χρόα. */
+  readonly plainScale = computed(() => eightModeScale(this.row()));
+  /** The χρόα shown, if it fits the mode's scale; a stored one that does not reads as none. */
+  readonly chroa = computed(() => {
+    const chroa = chroaByName(this.chroas()[this.row().mode.key]);
+    return chroa && chroaFits(this.plainScale(), chroa) ? chroa : null;
+  });
+  private readonly chroaScale = computed(() => applyChroa(this.plainScale(), this.chroa())!);
+  /** The scale every view, tone, ison and mirror of the page uses: the mode's, with its χρόα. */
+  readonly scale = computed(() => this.chroaScale().scale);
   readonly accent = computed(() => genusAccent(this.scale().genus));
   readonly ownShift = computed(() => this.shifts()[this.row().mode.key] ?? BASE_SHIFT_DEFAULT_MORIA);
-  readonly ladder = computed(() => modeLadder(this.scale(), combinedBaseShift(this.ownShift(), this.globalShift())));
+  private readonly combinedShift = computed(() => combinedBaseShift(this.ownShift(), this.globalShift()));
+  readonly ladder = computed(() => chroaLadder(this.chroaScale(), this.combinedShift()));
+  /** The mode's own ladder, without its χρόα. */
+  private readonly plainLadder = computed(() => modeLadder(this.plainScale(), this.combinedShift()));
   readonly intervals = computed(() => this.scale().repeatedIntervals(LADDER_OCTAVES).reverse());
   readonly tonics = computed(() => tonicIndices(this.ladder(), this.scale()));
   readonly nowPlaying = computed(() => this.ladder().labels[this.activeIndex()] ?? null);
   readonly theory = computed(() => MODE_THEORY[this.row().mode.key]);
 
+  /** The «Χρόα» card's chips: a χρόα that does not fit the scale is offered disabled. */
+  readonly chroaOptions = computed((): ChroaOption[] =>
+    CHROAI.map((chroa) => ({ chroa, fits: chroaFits(this.plainScale(), chroa) })),
+  );
+
+  /** «Κλιτόν στον Δι: Βου +4, Γα +8 μόρια», or no χρόα. */
+  readonly chroaSummary = computed((): ChroaSummary => {
+    this.language();
+    const chroa = this.chroa();
+    if (chroa) {
+      const name = this.transloco.translate<string>(chroa.label);
+      const centre = PHTHONG_DISPLAY[chroa.centre].displayName;
+      return { key: 'chroa_summary', args: [name, centre, chroaMovesText(this.plainScale(), chroa) ?? ''] };
+    }
+    return { key: 'chroa_summary_none', args: [] };
+  });
+
+  /** What the ladder marks of the χρόα: the rungs and intervals that differ from the mode's own ladder. */
+  readonly chroaMarks = computed((): LadderChroaMarks | null => {
+    const chroa = this.chroa();
+    if (!chroa) return null;
+    const plain = this.plainLadder();
+    const plainIntervals = this.plainScale().repeatedIntervals(LADDER_OCTAVES).reverse();
+    const intervals = this.intervals();
+    const steps = this.ladder().steps;
+    return {
+      changed: new Set(intervals.flatMap((moria, i) => (moria === plainIntervals[i] ? [] : [i]))),
+      centres: new Set(steps.flatMap((step, i) => (step.phthong.name === chroa.centre ? [i] : []))),
+      sign: chroa.sign,
+      name: chroa.name,
+      moved: steps.map((step, i) => step.moriaFromNi - plain.steps[i].moriaFromNi),
+    };
+  });
+
   /** What the ison can hold on this ladder, and the rung it holds; null when the base is not on it. */
   readonly isonState = computed((): IsonState | null => {
     const ladder = this.ladder();
-    const choices = isonChoices(this.row().mode, ladder);
+    const choices = isonChoices(this.row().mode, this.plainLadder());
     if (!choices) return null;
     const held = ladder.stepFor(this.isonChoice() ?? choices.base);
     return held ? { choices, held, onBase: held.phthong.equals(choices.base) } : null;
@@ -277,6 +338,7 @@ export class EightModesPage implements OnDestroy {
       mode: this.row().mode,
       baseShiftMoria: combinedBaseShift(this.ownShift(), this.globalShift()),
       choice: this.isonChoice(),
+      chroa: this.chroa()?.name ?? null,
     };
     return backgroundIsonCall(ison, this.timbre(), (key) => this.transloco.translate<string>(key));
   });
@@ -310,10 +372,14 @@ export class EightModesPage implements OnDestroy {
     return playableApichima(this.transloco.translate(key, {}, LANGUAGE_GREEK), this.transloco.translate(key));
   });
 
-  /** Null when a φθόγγος of the απήχημα is not on the ladder: better silent than a wrong pitch. */
-  readonly apichimaTones = computed(() => apichimaFrequencies(this.apichimaSteps(), this.ladder()));
+  /**
+   * On the mode's own ladder, whatever its χρόα: the απήχημα intones the ήχος. Null when a φθόγγος of it is not on the
+   * ladder: better silent than a wrong pitch.
+   */
+  readonly apichimaTones = computed(() => apichimaFrequencies(this.apichimaSteps(), this.plainLadder()));
 
   private pulseTimer?: ReturnType<typeof setTimeout>;
+  private chroaDemoTimer?: ReturnType<typeof setTimeout>;
   private apichimaTimer?: ReturnType<typeof setTimeout>;
   private routeListener?: Promise<PluginListenerHandle>;
 
@@ -556,8 +622,64 @@ export class EightModesPage implements OnDestroy {
     void this.prefs.saveBaseShift(key, moria);
   }
 
+  /** «Επαναφορά»: the mode's own shift back to 0, and no χρόα (decision 02.4). */
   resetShift(): void {
     this.moveShift(BASE_SHIFT_DEFAULT_MORIA);
+    this.chooseChroa(null);
+  }
+
+  /** A χρόα, or none, for the mode shown: its ladder, tones, ison and mirror follow; kept for this mode only. */
+  chooseChroa(name: ChroaName | null): void {
+    const key = this.row().mode.key;
+    if ((this.chroa()?.name ?? null) === name) return;
+    // The held tone was the old ladder's, and the απήχημα sounds on the same voice.
+    this.silence();
+    this.stopApichima();
+    this.chroas.update((chroas) => ({ ...chroas, [key]: name }));
+    void this.prefs.saveChroa(key, name);
+  }
+
+  /** «Άκου τη διαφορά»: the χρόα's φθόγγοι from the top down, without it, a pause, then with it. */
+  playChroaDemo(name: ChroaName): void {
+    const chroa = chroaByName(name);
+    const diagram = chroa ? chroaDiagram(this.plainScale(), chroa, this.combinedShift()) : null;
+    if (!diagram) return;
+    this.silence();
+    this.stopApichima();
+    const tones = [...diagram.demoBefore, null, ...diagram.demoAfter];
+    const step = (index: number): void => {
+      if (index >= tones.length) {
+        this.stopChroaDemo();
+        return;
+      }
+      const frequency = tones[index];
+      if (frequency === null) this.tones.stop();
+      else this.tones.start(frequency, this.timbre());
+      this.chroaDemoTimer = setTimeout(
+        () => step(index + 1),
+        frequency === null ? CHROA_DEMO_PAUSE_MS : CHROA_DEMO_STEP_MS,
+      );
+    };
+    step(0);
+  }
+
+  /** The sheet closes, by its button or a swipe: its «Άκου τη διαφορά» does not play on over the page. */
+  closeChroaSheet(): void {
+    this.stopChroaDemo();
+    this.chroaSheetOpen.set(false);
+  }
+
+  private stopChroaDemo(): void {
+    if (this.chroaDemoTimer === undefined) return;
+    clearTimeout(this.chroaDemoTimer);
+    this.chroaDemoTimer = undefined;
+    this.tones.stop();
+  }
+
+  /** «Δοκίμασέ το» in the mode's theory: the χρόα on the ladder, which is then scrolled into view. */
+  tryChroa(name: ChroaName): void {
+    this.chooseChroa(name);
+    this.host.nativeElement.querySelector('[data-testid="modes-scale-card"]')?.scrollIntoView({ behavior: 'smooth' });
   }
 
   /** A finger on the ladder: the φθόγγος under it sounds, and -1 lets it go. */
@@ -590,12 +712,14 @@ export class EightModesPage implements OnDestroy {
   }
 
   private silence(): void {
+    this.stopChroaDemo();
     clearTimeout(this.pulseTimer);
     this.activeIndex.set(-1);
     this.tones.stop();
   }
 
   private leave(): void {
+    this.closeChroaSheet();
     clearTimeout(this.pulseTimer);
     this.stopApichima();
     this.activeIndex.set(-1);
@@ -734,11 +858,12 @@ export class EightModesPage implements OnDestroy {
     let tour = false;
     let over: BackgroundIsonRequest | null = null;
     try {
-      const [key, timbre, globalShift, shifts, offered, tourShown, inBackground, sounding] = await Promise.all([
+      const [key, timbre, globalShift, shifts, chroas, offered, tourShown, inBackground, sounding] = await Promise.all([
         this.prefs.savedModeKey(),
         this.prefs.savedTimbre(),
         this.prefs.globalShift(),
         Promise.all(EIGHT_MODES.map((row) => this.prefs.savedBaseShift(row.mode.key))),
+        Promise.all(EIGHT_MODES.map((row) => this.prefs.savedChroa(row.mode.key))),
         this.prefs.voiceTestOffered(),
         this.prefs.tourShown(),
         this.prefs.isonInBackground(),
@@ -758,6 +883,7 @@ export class EightModesPage implements OnDestroy {
       this.timbre.set(timbre);
       this.globalShift.set(globalShift);
       this.shifts.set(Object.fromEntries(EIGHT_MODES.map((row, i) => [row.mode.key, shifts[i]])));
+      this.chroas.set(Object.fromEntries(EIGHT_MODES.map((row, i) => [row.mode.key, chroas[i]])));
     } catch (error) {
       // Unreadable preferences: the page still opens, on its defaults.
       console.error('The 8 Ήχοι preferences could not be read.', error);

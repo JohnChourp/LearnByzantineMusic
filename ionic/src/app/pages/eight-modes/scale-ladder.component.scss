@@ -1,7 +1,13 @@
 // The ladder's look, from the native `ModeScaleDiagram`: γένος-tinted cells beside a 96 px column of pills.
 
 :host {
+  --glide: 0.25s;
+
   display: block;
+
+  @media (prefers-reduced-motion: reduce) {
+    --glide: 0s;
+  }
 
   &.accent-gold {
     --cell-fill: var(--lbm-accent-gold-container);
@@ -45,6 +51,9 @@
   background: var(--cell-fill);
   color: var(--cell-ink);
   font-weight: 700;
+  transition:
+    top var(--glide),
+    height var(--glide);
 }
 
 .line {
@@ -87,6 +96,7 @@
   font-weight: 600;
   line-height: 1;
   transition:
+    top var(--glide),
     transform 0.15s,
     background-color 0.15s,
     border-color 0.15s,

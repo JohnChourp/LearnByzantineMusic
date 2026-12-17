@@ -1,0 +1,67 @@
+// The «Χρόα» card's own parts; the card, its title and the chips are the lesson pages' (`lesson-parts.scss`).
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.info {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  gap: 4px;
+  min-height: 48px;
+  padding: 0 8px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--lbm-brown);
+  font-family: inherit;
+}
+
+.chips {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 8px 0 4px;
+}
+
+.chip {
+  position: relative;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 2px;
+  overflow: hidden;
+
+  &[aria-checked='true'] {
+    border-color: var(--lbm-brown);
+    background: var(--lbm-brown);
+    color: #fff;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+  }
+}
+
+.chip__sign {
+  // The φθορές are drawn small in their em (`.lbm-chroa-sign`): a large size brings them to a chip's scale.
+  margin: -6px 0 -4px;
+  transform: translateY(var(--chroa-ink, 0px));
+  font-size: 46px;
+}
+
+.summary {
+  min-height: 1.5em;
+  margin: 8px 0 0;
+  color: var(--lbm-text-secondary);
+}
+
+.summary--on {
+  color: var(--lbm-accent-crimson-content);
+  font-weight: 600;
+}

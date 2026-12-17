@@ -1,0 +1,117 @@
+// The theory sheet of the «Χρόα» card; its diagram follows the theme through the same tokens as the ladder.
+
+// The text ends above the navigation bar, whose buttons then stand on the sheet's own ground and not on words.
+:host {
+  padding-bottom: var(--ion-safe-area-bottom, 0px);
+  background: var(--lbm-surface);
+  box-sizing: border-box;
+}
+
+.sheet {
+  --background: var(--lbm-surface);
+  --padding-start: 20px;
+  --padding-end: 20px;
+  --padding-top: 8px;
+  --padding-bottom: 32px;
+}
+
+.sheet__head,
+.chroa__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sheet__head {
+  justify-content: space-between;
+}
+
+.sheet__title {
+  margin: 8px 0;
+}
+
+.close {
+  display: grid;
+  position: relative;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--lbm-text-primary);
+  font-size: 24px;
+  place-items: center;
+}
+
+.chroa {
+  margin-top: 20px;
+  padding-top: 12px;
+  border-top: 1px solid var(--lbm-outline);
+}
+
+.chroa__head {
+  margin: 0;
+}
+
+.chroa__sign {
+  transform: translateY(var(--chroa-ink, 0px));
+  font-size: 64px;
+}
+
+.diagram {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  margin: 8px auto;
+  font-size: 12px;
+}
+
+.diagram__caption,
+.diagram__label {
+  fill: var(--lbm-text-primary);
+}
+
+.diagram__caption {
+  fill: var(--lbm-text-secondary);
+}
+
+.diagram__rung {
+  stroke: var(--lbm-text-secondary);
+  stroke-width: 2;
+}
+
+.diagram__rung--chroa {
+  stroke: var(--lbm-accent-gold-content);
+  stroke-width: 3;
+}
+
+.diagram__link {
+  stroke: var(--lbm-outline);
+  stroke-dasharray: 3 3;
+}
+
+.diagram__link--moved,
+.diagram__label--moved {
+  stroke: var(--lbm-accent-crimson-content);
+  font-weight: 700;
+}
+
+.diagram__label--moved {
+  stroke: none;
+  fill: var(--lbm-accent-crimson-content);
+}
+
+.diagram__centre {
+  fill: var(--lbm-accent-gold-content);
+}
+
+.listen {
+  position: relative;
+  gap: 6px;
+  overflow: hidden;
+}
+
+.not-fitting {
+  font-style: italic;
+}

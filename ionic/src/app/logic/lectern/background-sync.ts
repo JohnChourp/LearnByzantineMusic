@@ -2,12 +2,13 @@ import { type IsonRequest, isonBase } from '../modes/ison-drone';
 
 import type { PageAssignment } from './page-assignments';
 
-/** The same ison: the same ήχος, shift and φθόγγος, the base named or not. Null is silence. */
+/** The same ison: the same ήχος, shift, χρόα and φθόγγος, the base named or not. Null is silence. */
 export function sameIson(a: IsonRequest | null, b: IsonRequest | null): boolean {
   if (a === null || b === null) return a === b;
   return (
     a.mode === b.mode &&
     a.baseShiftMoria === b.baseShiftMoria &&
+    (a.chroa ?? null) === (b.chroa ?? null) &&
     (a.choice ?? isonBase(a.mode)).equals(b.choice ?? isonBase(b.mode))
   );
 }

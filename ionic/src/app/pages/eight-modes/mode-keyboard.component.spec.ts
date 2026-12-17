@@ -52,6 +52,35 @@ describe('ModeKeyboardComponent (ClickUp 869f4tqcn)', () => {
     expect(fixture.nativeElement.querySelectorAll('[data-testid="keyboard-octave"]').length).toBe(3);
   });
 
+  it('marks a χρόα as the ladder does: its centre, the intervals it changed, how far each key moved (1amndjnu38p)', () => {
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('.key--centre, .gap--chroa, .key__delta')).toBeNull();
+    // Κλιτόν, in the middle octave Πα΄ … Πα (7 … 14): Δι is 11, Γα 12, Βου 13.
+    const moved = ladder.labels.map((label) => (label === 'Γα' ? 8 : label === 'Βου' ? 4 : 0));
+    fixture.componentRef.setInput('chroa', {
+      changed: new Set([11, 12, 13]),
+      centres: new Set([4, 11, 18]),
+      sign: 'κ',
+      name: 'KLITON',
+      moved,
+    });
+    fixture.detectChanges();
+    const keys = [...root.querySelectorAll('[data-testid="keyboard-key"]')];
+    expect(keys.filter((key) => key.matches('.key--centre')).map((key) => key.firstChild?.textContent?.trim())).toEqual(
+      ['Δι'],
+    );
+    expect([...root.querySelectorAll('.gap')].map((gap) => gap.matches('.gap--chroa'))).toEqual([
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+    ]);
+    expect([...root.querySelectorAll('.key__delta')].map((delta) => delta.textContent)).toEqual(['+8', '+4']);
+  });
+
   it('reports the φθόγγος under the finger as an index of the whole ladder, gliding and letting go', () => {
     const centres = keyCentres(scale.repeatedIntervals(3).reverse().slice(7, 14));
     at('down', centres[3]);

@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 
 import type { ToneTimbreName } from '../audio/tone-voice';
+import { type ChroaName, chroaByName } from '../logic/modes/chroai';
 import { BASE_SHIFT_DEFAULT_MORIA, clampBaseShift } from '../logic/music/base-shift';
 import { AppPrefStores } from '../prefs/pref-stores';
 import type { KeyValueStore } from '../settings/app-language';
@@ -18,11 +19,16 @@ export function baseShiftKey(modeKey: string): string {
   return `mode_base_shift_moria_${modeKey}`;
 }
 
+/** `eight_modes_chroa_<modeKey>`: the χρόα each mode shows (ClickUp 1amndjnu38p, decision 02.4). */
+export function chroaKey(modeKey: string): string {
+  return `eight_modes_chroa_${modeKey}`;
+}
+
 const TIMBRES: readonly ToneTimbreName[] = ['CLEAN', 'SOFT', 'CRYSTAL'];
 
 /**
  * What the «8 Ήχοι» page keeps, ported from the native `EightModesActivity` (ClickUp 1amndjntq9b): the mode last
- * picked here, the timbre, each mode's own «Μεταφορά βάσης», and the voice's global shift it adds to them all. Shifts
+ * picked here, the timbre, each mode's own «Μεταφορά βάσης» and χρόα, and the voice's global shift it adds to them all. Shifts
  * are clamped on read as well as on write, so a value an older build stored cannot push the slider out of range.
  */
 @Injectable({ providedIn: 'root' })
@@ -66,6 +72,16 @@ export class EightModesPrefs {
 
   async saveBaseShift(modeKey: string, moria: number): Promise<void> {
     await this.store.set({ key: baseShiftKey(modeKey), value: String(clampBaseShift(moria)) });
+  }
+
+  /** The mode's χρόα, or null for none; a value no χρόα has reads as none. */
+  async savedChroa(modeKey: string): Promise<ChroaName | null> {
+    return chroaByName((await this.store.get({ key: chroaKey(modeKey) })).value)?.name ?? null;
+  }
+
+  /** None is stored as an empty value, which reads as none. */
+  async saveChroa(modeKey: string, chroa: ChroaName | null): Promise<void> {
+    await this.store.set({ key: chroaKey(modeKey), value: chroa ?? '' });
   }
 
   /** Whether the page has offered «Βρες τη φωνή σου» by itself; set however the offer ended. */

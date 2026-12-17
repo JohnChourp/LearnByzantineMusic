@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, model, output } fr
 import { IonRippleEffect } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 
+import { signedMoria } from '../../logic/modes/chroai';
 import { type GenusAccent, indexForY, moriaFromNearestBaseBelow } from '../../logic/modes/eight-modes';
 import {
   KEY_GAP_COLUMN_PX,
@@ -13,6 +14,8 @@ import {
   keyboardOctaves,
   onKeys,
 } from '../../logic/modes/mode-keyboard';
+
+import type { LadderChroaMarks } from './scale-ladder.component';
 
 /** The octave buttons, top → bottom like the ladder's three octaves. */
 const OCTAVE_LABELS = [
@@ -34,7 +37,7 @@ const OCTAVE_LABELS = [
   imports: [IonRippleEffect, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './mode-keyboard.component.html',
-  styleUrl: './mode-keyboard.component.scss',
+  styleUrls: ['./mode-keyboard.component.scss', './mode-keyboard-chroa.scss'],
   host: { '[class]': "'accent-' + accent()" },
 })
 export class ModeKeyboardComponent {
@@ -43,6 +46,8 @@ export class ModeKeyboardComponent {
   readonly tonics = input.required<ReadonlySet<number>>();
   readonly accent = input.required<GenusAccent>();
   readonly activeIndex = input(-1);
+  /** The χρόα's marks, as on the ladder (ClickUp 1amndjnu38p); none without a χρόα. */
+  readonly chroa = input<LadderChroaMarks | null>(null);
 
   readonly active = output<number>();
   readonly pulse = output<number>();
@@ -75,11 +80,13 @@ export class ModeKeyboardComponent {
   });
   readonly bands = computed(() => keyBands(this.centres()));
   readonly height = computed(() => keyboardHeight(this.centres()));
+  /** «+8», «−6» by the ladder's index; empty for a φθόγγος the χρόα left. */
+  readonly deltas = computed(() => (this.chroa()?.moved ?? []).map((m) => (m === 0 ? '' : signedMoria(m))));
   readonly gaps = computed(() => {
     const window = this.window();
     if (window === null) return [];
     const moria = this.intervals().slice(window.from, window.to);
-    return gapLabelTops(this.centres()).map((top, i) => ({ top, moria: moria[i] }));
+    return gapLabelTops(this.centres()).map((top, i) => ({ top, moria: moria[i], index: window.from + i }));
   });
   readonly gapColumn = KEY_GAP_COLUMN_PX;
   readonly moriaFromBase = computed(() => moriaFromNearestBaseBelow(this.intervals(), this.tonics()));

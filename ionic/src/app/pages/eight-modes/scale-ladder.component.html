@@ -1,10 +1,15 @@
 @if (valid()) {
   <div class="ladder" [style.height.px]="totalHeight()">
     <div class="cells" aria-hidden="true">
+      @let marks = chroa();
       @for (cell of cells(); track $index) {
-        <span class="cell lbm-title-medium" [style.top.px]="cell.top" [style.height.px]="cell.height">{{
-          cell.moria
-        }}</span>
+        <span
+          class="cell lbm-title-medium"
+          [class.cell--chroa]="marks?.changed?.has($index)"
+          [style.top.px]="cell.top"
+          [style.height.px]="cell.height"
+          >{{ cell.moria }}</span
+        >
       }
       @for (y of tonicLines(); track $index) {
         <span class="line line--tonic" [style.top.px]="y"></span>
@@ -43,9 +48,18 @@
                 ? ('cd_eight_modes_note_pill_moria' | transloco: { args: [label, moria] })
                 : ('cd_eight_modes_note_pill' | transloco: { args: [label] })
           "
+          [class.pill--centre]="chroa()?.centres?.has(i)"
           (click)="activate($event, i)"
         >
+          @if (chroa()?.centres?.has(i)) {
+            <span class="pill__sign lbm-chroa-sign" aria-hidden="true" [attr.data-chroa]="chroa()!.name">{{
+              chroa()!.sign
+            }}</span>
+          }
           {{ label }}
+          @if (deltas()[i]) {
+            <span class="pill__delta" data-testid="ladder-pill-delta" aria-hidden="true">{{ deltas()[i] }}</span>
+          }
         </button>
       }
     </div>

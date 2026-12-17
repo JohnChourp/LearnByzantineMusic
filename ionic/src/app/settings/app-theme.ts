@@ -1,5 +1,5 @@
 import { DOCUMENT, Injectable, inject, signal } from '@angular/core';
-import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
+import { Capacitor, SystemBarType, SystemBars, SystemBarsStyle } from '@capacitor/core';
 
 import { AppPrefStores } from '../prefs/pref-stores';
 import { PALETTES, type PaletteName, paletteVariables } from '../theme/palette';
@@ -104,6 +104,8 @@ export const DIALOG_OVERLAY_EVENTS = {
  * - An open dialog on Android: light icons, whatever the theme, as natively. The dialog's window takes the bars
  *   and asks for no light bars, so the system draws light icons over the dimmed screen (07 re-check, measured
  *   on the native app). The dim covers the bars only where the page is drawn behind them.
+ * - A bottom sheet (`.modal-sheet`) lies under the navigation bar with its own ground, undimmed: that bar keeps the
+ *   theme's icons, and only the status bar is over the dim (`paintSystemBars`, ClickUp 1amndjnu38p).
  */
 export function systemBarsStyle(dark: boolean, behindBars: boolean, dialogOpen: boolean): SystemBarsStyle {
   return (dark || dialogOpen) && behindBars ? SystemBarsStyle.Dark : SystemBarsStyle.Light;
@@ -116,6 +118,8 @@ export class AppTheme {
   private readonly painted = signal<AppThemeMode>(DEFAULT_THEME_MODE);
   /** The theme last painted by [apply]. */
   readonly mode = this.painted.asReadonly();
+  /** The plugin; replaced in tests. */
+  systemBars: Pick<typeof SystemBars, 'setStyle'> = SystemBars;
   private readonly openDialogs = new Set<EventTarget>();
   private watchingDialogs = false;
   private night = false;
@@ -200,9 +204,9 @@ export class AppTheme {
     this.watchingDialogs = true;
     const repaint = (change: (dialog: EventTarget) => void) => (event: Event) => {
       if (!event.target) return;
-      const wasOpen = this.openDialogs.size > 0;
+      const [wasOpen, hadSheet] = [this.openDialogs.size > 0, this.sheetOpen()];
       change(event.target);
-      if (wasOpen !== this.openDialogs.size > 0) void this.paintSystemBars();
+      if (wasOpen !== this.openDialogs.size > 0 || hadSheet !== this.sheetOpen()) void this.paintSystemBars();
     };
     for (const name of DIALOG_OVERLAY_EVENTS.open) {
       this.document.addEventListener(
@@ -218,6 +222,10 @@ export class AppTheme {
     }
   }
 
+  private sheetOpen(): boolean {
+    return [...this.openDialogs].some((dialog) => dialog instanceof Element && dialog.matches('.modal-sheet'));
+  }
+
   /** The system bars' icons for the theme and any open dialog (`systemBarsStyle`). */
   private async paintSystemBars(): Promise<void> {
     if (!Capacitor.isNativePlatform()) return;
@@ -226,9 +234,12 @@ export class AppTheme {
       this.document.defaultView?.navigator.userAgent,
     );
     try {
-      await SystemBars.setStyle({
-        style: systemBarsStyle(this.night || isDarkMode(this.mode()), behindBars, this.openDialogs.size > 0),
-      });
+      const dark = this.night || isDarkMode(this.mode());
+      await this.systemBars.setStyle({ style: systemBarsStyle(dark, behindBars, this.openDialogs.size > 0) });
+      if (this.sheetOpen()) {
+        const style = systemBarsStyle(dark, behindBars, false);
+        await this.systemBars.setStyle({ bar: SystemBarType.NavigationBar, style });
+      }
     } catch (error) {
       console.error('The system bars could not be styled.', error);
     }

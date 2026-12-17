@@ -1,0 +1,30 @@
+// A χρόα on the keys (ClickUp 1amndjnu38p), marked as on the ladder: the intervals it changed in crimson, its centre ringed
+// with its sign, and each key it moved with how far.
+.gap--chroa {
+  --key-fill: var(--lbm-accent-crimson-container);
+  --key-ink: var(--lbm-accent-crimson-content);
+}
+
+.key--centre {
+  box-shadow: inset 0 0 0 2px var(--lbm-accent-gold-content);
+}
+
+.key__sign,
+.key__delta {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  transform: translateY(calc(-50% + var(--chroa-ink, 0px)));
+}
+
+.key__sign {
+  font-size: 2.6em;
+}
+
+.key__delta {
+  color: var(--lbm-accent-crimson-content);
+
+  .key--active & {
+    color: inherit;
+  }
+}

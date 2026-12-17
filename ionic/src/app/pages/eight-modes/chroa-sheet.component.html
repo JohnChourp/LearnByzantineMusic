@@ -1,0 +1,100 @@
+<ion-content class="sheet">
+  <div class="sheet__head">
+    <h2 class="lbm-title-large sheet__title" id="chroa-sheet-title">{{ 'chroa_sheet_title' | transloco }}</h2>
+    <button
+      type="button"
+      class="close ion-activatable"
+      data-testid="modes-chroa-sheet-close"
+      [attr.aria-label]="'chroa_sheet_close' | transloco"
+      (click)="closed.emit()"
+    >
+      <ion-ripple-effect></ion-ripple-effect>
+      <ion-icon name="md-close" aria-hidden="true"></ion-icon>
+    </button>
+  </div>
+  <p class="lbm-body-medium lesson-text">{{ 'chroa_sheet_intro' | transloco }}</p>
+
+  @for (section of sections(); track section.chroa.name) {
+    <section class="chroa" [attr.data-testid]="'modes-chroa-sheet-' + section.chroa.name">
+      <h3 class="chroa__head">
+        <span class="chroa__sign lbm-chroa-sign" aria-hidden="true" [attr.data-chroa]="section.chroa.name">{{
+          section.chroa.sign
+        }}</span>
+        <span class="lbm-title-medium">{{ section.chroa.label | transloco }}</span>
+      </h3>
+      <p class="lbm-body-medium lesson-text">{{ section.theory | transloco }}</p>
+      @if (section.fits) {
+        <svg
+          class="diagram"
+          role="img"
+          [attr.viewBox]="'0 0 240 ' + height"
+          [attr.height]="height"
+          [attr.aria-label]="
+            'chroa_diagram_description' | transloco: { args: [section.chroa.label | transloco, section.moves ?? ''] }
+          "
+        >
+          <text class="diagram__caption" x="80" y="12" text-anchor="middle">
+            {{ 'chroa_diagram_before' | transloco }}
+          </text>
+          <text class="diagram__caption" x="160" y="12" text-anchor="middle">
+            {{ 'chroa_diagram_after' | transloco: { args: [section.chroa.label | transloco] } }}
+          </text>
+          @for (row of section.rows; track row.label) {
+            <line
+              class="diagram__link"
+              [class.diagram__link--moved]="row.delta !== 0"
+              x1="100"
+              x2="140"
+              [attr.y1]="row.yBefore"
+              [attr.y2]="row.yAfter"
+            />
+            <line class="diagram__rung" x1="60" x2="100" [attr.y1]="row.yBefore" [attr.y2]="row.yBefore" />
+            <line
+              class="diagram__rung"
+              [class.diagram__rung--chroa]="row.inChroa"
+              x1="140"
+              x2="180"
+              [attr.y1]="row.yAfter"
+              [attr.y2]="row.yAfter"
+            />
+            <text class="diagram__label" x="54" [attr.y]="row.yBefore + 4" text-anchor="end">{{ row.label }}</text>
+            <text
+              class="diagram__label"
+              [class.diagram__label--moved]="row.delta !== 0"
+              x="186"
+              [attr.y]="row.yAfter + 4"
+            >
+              {{ row.label }}
+              @if (row.delta !== 0) {
+                {{ signed(row.delta) }}
+              }
+            </text>
+            @if (row.centre) {
+              <circle class="diagram__centre" cx="160" [attr.cy]="row.yAfter" r="5" />
+            }
+          }
+        </svg>
+        <button
+          type="button"
+          class="lbm-label-large lesson-chip listen ion-activatable"
+          [attr.data-testid]="'modes-chroa-listen-' + section.chroa.name"
+          (click)="listen.emit(section.chroa.name)"
+        >
+          <ion-ripple-effect></ion-ripple-effect>
+          <ion-icon name="md-play-arrow" aria-hidden="true"></ion-icon>
+          {{ 'chroa_listen' | transloco }}
+        </button>
+      } @else {
+        <p class="lbm-body-medium lesson-text not-fitting">
+          {{ 'chroa_not_fitting' | transloco: { args: [section.chroa.label | transloco] } }}
+        </p>
+      }
+    </section>
+  }
+  <p class="lbm-body-small lesson-text">{{ 'chroa_listen_hint' | transloco }}</p>
+
+  <h3 class="lbm-title-medium">{{ 'chroa_disagree_title' | transloco }}</h3>
+  <p class="lbm-body-medium lesson-text">{{ 'chroa_disagree_body' | transloco }}</p>
+  <h3 class="lbm-title-medium">{{ 'chroa_resolve_title' | transloco }}</h3>
+  <p class="lbm-body-medium lesson-text">{{ 'chroa_resolve_body' | transloco }}</p>
+</ion-content>
