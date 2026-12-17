@@ -35,14 +35,14 @@ it looks the same.
 | Part | Sections | States | `no` | `differs` | `phone` |
 |---|---|---|---|---|---|
 | A: home, lessons, modes, settings | 13 | 126 | 1 | 0 | 30 |
-| B: practice and trainers | 6 | 91 | 0 | 2 | 43 |
+| B: practice and trainers | 6 | 91 | 0 | 1 | 43 |
 | C: calendar, hymns, notes, lectern | 7 | 118 | 0 | 1 | 29 |
 | D: recordings | 3 | 94 | 0 | 2 | 50 |
-| **Total** | 29 | 429 | 1 | 5 | 152 |
+| **Total** | 29 | 429 | 1 | 4 | 152 |
 
 ### Known gaps found while building the list
 
-- **Recordings (part D)** holds 2 of the 6 `no`/`differs` rows: `D-REC-10` (deliberate) and `D-MGR-02` (Ionic
+- **Recordings (part D)** holds 2 of the 5 `no`/`differs` rows: `D-REC-10` (deliberate) and `D-MGR-02` (Ionic
   only). `D-REC-12` became `yes` by the owner's choice «as native» (2026-12-17).
 - `A-MTHEORY-01`: native `ModeTheoryActivity` has no caller in the app (`exported=false`), so no user can reach it;
   Ionic has no page for it. Nothing to capture.
@@ -50,9 +50,8 @@ it looks the same.
   Only reachable by a broken link.
 - `C-NOTE-23`: reopening Notes while the last exit save still runs shows the saving bar until it ends, in both apps
   since the owner's choice «as native» (2026-12-17).
-- The `differs` rows in parts A–C are small: `B-HIST-08` (the WebView's time picker: English «CLEAR / CANCEL / SET»
-  where native has «Άκυρο / OK»), `B-MELODY-45` (same labels in the code; TalkBack itself not run on a phone).
-  `A-MODES-14` became `yes` on the phone (2026-12-17).
+- The `differs` row in parts A–C: `B-MELODY-45` (same labels in the code; TalkBack itself not run on a phone).
+  `A-MODES-14` became `yes` on the phone, and `B-HIST-08` by the owner's choice «as native» (2026-12-17).
 - Ionic-only states with no native counterpart (blank screen until saved data loads on three practice pages, Notes
   and Lectern error banners) are listed in each part's Notes; they need no capture pair, only a look.
 - Recordings, Recordings Manager and Recording Analysis have no Playwright spec of their own: `csp.spec.ts`
@@ -374,7 +373,7 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/practice/P
 | B-HIST-05 | Notification permission prompt (Android 13+, once per install) | Fresh install → toggle reminder on | `practice/PracticeHistoryActivity.kt:106` | yes `practice/practice-reminders.ts:204` | phone |
 | B-HIST-06 | Notifications blocked: warning + «Ρυθμίσεις» button | Deny prompt (reminder stays on) | `practice/ui/PracticeHistoryScreen.kt:161` | yes `practice-history.page.html:88` | phone |
 | B-HIST-07 | System notification settings opened | Tap «Ρυθμίσεις» in B-HIST-06 | `practice/PracticeHistoryActivity.kt:126` | yes `practice-history.page.ts:165` | phone |
-| B-HIST-08 | Time picker dialog open (12/24 h per device) | Tap «Αλλαγή ώρας» | `practice/PracticeHistoryActivity.kt:114` | differs, seen on the phone (2026-12-17): the same Android clock dialog, but the WebView's has the device-language buttons «CLEAR / CANCEL / SET» (an extra «CLEAR», which keeps the time, `practice-history.page.ts:149-155`), where native has the app's «Άκυρο / OK»; owner decision pending | phone |
+| B-HIST-08 | Time picker dialog open (12/24 h per device) | Tap «Αλλαγή ώρας» | `practice/PracticeHistoryActivity.kt:114` | yes, fixed by the owner's choice «as native» (2026-12-17): on Android `PracticeReminderPlugin.pickTime` opens the platform clock dialog in the native theme and the app's language («Άκυρο / OK»), `practice-history.page.ts` `pickTime`; iOS keeps its own time wheel. Seen on the phone | phone |
 | B-HIST-09 | Refresh on return (permission granted in settings hides warning) | B-HIST-07 → allow → Back | `practice/PracticeHistoryActivity.kt:71` | yes `practice-history.page.ts:105` | phone |
 | B-HIST-10 | TalkBack bar labels («Δευτέρα: N λεπτά») | Screen reader on, swipe bars | `practice/ui/PracticeHistoryScreen.kt:191` | yes `practice-history.page.html:27` | phone |
 
