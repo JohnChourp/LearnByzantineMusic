@@ -3,6 +3,7 @@ package com.johnchourp.learnbyzantinemusic.app
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.TimePickerDialog
+import android.content.DialogInterface
 import android.content.Intent
 import android.content.res.Configuration
 import android.net.Uri
@@ -79,7 +80,11 @@ class PracticeReminderPlugin : Plugin() {
         }
         activity.runOnUiThread {
             val language = Configuration().apply { setLocale(Locale.forLanguageTag(RecorderAndroid.languageCode(activity))) }
-            val themed = ContextThemeWrapper(activity, activity.theme).apply { applyOverrideConfiguration(language) }
+            // The native app's theme (`Theme.LearnByzantineMusic`): the activity's AppCompat theme lacks what the
+            // platform's clock needs, and the dialog crashed with it.
+            val themed = ContextThemeWrapper(activity, android.R.style.Theme_Material_Light_NoActionBar).apply {
+                applyOverrideConfiguration(language)
+            }
             var answered = false
             val dialog = TimePickerDialog(
                 themed,
@@ -93,6 +98,11 @@ class PracticeReminderPlugin : Plugin() {
             )
             dialog.setOnDismissListener { if (!answered) call.resolve(JSObject().put("picked", false)) }
             dialog.show()
+            // «Άκυρο / OK» as written, as on the native dialog: the wrapper keeps the activity's AppCompat attributes,
+            // which put the buttons in capitals («ΆΚΥΡΟ»), seen on the phone 2026-12-17.
+            listOf(DialogInterface.BUTTON_NEGATIVE, DialogInterface.BUTTON_POSITIVE).forEach {
+                dialog.getButton(it)?.isAllCaps = false
+            }
         }
     }
 
