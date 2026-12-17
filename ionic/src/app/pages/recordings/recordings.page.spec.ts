@@ -682,6 +682,7 @@ describe('RecordingsPage', () => {
     let answer: (status: { uri: string; usable: boolean }) => void = () => undefined;
     rig.plugin.folderStatus.mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)));
     const tapped = rig.page.openManager();
+    await vi.waitFor(() => expect(rig.plugin.folderStatus).toHaveBeenCalled());
     rig.page.ngOnDestroy();
     answer({ uri: 'content://tree/root', usable: true });
     await tapped;
