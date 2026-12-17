@@ -17,10 +17,16 @@ import { addIcons } from 'ionicons';
 import { arrowBack, backspaceOutline } from 'ionicons/icons';
 
 import { pluralKey, pluralParams } from '../../i18n/transloco';
+import { CHROAI, type ChroaName, chroaFits } from '../../logic/modes/chroai';
+import { scaleOf } from '../../logic/modes/scales';
 import { IN_TUNE_MORIA } from '../../logic/music/intonation-profile';
 import { MODES, type Mode } from '../../logic/music/mode';
 import { PHTHONG_DISPLAY, PHTHONG_NAMES, type PhthongName } from '../../logic/music/phthong';
-import { recordingContextKey, resolveAnalysisMode } from '../../logic/recordings/analysis/analysis-settings';
+import {
+  decodeAnalysisChroa,
+  recordingContextKey,
+  resolveAnalysisMode,
+} from '../../logic/recordings/analysis/analysis-settings';
 import {
   INITIAL_ANALYSIS_STATE,
   type AnalysisState,
@@ -44,6 +50,12 @@ import { AnalysisAborted, RecordingAnalyzer } from '../../recordings/analysis/re
 export interface StepChip {
   text: string;
   tone: 'match' | 'wrong' | 'missing' | 'extra';
+}
+
+/** [chroa] when it fits [mode]'s scale, else none: a stored Σπάθη cannot reach Πλ. Β΄. */
+export function fittingChroa(mode: Mode, chroa: ChroaName | null): ChroaName | null {
+  const definition = CHROAI.find((it) => it.name === chroa);
+  return definition && chroaFits(scaleOf(mode), definition) ? definition.name : null;
 }
 
 /** m:ss, as the native screen's `formatDuration`. */
@@ -104,7 +116,11 @@ export class RecordingAnalysisPage implements OnInit, OnDestroy {
   readonly clock = analysisClock;
 
   readonly state = signal<AnalysisState>(INITIAL_ANALYSIS_STATE);
-  readonly positions = computed(() => positionsForMode(this.state().mode));
+  readonly positions = computed(() => positionsForMode(this.state().mode, this.state().chroa));
+  /** «Χρόα» (ClickUp 1amndjnu39m): the three χρόες, and whether each fits the chosen mode, as on the 8 Ήχοι page. */
+  readonly chroaOptions = computed(() =>
+    CHROAI.map((chroa) => ({ chroa, fits: chroaFits(scaleOf(this.state().mode), chroa) })),
+  );
   readonly inTune = computed(() => this.state().notes.filter((note) => note.isInTune).length);
   readonly steps = computed(() => {
     const comparison = this.state().comparison;
@@ -114,6 +130,11 @@ export class RecordingAnalysisPage implements OnInit, OnDestroy {
   private contextKey = '';
   private run: AbortController | null = null;
   private destroyed = false;
+  /**
+   * Whether the stored settings are on the page. Until then a choice is ignored: the settings read would overwrite
+   * it on screen after it had been saved.
+   */
+  private loaded = false;
 
   constructor() {
     addIcons({ arrowBack, backspaceOutline });
@@ -126,20 +147,31 @@ export class RecordingAnalysisPage implements OnInit, OnDestroy {
       return;
     }
     this.contextKey = this.context() || recordingContextKey(uri);
-    const [storedMode, storedStart, expected] = await Promise.all([
-      this.settings.modeKey(this.contextKey),
-      this.settings.startPhthong(this.contextKey),
-      this.settings.expected(this.contextKey),
-    ]).catch(() => [null, null, []] as const);
+    const [[storedMode, storedStart, expected], storedChroa] = await Promise.all([
+      Promise.all([
+        this.settings.modeKey(this.contextKey),
+        this.settings.startPhthong(this.contextKey),
+        this.settings.expected(this.contextKey),
+      ]).catch(() => [null, null, []] as const),
+      // Read on its own: a χρόα that cannot be read costs only the χρόα.
+      this.settings.chroa(this.contextKey).catch(() => null),
+    ]);
     // Left while the settings were read: nothing is decoded for a page that is gone.
     if (this.destroyed) return;
     const mode = resolveAnalysisMode(storedMode, this.mode());
     this.state.update((it) =>
       withExpected(
-        { ...it, recordingName: this.name() ?? '', mode, startPhthong: storedStart ?? defaultStartPhthong(mode) },
+        {
+          ...it,
+          recordingName: this.name() ?? '',
+          mode,
+          startPhthong: storedStart ?? defaultStartPhthong(mode),
+          chroa: fittingChroa(mode, decodeAnalysisChroa(storedChroa, mode.key)),
+        },
         expected,
       ),
     );
+    this.loaded = true;
     await this.analyze();
   }
 
@@ -169,13 +201,22 @@ export class RecordingAnalysisPage implements OnInit, OnDestroy {
   }
 
   selectMode(mode: Mode): void {
-    if (mode.key === this.state().mode.key) return;
-    this.state.update((it) => ({ ...it, mode, startPhthong: defaultStartPhthong(mode) }));
+    if (!this.loaded || mode.key === this.state().mode.key) return;
+    // A new mode starts without a χρόα, as it starts on its own martyria.
+    this.state.update((it) => ({ ...it, mode, startPhthong: defaultStartPhthong(mode), chroa: null }));
+    this.saveScale();
+    this.recompute();
+  }
+
+  selectChroa(chroa: ChroaName | null): void {
+    if (!this.loaded || chroa === this.state().chroa || fittingChroa(this.state().mode, chroa) !== chroa) return;
+    this.state.update((it) => ({ ...it, chroa }));
     this.saveScale();
     this.recompute();
   }
 
   selectStart(phthong: PhthongName): void {
+    if (!this.loaded) return;
     this.state.update((it) => ({ ...it, startPhthong: phthong }));
     this.saveScale();
     this.recompute();
@@ -248,20 +289,21 @@ export class RecordingAnalysisPage implements OnInit, OnDestroy {
     const state = this.state();
     const track = state.track;
     if (track === null) return;
-    const positions = positionsForMode(state.mode);
+    const positions = positionsForMode(state.mode, state.chroa);
     const niHz = calibrate(track, positions, state.startPhthong);
     const notes = niHz === null ? [] : segment(track, niHz, positions);
     this.state.update((it) => withNotes(it, niHz, notes));
   }
 
   private updateExpected(expected: readonly PhthongName[]): void {
+    if (!this.loaded) return;
     this.state.update((it) => withExpected(it, expected));
     void this.settings.saveExpected(this.contextKey, expected).catch(() => undefined);
   }
 
   private saveScale(): void {
-    const { mode, startPhthong } = this.state();
-    void this.settings.saveScale(this.contextKey, mode.key, startPhthong).catch(() => undefined);
+    const { mode, startPhthong, chroa } = this.state();
+    void this.settings.saveScale(this.contextKey, mode.key, startPhthong, chroa).catch(() => undefined);
   }
 
   private chip(comparison: MelodyComparison, step: AlignmentStep): StepChip {

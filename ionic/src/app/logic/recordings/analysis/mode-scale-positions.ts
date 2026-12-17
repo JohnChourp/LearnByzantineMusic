@@ -1,4 +1,5 @@
 import { MORIA_PER_OCTAVE } from '../../../audio/tuning';
+import { type ChroaName, applyChroa, chroaByName } from '../../modes/chroai';
 import { type ModeScaleDefinition, scaleOf } from '../../modes/scales';
 import type { Mode } from '../../music/mode';
 import type { PhthongName } from '../../music/phthong';
@@ -8,8 +9,18 @@ import type { PhthongName } from '../../music/phthong';
  * native `analysis/ModeScalePositions.kt` (ClickUp 1amndjntq9a). Indexed by the order of `PHTHONG_NAMES`
  * (Νη, Πα, Βου, Γα, Δι, Κε, Ζω), from the same interval tables the 8 Ήχοι screen uses.
  */
-export function positionsForMode(mode: Mode): number[] {
-  return positionsForDefinition(scaleOf(mode));
+export function positionsForMode(mode: Mode, chroa: ChroaName | null = null): number[] {
+  return positionsForDefinition(analysisScale(mode, chroa));
+}
+
+/**
+ * The scale an analysis places the notes on: [mode]'s, with [chroa] on it as the 8 Ήχοι page puts it (ClickUp
+ * 1amndjnu39m). A χρόα that does not fit the mode (Σπάθη in Πλ. Β΄) leaves the scale as it is. Where the χρόα moves
+ * Νη the positions are still measured from the new Νη: the calibration on the starting φθόγγος absorbs the shift.
+ */
+export function analysisScale(mode: Mode, chroa: ChroaName | null): ModeScaleDefinition {
+  const scale = scaleOf(mode);
+  return applyChroa(scale, chroaByName(chroa))?.scale ?? scale;
 }
 
 export function positionsForDefinition(definition: ModeScaleDefinition): number[] {

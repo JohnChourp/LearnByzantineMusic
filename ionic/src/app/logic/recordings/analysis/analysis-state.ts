@@ -1,3 +1,4 @@
+import type { ChroaName } from '../../modes/chroai';
 import { MODES, type Mode } from '../../music/mode';
 import type { PhthongName } from '../../music/phthong';
 
@@ -20,6 +21,8 @@ export interface AnalysisState {
   readonly progress: number;
   readonly mode: Mode;
   readonly startPhthong: PhthongName;
+  /** The χρόα the melody was chanted with, or null for none (ClickUp 1amndjnu39m). */
+  readonly chroa: ChroaName | null;
   readonly track: PitchTrack | null;
   readonly niHz: number | null;
   readonly notes: readonly SungNote[];
@@ -35,6 +38,7 @@ export const INITIAL_ANALYSIS_STATE: AnalysisState = {
   progress: 0,
   mode: MODES[0],
   startPhthong: 'PA',
+  chroa: null,
   track: null,
   niHz: null,
   notes: [],

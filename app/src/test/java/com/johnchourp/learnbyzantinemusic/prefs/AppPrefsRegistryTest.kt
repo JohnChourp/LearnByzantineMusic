@@ -17,6 +17,7 @@ class AppPrefsRegistryTest {
     fun everyStoredKeyNameIsFrozen() {
         assertEquals(
             listOf(
+                "<analysisContext>|chroa",
                 "<analysisContext>|expected",
                 "<analysisContext>|mode",
                 "<analysisContext>|start",

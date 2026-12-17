@@ -443,6 +443,7 @@ object AppPrefs {
     const val ANALYSIS_EXPECTED_SUFFIX = "|expected"
     const val ANALYSIS_MODE_SUFFIX = "|mode"
     const val ANALYSIS_START_SUFFIX = "|start"
+    const val ANALYSIS_CHROA_SUFFIX = "|chroa"
 
     val AnalysisExpectedMelody = Key(
         name = "<analysisContext>$ANALYSIS_EXPECTED_SUFFIX",
@@ -477,6 +478,22 @@ object AppPrefs {
         writtenBy = "the starting-phthong picker on the analysis screen",
         readBy = "the analysis, to calibrate the singer's voice from a declared phthong",
         export = Export.HYMN_CONTEXTS_ONLY,
+    )
+
+    /**
+     * The χρόα the melody was chanted with (ClickUp 1amndjnu39m), a fourth family next to the three above. Written by
+     * the Ionic app only; the native app never reads it (it is being retired, 1amndjntq9k).
+     */
+    val AnalysisChroa = Key(
+        name = "<analysisContext>$ANALYSIS_CHROA_SUFFIX",
+        store = Store.RECORDING_ANALYSIS,
+        type = Type.STRING,
+        default = "absent or empty — no χρόα",
+        allowed = "<modeKey>:<χρόα>, the χρόα ZYGOS, KLITON or SPATHI with the mode it was chosen for; another " +
+            "mode, any other value, or a χρόα that does not fit the mode reads as no χρόα",
+        writtenBy = "the «Χρόα» chips on the analysis screen; «Καμία» stores it empty, a new mode clears it",
+        readBy = "the analysis, which places the phthongs on the mode's scale with that χρόα",
+        export = Export.NO,
     )
 
     /** Stored name of the expected-melody key for [analysisContext]. */
@@ -650,6 +667,7 @@ object AppPrefs {
         AnalysisExpectedMelody,
         AnalysisModeKey,
         AnalysisStartPhthong,
+        AnalysisChroa,
         PracticeLogJson,
         PracticeReminderEnabled,
         PracticeReminderMinuteOfDay,

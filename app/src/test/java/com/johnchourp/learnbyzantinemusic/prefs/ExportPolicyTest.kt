@@ -63,6 +63,8 @@ class ExportPolicyTest {
         "voice_range_offered" to NO,
         // The χρόα shown per mode (1amndjnu38p): a way to look at the scale, kept on the phone only.
         "eight_modes_chroa_<modeKey>" to NO,
+        // The χρόα of an analysis (1amndjnu39m): kept on the phone only, as the χρόα of each mode.
+        "<analysisContext>|chroa" to NO,
         "eight_modes_tour_shown" to NO,
         // The daily reminder: switching it on is where Android asks for notifications, on that phone.
         "practice_reminder_enabled" to NO,

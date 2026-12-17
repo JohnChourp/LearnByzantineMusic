@@ -4,6 +4,7 @@ import { ExerciseBook } from '../trainer/exercise-book';
 import { trainerMelody } from '../trainer/trainer-melody';
 import { trainerNote } from '../trainer/trainer-note';
 
+import { decodeAnalysisChroa, encodeAnalysisChroa } from './analysis/analysis-settings';
 import { exercisePhthongs, exercisePicker } from './analysis/exercise-templates';
 import { positionsForMode } from './analysis/mode-scale-positions';
 import { SungNote, calibrate, nearestDegree, segment } from './analysis/phthong-segmenter';
@@ -157,6 +158,69 @@ describe('the φθόγγοι sung', () => {
     const [degree, deviation] = nearestDegree(71.0, diatonic);
     expect(degree).toBe(7);
     expect(deviation).toBeCloseTo(-1.0, 9);
+  });
+
+  /** With a χρόα (ClickUp 1amndjnu39m): the analysis places the notes on the scale as the 8 Ήχοι page plays it. */
+  describe('with a χρόα', () => {
+    const at = (phthong: PhthongName, positions: readonly number[]) => positions[PHTHONG_NAMES.indexOf(phthong)];
+    const sungOn = (positions: readonly number[], ...phthongs: PhthongName[]): PitchTrack => {
+      const frames: PitchFrame[] = [];
+      for (const phthong of phthongs) {
+        for (let i = 0; i < 12; i++) {
+          frames.push({
+            timeMs: Math.trunc(frames.length * hopMs),
+            frequencyHz: Math.fround(singerNi * 2 ** (at(phthong, positions) / 72)),
+          });
+        }
+        for (let i = 0; i < 4; i++) frames.push({ timeMs: Math.trunc(frames.length * hopMs), frequencyHz: -1 });
+      }
+      return { frames, hopMs, durationMs: Math.trunc(frames.length * hopMs) };
+    };
+    const mode = (key: string) => MODES.find((it) => it.key === key)!;
+
+    it('moves only the φθόγγοι the χρόα moves: Κλιτόν in Α΄ raises Βου by 4 and Γα by 8', () => {
+      const kliton = positionsForMode(MODES[0], 'KLITON');
+      expect(kliton.map((moria, i) => moria - diatonic[i])).toEqual([0, 0, 4, 8, 0, 0, 0]);
+    });
+
+    it('finds in tune a melody chanted with Κλιτόν, which the plain scale calls wrong', () => {
+      const kliton = positionsForMode(MODES[0], 'KLITON');
+      const melody = sungOn(kliton, 'PA', 'VOU', 'GA', 'DI');
+
+      const withChroa = segment(melody, calibrate(melody, kliton, 'PA')!, kliton);
+      expect(withChroa.map((n) => n.phthong)).toEqual(['PA', 'VOU', 'GA', 'DI']);
+      withChroa.forEach((n) => expect(n.isInTune).toBe(true));
+
+      // On the plain scale the Γα of Κλιτόν, 8 μόρια up, lies nearer Δι: the analysis would hear Δι, not Γα.
+      const plain = segment(melody, calibrate(melody, diatonic, 'PA')!, diatonic);
+      expect(plain.map((n) => n.phthong)).toHaveLength(4);
+      expect(plain[2].phthong).toBe('DI');
+    });
+
+    it('keeps the centre and what lies above it when the χρόα moves Νη (Ζυγός in Β΄)', () => {
+      const plain = positionsForMode(mode('second'));
+      const zygos = positionsForMode(mode('second'), 'ZYGOS');
+      expect(zygos[0]).toBe(0);
+      expect(at('DI', zygos) - at('GA', zygos)).toBe(4);
+      expect(at('KE', zygos) - at('DI', zygos)).toBe(at('KE', plain) - at('DI', plain));
+      expect(at('ZO', zygos) - at('DI', zygos)).toBe(at('ZO', plain) - at('DI', plain));
+    });
+
+    it('is stored with the mode it was chosen for, and read back only for that mode', () => {
+      expect(encodeAnalysisChroa('first', 'KLITON')).toBe('first:KLITON');
+      expect(encodeAnalysisChroa('first', null)).toBe('');
+      expect(decodeAnalysisChroa('first:KLITON', 'first')).toBe('KLITON');
+      expect(decodeAnalysisChroa('plagal_first:SPATHI', 'plagal_first')).toBe('SPATHI');
+      expect(decodeAnalysisChroa('first:KLITON', 'fourth')).toBeNull();
+      for (const broken of [null, '', 'KLITON', 'first:', 'first:NONE', ':KLITON']) {
+        expect(decodeAnalysisChroa(broken, 'first'), String(broken)).toBeNull();
+      }
+    });
+
+    it('leaves the scale as it is for a χρόα that does not fit (Σπάθη in Πλ. Β΄), and for none', () => {
+      expect(positionsForMode(mode('plagal_second'), 'SPATHI')).toEqual(positionsForMode(mode('plagal_second')));
+      expect(positionsForMode(MODES[0], null)).toEqual(diatonic);
+    });
   });
 });
 

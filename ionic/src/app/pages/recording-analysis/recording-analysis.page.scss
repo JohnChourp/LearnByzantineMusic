@@ -50,6 +50,18 @@
   font-weight: 600;
 }
 
+.analysis-chip:disabled {
+  opacity: 0.45;
+}
+
+// A χρόα's sign (ClickUp 1amndjnu39m), sized and centred as on the 8 Ήχοι card (`.lbm-chroa-sign`).
+.analysis-chip__sign {
+  margin: -6px 2px -4px 0;
+  transform: translateY(var(--chroa-ink, 0px));
+  font-size: 46px;
+  vertical-align: middle;
+}
+
 .analysis-note {
   padding: 5px 10px;
   border-radius: 10px;
