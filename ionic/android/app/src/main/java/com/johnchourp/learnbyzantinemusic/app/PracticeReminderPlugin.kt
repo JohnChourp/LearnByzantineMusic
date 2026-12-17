@@ -19,6 +19,7 @@ import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
 import com.johnchourp.learnbyzantinemusic.app.recorder.RecorderAndroid
 import java.util.Locale
+import kotlin.math.abs
 
 /**
  * What the daily practice reminder (ClickUp 1amndjntq9c, PR 9) needs beyond `@capacitor/local-notifications`, as the
@@ -87,8 +88,10 @@ class PracticeReminderPlugin : Plugin() {
             val dark = appThemeIsDark()
             val language = Configuration().apply {
                 setLocale(Locale.forLanguageTag(RecorderAndroid.languageCode(activity)))
-                // The native `BaseActivity` sets the night flag from the app's own theme, not the device's.
+                // The native `BaseActivity` sets the night flag from the app's own theme, and the letters' size from the
+                // app's own step in place of the device's (`AppFontScale`).
                 uiMode = if (dark) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
+                fontScale = appFontScale()
             }
             // The native app's theme (`Theme.LearnByzantineMusic`, its `values-night` when the app is dark): the
             // activity's AppCompat theme lacks what the platform's clock needs, and the dialog crashed with it.
@@ -110,15 +113,17 @@ class PracticeReminderPlugin : Plugin() {
                 minute,
                 DateFormat.is24HourFormat(activity),
             )
-            dialog.setOnDismissListener {
-                closePicker = null
-                answer(JSObject().put("picked", false))
-            }
             // A window that goes with its activity calls no dismiss listener: the call is answered here instead.
-            closePicker = {
+            val close = {
                 answer(JSObject().put("picked", false))
                 dialog.dismiss()
             }
+            dialog.setOnDismissListener {
+                // Posted after `dismiss`: a dialog opened since keeps its own closer.
+                if (closePicker === close) closePicker = null
+                answer(JSObject().put("picked", false))
+            }
+            closePicker = close
             dialog.show()
             // «Άκυρο / OK» as written, as on the native dialog: the wrapper keeps the activity's AppCompat attributes,
             // which put the buttons in capitals («ΆΚΥΡΟ»), seen on the phone 2026-12-17.
@@ -147,6 +152,17 @@ class PracticeReminderPlugin : Plugin() {
             else -> false
         }
 
+    /**
+     * The scale of the app's own letter size (`app-font-scale.ts`: `app_font_step`, a string), as the native
+     * `AppFontScale.stepToFontScale`: the nearest of five steps, the lower one on a tie, 1× by default.
+     */
+    private fun appFontScale(): Float {
+        val raw = context.getSharedPreferences(SETTINGS_PREFS, Context.MODE_PRIVATE).getString(KEY_FONT_STEP, null)
+            ?.trim()?.toDoubleOrNull()?.takeIf { it.isFinite() } ?: DEFAULT_FONT_STEP.toDouble()
+        val step = FONT_SCALES.keys.minByOrNull { abs(it - raw) } ?: DEFAULT_FONT_STEP
+        return FONT_SCALES[step] ?: 1f
+    }
+
     @PluginMethod
     fun timeFormat(call: PluginCall) {
         call.resolve(JSObject().put("is24Hour", DateFormat.is24HourFormat(context)))
@@ -162,5 +178,10 @@ class PracticeReminderPlugin : Plugin() {
         /** The settings file (`app-prefs.ts` SETTINGS_GROUP) and its theme key (`app-theme.ts` THEME_MODE_KEY). */
         private const val SETTINGS_PREFS = "CapacitorStorage"
         private const val KEY_THEME_MODE = "app_theme_mode"
+        private const val KEY_FONT_STEP = "app_font_step"
+        private const val DEFAULT_FONT_STEP = 60
+
+        /** The native `AppFontScale` steps and their scales, in order. */
+        private val FONT_SCALES = linkedMapOf(20 to 0.8f, 40 to 0.9f, 60 to 1f, 80 to 1.1f, 100 to 1.2f)
     }
 }
