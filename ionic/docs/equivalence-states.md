@@ -34,22 +34,22 @@ it looks the same.
 
 | Part | Sections | States | `no` | `differs` | `phone` |
 |---|---|---|---|---|---|
-| A: home, lessons, modes, settings | 13 | 126 | 1 | 2 | 30 |
+| A: home, lessons, modes, settings | 13 | 126 | 1 | 1 | 30 |
 | B: practice and trainers | 6 | 91 | 0 | 2 | 43 |
 | C: calendar, hymns, notes, lectern | 7 | 118 | 1 | 1 | 29 |
 | D: recordings | 3 | 94 | 0 | 2 | 50 |
-| **Total** | 29 | 429 | 2 | 7 | 152 |
+| **Total** | 29 | 429 | 2 | 6 | 152 |
 
 ### Known gaps found while building the list
 
-- **Recordings (part D)** holds 2 of the 9 `no`/`differs` rows: `D-REC-10` (deliberate) and `D-MGR-02` (Ionic
+- **Recordings (part D)** holds 2 of the 8 `no`/`differs` rows: `D-REC-10` (deliberate) and `D-MGR-02` (Ionic
   only). `D-REC-12` became `yes` by the owner's choice «as native» (2026-12-17).
 - `A-MTHEORY-01`: native `ModeTheoryActivity` has no caller in the app (`exported=false`), so no user can reach it;
   Ionic has no page for it. Nothing to capture.
 - `C-HYMN-07`: opened without a mode and hymn code, native closes at once; Ionic stays and shows «hymn missing».
   Only reachable by a broken link.
 - `C-NOTE-23` (`no`): reopening Notes while the last exit save still runs shows a progress bar in native only.
-- The `differs` rows in parts A–C are small: `A-SRCH-04` (keyboard on search),
+- The `differs` rows in parts A–C are small:
   `A-MODES-14` (background switch shows only in a native build), `B-HIST-08` (time picker), `B-MELODY-45`
   (screen reader labels not traced).
 - Ionic-only states with no native counterpart (blank screen until saved data loads on three practice pages, Notes
@@ -101,7 +101,7 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/modes/Eigh
 | A-SRCH-01 | Open from home: all rows, "8 Modes" home row marked selected | Home → search row | `modes/EightModesNavigation.kt:236` | yes `pages-menu.html:25` | any |
 | A-SRCH-02 | Open from a theory page: that page's row marked selected | Theory page → menu button | `modes/EightModesNavigation.kt:236` | yes `pages-menu.html:20` | any |
 | A-SRCH-03 | Starred pages listed first | Star "Trochos", reopen menu | `modes/EightModesNavigation.kt:132` | yes `theory-navigation.ts:54` | any |
-| A-SRCH-04 | Field focused on open, keyboard state | Open the menu, observe keyboard | `modes/EightModesNavigation.kt:273` | differs: keyboard held until field tapped | phone |
+| A-SRCH-04 | Field focused on open, keyboard state | Open the menu, observe keyboard | `modes/EightModesNavigation.kt:273` | yes `theory-navigation.ts:72-79`: focused, keyboard down, as native (`requestFocus` opens no keyboard either); seen on the phone, both with `mInputShown=false`, 2026-12-17 | phone |
 | A-SRCH-05 | Keyboard open while typing | Tap the field | `modes/EightModesNavigation.kt:187` | yes `pages-menu.html:4` | phone |
 | A-SRCH-06 | Filtered results (accent/case-insensitive) | Type "τροχος" | `modes/EightModesNavigation.kt:222` | yes `pages-menu.html:15` | any |
 | A-SRCH-07 | No results message | Type "zzzz" | `modes/EightModesNavigation.kt:223` | yes `pages-menu.html:29` | any |
