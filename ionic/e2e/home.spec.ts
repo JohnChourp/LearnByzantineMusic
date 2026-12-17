@@ -76,7 +76,7 @@ test('the theory search finds a page, opens it lit, stars it and follows its lin
     document.documentElement.style.removeProperty('--ion-safe-area-top');
     document.documentElement.style.removeProperty('--ion-safe-area-bottom');
   });
-  await expect(page.locator('.pages-menu__row')).toHaveCount(8);
+  await expect(page.locator('.pages-menu__row')).toHaveCount(9);
 
   await search.fill('ζζζ');
   await expect(page.getByTestId('pages-menu-empty')).toHaveText('Δεν βρέθηκε σελίδα');
@@ -123,6 +123,21 @@ test('a hub page has no body card, and back from a first page goes home', async 
   await expect(page.getByTestId('theory-topic-body')).toHaveCount(0);
   await page.getByTestId('theory-topic-back').click();
   await expect(page.getByTestId('home-search')).toBeVisible();
+});
+
+test('«Χρόες» is a page of the menu, found by its words, with no link to itself (1amndjnu39d)', async ({ page }) => {
+  await openHome(page);
+  await page.getByTestId('home-search').click();
+  const search = page.getByTestId('pages-menu-search');
+  await search.click();
+  await search.fill('κλιτον');
+  await expect(page.locator('.pages-menu__row')).toHaveText(['Χρόες: Ζυγός, Κλιτόν, Σπάθη']);
+  await page.getByTestId('pages-menu-row-chroai').click();
+  const shown = page.locator('app-theory-topic').last();
+  await expect(shown.getByTestId('theory-topic-title')).toHaveText('Χρόες: Ζυγός, Κλιτόν, Σπάθη');
+  await expect(shown.getByTestId('theory-topic-breadcrumb')).toHaveText('8 Ήχοι -> Χρόες: Ζυγός, Κλιτόν, Σπάθη');
+  await expect(shown.getByTestId('theory-topic-body')).toContainText('Οι δάσκαλοι διαφωνούν.');
+  await expect(shown.getByTestId('theory-topic-body').locator('[data-topic]')).toHaveCount(0);
 });
 
 test('a double tap on the search opens one menu', async ({ page }) => {
