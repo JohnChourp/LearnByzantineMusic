@@ -461,6 +461,43 @@ describe('PracticeHistoryPage reminder card', () => {
     expect(showPicker).not.toHaveBeenCalled();
   });
 
+  it('on Android, «Αλλαγή ώρας» opens the native clock dialog on the stored time, and stores what is picked (B-HIST-08)', async () => {
+    await open({ [REMINDER_MINUTE_KEY]: '1305' });
+    reminders.platform = 'android';
+    const input = el<HTMLInputElement>('history-reminder-input')!;
+    const showPicker = vi.fn();
+    input.showPicker = showPicker;
+    const pickTime = vi.spyOn(reminders, 'pickTime').mockResolvedValue({ hour: 6, minute: 30 });
+
+    await page.pickTime();
+    await settle();
+
+    expect(pickTime).toHaveBeenCalledWith({ hour: 21, minute: 45 });
+    expect(showPicker).not.toHaveBeenCalled();
+    expect(settings[REMINDER_MINUTE_KEY]).toBe('390');
+    expect(text('history-reminder-time')).toBe('Ώρα: 6:30 π.μ.');
+  });
+
+  it('on Android, a dialog closed without a time changes nothing, and a second quick tap opens no second dialog', async () => {
+    await open({ [REMINDER_MINUTE_KEY]: '1305' });
+    reminders.platform = 'android';
+    const setTime = vi.spyOn(reminders, 'setTime');
+    let close: (time: null) => void = () => undefined;
+    const pickTime = vi
+      .spyOn(reminders, 'pickTime')
+      .mockImplementation(() => new Promise((resolve) => (close = resolve)));
+
+    const first = page.pickTime();
+    await page.pickTime();
+    close(null);
+    await first;
+    await settle();
+
+    expect(pickTime).toHaveBeenCalledOnce();
+    expect(setTime).not.toHaveBeenCalled();
+    expect(text('history-reminder-time')).toBe('Ώρα: 9:45 μ.μ.');
+  });
+
   it('a cleared time keeps the reminder’s own, and the picker opens on it again', async () => {
     await open({ [REMINDER_MINUTE_KEY]: '1305' });
     const setTime = vi.spyOn(reminders, 'setTime');

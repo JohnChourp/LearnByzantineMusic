@@ -102,6 +102,7 @@ describe('PracticeReminders (native PracticeReminders, PracticeReminderWorker)',
       }),
       openNotificationSettings: vi.fn(() => Promise.resolve()),
       timeFormat: vi.fn(() => Promise.resolve({ is24Hour: true })),
+      pickTime: vi.fn(() => Promise.resolve({ picked: true, hour: 6, minute: 30 })),
     };
   }
 
@@ -465,5 +466,18 @@ describe('PracticeReminders (native PracticeReminders, PracticeReminderWorker)',
 
     reminders.openNotificationSettings();
     expect(reminders.native.openNotificationSettings).toHaveBeenCalledOnce();
+  });
+
+  it('opens the native clock dialog on the reminder’s time and answers what was picked, or null (B-HIST-08)', async () => {
+    expect(await reminders.pickTime({ hour: 19, minute: 0 })).toEqual({ hour: 6, minute: 30 });
+    expect(reminders.native.pickTime).toHaveBeenCalledWith({ hour: 19, minute: 0 });
+
+    vi.mocked(reminders.native.pickTime).mockResolvedValueOnce({ picked: false });
+    expect(await reminders.pickTime({ hour: 19, minute: 0 })).toBeNull();
+
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.mocked(reminders.native.pickTime).mockRejectedValueOnce(new Error('no activity'));
+    expect(await reminders.pickTime({ hour: 19, minute: 0 })).toBeNull();
+    expect(error).toHaveBeenCalledWith('The time picker could not open.', expect.any(Error));
   });
 });
