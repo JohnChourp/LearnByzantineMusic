@@ -439,6 +439,13 @@ test('«Χρόα»: Κλιτόν on Α΄ changes the ladder, is kept for the mod
   await sheet.getByTestId('modes-chroa-sheet-close').click();
   await expect(sheet).toHaveCount(0);
 
+  // The Α΄'s «Χρόες» section: its «Κλιτόν» opens the «Χρόες» page (1amndjnu39d).
+  await modes.getByTestId('modes-details-chroai').locator('[data-topic=chroai]').click();
+  const topic = page.locator('app-theory-topic').last();
+  await expect(topic.getByTestId('theory-topic-title')).toHaveText('Χρόες: Ζυγός, Κλιτόν, Σπάθη');
+  await topic.getByTestId('theory-topic-back').click();
+  await expect(modes.getByTestId('modes-details-chroai')).toBeVisible();
+
   await page.reload();
   await expect(modes.getByTestId('modes-chroa-KLITON')).toHaveAttribute('aria-checked', 'true');
   await modes.getByTestId('modes-shift-reset').click();

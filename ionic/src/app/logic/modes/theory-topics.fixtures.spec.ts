@@ -6,6 +6,7 @@ import { fixtureMismatches } from '../testing/fixture-match';
 import { buildNavigationEntries, filterNavigationEntries } from './navigation-search';
 import {
   HOME_ENTRY_KEY,
+  IONIC_ONLY_TOPIC_KEYS,
   THEORY_TOPICS,
   navigationEntryKeys,
   orderByFavorites,
@@ -15,6 +16,10 @@ import {
   topicByKey,
 } from './theory-topics';
 
+/** The pages the native has too: the fixtures know only those (`IONIC_ONLY_TOPIC_KEYS`). */
+const nativeOnly = (key: string) => !(IONIC_ONLY_TOPIC_KEYS as ReadonlySet<string>).has(key);
+const NATIVE_TOPICS = THEORY_TOPICS.filter((t) => nativeOnly(t.key));
+
 /** `TheoryTopicCatalogTest` and `TheoryTopicFavoritesTest`: the pages, their paths, the starred order and the menu filter. */
 describe('theory pages and the pages menu against the Kotlin fixtures', () => {
   const data = fixture.data;
@@ -23,11 +28,11 @@ describe('theory pages and the pages menu against the Kotlin fixtures', () => {
     expect(HOME_ENTRY_KEY).toBe(data.homeEntryKey);
     expect(
       fixtureMismatches(
-        THEORY_TOPICS.map((t) => [t.key, t.hasBody]),
+        NATIVE_TOPICS.map((t) => [t.key, t.hasBody]),
         data.topics,
       ),
     ).toEqual([]);
-    expect(fixtureMismatches(navigationEntryKeys(), data.entryKeys)).toEqual([]);
+    expect(fixtureMismatches(navigationEntryKeys().filter(nativeOnly), data.entryKeys)).toEqual([]);
     expect(
       fixtureMismatches(
         data.byKey.map(([key]) => [key, topicByKey(key).key]),
@@ -46,7 +51,7 @@ describe('theory pages and the pages menu against the Kotlin fixtures', () => {
   });
 
   it('puts starred pages first for every set of stars', () => {
-    const keys = THEORY_TOPICS.map((t) => t.key);
+    const keys = NATIVE_TOPICS.map((t) => t.key);
     const actual = data.favoritesOrder.map(([favorites]) => [favorites, orderByFavorites(keys, new Set(favorites))]);
     expect(fixtureMismatches(actual, data.favoritesOrder)).toEqual([]);
   });
@@ -66,7 +71,10 @@ describe('theory pages and the pages menu against the Kotlin fixtures', () => {
             body: (topic) => String(texts.get(topic.key)?.body),
           },
         );
-        return [stars, entries.map((e) => [e.key, e.title, e.searchableText, e.topicKey])];
+        return [
+          stars,
+          entries.filter((e) => nativeOnly(e.key)).map((e) => [e.key, e.title, e.searchableText, e.topicKey]),
+        ];
       });
       expect(fixtureMismatches(actual, language.entries), language.folder).toEqual([]);
     }
@@ -80,5 +88,37 @@ describe('theory pages and the pages menu against the Kotlin fixtures', () => {
       filterNavigationEntries(entries, String(query)).map((e) => e.key),
     ]);
     expect(fixtureMismatches(actual, data.filterEntries)).toEqual([]);
+  });
+});
+
+/** «Χρόες», the Ionic-only page (ClickUp 1amndjnu39d): last in the menu, with a body, starrable and searchable. */
+describe('the Ionic-only «Χρόες» page', () => {
+  it('comes last, after every native page, and has a body', () => {
+    expect([...IONIC_ONLY_TOPIC_KEYS]).toEqual(['chroai']);
+    expect(THEORY_TOPICS.at(-1)).toEqual({ key: 'chroai', hasBody: true });
+    expect(topicByKey('chroai').key).toBe('chroai');
+    expect(navigationEntryKeys().at(-1)).toBe('chroai');
+  });
+
+  it('is starred first like any page, and its menu row searches its title and body', () => {
+    const keys = THEORY_TOPICS.map((t) => t.key);
+    expect(orderByFavorites(keys, new Set(['chroai']))[0]).toBe('chroai');
+    const entries = buildNavigationEntries('8 Ήχοι', [], new Set(), {
+      title: (topic) => `title ${topic.key}`,
+      body: (topic) => (topic.key === 'chroai' ? 'Το Κλιτόν μπαίνει πάντα στον Δι' : ''),
+    });
+    const row = entries.find((e) => e.key === 'chroai');
+    expect(row).toEqual({
+      key: 'chroai',
+      title: 'title chroai',
+      searchableText: 'title chroai Το Κλιτόν μπαίνει πάντα στον Δι',
+      topicKey: 'chroai',
+    });
+    expect(filterNavigationEntries(entries, 'κλιτον').map((e) => e.key)).toEqual(['chroai']);
+  });
+
+  it('opens one level deeper from a link, as every page', () => {
+    expect(pathForLinkedTopic(['trochos'], 'chroai')).toEqual(['trochos', 'chroai']);
+    expect(resolveTopicPath(['chroai'], 'chroai')).toEqual(['chroai']);
   });
 });

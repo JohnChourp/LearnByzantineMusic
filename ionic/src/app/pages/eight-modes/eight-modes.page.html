@@ -347,7 +347,7 @@
       @if (current.mode.key === 'first') {
       <div class="section" data-testid="modes-details-chroai">
         <ng-container *ngTemplateOutlet="header; context: { n: 9, title: 'mode_theory_section_chroai' }" />
-        <p class="lbm-body-medium section__body">{{ 'mode_theory_chroai_first' | transloco }}</p>
+        <app-linked-theory-text class="lbm-body-medium section__body" [text]="'mode_theory_chroai_first' | transloco" />
         <button
           type="button"
           class="lbm-label-large lesson-chip ion-activatable"
