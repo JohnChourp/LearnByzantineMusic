@@ -116,7 +116,8 @@ public class RecorderPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelega
             call.resolve(["cancelled": true])
             return
         }
-        guard FolderBookmarks.remember(url) else {
+        // A folder deleted in Files (still in Recently Deleted) is refused, as the notes' picker does.
+        guard !NotesSnapshots.isInTrash(url), FolderBookmarks.remember(url) else {
             call.reject("The folder permission could not be kept", "FOLDER_PERMISSION")
             return
         }
@@ -229,7 +230,8 @@ enum RecorderSessions {
             openCapture: { wav, onFailure in try MicrophoneCapture(wav: wav, onFailure: onFailure) },
             // The folder's grant lasts until the session closes the sink, after the file is written and checked.
             openSink: { meta in
-                guard let uri = folderUri(), let access = FolderBookmarks.open(uri: uri) else { return nil }
+                // No folder, or one deleted in Files: the recording is kept in the app until a folder is picked.
+                guard let uri = folderUri(), let access = FolderBookmarks.openRecordings(uri: uri) else { return nil }
                 guard let sink = FolderSink.open(rootUri: uri, root: access.url, target: meta.target) else {
                     access.release()
                     return nil
@@ -307,6 +309,17 @@ enum FolderBookmarks {
         return (url, { if accessing { url.stopAccessingSecurityScopedResource() } })
     }
 
+    /// As [open], for the recordings' folder: one deleted in Files counts as no folder. Its bookmark follows it to
+    /// `.Trash`, where it can still be written, and what is saved there goes when Recently Deleted is emptied.
+    static func openRecordings(uri: String) -> (url: URL, release: () -> Void)? {
+        guard let access = open(uri: uri) else { return nil }
+        guard !NotesSnapshots.isInTrash(access.url) else {
+            access.release()
+            return nil
+        }
+        return access
+    }
+
     /// Runs [body] with the folder of [uri] open for reading and writing; nil when it cannot be resolved.
     static func withAccess<T>(uri: String, _ body: (URL?) -> T) -> T {
         guard let access = open(uri: uri) else { return body(nil) }
@@ -314,11 +327,13 @@ enum FolderBookmarks {
         return body(access.url)
     }
 
+    /// Whether the folder of [uri] can be written; one deleted in Files cannot.
     static func info(uri: String) -> [String: Any] {
         withAccess(uri: uri) { url -> [String: Any] in
             guard let url else { return ["uri": uri, "name": NSNull(), "usable": false] }
             var isDirectory: ObjCBool = false
-            let usable = FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory)
+            let usable = !NotesSnapshots.isInTrash(url)
+                && FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory)
                 && isDirectory.boolValue && FileManager.default.isWritableFile(atPath: url.path)
             return ["uri": uri, "name": url.lastPathComponent, "usable": usable]
         }

@@ -135,7 +135,8 @@ public class RecordingPlayerPlugin: CAPPlugin, CAPBridgedPlugin {
             return ops.cachedCopy(of: source, in: caches, folder: cacheFolder, keep: 4)
         }
         defer { access.release() }
-        guard RecordingFileOps.contains(root: access.url, source) else { return nil }
+        // A folder deleted in Files counts as no folder (ClickUp 1amndjnvy94).
+        guard !NotesSnapshots.isInTrash(access.url), RecordingFileOps.contains(root: access.url, source) else { return nil }
         return ops.cachedCopy(of: source, in: caches, folder: cacheFolder, keep: 4)
     }
 
