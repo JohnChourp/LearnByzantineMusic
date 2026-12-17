@@ -310,6 +310,13 @@
       "export": "YES"
     },
     {
+      "id": "EarTrainerChroaScoresJson",
+      "name": "ear_trainer_chroa_scores",
+      "store": "EAR_TRAINER",
+      "type": "STRING",
+      "export": "NO"
+    },
+    {
       "id": "LecternLibraryEntries",
       "name": "lectern_library",
       "store": "LECTERN_LIBRARY",

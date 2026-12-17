@@ -1493,6 +1493,15 @@
     <string name="ear_trainer_scores_title">Τα σκορ σου</string>
     <string name="ear_trainer_score">%1$s: %2$d σωστά από %3$d</string>
     <string name="ear_trainer_score_none">%1$s: καμία απάντηση ακόμη</string>
+    <string name="ear_trainer_exercise_title">Τι μαντεύεις</string>
+    <string name="ear_trainer_exercise_mode">Τον ήχο</string>
+    <string name="ear_trainer_exercise_chroa">Τη χρόα</string>
+    <string name="ear_trainer_chroa_question_title">Ποια χρόα ακούς;</string>
+    <string name="ear_trainer_chroa_question_hint">Πάνω στο ίσο του Πα ακούς τον Α΄ ήχο, από τον Πα ως τον Κε και πίσω. Έχει Ζυγό, Κλιτόν, Σπάθη ή καμία χρόα;</string>
+    <string name="ear_trainer_chroa_listen_first">Άκου πρώτα και μετά διάλεξε χρόα.</string>
+    <string name="ear_trainer_chroa_moves">Μετακινεί, σε μόρια: %1$s</string>
+    <string name="ear_trainer_subtitle_with_chroa">Άκου και βρες τον ήχο ή τη χρόα.</string>
+    <string name="home_tile_ear_trainer_sub_with_chroa">Βρες τον ήχο ή τη χρόα με το αυτί</string>
     <!-- Ζωντανός καθρέφτης φωνής (E1) -->
     <string name="eight_modes_mirror_card_title">Πού είμαι</string>
     <string name="eight_modes_mirror_hint">Άνοιξε το μικρόφωνο και ψάλε: σου λέει σε ποιον φθόγγο είσαι και πόσα μόρια μακριά.</string>

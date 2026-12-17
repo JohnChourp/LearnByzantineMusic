@@ -78,7 +78,14 @@ export const HOME_SECTIONS: readonly HomeSection[] = [
         'green',
         '/melody-trainer',
       ),
-      tool('ear_trainer', 'ear_trainer_title', 'home_tile_ear_trainer_sub', 'md-hearing', 'green', '/ear-trainer'),
+      tool(
+        'ear_trainer',
+        'ear_trainer_title',
+        'home_tile_ear_trainer_sub_with_chroa',
+        'md-hearing',
+        'green',
+        '/ear-trainer',
+      ),
       tool(
         'calendar',
         'weekly_mode_calendar_open',

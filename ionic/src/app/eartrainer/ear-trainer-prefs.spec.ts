@@ -1,13 +1,19 @@
 import { TestBed } from '@angular/core/testing';
 
 import { EAR_TRAINER_LEVELS } from '../logic/eartrainer/ear-trainer';
+import { EMPTY_CHROA_SCORES, recordChroaAnswer } from '../logic/eartrainer/ear-trainer-chroa';
 import { recordAnswer } from '../logic/eartrainer/ear-trainer-scores';
 import { modeOf } from '../logic/music/mode';
 import { NATIVE_PREF_KEYS, SETTINGS_GROUP, groupOfStore } from '../prefs/app-prefs';
 import { AppPrefStores } from '../prefs/pref-stores';
 import type { KeyValueStore } from '../settings/app-language';
 
-import { EAR_TRAINER_LEVEL_KEY, EAR_TRAINER_SCORES_KEY, EarTrainerPrefs } from './ear-trainer-prefs';
+import {
+  EAR_TRAINER_CHROA_SCORES_KEY,
+  EAR_TRAINER_LEVEL_KEY,
+  EAR_TRAINER_SCORES_KEY,
+  EarTrainerPrefs,
+} from './ear-trainer-prefs';
 
 function memoryStore(initial: Record<string, string>): KeyValueStore & { data: Record<string, string> } {
   const data = { ...initial };
@@ -84,5 +90,20 @@ describe('EarTrainerPrefs (native EarTrainerStore)', () => {
       '{"schemaVersion":1,"modes":[{"mode":"third","answered":1,"correct":1}]}',
     );
     expect((await service.scores()).get('THIRD')).toEqual({ answered: 1, correct: 1 });
+  });
+
+  it('keeps the χρόα scores on the phone only, apart from the ήχος scores (1amndjnu39p)', async () => {
+    const key = NATIVE_PREF_KEYS.find((k) => k.name === EAR_TRAINER_CHROA_SCORES_KEY);
+    expect(key?.store).toBe('EAR_TRAINER');
+    expect(key?.export).toBe('NO');
+    const { prefs: service, data } = prefs({ [EAR_TRAINER_SCORES_KEY]: 'kept' });
+    expect((await service.chroaScores()).size).toBe(0);
+    const scores = recordChroaAnswer(EMPTY_CHROA_SCORES, 'KLITON', true);
+    await service.saveChroaScores(scores);
+    expect(data[EAR_TRAINER_CHROA_SCORES_KEY]).toBe(
+      '{"schemaVersion":1,"chroai":[{"chroa":"KLITON","answered":1,"correct":1}]}',
+    );
+    expect(data[EAR_TRAINER_SCORES_KEY]).toBe('kept');
+    expect(await service.chroaScores()).toEqual(scores);
   });
 });

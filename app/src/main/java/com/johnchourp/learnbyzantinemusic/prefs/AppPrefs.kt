@@ -618,6 +618,23 @@ object AppPrefs {
         readBy = "EarTrainerActivity.onCreate",
         export = Export.YES,
     )
+
+    /**
+     * The scores of «Ποια χρόα ακούς;», the χρόα exercise of «Μάντεψε τον ήχο» (ClickUp 1amndjnu39p). Written by the
+     * Ionic app only; the native app never reads it (it is being retired, 1amndjntq9k). Kept on the phone, as every χρόα
+     * setting, so the «Δεδομένα μάθησης» file stays as the native app writes it.
+     */
+    val EarTrainerChroaScoresJson = Key(
+        name = "ear_trainer_chroa_scores",
+        store = Store.EAR_TRAINER,
+        type = Type.STRING,
+        default = "absent — no χρόα question answered yet",
+        allowed = "JSON, schemaVersion 1: answered and correct per answer asked, NONE, ZYGOS, KLITON or SPATHI; " +
+            "an entry that cannot be true is skipped, and anything unreadable reads as no scores",
+        writtenBy = "«Ποια χρόα ακούς;» in the Ionic app, after every answer",
+        readBy = "«Ποια χρόα ακούς;»: the score of each answer",
+        export = Export.NO,
+    )
     // ---- ΨΗΦΙΑΚΟ ΑΝΑΛΟΓΙΟ ---------------------------------------------------------------------
 
     val LecternLibraryEntries = Key(
@@ -693,6 +710,7 @@ object AppPrefs {
         TrainerChroa,
         EarTrainerScoresJson,
         EarTrainerChosenLevel,
+        EarTrainerChroaScoresJson,
         LecternLibraryEntries,
         LecternPageModes,
     )

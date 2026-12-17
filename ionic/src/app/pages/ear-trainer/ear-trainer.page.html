@@ -1,8 +1,28 @@
 <ion-content class="lesson-page">
-  <app-lesson-hero heading="ear_trainer_title" subheading="ear_trainer_subtitle" icon="md-hearing" />
+  <app-lesson-hero heading="ear_trainer_title" subheading="ear_trainer_subtitle_with_chroa" icon="md-hearing" />
 
   @if (loaded()) {
   <div class="ear-column">
+    <section class="lesson-card">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'ear_trainer_exercise_title' | transloco }}</h2>
+      <div class="levels">
+        @for (option of exercises; track option.key) {
+        <button
+          type="button"
+          class="lbm-label-large level ion-activatable"
+          [class.level--selected]="option.key === exercise()"
+          [attr.aria-pressed]="option.key === exercise()"
+          [attr.data-testid]="'ear-exercise-' + option.key"
+          (click)="changeExercise(option.key)"
+        >
+          <ion-ripple-effect></ion-ripple-effect>
+          {{ option.label | transloco }}
+        </button>
+        }
+      </div>
+    </section>
+
+    @if (exercise() === 'mode') {
     <section class="lesson-card">
       <h2 class="lbm-title-medium lesson-card__title">{{ 'ear_trainer_level_title' | transloco }}</h2>
       <div class="levels">
@@ -95,9 +115,110 @@
         }
       </ul>
     </section>
+    } @else {
+    <ng-container *ngTemplateOutlet="chroaExercise" />
+    }
   </div>
   }
 </ion-content>
+
+<ng-template #chroaExercise>
+  @let asked = chroaAsked(); @let answered = chroaChosen();
+  <section class="lesson-card">
+    <h2 class="lbm-title-medium lesson-card__title">{{ 'ear_trainer_chroa_question_title' | transloco }}</h2>
+    <div class="question">
+      <p class="lbm-body-large">{{ 'ear_trainer_chroa_question_hint' | transloco }}</p>
+      @let playing = isChroaSounding(asked);
+      <button
+        type="button"
+        class="filled ion-activatable"
+        data-testid="ear-chroa-play"
+        (click)="playing ? stopPlayback() : playChroa(asked)"
+      >
+        <ion-ripple-effect></ion-ripple-effect>
+        <ion-icon [name]="playing ? 'md-stop' : 'md-play-arrow'" aria-hidden="true"></ion-icon>
+        {{ (playing ? 'ear_trainer_stop' : 'ear_trainer_play') | transloco }}
+      </button>
+      @if (!chroaHeard()) {
+      <p class="lbm-body-medium trim secondary" data-testid="ear-chroa-listen-first">
+        {{ 'ear_trainer_chroa_listen_first' | transloco }}
+      </p>
+      } @for (row of chroaRows; track $index) {
+      <div class="answers">
+        @for (answer of row; track answer) {
+        <button
+          type="button"
+          class="outlined ion-activatable"
+          [class.outlined--right]="answered !== null && answer === asked"
+          [class.outlined--wrong]="answered !== null && answer === answered && answer !== asked"
+          [disabled]="!chroaHeard() || answered !== null"
+          [attr.data-testid]="'ear-chroa-answer-' + answer"
+          (click)="answerChroa(answer)"
+        >
+          <ion-ripple-effect></ion-ripple-effect>
+          {{ chroaLabels[answer] | transloco }}
+        </button>
+        }
+      </div>
+      }
+    </div>
+  </section>
+
+  @if (answered !== null) {
+  <section class="lesson-card" data-testid="ear-chroa-answer-card">
+    <h2 class="lbm-title-medium lesson-card__title">
+      @if (answered === asked) { {{ 'ear_trainer_right' | transloco: { args: [chroaLabels[asked] | transloco] } }} }
+      @else { {{ 'ear_trainer_wrong' | transloco: { args: [chroaLabels[asked] | transloco, chroaLabels[answered] |
+      transloco] } }} }
+    </h2>
+    <div class="answer">
+      <ng-container *ngTemplateOutlet="chroaFacts; context: { $implicit: asked }" />
+      @if (answered !== asked) {
+      <ng-container *ngTemplateOutlet="chroaFacts; context: { $implicit: answered }" />
+      }
+      <button type="button" class="filled ion-activatable" data-testid="ear-chroa-next" (click)="nextChroa()">
+        <ion-ripple-effect></ion-ripple-effect>
+        {{ 'ear_trainer_next' | transloco }}
+      </button>
+    </div>
+  </section>
+  }
+
+  <section class="lesson-card">
+    <h2 class="lbm-title-medium lesson-card__title">{{ 'ear_trainer_scores_title' | transloco }}</h2>
+    <ul class="scores" data-testid="ear-chroa-scores">
+      @for (answer of chroaAnswers; track answer) { @let s = chroaScore(answer); @let label = chroaLabels[answer] |
+      transloco;
+      <li class="lbm-body-medium trim">
+        @if (s.answered === 0) { {{ 'ear_trainer_score_none' | transloco: { args: [label] } }} } @else { {{
+        'ear_trainer_score' | transloco: { args: [label, s.correct, s.answered] } }} }
+      </li>
+      }
+    </ul>
+  </section>
+</ng-template>
+
+<ng-template #chroaFacts let-answer>
+  <div class="facts" [attr.data-testid]="'ear-chroa-facts-' + answer">
+    <p class="lbm-title-medium trim facts__name">{{ chroaLabel(answer) | transloco }}</p>
+    @let moves = chroaMoves(answer);
+    <p class="lbm-body-medium trim">
+      @if (moves === '') { {{ 'chroa_summary_none' | transloco }} } @else { {{ 'ear_trainer_chroa_moves' | transloco: {
+      args: [moves] } }} }
+    </p>
+    @let factsPlaying = isChroaSounding(answer);
+    <button
+      type="button"
+      class="text ion-activatable"
+      [attr.data-testid]="'ear-chroa-play-' + answer"
+      (click)="factsPlaying ? stopPlayback() : playChroa(answer)"
+    >
+      <ion-ripple-effect></ion-ripple-effect>
+      @if (factsPlaying) { {{ 'ear_trainer_stop' | transloco }} } @else { {{ 'ear_trainer_play_mode' | transloco: {
+      args: [chroaLabel(answer) | transloco] } }} }
+    </button>
+  </div>
+</ng-template>
 
 <ng-template #modeFacts let-facts>
   <div class="facts" [attr.data-testid]="'ear-facts-' + facts.mode.key">
