@@ -57,11 +57,18 @@ export class AppNotes {
   };
   private now = (): number => Date.now();
   private last: Promise<unknown> = Promise.resolve();
+  /** Writes asked for that have not ended yet. */
+  private writing = 0;
   /** The last list sent. */
   private sent: readonly Note[] | null = null;
 
   /** Every note, newest first, after [load] and after each change. */
   readonly changes = new Subject<readonly Note[]>();
+
+  /** A write is running or waiting its turn, such as the save made on the way out of the notes page; a read is not. */
+  get busy(): boolean {
+    return this.writing > 0;
+  }
 
   /** For tests: the table and the clock. */
   useParts(parts: { table: NotesTable; now?: () => number }): void {
@@ -70,7 +77,7 @@ export class AppNotes {
   }
 
   load(): Promise<void> {
-    return this.inTurn(async () => this.send(await this.all()));
+    return this.inTurn(async () => this.send(await this.all()), false);
   }
 
   /** A new, empty note; its id is what the editor opens next. */
@@ -112,7 +119,7 @@ export class AppNotes {
     return this.inTurn(async () => {
       this.send(await this.all());
       return this.backedUp();
-    });
+    }, false);
   }
 
   /** The snapshot of the list as it is after the change just made; in an object, so nobody waits for it unasked. */
@@ -148,9 +155,15 @@ export class AppNotes {
     this.changes.next(notes);
   }
 
-  /** Runs [change] after everything asked for before it, whatever came of that. */
-  private inTurn<T>(change: () => Promise<T>): Promise<T> {
-    const run = this.last.catch(() => undefined).then(change);
+  /** Runs [change] after everything asked for before it, whatever came of that; [writes] counts it in [busy]. */
+  private inTurn<T>(change: () => Promise<T>, writes = true): Promise<T> {
+    if (writes) this.writing++;
+    const run = this.last
+      .catch(() => undefined)
+      .then(change)
+      .finally(() => {
+        if (writes) this.writing--;
+      });
     this.last = run;
     return run;
   }

@@ -19,6 +19,8 @@ describe('NotesSession (native NotesViewModel)', () => {
   /** Each change waits here until the test ends it. */
   let pending: { end: () => void; fail: () => void }[];
   let session: NotesSession;
+  /** The [AppNotes] the session sees. */
+  let appNotes: { busy: boolean; [part: string]: unknown };
   let changes: Subject<readonly Note[]>;
   /** How the folder takes the next snapshots. */
   let folder: Promise<BackupResult>;
@@ -59,7 +61,8 @@ describe('NotesSession (native NotesViewModel)', () => {
         { provide: NotesBackup, useValue: backup },
         {
           provide: AppNotes,
-          useValue: {
+          useValue: (appNotes = {
+            busy: false,
             changes,
             load: () => change(undefined, () => undefined),
             create: () => change({ noteId: 'new', ...stored() }, () => (rows = [note('new', '', '', 3), ...rows])),
@@ -74,7 +77,7 @@ describe('NotesSession (native NotesViewModel)', () => {
                 );
               });
             },
-          },
+          }),
         },
       ],
     });
@@ -102,8 +105,19 @@ describe('NotesSession (native NotesViewModel)', () => {
     return status && [status.key, status.tone === 'bad'];
   }
 
+  it('waits with the saving bar for a save still running from the page left before (C-NOTE-23)', async () => {
+    appNotes.busy = true;
+    const next = TestBed.runInInjectionContext(() => new NotesSession());
+    expect(next.saving()).toBe(true);
+    expect(next.loaded()).toBe(false);
+    await end();
+    expect(next.saving()).toBe(false);
+    expect(next.loaded()).toBe(true);
+  });
+
   it('opens the newest note, and says nothing yet', () => {
     expect(session.loaded()).toBe(true);
+    expect(session.saving()).toBe(false);
     expect(session.state().selectedNoteId).toBe('a');
     expect(said()).toBeNull();
   });

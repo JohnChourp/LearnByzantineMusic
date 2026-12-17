@@ -89,15 +89,31 @@ describe('AppNotes (native NotesRepository)', () => {
 
   it('runs one change at a time, in the order asked: a page opened after a save waits for it', async () => {
     held = [];
+    expect(notes.busy).toBe(false);
     const saved = notes.save({ noteId: 'a', title: 'Α', body: 'νεότερο' });
     const loaded = notes.load();
+    expect(notes.busy).toBe(true);
     while (lists.length < 2) {
       await Promise.resolve();
       held.shift()?.();
     }
     await Promise.all([saved, loaded]);
+    expect(notes.busy).toBe(false);
     expect(asked).toEqual([NOTE_BY_ID, UPSERT_NOTE, ALL_NOTES, ALL_NOTES]);
     expect(lists).toEqual([['a:νεότερο'], ['a:νεότερο']]);
+  });
+
+  it('counts only writes as busy: a page that waits behind a read alone shows no saving bar (review of PR 294)', async () => {
+    held = [];
+    const loaded = notes.load();
+    const exported = notes.export();
+    expect(notes.busy).toBe(false);
+    while (lists.length < 2) {
+      await Promise.resolve();
+      held.shift()?.();
+    }
+    await Promise.all([loaded, exported]);
+    expect(notes.busy).toBe(false);
   });
 
   it('counts a change as made when only the list after it cannot be read (review 3)', async () => {

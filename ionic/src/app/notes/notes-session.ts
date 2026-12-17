@@ -101,7 +101,16 @@ export class NotesSession {
       this.stopAsking();
       clearTimeout(this.autoSave);
     });
-    this.notes.load().catch((error: unknown) => this.failed('port_notes_load_failed', error));
+    // The native re-entry wait (`lastExitFlush`): a save still running from the page left before is waited for, with
+    // the saving bar shown until the notes are read after it.
+    const waiting = this.notes.busy;
+    if (waiting) this.saving.set(true);
+    this.notes
+      .load()
+      .catch((error: unknown) => this.failed('port_notes_load_failed', error))
+      .finally(() => {
+        if (waiting) this.saving.set(false);
+      });
   }
 
   /**
