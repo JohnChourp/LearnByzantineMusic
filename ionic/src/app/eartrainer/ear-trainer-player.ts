@@ -36,11 +36,11 @@ export class EarTrainerPlayer {
   }
 
   /**
-   * Plays the phrase of «Ποια χρόα ακούς;» with [answer]'s χρόα, always over its ison (ClickUp 1amndjnu39p); [onEnd] as
-   * [play].
+   * Plays the phrase of «Ποια χρόα ακούς;» with [answer]'s χρόα, always over the plain Πα's ison (ClickUp 1amndjnu39p);
+   * [onEnd] as [play].
    */
   playChroa(answer: ChroaAnswer, onEnd: () => void): Promise<void> {
-    return this.playRungs(chroaPhraseIson(answer), chroaPhraseRungs(answer), onEnd);
+    return this.playRungs(chroaPhraseIson(), chroaPhraseRungs(answer), onEnd);
   }
 
   private async playRungs(isonRung: LadderStep | null, rungs: readonly LadderStep[], onEnd: () => void): Promise<void> {

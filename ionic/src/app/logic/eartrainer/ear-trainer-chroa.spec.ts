@@ -52,7 +52,7 @@ describe('the χρόα exercise of the ear trainer', () => {
       'Πα',
     ]);
     // The same Πα as the ήχος exercise's base, and the same ladder.
-    expect(chroaPhraseIson('NONE').frequencyHz).toBeCloseTo(phraseRungs(CHROA_QUIZ_MODE)[0].frequencyHz, 6);
+    expect(chroaPhraseIson().frequencyHz).toBeCloseTo(phraseRungs(CHROA_QUIZ_MODE)[0].frequencyHz, 6);
     const ladder = modeLadder(CHROA_QUIZ_MODE, BASE_SHIFT_DEFAULT_MORIA);
     expect(chroaPhraseRungs('NONE').map((rung) => rung.frequencyHz)).toEqual(
       chroaPhraseRungs('NONE').map((rung) => ladder.stepFor(rung.phthong)!.frequencyHz),
@@ -68,11 +68,12 @@ describe('the χρόα exercise of the ear trainer', () => {
     expect(diff('SPATHI')).toEqual([0, 0, 0, 8, 0, 8, 0, 0, 0]);
   });
 
-  it('holds the ison on Πα, where the χρόα puts it', () => {
-    const none = chroaPhraseIson('NONE').moriaFromNi;
-    expect(chroaPhraseIson('ZYGOS').moriaFromNi - none).toBe(6);
-    expect(chroaPhraseIson('KLITON').moriaFromNi - none).toBe(0);
-    expect(chroaPhraseIson('SPATHI').moriaFromNi - none).toBe(0);
+  it('holds the ison on the plain Πα for every answer, so only the melody answers (owner, 2026-12-17)', () => {
+    const ison = chroaPhraseIson();
+    expect(ison.phthong.label).toBe('Πα');
+    expect(ison).toEqual(chroaPhraseRungs('NONE')[0]);
+    // Under Ζυγός the melody's Πα moves, the ison does not.
+    expect(chroaPhraseRungs('ZYGOS')[0].moriaFromNi - ison.moriaFromNi).toBe(6);
   });
 
   it('names what each answer moves', () => {

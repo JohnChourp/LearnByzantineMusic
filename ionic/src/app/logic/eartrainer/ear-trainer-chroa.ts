@@ -46,9 +46,13 @@ export function chroaPhraseRungs(answer: ChroaAnswer): LadderStep[] {
   return PHRASE.map((name) => ladder.stepFor(new Phthong(name))!);
 }
 
-/** The ison under the phrase: the base Πα, at the pitch the χρόα gives it (Ζυγός raises it, as on the 8 Ήχοι page). */
-export function chroaPhraseIson(answer: ChroaAnswer): LadderStep {
-  return quizLadder(answer).stepFor(isonBase(CHROA_QUIZ_MODE))!;
+/**
+ * The ison under the phrase: the base Πα **without** a χρόα, whatever the answer. Ζυγός moves Πα +6, and an ison that
+ * moved with it would give the answer away before the first note: only the melody answers (owner's decision,
+ * 2026-12-17, review of PR #289). The 8 Ήχοι page, where nothing is guessed, keeps the ison on the χρόα's Πα.
+ */
+export function chroaPhraseIson(): LadderStep {
+  return quizLadder('NONE').stepFor(isonBase(CHROA_QUIZ_MODE))!;
 }
 
 /** The φθόγγοι [answer] moves on the Α΄ ήχος, with how far in μόρια; none for «Καμία». */
