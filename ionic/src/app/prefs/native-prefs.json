@@ -247,6 +247,13 @@
       "export": "HYMN_CONTEXTS_ONLY"
     },
     {
+      "id": "AnalysisChroa",
+      "name": "<analysisContext>|chroa",
+      "store": "RECORDING_ANALYSIS",
+      "type": "STRING",
+      "export": "NO"
+    },
+    {
       "id": "PracticeLogJson",
       "name": "practice_log",
       "store": "PRACTICE",

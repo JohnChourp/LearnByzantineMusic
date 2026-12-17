@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 
+import { type ChroaName, chroaByName } from '../../logic/modes/chroai';
 import type { PhthongName } from '../../logic/music/phthong';
 import {
   decodePhthong,
@@ -14,6 +15,8 @@ import { AppPrefStores } from '../../prefs/pref-stores';
 const EXPECTED_SUFFIX = '|expected';
 const MODE_SUFFIX = '|mode';
 const START_SUFFIX = '|start';
+/** Ionic only (ClickUp 1amndjnu39m), registered in `AppPrefs.kt` as `AnalysisChroa`; it never leaves the phone. */
+const CHROA_SUFFIX = '|chroa';
 const TRAINER_EXERCISES = 'trainer_exercises';
 
 /**
@@ -42,9 +45,16 @@ export class AnalysisSettingsStore {
     return decodePhthong(await this.get(context + START_SUFFIX));
   }
 
-  async saveScale(context: string, modeKey: string, start: PhthongName): Promise<void> {
+  /** The χρόα chosen for [context], or null for none, also for an old or a broken stored value. */
+  async chroa(context: string): Promise<ChroaName | null> {
+    return chroaByName(await this.get(context + CHROA_SUFFIX))?.name ?? null;
+  }
+
+  async saveScale(context: string, modeKey: string, start: PhthongName, chroa: ChroaName | null): Promise<void> {
     await this.store.set({ key: context + MODE_SUFFIX, value: modeKey });
     await this.store.set({ key: context + START_SUFFIX, value: encodePhthong(start) });
+    // «Καμία» is stored empty, as the 8 Ήχοι page stores it.
+    await this.store.set({ key: context + CHROA_SUFFIX, value: chroa ?? '' });
   }
 
   /** «Οι ασκήσεις μου» of the Melody Trainer, read afresh: the analysis only reads them. */

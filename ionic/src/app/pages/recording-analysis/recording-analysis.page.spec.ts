@@ -23,6 +23,7 @@ function setUp(options: { stored?: Record<string, string>; track?: () => Promise
     modeKey: vi.fn(async (context: string): Promise<string | null> => stored[`${context}|mode`] ?? null),
     startPhthong: vi.fn(async (context: string) => (stored[`${context}|start`] as never) ?? null),
     expected: vi.fn(async (context: string) => (stored[`${context}|expected`]?.split(',') ?? []) as never),
+    chroa: vi.fn(async (context: string) => (stored[`${context}|chroa`] as never) ?? null),
     saveExpected: vi.fn(async () => undefined),
     saveScale: vi.fn(async () => undefined),
     exercises: vi.fn(async () => ExerciseBook.EMPTY),
@@ -81,12 +82,59 @@ describe('RecordingAnalysisPage', () => {
       'recording:content://doc/a.flac',
       'third',
       page.state().startPhthong,
+      null,
     );
     page.addExpected('GA');
     page.addExpected('DI');
     page.removeLastExpected();
     expect(settings.saveExpected).toHaveBeenLastCalledWith('recording:content://doc/a.flac', ['GA']);
     expect(page.state().comparison?.expected).toEqual(['GA']);
+  });
+
+  it('finds the notes again on the χρόα chosen, keeps it for its context, and drops it with a new mode', async () => {
+    const { page, fixture, settings } = setUp();
+    await settled(fixture, page);
+    const plain = page.positions();
+
+    page.selectChroa('KLITON');
+    expect(page.state().chroa).toBe('KLITON');
+    expect(page.positions()).not.toEqual(plain);
+    expect(settings.saveScale).toHaveBeenLastCalledWith(
+      'recording:content://doc/a.flac',
+      'first',
+      page.state().startPhthong,
+      'KLITON',
+    );
+
+    page.selectMode(page.modes.find((mode) => mode.key === 'fourth')!);
+    expect(page.state().chroa).toBeNull();
+    expect(settings.saveScale).toHaveBeenLastCalledWith(
+      'recording:content://doc/a.flac',
+      'fourth',
+      page.state().startPhthong,
+      null,
+    );
+  });
+
+  it('opens on the stored χρόα, and offers none that does not fit the mode', async () => {
+    const opened = setUp({ stored: { 'recording:content://doc/a.flac|chroa': 'ZYGOS' } });
+    await settled(opened.fixture, opened.page);
+    expect(opened.page.state().chroa).toBe('ZYGOS');
+    TestBed.resetTestingModule();
+
+    const { page, fixture, settings } = setUp({
+      stored: {
+        'recording:content://doc/a.flac|mode': 'plagal_second',
+        'recording:content://doc/a.flac|chroa': 'SPATHI',
+      },
+    });
+    await settled(fixture, page);
+    expect(page.state().chroa).toBeNull();
+    expect(page.chroaOptions().find((option) => option.chroa.name === 'SPATHI')?.fits).toBe(false);
+    const saves = settings.saveScale.mock.calls.length;
+    page.selectChroa('SPATHI');
+    expect(page.state().chroa).toBeNull();
+    expect(settings.saveScale.mock.calls.length).toBe(saves);
   });
 
   it('says a recording failed, and tries again on retry', async () => {

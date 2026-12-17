@@ -1377,6 +1377,7 @@
     <string name="analysis_scale_title">Scale</string>
     <string name="analysis_mode_label">Mode</string>
     <string name="analysis_start_label">First phthong you sang</string>
+    <string name="analysis_chroa_label">Chroa of the melody</string>
     <string name="analysis_scale_hint">Recognition tunes itself to your voice: the first steady note of the recording is taken as the first phthong and every other note is placed on the scale of the mode.</string>
     <string name="analysis_status_decoding">Opening the recording…</string>
     <string name="analysis_status_analyzing">Analysing the pitch of your voice…</string>
