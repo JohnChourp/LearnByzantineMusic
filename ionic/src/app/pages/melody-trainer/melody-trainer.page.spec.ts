@@ -656,6 +656,27 @@ describe('MelodyTrainerPage (native MelodyTrainerActivity, MelodyTrainerScreen):
       expect(store.data[TRAINER_CHROA_KEY]).toBe('');
     });
 
+    it('opens with no χρόα when it cannot be read, and still keeps what changes', async () => {
+      await open({ [TRAINER_LAST_MELODY_KEY]: onFirst }, 'el', (s) => {
+        const get = s.get.bind(s);
+        s.get = (options) =>
+          options.key === TRAINER_CHROA_KEY ? Promise.reject(new Error('unreadable')) : get(options);
+      });
+      expect(page().scale().mode?.key).toBe('first');
+      expect(page().scale().chroa).toBeNull();
+      act((p) => p.add('PA'));
+      expect(stored()!.notes.map((note) => note.phthong)).toEqual(['GA', 'PA']);
+      tap('trainer-chroa-KLITON');
+      expect(store.data[TRAINER_CHROA_KEY]).toBe('first:KLITON');
+    });
+
+    it('takes off the greens heard on the old scale when the χρόα changes', async () => {
+      await open({ [TRAINER_LAST_MELODY_KEY]: onFirst });
+      page().matched.set(new Set([0]));
+      tap('trainer-chroa-KLITON');
+      expect(page().matched().size).toBe(0);
+    });
+
     it('«Καμία» takes the χρόα off', async () => {
       await open();
       act((p) => p.pickScale(modeOf('first')));
@@ -993,6 +1014,17 @@ describe('MelodyTrainerPage (native MelodyTrainerActivity, MelodyTrainerScreen):
       const ni = first.frequencyHz(trainerNote('NI', 0));
       expect(ni).not.toBeCloseTo(220);
       expect(starts()).toEqual([`0 start ${A} ${ni.toFixed(2)} SOFT`]);
+    });
+
+    it('plays with the χρόα of the melody (ClickUp 1amndjnu39n)', async () => {
+      const first = new TrainerScale(modeOf('first'));
+      await open({ [TRAINER_LAST_MELODY_KEY]: melodyText(60, ['GA'], first), [TRAINER_CHROA_KEY]: 'first:KLITON' });
+      vi.useFakeTimers({ now: 0 });
+      tap('trainer-play');
+      await wait(1);
+      const ga = first.withChroa('KLITON').frequencyHz(trainerNote('GA', 0));
+      expect(ga / first.frequencyHz(trainerNote('GA', 0))).toBeCloseTo(2 ** (8 / 72), 9);
+      expect(starts()).toEqual([`0 start ${A} ${ga.toFixed(2)} SOFT`]);
     });
 
     it('moves the tempo from 30 to 240, a whole χρόνος a minute, keeps it with the melody, and plays at it', async () => {

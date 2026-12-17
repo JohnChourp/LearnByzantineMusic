@@ -468,7 +468,7 @@ export class MelodyTrainerPage implements OnDestroy {
       this.scale.set(new TrainerScale(null, BASE_SHIFT_DEFAULT_MORIA, globalShift));
       if (melody !== null) this.show(melody);
       const mode = this.scale().mode;
-      if (mode !== null) this.scale.set(this.scale().withChroa(fittingChroa(mode, await this.prefs.chroa(mode.key))));
+      if (mode !== null) this.scale.set(this.scale().withChroa(fittingChroa(mode, await this.storedChroa(mode.key))));
       this.storeRead = true;
     } catch (error) {
       // The page still works, from an empty melody, and keeps its changes to itself.
@@ -504,6 +504,16 @@ export class MelodyTrainerPage implements OnDestroy {
   ngOnDestroy(): void {
     document.removeEventListener('visibilitychange', this.visibilityChanged);
     this.silence();
+  }
+
+  /** The χρόα kept for [modeKey], read on its own: one that cannot be read is none, and the rest still loads. */
+  private async storedChroa(modeKey: string): Promise<ChroaName | null> {
+    try {
+      return await this.prefs.chroa(modeKey);
+    } catch (error) {
+      console.error('The Melody Trainer could not read the χρόα.', error);
+      return null;
+    }
   }
 
   /** Each ήχος's base as «8 Ήχοι» keeps it now, into [shifts]; then the voice's global shift. */
@@ -589,6 +599,8 @@ export class MelodyTrainerPage implements OnDestroy {
     const mode = this.scale().mode;
     if (this.busy() || mode === null || chroa === this.scale().chroa || fittingChroa(mode, chroa) !== chroa) return;
     this.scale.set(this.scale().withChroa(chroa));
+    // The greens were heard on the old scale: a φθόγγος the χρόα moved is no longer where it was sung.
+    this.matched.set(new Set());
     this.saveChroa();
   }
 
