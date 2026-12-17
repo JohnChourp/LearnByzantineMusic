@@ -103,6 +103,19 @@ describe('AppNotes (native NotesRepository)', () => {
     expect(lists).toEqual([['a:νεότερο'], ['a:νεότερο']]);
   });
 
+  it('counts only writes as busy: a page that waits behind a read alone shows no saving bar (review of PR 294)', async () => {
+    held = [];
+    const loaded = notes.load();
+    const exported = notes.export();
+    expect(notes.busy).toBe(false);
+    while (lists.length < 2) {
+      await Promise.resolve();
+      held.shift()?.();
+    }
+    await Promise.all([loaded, exported]);
+    expect(notes.busy).toBe(false);
+  });
+
   it('counts a change as made when only the list after it cannot be read (review 3)', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     await notes.load();
