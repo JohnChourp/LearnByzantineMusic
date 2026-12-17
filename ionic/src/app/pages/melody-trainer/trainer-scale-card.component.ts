@@ -2,7 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, input, output, signal } f
 import { IonIcon, IonPopover, IonRange, IonRippleEffect } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 
+import { CHROAI, type ChroaName, chroaFits } from '../../logic/modes/chroai';
 import { EIGHT_MODES, eightModeName } from '../../logic/modes/eight-modes';
+import { scaleOf } from '../../logic/modes/scales';
 import { BASE_SHIFT_MAX_MORIA, BASE_SHIFT_MIN_MORIA, clampBaseShift } from '../../logic/music/base-shift';
 import type { Mode } from '../../logic/music/mode';
 import type { TrainerScale } from '../../logic/trainer/trainer-scale';
@@ -24,7 +26,8 @@ const SCALE_OPTIONS: readonly ScaleOption[] = [
 /**
  * «Ήχος και βάση», ported from the native `TrainerScaleCard` (ClickUp 1amndjntq9c): the scale the Trainer plays and
  * listens on. «Διατονικός», the default, has no shift; a ήχος shows its «Μεταφορά βάσης», which is the one the
- * «8 Ήχοι» page keeps for it. It only draws [scale] and says what was picked or moved: the page keeps both.
+ * «8 Ήχοι» page keeps for it, and the χρόα of the whole melody (ClickUp 1amndjnu39n). It only draws [scale] and says
+ * what was picked or moved: the page keeps them.
  */
 @Component({
   selector: 'app-trainer-scale-card',
@@ -42,6 +45,8 @@ export class TrainerScaleCardComponent {
   readonly picked = output<Mode | null>();
   /** The «Μεταφορά βάσης» moved to, in μόρια. */
   readonly shifted = output<number>();
+  /** A χρόα for the whole melody, or null for «Καμία». */
+  readonly chroaPicked = output<ChroaName | null>();
 
   readonly options = SCALE_OPTIONS;
   readonly minShift = BASE_SHIFT_MIN_MORIA;
@@ -52,6 +57,12 @@ export class TrainerScaleCardComponent {
   readonly option = computed(() =>
     SCALE_OPTIONS.find((option) => (option.mode?.key ?? null) === (this.scale().mode?.key ?? null))!,
   );
+
+  /** The three χρόες, each with whether it fits the ήχος: Σπάθη does not fit Πλ. Β΄, and is shown disabled. */
+  readonly chroaOptions = computed(() => {
+    const mode = this.scale().mode;
+    return mode === null ? [] : CHROAI.map((chroa) => ({ chroa, fits: chroaFits(scaleOf(mode), chroa) }));
+  });
 
   openPicker(event: Event): void {
     this.pickerEvent = event;
@@ -66,6 +77,10 @@ export class TrainerScaleCardComponent {
   pick(mode: Mode | null): void {
     this.pickerOpen.set(false);
     this.picked.emit(mode);
+  }
+
+  pickChroa(chroa: ChroaName | null): void {
+    if (chroa !== this.scale().chroa) this.chroaPicked.emit(chroa);
   }
 
   move(value: unknown): void {

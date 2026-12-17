@@ -89,6 +89,49 @@
     <span>{{ 'melody_trainer_base_shift_higher' | transloco }}</span>
   </div>
   <p class="lbm-body-small secondary shift__shared">{{ 'melody_trainer_base_shift_shared' | transloco }}</p>
+  <h3 class="lbm-title-small shift-gap shift-title">{{ 'melody_trainer_chroa_title' | transloco }}</h3>
+  <div class="chroa-chips" data-testid="trainer-chroai">
+    <button
+      type="button"
+      class="chroa-chip"
+      data-testid="trainer-chroa-none"
+      [class.chroa-chip--on]="scale().chroa === null"
+      [attr.aria-pressed]="scale().chroa === null"
+      [disabled]="!enabled()"
+      (click)="pickChroa(null)"
+    >
+      {{ 'chroa_none' | transloco }}
+    </button>
+    @for (option of chroaOptions(); track option.chroa.name) {
+      <button
+        type="button"
+        class="chroa-chip"
+        [attr.data-testid]="'trainer-chroa-' + option.chroa.name"
+        [class.chroa-chip--on]="option.chroa.name === scale().chroa"
+        [attr.aria-pressed]="option.chroa.name === scale().chroa"
+        [disabled]="!option.fits || !enabled()"
+        [attr.aria-describedby]="option.fits ? null : 'trainer-chroa-misfit-' + option.chroa.name"
+        (click)="pickChroa(option.chroa.name)"
+      >
+        <span class="lbm-chroa-sign chroa-chip__sign" aria-hidden="true" [attr.data-chroa]="option.chroa.name">{{
+          option.chroa.sign
+        }}</span>
+        {{ option.chroa.label | transloco }}
+      </button>
+    }
+  </div>
+  @for (option of chroaOptions(); track option.chroa.name) {
+    @if (!option.fits) {
+      <p
+        class="lbm-body-small secondary"
+        [id]="'trainer-chroa-misfit-' + option.chroa.name"
+        data-testid="trainer-chroa-misfit"
+      >
+        {{ 'chroa_not_fitting' | transloco: { args: [option.chroa.label | transloco] } }}
+      </p>
+    }
+  }
+  <p class="lbm-body-small secondary">{{ 'melody_trainer_chroa_hint' | transloco }}</p>
 }
 @if (scale().globalShiftMoria !== 0) {
   <p class="lbm-body-small secondary shift__global" data-testid="trainer-global-shift">

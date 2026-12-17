@@ -20,7 +20,12 @@ import { EightModesPrefs, GLOBAL_BASE_SHIFT_KEY, baseShiftKey } from '../../mode
 import type { KeyValueStore } from '../../settings/app-language';
 import { MATERIAL_ICONS } from '../../theme/material-icons';
 import { MELODY_VOICES, MelodyTrainerPlayer, SING_ALONG_ISON_VOICE } from '../../trainer/melody-trainer-player';
-import { TRAINER_EXERCISES_KEY, TRAINER_LAST_MELODY_KEY, TrainerPrefs } from '../../trainer/trainer-prefs';
+import {
+  TRAINER_CHROA_KEY,
+  TRAINER_EXERCISES_KEY,
+  TRAINER_LAST_MELODY_KEY,
+  TrainerPrefs,
+} from '../../trainer/trainer-prefs';
 
 import { MelodyTrainerPage } from './melody-trainer.page';
 import { TrainerExercisesCardComponent } from './trainer-exercises-card.component';
@@ -610,6 +615,125 @@ describe('MelodyTrainerPage (native MelodyTrainerActivity, MelodyTrainerScreen):
     expect(store.sets).toBe(0);
   });
 
+  describe('the χρόα of the whole melody (ClickUp 1amndjnu39n)', () => {
+    const onFirst = encodeMelodyString(trainerMelody([trainerNote('GA')], 100, new TrainerScale(modeOf('first'))));
+    const pressed = (id: string) => byId(id).getAttribute('aria-pressed');
+
+    it('offers none on «Διατονικός», and «Καμία» and the three χρόες on a ήχος', async () => {
+      await open();
+      expect(root().querySelector('[data-testid="trainer-chroai"]')).toBeNull();
+      act((p) => p.pickChroa('KLITON'));
+      expect(page().scale().chroa).toBeNull();
+
+      act((p) => p.pickScale(modeOf('first')));
+      expect(clean(byId('trainer-chroai'))).toBe('Καμία 𝃈 Ζυγός 𝃉 Κλιτόν 𝃊 Σπάθη');
+      expect(pressed('trainer-chroa-none')).toBe('true');
+      expect(text()).toContain('Όλη η μελωδία παίζεται και ακούγεται με αυτή τη χρόα.');
+    });
+
+    it('plays and listens with the χρόα chosen, and keeps it apart from the melody, with its ήχος', async () => {
+      await open();
+      act((p) => p.pickScale(modeOf('first')));
+      act((p) => p.add('GA'));
+      tap('trainer-chroa-KLITON');
+      expect(pressed('trainer-chroa-KLITON')).toBe('true');
+      expect(pressed('trainer-chroa-none')).toBe('false');
+      expect(
+        page()
+          .scale()
+          .equals(new TrainerScale(modeOf('first'), 0, 0, 'KLITON')),
+      ).toBe(true);
+      expect(store.data[TRAINER_CHROA_KEY]).toBe('first:KLITON');
+      // The melody's stored form, which travels in the learning-data file, has no χρόα.
+      expect(store.data[TRAINER_LAST_MELODY_KEY]).not.toContain('KLITON');
+      expect(stored()!.scale.chroa).toBeNull();
+
+      // The same ήχος picked again keeps it; another starts without one.
+      act((p) => p.pickScale(modeOf('first')));
+      expect(page().scale().chroa).toBe('KLITON');
+      act((p) => p.pickScale(modeOf('second')));
+      expect(page().scale().chroa).toBeNull();
+      expect(store.data[TRAINER_CHROA_KEY]).toBe('');
+    });
+
+    it('opens with no χρόα when it cannot be read, and still keeps what changes', async () => {
+      await open({ [TRAINER_LAST_MELODY_KEY]: onFirst }, 'el', (s) => {
+        const get = s.get.bind(s);
+        s.get = (options) =>
+          options.key === TRAINER_CHROA_KEY ? Promise.reject(new Error('unreadable')) : get(options);
+      });
+      expect(page().scale().mode?.key).toBe('first');
+      expect(page().scale().chroa).toBeNull();
+      act((p) => p.add('PA'));
+      expect(stored()!.notes.map((note) => note.phthong)).toEqual(['GA', 'PA']);
+      tap('trainer-chroa-KLITON');
+      expect(store.data[TRAINER_CHROA_KEY]).toBe('first:KLITON');
+    });
+
+    it('takes off the greens heard on the old scale when the χρόα changes', async () => {
+      await open({ [TRAINER_LAST_MELODY_KEY]: onFirst });
+      page().matched.set(new Set([0]));
+      tap('trainer-chroa-KLITON');
+      expect(page().matched().size).toBe(0);
+    });
+
+    it('«Καμία» takes the χρόα off', async () => {
+      await open();
+      act((p) => p.pickScale(modeOf('first')));
+      tap('trainer-chroa-ZYGOS');
+      tap('trainer-chroa-none');
+      expect(page().scale().chroa).toBeNull();
+      expect(store.data[TRAINER_CHROA_KEY]).toBe('');
+    });
+
+    it('brings the χρόα back with the melody of its ήχος, and not for another ήχος, writing nothing', async () => {
+      await open({ [TRAINER_LAST_MELODY_KEY]: onFirst, [TRAINER_CHROA_KEY]: 'first:KLITON' });
+      expect(page().scale().chroa).toBe('KLITON');
+      expect(pressed('trainer-chroa-KLITON')).toBe('true');
+      expect(store.sets).toBe(0);
+
+      fixture.destroy();
+      TestBed.resetTestingModule();
+      await open({ [TRAINER_LAST_MELODY_KEY]: onFirst, [TRAINER_CHROA_KEY]: 'second:KLITON' });
+      expect(page().scale().chroa).toBeNull();
+
+      fixture.destroy();
+      TestBed.resetTestingModule();
+      await open({ [TRAINER_LAST_MELODY_KEY]: onFirst, [TRAINER_CHROA_KEY]: 'first:BROKEN' });
+      expect(page().scale().chroa).toBeNull();
+    });
+
+    it('shows Σπάθη disabled on Πλ. Β΄, with the reason, and never takes it there', async () => {
+      await open();
+      act((p) => p.pickScale(modeOf('plagal_second')));
+      expect(byId('trainer-chroa-SPATHI').disabled).toBe(true);
+      expect(byId('trainer-chroa-SPATHI').getAttribute('aria-describedby')).toBe('trainer-chroa-misfit-SPATHI');
+      expect(byId('trainer-chroa-misfit').id).toBe('trainer-chroa-misfit-SPATHI');
+      act((p) => p.pickChroa('SPATHI'));
+      expect(page().scale().chroa).toBeNull();
+      expect(byId('trainer-chroa-KLITON').disabled).toBe(false);
+    });
+
+    it('opens an exercise on the same ήχος with the χρόα, and one on another ήχος without it', async () => {
+      const empty = encodeMelodyString(trainerMelody([], 100, new TrainerScale(modeOf('first'))));
+      const book = `{"schemaVersion":1,"exercises":[{"name":"Α΄","savedAt":2,"melody":${onFirst}},{"name":"Β΄","savedAt":1,"melody":${NATIVE_TEXT}}]}`;
+      await open({
+        [TRAINER_LAST_MELODY_KEY]: empty,
+        [TRAINER_CHROA_KEY]: 'first:KLITON',
+        [TRAINER_EXERCISES_KEY]: book,
+      });
+      act((p) => p.requestOpen('Α΄'));
+      expect(page().scale().mode?.key).toBe('first');
+      expect(page().scale().chroa).toBe('KLITON');
+
+      act((p) => p.requestOpen('Β΄'));
+      act((p) => p.confirmDialog());
+      expect(page().scale().mode?.key).toBe('second');
+      expect(page().scale().chroa).toBeNull();
+      expect(store.data[TRAINER_CHROA_KEY]).toBe('');
+    });
+  });
+
   it('lists «Οι ασκήσεις μου», newest first, with what each holds, and names each button', async () => {
     await open();
     expect(clean(byId('trainer-exercises-empty'))).toBe('Δεν έχεις αποθηκευμένες ασκήσεις ακόμα.');
@@ -890,6 +1014,17 @@ describe('MelodyTrainerPage (native MelodyTrainerActivity, MelodyTrainerScreen):
       const ni = first.frequencyHz(trainerNote('NI', 0));
       expect(ni).not.toBeCloseTo(220);
       expect(starts()).toEqual([`0 start ${A} ${ni.toFixed(2)} SOFT`]);
+    });
+
+    it('plays with the χρόα of the melody (ClickUp 1amndjnu39n)', async () => {
+      const first = new TrainerScale(modeOf('first'));
+      await open({ [TRAINER_LAST_MELODY_KEY]: melodyText(60, ['GA'], first), [TRAINER_CHROA_KEY]: 'first:KLITON' });
+      vi.useFakeTimers({ now: 0 });
+      tap('trainer-play');
+      await wait(1);
+      const ga = first.withChroa('KLITON').frequencyHz(trainerNote('GA', 0));
+      expect(ga / first.frequencyHz(trainerNote('GA', 0))).toBeCloseTo(2 ** (8 / 72), 9);
+      expect(starts()).toEqual([`0 start ${A} ${ga.toFixed(2)} SOFT`]);
     });
 
     it('moves the tempo from 30 to 240, a whole χρόνος a minute, keeps it with the melody, and plays at it', async () => {

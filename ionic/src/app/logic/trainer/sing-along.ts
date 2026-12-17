@@ -16,14 +16,16 @@ export function singAlongIsonPhthong(scale: TrainerScale): Phthong {
 }
 
 /**
- * Where the ison sounds: on the mode's own ladder at the scale's combined shift, as the 8 Ήχοι page holds
- * it, or on the Trainer's ladder for «Διατονικός». Null when it is not on the ladder.
+ * Where the ison sounds: on the mode's own ladder at the scale's combined shift, with the melody's χρόα, as the
+ * 8 Ήχοι page holds it, or on the Trainer's ladder for «Διατονικός». Null when it is not on the ladder.
  */
 export function singAlongIsonFrequencyHz(scale: TrainerScale): number | null {
   if (!scale.mode) {
     return scale.ladder.stepFor(singAlongIsonPhthong(scale))?.frequencyHz ?? null;
   }
-  return heldIson({ mode: scale.mode, baseShiftMoria: scale.ladderShiftMoria })?.frequencyHz ?? null;
+  return (
+    heldIson({ mode: scale.mode, baseShiftMoria: scale.ladderShiftMoria, chroa: scale.chroa })?.frequencyHz ?? null
+  );
 }
 
 /** The syllable when the learner shows syllables and the note has one, else the φθόγγος. */

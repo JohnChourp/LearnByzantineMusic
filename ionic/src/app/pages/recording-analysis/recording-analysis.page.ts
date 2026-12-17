@@ -17,7 +17,7 @@ import { addIcons } from 'ionicons';
 import { arrowBack, backspaceOutline } from 'ionicons/icons';
 
 import { pluralKey, pluralParams } from '../../i18n/transloco';
-import { CHROAI, type ChroaName, chroaFits } from '../../logic/modes/chroai';
+import { CHROAI, type ChroaName, chroaFits, fittingChroa } from '../../logic/modes/chroai';
 import { scaleOf } from '../../logic/modes/scales';
 import { IN_TUNE_MORIA } from '../../logic/music/intonation-profile';
 import { MODES, type Mode } from '../../logic/music/mode';
@@ -50,12 +50,6 @@ import { AnalysisAborted, RecordingAnalyzer } from '../../recordings/analysis/re
 export interface StepChip {
   text: string;
   tone: 'match' | 'wrong' | 'missing' | 'extra';
-}
-
-/** [chroa] when it fits [mode]'s scale, else none: a stored Σπάθη cannot reach Πλ. Β΄. */
-export function fittingChroa(mode: Mode, chroa: ChroaName | null): ChroaName | null {
-  const definition = CHROAI.find((it) => it.name === chroa);
-  return definition && chroaFits(scaleOf(mode), definition) ? definition.name : null;
 }
 
 /** m:ss, as the native screen's `formatDuration`. */

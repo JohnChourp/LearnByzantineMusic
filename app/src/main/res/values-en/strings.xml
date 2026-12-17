@@ -1101,6 +1101,8 @@
     <string name="melody_trainer_base_shift_lower">Lower base</string>
     <string name="melody_trainer_base_shift_higher">Higher base</string>
     <string name="melody_trainer_base_shift_shared">Shared with the «8 Modes» page: a change here applies there too, for this mode.</string>
+    <string name="melody_trainer_chroa_title">Chroa of the melody</string>
+    <string name="melody_trainer_chroa_hint">The whole melody is played and heard with this chroa. Another mode starts without one.</string>
     <string name="melody_trainer_base_shift_diatonic">Diatonic always stays at Νη = 220 Hz. To shift the base, choose a mode.</string>
     <string name="melody_trainer_notes_limit">Up to %1$d phthongs in one melody.</string>
     <string name="melody_trainer_exercises_title">My exercises</string>

@@ -65,6 +65,8 @@ class ExportPolicyTest {
         "eight_modes_chroa_<modeKey>" to NO,
         // The χρόα of an analysis (1amndjnu39m): kept on the phone only, as the χρόα of each mode.
         "<analysisContext>|chroa" to NO,
+        // The χρόα of the Melody Trainer (1amndjnu39n): kept on the phone only, as the χρόα of each mode.
+        "trainer_chroa" to NO,
         "eight_modes_tour_shown" to NO,
         // The daily reminder: switching it on is where Android asks for notifications, on that phone.
         "practice_reminder_enabled" to NO,

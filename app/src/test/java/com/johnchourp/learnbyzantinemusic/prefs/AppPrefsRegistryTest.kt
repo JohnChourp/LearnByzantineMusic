@@ -52,6 +52,7 @@ class AppPrefsRegistryTest {
                 "recordings_output_format",
                 "selected_mode_key",
                 "selected_tone_timbre",
+                "trainer_chroa",
                 "trainer_exercises",
                 "trainer_last_melody",
                 "voice_range_offered",

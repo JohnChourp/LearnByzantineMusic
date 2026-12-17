@@ -1,7 +1,8 @@
+import type { Mode } from '../music/mode';
 import type { ModeLadder } from '../music/mode-ladder';
 import { PHTHONG_NAMES, Phthong, type PhthongName } from '../music/phthong';
 
-import { LADDER_OCTAVES, ModeScaleDefinition } from './scales';
+import { LADDER_OCTAVES, ModeScaleDefinition, scaleOf } from './scales';
 
 /**
  * The three χρόες of the «8 Ήχοι» page, Ζυγός, Κλιτόν and Σπάθη (ClickUp 1amndjnu38p). The owner's decisions of
@@ -57,6 +58,21 @@ const OCTAVE_MORIA = 72;
 /** The χρόα named [name], or null for none or a name no χρόα has (an old or a broken stored value). */
 export function chroaByName(name: string | null | undefined): ChroaDefinition | null {
   return CHROAI.find((chroa) => chroa.name === name) ?? null;
+}
+
+/**
+ * A χρόα stored with the mode it was chosen for, `<modeKey>:<CHROA>`, empty for none (the recording analysis,
+ * ClickUp 1amndjnu39m, and the Melody Trainer, 1amndjnu39n). The mode kept with it brings a χρόα back only on that mode.
+ */
+export function encodeModeChroa(modeKey: string, chroa: ChroaName | null): string {
+  return chroa === null ? '' : `${modeKey}:${chroa}`;
+}
+
+/** The χρόα [stored] keeps for [modeKey]; null for none, another mode, or an old or broken value. */
+export function decodeModeChroa(stored: string | null | undefined, modeKey: string): ChroaName | null {
+  const colon = stored?.lastIndexOf(':') ?? -1;
+  if (!stored || colon < 0 || stored.slice(0, colon) !== modeKey) return null;
+  return chroaByName(stored.slice(colon + 1))?.name ?? null;
 }
 
 /** One φθόγγος a χρόα moved, with how far: up is positive. */
@@ -119,6 +135,12 @@ export function applyChroa(scale: ModeScaleDefinition, chroa: ChroaDefinition | 
  */
 export function chroaFits(scale: ModeScaleDefinition, chroa: ChroaDefinition): boolean {
   return applyChroa(scale, chroa) !== null;
+}
+
+/** [chroa] when it fits [mode]'s scale, else none: a stored Σπάθη cannot reach Πλ. Β΄. */
+export function fittingChroa(mode: Mode, chroa: ChroaName | null): ChroaName | null {
+  const definition = chroaByName(chroa);
+  return definition && chroaFits(scaleOf(mode), definition) ? definition.name : null;
 }
 
 /** The ladder every view of the page uses: [chroaScale]'s three octaves, with the «Μεταφορά βάσης». */
