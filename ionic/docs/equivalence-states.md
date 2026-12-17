@@ -37,13 +37,13 @@ it looks the same.
 | A: home, lessons, modes, settings | 13 | 126 | 1 | 3 | 30 |
 | B: practice and trainers | 6 | 91 | 0 | 2 | 43 |
 | C: calendar, hymns, notes, lectern | 7 | 118 | 1 | 1 | 29 |
-| D: recordings | 3 | 94 | 0 | 3 | 50 |
-| **Total** | 29 | 429 | 2 | 9 | 152 |
+| D: recordings | 3 | 94 | 0 | 2 | 50 |
+| **Total** | 29 | 429 | 2 | 8 | 152 |
 
 ### Known gaps found while building the list
 
-- **Recordings (part D)** holds 3 of the 11 `no`/`differs` rows: `D-REC-10` (deliberate), `D-REC-12` (for the
-  owner) and `D-MGR-02` (Ionic only).
+- **Recordings (part D)** holds 2 of the 10 `no`/`differs` rows: `D-REC-10` (deliberate) and `D-MGR-02` (Ionic
+  only). `D-REC-12` became `yes` by the owner's choice «as native» (2026-12-17).
 - `A-MTHEORY-01`: native `ModeTheoryActivity` has no caller in the app (`exported=false`), so no user can reach it;
   Ionic has no page for it. Nothing to capture.
 - `C-HYMN-07`: opened without a mode and hymn code, native closes at once; Ionic stays and shows «hymn missing».
@@ -596,7 +596,7 @@ Native sources (evidence paths below are relative to `app/src/main/java/com/john
 | D-REC-09 | Folder selected status / permission error toast | Pick a folder; pick one whose grant cannot persist | `recordings/RecordingsActivity.kt:153-166` | yes, fixed in the folder-flow PR `recordings.page.ts:279-282` | phone |
 | D-REC-10 | «Open folder» without folder: toast + status | No folder → tap «Open folder» | `recordings/RecordingsActivity.kt:328-331`, `recordings/ui/RecordingsScreen.kt:336-344` | differs: button disabled (deliberate) `recordings.page.html:38` | any |
 | D-REC-11 | «Open folder»: chooser / «no app» toast | Folder chosen → «Open folder» (device with/without a file manager) | `recordings/RecordingsActivity.kt:349-365` | yes `recordings.page.ts:265-278` | phone |
-| D-REC-12 | «Manage recordings» without folder: toast | No folder → tap «Manage recordings» | `recordings/RecordingsActivity.kt:371-373` | differs: button disabled `recordings.page.html:132` | any |
+| D-REC-12 | «Manage recordings» without folder: toast | No folder → tap «Manage recordings» | `recordings/RecordingsActivity.kt:371-373` | yes, fixed by the owner's choice «as native» (2026-12-17) `recordings.page.ts:481-487` | any |
 | D-REC-13 | Indexing: linear progress bar under the hero | Folder with many files → open Recordings | `recordings/ui/RecordingsScreen.kt:168-174` | yes: native never shows it (`RecordingsViewModel.kt:48,59` only set `isIndexing = false`), and Ionic has no bar either | any |
 | D-REC-14 | Recent list loading row (spinner + «loading») | Folder with recordings → open Recordings (slow storage) | `recordings/ui/RecordingsScreen.kt:142-144,258-262,755-771` | yes, fixed in the loading PR `recordings.page.html:165-172`, `recordings.page.ts:99-104` | any |
 | D-REC-15 | Recent list empty (icon, «no recordings», hint) | Folder chosen, never recorded | `recordings/ui/RecordingsScreen.kt:145-147,264-268,716-752` | yes `recordings.page.html:138-140` | any |

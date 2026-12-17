@@ -477,8 +477,12 @@ export class RecordingsPage implements OnInit, OnDestroy {
     }
   }
 
-  /** «Διαχείριση ηχογραφήσεων»: the picked folder's recordings and sub-folders (PR 3). */
-  openManager(): void {
+  /** «Διαχείριση ηχογραφήσεων»: the picked folder's recordings and sub-folders; without a folder a message, as natively. */
+  async openManager(): Promise<void> {
+    if (!this.folderInfo()?.usable) {
+      await this.tell('recordings_select_folder_first');
+      return;
+    }
     void this.nav.navigateForward('/recordings/manage');
   }
 

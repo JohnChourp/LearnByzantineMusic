@@ -653,6 +653,20 @@ describe('RecordingsPage', () => {
     });
   });
 
+  it('opens «Διαχείριση ηχογραφήσεων» with a folder, and without one says so with a toast, as natively', async () => {
+    const rig = setUp();
+    rig.page.folderInfo.set({ usable: false });
+    await rig.page.openManager();
+    expect(rig.nav.navigateForward).not.toHaveBeenCalled();
+    expect(rig.page.status()).toEqual({ key: 'recordings_select_folder_first', args: [] });
+    expect(rig.dialogs.toast).toHaveBeenLastCalledWith('recordings_select_folder_first');
+
+    rig.page.folderInfo.set({ uri: 'content://tree/root', usable: true });
+    await rig.page.openManager();
+    expect(rig.nav.navigateForward).toHaveBeenCalledWith('/recordings/manage');
+    expect(rig.dialogs.toast).toHaveBeenCalledOnce();
+  });
+
   it('opens the analysis of a recent recording of mine, pausing the player', () => {
     const rig = setUp();
     rig.page.analyze({
