@@ -6,7 +6,8 @@
 // - Every PNG under `res/drawable` and `res/drawable-nodpi` is copied as it is to `src/assets/drawables/`, and
 //   `src/app/theme/drawables.json` lists each one with its density and size in pixels: a `drawable` image is
 //   1 dp per pixel (mdpi), a `drawable-nodpi` one is never scaled.
-// - The font `res/font/noto_sans_byzantine_music.ttf` is copied to `src/assets/fonts/`.
+// - The font `res/font/noto_sans_byzantine_music.ttf` is copied to `src/assets/fonts/`, with its licence
+//   `assets/fonts/OFL.txt` (SIL OFL 1.1, which asks every copy of the font to carry it; ClickUp 1amndjnu39r).
 // - The colours the XML shapes and the calendar use outside the palette become `src/theme/_native-colors.scss`,
 //   and the vector `ic_arrow_drop_down_24` becomes `src/assets/icons/ic_arrow_drop_down_24.svg`.
 // - The native `versionName` of `app/build.gradle.kts` becomes `src/app/theme/native-app.json`, for the version the
@@ -43,6 +44,7 @@ const CALENDAR_COLORS = [
   ['calendar-dot-religious', 'weekly_calendar_dot_religious'],
 ];
 const FONT = 'noto_sans_byzantine_music.ttf';
+const FONT_LICENCE = 'OFL.txt';
 const PALETTES = ['light', 'dark', 'highContrast'];
 const DENSITIES = [
   ['drawable', 'mdpi'],
@@ -168,6 +170,7 @@ function main() {
   }
   outputs.push([join(themeDir, 'drawables.json'), Buffer.from(`${JSON.stringify(index, null, 2)}\n`)]);
   outputs.push([join(fontsDir, FONT), readFileSync(join(resDir, 'font', FONT))]);
+  outputs.push([join(fontsDir, FONT_LICENCE), readFileSync(join(appDir, 'assets', 'fonts', FONT_LICENCE))]);
 
   for (const name of VECTORS) {
     const file = join(resDir, 'drawable', `${name}.xml`);
