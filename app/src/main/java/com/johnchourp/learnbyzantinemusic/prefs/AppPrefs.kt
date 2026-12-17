@@ -489,7 +489,8 @@ object AppPrefs {
         store = Store.RECORDING_ANALYSIS,
         type = Type.STRING,
         default = "absent or empty — no χρόα",
-        allowed = "ZYGOS, KLITON or SPATHI; any other value, or one that does not fit the mode, reads as no χρόα",
+        allowed = "<modeKey>:<χρόα>, the χρόα ZYGOS, KLITON or SPATHI with the mode it was chosen for; another " +
+            "mode, any other value, or a χρόα that does not fit the mode reads as no χρόα",
         writtenBy = "the «Χρόα» chips on the analysis screen; «Καμία» stores it empty, a new mode clears it",
         readBy = "the analysis, which places the phthongs on the mode's scale with that χρόα",
         export = Export.NO,

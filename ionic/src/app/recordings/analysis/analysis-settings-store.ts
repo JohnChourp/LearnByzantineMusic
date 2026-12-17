@@ -1,7 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 
-import { type ChroaName, chroaByName } from '../../logic/modes/chroai';
+import type { ChroaName } from '../../logic/modes/chroai';
 import type { PhthongName } from '../../logic/music/phthong';
+import { encodeAnalysisChroa } from '../../logic/recordings/analysis/analysis-settings';
 import {
   decodePhthong,
   decodePhthongList,
@@ -45,16 +46,16 @@ export class AnalysisSettingsStore {
     return decodePhthong(await this.get(context + START_SUFFIX));
   }
 
-  /** The χρόα chosen for [context], or null for none, also for an old or a broken stored value. */
-  async chroa(context: string): Promise<ChroaName | null> {
-    return chroaByName(await this.get(context + CHROA_SUFFIX))?.name ?? null;
+  /** The χρόα stored for [context] as written, `<modeKey>:<CHROA>` or empty; `decodeAnalysisChroa` reads it. */
+  chroa(context: string): Promise<string | null> {
+    return this.get(context + CHROA_SUFFIX);
   }
 
   async saveScale(context: string, modeKey: string, start: PhthongName, chroa: ChroaName | null): Promise<void> {
     await this.store.set({ key: context + MODE_SUFFIX, value: modeKey });
     await this.store.set({ key: context + START_SUFFIX, value: encodePhthong(start) });
     // «Καμία» is stored empty, as the 8 Ήχοι page stores it.
-    await this.store.set({ key: context + CHROA_SUFFIX, value: chroa ?? '' });
+    await this.store.set({ key: context + CHROA_SUFFIX, value: encodeAnalysisChroa(modeKey, chroa) });
   }
 
   /** «Οι ασκήσεις μου» of the Melody Trainer, read afresh: the analysis only reads them. */

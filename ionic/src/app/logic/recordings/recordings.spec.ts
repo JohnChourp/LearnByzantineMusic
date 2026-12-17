@@ -4,6 +4,7 @@ import { ExerciseBook } from '../trainer/exercise-book';
 import { trainerMelody } from '../trainer/trainer-melody';
 import { trainerNote } from '../trainer/trainer-note';
 
+import { decodeAnalysisChroa, encodeAnalysisChroa } from './analysis/analysis-settings';
 import { exercisePhthongs, exercisePicker } from './analysis/exercise-templates';
 import { positionsForMode } from './analysis/mode-scale-positions';
 import { SungNote, calibrate, nearestDegree, segment } from './analysis/phthong-segmenter';
@@ -190,8 +191,10 @@ describe('the φθόγγοι sung', () => {
       expect(withChroa.map((n) => n.phthong)).toEqual(['PA', 'VOU', 'GA', 'DI']);
       withChroa.forEach((n) => expect(n.isInTune).toBe(true));
 
+      // On the plain scale the Γα of Κλιτόν, 8 μόρια up, lies nearer Δι: the analysis would hear Δι, not Γα.
       const plain = segment(melody, calibrate(melody, diatonic, 'PA')!, diatonic);
-      expect(plain.every((n) => n.isInTune) && plain.map((n) => n.phthong).join() === 'PA,VOU,GA,DI').toBe(false);
+      expect(plain.map((n) => n.phthong)).toHaveLength(4);
+      expect(plain[2].phthong).toBe('DI');
     });
 
     it('keeps the centre and what lies above it when the χρόα moves Νη (Ζυγός in Β΄)', () => {
@@ -201,6 +204,17 @@ describe('the φθόγγοι sung', () => {
       expect(at('DI', zygos) - at('GA', zygos)).toBe(4);
       expect(at('KE', zygos) - at('DI', zygos)).toBe(at('KE', plain) - at('DI', plain));
       expect(at('ZO', zygos) - at('DI', zygos)).toBe(at('ZO', plain) - at('DI', plain));
+    });
+
+    it('is stored with the mode it was chosen for, and read back only for that mode', () => {
+      expect(encodeAnalysisChroa('first', 'KLITON')).toBe('first:KLITON');
+      expect(encodeAnalysisChroa('first', null)).toBe('');
+      expect(decodeAnalysisChroa('first:KLITON', 'first')).toBe('KLITON');
+      expect(decodeAnalysisChroa('plagal_first:SPATHI', 'plagal_first')).toBe('SPATHI');
+      expect(decodeAnalysisChroa('first:KLITON', 'fourth')).toBeNull();
+      for (const broken of [null, '', 'KLITON', 'first:', 'first:NONE', ':KLITON']) {
+        expect(decodeAnalysisChroa(broken, 'first'), String(broken)).toBeNull();
+      }
     });
 
     it('leaves the scale as it is for a χρόα that does not fit (Σπάθη in Πλ. Β΄), and for none', () => {

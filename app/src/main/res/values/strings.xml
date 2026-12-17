@@ -1378,6 +1378,7 @@
     <string name="analysis_start_label">Πρώτος φθόγγος που έψαλες</string>
     <string name="analysis_chroa_label">Χρόα της μελωδίας</string>
     <string name="analysis_scale_hint">Η αναγνώριση κουρδίζεται στη φωνή σου: η πρώτη σταθερή νότα της ηχογράφησης θεωρείται ο πρώτος φθόγγος και όλες οι άλλες μετριούνται πάνω στην κλίμακα του ήχου.</string>
+    <string name="analysis_scale_hint_chroa">Η αναγνώριση κουρδίζεται στη φωνή σου: η πρώτη σταθερή νότα της ηχογράφησης θεωρείται ο πρώτος φθόγγος και όλες οι άλλες μετριούνται πάνω στην κλίμακα του ήχου, με τη χρόα αν διάλεξες μία.</string>
     <string name="analysis_status_decoding">Άνοιγμα της ηχογράφησης…</string>
     <string name="analysis_status_analyzing">Ανάλυση του ύψους της φωνής…</string>
     <string name="analysis_status_failed">Δεν ήταν δυνατή η ανάλυση αυτής της ηχογράφησης.</string>

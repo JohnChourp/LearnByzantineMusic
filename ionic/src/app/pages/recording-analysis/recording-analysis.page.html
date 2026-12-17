@@ -63,7 +63,7 @@
         [class.analysis-chip--on]="option.chroa.name === s.chroa"
         [attr.aria-pressed]="option.chroa.name === s.chroa"
         [disabled]="!option.fits"
-        [attr.aria-describedby]="option.fits ? null : 'analysis-chroa-misfit'"
+        [attr.aria-describedby]="option.fits ? null : 'analysis-chroa-misfit-' + option.chroa.name"
         (click)="selectChroa(option.chroa.name)"
       >
         <span class="lbm-chroa-sign analysis-chip__sign" aria-hidden="true" [attr.data-chroa]="option.chroa.name"
@@ -74,11 +74,15 @@
       }
     </div>
     @for (option of chroaOptions(); track option.chroa.name) { @if (!option.fits) {
-    <p class="lbm-body-small analysis-hint" id="analysis-chroa-misfit" data-testid="analysis-chroa-misfit">
+    <p
+      class="lbm-body-small analysis-hint"
+      [id]="'analysis-chroa-misfit-' + option.chroa.name"
+      data-testid="analysis-chroa-misfit"
+    >
       {{ 'chroa_not_fitting' | transloco: { args: [option.chroa.label | transloco] } }}
     </p>
     } }
-    <p class="lbm-body-medium analysis-hint">{{ 'analysis_scale_hint' | transloco }}</p>
+    <p class="lbm-body-medium analysis-hint">{{ 'analysis_scale_hint_chroa' | transloco }}</p>
   </section>
 
   <div class="analysis-status" data-testid="analysis-status" role="status">

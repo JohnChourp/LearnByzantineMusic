@@ -1,3 +1,4 @@
+import { type ChroaName, chroaByName } from '../../modes/chroai';
 import { MODES, type Mode, modeFromKey } from '../../music/mode';
 
 /**
@@ -19,4 +20,20 @@ export function recordingContextKey(uri: string): string {
  */
 export function resolveAnalysisMode(stored: string | null | undefined, requested: string | null | undefined): Mode {
   return modeFromKey(stored) ?? modeFromKey(requested) ?? MODES[0];
+}
+
+/**
+ * The stored χρόα of a context (ClickUp 1amndjnu39m): `<modeKey>:<CHROA>`, empty for none. The mode is kept with it,
+ * so a χρόα comes back only on the mode it was chosen for: a mode that changed some other way (a learning-data
+ * import writes `|mode` alone) opens without it.
+ */
+export function encodeAnalysisChroa(modeKey: string, chroa: ChroaName | null): string {
+  return chroa === null ? '' : `${modeKey}:${chroa}`;
+}
+
+/** The χρόα [stored] keeps for [modeKey]; null for none, another mode, or an old or broken value. */
+export function decodeAnalysisChroa(stored: string | null | undefined, modeKey: string): ChroaName | null {
+  const colon = stored?.lastIndexOf(':') ?? -1;
+  if (!stored || colon < 0 || stored.slice(0, colon) !== modeKey) return null;
+  return chroaByName(stored.slice(colon + 1))?.name ?? null;
 }
