@@ -39,13 +39,45 @@ export const LINK_PATTERNS: readonly LinkPattern[] = [
 /** A whole word: no letter right before or after it. */
 const word = (source: string) => `(?<!\\p{L})(?:${source})(?!\\p{L})`;
 
+/** The forms of [base] with a sharp or grave accent: the tonos, the polytonic oxia and the varia, as one character. */
+function accentedForms(base: string): string[] {
+  const forms = [`${base}\u0301`, `${base}\u0300`].map((form) => form.normalize('NFC'));
+  for (let code = 0x1f70; code <= 0x1f7d; code += 1) {
+    const char = String.fromCharCode(code);
+    if ([`${base}\u0301`, `${base}\u0300`].includes(char.normalize('NFD'))) forms.push(char);
+  }
+  return forms.filter((form) => form.length === 1);
+}
+
+/**
+ * One of [bases] in either case, with or without a sharp or grave accent, as one character or as a combining mark
+ * after it. The χρόες's patterns match case by hand, without the `i` flag, so their first letter can stay a capital.
+ */
+const letter = (bases: string) => {
+  const chars = [...bases].flatMap((base) => [base, ...accentedForms(base)]);
+  return `[${[...new Set([...chars, ...chars.map((c) => c.toUpperCase())])].join('')}]\\p{M}*`;
+};
+
 /**
  * The names of the χρόες open the Ionic-only «Χρόες» page (ClickUp 1amndjnu39d), after every native pattern. The
  * native has neither the page nor these patterns, so its fixtures are checked against [LINK_PATTERNS] alone.
+ *
+ * Only a name that starts with a capital, as a name is written, links: «ο ζυγός της ζυγαριάς» or «σπάθη» as a
+ * sword stay plain words. The rest of the word may be in any case and with or without accents, as in a heading
+ * in capitals (ΚΛΙΤΟΝ).
  */
 export const IONIC_ONLY_LINK_PATTERNS: readonly LinkPattern[] = [
-  pattern(word('ζυγ(?:ός|ού|ό|έ)|κλιτ(?:όν|ού)|σπάθ(?:η|ης)'), 'chroai'),
-  pattern(word('zygos|kliton|spathi'), 'chroai'),
+  ...[
+    // Ζυγός, Ζυγού, Ζυγό, Ζυγέ
+    `Ζ${letter('υ')}${letter('γ')}(?:${letter('ο')}(?:${letter('ςσ')}|${letter('υ')})?|${letter('ε')})`,
+    // Κλιτόν, Κλιτού
+    `Κ${letter('λ')}${letter('ι')}${letter('τ')}${letter('ο')}(?:${letter('ν')}|${letter('υ')})`,
+    // Σπάθη, Σπάθης
+    `Σ${letter('π')}${letter('α')}${letter('θ')}${letter('η')}(?:${letter('ςσ')})?`,
+    `Z${letter('y')}${letter('g')}${letter('o')}${letter('s')}`,
+    `K${letter('l')}${letter('i')}${letter('t')}${letter('o')}${letter('n')}`,
+    `S${letter('p')}${letter('a')}${letter('t')}${letter('h')}${letter('i')}`,
+  ].map((source) => ({ regex: new RegExp(word(source), 'gu'), topicKey: 'chroai' as const })),
 ];
 
 const ALL_LINK_PATTERNS: readonly LinkPattern[] = [...LINK_PATTERNS, ...IONIC_ONLY_LINK_PATTERNS];

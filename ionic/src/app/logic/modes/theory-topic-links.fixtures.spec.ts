@@ -24,6 +24,7 @@ describe('links inside theory texts against the Kotlin fixtures', () => {
 
 /** The names of the χρόες open the Ionic-only «Χρόες» page (ClickUp 1amndjnu39d). */
 describe('links to «Χρόες»', () => {
+  // Pattern by pattern, as findTopicLinks gives them: each name has its own, Greek before English.
   const linked = (text: string, excluded: string | null = null) =>
     findTopicLinks(text, excluded).map((l) => [text.slice(l.start, l.endExclusive), l.topicKey]);
 
@@ -34,21 +35,34 @@ describe('links to «Χρόες»', () => {
       ['Κλιτόν', 'chroai'],
       ['Σπάθη', 'chroai'],
     ]);
-    expect(linked('του Ζυγού, του κλιτού, της Σπάθης, ΖΥΓΌΣ')).toEqual([
+    expect(linked('του Ζυγού, του Κλιτού, της Σπάθης, ω Ζυγέ')).toEqual([
       ['Ζυγού', 'chroai'],
-      ['κλιτού', 'chroai'],
+      ['Ζυγέ', 'chroai'],
+      ['Κλιτού', 'chroai'],
       ['Σπάθης', 'chroai'],
-      ['ΖΥΓΌΣ', 'chroai'],
     ]);
     expect(linked('In the First Mode, Kliton is one of the usual modulations; Zygos and SPATHI too.')).toEqual([
-      ['Kliton', 'chroai'],
       ['Zygos', 'chroai'],
+      ['Kliton', 'chroai'],
       ['SPATHI', 'chroai'],
     ]);
   });
 
-  it('leaves longer words, other words and its own page alone', () => {
-    expect(linked('ζυγίζω, ζυγαριά, αζυγός, σπαθί, Klitonic')).toEqual([]);
+  it('takes a heading in capitals, with or without accents, and a name with its accent written apart', () => {
+    expect(linked('ΖΥΓΟΣ, ΚΛΙΤΟΝ, ΣΠΑΘΗ, ΖΥΓΌΣ')).toEqual([
+      ['ΖΥΓΟΣ', 'chroai'],
+      ['ΖΥΓΌΣ', 'chroai'],
+      ['ΚΛΙΤΟΝ', 'chroai'],
+      ['ΣΠΑΘΗ', 'chroai'],
+    ]);
+    const decomposed = 'Ζυγός και Σπάθη'.normalize('NFD');
+    expect(linked(decomposed).map(([text]) => String(text).normalize('NFC'))).toEqual(['Ζυγός', 'Σπάθη']);
+    expect(linked('Ζυγὸς')).toEqual([['Ζυγὸς', 'chroai']]);
+  });
+
+  it('leaves longer words, everyday words in lower case and its own page alone', () => {
+    expect(linked('Ζυγίζω, Ζυγαριά, αΖυγός, Σπαθί, Klitonic')).toEqual([]);
+    expect(linked('ο ζυγός της ζυγαριάς, μια σπάθη, το κλιτόν, zygos')).toEqual([]);
     expect(linked('Ο Ζυγός μπαίνει πάντα στον Δι', 'chroai')).toEqual([]);
   });
 
