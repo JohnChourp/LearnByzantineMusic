@@ -34,15 +34,15 @@ it looks the same.
 
 | Part | Sections | States | `no` | `differs` | `phone` |
 |---|---|---|---|---|---|
-| A: home, lessons, modes, settings | 13 | 126 | 1 | 1 | 30 |
+| A: home, lessons, modes, settings | 13 | 126 | 1 | 0 | 30 |
 | B: practice and trainers | 6 | 91 | 0 | 2 | 43 |
 | C: calendar, hymns, notes, lectern | 7 | 118 | 0 | 1 | 29 |
 | D: recordings | 3 | 94 | 0 | 2 | 50 |
-| **Total** | 29 | 429 | 1 | 6 | 152 |
+| **Total** | 29 | 429 | 1 | 5 | 152 |
 
 ### Known gaps found while building the list
 
-- **Recordings (part D)** holds 2 of the 7 `no`/`differs` rows: `D-REC-10` (deliberate) and `D-MGR-02` (Ionic
+- **Recordings (part D)** holds 2 of the 6 `no`/`differs` rows: `D-REC-10` (deliberate) and `D-MGR-02` (Ionic
   only). `D-REC-12` became `yes` by the owner's choice «as native» (2026-12-17).
 - `A-MTHEORY-01`: native `ModeTheoryActivity` has no caller in the app (`exported=false`), so no user can reach it;
   Ionic has no page for it. Nothing to capture.
@@ -50,9 +50,9 @@ it looks the same.
   Only reachable by a broken link.
 - `C-NOTE-23`: reopening Notes while the last exit save still runs shows the saving bar until it ends, in both apps
   since the owner's choice «as native» (2026-12-17).
-- The `differs` rows in parts A–C are small:
-  `A-MODES-14` (background switch shows only in a native build), `B-HIST-08` (time picker), `B-MELODY-45`
-  (screen reader labels not traced).
+- The `differs` rows in parts A–C are small: `B-HIST-08` (the WebView's time picker: English «CLEAR / CANCEL / SET»
+  where native has «Άκυρο / OK»), `B-MELODY-45` (same labels in the code; TalkBack itself not run on a phone).
+  `A-MODES-14` became `yes` on the phone (2026-12-17).
 - Ionic-only states with no native counterpart (blank screen until saved data loads on three practice pages, Notes
   and Lectern error banners) are listed in each part's Notes; they need no capture pair, only a look.
 - Recordings, Recordings Manager and Recording Analysis have no Playwright spec of their own: `csp.spec.ts`
@@ -145,7 +145,7 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/modes/Eigh
 | A-MODES-11 | Ison on: "Ison on X", drone sounds | Toggle ison switch | `modes/ui/EightModesScreen.kt:798` | yes `ison-card.component.html:15` | phone |
 | A-MODES-12 | "Ison on…" dropdown open (dominants / others / back to base) | Tap ison selector | `modes/ui/EightModesScreen.kt:894` | yes `ison-selector.component.html:36` | any |
 | A-MODES-13 | Ison on a non-base note; "back to base" enabled (disabled while on base) | Choose a dominant in A-MODES-12 | `modes/ui/EightModesScreen.kt:914` | yes `ison-selector.component.html:72` | any |
-| A-MODES-14 | "Continue in background" on; Android 13+ notification permission prompt (first time) | Toggle background switch | `modes/EightModesActivity.kt:338` | differs: switch hidden on web, native only | phone |
+| A-MODES-14 | "Continue in background" on; Android 13+ notification permission prompt (first time) | Toggle background switch | `modes/EightModesActivity.kt:338` | yes on the phone (2026-12-17): the switch and its hint in the ison card, as native; the web build has none, and no web app ships. The first-time notification prompt was not re-run: the test app already holds the permission | phone |
 | A-MODES-15 | Mirror on, mic permission prompt | Toggle "Where am I" first time | `modes/EightModesActivity.kt:374` | yes `eight-modes.page.ts:282` | phone |
 | A-MODES-16 | Mirror denied message, switch off | Deny the mic prompt | `modes/ui/EightModesScreen.kt:993` | yes `eight-modes.page.ts:282` | phone |
 | A-MODES-17 | Mirror listening, no pitch yet | Grant mic, stay silent | `modes/ui/EightModesScreen.kt:995` | yes `eight-modes.page.ts:285` | phone |
@@ -328,7 +328,7 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/trainer/Me
 | B-MELODY-42 | Rhythm / combo running (active note status, progress chip) | Sing after «Πάμε» | `trainer/MelodyTrainerActivity.kt:999` | yes `trainer-practice-section.component.html:35` | phone |
 | B-MELODY-43 | Rhythm / combo done (X/Y) | Let the melody time run out | `trainer/MelodyTrainerActivity.kt:1029` | yes `melody-trainer.page.ts:857` | phone |
 | B-MELODY-44 | Mode stopped by leaving screen (status back to hint, greens kept) | Start any mode → Home button → return | `trainer/MelodyTrainerActivity.kt:1193` | yes `melody-trainer.page.ts:448` | phone |
-| B-MELODY-45 | TalkBack: note row state «σωστό» / «τώρα» | Screen reader on, during B-MELODY-39 | `trainer/ui/MelodyTrainerScreen.kt:645` | differs: not verified, check row aria | phone |
+| B-MELODY-45 | TalkBack: note row state «σωστό» / «τώρα» | Screen reader on, during B-MELODY-39 | `trainer/ui/MelodyTrainerScreen.kt:645` | differs: not run with TalkBack. In code the same strings in the same order (`trainer-sequence-card.component.html:33-43`: row label, then «Σωστό» or «Τώρα»; native `contentDescription` + `stateDescription`); on the phone `uiautomator` does not list the row's `role="group"` label, so TalkBack must confirm it reads it | phone |
 
 ## Ear Trainer «Μάντεψε τον ήχο» → `/ear-trainer`
 Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/eartrainer/EarTrainerActivity.kt`, `eartrainer/ui/EarTrainerScreen.kt`, `eartrainer/EarTrainerLevel.kt` · Ionic sources: `ionic/src/app/pages/ear-trainer/ear-trainer.page.html`, `ear-trainer.page.ts`, `ionic/src/app/eartrainer/ear-trainer-player.ts`
@@ -374,7 +374,7 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/practice/P
 | B-HIST-05 | Notification permission prompt (Android 13+, once per install) | Fresh install → toggle reminder on | `practice/PracticeHistoryActivity.kt:106` | yes `practice/practice-reminders.ts:204` | phone |
 | B-HIST-06 | Notifications blocked: warning + «Ρυθμίσεις» button | Deny prompt (reminder stays on) | `practice/ui/PracticeHistoryScreen.kt:161` | yes `practice-history.page.html:88` | phone |
 | B-HIST-07 | System notification settings opened | Tap «Ρυθμίσεις» in B-HIST-06 | `practice/PracticeHistoryActivity.kt:126` | yes `practice-history.page.ts:165` | phone |
-| B-HIST-08 | Time picker dialog open (12/24 h per device) | Tap «Αλλαγή ώρας» | `practice/PracticeHistoryActivity.kt:114` | differs: native `<input type=time>` picker | phone |
+| B-HIST-08 | Time picker dialog open (12/24 h per device) | Tap «Αλλαγή ώρας» | `practice/PracticeHistoryActivity.kt:114` | differs, seen on the phone (2026-12-17): the same Android clock dialog, but the WebView's has the device-language buttons «CLEAR / CANCEL / SET» (an extra «CLEAR», which keeps the time, `practice-history.page.ts:149-155`), where native has the app's «Άκυρο / OK»; owner decision pending | phone |
 | B-HIST-09 | Refresh on return (permission granted in settings hides warning) | B-HIST-07 → allow → Back | `practice/PracticeHistoryActivity.kt:71` | yes `practice-history.page.ts:105` | phone |
 | B-HIST-10 | TalkBack bar labels («Δευτέρα: N λεπτά») | Screen reader on, swipe bars | `practice/ui/PracticeHistoryScreen.kt:191` | yes `practice-history.page.html:27` | phone |
 
