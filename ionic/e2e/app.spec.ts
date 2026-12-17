@@ -51,9 +51,10 @@ test('the recordings page opens from the home and does not record in a browser',
   await page.addInitScript((key) => localStorage.setItem(key, 'true'), ONBOARDING_DONE);
   await page.goto('/');
   await page.getByTestId('home-tile-recordings').click();
-  await expect(page.locator('app-recordings ion-title')).toHaveText('Ηχογραφήσεις');
+  // The native header since the page look (12, PR #279): the lesson hero, not a toolbar title.
+  await expect(page.locator('app-recordings').getByTestId('lesson-title')).toHaveText('Ηχογραφήσεις');
   await expect(page.getByTestId('recordings-unavailable')).toBeVisible();
   await expect(page.getByTestId('recordings-start')).toHaveCount(0);
-  await page.getByTestId('recordings-back').click();
+  await page.locator('app-recordings').getByTestId('lesson-back').click();
   await expect(page.getByTestId('home-search')).toBeVisible();
 });

@@ -65,7 +65,7 @@ button {
   color: var(--lbm-text-primary);
   font-size: var(--lbm-sp-36, 2.25rem);
   font-weight: 700;
-  line-height: var(--lbm-sp-44, 2.75rem);
+  line-height: calc(var(--lbm-sp-36, 2.25rem) * 44 / 36);
 }
 
 .round {

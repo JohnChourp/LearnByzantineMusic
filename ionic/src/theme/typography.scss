@@ -4,7 +4,7 @@
 
 @mixin type($size, $line, $weight) {
   font-size: sp($size);
-  line-height: sp($line);
+  line-height: sp-line($size, $line);
   font-weight: $weight;
 }
 

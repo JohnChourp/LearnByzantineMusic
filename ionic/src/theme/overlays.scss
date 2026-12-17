@@ -101,7 +101,7 @@ ion-alert.lbm-learning-data-dialog {
   .alert-head .alert-title {
     font-size: var(--lbm-sp-24, 1.5rem);
     font-weight: 700;
-    line-height: var(--lbm-sp-32, 2rem);
+    line-height: calc(var(--lbm-sp-24, 1.5rem) * 32 / 24);
   }
 
   .alert-button-group {
