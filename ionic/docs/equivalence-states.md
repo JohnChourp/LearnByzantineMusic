@@ -34,22 +34,22 @@ it looks the same.
 
 | Part | Sections | States | `no` | `differs` | `phone` |
 |---|---|---|---|---|---|
-| A: home, lessons, modes, settings | 13 | 126 | 1 | 3 | 30 |
+| A: home, lessons, modes, settings | 13 | 126 | 1 | 2 | 30 |
 | B: practice and trainers | 6 | 91 | 0 | 2 | 43 |
 | C: calendar, hymns, notes, lectern | 7 | 118 | 1 | 1 | 29 |
 | D: recordings | 3 | 94 | 0 | 2 | 50 |
-| **Total** | 29 | 429 | 2 | 8 | 152 |
+| **Total** | 29 | 429 | 2 | 7 | 152 |
 
 ### Known gaps found while building the list
 
-- **Recordings (part D)** holds 2 of the 10 `no`/`differs` rows: `D-REC-10` (deliberate) and `D-MGR-02` (Ionic
+- **Recordings (part D)** holds 2 of the 9 `no`/`differs` rows: `D-REC-10` (deliberate) and `D-MGR-02` (Ionic
   only). `D-REC-12` became `yes` by the owner's choice «as native» (2026-12-17).
 - `A-MTHEORY-01`: native `ModeTheoryActivity` has no caller in the app (`exported=false`), so no user can reach it;
   Ionic has no page for it. Nothing to capture.
 - `C-HYMN-07`: opened without a mode and hymn code, native closes at once; Ionic stays and shows «hymn missing».
   Only reachable by a broken link.
 - `C-NOTE-23` (`no`): reopening Notes while the last exit save still runs shows a progress bar in native only.
-- The `differs` rows in parts A–C are small: `A-HOME-20` (press feedback), `A-SRCH-04` (keyboard on search),
+- The `differs` rows in parts A–C are small: `A-SRCH-04` (keyboard on search),
   `A-MODES-14` (background switch shows only in a native build), `B-HIST-08` (time picker), `B-MELODY-45`
   (screen reader labels not traced).
 - Ionic-only states with no native counterpart (blank screen until saved data loads on three practice pages, Notes
@@ -88,7 +88,7 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/MainActivi
 | A-HOME-17 | Path card advanced after back from a lesson (onResume) | Tap "Start", press Back | `MainActivity.kt:139` | yes `home.page.ts:80` | any |
 | A-HOME-18 | Quantity-characters info card expanded (default) | Scroll to "Quantity characters" section | `home/HomeComponents.kt:299` | yes `home.page.ts:52` | any |
 | A-HOME-19 | Quantity-characters info card collapsed | Tap the info card header | `home/HomeComponents.kt:340` | yes `home.page.html:145` | any |
-| A-HOME-20 | Tile pressed (scale-down feedback) | Long-press any tile | `home/HomeComponents.kt:238` | differs: ripple, no scale | any |
+| A-HOME-20 | Tile pressed (scale-down feedback) | Long-press any tile | `home/HomeComponents.kt:238` | yes `ionic/src/theme/home-parts.scss:155-165` (`.ion-activated`: scale 0.96 and the 6 dp shadow, since c426562); seen pressed on the phone beside native, 2026-12-17 | any |
 | A-HOME-21 | Theory search dialog opened from home (see SRCH) | Tap the search row | `MainActivity.kt:123` | yes `home.page.html:11` | any |
 | A-HOME-22 | Footer "powered by ... vX" | Scroll to the bottom | `home/HomeComponents.kt:394` | yes `home.page.html:173` | any |
 | A-HOME-23 | Each tile opens its screen (17 tiles in 6 sections) | Tap each tile | `MainActivity.kt:206` | yes `home.page.html:157` | any |
