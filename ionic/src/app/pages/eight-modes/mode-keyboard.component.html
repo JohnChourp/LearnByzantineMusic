@@ -49,7 +49,9 @@
       >
         {{ label }}
         @if (chroa()?.centres?.has(index)) {
-          <span class="key__sign" aria-hidden="true">{{ chroa()!.sign }}</span>
+          <span class="key__sign lbm-chroa-sign" aria-hidden="true" [attr.data-chroa]="chroa()!.name">{{
+            chroa()!.sign
+          }}</span>
         }
         @if (deltas()[index]) {
           <span class="key__delta" data-testid="keyboard-key-delta" aria-hidden="true">{{ deltas()[index] }}</span>

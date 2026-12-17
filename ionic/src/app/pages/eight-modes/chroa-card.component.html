@@ -42,7 +42,9 @@
       (keydown)="step($event, i + 1)"
     >
       <ion-ripple-effect></ion-ripple-effect>
-      <span class="chip__sign" aria-hidden="true">{{ option.chroa.sign }}</span>
+      <span class="chip__sign lbm-chroa-sign" aria-hidden="true" [attr.data-chroa]="option.chroa.name">{{
+        option.chroa.sign
+      }}</span>
       {{ option.chroa.label | transloco }}
     </button>
   }

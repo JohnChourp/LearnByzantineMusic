@@ -55,10 +55,8 @@
 }
 
 .chroa__sign {
-  font-family: 'Noto Sans Byzantine Music', sans-serif;
-  height: 44px;
-  font-size: 80px;
-  line-height: 58px;
+  transform: translateY(var(--chroa-ink, 0px));
+  font-size: 64px;
 }
 
 .diagram {

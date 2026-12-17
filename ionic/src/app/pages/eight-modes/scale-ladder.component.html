@@ -52,7 +52,9 @@
           (click)="activate($event, i)"
         >
           @if (chroa()?.centres?.has(i)) {
-            <span class="pill__sign" aria-hidden="true">{{ chroa()!.sign }}</span>
+            <span class="pill__sign lbm-chroa-sign" aria-hidden="true" [attr.data-chroa]="chroa()!.name">{{
+              chroa()!.sign
+            }}</span>
           }
           {{ label }}
           @if (deltas()[i]) {

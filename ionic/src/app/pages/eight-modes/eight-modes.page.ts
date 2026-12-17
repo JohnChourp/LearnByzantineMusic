@@ -307,6 +307,7 @@ export class EightModesPage implements OnDestroy {
       changed: new Set(intervals.flatMap((moria, i) => (moria === plainIntervals[i] ? [] : [i]))),
       centres: new Set(steps.flatMap((step, i) => (step.phthong.name === chroa.centre ? [i] : []))),
       sign: chroa.sign,
+      name: chroa.name,
       moved: steps.map((step, i) => step.moriaFromNi - plain.steps[i].moriaFromNi),
     };
   });

@@ -49,12 +49,10 @@
 }
 
 .chip__sign {
-  font-family: 'Noto Sans Byzantine Music', sans-serif;
-  // The φθορές are drawn small and high in their em box: a large size brings them to a chip's scale.
-  height: 34px;
-  margin-bottom: 2px;
+  // The φθορές are drawn small in their em (`.lbm-chroa-sign`): a large size brings them to a chip's scale.
+  margin: -6px 0 -4px;
+  transform: translateY(var(--chroa-ink, 0px));
   font-size: 46px;
-  line-height: 34px;
 }
 
 .summary {

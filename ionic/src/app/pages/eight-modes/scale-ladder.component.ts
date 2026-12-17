@@ -16,6 +16,8 @@ export interface LadderChroaMarks {
   readonly changed: ReadonlySet<number>;
   readonly centres: ReadonlySet<number>;
   readonly sign: string;
+  /** The χρόα's name, which places its sign (`.lbm-chroa-sign`). */
+  readonly name: string;
   /** μόρια each rung moved, up positive; 0 for one it left. */
   readonly moved: readonly number[];
 }

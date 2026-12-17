@@ -17,14 +17,17 @@
 .pill__delta {
   position: absolute;
   top: 50%;
-  left: 4px;
-  transform: translateY(-50%);
-  font-size: 1.7em;
+  transform: translateY(calc(-50% + var(--chroa-ink, 0px)));
+}
+
+// Clear of the ring and of the name, at every letter size: Σπάθη's sign is the widest.
+.pill__sign {
+  left: 7px;
+  font-size: 1.9em;
 }
 
 .pill__delta {
   right: 6px;
-  left: auto;
   color: var(--lbm-accent-crimson-content);
   font-size: 0.78em;
 

@@ -61,6 +61,7 @@ describe('ModeKeyboardComponent (ClickUp 869f4tqcn)', () => {
       changed: new Set([11, 12, 13]),
       centres: new Set([4, 11, 18]),
       sign: 'κ',
+      name: 'KLITON',
       moved,
     });
     fixture.detectChanges();

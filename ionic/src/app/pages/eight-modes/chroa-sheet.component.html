@@ -17,7 +17,9 @@
   @for (section of sections(); track section.chroa.name) {
     <section class="chroa" [attr.data-testid]="'modes-chroa-sheet-' + section.chroa.name">
       <h3 class="chroa__head">
-        <span class="chroa__sign" aria-hidden="true">{{ section.chroa.sign }}</span>
+        <span class="chroa__sign lbm-chroa-sign" aria-hidden="true" [attr.data-chroa]="section.chroa.name">{{
+          section.chroa.sign
+        }}</span>
         <span class="lbm-title-medium">{{ section.chroa.label | transloco }}</span>
       </h3>
       <p class="lbm-body-medium lesson-text">{{ section.theory | transloco }}</p>
