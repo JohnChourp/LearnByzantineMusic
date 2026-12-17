@@ -269,7 +269,7 @@ export class EarTrainerPage implements OnDestroy {
     if (this.chroaScoresRead) void this.prefs.saveChroaScores(scores);
   }
 
-  nextChroaQuestion(): void {
+  nextChroa(): void {
     this.chroaAsked.set(nextChroaQuestion(this.chroaAsked()));
     this.chroaChosen.set(null);
     this.playChroa(this.chroaAsked());

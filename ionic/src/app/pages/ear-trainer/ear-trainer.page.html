@@ -1,5 +1,5 @@
 <ion-content class="lesson-page">
-  <app-lesson-hero heading="ear_trainer_title" subheading="ear_trainer_subtitle" icon="md-hearing" />
+  <app-lesson-hero heading="ear_trainer_title" subheading="ear_trainer_subtitle_with_chroa" icon="md-hearing" />
 
   @if (loaded()) {
   <div class="ear-column">
@@ -176,7 +176,7 @@
       @if (answered !== asked) {
       <ng-container *ngTemplateOutlet="chroaFacts; context: { $implicit: answered }" />
       }
-      <button type="button" class="filled ion-activatable" data-testid="ear-chroa-next" (click)="nextChroaQuestion()">
+      <button type="button" class="filled ion-activatable" data-testid="ear-chroa-next" (click)="nextChroa()">
         <ion-ripple-effect></ion-ripple-effect>
         {{ 'ear_trainer_next' | transloco }}
       </button>

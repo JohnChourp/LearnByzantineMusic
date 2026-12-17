@@ -1501,6 +1501,8 @@
     <string name="ear_trainer_chroa_question_hint">Over the ison on Pa you hear the First Mode, from Pa up to Ke and back. Does it have Zygos, Kliton, Spathi or no chroa?</string>
     <string name="ear_trainer_chroa_listen_first">Listen first, then choose a chroa.</string>
     <string name="ear_trainer_chroa_moves">Moves, in moria: %1$s</string>
+    <string name="ear_trainer_subtitle_with_chroa">Listen and tell the mode or the chroa.</string>
+    <string name="home_tile_ear_trainer_sub_with_chroa">Find the mode or the chroa by ear</string>
     <!-- Live voice mirror (E1) -->
     <string name="eight_modes_mirror_card_title">Where am I</string>
     <string name="eight_modes_mirror_hint">Turn the microphone on and chant: it tells you which phthong you are on, and how many moria away.</string>
