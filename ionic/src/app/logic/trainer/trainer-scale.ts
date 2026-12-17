@@ -1,3 +1,4 @@
+import { type ChroaName, type ChroaScale, applyChroa, chroaByName } from '../modes/chroai';
 import { readLadderPitch } from '../modes/ladder-pitch-mirror';
 import { DIATONIC, type ModeScaleDefinition, scaleOf } from '../modes/scales';
 import {
@@ -26,6 +27,9 @@ export const TRAINER_OCTAVES = 4;
  * The scale the Melody Trainer plays and listens on, ported from the native `TrainerScale` (ClickUp
  * 1amndjntq97): the same ladder as the 8 Ήχοι page, built with the mode's own shift and the voice's global
  * shift combined. A null mode is «Διατονικός», the old fixed table, which has no shift of its own.
+ *
+ * A ήχος may carry a χρόα for the whole melody (ClickUp 1amndjnu39n): the ladder is then the mode's with the χρόα on
+ * it, as the 8 Ήχοι page builds it. A χρόα that does not fit the mode (Σπάθη in Πλ. Β΄) leaves the scale as it is.
  */
 export class TrainerScale {
   private builtLadder: ModeLadder | null = null;
@@ -37,6 +41,8 @@ export class TrainerScale {
     readonly baseShiftMoria = BASE_SHIFT_DEFAULT_MORIA,
     /** The voice's global shift, added on top — «Διατονικός» included. */
     readonly globalShiftMoria = BASE_SHIFT_DEFAULT_MORIA,
+    /** The χρόα of the whole melody, or null for none; «Διατονικός» never has one. */
+    readonly chroa: ChroaName | null = null,
   ) {
     for (const [what, shift] of [
       ['base', baseShiftMoria],
@@ -49,6 +55,9 @@ export class TrainerScale {
     if (mode === null && baseShiftMoria !== BASE_SHIFT_DEFAULT_MORIA) {
       throw new Error('«Διατονικός» has no shift of its own; pick a mode to transpose it alone');
     }
+    if (mode === null && chroa !== null) {
+      throw new Error('«Διατονικός» has no χρόα; pick a mode to put one on it');
+    }
   }
 
   /** «Διατονικός»: the Trainer as it always was. */
@@ -60,15 +69,28 @@ export class TrainerScale {
   }
 
   get definition(): ModeScaleDefinition {
-    return this.mode ? scaleOf(this.mode) : DIATONIC;
+    return this.applied?.scale ?? (this.mode ? scaleOf(this.mode) : DIATONIC);
   }
 
-  /** The ladder every pitch of this scale comes from, built once. */
+  /** The mode's scale with the χρόα on it; null without a χρόα, or with one that does not fit the mode. */
+  private get applied(): ChroaScale | null {
+    return this.mode && this.chroa ? applyChroa(scaleOf(this.mode), chroaByName(this.chroa)) : null;
+  }
+
+  /** This scale with [chroa] for the whole melody instead of its own. */
+  withChroa(chroa: ChroaName | null): TrainerScale {
+    return new TrainerScale(this.mode, this.baseShiftMoria, this.globalShiftMoria, chroa);
+  }
+
+  /**
+   * The ladder every pitch of this scale comes from, built once. Where the χρόα moves Νη the ladder is built that much
+   * higher (`chroaLadder`), so the χρόα's centre and every φθόγγος it leaves keep their pitch.
+   */
   get ladder(): ModeLadder {
     this.builtLadder ??= this.definition.ladder(
       TRAINER_OCTAVES,
       new Phthong('NI'),
-      this.ladderShiftMoria,
+      this.ladderShiftMoria + (this.applied?.niMoria ?? 0),
       TRAINER_LOWEST_OCTAVE,
     );
     return this.builtLadder;
@@ -78,7 +100,8 @@ export class TrainerScale {
     return (
       this.mode?.name === other.mode?.name &&
       this.baseShiftMoria === other.baseShiftMoria &&
-      this.globalShiftMoria === other.globalShiftMoria
+      this.globalShiftMoria === other.globalShiftMoria &&
+      this.chroa === other.chroa
     );
   }
 

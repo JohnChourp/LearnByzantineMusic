@@ -1,4 +1,4 @@
-import { type ChroaName, chroaByName } from '../../modes/chroai';
+import { type ChroaName, decodeModeChroa, encodeModeChroa } from '../../modes/chroai';
 import { MODES, type Mode, modeFromKey } from '../../music/mode';
 
 /**
@@ -28,12 +28,10 @@ export function resolveAnalysisMode(stored: string | null | undefined, requested
  * import writes `|mode` alone) opens without it.
  */
 export function encodeAnalysisChroa(modeKey: string, chroa: ChroaName | null): string {
-  return chroa === null ? '' : `${modeKey}:${chroa}`;
+  return encodeModeChroa(modeKey, chroa);
 }
 
 /** The χρόα [stored] keeps for [modeKey]; null for none, another mode, or an old or broken value. */
 export function decodeAnalysisChroa(stored: string | null | undefined, modeKey: string): ChroaName | null {
-  const colon = stored?.lastIndexOf(':') ?? -1;
-  if (!stored || colon < 0 || stored.slice(0, colon) !== modeKey) return null;
-  return chroaByName(stored.slice(colon + 1))?.name ?? null;
+  return decodeModeChroa(stored, modeKey);
 }

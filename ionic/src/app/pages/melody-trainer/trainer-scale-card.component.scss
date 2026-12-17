@@ -144,3 +144,40 @@
 .shift__global {
   margin-top: 8px;
 }
+
+// «Χρόα της μελωδίας» (ClickUp 1amndjnu39n): the chips of the recording analysis, in one row that scrolls.
+.chroa-chips {
+  display: flex;
+  gap: 6px;
+  margin: 8px 0 6px;
+  overflow-x: auto;
+}
+
+.chroa-chip {
+  flex: none;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--lbm-outline);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--lbm-text-primary);
+  font: inherit;
+}
+
+.chroa-chip--on {
+  border-color: var(--lbm-brown);
+  background: var(--lbm-primary-container);
+  font-weight: 600;
+}
+
+.chroa-chip:disabled {
+  opacity: 0.45;
+}
+
+// A χρόα's sign, sized and centred as on the 8 Ήχοι card (`.lbm-chroa-sign`).
+.chroa-chip__sign {
+  margin: -6px 2px -4px 0;
+  transform: translateY(var(--chroa-ink, 0px));
+  font-size: 46px;
+  vertical-align: middle;
+}

@@ -1100,6 +1100,8 @@
     <string name="melody_trainer_base_shift_lower">Πιο χαμηλή βάση</string>
     <string name="melody_trainer_base_shift_higher">Πιο υψηλή βάση</string>
     <string name="melody_trainer_base_shift_shared">Κοινή με τη σελίδα «8 Ήχοι»: ό,τι αλλάξεις εδώ ισχύει κι εκεί, για αυτόν τον ήχο.</string>
+    <string name="melody_trainer_chroa_title">Χρόα της μελωδίας</string>
+    <string name="melody_trainer_chroa_hint">Όλη η μελωδία παίζεται και ακούγεται με αυτή τη χρόα. Ένας άλλος ήχος ξεκινά χωρίς χρόα.</string>
     <string name="melody_trainer_base_shift_diatonic">Ο Διατονικός μένει πάντα στο Νη = 220 Hz. Για μεταφορά βάσης διάλεξε ήχο.</string>
     <string name="melody_trainer_notes_limit">Έως %1$d φθόγγοι σε μία μελωδία.</string>
     <string name="melody_trainer_exercises_title">Οι ασκήσεις μου</string>

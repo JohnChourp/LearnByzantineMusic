@@ -575,6 +575,23 @@ object AppPrefs {
         export = Export.YES,
     )
 
+    /**
+     * The χρόα of the whole melody on the Melody Trainer (ClickUp 1amndjnu39n). Written by the Ionic app only; the
+     * native app never reads it (it is being retired, 1amndjntq9k). Kept apart from [TrainerLastMelody], whose stored
+     * form is frozen and travels in the learning-data file, so the χρόα stays on the phone, as the χρόα of each mode.
+     */
+    val TrainerChroa = Key(
+        name = "trainer_chroa",
+        store = Store.TRAINER,
+        type = Type.STRING,
+        default = "absent or empty — no χρόα",
+        allowed = "<modeKey>:<χρόα>, the χρόα ZYGOS, KLITON or SPATHI with the mode it was chosen for; another " +
+            "mode, any other value, or a χρόα that does not fit the mode reads as no χρόα",
+        writtenBy = "the «Χρόα της μελωδίας» chips on the Melody Trainer; «Καμία» stores it empty, a new mode clears it",
+        readBy = "the Melody Trainer, which plays and listens on the mode's scale with that χρόα",
+        export = Export.NO,
+    )
+
     // ---- ΜΑΝΤΕΨΕ ΤΟΝ ΗΧΟ ----------------------------------------------------------------------
     // The learner's own progress, so both travel in the «Δεδομένα μάθησης» file (owner decision,
     // 2026-10-29, ClickUp 869f4tqb9).
@@ -673,6 +690,7 @@ object AppPrefs {
         PracticeReminderMinuteOfDay,
         TrainerExercises,
         TrainerLastMelody,
+        TrainerChroa,
         EarTrainerScoresJson,
         EarTrainerChosenLevel,
         LecternLibraryEntries,

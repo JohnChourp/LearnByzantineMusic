@@ -4,6 +4,7 @@ import { IonContent, IonIcon, IonRippleEffect } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 
 import { LessonHeroComponent } from '../../lessons/lesson-hero.component';
+import { type ChroaName, fittingChroa } from '../../logic/modes/chroai';
 import { EIGHT_MODES } from '../../logic/modes/eight-modes';
 import { BASE_SHIFT_DEFAULT_MORIA, clampBaseShift } from '../../logic/music/base-shift';
 import { WAIT_HOLD_MS, nextWaitLevel, waitTolerance } from '../../logic/music/intonation-profile';
@@ -466,6 +467,8 @@ export class MelodyTrainerPage implements OnDestroy {
       this.exercises.set(exercises);
       this.scale.set(new TrainerScale(null, BASE_SHIFT_DEFAULT_MORIA, globalShift));
       if (melody !== null) this.show(melody);
+      const mode = this.scale().mode;
+      if (mode !== null) this.scale.set(this.scale().withChroa(fittingChroa(mode, await this.prefs.chroa(mode.key))));
       this.storeRead = true;
     } catch (error) {
       // The page still works, from an empty melody, and keeps its changes to itself.
@@ -487,7 +490,7 @@ export class MelodyTrainerPage implements OnDestroy {
       .then((globalShift) => {
         const scale = this.scale();
         if (globalShift !== scale.globalShiftMoria && !this.busy()) {
-          this.scale.set(new TrainerScale(scale.mode, scale.baseShiftMoria, globalShift));
+          this.scale.set(new TrainerScale(scale.mode, scale.baseShiftMoria, globalShift, scale.chroa));
         }
       })
       .catch((error: unknown) => console.error('The Melody Trainer could not read the bases again.', error));
@@ -513,14 +516,18 @@ export class MelodyTrainerPage implements OnDestroy {
     return globalShift;
   }
 
-  /** Puts [melody] on screen, at the «Μεταφορά βάσης» its ήχος has now. The voice's global shift is the singer's. */
+  /**
+   * Puts [melody] on screen, at the «Μεταφορά βάσης» its ήχος has now. The voice's global shift is the singer's; the
+   * χρόα stays while the ήχος stays, and a melody on another ήχος opens without one.
+   */
   private show(melody: TrainerMelody): void {
     const mode = melody.scale.mode;
     const live = withLiveShift(melody, mode === null ? null : (this.shifts.get(mode.key) ?? null));
     this.notes.set(live.notes);
     this.matched.set(new Set());
     this.bpm.set(live.bpm);
-    this.scale.set(new TrainerScale(mode, live.scale.baseShiftMoria, this.scale().globalShiftMoria));
+    const chroa = mode !== null && mode.key === this.scale().mode?.key ? this.scale().chroa : null;
+    this.scale.set(new TrainerScale(mode, live.scale.baseShiftMoria, this.scale().globalShiftMoria, chroa));
   }
 
   displayName(name: PhthongName): string {
@@ -563,13 +570,26 @@ export class MelodyTrainerPage implements OnDestroy {
 
   /**
    * Puts the melody on [mode]'s ladder at the «Μεταφορά βάσης» the «8 Ήχοι» page keeps for it, or back on
-   * «Διατονικός» (null), which is always at 0.
+   * «Διατονικός» (null), which is always at 0. A new ήχος starts without a χρόα; the same one keeps its own.
    */
   pickScale(mode: Mode | null): void {
     if (this.busy()) return;
     const shift = mode === null ? BASE_SHIFT_DEFAULT_MORIA : (this.shifts.get(mode.key) ?? BASE_SHIFT_DEFAULT_MORIA);
-    this.scale.set(new TrainerScale(mode, shift, this.scale().globalShiftMoria));
+    const chroa = mode !== null && mode.key === this.scale().mode?.key ? this.scale().chroa : null;
+    this.scale.set(new TrainerScale(mode, shift, this.scale().globalShiftMoria, chroa));
+    this.saveChroa();
     this.autosave();
+  }
+
+  /**
+   * Puts the whole melody on its ήχος's scale with [chroa], or without one (null), as the 8 Ήχοι page builds it
+   * (ClickUp 1amndjnu39n). «Διατονικός» has none, and a χρόα that does not fit the ήχος is not taken.
+   */
+  pickChroa(chroa: ChroaName | null): void {
+    const mode = this.scale().mode;
+    if (this.busy() || mode === null || chroa === this.scale().chroa || fittingChroa(mode, chroa) !== chroa) return;
+    this.scale.set(this.scale().withChroa(chroa));
+    this.saveChroa();
   }
 
   /** Moves the ήχος's base, clamped, and keeps it under that ήχος's own key, shared with the «8 Ήχοι» page. */
@@ -578,7 +598,7 @@ export class MelodyTrainerPage implements OnDestroy {
     const bounded = clampBaseShift(moria);
     if (this.busy() || mode === null || bounded === this.scale().baseShiftMoria) return;
     this.shifts.set(mode.key, bounded);
-    this.scale.set(new TrainerScale(mode, bounded, this.scale().globalShiftMoria));
+    this.scale.set(new TrainerScale(mode, bounded, this.scale().globalShiftMoria, this.scale().chroa));
     this.modePrefs
       .saveBaseShift(mode.key, bounded)
       .catch((error: unknown) => console.error('The Melody Trainer could not keep the base.', error));
@@ -1064,6 +1084,7 @@ export class MelodyTrainerPage implements OnDestroy {
     this.dialog.set(null);
     const exercise = this.exercises().find(name);
     if (exercise !== null) this.show(exercise.melody);
+    this.saveChroa();
     this.autosave();
   }
 
@@ -1093,6 +1114,15 @@ export class MelodyTrainerPage implements OnDestroy {
 
   private melody(): TrainerMelody {
     return trainerMelody(this.notes(), this.bpm(), this.scale());
+  }
+
+  /** Keeps the χρόα with the ήχος it was chosen for, apart from the melody, so it never leaves the phone. */
+  private saveChroa(): void {
+    if (!this.storeRead) return;
+    const scale = this.scale();
+    this.prefs
+      .saveChroa(scale.mode?.key ?? null, scale.chroa)
+      .catch((error: unknown) => console.error('The Melody Trainer could not keep the χρόα.', error));
   }
 
   /** Writes the melody as the last one, when it changed since the last write. */

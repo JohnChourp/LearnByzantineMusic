@@ -289,6 +289,13 @@
       "export": "YES"
     },
     {
+      "id": "TrainerChroa",
+      "name": "trainer_chroa",
+      "store": "TRAINER",
+      "type": "STRING",
+      "export": "NO"
+    },
+    {
       "id": "EarTrainerScoresJson",
       "name": "ear_trainer_scores",
       "store": "EAR_TRAINER",
