@@ -655,16 +655,38 @@ describe('RecordingsPage', () => {
 
   it('opens «Διαχείριση ηχογραφήσεων» with a folder, and without one says so with a toast, as natively', async () => {
     const rig = setUp();
-    rig.page.folderInfo.set({ usable: false });
+    rig.recordings.folderUri.mockResolvedValue(null);
     await rig.page.openManager();
     expect(rig.nav.navigateForward).not.toHaveBeenCalled();
     expect(rig.page.status()).toEqual({ key: 'recordings_select_folder_first', args: [] });
     expect(rig.dialogs.toast).toHaveBeenLastCalledWith('recordings_select_folder_first');
 
-    rig.page.folderInfo.set({ uri: 'content://tree/root', usable: true });
+    rig.recordings.folderUri.mockResolvedValue('content://tree/root');
     await rig.page.openManager();
     expect(rig.nav.navigateForward).toHaveBeenCalledWith('/recordings/manage');
     expect(rig.dialogs.toast).toHaveBeenCalledOnce();
+  });
+
+  it('looks at the folder again on «Διαχείριση»: one deleted in Files since the page looked opens no manager', async () => {
+    const rig = setUp();
+    rig.page.folderInfo.set({ uri: 'content://tree/root', usable: true });
+    rig.plugin.folderStatus.mockResolvedValueOnce({ uri: 'content://tree/root', usable: false });
+    await rig.page.openManager();
+    expect(rig.page.folderInfo()).toEqual({ uri: 'content://tree/root', usable: false });
+    expect(rig.nav.navigateForward).not.toHaveBeenCalled();
+    expect(rig.dialogs.toast).toHaveBeenLastCalledWith('recordings_select_folder_first');
+  });
+
+  it('opens no manager when the page was left while «Διαχείριση» looked at the folder', async () => {
+    const rig = setUp();
+    let answer: (status: { uri: string; usable: boolean }) => void = () => undefined;
+    rig.plugin.folderStatus.mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)));
+    const tapped = rig.page.openManager();
+    rig.page.ngOnDestroy();
+    answer({ uri: 'content://tree/root', usable: true });
+    await tapped;
+    expect(rig.nav.navigateForward).not.toHaveBeenCalled();
+    expect(rig.dialogs.toast).not.toHaveBeenCalled();
   });
 
   it('opens the analysis of a recent recording of mine, pausing the player', () => {
