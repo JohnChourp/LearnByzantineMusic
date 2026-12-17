@@ -89,13 +89,16 @@ describe('AppNotes (native NotesRepository)', () => {
 
   it('runs one change at a time, in the order asked: a page opened after a save waits for it', async () => {
     held = [];
+    expect(notes.busy).toBe(false);
     const saved = notes.save({ noteId: 'a', title: 'Α', body: 'νεότερο' });
     const loaded = notes.load();
+    expect(notes.busy).toBe(true);
     while (lists.length < 2) {
       await Promise.resolve();
       held.shift()?.();
     }
     await Promise.all([saved, loaded]);
+    expect(notes.busy).toBe(false);
     expect(asked).toEqual([NOTE_BY_ID, UPSERT_NOTE, ALL_NOTES, ALL_NOTES]);
     expect(lists).toEqual([['a:νεότερο'], ['a:νεότερο']]);
   });

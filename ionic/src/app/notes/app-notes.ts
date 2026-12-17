@@ -57,11 +57,18 @@ export class AppNotes {
   };
   private now = (): number => Date.now();
   private last: Promise<unknown> = Promise.resolve();
+  /** Changes asked for that have not ended yet. */
+  private running = 0;
   /** The last list sent. */
   private sent: readonly Note[] | null = null;
 
   /** Every note, newest first, after [load] and after each change. */
   readonly changes = new Subject<readonly Note[]>();
+
+  /** A change is running or waiting its turn, such as the save made on the way out of the notes page. */
+  get busy(): boolean {
+    return this.running > 0;
+  }
 
   /** For tests: the table and the clock. */
   useParts(parts: { table: NotesTable; now?: () => number }): void {
@@ -150,7 +157,11 @@ export class AppNotes {
 
   /** Runs [change] after everything asked for before it, whatever came of that. */
   private inTurn<T>(change: () => Promise<T>): Promise<T> {
-    const run = this.last.catch(() => undefined).then(change);
+    this.running++;
+    const run = this.last
+      .catch(() => undefined)
+      .then(change)
+      .finally(() => this.running--);
     this.last = run;
     return run;
   }

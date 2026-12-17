@@ -36,19 +36,20 @@ it looks the same.
 |---|---|---|---|---|---|
 | A: home, lessons, modes, settings | 13 | 126 | 1 | 1 | 30 |
 | B: practice and trainers | 6 | 91 | 0 | 2 | 43 |
-| C: calendar, hymns, notes, lectern | 7 | 118 | 1 | 1 | 29 |
+| C: calendar, hymns, notes, lectern | 7 | 118 | 0 | 1 | 29 |
 | D: recordings | 3 | 94 | 0 | 2 | 50 |
-| **Total** | 29 | 429 | 2 | 6 | 152 |
+| **Total** | 29 | 429 | 1 | 6 | 152 |
 
 ### Known gaps found while building the list
 
-- **Recordings (part D)** holds 2 of the 8 `no`/`differs` rows: `D-REC-10` (deliberate) and `D-MGR-02` (Ionic
+- **Recordings (part D)** holds 2 of the 7 `no`/`differs` rows: `D-REC-10` (deliberate) and `D-MGR-02` (Ionic
   only). `D-REC-12` became `yes` by the owner's choice «as native» (2026-12-17).
 - `A-MTHEORY-01`: native `ModeTheoryActivity` has no caller in the app (`exported=false`), so no user can reach it;
   Ionic has no page for it. Nothing to capture.
 - `C-HYMN-07`: opened without a mode and hymn code, native closes at once; Ionic stays and shows «hymn missing».
   Only reachable by a broken link.
-- `C-NOTE-23` (`no`): reopening Notes while the last exit save still runs shows a progress bar in native only.
+- `C-NOTE-23`: reopening Notes while the last exit save still runs shows the saving bar until it ends, in both apps
+  since the owner's choice «as native» (2026-12-17).
 - The `differs` rows in parts A–C are small:
   `A-MODES-14` (background switch shows only in a native build), `B-HIST-08` (time picker), `B-MELODY-45`
   (screen reader labels not traced).
@@ -522,7 +523,7 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/notes/Note
 | C-NOTE-20 | Import: document picker → «imported» (replace-all) | «Εισαγωγή» → pick an exported `notes_backup*.json` | `notes/NotesActivity.kt:78`, `notes/NotesViewModel.kt:168` | yes `notes-backup-card.component.html:79` | any |
 | C-NOTE-21 | Import errors: invalid JSON / newer version / read failed (red banners) | Import a .txt file; a backup with `"version": 99`; a cloud file offline | `notes/NotesRepository.kt:69`, `:78`, `:83` | yes `notes-session.ts` (keys mapped) | phone |
 | C-NOTE-22 | Back with unsaved edits: flushed, reopen shows the text | Type, press Back within 1 s, reopen Notes | `notes/NotesActivity.kt:92`, `notes/NotesViewModel.kt:148` | yes `notes.page.ts:75` | any |
-| C-NOTE-23 | Reopened while the last exit save still runs: progress bar under the header until it finishes | Type a long note, press Back, reopen Notes at once | `notes/NotesViewModel.kt:45-47`, `notes/ui/NotesScreen.kt:159-160` | no | any |
+| C-NOTE-23 | Reopened while the last exit save still runs: progress bar under the header until it finishes | Type a long note, press Back, reopen Notes at once | `notes/NotesViewModel.kt:45-47`, `notes/ui/NotesScreen.kt:159-160` | yes, fixed by the owner's choice «as native» (2026-12-17): `notes/notes-session.ts:104-114` waits behind `AppNotes.busy` with `saving` on, `notes.page.html:3-4` | any |
 
 ## Lectern (library) → `/lectern`
 Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/lectern/LecternActivity.kt`, `lectern/ui/LecternLibraryScreen.kt`, `lectern/LecternLibrary.kt` · Ionic sources: `ionic/src/app/pages/lectern/lectern.page.html`, `lectern.page.ts`, `ionic/src/app/lectern/lectern-shelf.ts`
@@ -576,7 +577,7 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/lectern/Le
 
 ### Notes, part C
 - Native's KDoc in `HymnActivity.kt` says recording is disabled when there's no folder, but `HymnScreen.kt:137` never disables the button. Rows follow the code.
-- Listed as C-NOTE-23: the native Notes re-entry wait (`NotesViewModel.kt:45`, progress bar while a previous exit flush finishes). I could not find an Ionic equivalent.
+- Listed as C-NOTE-23: the native Notes re-entry wait (`NotesViewModel.kt:45`, progress bar while a previous exit flush finishes). Ionic's `AppNotes` already ran the next page's read after that save; since 2026-12-17 the page also shows the saving bar meanwhile.
 - Ionic-only states with no native counterpart: Notes `port_notes_load_failed`/`port_notes_change_failed` banners, the folder `failed` banner (`notes-session.ts:134`), and the Lectern library-read failure toast (`lectern.page.ts:95`).
 - C-NOTE-21 and C-LRD-23 need crafted files or prefs. Sample PDFs (`sample-*.pdf`) aren't in the repo, so testers have to provide them.
 
