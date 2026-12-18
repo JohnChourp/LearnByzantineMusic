@@ -49,9 +49,7 @@ app-recording-player-card {
 }
 
 // Material 3's `OutlinedTextField`, as on «Σημειώσεις»: 8 dp above it for its label, the brown and 2 dp when focused.
-// The title's 12 dp under it and these 8 dp add up natively; here the margins share one space, so it has both.
-.manager-search {
-  margin-top: calc(20px - #{type-scale.compose-trim(17, 22)});
+.manager-field {
   --border-color: var(--lbm-outline);
   --highlight-color-focused: var(--lbm-brown);
   --color: var(--lbm-text-primary);
@@ -65,7 +63,7 @@ app-recording-player-card {
     --border-color: var(--lbm-outline);
   }
 
-  &:not(.has-focus) .manager-search__label {
+  &:not(.has-focus) .manager-field__label {
     color: var(--lbm-text-secondary);
   }
 
@@ -77,6 +75,11 @@ app-recording-player-card {
     color: var(--lbm-text-secondary);
     font-size: 24px;
   }
+}
+
+// The title's 12 dp under it and the label's 8 dp add up natively; here the margins share one space, so it has both.
+.manager-search {
+  margin-top: calc(20px - #{type-scale.compose-trim(17, 22)});
 }
 
 .manager-search__clear {
@@ -171,14 +174,14 @@ ion-modal.manager-move-dialog {
   padding: 10px 12px;
   overflow: hidden;
   border-radius: 12px;
-  background: var(--lbm-page-bg);
+  background: var(--lbm-surface-variant);
   color: var(--lbm-text-primary);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
 .move-dialog__search {
-  margin-top: 10px;
+  margin-top: 18px;
 }
 
 .move-dialog__targets {
@@ -194,6 +197,7 @@ ion-modal.manager-move-dialog {
   align-items: center;
   gap: 10px;
   width: 100%;
+  min-height: 48px;
   margin: 3px 0;
   padding: 12px 10px;
   border: 0;

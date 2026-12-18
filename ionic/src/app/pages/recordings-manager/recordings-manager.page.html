@@ -68,7 +68,7 @@
         {{ 'recordings_search_label' | transloco }}
       </h2>
       <ion-input
-        class="manager-search"
+        class="manager-field manager-search"
         data-testid="manager-search"
         fill="outline"
         labelPlacement="floating"
@@ -77,7 +77,7 @@
         (ionInput)="onSearch($event.detail.value)"
       >
         <ion-icon slot="start" name="md-search" aria-hidden="true"></ion-icon>
-        <div slot="label" class="manager-search__label">{{ 'recordings_search_label' | transloco }}</div>
+        <div slot="label" class="manager-field__label">{{ 'recordings_search_label' | transloco }}</div>
         @if (search() !== '') {
         <button
           slot="end"
@@ -207,15 +207,16 @@
         <h2 class="lbm-headline-small move-dialog__title">{{ 'recordings_manage_move_confirm_title' | transloco }}</h2>
         <p class="lbm-title-medium move-dialog__source" data-testid="manager-move-source">{{ moving()?.name }}</p>
         <ion-input
-          class="move-dialog__search"
+          class="manager-field move-dialog__search"
           data-testid="manager-move-search"
           fill="outline"
           labelPlacement="floating"
+          enterkeyhint="done"
           [value]="moveSearch()"
           (ionInput)="moveSearch.set($event.detail.value ?? '')"
         >
           <ion-icon slot="start" name="md-search" aria-hidden="true"></ion-icon>
-          <div slot="label">{{ 'recordings_manage_move_target_search_label' | transloco }}</div>
+          <div slot="label" class="manager-field__label">{{ 'recordings_manage_move_target_search_label' | transloco }}</div>
         </ion-input>
         <ul class="move-dialog__targets" data-testid="manager-move-targets">
           @for (target of moveChoices(); track target.uri) {
