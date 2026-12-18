@@ -1,80 +1,138 @@
 @use '../../../theme/type-scale';
 
-:where(p, h3) {
-  margin: 0;
+// What only the manager has (`RecordingsManagerScreen.kt`), 1 dp as 1 CSS px; the hero, the cards, the buttons and the
+// rows are in `src/theme/lesson-parts.scss` and `src/theme/recordings-parts.scss`.
+
+// The native list: 12 dp between items and 28 dp at the end, the cards 16 dp in.
+.manager-column {
+  --player-card-space-after: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 16px calc(28px + var(--ion-safe-area-bottom, 0px));
 }
 
-.manager-subtitle {
-  margin-bottom: 12px;
-  color: var(--lbm-text-secondary);
+.manager-indexing {
+  --background: var(--lbm-surface-variant);
+  --progress-background: var(--lbm-brown);
 }
 
 .manager-problem {
-  margin-bottom: 12px;
+  margin-top: 8px;
+  color: var(--lbm-text-secondary);
 }
 
-.manager-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
-}
-
-.manager-breadcrumb {
-  @include type-scale.accent-room;
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-// «Back» and «Create folder»: two equal 48 px buttons, their text on one line, as natively.
+// «Back» and «Create folder»: two equal 48 px pills, the icon 6 px before the text.
 .manager-actions {
   display: flex;
   gap: 8px;
-  margin: 12px 0 8px;
+  margin-top: 12px;
+}
 
-  ion-button {
-    flex: 1 1 0;
-    min-width: 0;
-    height: 48px;
-    margin: 0;
+// Material 3's `labelLarge` over `bodyLarge`, whose 0.5 sp letter spacing stays; the outline is its `outlineVariant`.
+.recordings-page .manager-action {
+  --lbm-outline: var(--lbm-m3-outline-variant);
+  flex: 1;
+  gap: 6px;
+  height: 48px;
+  font-weight: 500;
+  letter-spacing: 0.03125rem;
+}
+
+// Material 3's `OutlinedTextField`, as on «Σημειώσεις»: 8 dp above it for its label, the brown and 2 dp when focused.
+.manager-search {
+  margin-top: 8px;
+  --border-color: var(--lbm-outline);
+  --highlight-color-focused: var(--lbm-brown);
+  --color: var(--lbm-text-primary);
+  --padding-start: 12px;
+
+  color: var(--lbm-text-primary);
+  letter-spacing: 0.03125rem;
+
+  &:hover:not(.has-focus) {
+    --border-color: var(--lbm-outline);
+  }
+
+  &:not(.has-focus) .manager-search__label {
+    color: var(--lbm-text-secondary);
+  }
+
+  &:not(.label-floating) ::ng-deep .label-text-wrapper {
+    transform: translateY(calc(28px - 50%));
+  }
+
+  ion-icon {
+    color: var(--lbm-text-secondary);
+    font-size: 24px;
   }
 }
 
-.manager-action-label {
-  @include type-scale.accent-room;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+.manager-search__clear {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
 }
 
-.manager-controls {
+.manager-filters {
+  gap: 8px;
+  margin-top: 12px;
+}
+
+// A `TextButton`, 8 dp and 4 dp in: drawn 40 dp tall, 48 dp to touch.
+.manager-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 48px;
+  margin-top: 8px;
+  padding: 4px 8px;
+  border: solid transparent;
+  border-width: 4px 0;
+  border-radius: 20px / 24px;
+  background: none;
+  color: var(--lbm-text-primary);
+  font-family: inherit;
+  letter-spacing: 0.03125rem;
+  text-align: start;
+
+  ion-icon {
+    flex: none;
+    color: var(--lbm-brown);
+    font-size: 18px;
+  }
+}
+
+.sort-menu {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-bottom: 8px;
+  padding: 8px 0;
 }
 
-// `ion-item` cuts at the edge of its inside, where the text starts (`.item-inner`, in its shadow), so the name's room
-// for the accent must be within it: 4 px from the icon's 32 px, and the text stays where it was.
-ion-item {
-  ion-icon[slot='start'] {
-    margin-inline-end: 28px;
-  }
-
-  ion-label {
-    padding-inline-start: 4px;
-  }
+.sort-menu__item {
+  min-height: 48px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--lbm-text-primary);
+  font-family: inherit;
+  text-align: start;
 }
 
-// A long name on one line, ending in «…», as natively (`maxLines = 1`).
-.manager-name {
-  @include type-scale.accent-room;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+.manager-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.recordings-page .manager-badge--folder {
+  background: var(--lbm-accent-blue-container);
+  color: var(--lbm-accent-blue-content);
 }
 
 // The move dialog (`MoveTargetDialog`): the surface, 18 dp corners.
@@ -96,6 +154,7 @@ ion-modal.manager-move-dialog {
 }
 
 .move-dialog__source {
+  margin: 0;
   padding: 10px 12px;
   overflow: hidden;
   border-radius: 12px;
@@ -163,27 +222,7 @@ ion-modal.manager-move-dialog {
   font-family: inherit;
 }
 
-.manager-indexing {
-  --background: var(--lbm-outline);
-  --progress-background: var(--lbm-brown);
-}
-
 // The row above is the paging spinner: the infinite scroll keeps no empty block of its own under it.
 ion-infinite-scroll-content {
   min-height: 0;
-}
-
-.manager-loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 12px 16px;
-  color: var(--lbm-text-secondary);
-
-  ion-spinner {
-    width: 22px;
-    height: 22px;
-    color: var(--lbm-brown);
-  }
 }
