@@ -65,6 +65,15 @@ ion-router-outlet {
   pointer-events: none;
 }
 
+// The press of Material 3's `IconButton`: a 40 px circle in the middle of its 48 px to touch.
+ion-ripple-effect.ripple-round {
+  inset: 4px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
 // Material 3's `Switch`: a 52 × 32 track, on the brown with a 24 px white thumb, off on `surfaceContainerHighest`
 // with the outline's 2 px border and a 16 px thumb of the same outline. Disabled, only the switch is greyed: its
 // label keeps its look (the page decides its colour), as natively.

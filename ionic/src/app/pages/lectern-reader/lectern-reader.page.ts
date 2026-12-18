@@ -15,7 +15,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { App } from '@capacitor/app';
 import { Capacitor, type PluginListenerHandle } from '@capacitor/core';
-import { IonContent, IonIcon, IonSpinner, ToastController } from '@ionic/angular';
+import { IonContent, IonIcon, IonRippleEffect, IonSpinner, ToastController } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
 import { arrowBack } from 'ionicons/icons';
@@ -64,6 +64,7 @@ interface Wanted {
   imports: [
     IonContent,
     IonIcon,
+    IonRippleEffect,
     IonSpinner,
     TranslocoPipe,
     GoToPageDialogComponent,

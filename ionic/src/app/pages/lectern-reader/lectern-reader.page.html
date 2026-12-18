@@ -2,52 +2,57 @@
 <header class="bar">
   <button
     type="button"
-    class="bar__button bar__button--brown"
+    class="bar__button bar__button--brown ion-activatable"
     data-testid="reader-back"
     [attr.aria-label]="'action_back' | transloco"
     (click)="back()"
   >
+    <ion-ripple-effect class="ripple-round"></ion-ripple-effect>
     <ion-icon name="arrow-back" aria-hidden="true"></ion-icon>
   </button>
   <h1 class="lbm-title-small bar__title" data-testid="reader-title">{{ title() }}</h1>
   @if (pdf(); as open) {
   <button
     type="button"
-    class="bar__button"
+    class="bar__button ion-activatable"
     data-testid="reader-previous"
     [attr.aria-label]="'lectern_previous_page' | transloco"
     [disabled]="pageIndex() === 0"
     (click)="turn(-1)"
   >
+    <ion-ripple-effect class="ripple-round"></ion-ripple-effect>
     <ion-icon name="md-chevron-left" aria-hidden="true"></ion-icon>
   </button>
   <button
     type="button"
-    class="bar__page"
+    class="bar__page ion-activatable"
     data-testid="reader-page-of"
     aria-live="polite"
     [disabled]="open.pageCount === 1"
     (click)="pickingPage.set(true)"
   >
+    <ion-ripple-effect></ion-ripple-effect>
     {{ 'lectern_page_of' | transloco: { args: [pageIndex() + 1, open.pageCount] } }}
   </button>
   <button
     type="button"
-    class="bar__button"
+    class="bar__button ion-activatable"
     data-testid="reader-next"
     [attr.aria-label]="'lectern_next_page' | transloco"
     [disabled]="pageIndex() === open.pageCount - 1"
     (click)="turn(1)"
   >
+    <ion-ripple-effect class="ripple-round"></ion-ripple-effect>
     <ion-icon name="md-chevron-right" aria-hidden="true"></ion-icon>
   </button>
   <button
     type="button"
-    class="bar__button bar__button--brown"
+    class="bar__button bar__button--brown ion-activatable"
     data-testid="reader-night"
     [attr.aria-label]="(night() ? 'lectern_night_off' : 'lectern_night_on') | transloco"
     (click)="night.set(!night())"
   >
+    <ion-ripple-effect class="ripple-round"></ion-ripple-effect>
     <ion-icon [name]="night() ? 'md-light-mode' : 'md-dark-mode'" aria-hidden="true"></ion-icon>
   </button>
   }

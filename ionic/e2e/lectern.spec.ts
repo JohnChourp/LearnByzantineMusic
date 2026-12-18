@@ -402,6 +402,39 @@ test('the night tint darkens the page and the bar, and is gone with the reader',
   expect(await ground()).toBe(light);
 });
 
+test('the round buttons of the bar shade while pressed, as natively, and one that is off does not', async ({
+  page,
+}) => {
+  await start(page, { library: [entry('Α')] });
+
+  async function shadeWhilePressed(id: string): Promise<{ shades: number; size: string }> {
+    const ripple = page.getByTestId(id).locator('ion-ripple-effect');
+    const shades = () => ripple.evaluate((element) => element.shadowRoot!.querySelectorAll('.ripple-effect').length);
+    const button = (await page.getByTestId(id).boundingBox())!;
+    const drawn = (await ripple.boundingBox())!;
+    await page.mouse.move(button.x + button.width / 2, button.y + button.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(300);
+    const pressed = await shades();
+    // Let go somewhere else: the press is only looked at.
+    await page.mouse.move(button.x + button.width / 2, button.y + 300);
+    await page.mouse.up();
+    return { shades: pressed, size: `${drawn.width}x${drawn.height}` };
+  }
+
+  await expect(page.getByTestId('lesson-back').locator('ion-ripple-effect')).toBeVisible();
+  expect(await shadeWhilePressed('lesson-back')).toEqual({ shades: 1, size: '40x40' });
+  await page.getByTestId('lectern-row').click();
+  await expect(page.getByTestId('reader-page')).toBeVisible();
+  // A page still coming in takes no press.
+  await expect(page.locator('app-lectern-reader')).not.toHaveClass(/ion-page-invisible/);
+  await page.waitForTimeout(600);
+  for (const id of ['reader-back', 'reader-next', 'reader-night'])
+    expect({ id, ...(await shadeWhilePressed(id)) }).toEqual({ id, shades: 1, size: '40x40' });
+  await expect(page.getByTestId('reader-previous')).toBeDisabled();
+  expect((await shadeWhilePressed('reader-previous')).shades).toBe(0);
+});
+
 test('without the bars the page is in the middle of the room under the status bar, as natively', async ({ page }) => {
   await start(page, { library: [entry('Α')], pages: 5 });
   await page.addStyleTag({ content: 'html { --ion-safe-area-top: 42px !important; }' });
