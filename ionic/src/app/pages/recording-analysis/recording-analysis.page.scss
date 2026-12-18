@@ -41,9 +41,10 @@
   opacity: 0.45;
 }
 
-// A χρόα's sign (ClickUp 1amndjnu39m), sized and centred as on the 8 Ήχοι card (`.lbm-chroa-sign`).
+// A χρόα's sign (ClickUp 1amndjnu39m), sized and centred as on the 8 Ήχοι card (`.lbm-chroa-sign`), in a chip no taller
+// than the others.
 .analysis-chip__sign {
-  margin: -6px 2px -4px 0;
+  margin: -8px 2px -6px 0;
   transform: translateY(var(--chroa-ink, 0px));
   font-size: 46px;
   vertical-align: middle;
