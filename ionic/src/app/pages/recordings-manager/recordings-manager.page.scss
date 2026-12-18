@@ -190,6 +190,10 @@ ion-modal.manager-move-dialog {
   padding: 0;
   overflow-y: auto;
   list-style: none;
+
+  li {
+    padding: 3px 0;
+  }
 }
 
 .move-dialog__target {
@@ -198,7 +202,6 @@ ion-modal.manager-move-dialog {
   gap: 10px;
   width: 100%;
   min-height: 48px;
-  margin: 3px 0;
   padding: 12px 10px;
   border: 0;
   border-radius: 12px;

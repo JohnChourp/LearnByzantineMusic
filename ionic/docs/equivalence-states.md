@@ -673,6 +673,8 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/recordings
 | D-MGR-27 | Move outcome toasts (success, same parent, invalid target, failed) | Move file; move folder into itself | `recordings/RecordingsManagerActivity.kt:296-314` | yes `recordings-manager.page.ts:397-402` | any |
 | D-MGR-28 | Player → «Άνοιγμα σε άλλη εφαρμογή»: system chooser; with no app, «no app» toast | Open a file in the manager's player, tap open in another app (device without audio apps) | `recordings/RecordingsManagerActivity.kt:372-392` | yes `recording-player-card.ts:160-163` | phone |
 
+The page was drawn again with the native look (hero, cards, chips, a card per row) on 2026-12-18 (ClickUp `1amndjntq9h`): the `recordings-manager.page.html`, `.scss` and `.ts` line numbers above are from before it.
+
 The manager's player card is the same component as on Recordings (`recordings/ui/RecordingsManagerScreen.kt:160`, Ionic `recordings-manager.page.html:18`). Its other states are captured once, as D-REC-39..42, 48..51, 53; D-MGR-16 and D-MGR-28 cover what the manager does differently.
 
 ## Recording Analysis (RecordingAnalysisActivity) → `/recordings/analysis`

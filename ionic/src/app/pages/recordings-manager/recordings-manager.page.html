@@ -216,7 +216,9 @@
           (ionInput)="moveSearch.set($event.detail.value ?? '')"
         >
           <ion-icon slot="start" name="md-search" aria-hidden="true"></ion-icon>
-          <div slot="label" class="manager-field__label">{{ 'recordings_manage_move_target_search_label' | transloco }}</div>
+          <div slot="label" class="manager-field__label">
+            {{ 'recordings_manage_move_target_search_label' | transloco }}
+          </div>
         </ion-input>
         <ul class="move-dialog__targets" data-testid="manager-move-targets">
           @for (target of moveChoices(); track target.uri) {
