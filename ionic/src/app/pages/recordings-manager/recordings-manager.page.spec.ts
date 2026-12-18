@@ -300,6 +300,61 @@ describe('RecordingsManagerPage', () => {
     rig.page.ngOnDestroy();
   });
 
+  it('reads again as many rows as are shown, so a change in a long folder keeps the place', async () => {
+    const rig = setUp('content://tree/root', true);
+    let total = 135;
+    rig.index.folderPage.mockImplementation((async ({ offset, limit }: { offset: number; limit: number }) =>
+      Array.from({ length: total }, (_, i) => ({ uri: `u${i}`, name: `${i}`, type: 'AUDIO' })).slice(
+        offset,
+        offset + limit,
+      )) as never);
+    await rig.page.ngOnInit();
+    rig.page.currentUri.set('content://tree/root');
+    TestBed.tick();
+    await vi.waitFor(() => expect(rig.page.items().length).toBe(MANAGER_PAGE_SIZE));
+    const more = () => rig.page.loadMore({ target: { complete: async () => undefined } } as never);
+    const scanned = async () => {
+      rig.index.version.update((version) => version + 1);
+      TestBed.tick();
+      await vi.waitFor(() => expect(rig.page.reading()).toBe(0));
+    };
+    await more();
+    await scanned();
+    expect(rig.page.items().length).toBe(120);
+    expect(rig.page.hasMore()).toBe(true);
+    await more();
+    // One deleted: the other 134 stay.
+    total = 134;
+    await scanned();
+    expect(rig.page.items().length).toBe(134);
+    expect(rig.page.hasMore()).toBe(false);
+    // Another order is another list: from its first page.
+    rig.page.setSort('CREATED');
+    TestBed.tick();
+    await vi.waitFor(() => expect(rig.page.items().length).toBe(MANAGER_PAGE_SIZE));
+    expect(rig.page.hasMore()).toBe(true);
+    rig.page.ngOnDestroy();
+  });
+
+  it('draws a new infinite scroll for a new list: one switched off while it loads never asks again', async () => {
+    const rig = setUp('content://tree/root', true, true);
+    const root = rig.fixture!.nativeElement as HTMLElement;
+    const scroll = () => root.querySelector('[data-testid="manager-more"]');
+    await rig.fixture!.whenStable();
+    expect(scroll()).toBeNull();
+    rig.page.hasMore.set(true);
+    await rig.fixture!.whenStable();
+    const first = scroll();
+    expect(first).not.toBeNull();
+    rig.page.hasMore.set(false);
+    await rig.fixture!.whenStable();
+    expect(scroll()).toBeNull();
+    rig.page.hasMore.set(true);
+    await rig.fixture!.whenStable();
+    expect(scroll()).not.toBeNull();
+    expect(scroll()).not.toBe(first);
+  });
+
   it('gives the infinite scroll a height: with none, Ionic never asks for the next page', () => {
     const styles = readFileSync(resolve('src/app/pages/recordings-manager/recordings-manager.page.scss'), 'utf8');
     const height = /ion-infinite-scroll-content \{\s*min-height: (\d+)px;/.exec(styles)?.[1];

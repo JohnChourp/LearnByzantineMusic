@@ -246,10 +246,12 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
 
   private async reload(): Promise<void> {
     const serial = ++this.loadSerial;
-    const page = await this.readPage(0);
+    // As many rows as are shown, so a list read again (a rename, a delete, a return) leaves the user where they were.
+    const limit = Math.max(MANAGER_PAGE_SIZE, this.items().length);
+    const page = await this.readPage(0, limit);
     if (page === null || serial !== this.loadSerial) return;
     this.items.set(page);
-    this.hasMore.set(page.length === MANAGER_PAGE_SIZE);
+    this.hasMore.set(page.length === limit);
     this.loaded.set(true);
   }
 
@@ -263,7 +265,7 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
     await event.target.complete();
   }
 
-  private async readPage(offset: number): Promise<ManagerListItem[] | null> {
+  private async readPage(offset: number, limit = MANAGER_PAGE_SIZE): Promise<ManagerListItem[] | null> {
     const root = this.rootUri();
     const parent = this.currentUri();
     if (root === null || parent === null) return null;
@@ -275,7 +277,7 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
         search: this.appliedSearch(),
         sort: this.sort(),
         filter: this.filter(),
-        limit: MANAGER_PAGE_SIZE,
+        limit,
         offset,
       });
     } catch (error) {
