@@ -191,9 +191,12 @@
     </div>
     } } }
   </div>
-  <ion-infinite-scroll [disabled]="!hasMore()" (ionInfinite)="loadMore($event)">
+  @if (hasMore()) {
+  <!-- Drawn anew for every list, not only disabled: one disabled while it loads never asks for a page again. -->
+  <ion-infinite-scroll data-testid="manager-more" (ionInfinite)="loadMore($event)">
     <ion-infinite-scroll-content [loadingSpinner]="null"></ion-infinite-scroll-content>
   </ion-infinite-scroll>
+  }
 
   <!-- Where to move it: a dialog with the item's name, a search and the folders, as natively (MoveTargetDialog). -->
   <ion-modal
