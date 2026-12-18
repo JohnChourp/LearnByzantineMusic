@@ -82,11 +82,12 @@
         <button
           slot="end"
           type="button"
-          class="manager-search__clear"
+          class="manager-search__clear ion-activatable"
           data-testid="manager-search-clear"
           [attr.aria-label]="'recordings_search_clear_content_description' | transloco"
           (click)="onSearch('')"
         >
+          <ion-ripple-effect class="ripple-round"></ion-ripple-effect>
           <ion-icon name="md-close" aria-hidden="true"></ion-icon>
         </button>
         }

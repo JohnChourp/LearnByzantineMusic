@@ -74,6 +74,14 @@
   font-size: var(--lbm-sp-14, 0.875rem);
   font-weight: 600;
   white-space: nowrap;
+
+  // 48 dp to touch, drawn 40 dp tall.
+  ion-ripple-effect {
+    inset: 4px 0;
+    height: auto;
+    border-radius: 20px;
+    overflow: hidden;
+  }
 }
 
 .reader {

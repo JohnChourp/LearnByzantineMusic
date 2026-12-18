@@ -169,12 +169,13 @@
         }
         <button
           type="button"
-          class="analysis-backspace"
+          class="analysis-backspace ion-activatable"
           data-testid="analysis-backspace"
           [disabled]="s.expected.length === 0"
           [attr.aria-label]="'analysis_compare_backspace' | transloco"
           (click)="removeLastExpected()"
         >
+          <ion-ripple-effect class="ripple-round"></ion-ripple-effect>
           <ion-icon name="md-backspace" aria-hidden="true"></ion-icon>
         </button>
       </div>

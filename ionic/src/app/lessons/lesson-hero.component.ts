@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, booleanAttribute, input, output } from '@angular/core';
-import { IonIcon } from '@ionic/angular';
+import { IonIcon, IonRippleEffect } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
 import { arrowBack, menu } from 'ionicons/icons';
@@ -17,28 +17,30 @@ import { injectPageBack } from './page-back';
 @Component({
   selector: 'app-lesson-hero',
   standalone: true,
-  imports: [IonIcon, TranslocoPipe],
+  imports: [IonIcon, IonRippleEffect, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="lesson-hero">
       <div class="lesson-hero__row">
         <button
           type="button"
-          class="lesson-hero__back"
+          class="lesson-hero__back ion-activatable"
           data-testid="lesson-back"
           [attr.aria-label]="'action_back' | transloco"
           (click)="pressBack()"
         >
+          <ion-ripple-effect class="ripple-round"></ion-ripple-effect>
           <ion-icon name="arrow-back" aria-hidden="true"></ion-icon>
         </button>
         @if (menuLabel(); as label) {
           <button
             type="button"
-            class="lesson-hero__back"
+            class="lesson-hero__back ion-activatable"
             data-testid="lesson-menu"
             [attr.aria-label]="label | transloco"
             (click)="menuClick.emit()"
           >
+            <ion-ripple-effect class="ripple-round"></ion-ripple-effect>
             <ion-icon name="menu" aria-hidden="true"></ion-icon>
           </button>
         }
