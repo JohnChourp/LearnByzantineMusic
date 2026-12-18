@@ -1,4 +1,4 @@
-import { type Page, expect, test } from '@playwright/test';
+import { type Locator, type Page, expect, test } from '@playwright/test';
 
 import { openFromOutside } from './from-outside';
 
@@ -417,6 +417,22 @@ test('without the bars the page is in the middle of the room under the status ba
       return Math.abs(box.y + box.height / 2 - (42 + height) / 2);
     })
     .toBeLessThan(1);
+});
+
+// Roboto draws the accent of a first capital («Ήχος») before the letter, outside the box a long text is cut at: the cut
+// leaves room there (`accent-room`, ClickUp 1amndjntq9h). The browser's font may reach less, so this measures the room.
+test('a cut text leaves room for the accent of its first capital', async ({ page }) => {
+  await start(page, { library: [entry('Ήχος Α')], pages: 5 });
+  const room = (text: Locator) =>
+    text.evaluate((element) => {
+      const words = document.createRange();
+      words.selectNodeContents(element);
+      return words.getBoundingClientRect().left - element.getBoundingClientRect().left;
+    });
+  expect(await room(page.locator('.row__title'))).toBeGreaterThanOrEqual(4);
+  await page.getByTestId('lectern-row').click();
+  expect(await room(page.getByTestId('reader-title'))).toBeGreaterThanOrEqual(4);
+  expect(await room(page.getByTestId('ison-bar-setting').locator('.setting__mode'))).toBeGreaterThanOrEqual(4);
 });
 
 test('two quick presses on back leave the reader only', async ({ page }) => {

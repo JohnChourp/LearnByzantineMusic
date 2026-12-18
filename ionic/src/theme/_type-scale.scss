@@ -20,3 +20,10 @@
 @function compose-trim($size, $line) {
   @return calc((#{sp-line($size, $line)} - #{sp($size)} * 1.1719) / 2);
 }
+
+// Room inside the cut (`overflow: hidden`) for the accent of a first capital («Έναρξη», «Ήχος»): Roboto draws it before
+// the letter, and Compose cuts no text there.
+@mixin accent-room {
+  margin-inline-start: -4px;
+  padding-inline-start: 4px;
+}

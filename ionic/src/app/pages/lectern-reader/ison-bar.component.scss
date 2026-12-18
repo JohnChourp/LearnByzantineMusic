@@ -1,4 +1,6 @@
 // The ison bar (`IsonBar` in `LecternReaderScreen.kt`), 1 dp as 1 CSS px.
+@use '../../../theme/type-scale';
+
 :host {
   --ison-bar-on-brown: #fff;
 
@@ -83,6 +85,7 @@
 }
 
 .setting__mode {
+  @include type-scale.accent-room;
   overflow: hidden;
   color: var(--lbm-text-primary);
   font-weight: 700;
@@ -91,6 +94,7 @@
 }
 
 .setting__detail {
+  @include type-scale.accent-room;
   display: -webkit-box;
   overflow: hidden;
   color: var(--lbm-text-secondary);

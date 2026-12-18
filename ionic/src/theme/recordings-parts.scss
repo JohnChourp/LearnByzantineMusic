@@ -2,6 +2,8 @@
 // px. Here and not in the page's own styles: they are more than a component's 4 kB budget, as the home's and the
 // lessons' parts.
 
+@use 'type-scale';
+
 .recordings-page {
   // The folder's row (`FolderSection`): on `surfaceVariant`, the brown folder, the name on one line, the access dot.
   .recordings-folder {
@@ -20,6 +22,7 @@
   }
 
   .recordings-folder__name {
+    @include type-scale.accent-room;
     flex: 1;
     min-width: 0;
     overflow: hidden;
@@ -73,6 +76,7 @@
     }
 
     span {
+      @include type-scale.accent-room;
       min-width: 0;
       overflow: hidden;
       white-space: nowrap;
@@ -264,6 +268,7 @@
     min-width: 0;
 
     :first-child {
+      @include type-scale.accent-room;
       overflow: hidden;
       color: var(--lbm-text-primary);
       white-space: nowrap;
@@ -387,6 +392,7 @@
     min-width: 0;
 
     span {
+      @include type-scale.accent-room;
       overflow: hidden;
       white-space: nowrap;
       text-overflow: ellipsis;

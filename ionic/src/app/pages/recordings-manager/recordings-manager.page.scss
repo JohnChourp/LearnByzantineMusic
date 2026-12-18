@@ -1,3 +1,5 @@
+@use '../../../theme/type-scale';
+
 :where(p, h3) {
   margin: 0;
 }
@@ -19,6 +21,7 @@
 }
 
 .manager-breadcrumb {
+  @include type-scale.accent-room;
   flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
@@ -41,6 +44,7 @@
 }
 
 .manager-action-label {
+  @include type-scale.accent-room;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -55,6 +59,7 @@
 
 // A long name on one line, ending in «…», as natively (`maxLines = 1`).
 .manager-name {
+  @include type-scale.accent-room;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -122,6 +127,7 @@ ion-modal.manager-move-dialog {
   }
 
   span {
+    @include type-scale.accent-room;
     min-width: 0;
     overflow: hidden;
     white-space: nowrap;
