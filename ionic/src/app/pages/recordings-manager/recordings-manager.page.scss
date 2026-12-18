@@ -57,6 +57,11 @@
   margin-bottom: 8px;
 }
 
+// `ion-label` cuts at its own edge too, so the name's room for the accent needs room here.
+ion-item ion-label {
+  @include type-scale.accent-room;
+}
+
 // A long name on one line, ending in «…», as natively (`maxLines = 1`).
 .manager-name {
   @include type-scale.accent-room;
