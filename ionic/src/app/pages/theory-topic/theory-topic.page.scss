@@ -56,6 +56,16 @@ ion-content {
   font-weight: 700;
 }
 
+// The native `TextView`s of `layout_theory_topic.xml` keep Android's font padding (`includeFontPadding`): a line as tall as
+// the font's ascent and descent, and the font's own top and bottom beyond them above the first line and below the last.
+// Measured on the phone (ClickUp 1amndjntq9h, 2026-12-18) a one-line text there is 1.4 em tall; CSS's 1.2 em line with no
+// padding left the title card about 8 dp lower than native.
+.theory-topic__breadcrumb,
+.theory-topic__title {
+  padding-block: 0.189em 0.039em;
+  line-height: 1.1719;
+}
+
 .theory-topic__title {
   margin: 6px 0 0;
   color: var(--lbm-text-primary);
