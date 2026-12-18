@@ -1,186 +1,231 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-button data-testid="analysis-back" [attr.aria-label]="'recordings_manage_back' | transloco" (click)="back()">
-        <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
-      </ion-button>
-    </ion-buttons>
-    <ion-title>{{ 'analysis_title' | transloco }}</ion-title>
-  </ion-toolbar>
-</ion-header>
-
-<ion-content class="ion-padding">
+<!-- «Ανάλυση φθόγγων» as the native `RecordingAnalysisScreen`: the hero with the recording's name, then the lesson pages'
+     cards and chips (`src/theme/lesson-parts.scss`). -->
+<ion-content class="lesson-page">
   @let s = state();
-  <p class="lbm-body-medium analysis-name" data-testid="analysis-name">{{ s.recordingName }}</p>
+  <app-lesson-hero
+    literal
+    [heading]="'analysis_title' | transloco"
+    [subheading]="s.recordingName"
+    icon="md-graphic-eq"
+    [backAction]="backAction"
+  />
 
-  <section class="lbm-card analysis-card" aria-labelledby="analysis-scale-title">
-    <h2 class="lbm-title-medium" id="analysis-scale-title">{{ 'analysis_scale_title' | transloco }}</h2>
-    <p class="lbm-label-large">{{ 'analysis_mode_label' | transloco }}</p>
-    <div class="analysis-chips analysis-chips--scroll" data-testid="analysis-modes">
-      @for (mode of modes; track mode.key) {
-      <button
-        type="button"
-        class="analysis-chip"
-        [class.analysis-chip--on]="mode.key === s.mode.key"
-        [attr.aria-pressed]="mode.key === s.mode.key"
-        (click)="selectMode(mode)"
-      >
-        {{ modeName(mode) | transloco }}
-      </button>
-      }
-    </div>
-    <p class="lbm-label-large">{{ 'analysis_start_label' | transloco }}</p>
-    <div class="analysis-chips analysis-chips--scroll" data-testid="analysis-starts">
-      @for (phthong of phthongs; track phthong) {
-      <button
-        type="button"
-        class="analysis-chip"
-        [class.analysis-chip--on]="phthong === s.startPhthong"
-        [attr.aria-pressed]="phthong === s.startPhthong"
-        (click)="selectStart(phthong)"
-      >
-        {{ display[phthong].displayName }}
-      </button>
-      }
-    </div>
-    <p class="lbm-label-large">{{ 'analysis_chroa_label' | transloco }}</p>
-    <div class="analysis-chips analysis-chips--scroll" data-testid="analysis-chroai">
-      <button
-        type="button"
-        class="analysis-chip"
-        data-testid="analysis-chroa-none"
-        [class.analysis-chip--on]="s.chroa === null"
-        [attr.aria-pressed]="s.chroa === null"
-        (click)="selectChroa(null)"
-      >
-        {{ 'chroa_none' | transloco }}
-      </button>
-      @for (option of chroaOptions(); track option.chroa.name) {
-      <button
-        type="button"
-        class="analysis-chip"
-        [attr.data-testid]="'analysis-chroa-' + option.chroa.name"
-        [class.analysis-chip--on]="option.chroa.name === s.chroa"
-        [attr.aria-pressed]="option.chroa.name === s.chroa"
-        [disabled]="!option.fits"
-        [attr.aria-describedby]="option.fits ? null : 'analysis-chroa-misfit-' + option.chroa.name"
-        (click)="selectChroa(option.chroa.name)"
-      >
-        <span class="lbm-chroa-sign analysis-chip__sign" aria-hidden="true" [attr.data-chroa]="option.chroa.name"
-          >{{ option.chroa.sign }}</span
+  <div class="analysis-column">
+    <section class="lesson-card lesson-appear" style="--appear-delay: 60ms" aria-labelledby="analysis-scale-title">
+      <h2 class="lbm-title-medium lesson-card__title" id="analysis-scale-title">
+        {{ 'analysis_scale_title' | transloco }}
+      </h2>
+      <p class="lbm-label-large analysis-label">{{ 'analysis_mode_label' | transloco }}</p>
+      <div class="lesson-scroll-row analysis-choices" data-testid="analysis-modes">
+        @for (mode of modes; track mode.key) {
+        <button
+          type="button"
+          class="lbm-title-medium lesson-chip ion-activatable"
+          [attr.aria-pressed]="mode.key === s.mode.key"
+          (click)="selectMode(mode)"
         >
-        {{ option.chroa.label | transloco }}
+          <ion-ripple-effect></ion-ripple-effect>
+          {{ modeName(mode) | transloco }}
+        </button>
+        }
+      </div>
+      <p class="lbm-label-large analysis-label">{{ 'analysis_start_label' | transloco }}</p>
+      <div class="lesson-scroll-row analysis-choices" data-testid="analysis-starts">
+        @for (phthong of phthongs; track phthong) {
+        <button
+          type="button"
+          class="lbm-title-medium lesson-chip ion-activatable"
+          [attr.aria-pressed]="phthong === s.startPhthong"
+          (click)="selectStart(phthong)"
+        >
+          <ion-ripple-effect></ion-ripple-effect>
+          {{ display[phthong].displayName }}
+        </button>
+        }
+      </div>
+      <p class="lbm-label-large analysis-label">{{ 'analysis_chroa_label' | transloco }}</p>
+      <div class="lesson-scroll-row analysis-choices" data-testid="analysis-chroai">
+        <button
+          type="button"
+          class="lbm-title-medium lesson-chip ion-activatable"
+          data-testid="analysis-chroa-none"
+          [attr.aria-pressed]="s.chroa === null"
+          (click)="selectChroa(null)"
+        >
+          <ion-ripple-effect></ion-ripple-effect>
+          {{ 'chroa_none' | transloco }}
+        </button>
+        @for (option of chroaOptions(); track option.chroa.name) {
+        <button
+          type="button"
+          class="lbm-title-medium lesson-chip ion-activatable"
+          [attr.data-testid]="'analysis-chroa-' + option.chroa.name"
+          [attr.aria-pressed]="option.chroa.name === s.chroa"
+          [disabled]="!option.fits"
+          [attr.aria-describedby]="option.fits ? null : 'analysis-chroa-misfit-' + option.chroa.name"
+          (click)="selectChroa(option.chroa.name)"
+        >
+          <ion-ripple-effect></ion-ripple-effect>
+          <span class="lbm-chroa-sign analysis-chip__sign" aria-hidden="true" [attr.data-chroa]="option.chroa.name"
+            >{{ option.chroa.sign }}</span
+          >
+          {{ option.chroa.label | transloco }}
+        </button>
+        }
+      </div>
+      @for (option of chroaOptions(); track option.chroa.name) { @if (!option.fits) {
+      <p
+        class="lbm-body-small analysis-hint"
+        [id]="'analysis-chroa-misfit-' + option.chroa.name"
+        data-testid="analysis-chroa-misfit"
+      >
+        {{ 'chroa_not_fitting' | transloco: { args: [option.chroa.label | transloco] } }}
+      </p>
+      } }
+      <p class="lbm-body-small analysis-hint">{{ 'analysis_scale_hint_chroa' | transloco }}</p>
+    </section>
+
+    <div class="analysis-status" data-testid="analysis-status" role="status">
+      @switch (s.status) { @case ('DECODING') {
+      <p class="lbm-body-medium analysis-text">{{ 'analysis_status_decoding' | transloco }}</p>
+      <ion-progress-bar type="indeterminate"></ion-progress-bar>
+      } @case ('ANALYZING') {
+      <p class="lbm-body-medium analysis-text">{{ 'analysis_status_analyzing' | transloco }}</p>
+      <ion-progress-bar [value]="s.progress"></ion-progress-bar>
+      } @case ('FAILED') {
+      <p class="lbm-body-medium analysis-text analysis-failed">{{ 'analysis_status_failed' | transloco }}</p>
+      <button
+        type="button"
+        class="lbm-label-large analysis-button ion-activatable"
+        data-testid="analysis-retry"
+        (click)="retry()"
+      >
+        <ion-ripple-effect></ion-ripple-effect>
+        {{ 'analysis_retry' | transloco }}
       </button>
-      }
+      } @case ('NO_PITCH') {
+      <p class="lbm-body-medium analysis-text">{{ 'analysis_status_no_pitch' | transloco }}</p>
+      } }
     </div>
-    @for (option of chroaOptions(); track option.chroa.name) { @if (!option.fits) {
-    <p
-      class="lbm-body-small analysis-hint"
-      [id]="'analysis-chroa-misfit-' + option.chroa.name"
-      data-testid="analysis-chroa-misfit"
-    >
-      {{ 'chroa_not_fitting' | transloco: { args: [option.chroa.label | transloco] } }}
-    </p>
-    } }
-    <p class="lbm-body-medium analysis-hint">{{ 'analysis_scale_hint_chroa' | transloco }}</p>
-  </section>
 
-  <div class="analysis-status" data-testid="analysis-status" role="status">
-    @switch (s.status) { @case ('DECODING') {
-    <p class="lbm-body-medium analysis-hint">{{ 'analysis_status_decoding' | transloco }}</p>
-    <ion-progress-bar type="indeterminate"></ion-progress-bar>
-    } @case ('ANALYZING') {
-    <p class="lbm-body-medium analysis-hint">{{ 'analysis_status_analyzing' | transloco }}</p>
-    <ion-progress-bar [value]="s.progress"></ion-progress-bar>
-    } @case ('FAILED') {
-    <p class="lbm-body-medium analysis-failed">{{ 'analysis_status_failed' | transloco }}</p>
-    <ion-button fill="clear" data-testid="analysis-retry" (click)="retry()"
-      >{{ 'analysis_retry' | transloco }}</ion-button
+    @if (s.status === 'READY') {
+    <section
+      class="lesson-card lesson-appear"
+      style="--appear-delay: 60ms"
+      aria-labelledby="analysis-sung-title"
+      data-testid="analysis-sung"
     >
-    } @case ('NO_PITCH') {
-    <p class="lbm-body-medium analysis-hint">{{ 'analysis_status_no_pitch' | transloco }}</p>
-    } }
+      <h2 class="lbm-title-medium lesson-card__title" id="analysis-sung-title">
+        {{ 'analysis_sung_title' | transloco }}
+      </h2>
+      <p class="lbm-body-medium analysis-text">
+        {{ text('analysis_sung_summary', s.notes.length, clock(s.track?.durationMs ?? 0), inTune(), inTuneMoria) }}
+      </p>
+      <div class="analysis-chips">
+        @for (note of s.notes; track $index) {
+        <span class="lbm-label-large analysis-note" [class]="note.isInTune ? 'tone-match' : 'tone-wrong'"
+          >{{ label(note.degree) }}</span
+        >
+        }
+      </div>
+    </section>
+
+    @if (s.track && s.niHz !== null) {
+    <section class="lesson-card lesson-appear" style="--appear-delay: 120ms" aria-labelledby="analysis-diagram-title">
+      <h2 class="lbm-title-medium lesson-card__title" id="analysis-diagram-title">
+        {{ 'analysis_diagram_title' | transloco }}
+      </h2>
+      <app-pitch-diagram
+        [track]="s.track"
+        [notes]="s.notes"
+        [niHz]="s.niHz"
+        [positions]="positions()"
+        [description]="text('analysis_diagram_cd', s.notes.length)"
+      ></app-pitch-diagram>
+      <p class="lbm-body-small analysis-hint">{{ 'analysis_diagram_legend' | transloco }}</p>
+    </section>
+    }
+
+    <section
+      class="lesson-card lesson-appear"
+      style="--appear-delay: 180ms"
+      aria-labelledby="analysis-compare-title"
+      data-testid="analysis-compare"
+    >
+      <h2 class="lbm-title-medium lesson-card__title" id="analysis-compare-title">
+        {{ 'analysis_compare_title' | transloco }}
+      </h2>
+      <p class="lbm-body-small analysis-hint">{{ 'analysis_compare_hint' | transloco }}</p>
+      <div class="analysis-chips">
+        @for (phthong of phthongs; track phthong) {
+        <button
+          type="button"
+          class="lbm-label-large analysis-phthong"
+          data-testid="analysis-phthong"
+          (click)="addExpected(phthong)"
+        >
+          <span class="ion-activatable"><ion-ripple-effect></ion-ripple-effect>{{ display[phthong].displayName }}</span>
+        </button>
+        }
+        <button
+          type="button"
+          class="analysis-backspace"
+          data-testid="analysis-backspace"
+          [disabled]="s.expected.length === 0"
+          [attr.aria-label]="'analysis_compare_backspace' | transloco"
+          (click)="removeLastExpected()"
+        >
+          <ion-icon name="md-backspace" aria-hidden="true"></ion-icon>
+        </button>
+      </div>
+      <button
+        type="button"
+        class="lbm-label-large analysis-button ion-activatable"
+        data-testid="analysis-exercises"
+        (click)="openExercises()"
+      >
+        <ion-ripple-effect></ion-ripple-effect>
+        {{ 'analysis_compare_from_exercises' | transloco }}
+      </button>
+      @if (s.expected.length === 0) {
+      <p class="lbm-body-medium analysis-text">{{ 'analysis_compare_empty' | transloco }}</p>
+      } @else {
+      <p class="lbm-label-large analysis-label">{{ text('analysis_compare_expected', s.expected.length) }}</p>
+      <div class="analysis-chips" data-testid="analysis-expected">
+        @for (phthong of s.expected; track $index) {
+        <span class="lbm-label-large analysis-note tone-plain">{{ display[phthong].displayName }}</span>
+        }
+      </div>
+      <button
+        type="button"
+        class="lbm-label-large analysis-button ion-activatable"
+        data-testid="analysis-clear"
+        (click)="clearExpected()"
+      >
+        <ion-ripple-effect></ion-ripple-effect>
+        {{ 'analysis_compare_clear' | transloco }}
+      </button>
+      } @if (s.comparison; as comparison) {
+      <p
+        class="lbm-title-medium analysis-score"
+        data-testid="analysis-score"
+        [class]="comparison.alignment.accuracy >= 0.8 ? 'tone-match' : 'tone-wrong'"
+      >
+        {{ text( 'analysis_compare_score', comparison.alignment.matches, comparison.alignment.expectedCount,
+        percent(comparison.alignment.accuracy) ) }}
+      </p>
+      @if (comparison.alignment.extras > 0) {
+      <p class="lbm-body-small analysis-extras">{{ text('analysis_compare_extras', comparison.alignment.extras) }}</p>
+      }
+      <div class="analysis-chips" data-testid="analysis-steps">
+        @for (step of steps(); track $index) {
+        <span class="lbm-label-large analysis-note" [class]="'tone-' + step.tone">{{ step.text }}</span>
+        }
+      </div>
+      }
+    </section>
+    }
   </div>
-
-  @if (s.status === 'READY') {
-  <section class="lbm-card analysis-card" aria-labelledby="analysis-sung-title" data-testid="analysis-sung">
-    <h2 class="lbm-title-medium" id="analysis-sung-title">{{ 'analysis_sung_title' | transloco }}</h2>
-    <p class="lbm-body-medium analysis-hint">
-      {{ text('analysis_sung_summary', s.notes.length, clock(s.track?.durationMs ?? 0), inTune(), inTuneMoria) }}
-    </p>
-    <div class="analysis-chips">
-      @for (note of s.notes; track $index) {
-      <span class="analysis-note" [class]="note.isInTune ? 'tone-match' : 'tone-wrong'">{{ label(note.degree) }}</span>
-      }
-    </div>
-  </section>
-
-  @if (s.track && s.niHz !== null) {
-  <section class="lbm-card analysis-card" aria-labelledby="analysis-diagram-title">
-    <h2 class="lbm-title-medium" id="analysis-diagram-title">{{ 'analysis_diagram_title' | transloco }}</h2>
-    <app-pitch-diagram
-      [track]="s.track"
-      [notes]="s.notes"
-      [niHz]="s.niHz"
-      [positions]="positions()"
-      [description]="text('analysis_diagram_cd', s.notes.length)"
-    ></app-pitch-diagram>
-    <p class="lbm-body-medium analysis-hint">{{ 'analysis_diagram_legend' | transloco }}</p>
-  </section>
-  }
-
-  <section class="lbm-card analysis-card" aria-labelledby="analysis-compare-title" data-testid="analysis-compare">
-    <h2 class="lbm-title-medium" id="analysis-compare-title">{{ 'analysis_compare_title' | transloco }}</h2>
-    <p class="lbm-body-medium analysis-hint">{{ 'analysis_compare_hint' | transloco }}</p>
-    <div class="analysis-chips">
-      @for (phthong of phthongs; track phthong) {
-      <ion-button class="ion-text-capitalize" fill="outline" size="small" (click)="addExpected(phthong)"
-        >{{ display[phthong].displayName }}</ion-button
-      >
-      }
-      <ion-button
-        fill="clear"
-        data-testid="analysis-backspace"
-        [disabled]="s.expected.length === 0"
-        [attr.aria-label]="'analysis_compare_backspace' | transloco"
-        (click)="removeLastExpected()"
-      >
-        <ion-icon slot="icon-only" name="backspace-outline"></ion-icon>
-      </ion-button>
-    </div>
-    <ion-button fill="clear" data-testid="analysis-exercises" (click)="openExercises()">
-      {{ 'analysis_compare_from_exercises' | transloco }}
-    </ion-button>
-    @if (s.expected.length === 0) {
-    <p class="lbm-body-medium analysis-hint">{{ 'analysis_compare_empty' | transloco }}</p>
-    } @else {
-    <p class="lbm-label-large">{{ text('analysis_compare_expected', s.expected.length) }}</p>
-    <div class="analysis-chips" data-testid="analysis-expected">
-      @for (phthong of s.expected; track $index) {
-      <span class="analysis-note tone-plain">{{ display[phthong].displayName }}</span>
-      }
-    </div>
-    <ion-button fill="clear" (click)="clearExpected()">{{ 'analysis_compare_clear' | transloco }}</ion-button>
-    } @if (s.comparison; as comparison) {
-    <p
-      class="lbm-title-medium analysis-score"
-      data-testid="analysis-score"
-      [class]="comparison.alignment.accuracy >= 0.8 ? 'tone-match' : 'tone-wrong'"
-    >
-      {{ text( 'analysis_compare_score', comparison.alignment.matches, comparison.alignment.expectedCount,
-      percent(comparison.alignment.accuracy) ) }}
-    </p>
-    @if (comparison.alignment.extras > 0) {
-    <p class="lbm-body-medium analysis-hint">{{ text('analysis_compare_extras', comparison.alignment.extras) }}</p>
-    }
-    <div class="analysis-chips" data-testid="analysis-steps">
-      @for (step of steps(); track $index) {
-      <span class="analysis-note" [class]="'tone-' + step.tone">{{ step.text }}</span>
-      }
-    </div>
-    }
-  </section>
-  }
 
   <ion-modal
     class="lbm-m3-dialog"

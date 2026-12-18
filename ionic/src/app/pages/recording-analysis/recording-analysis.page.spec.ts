@@ -2,6 +2,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { AlertController, NavController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 
+import { provideAppTransloco } from '../../i18n/transloco';
 import type { PitchTrack } from '../../logic/recordings/analysis/pitch-track';
 import { ExerciseBook } from '../../logic/trainer/exercise-book';
 import { AnalysisSettingsStore } from '../../recordings/analysis/analysis-settings-store';
@@ -17,7 +18,9 @@ function steady(hz: number, seconds: number): PitchTrack {
   return { frames, hopMs, durationMs: seconds * 1000 };
 }
 
-function setUp(options: { stored?: Record<string, string>; track?: () => Promise<PitchTrack> } = {}) {
+/** The page on stand-ins; [render] draws it with its texts. */
+function setUp(options: { stored?: Record<string, string>; track?: () => Promise<PitchTrack>; render?: boolean } = {}) {
+  const back = vi.fn();
   const stored: Record<string, string> = { ...options.stored };
   const settings = {
     modeKey: vi.fn(async (context: string): Promise<string | null> => stored[`${context}|mode`] ?? null),
@@ -34,16 +37,18 @@ function setUp(options: { stored?: Record<string, string>; track?: () => Promise
       { provide: AnalysisSettingsStore, useValue: settings },
       { provide: RecordingAnalyzer, useValue: analyzer },
       { provide: AlertController, useValue: { create: vi.fn() } },
-      { provide: NavController, useValue: { back: vi.fn() } },
-      { provide: TranslocoService, useValue: { translate: (key: string) => key } },
+      { provide: NavController, useValue: { back } },
+      options.render
+        ? provideAppTransloco()
+        : { provide: TranslocoService, useValue: { translate: (key: string) => key } },
     ],
   });
-  TestBed.overrideComponent(RecordingAnalysisPage, { set: { template: '' } });
+  if (!options.render) TestBed.overrideComponent(RecordingAnalysisPage, { set: { template: '' } });
   const fixture = TestBed.createComponent(RecordingAnalysisPage);
   fixture.componentRef.setInput('uri', 'content://doc/a.flac');
   fixture.componentRef.setInput('rootUri', 'content://tree/root');
   fixture.componentRef.setInput('name', 'a.flac');
-  return { page: fixture.componentInstance, fixture, settings, analyzer };
+  return { page: fixture.componentInstance, fixture, settings, analyzer, back };
 }
 
 /** The page as Angular starts it (ngOnInit on the first check), once its analysis has ended. */
@@ -53,6 +58,43 @@ async function settled(fixture: ComponentFixture<RecordingAnalysisPage>, page: R
 }
 
 describe('RecordingAnalysisPage', () => {
+  it('draws the native screen: the hero with the name, the cards, and the melody typed on its buttons', async () => {
+    // jsdom draws on no canvas.
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    const { page, fixture, back } = setUp({ render: true });
+    const root = fixture.nativeElement as HTMLElement;
+    const one = (id: string) => root.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+    const all = (selector: string) => [...root.querySelectorAll<HTMLElement>(selector)];
+    const text = (element: Element | null) => element?.textContent?.replace(/\s+/g, ' ').trim();
+    await settled(fixture, page);
+    // The texts come in a file of their own, after the page.
+    await vi.waitFor(() => expect(text(one('lesson-title'))).toBe('Ανάλυση φθόγγων'));
+    await fixture.whenStable();
+
+    expect(text(one('lesson-subtitle'))).toBe('a.flac');
+    expect(all('.lesson-card__title').map(text)).toEqual([
+      'Κλίμακα',
+      'Τι έψαλες',
+      'Διάγραμμα',
+      'Σύγκριση με τη μελωδία',
+    ]);
+    expect(all('.lesson-chip[aria-pressed="true"]').length).toBe(3);
+    expect((one('analysis-backspace') as HTMLButtonElement).disabled).toBe(true);
+
+    all('[data-testid="analysis-phthong"]')[1].click();
+    await fixture.whenStable();
+    expect(text(one('analysis-expected'))).toBe('Πα');
+    expect((one('analysis-backspace') as HTMLButtonElement).disabled).toBe(false);
+    expect(one('analysis-score')).not.toBeNull();
+    one('analysis-clear')!.click();
+    await fixture.whenStable();
+    expect(one('analysis-expected')).toBeNull();
+
+    one('lesson-back')!.click();
+    expect(back).toHaveBeenCalled();
+    vi.restoreAllMocks();
+  });
+
   it('opens on what the recording stored, analyses it and finds what was sung', async () => {
     const { page, fixture, analyzer } = setUp({
       stored: { 'recording:content://doc/a.flac|mode': 'fourth', 'recording:content://doc/a.flac|expected': 'PA,VOU' },
