@@ -30,6 +30,11 @@ export const ONBOARDING_BACK_BUTTON_PRIORITY = 101;
  * Ionic leaves the back press of an alert that cannot be dismissed to the next handler (the router, or leaving the
  * app), so the flow takes it itself, above Ionic's overlays, from the first choice until a language is accepted.
  */
+/** The first launch's confirmation, the framework dialog. */
+export const LANGUAGE_CONFIRMATION = 'lbm-language-confirmation';
+/** The confirmation from «Ρυθμίσεις», a Compose `AlertDialog` in the app's palette. */
+export const SETTINGS_LANGUAGE_CONFIRMATION = 'lbm-settings-language-confirmation';
+
 @Injectable({ providedIn: 'root' })
 export class LanguageFlow {
   private readonly alerts = inject(AlertController);
@@ -91,7 +96,11 @@ export class LanguageFlow {
     await alert.present();
   }
 
-  /** `showLanguageConfirmationDialog`: the question in [target]'s own language. */
+  /**
+   * The question in [target]'s own language. On the first launch the framework dialog of the native
+   * `showLanguageConfirmationDialog`; from «Ρυθμίσεις» the Compose `LanguageConfirmDialog` of `SettingsScreen`, in the
+   * app's palette with its «translate» icon (ClickUp 1amndjntq9h, seen on the phone).
+   */
   async confirm(target: string, isOnboardingFlow: boolean): Promise<void> {
     const code = normalizeLanguageCode(target);
     await firstValueFrom(this.transloco.load(code));
@@ -100,18 +109,23 @@ export class LanguageFlow {
       header: text('language_change_confirm_title'),
       message: text('language_change_confirm_message', [nativeLanguageName(code)]),
       backdropDismiss: !isOnboardingFlow,
-      cssClass: 'lbm-language-confirmation',
+      cssClass: isOnboardingFlow ? LANGUAGE_CONFIRMATION : SETTINGS_LANGUAGE_CONFIRMATION,
       buttons: [
         {
           text: text('language_change_confirm_cancel'),
           role: 'cancel',
+          cssClass: 'dialog-dismiss',
           handler: () => {
             if (isOnboardingFlow) {
               void this.showSelection();
             }
           },
         },
-        { text: text('language_change_confirm_accept'), handler: () => void this.accept(code) },
+        {
+          text: text('language_change_confirm_accept'),
+          cssClass: 'dialog-confirm',
+          handler: () => void this.accept(code),
+        },
       ],
     });
     await alert.present();
