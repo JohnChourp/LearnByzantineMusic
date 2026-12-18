@@ -57,9 +57,16 @@
   margin-bottom: 8px;
 }
 
-// `ion-label` cuts at its own edge too, so the name's room for the accent needs room here.
-ion-item ion-label {
-  @include type-scale.accent-room;
+// `ion-item` cuts at the edge of its inside, where the text starts (`.item-inner`, in its shadow), so the name's room
+// for the accent must be within it: 4 px from the icon's 32 px, and the text stays where it was.
+ion-item {
+  ion-icon[slot='start'] {
+    margin-inline-end: 28px;
+  }
+
+  ion-label {
+    padding-inline-start: 4px;
+  }
 }
 
 // A long name on one line, ending in «…», as natively (`maxLines = 1`).
