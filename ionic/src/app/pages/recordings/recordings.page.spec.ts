@@ -53,6 +53,8 @@ function setUp({ render = false }: { render?: boolean } = {}) {
   };
   /** The dialogs answered, with the class that gives them their native look. */
   const alerts: { role: string; cssClass?: string | string[] }[] = [];
+  /** Each alert's buttons by role, in the order they are drawn. */
+  const alertButtons: string[][] = [];
   let alertRole = 'cancel';
   let backHandler: ((next: () => void) => void) | undefined;
   const unsubscribe = vi.fn();
@@ -86,10 +88,11 @@ function setUp({ render = false }: { render?: boolean } = {}) {
       {
         provide: AlertController,
         useValue: {
-          create: async ({ cssClass }: { cssClass?: string | string[] }) => ({
+          create: async ({ cssClass, buttons }: { cssClass?: string | string[]; buttons: { role: string }[] }) => ({
             present: async () => undefined,
             onDidDismiss: async () => {
               alerts.push({ role: alertRole, cssClass });
+              alertButtons.push(buttons.map((button) => button.role));
               return { role: alertRole };
             },
           }),
@@ -122,6 +125,7 @@ function setUp({ render = false }: { render?: boolean } = {}) {
   return {
     page,
     fixture,
+    alertButtons,
     plugin,
     recordings,
     player,
@@ -181,6 +185,8 @@ describe('RecordingsPage', () => {
     await vi.waitFor(() => expect(rig.nav.back).toHaveBeenCalled());
     expect(passedOn).not.toHaveBeenCalled();
     expect(rig.alerts).toEqual([{ role: 'save', cssClass: FRAMEWORK_DIALOG }]);
+    // One under the other, as natively: stop and save first, cancel last.
+    expect(rig.alertButtons).toEqual([['save', 'destructive', 'cancel']]);
     expect(rig.plugin.stop).toHaveBeenCalled();
 
     rig.emit(state('IDLE'));

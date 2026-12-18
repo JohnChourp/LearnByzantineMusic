@@ -5,16 +5,10 @@
 
 // The native list: 12 dp between items and 28 dp at the end, the cards 16 dp in.
 .manager-column {
-  --player-card-space-after: 0;
   display: flex;
   flex-direction: column;
   gap: 12px;
   padding: 12px 16px calc(28px + var(--ion-safe-area-bottom, 0px));
-}
-
-// A recording opened brings its card under the status bar, as the native list scrolls to it.
-app-recording-player-card {
-  scroll-margin-top: var(--ion-safe-area-top, 0px);
 }
 
 .manager-indexing {

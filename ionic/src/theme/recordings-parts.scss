@@ -10,6 +10,13 @@
     padding-top: 14px;
   }
 
+  // One more item of the native list, with its gap: a recording opened brings the card under the status bar, as that list
+  // scrolls to it.
+  app-recording-player-card {
+    --player-card-space-after: 0;
+    scroll-margin-top: var(--ion-safe-area-top, 0px);
+  }
+
   // The folder's row (`FolderSection`): on `surfaceVariant`, the brown folder, the name on one line, the access dot.
   .recordings-folder {
     display: flex;
