@@ -1,35 +1,23 @@
 import { Component, type OnDestroy, type OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
 import {
-  IonButton,
-  IonButtons,
   IonContent,
-  IonHeader,
   IonIcon,
   IonInfiniteScroll,
   IonInfiniteScrollContent,
-  IonItem,
-  IonLabel,
-  IonList,
   IonInput,
   IonModal,
+  IonPopover,
   IonProgressBar,
-  IonSearchbar,
+  IonRippleEffect,
   IonSpinner,
-  IonSegment,
-  IonSegmentButton,
-  IonSelect,
-  IonSelectOption,
-  IonTitle,
-  IonToolbar,
   NavController,
   Platform,
   type InfiniteScrollCustomEvent,
 } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { addIcons } from 'ionicons';
-import { arrowBack } from 'ionicons/icons';
 import type { Subscription } from 'rxjs';
 
+import { LessonHeroComponent } from '../../lessons/lesson-hero.component';
 import { sanitizeName } from '../../logic/recordings/recording-names';
 import {
   MANAGER_FILTERS,
@@ -48,6 +36,7 @@ import { RecordingPlayerCardComponent } from '../../recordings/player-card/recor
 import { RecordingPlayerSession } from '../../recordings/player-session';
 import { RecordingDialogs } from '../../recordings/recording-dialogs';
 import { type RowMenuItem, RowMenuComponent } from '../../recordings/row-menu/row-menu.component';
+import { placeDropdownMenu } from '../../theme/dropdown-menu';
 import { registerMaterialIcons } from '../../theme/material-icons';
 
 /** Rows read at a time, as Paging3's page in the native manager; more come as the list is scrolled. */
@@ -77,28 +66,18 @@ export const MANAGER_MENU: readonly RowMenuItem[] = [
   templateUrl: 'recordings-manager.page.html',
   styleUrl: 'recordings-manager.page.scss',
   imports: [
-    IonHeader,
-    IonToolbar,
-    IonButtons,
-    IonButton,
-    IonTitle,
     IonContent,
     IonIcon,
-    IonSearchbar,
-    IonSelect,
-    IonSelectOption,
-    IonSegment,
-    IonSegmentButton,
-    IonList,
-    IonItem,
-    IonLabel,
     IonInfiniteScroll,
     IonInfiniteScrollContent,
     IonInput,
     IonModal,
+    IonPopover,
     IonProgressBar,
+    IonRippleEffect,
     IonSpinner,
     TranslocoPipe,
+    LessonHeroComponent,
     RecordingPlayerCardComponent,
     RowMenuComponent,
   ],
@@ -127,6 +106,10 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
   /** The search the list shows: [search] after the debounce, so a page read meanwhile matches the list it joins. */
   private readonly appliedSearch = signal('');
   readonly sort = signal<ManagerSort>('NAME');
+  readonly sortKey = computed(() => MANAGER_SORTS.find((it) => it.value === this.sort())?.key ?? '');
+  /** The order's menu, and the tap that opened it. */
+  readonly sortOpen = signal(false);
+  sortEvent?: Event;
   readonly filter = signal<ManagerFilter>('ALL');
   readonly items = signal<ManagerListItem[]>([]);
   readonly menu = MANAGER_MENU;
@@ -155,6 +138,9 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
 
   readonly breadcrumb = computed(() => displayPath(this.currentPath()));
 
+  /** The hero's back goes up a folder first, as the system's. */
+  readonly backAction = (): void => void this.back();
+
   private searchTimer: ReturnType<typeof setTimeout> | undefined;
   /** Each load gets the next number; a slower, older one never writes over a newer list. */
   private loadSerial = 0;
@@ -165,7 +151,6 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
   private destroyed = false;
 
   constructor() {
-    addIcons({ arrowBack });
     registerMaterialIcons();
     // A finished scan, or a change of folder, sort or filter, reads the list again from the top.
     effect(() => {
@@ -311,7 +296,17 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
     }, SEARCH_DEBOUNCE_MS);
   }
 
+  openSort(event: Event): void {
+    this.sortEvent = event;
+    this.sortOpen.set(true);
+  }
+
+  placeSort(event: Event, field: HTMLElement): void {
+    placeDropdownMenu(event.target as HTMLElement, field);
+  }
+
   setSort(value: ManagerSort): void {
+    this.sortOpen.set(false);
     this.sort.set(value);
   }
 

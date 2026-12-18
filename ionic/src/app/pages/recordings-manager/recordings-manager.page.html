@@ -1,110 +1,199 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-button data-testid="manager-back" [attr.aria-label]="'recordings_manage_back' | transloco" (click)="back()">
-        <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
-      </ion-button>
-    </ion-buttons>
-    <ion-title>{{ 'recordings_manage_open' | transloco }}</ion-title>
-  </ion-toolbar>
+<!-- «Διαχείριση ηχογραφήσεων» as the native `RecordingsManagerScreen`: the hero, the folder's card, the search's card and a
+     card per folder or recording. What it shares with «Ηχογραφήσεις» is in `src/theme/recordings-parts.scss`. -->
+<ion-content class="lesson-page recordings-page">
+  <app-lesson-hero
+    heading="recordings_manage_open"
+    subheading="recordings_manage_subtitle"
+    icon="md-folder-open"
+    [backAction]="backAction"
+  />
   @if (indexing()) {
   <!-- The folder is being read: the bar under the hero, as natively, on every return. -->
   <ion-progress-bar type="indeterminate" class="manager-indexing" data-testid="manager-indexing"></ion-progress-bar>
   }
-</ion-header>
 
-<ion-content class="ion-padding">
-  <p class="lbm-body-medium manager-subtitle">{{ 'recordings_manage_subtitle' | transloco }}</p>
+  <div class="manager-column">
+    @if (!available) {
+    <section class="lesson-card">
+      <p class="lbm-body-medium" data-testid="manager-unavailable">
+        {{ 'recordings_select_folder_first' | transloco }}
+      </p>
+    </section>
+    } @else { @if (player.state().phase !== 'EMPTY') {
+    <app-recording-player-card [session]="player"></app-recording-player-card>
+    } @if (rootUri() !== null) {
+    <!-- Where we are (`ToolbarCard`): the path, then «Back» (off at the top) and «Create folder», side by side. -->
+    <section class="lesson-card lesson-appear" style="--appear-delay: 60ms" aria-labelledby="manager-folder-title">
+      <h2 class="lbm-title-medium lesson-card__title" id="manager-folder-title">
+        {{ 'recordings_section_folder' | transloco }}
+      </h2>
+      <div class="recordings-folder">
+        <ion-icon name="md-folder" aria-hidden="true"></ion-icon>
+        <span class="lbm-title-medium recordings-folder__name" data-testid="manager-breadcrumb">
+          {{ 'recordings_manage_breadcrumb_template' | transloco: { args: [rootName() ?? ('recordings_manage_root_label'
+          | transloco), breadcrumb()] } }}
+        </span>
+      </div>
+      @if (problem(); as key) {
+      <p class="lbm-body-small manager-problem" data-testid="manager-problem" role="status">{{ key | transloco }}</p>
+      }
+      <div class="manager-actions">
+        <button
+          type="button"
+          class="lbm-label-large rec-button rec-button--outlined manager-action ion-activatable"
+          data-testid="manager-up"
+          [disabled]="currentPath() === ''"
+          (click)="up()"
+        >
+          <ion-ripple-effect></ion-ripple-effect>
+          <ion-icon name="md-arrow-back" aria-hidden="true"></ion-icon>
+          <span>{{ 'recordings_manage_back' | transloco }}</span>
+        </button>
+        <button
+          type="button"
+          class="lbm-label-large rec-button rec-button--gold manager-action ion-activatable"
+          data-testid="manager-create-folder"
+          (click)="createFolder()"
+        >
+          <ion-ripple-effect></ion-ripple-effect>
+          <ion-icon name="md-create-new-folder" aria-hidden="true"></ion-icon>
+          <span>{{ 'recordings_manage_create_folder' | transloco }}</span>
+        </button>
+      </div>
+    </section>
 
-  @if (!available) {
-  <p class="lbm-body-medium" data-testid="manager-unavailable">{{ 'recordings_select_folder_first' | transloco }}</p>
-  } @else { @if (player.state().phase !== 'EMPTY') {
-  <app-recording-player-card [session]="player"></app-recording-player-card>
-  } @if (problem(); as key) {
-  <p class="lbm-body-medium manager-problem" data-testid="manager-problem" role="status">{{ key | transloco }}</p>
-  } @if (rootUri() !== null) {
-  <div class="manager-bar">
-    <p class="lbm-title-medium manager-breadcrumb" data-testid="manager-breadcrumb">
-      {{ 'recordings_manage_breadcrumb_template' | transloco: { args: [rootName() ?? ('recordings_manage_root_label' |
-      transloco), breadcrumb()] } }}
-    </p>
-  </div>
-  <!-- «Back» (off at the top) and «Create folder», side by side, as natively. -->
-  <div class="manager-actions">
-    <ion-button fill="outline" data-testid="manager-up" [disabled]="currentPath() === ''" (click)="up()">
-      <ion-icon slot="start" name="md-arrow-back" aria-hidden="true"></ion-icon>
-      <span class="manager-action-label">{{ 'recordings_manage_back' | transloco }}</span>
-    </ion-button>
-    <ion-button fill="outline" data-testid="manager-create-folder" (click)="createFolder()">
-      <ion-icon slot="start" name="md-create-new-folder" aria-hidden="true"></ion-icon>
-      <span class="manager-action-label">{{ 'recordings_manage_create_folder' | transloco }}</span>
-    </ion-button>
-  </div>
+    <!-- What to show (`SearchFilterCard`): the search, the kind's chips and the order's menu. -->
+    <section class="lesson-card lesson-appear" style="--appear-delay: 120ms" aria-labelledby="manager-search-title">
+      <h2 class="lbm-title-medium lesson-card__title" id="manager-search-title">
+        {{ 'recordings_search_label' | transloco }}
+      </h2>
+      <ion-input
+        class="manager-field manager-search"
+        data-testid="manager-search"
+        fill="outline"
+        labelPlacement="floating"
+        enterkeyhint="done"
+        [value]="search()"
+        (ionInput)="onSearch($event.detail.value)"
+      >
+        <ion-icon slot="start" name="md-search" aria-hidden="true"></ion-icon>
+        <div slot="label" class="manager-field__label">{{ 'recordings_search_label' | transloco }}</div>
+        @if (search() !== '') {
+        <button
+          slot="end"
+          type="button"
+          class="manager-search__clear"
+          data-testid="manager-search-clear"
+          [attr.aria-label]="'recordings_search_clear_content_description' | transloco"
+          (click)="onSearch('')"
+        >
+          <ion-icon name="md-close" aria-hidden="true"></ion-icon>
+        </button>
+        }
+      </ion-input>
+      <div
+        class="lesson-scroll-row manager-filters"
+        data-testid="manager-filter"
+        role="group"
+        aria-labelledby="manager-search-title"
+      >
+        @for (option of filters; track option.value) {
+        <button
+          type="button"
+          class="lbm-title-medium lesson-chip ion-activatable"
+          [attr.data-testid]="'manager-filter-' + option.value"
+          [attr.aria-pressed]="option.value === filter()"
+          (click)="setFilter(option.value)"
+        >
+          <ion-ripple-effect></ion-ripple-effect>
+          {{ option.key | transloco }}
+        </button>
+        }
+      </div>
+      <button
+        #sortField
+        type="button"
+        class="lbm-label-large manager-sort ion-activatable"
+        data-testid="manager-sort"
+        aria-haspopup="listbox"
+        [attr.aria-expanded]="sortOpen()"
+        (click)="openSort($event)"
+      >
+        <ion-ripple-effect></ion-ripple-effect>
+        <ion-icon name="md-sort" aria-hidden="true"></ion-icon>
+        <span>{{ 'recordings_sort_label' | transloco }}: {{ sortKey() | transloco }}</span>
+      </button>
+      <ion-popover
+        class="lbm-dropdown-menu"
+        [isOpen]="sortOpen()"
+        [event]="sortEvent"
+        [showBackdrop]="false"
+        (willPresent)="placeSort($event, sortField)"
+        (didDismiss)="sortOpen.set(false)"
+      >
+        <ng-template>
+          <div class="sort-menu" role="listbox">
+            @for (option of sorts; track option.value) {
+            <button
+              type="button"
+              role="option"
+              class="lbm-label-large sort-menu__item ion-activatable"
+              [attr.aria-selected]="option.value === sort()"
+              [attr.data-testid]="'manager-sort-' + option.value"
+              (click)="setSort(option.value)"
+            >
+              <ion-ripple-effect></ion-ripple-effect>
+              {{ option.key | transloco }}
+            </button>
+            }
+          </div>
+        </ng-template>
+      </ion-popover>
+    </section>
 
-  <ion-searchbar
-    data-testid="manager-search"
-    [placeholder]="'recordings_search_label' | transloco"
-    [value]="search()"
-    [debounce]="0"
-    (ionInput)="onSearch($event.detail.value)"
-  ></ion-searchbar>
-
-  <div class="manager-controls">
-    <ion-select
-      data-testid="manager-sort"
-      interface="popover"
-      [label]="'recordings_sort_label' | transloco"
-      [value]="sort()"
-      (ionChange)="setSort($event.detail.value)"
+    @if (items().length > 0) {
+    <ul class="manager-list" data-testid="manager-list">
+      @for (item of items(); track item.uri) {
+      <!-- `ManagerListItemRow`: a card with the kind's badge, blue for a folder and gold for a recording. -->
+      <li class="recordings-row">
+        <button type="button" class="recordings-row__open" data-testid="manager-open" (click)="open(item)">
+          <span class="recordings-row__badge" [class.manager-badge--folder]="item.type === 'FOLDER'" aria-hidden="true"
+            ><ion-icon [name]="item.type === 'FOLDER' ? 'md-folder' : 'md-graphic-eq'"></ion-icon
+          ></span>
+          <span class="recordings-row__lines">
+            <span class="lbm-title-medium recordings-row__name">{{ item.name }}</span>
+            <span class="lbm-body-small recordings-row__path">
+              {{ (item.type === 'FOLDER' ? 'recordings_manage_item_folder_label' : 'recordings_manage_item_audio_label')
+              | transloco }}
+            </span>
+          </span>
+        </button>
+        <app-row-menu [items]="menu" (chosen)="action(item, $event)"></app-row-menu>
+      </li>
+      }
+    </ul>
+    } @if (showLoading()) {
+    <!-- A page of the list being read: spinner and «loading» in a row under it, as natively. Announced only on the
+         first read, so a screen reader does not repeat it on every return. -->
+    <div
+      class="lbm-body-medium recordings-loading"
+      data-testid="manager-loading"
+      [attr.role]="loaded() ? null : 'status'"
     >
-      @for (option of sorts; track option.value) {
-      <ion-select-option [value]="option.value">{{ option.key | transloco }}</ion-select-option>
-      }
-    </ion-select>
-    <ion-segment data-testid="manager-filter" [value]="filter()" (ionChange)="setFilter($any($event.detail.value))">
-      @for (option of filters; track option.value) {
-      <ion-segment-button [value]="option.value">
-        <ion-label>{{ option.key | transloco }}</ion-label>
-      </ion-segment-button>
-      }
-    </ion-segment>
+      <ion-spinner name="circular"></ion-spinner>
+      <span>{{ 'recordings_manage_status_loading' | transloco }}</span>
+    </div>
+    } @if (showEmpty()) {
+    <!-- Nothing here, or nothing found (`ManagerEmptyState`). -->
+    <div class="recordings-empty" data-testid="manager-empty">
+      <span class="recordings-empty__badge" aria-hidden="true"><ion-icon name="md-folder-open"></ion-icon></span>
+      <p class="lbm-title-medium">{{ 'recordings_manage_empty' | transloco }}</p>
+    </div>
+    } } }
   </div>
-
-  @if (showEmpty()) {
-  <p class="lbm-body-medium" data-testid="manager-empty">{{ 'recordings_manage_empty' | transloco }}</p>
-  }
-
-  <ion-list data-testid="manager-list">
-    @for (item of items(); track item.uri) {
-    <ion-item [button]="true" [detail]="false" (click)="open(item)">
-      <ion-icon
-        slot="start"
-        aria-hidden="true"
-        [name]="item.type === 'FOLDER' ? 'md-folder' : 'md-graphic-eq'"
-      ></ion-icon>
-      <ion-label>
-        <h3 class="manager-name">{{ item.name }}</h3>
-        <p>
-          {{ (item.type === 'FOLDER' ? 'recordings_manage_item_folder_label' : 'recordings_manage_item_audio_label') |
-          transloco }}
-        </p>
-      </ion-label>
-      <app-row-menu slot="end" [items]="menu" (chosen)="action(item, $event)"></app-row-menu>
-    </ion-item>
-    }
-  </ion-list>
-  @if (showLoading()) {
-  <!-- A page of the list being read: spinner and «loading» in a row under it, as natively. Announced only on the
-       first read, so a screen reader does not repeat it on every return. -->
-  <div class="lbm-body-medium manager-loading" data-testid="manager-loading" [attr.role]="loaded() ? null : 'status'">
-    <ion-spinner name="circular"></ion-spinner>
-    <span>{{ 'recordings_manage_status_loading' | transloco }}</span>
-  </div>
-  }
   <ion-infinite-scroll [disabled]="!hasMore()" (ionInfinite)="loadMore($event)">
     <ion-infinite-scroll-content [loadingSpinner]="null"></ion-infinite-scroll-content>
   </ion-infinite-scroll>
-  } }
 
   <!-- Where to move it: a dialog with the item's name, a search and the folders, as natively (MoveTargetDialog). -->
   <ion-modal
@@ -118,15 +207,18 @@
         <h2 class="lbm-headline-small move-dialog__title">{{ 'recordings_manage_move_confirm_title' | transloco }}</h2>
         <p class="lbm-title-medium move-dialog__source" data-testid="manager-move-source">{{ moving()?.name }}</p>
         <ion-input
-          class="move-dialog__search"
+          class="manager-field move-dialog__search"
           data-testid="manager-move-search"
           fill="outline"
           labelPlacement="floating"
+          enterkeyhint="done"
           [value]="moveSearch()"
           (ionInput)="moveSearch.set($event.detail.value ?? '')"
         >
           <ion-icon slot="start" name="md-search" aria-hidden="true"></ion-icon>
-          <div slot="label">{{ 'recordings_manage_move_target_search_label' | transloco }}</div>
+          <div slot="label" class="manager-field__label">
+            {{ 'recordings_manage_move_target_search_label' | transloco }}
+          </div>
         </ion-input>
         <ul class="move-dialog__targets" data-testid="manager-move-targets">
           @for (target of moveChoices(); track target.uri) {

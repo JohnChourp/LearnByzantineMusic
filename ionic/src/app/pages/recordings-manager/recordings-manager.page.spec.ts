@@ -4,15 +4,17 @@ import { ActionSheetController, NavController, Platform } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 
+import { provideAppTransloco } from '../../i18n/transloco';
+import { EMPTY_PLAYER_STATE } from '../../logic/recordings/player-controller';
 import { AppRecordings } from '../../recordings/app-recordings';
 import { AppRecordingsIndex } from '../../recordings/app-recordings-index';
 import { RecordingPlayerSession } from '../../recordings/player-session';
 import { RecordingDialogs } from '../../recordings/recording-dialogs';
 
-import { MANAGER_MENU, RecordingsManagerPage } from './recordings-manager.page';
+import { MANAGER_MENU, RecordingsManagerPage, SEARCH_DEBOUNCE_MS } from './recordings-manager.page';
 
-/** The page's opening against a stand-in folder: stored or not, usable or not. */
-function setUp(folderUri: string | null, usable: boolean) {
+/** The page's opening against a stand-in folder: stored or not, usable or not; drawn with its texts on [render]. */
+function setUp(folderUri: string | null, usable: boolean, render = false) {
   const recordings = {
     available: true,
     listVersion: signal(0),
@@ -29,7 +31,12 @@ function setUp(folderUri: string | null, usable: boolean) {
   };
   const dialogs = { toast: vi.fn(async () => undefined) };
   const nav = { back: vi.fn() };
-  const player = { start: vi.fn(async () => undefined), open: vi.fn(), suspend: vi.fn(async () => undefined) };
+  const player = {
+    state: signal(EMPTY_PLAYER_STATE),
+    start: vi.fn(async () => undefined),
+    open: vi.fn(),
+    suspend: vi.fn(async () => undefined),
+  };
   const resume = new Subject<void>();
   TestBed.configureTestingModule({
     providers: [
@@ -38,7 +45,7 @@ function setUp(folderUri: string | null, usable: boolean) {
       { provide: RecordingDialogs, useValue: dialogs },
       { provide: RecordingPlayerSession, useValue: player },
       { provide: ActionSheetController, useValue: {} },
-      { provide: TranslocoService, useValue: { translate: (key: string) => key } },
+      render ? provideAppTransloco() : { provide: TranslocoService, useValue: { translate: (key: string) => key } },
       { provide: NavController, useValue: nav },
       {
         provide: Platform,
@@ -46,8 +53,15 @@ function setUp(folderUri: string | null, usable: boolean) {
       },
     ],
   });
-  const page = TestBed.runInInjectionContext(() => new RecordingsManagerPage());
-  return { page, index, dialogs, nav, player, resume };
+  // Drawn, the page keeps its own player (component provider): the stand-in takes its place there too.
+  if (render) {
+    TestBed.overrideComponent(RecordingsManagerPage, {
+      set: { providers: [{ provide: RecordingPlayerSession, useValue: player }] },
+    });
+  }
+  const fixture = render ? TestBed.createComponent(RecordingsManagerPage) : null;
+  const page = fixture?.componentInstance ?? TestBed.runInInjectionContext(() => new RecordingsManagerPage());
+  return { page, fixture, index, dialogs, nav, player, resume };
 }
 
 describe('RecordingsManagerPage', () => {
@@ -196,5 +210,72 @@ describe('RecordingsManagerPage', () => {
     expect(rig.page.currentUri()).toBe('content://tree/root/sub');
     expect(rig.page.currentPath()).toBe('sub');
     rig.page.ngOnDestroy();
+  });
+
+  it('draws the native screen: the hero, the two cards, then a card per folder and recording', async () => {
+    const rig = setUp('content://tree/root', true, true);
+    rig.index.folderPage.mockResolvedValue([
+      { uri: 'content://tree/root/a', name: 'Ήχος Α', type: 'FOLDER', relativePath: 'Ήχος Α' },
+      { uri: 'content://tree/root/b', name: 'β.flac', type: 'AUDIO', relativePath: 'β.flac' },
+    ]);
+    const root = rig.fixture!.nativeElement as HTMLElement;
+    const one = (id: string) => root.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+    const text = (element: Element | null | undefined) => element?.textContent?.replace(/\s+/g, ' ').trim();
+    await rig.fixture!.whenStable();
+    rig.page.currentUri.set('content://tree/root');
+    rig.page.rootName.set('Φάκελος');
+    await vi.waitFor(() => expect(rig.page.items().length).toBe(2));
+    await rig.fixture!.whenStable();
+
+    // The texts come in a file of their own, after the page.
+    await vi.waitFor(() => expect(text(one('lesson-title'))).toBe('Διαχείριση ηχογραφήσεων'));
+    await rig.fixture!.whenStable();
+    expect([...root.querySelectorAll('.lesson-card__title')].map(text)).toEqual(['Φάκελος αποθήκευσης', 'Αναζήτηση']);
+    expect(text(one('manager-breadcrumb'))).toBe('Φάκελος /');
+    expect((one('manager-up') as HTMLButtonElement).disabled).toBe(true);
+    expect([...root.querySelectorAll('[data-testid="manager-open"]')].map(text)).toEqual([
+      'Ήχος Α Φάκελος',
+      'β.flac Ηχογράφηση',
+    ]);
+    expect(root.querySelectorAll('.manager-badge--folder').length).toBe(1);
+
+    // A chip is chosen by itself, and the order's line says the one chosen.
+    one('manager-filter-AUDIO')!.click();
+    await rig.fixture!.whenStable();
+    const pressed = [...root.querySelectorAll('.lesson-chip[aria-pressed="true"]')].map(text);
+    expect(pressed).toEqual(['Μόνο ηχογραφήσεις']);
+    expect(text(one('manager-sort'))).toBe('Ταξινόμηση: Όνομα (A-Ω)');
+    rig.page.openSort(new Event('click'));
+    rig.page.setSort('CREATED');
+    await rig.fixture!.whenStable();
+    expect(rig.page.sortOpen()).toBe(false);
+    expect(text(one('manager-sort'))).toBe('Ταξινόμηση: Δημιουργία (νεότερα πρώτα)');
+
+    // A folder opened by its card: «Back» is on.
+    await vi.waitFor(() => expect(rig.page.items().length).toBe(2));
+    await rig.fixture!.whenStable();
+    root.querySelector<HTMLElement>('[data-testid="manager-open"]')!.click();
+    await rig.fixture!.whenStable();
+    expect((one('manager-up') as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('clears the search with its ✕, shown only with something typed, and reads the list again', async () => {
+    const rig = setUp('content://tree/root', true, true);
+    const root = rig.fixture!.nativeElement as HTMLElement;
+    const clear = () => root.querySelector<HTMLElement>('[data-testid="manager-search-clear"]');
+    await rig.fixture!.whenStable();
+    rig.page.currentUri.set('content://tree/root');
+    await rig.fixture!.whenStable();
+    expect(clear()).toBeNull();
+    rig.page.onSearch('ζζζ');
+    await rig.fixture!.whenStable();
+    const searches = () =>
+      (rig.index.folderPage.mock.calls as unknown as [{ search: string }][]).map(([it]) => it.search);
+    await vi.waitFor(() => expect(searches().at(-1)).toBe('ζζζ'), { timeout: SEARCH_DEBOUNCE_MS * 4 });
+    clear()!.click();
+    await rig.fixture!.whenStable();
+    expect(rig.page.search()).toBe('');
+    expect(clear()).toBeNull();
+    await vi.waitFor(() => expect(searches().at(-1)).toBe(''), { timeout: SEARCH_DEBOUNCE_MS * 4 });
   });
 });
