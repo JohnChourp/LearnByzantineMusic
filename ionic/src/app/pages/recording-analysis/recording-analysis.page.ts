@@ -1,22 +1,17 @@
 import { Component, type OnDestroy, type OnInit, computed, inject, input, signal } from '@angular/core';
 import {
   AlertController,
-  IonButton,
-  IonButtons,
   IonContent,
-  IonHeader,
   IonIcon,
   IonModal,
   IonProgressBar,
-  IonTitle,
-  IonToolbar,
+  IonRippleEffect,
   NavController,
 } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { addIcons } from 'ionicons';
-import { arrowBack, backspaceOutline } from 'ionicons/icons';
 
 import { pluralKey, pluralParams } from '../../i18n/transloco';
+import { LessonHeroComponent } from '../../lessons/lesson-hero.component';
 import { CHROAI, type ChroaName, chroaFits, fittingChroa } from '../../logic/modes/chroai';
 import { scaleOf } from '../../logic/modes/scales';
 import { IN_TUNE_MORIA } from '../../logic/music/intonation-profile';
@@ -45,6 +40,7 @@ import { ExerciseBook } from '../../logic/trainer/exercise-book';
 import { AnalysisSettingsStore } from '../../recordings/analysis/analysis-settings-store';
 import { PitchDiagramComponent } from '../../recordings/analysis/pitch-diagram';
 import { AnalysisAborted, RecordingAnalyzer } from '../../recordings/analysis/recording-analyzer';
+import { registerMaterialIcons } from '../../theme/material-icons';
 
 /** One chip of the comparison: its text and its colours. */
 export interface StepChip {
@@ -75,16 +71,13 @@ export function analysisClock(ms: number): string {
   templateUrl: 'recording-analysis.page.html',
   styleUrl: 'recording-analysis.page.scss',
   imports: [
-    IonHeader,
-    IonToolbar,
-    IonButtons,
-    IonButton,
     IonIcon,
-    IonTitle,
     IonContent,
     IonModal,
     IonProgressBar,
+    IonRippleEffect,
     TranslocoPipe,
+    LessonHeroComponent,
     PitchDiagramComponent,
   ],
 })
@@ -121,6 +114,9 @@ export class RecordingAnalysisPage implements OnInit, OnDestroy {
     return comparison === null ? [] : comparison.alignment.steps.map((step) => this.chip(comparison, step));
   });
 
+  /** The hero's back. */
+  readonly backAction = (): void => this.back();
+
   private contextKey = '';
   private run: AbortController | null = null;
   private destroyed = false;
@@ -131,7 +127,7 @@ export class RecordingAnalysisPage implements OnInit, OnDestroy {
   private loaded = false;
 
   constructor() {
-    addIcons({ arrowBack, backspaceOutline });
+    registerMaterialIcons();
   }
 
   async ngOnInit(): Promise<void> {
