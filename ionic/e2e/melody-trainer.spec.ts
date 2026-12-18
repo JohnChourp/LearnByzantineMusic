@@ -115,6 +115,25 @@ test('an icon button is drawn at its native size, and takes a press on all of it
   }
 });
 
+test('a press at the bottom edge of «Χωρίς χρόα» is its own, not of the χρόα under it', async ({ page }) => {
+  const melody =
+    '{"mode":"second","schemaVersion":1,"notes":[{"octave":0,"length":1,"phthong":"PA"}],"baseShift":0,"bpm":80}';
+  await seed(page, { trainer_last_melody: melody });
+  await page.goto('/melody-trainer');
+  const none = page.getByTestId('trainer-chroa-none');
+  const under = page.getByTestId('trainer-chroa-SPATHI');
+  await expect(none).toHaveAttribute('aria-pressed', 'true');
+  const [top, bottom] = [(await none.boundingBox())!, (await under.boundingBox())!];
+  // The two meet: the one is under the other, with the chips' 6 px between them.
+  expect(Math.round(bottom.y - top.y - top.height)).toBe(6);
+  await none.click({ position: { x: top.width / 2, y: top.height - 2 } });
+  await expect(none).toHaveAttribute('aria-pressed', 'true');
+  await expect(under).toHaveAttribute('aria-pressed', 'false');
+  // A press on the sign itself still picks its χρόα.
+  await under.click({ position: { x: 30, y: 24 } });
+  await expect(under).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('a control that is off draws no ripple when pressed, as natively', async ({ page }) => {
   await seed(page);
   await page.goto('/melody-trainer');
