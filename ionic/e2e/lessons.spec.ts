@@ -59,6 +59,8 @@ test('«Μαρτυρίες»: a column opens the modes of its sign, and closes a
   await expect(lesson.getByTestId('testimonies-row').locator('button')).toHaveCount(8);
 
   // Πα: Α΄ and Β΄.
+  // A long press on the sign is the button's, not the WebView's own on an image.
+  await expect(lesson.getByTestId('testimony-1').locator('img')).toHaveCSS('pointer-events', 'none');
   await lesson.getByTestId('testimony-1').click();
   await expect(lesson.getByTestId('testimony-1')).toHaveAttribute('aria-pressed', 'true');
   await expect(lesson.getByTestId('testimony-mode')).toHaveText([/Α’ Ήχος/, /Β’ Ήχος/]);

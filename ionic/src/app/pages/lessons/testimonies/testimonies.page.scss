@@ -50,6 +50,11 @@
   background: transparent;
   color: var(--lbm-text-primary);
   font-family: inherit;
+
+  // The button takes the press: Android's own long press on an image cancels it, and its ripple with it.
+  img {
+    pointer-events: none;
+  }
 }
 
 .tile {
