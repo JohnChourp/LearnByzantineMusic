@@ -146,3 +146,20 @@ test('a double tap on the search opens one menu', async ({ page }) => {
   await expect(page.locator('.pages-menu__row').first()).toBeVisible();
   await expect(page.locator('ion-modal')).toHaveCount(1);
 });
+
+// The native `TextView`s of the topic card keep Android's font padding: one line is 1.4 em tall, as measured on the
+// phone (ClickUp 1amndjntq9h); a plain 1.2 em line left the card about 8 dp lower.
+test('a theory page’s breadcrumb and title are as tall as the native TextViews', async ({ page }) => {
+  await page.addInitScript(
+    (prefix) => localStorage.setItem(`${prefix}app_language_onboarding_completed`, 'true'),
+    PREFIX,
+  );
+  await page.goto('/theory/scale');
+  for (const [selector, size] of [
+    ['.theory-topic__breadcrumb', 12],
+    ['.theory-topic__title', 28],
+  ] as const) {
+    const box = await page.locator(selector).boundingBox();
+    expect(box?.height).toBeCloseTo(size * 1.4, 0);
+  }
+});
