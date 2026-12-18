@@ -87,6 +87,8 @@ $lesson-ease: cubic-bezier(0.4, 0, 0.2, 1);
   margin-top: calc(6px - #{compose-trim(15, 20)});
   margin-bottom: calc(-1 * #{compose-trim(15, 20)});
   color: var(--lbm-text-secondary);
+  // A recording's name may have no spaces: it breaks inside the word, as Compose does.
+  overflow-wrap: anywhere;
 }
 
 .lesson-column {

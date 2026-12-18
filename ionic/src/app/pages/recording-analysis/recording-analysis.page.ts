@@ -1,13 +1,5 @@
 import { Component, type OnDestroy, type OnInit, computed, inject, input, signal } from '@angular/core';
-import {
-  AlertController,
-  IonContent,
-  IonIcon,
-  IonModal,
-  IonProgressBar,
-  IonRippleEffect,
-  NavController,
-} from '@ionic/angular';
+import { IonContent, IonIcon, IonModal, IonProgressBar, IonRippleEffect, NavController } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 
 import { pluralKey, pluralParams } from '../../i18n/transloco';
@@ -89,10 +81,17 @@ export class RecordingAnalysisPage implements OnInit, OnDestroy {
   readonly mode = input<string>();
   /** «Από τις ασκήσεις μου» open: a dialog with the list, or why there is none, as natively (`ExercisePickerDialog`). */
   readonly exercises = signal<ExercisePicker | null>(null);
+  /** The exercise waiting for a yes, in the same dialog: a melody already entered is replaced only after one. */
+  readonly replacing = signal<ExerciseChoice | null>(null);
+  /** Dismissing the question goes back to the list, as natively; dismissing the list closes the dialog. */
+  readonly mayDismiss = async (): Promise<boolean> => {
+    if (this.replacing() === null) return true;
+    this.replacing.set(null);
+    return false;
+  };
 
   private readonly analyzer = inject(RecordingAnalyzer);
   private readonly settings = inject(AnalysisSettingsStore);
-  private readonly alerts = inject(AlertController);
   private readonly transloco = inject(TranslocoService);
   private readonly nav = inject(NavController);
 
@@ -229,24 +228,16 @@ export class RecordingAnalysisPage implements OnInit, OnDestroy {
     this.exercises.set(exercisePicker(await this.settings.exercises().catch(() => ExerciseBook.EMPTY)));
   }
 
-  /** The dialog's choice; it closes first, so the «replace?» question is not under it. */
-  async useExercise(choice: ExerciseChoice): Promise<void> {
-    this.exercises.set(null);
-    if (await this.mayReplaceWith(choice)) this.updateExpected(choice.phthongs);
+  /** The list's choice: a melody already entered is replaced only after a yes, as «Άνοιγμα» asks in the Melody Trainer. */
+  chooseExercise(choice: ExerciseChoice): void {
+    if (this.state().expected.length === 0) this.useExercise(choice);
+    else this.replacing.set(choice);
   }
 
-  /** A melody already entered is replaced only after a yes, as «Άνοιγμα» asks first in the Melody Trainer. */
-  private async mayReplaceWith(choice: ExerciseChoice): Promise<boolean> {
-    if (this.state().expected.length === 0) return true;
-    const alert = await this.alerts.create({
-      message: this.text('analysis_exercise_replace', choice.phthongs.length, choice.name),
-      buttons: [
-        { text: this.text('melody_trainer_exercise_cancel'), role: 'cancel' },
-        { text: this.text('analysis_exercise_replace_confirm'), role: 'confirm' },
-      ],
-    });
-    await alert.present();
-    return (await alert.onDidDismiss()).role === 'confirm';
+  useExercise(choice: ExerciseChoice): void {
+    this.replacing.set(null);
+    this.exercises.set(null);
+    this.updateExpected(choice.phthongs);
   }
 
   private async analyze(): Promise<void> {
