@@ -135,5 +135,15 @@ describe('LanguageFlow', () => {
       await flow.confirm('en', false);
       expect(subscribeWithPriority).not.toHaveBeenCalled();
     });
+
+    it('confirms from the settings in the app’s own dialog, and on the first launch in the framework’s', async () => {
+      const { flow, alerts } = setUp();
+      await flow.confirm('en', false);
+      await flow.confirm('en', true);
+      expect(alerts.map((alert) => alert.cssClass)).toEqual([
+        'lbm-settings-language-confirmation',
+        'lbm-language-confirmation',
+      ]);
+    });
   });
 });
