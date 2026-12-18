@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, type OnDestroy, inject, signal } from '@angular/core';
-import { IonContent, IonIcon } from '@ionic/angular';
+import { IonContent, IonIcon, IonRippleEffect } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
 import { arrowForward, play, stop } from 'ionicons/icons';
@@ -54,7 +54,15 @@ interface Listening {
 @Component({
   selector: 'app-time',
   standalone: true,
-  imports: [NgTemplateOutlet, IonContent, IonIcon, TranslocoPipe, LessonHeroComponent, NeumeStackComponent],
+  imports: [
+    NgTemplateOutlet,
+    IonContent,
+    IonIcon,
+    IonRippleEffect,
+    TranslocoPipe,
+    LessonHeroComponent,
+    NeumeStackComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './time.page.html',
   styleUrl: './time.page.scss',

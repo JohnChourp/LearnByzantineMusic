@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { IonContent, IonIcon } from '@ionic/angular';
+import { IonContent, IonIcon, IonRippleEffect } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { LessonHeroComponent } from '../../../lessons/lesson-hero.component';
@@ -15,7 +15,7 @@ import { registerMaterialIcons } from '../../../theme/material-icons';
 @Component({
   selector: 'app-testimonies',
   standalone: true,
-  imports: [IonContent, IonIcon, TranslocoPipe, LessonHeroComponent],
+  imports: [IonContent, IonIcon, IonRippleEffect, TranslocoPipe, LessonHeroComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './testimonies.page.html',
   styleUrl: './testimonies.page.scss',

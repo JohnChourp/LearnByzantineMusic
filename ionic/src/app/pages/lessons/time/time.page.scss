@@ -100,6 +100,15 @@
   background: transparent;
   color: var(--lbm-brown);
 
+  // Material 3's `IconButton`: a 40 px round ripple in the middle of its 48 px.
+  ion-ripple-effect {
+    inset: 4px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    overflow: hidden;
+  }
+
   ion-icon {
     font-size: 24px;
   }

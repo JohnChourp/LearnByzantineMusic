@@ -21,12 +21,13 @@
         @for (item of row; track item.phthong; let i = $index, last = $last) {
         <button
           type="button"
-          class="column lesson-appear"
+          class="column lesson-appear ion-activatable"
           [style.--appear-delay.ms]="240 + i * 60"
           [attr.aria-pressed]="selected() === i"
           [attr.data-testid]="'testimony-' + i"
           (click)="toggle(i)"
         >
+          <ion-ripple-effect></ion-ripple-effect>
           <span class="lbm-title-medium">{{ item.phthong | transloco }}</span>
           <span class="tile" [class.tile--settle]="last">
             <img [src]="src(item)" [alt]="item.contentDescription | transloco" />
