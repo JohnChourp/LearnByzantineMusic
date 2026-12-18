@@ -88,6 +88,8 @@
                 | transloco
             }}
           </h2>
+          <!-- Ionic shows the reason while the field has `ion-invalid` and `ion-touched`, and makes both again from the
+               `ng-` ones whenever the field changes or loses the focus: without those it wiped them. -->
           <ion-input
             class="name-field"
             data-testid="trainer-dialog-name"
@@ -98,6 +100,8 @@
             [errorText]="error === null ? '' : (error.key | transloco: { args: error.args })"
             [class.ion-invalid]="shown.error !== null"
             [class.ion-touched]="shown.error !== null"
+            [class.ng-invalid]="shown.error !== null"
+            [class.ng-touched]="shown.error !== null"
             (ionInput)="draft.set($event.detail.value ?? '')"
           >
             <div slot="label" class="name-field__label">{{ 'melody_trainer_exercise_name_label' | transloco }}</div>

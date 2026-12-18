@@ -332,6 +332,46 @@ test('«Ψάλλε μαζί» loops the line until «Στάση», the guide fad
   await expect(page.getByTestId('trainer-play')).toBeEnabled();
 });
 
+// Ionic rewrites the field's `ion-invalid` when it changes or loses the focus, which hid the reason (ClickUp 1amndjntq9h).
+test('a refused exercise name says why, after typing too, when saving and when renaming', async ({ page }) => {
+  const melody = { schemaVersion: 1, bpm: 80, notes: [{ phthong: 'NI', octave: 0, length: 1 }] };
+  const exercises = ['Άσκηση', 'Άλλη'].map((name, i) => ({ name, savedAt: 1797400000000 - i, melody }));
+  await seed(page, {
+    trainer_last_melody: JSON.stringify(melody),
+    trainer_exercises: JSON.stringify({ schemaVersion: 1, exercises }),
+  });
+  await page.goto('/melody-trainer');
+  const name = page.getByTestId('trainer-dialog-name');
+  const field = name.locator('input');
+  const reason = name.locator('.error-text');
+  const confirm = page.getByTestId('trainer-dialog-confirm');
+
+  await page.getByTestId('trainer-save-as').click();
+  await confirm.click();
+  await expect(reason).toHaveText('Γράψε ένα όνομα.');
+  await field.click();
+  await page.keyboard.type('Άσκηση');
+  await confirm.click();
+  await expect(reason).toHaveText('Υπάρχει ήδη άσκηση με αυτό το όνομα.');
+  await expect(reason).toBeVisible();
+  await expect(field).toHaveAttribute('aria-invalid', 'true');
+  // It stays while another name is typed, as natively, and the next good name is saved.
+  await field.click();
+  await page.keyboard.type(' 2');
+  await expect(reason).toBeVisible();
+  await confirm.click();
+  await expect(name).toBeHidden();
+
+  // Opened again, the field starts clean.
+  await page.getByTestId('trainer-exercise-rename-1').click();
+  await expect(field).toHaveValue('Άσκηση');
+  await expect(reason).toBeHidden();
+  await field.fill('Άλλη');
+  await confirm.click();
+  await expect(reason).toHaveText('Υπάρχει ήδη άσκηση με αυτό το όνομα.');
+  await expect(reason).toBeVisible();
+});
+
 test('a syllable is typed in its dialog, shown on the line, kept with the melody, and taken off', async ({ page }) => {
   await seed(page);
   await page.goto('/melody-trainer');
