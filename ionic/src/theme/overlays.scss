@@ -104,6 +104,16 @@ ion-alert:is(.lbm-learning-data-dialog, .lbm-settings-language-confirmation) {
     line-height: calc(var(--lbm-sp-24, 1.5rem) * 32 / 24);
   }
 
+  // `LbmTypography.bodyMedium`, 15 sp on lines of 20, with the 0.5 sp between letters it takes from Material's
+  // `bodyLarge`. The dialog grows with its text up to the screen and only then scrolls it: without Ionic's 266 px
+  // limit on phones, which hid the end of the import's list.
+  .alert-message {
+    max-height: none;
+    font-size: var(--lbm-sp-15, 0.9375rem);
+    line-height: calc(var(--lbm-sp-15, 0.9375rem) * 20 / 15);
+    letter-spacing: 0.03125rem;
+  }
+
   .alert-button-group {
     gap: 8px;
     padding: 0 24px 24px;

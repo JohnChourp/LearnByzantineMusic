@@ -53,6 +53,8 @@ test('the theory search finds a page, opens it lit, stars it and follows its lin
   await openHome(page);
   await page.getByTestId('home-search').click();
   const search = page.getByTestId('pages-menu-search');
+  // The keyboard starts in small letters, as natively.
+  await expect(search).toHaveAttribute('autocapitalize', 'off');
   await expect(search).toBeFocused();
   // The cursor in the field and the keyboard down, as native, until the field itself is touched.
   await expect(search).toHaveAttribute('inputmode', 'none');

@@ -83,6 +83,52 @@ test('a file that is not one of ours is refused, and nothing changes', async ({ 
   expect(await page.evaluate((key) => localStorage.getItem(key), `${SETTINGS}app_font_step`)).toBe('80');
 });
 
+// Natively the dialog grows with its list (ClickUp 1amndjntq9h); Ionic's alert stops its message at 266 px on phones.
+test('a long list of changes shows whole, and scrolls only when the screen is too short for it', async ({ page }) => {
+  const day = (date: string) => ({ date, sessions: 1, minutes: 5 });
+  const file = {
+    schemaVersion: 1,
+    exportedAt: 1797500000000,
+    appVersion: '1.19.4',
+    stores: {
+      learn_byzantine_music_settings: {
+        app_font_step: { type: 'INT', value: 60 },
+        app_language_code: { type: 'STRING', value: 'el' },
+        app_theme_mode: { type: 'STRING', value: 'light' },
+        metronome_bpm: { type: 'INT', value: 90 },
+        learning_completed_step_ids: { type: 'STRING_SET', value: ['ascents', 'time'] },
+        global_base_shift_moria: { type: 'INT', value: 6 },
+      },
+      eight_modes_base_shift_prefs: {
+        selected_mode_key: { type: 'STRING', value: 'first' },
+        ison_in_background: { type: 'BOOLEAN', value: true },
+        mode_base_shift_moria_first: { type: 'INT', value: 4 },
+      },
+      learn_byzantine_music_practice: {
+        practice_log: { type: 'STRING', value: JSON.stringify({ schemaVersion: 1, days: [day('2026-12-17')] }) },
+      },
+      learn_byzantine_music_recordings: { recordings_output_format: { type: 'STRING', value: 'AAC' } },
+    },
+  };
+  await openSettings(page, { [`${SETTINGS}app_language_onboarding_completed`]: 'true' });
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByTestId('settings-learning-data-import').click();
+  await (
+    await chooser
+  ).setFiles({ name: 'data.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
+  const message = page.locator('ion-alert.lbm-learning-data-dialog .alert-message');
+  await expect(message).toContainText('• Μορφή ηχογράφησης');
+  const hidden = () => message.evaluate((element) => element.scrollHeight - element.clientHeight);
+  expect(await hidden()).toBe(0);
+
+  // On a short screen the text scrolls and the buttons stay in view.
+  await page.setViewportSize({ width: 412, height: 420 });
+  await expect.poll(hidden).toBeGreaterThan(0);
+  await expect(
+    page.locator('ion-alert.lbm-learning-data-dialog').getByRole('button', { name: 'Εισαγωγή' }),
+  ).toBeInViewport({ ratio: 1 });
+});
+
 test('«Μηδενισμός προόδου» asks, then starts the path over', async ({ page }) => {
   await openSettings(page, saved);
   await page.getByTestId('settings-learning-data-reset').click();
