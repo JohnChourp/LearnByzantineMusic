@@ -72,6 +72,7 @@
         data-testid="manager-search"
         fill="outline"
         labelPlacement="floating"
+        enterkeyhint="done"
         [value]="search()"
         (ionInput)="onSearch($event.detail.value)"
       >
@@ -136,7 +137,7 @@
             <button
               type="button"
               role="option"
-              class="lbm-body-large sort-menu__item ion-activatable"
+              class="lbm-label-large sort-menu__item ion-activatable"
               [attr.aria-selected]="option.value === sort()"
               [attr.data-testid]="'manager-sort-' + option.value"
               (click)="setSort(option.value)"

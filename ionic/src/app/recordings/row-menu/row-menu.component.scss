@@ -27,6 +27,7 @@
   background: none;
   color: var(--lbm-text-primary);
   font-family: inherit;
+  letter-spacing: 0.03125rem; // `labelLarge` over `bodyLarge`, whose 0.5 sp stays.
   text-align: start;
 
   ion-icon {
