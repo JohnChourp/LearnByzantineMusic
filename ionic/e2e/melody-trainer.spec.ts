@@ -115,7 +115,7 @@ test('an icon button is drawn at its native size, and takes a press on all of it
   }
 });
 
-test('a press at the bottom edge of «Χωρίς χρόα» is its own, not of the χρόα under it', async ({ page }) => {
+test('a press at the bottom edge of «Καμία» is its own, not of the χρόα under it', async ({ page }) => {
   const melody =
     '{"mode":"second","schemaVersion":1,"notes":[{"octave":0,"length":1,"phthong":"PA"}],"baseShift":0,"bpm":80}';
   await seed(page, { trainer_last_melody: melody });
