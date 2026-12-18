@@ -1,5 +1,5 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { AlertController, NavController } from '@ionic/angular';
+import { NavController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 
 import { provideAppTransloco } from '../../i18n/transloco';
@@ -36,7 +36,6 @@ function setUp(options: { stored?: Record<string, string>; track?: () => Promise
     providers: [
       { provide: AnalysisSettingsStore, useValue: settings },
       { provide: RecordingAnalyzer, useValue: analyzer },
-      { provide: AlertController, useValue: { create: vi.fn() } },
       { provide: NavController, useValue: { back } },
       options.render
         ? provideAppTransloco()
@@ -300,8 +299,31 @@ describe('RecordingAnalysisPage', () => {
     expect(settings.exercises).toHaveBeenCalled();
     expect(page.exercises()).toEqual({ choices: [], newerFormat: false });
 
-    await page.useExercise({ name: 'Άσκηση', phthongs: ['PA', 'VOU'] as never });
+    page.chooseExercise({ name: 'Άσκηση', phthongs: ['PA', 'VOU'] as never });
     expect(page.exercises()).toBeNull();
     expect(page.state().expected).toEqual(['PA', 'VOU']);
+  });
+
+  it('asks in the same dialog before it replaces a melody, and «no» goes back to the list, as natively', async () => {
+    const { page, fixture } = setUp();
+    await settled(fixture, page);
+    page.addExpected('GA');
+    await page.openExercises();
+    const choice = { name: 'Άσκηση', phthongs: ['PA', 'VOU'] as never };
+
+    page.chooseExercise(choice);
+    expect(page.replacing()).toEqual(choice);
+    expect(page.state().expected).toEqual(['GA']);
+    // Back, or a press outside: the question goes, the list stays.
+    expect(await page.mayDismiss()).toBe(false);
+    expect(page.replacing()).toBeNull();
+    expect(page.exercises()).not.toBeNull();
+    expect(await page.mayDismiss()).toBe(true);
+
+    page.chooseExercise(choice);
+    page.useExercise(choice);
+    expect(page.state().expected).toEqual(['PA', 'VOU']);
+    expect(page.exercises()).toBeNull();
+    expect(await page.mayDismiss()).toBe(true);
   });
 });

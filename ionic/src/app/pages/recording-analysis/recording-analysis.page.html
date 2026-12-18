@@ -229,12 +229,39 @@
 
   <ion-modal
     class="lbm-m3-dialog"
-    [attr.aria-label]="'melody_trainer_exercises_title' | transloco"
+    [attr.aria-label]="(replacing() === null ? 'melody_trainer_exercises_title' : 'analysis_exercise_replace_confirm') | transloco"
     [isOpen]="exercises() !== null"
+    [canDismiss]="mayDismiss"
     (didDismiss)="exercises.set(null)"
   >
     <ng-template>
-      @if (exercises(); as picker) {
+      @if (replacing(); as choice) {
+      <div class="exercise-dialog" data-testid="analysis-replace-dialog">
+        <p class="lbm-body-medium exercise-dialog__text">
+          {{ text('analysis_exercise_replace', choice.phthongs.length, choice.name) }}
+        </p>
+        <div class="exercise-dialog__actions">
+          <button
+            type="button"
+            class="lbm-label-large analysis-button ion-activatable"
+            data-testid="analysis-replace-cancel"
+            (click)="replacing.set(null)"
+          >
+            <ion-ripple-effect></ion-ripple-effect>
+            {{ 'melody_trainer_exercise_cancel' | transloco }}
+          </button>
+          <button
+            type="button"
+            class="lbm-label-large analysis-button ion-activatable"
+            data-testid="analysis-replace-confirm"
+            (click)="useExercise(choice)"
+          >
+            <ion-ripple-effect></ion-ripple-effect>
+            {{ 'analysis_exercise_replace_confirm' | transloco }}
+          </button>
+        </div>
+      </div>
+      } @else if (exercises(); as picker) {
       <div class="exercise-dialog" data-testid="analysis-exercise-dialog">
         <h2 class="lbm-headline-small exercise-dialog__title">{{ 'melody_trainer_exercises_title' | transloco }}</h2>
         @if (picker.newerFormat) {
@@ -249,7 +276,7 @@
               type="button"
               class="exercise-dialog__choice"
               data-testid="analysis-exercise-choice"
-              (click)="useExercise(choice)"
+              (click)="chooseExercise(choice)"
             >
               <span class="lbm-body-large exercise-dialog__name">{{ choice.name }}</span>
               <span class="lbm-body-small exercise-dialog__count">
@@ -261,7 +288,13 @@
         </ul>
         }
         <div class="exercise-dialog__actions">
-          <button type="button" class="lbm-label-large exercise-dialog__cancel" (click)="exercises.set(null)">
+          <button
+            type="button"
+            class="lbm-label-large analysis-button ion-activatable"
+            data-testid="analysis-exercises-close"
+            (click)="exercises.set(null)"
+          >
+            <ion-ripple-effect></ion-ripple-effect>
             {{ 'melody_trainer_exercise_cancel' | transloco }}
           </button>
         </div>
