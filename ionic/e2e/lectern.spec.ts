@@ -402,6 +402,23 @@ test('the night tint darkens the page and the bar, and is gone with the reader',
   expect(await ground()).toBe(light);
 });
 
+test('without the bars the page is in the middle of the room under the status bar, as natively', async ({ page }) => {
+  await start(page, { library: [entry('Α')], pages: 5 });
+  await page.addStyleTag({ content: 'html { --ion-safe-area-top: 42px !important; }' });
+  await page.getByTestId('lectern-row').click();
+  const sheet = page.getByTestId('reader-page');
+  await expect(sheet).toBeVisible();
+  await tap(page, 0.5);
+  await expect(page.getByTestId('reader-title')).toHaveCount(0);
+  const height = page.viewportSize()!.height;
+  await expect
+    .poll(async () => {
+      const box = (await sheet.boundingBox())!;
+      return Math.abs(box.y + box.height / 2 - (42 + height) / 2);
+    })
+    .toBeLessThan(1);
+});
+
 test('two quick presses on back leave the reader only', async ({ page }) => {
   await start(page, { library: [entry('Α')] }, '/');
   await page.getByTestId('home-tile-lectern').click();

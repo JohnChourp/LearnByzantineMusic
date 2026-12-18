@@ -74,6 +74,7 @@ interface Wanted {
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './lectern-reader.page.html',
   styleUrl: './lectern-reader.page.scss',
+  host: { '[class.bare]': '!barVisible()' },
 })
 export class LecternReaderPage implements OnInit, AfterViewInit, OnDestroy {
   readonly uri = input<string>();

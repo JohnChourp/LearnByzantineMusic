@@ -87,9 +87,10 @@
   white-space: nowrap;
 }
 
-// Without the bars the page starts under the status bar, and ends over the system's own.
-.reader--bare {
-  margin-top: var(--ion-safe-area-top, 0px);
+// Without the bars the page starts under the status bar, and ends over the system's own. The room above is the host's:
+// Ionic holds `ion-content`'s own margin and padding at 0.
+:host(.bare) {
+  padding-top: var(--ion-safe-area-top, 0px);
 
   .paper {
     padding-bottom: var(--ion-safe-area-bottom, 0px);
