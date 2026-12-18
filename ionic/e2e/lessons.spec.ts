@@ -61,6 +61,10 @@ test('«Μαρτυρίες»: a column opens the modes of its sign, and closes a
   // Πα: Α΄ and Β΄.
   // A long press on the sign is the button's, not the WebView's own on an image.
   await expect(lesson.getByTestId('testimony-1').locator('img')).toHaveCSS('pointer-events', 'none');
+  // The last tile's settle leaves nothing behind that would keep it above its column's ripple.
+  await expect
+    .poll(() => lesson.locator('.tile--settle').evaluate((tile) => tile.getAnimations().length), { timeout: 5000 })
+    .toBe(0);
   await lesson.getByTestId('testimony-1').click();
   await expect(lesson.getByTestId('testimony-1')).toHaveAttribute('aria-pressed', 'true');
   await expect(lesson.getByTestId('testimony-mode')).toHaveText([/Α’ Ήχος/, /Β’ Ήχος/]);
