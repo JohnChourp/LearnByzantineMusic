@@ -503,10 +503,11 @@ export class RecordingsPage implements OnInit, OnDestroy {
       cssClass: FRAMEWORK_DIALOG,
       header: this.transloco.translate('recordings_exit_recording_title'),
       message: this.transloco.translate('recordings_exit_recording_message'),
+      // Three do not fit side by side: one under the other, the native dialog has its positive one first.
       buttons: [
-        { text: this.transloco.translate('recordings_change_folder_cancel'), role: 'cancel' },
-        { text: this.transloco.translate('recordings_exit_discard'), role: 'destructive' },
         { text: this.transloco.translate('recordings_exit_stop_save'), role: 'save' },
+        { text: this.transloco.translate('recordings_exit_discard'), role: 'destructive' },
+        { text: this.transloco.translate('recordings_change_folder_cancel'), role: 'cancel' },
       ],
     });
     await alert.present();
