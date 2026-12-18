@@ -110,6 +110,18 @@ ion-content {
   margin-top: 12px;
 }
 
+// The brown buttons' text: white, and the page's ground on the dark palettes, as the native `onPrimary` that
+// `WeeklyToneCard`, `DailyPracticeCard` and `LearningPathCard` leave to the theme (ClickUp 1amndjntq9h: white on the
+// light gold of the dark themes was hard to read).
+:host {
+  --home-on-brown: #fff;
+}
+
+:host-context(.lbm-theme-dark),
+:host-context(.lbm-theme-high-contrast) {
+  --home-on-brown: var(--lbm-page-bg);
+}
+
 // Material's filled and outlined buttons: a 40 px pill drawn inside a 4 px clear border above and below, so the
 // button itself is 48 px to touch.
 .home-button {
@@ -122,7 +134,7 @@ ion-content {
   border-width: 4px 0;
   border-radius: 24px;
   background: var(--lbm-brown) padding-box;
-  color: #fff;
+  color: var(--home-on-brown);
   font: inherit;
   font-size: var(--lbm-sp-14, 0.875rem);
   font-weight: 500;

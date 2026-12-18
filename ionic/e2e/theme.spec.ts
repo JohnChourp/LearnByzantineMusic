@@ -287,3 +287,27 @@ for (const [mode, palette, framework, xml] of [
     await expect(home.locator('.home-hero__title')).toHaveCSS('color', rgbOf(palette.textPrimary));
   });
 }
+
+// The home's brown buttons take the native `onPrimary`: white on the light palette, the page's ground on the dark ones,
+// where the brown is a light gold (ClickUp 1amndjntq9h: on the phone the white text could hardly be read there).
+for (const [mode, onBrown] of [
+  ['light', '#FFFFFF'],
+  ['dark', palettes.dark.pageBg],
+  ['high_contrast', palettes.highContrast.pageBg],
+] as const) {
+  test(`in the ${mode} theme the home's brown buttons write in the native onPrimary`, async ({ page }) => {
+    await page.addInitScript(
+      ([prefix, saved]) => {
+        localStorage.setItem(`${prefix}app_language_onboarding_completed`, 'true');
+        localStorage.setItem(`${prefix}app_theme_mode`, saved);
+      },
+      [PREFIX, mode],
+    );
+    await page.goto('/');
+    const buttons = page.locator('.home-button:not(.home-button--outlined)');
+    await expect(buttons.first()).toBeVisible();
+    for (const button of await buttons.all()) {
+      await expect(button).toHaveCSS('color', rgbOf(onBrown));
+    }
+  });
+}
