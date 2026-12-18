@@ -99,11 +99,12 @@
         @for (option of filters; track option.value) {
         <button
           type="button"
-          class="lbm-label-large lesson-chip"
+          class="lbm-title-medium lesson-chip ion-activatable"
           [attr.data-testid]="'manager-filter-' + option.value"
           [attr.aria-pressed]="option.value === filter()"
           (click)="setFilter(option.value)"
         >
+          <ion-ripple-effect></ion-ripple-effect>
           {{ option.key | transloco }}
         </button>
         }

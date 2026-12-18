@@ -3,7 +3,10 @@
   display: inline-flex;
 }
 
+// `IconButton`: 48 × 48 px to touch, its 40 px ground in the middle.
 .row-menu__button {
+  height: 40px;
+  margin: 4px 0;
   --color: var(--lbm-text-secondary);
 }
 

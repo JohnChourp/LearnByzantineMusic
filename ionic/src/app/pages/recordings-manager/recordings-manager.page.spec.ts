@@ -227,7 +227,9 @@ describe('RecordingsManagerPage', () => {
     await vi.waitFor(() => expect(rig.page.items().length).toBe(2));
     await rig.fixture!.whenStable();
 
-    expect(text(one('lesson-title'))).toBe('Διαχείριση ηχογραφήσεων');
+    // The texts come in a file of their own, after the page.
+    await vi.waitFor(() => expect(text(one('lesson-title'))).toBe('Διαχείριση ηχογραφήσεων'));
+    await rig.fixture!.whenStable();
     expect([...root.querySelectorAll('.lesson-card__title')].map(text)).toEqual(['Φάκελος αποθήκευσης', 'Αναζήτηση']);
     expect(text(one('manager-breadcrumb'))).toBe('Φάκελος /');
     expect((one('manager-up') as HTMLButtonElement).disabled).toBe(true);
