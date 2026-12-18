@@ -281,6 +281,8 @@ $lesson-ease: cubic-bezier(0.4, 0, 0.2, 1);
   height: 1em;
   font-family: 'Noto Sans Byzantine Music', sans-serif;
   line-height: 1;
+  // Its box, moved by [--chroa-ink], reaches out of its button: a press there is the neighbour's.
+  pointer-events: none;
 
   &[data-chroa='ZYGOS'],
   &[data-chroa='KLITON'] {
