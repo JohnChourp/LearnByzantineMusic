@@ -1,6 +1,8 @@
 // One hymn of the Anastasimatarion (`HymnScreen.kt`), 1 dp as 1 CSS px. The page, its hero and its cards are the lesson
 // pages' (`src/theme/lesson-parts.scss`).
 
+@use '../../../theme/type-scale';
+
 // The native list: the hero, then 14 dp between items, 28 dp at the end, the cards 16 dp in.
 .column {
   display: flex;
@@ -86,6 +88,7 @@
 }
 
 .recording__name {
+  @include type-scale.accent-room;
   overflow: hidden;
   color: var(--lbm-text-primary);
   text-overflow: ellipsis;

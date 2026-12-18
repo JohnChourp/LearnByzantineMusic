@@ -1,6 +1,8 @@
 // «Ψηφιακό αναλόγιο» (`LecternLibraryScreen.kt`), 1 dp as 1 CSS px. The page, its hero and its cards are the lesson
 // pages' (`src/theme/lesson-parts.scss`).
 
+@use '../../../theme/type-scale';
+
 // The brown's text: white, and the page's ground on the dark palettes, as the native `onPrimary`.
 :host {
   --lectern-on-brown: #fff;
@@ -67,6 +69,7 @@
 }
 
 .row__title {
+  @include type-scale.accent-room;
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;

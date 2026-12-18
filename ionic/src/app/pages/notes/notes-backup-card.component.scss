@@ -1,4 +1,6 @@
 // «Φάκελος backup & sync» (`BackupSyncCard` in `NotesScreen.kt`), 1 dp as 1 CSS px.
+@use '../../../theme/type-scale';
+
 :host {
   display: block;
 }
@@ -19,6 +21,7 @@
 }
 
 .folder__name {
+  @include type-scale.accent-room;
   flex: 1;
   min-width: 0;
   overflow: hidden;

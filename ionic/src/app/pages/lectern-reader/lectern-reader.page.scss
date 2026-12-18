@@ -1,5 +1,7 @@
 // The lectern's reader (`LecternReaderScreen.kt`), 1 dp as 1 CSS px.
 
+@use '../../../theme/type-scale';
+
 // The brown's text: white, and the page's ground on the dark palettes, as the native `onPrimary`.
 :host {
   --lectern-on-brown: #fff;
@@ -53,6 +55,7 @@
   flex: 1;
   min-width: 0;
   margin: 0;
+  @include type-scale.accent-room;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
