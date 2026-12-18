@@ -246,11 +246,12 @@
         @for (option of formats; track option.name) {
         <button
           type="button"
-          class="lbm-label-large lesson-chip"
+          class="lbm-title-medium lesson-chip ion-activatable"
           [attr.data-testid]="'recordings-format-' + option.name"
           [attr.aria-pressed]="option.name === format()"
           (click)="chooseFormat(option.name)"
         >
+          <ion-ripple-effect></ion-ripple-effect>
           {{ option.labelKey | transloco }}
         </button>
         }

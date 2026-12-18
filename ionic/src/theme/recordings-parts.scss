@@ -5,6 +5,11 @@
 @use 'type-scale';
 
 .recordings-page {
+  // The native list: 14 dp between the hero and the cards too.
+  .lesson-column {
+    padding-top: 14px;
+  }
+
   // The folder's row (`FolderSection`): on `surfaceVariant`, the brown folder, the name on one line, the access dot.
   .recordings-folder {
     display: flex;
@@ -53,7 +58,7 @@
   }
 
   // The card's buttons (`IconLabelButton`, `Button`, `OutlinedButton`): full width, a pill, the 18 px icon 8 px before
-  // the semibold label on one line.
+  // the semibold label on one line, with the 0.5 sp letter spacing that `labelLarge` leaves from `bodyLarge`.
   .rec-button {
     position: relative;
     display: flex;
@@ -69,6 +74,7 @@
     border-radius: 25px;
     font-family: inherit;
     font-weight: 600;
+    letter-spacing: 0.03125rem;
 
     ion-icon {
       flex: none;
@@ -101,26 +107,27 @@
     color: var(--lbm-accent-gold-content);
   }
 
+  // Material 3's `OutlinedButton`: its own `outlineVariant`, 10 % of it when disabled.
   .rec-button--outlined {
     background: none;
-    box-shadow: inset 0 0 0 1px var(--lbm-outline);
+    box-shadow: inset 0 0 0 1px var(--lbm-m3-outline-variant);
     color: var(--lbm-brown);
 
     &:disabled {
       background: none;
-      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lbm-text-primary) 12%, transparent);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lbm-m3-outline-variant) 10%, transparent);
     }
   }
 
   .rec-button--danger {
     height: 48px;
     background: none;
-    box-shadow: inset 0 0 0 1px var(--lbm-outline);
+    box-shadow: inset 0 0 0 1px var(--lbm-m3-outline-variant);
     color: var(--lbm-accent-crimson-content);
 
     &:disabled {
       background: none;
-      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lbm-text-primary) 12%, transparent);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lbm-m3-outline-variant) 10%, transparent);
     }
   }
 
@@ -156,7 +163,6 @@
     align-items: center;
     justify-content: center;
     gap: 12px;
-    min-height: 32px;
   }
 
   .recordings-state__icon {
@@ -194,7 +200,9 @@
     color: var(--lbm-brown);
   }
 
+  // This and the line under it are `LbmTypography` texts, which Compose trims (`--lbm-trim`).
   .recordings-elapsed {
+    margin-block: calc(-1 * var(--lbm-trim));
     color: var(--lbm-text-secondary);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
@@ -205,7 +213,7 @@
   }
 
   .recordings-status {
-    margin-top: 8px;
+    margin-block: calc(8px - var(--lbm-trim)) calc(-1 * var(--lbm-trim));
     color: var(--lbm-text-secondary);
 
     &--error {

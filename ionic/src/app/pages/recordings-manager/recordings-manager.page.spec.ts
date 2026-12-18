@@ -2,6 +2,8 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActionSheetController, NavController, Platform } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { Subject } from 'rxjs';
 
 import { provideAppTransloco } from '../../i18n/transloco';
@@ -11,7 +13,7 @@ import { AppRecordingsIndex } from '../../recordings/app-recordings-index';
 import { RecordingPlayerSession } from '../../recordings/player-session';
 import { RecordingDialogs } from '../../recordings/recording-dialogs';
 
-import { MANAGER_MENU, RecordingsManagerPage, SEARCH_DEBOUNCE_MS } from './recordings-manager.page';
+import { MANAGER_MENU, MANAGER_PAGE_SIZE, RecordingsManagerPage, SEARCH_DEBOUNCE_MS } from './recordings-manager.page';
 
 /** The page's opening against a stand-in folder: stored or not, usable or not; drawn with its texts on [render]. */
 function setUp(folderUri: string | null, usable: boolean, render = false) {
@@ -277,5 +279,30 @@ describe('RecordingsManagerPage', () => {
     expect(rig.page.search()).toBe('');
     expect(clear()).toBeNull();
     await vi.waitFor(() => expect(searches().at(-1)).toBe(''), { timeout: SEARCH_DEBOUNCE_MS * 4 });
+  });
+
+  it('adds the next page after a full one, until one comes short', async () => {
+    const rig = setUp('content://tree/root', true);
+    const rows = (from: number, count: number) =>
+      Array.from({ length: count }, (_, i) => ({ uri: `u${from + i}`, name: `${from + i}`, type: 'AUDIO' }));
+    rig.index.folderPage.mockImplementation((async ({ offset }: { offset: number }) =>
+      rows(offset, offset === 0 ? MANAGER_PAGE_SIZE : 15)) as never);
+    await rig.page.ngOnInit();
+    rig.page.currentUri.set('content://tree/root');
+    TestBed.tick();
+    await vi.waitFor(() => expect(rig.page.items().length).toBe(MANAGER_PAGE_SIZE));
+    expect(rig.page.hasMore()).toBe(true);
+    const complete = vi.fn(async () => undefined);
+    await rig.page.loadMore({ target: { complete } } as never);
+    expect(rig.page.items().length).toBe(MANAGER_PAGE_SIZE + 15);
+    expect(rig.page.hasMore()).toBe(false);
+    expect(complete).toHaveBeenCalled();
+    rig.page.ngOnDestroy();
+  });
+
+  it('gives the infinite scroll a height: with none, Ionic never asks for the next page', () => {
+    const styles = readFileSync(resolve('src/app/pages/recordings-manager/recordings-manager.page.scss'), 'utf8');
+    const height = /ion-infinite-scroll-content \{\s*min-height: (\d+)px;/.exec(styles)?.[1];
+    expect(Number(height)).toBeGreaterThan(0);
   });
 });
