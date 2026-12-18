@@ -50,6 +50,11 @@
   background: transparent;
   color: var(--lbm-text-primary);
   font-family: inherit;
+
+  // The button takes the press: Android's own long press on an image cancels it, and its ripple with it.
+  img {
+    pointer-events: none;
+  }
 }
 
 .tile {
@@ -79,9 +84,10 @@
   background: var(--lbm-primary-container);
 }
 
-// One quiet settle of the Νη that closes the octave, once the row has dealt out.
+// One quiet settle of the Νη that closes the octave, once the row has dealt out. Not `both`: an animation still held
+// after its end keeps the tile above the column's ripple.
 .tile--settle {
-  animation: settle 420ms cubic-bezier(0.4, 0, 0.2, 1) 760ms both;
+  animation: settle 420ms cubic-bezier(0.4, 0, 0.2, 1) 760ms backwards;
 }
 
 @keyframes settle {

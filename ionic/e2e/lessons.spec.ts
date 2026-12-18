@@ -59,6 +59,12 @@ test('«Μαρτυρίες»: a column opens the modes of its sign, and closes a
   await expect(lesson.getByTestId('testimonies-row').locator('button')).toHaveCount(8);
 
   // Πα: Α΄ and Β΄.
+  // A long press on the sign is the button's, not the WebView's own on an image.
+  await expect(lesson.getByTestId('testimony-1').locator('img')).toHaveCSS('pointer-events', 'none');
+  // The last tile's settle leaves nothing behind that would keep it above its column's ripple.
+  await expect
+    .poll(() => lesson.locator('.tile--settle').evaluate((tile) => tile.getAnimations().length), { timeout: 5000 })
+    .toBe(0);
   await lesson.getByTestId('testimony-1').click();
   await expect(lesson.getByTestId('testimony-1')).toHaveAttribute('aria-pressed', 'true');
   await expect(lesson.getByTestId('testimony-mode')).toHaveText([/Α’ Ήχος/, /Β’ Ήχος/]);
@@ -286,3 +292,29 @@ test('the lesson controls are a finger wide', async ({ page }) => {
     }
   }
 });
+
+// The short shade of a pressed control, as natively (ClickUp 1amndjntq9h).
+for (const [path, ids] of [
+  ['testimonies', ['testimony-1']],
+  ['time', ['time-row-listen', 'time-listen', 'time-listen-slow']],
+] as const) {
+  test(`the pressed controls of /lessons/${path} show a ripple`, async ({ page }) => {
+    await seed(page);
+    await page.goto(`/lessons/${path}`);
+    for (const id of ids) {
+      const button = page.locator(`app-${path}`).getByTestId(id).first();
+      await button.scrollIntoViewIfNeeded();
+      const box = (await button.boundingBox())!;
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.down();
+      await expect
+        .poll(() =>
+          button
+            .locator('ion-ripple-effect')
+            .evaluate((element) => element.shadowRoot!.querySelectorAll('.ripple-effect').length),
+        )
+        .toBe(1);
+      await page.mouse.up();
+    }
+  });
+}

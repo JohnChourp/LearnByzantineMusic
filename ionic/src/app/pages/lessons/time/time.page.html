@@ -74,20 +74,22 @@
       <div class="listen">
         <button
           type="button"
-          class="lbm-label-large listen__button"
+          class="lbm-label-large listen__button ion-activatable"
           data-testid="time-listen"
           [attr.aria-pressed]="now !== null"
           (click)="toggleEquation(eq)"
         >
+          <ion-ripple-effect></ion-ripple-effect>
           <ion-icon [name]="now ? 'stop' : 'play'" aria-hidden="true"></ion-icon>
           {{ (now ? 'time_listen_stop' : 'time_listen') | transloco }}
         </button>
         <button
           type="button"
-          class="lbm-label-large listen__button listen__button--slow"
+          class="lbm-label-large listen__button listen__button--slow ion-activatable"
           data-testid="time-listen-slow"
           (click)="slow(eq)"
         >
+          <ion-ripple-effect></ion-ripple-effect>
           {{ 'time_listen_slow' | transloco }}
         </button>
         <span class="listen__spacer"></span>
@@ -119,11 +121,12 @@
     </span>
     <button
       type="button"
-      class="icon-button"
+      class="icon-button ion-activatable"
       data-testid="time-row-listen"
       [attr.aria-label]="now ? ('time_listen_stop' | transloco) : ('time_listen_cd' | transloco: { args: [meaning] })"
       (click)="toggleRow(row)"
     >
+      <ion-ripple-effect></ion-ripple-effect>
       <ion-icon [name]="now ? 'stop' : 'play'" aria-hidden="true"></ion-icon>
     </button>
   </div>
