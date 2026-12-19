@@ -76,6 +76,7 @@ import androidx.compose.material3.RadioButton
 import com.johnchourp.learnbyzantinemusic.ui.theme.AppThemeMode
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material3.OutlinedButton
@@ -162,6 +163,7 @@ fun SettingsScreen(
     onVoiceListen: (Boolean) -> Unit = {},
     onApplyGlobalShift: (Int) -> Unit = {},
     onCloseVoiceTest: () -> Unit = {},
+    onOpenPrivacyPolicy: () -> Unit = {},
 ) {
     val scroll = rememberScrollState()
     Column(
@@ -214,6 +216,9 @@ fun SettingsScreen(
                     onImport = onImportLearningData,
                     onResetProgress = onResetProgress,
                 )
+            }
+            StaggeredAppear(delayMillis = 260) {
+                PrivacyCard(onOpen = onOpenPrivacyPolicy)
             }
             Spacer(Modifier.height(8.dp))
         }
@@ -297,6 +302,25 @@ private fun LearningDataCard(
             onClick = onResetProgress,
             modifier = Modifier.fillMaxWidth(),
             contentColor = AccentCrimsonContent,
+        )
+    }
+}
+
+/** «Πολιτική απορρήτου» (ClickUp `1amndjnwev8`): the host opens the page in the browser; the app has no internet. */
+@Composable
+private fun PrivacyCard(onOpen: () -> Unit) {
+    LessonCard(title = stringResource(R.string.settings_privacy_label)) {
+        Text(
+            text = stringResource(R.string.settings_privacy_hint),
+            style = MaterialTheme.typography.bodyMedium,
+            color = LbmTextSecondary,
+        )
+        Spacer(Modifier.height(12.dp))
+        LearningDataButton(
+            icon = Icons.AutoMirrored.Filled.OpenInNew,
+            label = stringResource(R.string.settings_privacy_open),
+            onClick = onOpen,
+            modifier = Modifier.fillMaxWidth(),
         )
     }
 }

@@ -13,6 +13,7 @@ import com.johnchourp.learnbyzantinemusic.app.lectern.LecternWindowPlugin;
 import com.johnchourp.learnbyzantinemusic.app.notes.NotesBackupPlugin;
 import com.johnchourp.learnbyzantinemusic.app.player.RecordingPlayerPlugin;
 import com.johnchourp.learnbyzantinemusic.app.recorder.RecorderPlugin;
+import com.johnchourp.learnbyzantinemusic.app.settings.ExternalPagePlugin;
 import com.johnchourp.learnbyzantinemusic.app.settings.LearningDataFilesPlugin;
 
 public class MainActivity extends BridgeActivity {
@@ -35,6 +36,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(LecternPdfPlugin.class);
         registerPlugin(LecternWindowPlugin.class);
         registerPlugin(LearningDataFilesPlugin.class);
+        registerPlugin(ExternalPagePlugin.class);
         keepNavigationBarIconsFree();
         super.onCreate(savedInstanceState);
         // The size of the letters is the app's own setting (AppFontScale), which replaces the device's font size
