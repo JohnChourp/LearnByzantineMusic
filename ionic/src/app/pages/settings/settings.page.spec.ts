@@ -1,6 +1,8 @@
 import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { NavController } from '@ionic/angular';
+import { By } from '@angular/platform-browser';
+import { Capacitor } from '@capacitor/core';
+import { NavController, ToastController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 
@@ -14,6 +16,7 @@ import { AppFontScale, FONT_STEP_KEY } from '../../settings/app-font-scale';
 import { AppLanguage, type KeyValueStore, LANGUAGE_CODE_KEY } from '../../settings/app-language';
 import { AppTheme, THEME_MODE_KEY } from '../../settings/app-theme';
 
+import { PrivacyCardComponent } from './privacy-card.component';
 import { SettingsPage } from './settings.page';
 
 /** [read] holds every read until it settles: a slow first read of Preferences. */
@@ -288,5 +291,40 @@ describe('SettingsPage (native SettingsActivity, SettingsScreen)', () => {
     expect(link?.getAttribute('href')).toBe('https://github.com/JohnChourp/LearnByzantineMusic/blob/master/PRIVACY.md');
     expect(link?.getAttribute('target')).toBe('_blank');
     expect(link?.textContent).toContain('Διάβασε την πολιτική');
+  });
+
+  it('on Android opens the policy itself, and says so only when there is no browser', async () => {
+    await open();
+    vi.spyOn(Capacitor, 'getPlatform').mockReturnValue('android');
+    const present = vi.fn(() => Promise.resolve());
+    const create = vi
+      .spyOn(TestBed.inject(ToastController), 'create')
+      .mockResolvedValue({ present } as unknown as HTMLIonToastElement);
+    const native = vi.fn(() => Promise.resolve({ opened: true }));
+    const card = fixture.debugElement.query(By.directive(PrivacyCardComponent));
+    (card.componentInstance as PrivacyCardComponent).usePage({ open: native });
+    const tap = async (): Promise<boolean> => {
+      const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+      el('settings-privacy-open')!.dispatchEvent(event);
+      await fixture.whenStable();
+      return event.defaultPrevented;
+    };
+
+    expect(await tap()).toBe(true);
+    expect(native).toHaveBeenCalledWith({
+      url: 'https://github.com/JohnChourp/LearnByzantineMusic/blob/master/PRIVACY.md',
+    });
+    expect(create).not.toHaveBeenCalled();
+
+    native.mockResolvedValue({ opened: false });
+    await tap();
+    await vi.waitFor(() => expect(present).toHaveBeenCalledTimes(1));
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({ message: 'Δεν βρέθηκε browser για να ανοίξει η σελίδα.' }),
+    );
+
+    native.mockRejectedValue(new Error('no activity'));
+    await tap();
+    await vi.waitFor(() => expect(present).toHaveBeenCalledTimes(2));
   });
 });
