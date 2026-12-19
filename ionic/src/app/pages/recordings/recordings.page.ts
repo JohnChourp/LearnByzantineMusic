@@ -123,6 +123,8 @@ export class RecordingsPage implements OnInit, OnDestroy {
   readonly status = computed<StatusText>(() => {
     const state = this.state();
     if (this.micRefused()) return this.pageStatus();
+    const answer = this.answer();
+    if (state?.phase === 'ERROR' && answer !== null) return answer;
     return (state && sessionStatus(state, this.sawSessionChange())) ?? this.pageStatus();
   });
   /** What the recording is for: the session's while one runs, else this page's hymn. */
@@ -130,6 +132,11 @@ export class RecordingsPage implements OnInit, OnDestroy {
 
   /** A finished save's line shows only when this page saw it happen (`RecordingsActivity.sessionShown`). */
   private readonly sawSessionChange = signal(false);
+  /**
+   * What the page last answered since the session's last event: it takes the line over from a failed save's error too,
+   * which stays the error's (its icon, the crimson line), as natively (`setStatus`, until `renderSession`).
+   */
+  private readonly answer = signal<StatusText | null>(null);
   private listeners: PluginListenerHandle[] = [];
   private ticker: ReturnType<typeof setInterval> | undefined;
   private stateReceivedAt = 0;
@@ -159,6 +166,7 @@ export class RecordingsPage implements OnInit, OnDestroy {
       if (this.destroyed) return;
       this.stateEvents += 1;
       this.sawSessionChange.set(true);
+      this.answer.set(null);
       this.applyState(state);
       // A save is where a folder turns out gone or back: the folder line follows it.
       if (state.phase === 'IDLE' || state.phase === 'ERROR') void this.refreshFolder();
@@ -255,9 +263,10 @@ export class RecordingsPage implements OnInit, OnDestroy {
     this.pageStatus.set({ key: info.usable ? 'recordings_ready' : 'recordings_select_folder_first', args: [] });
   }
 
-  /** The answer to what the user just did: it takes the status line over from the last save's outcome. */
+  /** The answer to what the user just did: it takes the status line over from the last save's outcome or error. */
   private say(key: string): void {
     this.sawSessionChange.set(false);
+    this.answer.set({ key, args: [] });
     this.pageStatus.set({ key, args: [] });
   }
 
