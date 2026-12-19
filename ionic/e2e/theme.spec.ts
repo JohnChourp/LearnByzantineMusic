@@ -311,3 +311,22 @@ for (const [mode, onBrown] of [
     }
   });
 }
+
+test("no press shade takes the browser's default button colour, which is blue on an iPhone", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('CapacitorStorage.app_language_onboarding_completed', 'true'));
+  const blue = 'rgb(0, 136, 255)';
+  for (const path of ['/settings', '/calendar', '/lectern', '/daily-practice', '/practice-history']) {
+    await page.goto(path);
+    await expect(page.locator('ion-ripple-effect').first()).toBeAttached();
+    const shades = await page.evaluate((colour) => {
+      // Before every rule of the app's, as a browser's own.
+      const style = document.createElement('style');
+      style.textContent = `:where(button) { color: ${colour}; }`;
+      document.head.prepend(style);
+      return [...document.querySelectorAll('button ion-ripple-effect')]
+        .filter((ripple) => getComputedStyle(ripple).color === colour)
+        .map((ripple) => ripple.closest('button')!.dataset['testid'] ?? ripple.closest('button')!.className);
+    }, blue);
+    expect({ path, shades }).toEqual({ path, shades: [] });
+  }
+});

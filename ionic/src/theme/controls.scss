@@ -59,6 +59,12 @@ ion-router-outlet {
   overflow: hidden;
 }
 
+// The ripple takes the button's own colour, and an iPhone's default one is blue: the text's around it unless a rule
+// says another. No weight, so that any such rule wins.
+:where(button.ion-activatable) {
+  color: inherit;
+}
+
 // Disabled, it takes no press and so draws no ripple, as natively: the browser still sends a disabled button the
 // pointer events the ripple starts from.
 :where(button, [role='button']).ion-activatable:disabled {
