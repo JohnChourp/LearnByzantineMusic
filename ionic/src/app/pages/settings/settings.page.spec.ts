@@ -105,7 +105,14 @@ describe('SettingsPage (native SettingsActivity, SettingsScreen)', () => {
   it('shows the cards in the native order', async () => {
     await open();
     const titles = [...root().querySelectorAll('.lesson-card__title')].map((h) => h.textContent!.trim());
-    expect(titles).toEqual(['Μέγεθος γραμμάτων', 'Θέμα εμφάνισης', 'Γλώσσα εφαρμογής', 'Φωνή', 'Δεδομένα μάθησης']);
+    expect(titles).toEqual([
+      'Μέγεθος γραμμάτων',
+      'Θέμα εμφάνισης',
+      'Γλώσσα εφαρμογής',
+      'Φωνή',
+      'Δεδομένα μάθησης',
+      'Πολιτική απορρήτου',
+    ]);
   });
 
   describe('font size', () => {
@@ -272,5 +279,14 @@ describe('SettingsPage (native SettingsActivity, SettingsScreen)', () => {
       turn('visible');
       expect(events.at(-1)).toBe('mic stop');
     });
+  });
+
+  it('links the privacy policy the Play listing declares, for the browser to open', async () => {
+    await open();
+    fixture.detectChanges();
+    const link = (fixture.nativeElement as HTMLElement).querySelector('[data-testid="settings-privacy-open"]');
+    expect(link?.getAttribute('href')).toBe('https://github.com/JohnChourp/LearnByzantineMusic/blob/master/PRIVACY.md');
+    expect(link?.getAttribute('target')).toBe('_blank');
+    expect(link?.textContent).toContain('Διάβασε την πολιτική');
   });
 });

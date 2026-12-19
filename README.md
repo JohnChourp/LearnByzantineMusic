@@ -49,8 +49,8 @@
 
 ## Business flow
 - Ο χρήστης ανοίγει την αρχική οθόνη και επιλέγει θεωρητική ενότητα.
-- Στο κάτω μέρος της αρχικής οθόνης εμφανίζεται footer με μορφή `poweredby JohnChourp v.<release_version>`.
-- Το footer με το `poweredby JohnChourp v.<release_version>` είναι σταθερό στο κάτω μέρος της αρχικής σελίδας (εκτός scroll περιοχής).
+- Στο κάτω μέρος της αρχικής οθόνης εμφανίζεται footer με μορφή `powered by JohnChourp v.<release_version>`.
+- Το footer με το `powered by JohnChourp v.<release_version>` είναι σταθερό στο κάτω μέρος της αρχικής σελίδας (εκτός scroll περιοχής).
 - Από την αρχική οθόνη ο χρήστης μπορεί να ανοίξει τη σελίδα `Ρυθμίσεις`.
 - Στη σελίδα `Ρυθμίσεις` ο χρήστης αλλάζει το μέγεθος γραμμάτων με slider που κουμπώνει μόνο στις τιμές `20/40/60/80/100` (προεπιλογή `60`).
 - Η αλλαγή αποθηκεύεται άμεσα σε local preferences (`app_font_step`) και εφαρμόζεται global σε όλες τις activities.
@@ -442,7 +442,7 @@
 
 ## Examples
 ### Happy path (UI)
-- Ο χρήστης ανοίγει την αρχική οθόνη και βλέπει στο κάτω μέρος `poweredby JohnChourp v.1.0.3`.
+- Ο χρήστης ανοίγει την αρχική οθόνη και βλέπει στο κάτω μέρος `powered by JohnChourp v.1.0.3`.
 - Πατά `Ρυθμίσεις`, μετακινεί το slider στο `80` και η εφαρμογή εμφανίζει άμεσα μεγαλύτερα γράμματα.
 - Έπειτα ανοίγει `8 Ήχοι`, επιλέγει `Πλάγιος του Β’` και βλέπει άμεσα ενημερωμένη κλίμακα/διαστήματα με σωστή οπτική αναλογία.
 - Κρατά πατημένο τον χαμηλό `Νη,` και έπειτα τον υψηλό `Νη΄΄`, και ακούει σωστή διαφορά ύψους σε όλο το τριπλό εύρος.
@@ -721,7 +721,7 @@ source "$HOME/.android/learnbyzantine/release-signing.env"
 - `scripts/setup-release-signing.sh`: δημιουργεί release keystore εκτός repository, γράφει local env file signing και ενημερώνει προαιρετικά αυτόματα τα GitHub Actions secrets.
 - `.github/workflows/security-guard.yml`: τρέχει secrets guard σε κάθε push/PR.
 - `.github/workflows/android-release.yml`: τρέχει secrets guard, απαιτεί υποχρεωτικά signing secrets, κάνει package signed APK σε σταθερό alias `apk-release.apk`, γράφει τα release notes με το `scripts/generate-release-notes.sh` (checkout με πλήρες history), ελέγχει αν υπάρχει ήδη ίδιο custom asset στο release του tag και κάνει skip το fallback publish όταν υπάρχει ήδη.
-- `MainActivity` και `layout_main_activity.xml`: προστέθηκε footer `poweredby JohnChourp v.<version>` με τιμή από `BuildConfig.VERSION_NAME`.
+- `MainActivity` και `layout_main_activity.xml`: προστέθηκε footer `powered by JohnChourp v.<version>` με τιμή από `BuildConfig.VERSION_NAME`.
 - `MainActivity` και `layout_main_activity.xml`: προστέθηκε και νέο entry button `Σημειώσεις` για μετάβαση στη `NotesActivity`.
 - `RecordingsActivity` και `RecordingsManagerActivity`: πλήρης μετάβαση σε Compose UI με ViewModel/StateFlow, με τη σελίδα ηχογραφήσεων να δείχνει μόνο 10 local own recordings και τη διαχείριση να διατηρεί search+filters+sort.
 - `recordings/index/*`: νέο data layer με Room index (`recordings_index.db`), BFS indexer SAF, WorkManager reindex worker και repository για observe/operations.

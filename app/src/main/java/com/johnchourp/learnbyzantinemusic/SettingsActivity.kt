@@ -1,5 +1,6 @@
 package com.johnchourp.learnbyzantinemusic
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -118,6 +119,7 @@ class SettingsActivity : BaseActivity() {
                     onVoiceListen = ::listenForVoice,
                     onApplyGlobalShift = ::applyGlobalShift,
                     onCloseVoiceTest = ::closeVoiceTest,
+                    onOpenPrivacyPolicy = ::openPrivacyPolicy,
                 )
             }
         }
@@ -151,6 +153,15 @@ class SettingsActivity : BaseActivity() {
         AppPrefs.open(this, AppPrefs.Store.EIGHT_MODES).edit()
             .putBoolean(AppPrefs.VoiceRangeOffered.name, true)
             .apply()
+    }
+
+    /** The same page the Play listing declares, in the phone's browser: the app has no internet permission. */
+    private fun openPrivacyPolicy() {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY_URL)))
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(this, R.string.settings_privacy_no_browser, Toast.LENGTH_LONG).show()
+        }
     }
 
     /** Persist the chosen font size and recreate so the new fontScale is applied app-wide. */
@@ -388,5 +399,9 @@ class SettingsActivity : BaseActivity() {
         }
         startActivity(restartIntent)
         finish()
+    }
+
+    private companion object {
+        const val PRIVACY_POLICY_URL = "https://github.com/JohnChourp/LearnByzantineMusic/blob/master/PRIVACY.md"
     }
 }

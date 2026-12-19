@@ -33,7 +33,7 @@ test('the home shows the tone of the week, the day’s practice and where the pa
   await expect(page.getByTestId('home-path-continue')).toContainText('Συνέχεια');
 
   await expect(page.locator('button.nav-tile')).toHaveCount(17);
-  await expect(page.locator('.home-footer')).toHaveText(/^poweredby JohnChourp v\.\d+\.\d+\.\d+$/);
+  await expect(page.locator('.home-footer')).toHaveText(/^powered by JohnChourp v\.\d+\.\d+\.\d+$/);
 });
 
 test('«Ρυθμίσεις» opens the settings page, and counts nothing done', async ({ page }) => {

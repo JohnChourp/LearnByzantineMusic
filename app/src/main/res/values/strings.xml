@@ -639,7 +639,7 @@
     <string name="mode_theory_ethos_diatonic">Μεγαλοπρεπή ειρήνη, ψυχική ανάταση, πνευματικό δέος</string>
     <string name="mode_theory_ethos_enharmonic">Ηρωισμό, αποφασιστικότητα, χαροποιεί</string>
     <string name="mode_theory_ethos_chromatic">Χαρμολύπη, κατάνυξη, οίκτο</string>
-    <string name="powered_by_version">poweredby JohnChourp v.%1$s</string>
+    <string name="powered_by_version">powered by JohnChourp v.%1$s</string>
     <string name="title_activity_settings">Ρυθμίσεις</string>
     <string name="settings_button">Ρυθμίσεις</string>
     <string name="settings_page_title">Ρυθμίσεις Εφαρμογής</string>
@@ -672,6 +672,10 @@
     <string name="settings_learning_data_import">Εισαγωγή</string>
     <string name="settings_learning_data_reset_hint">Ένα μάθημα της διαδρομής «Από το μηδέν» μετρά ως ολοκληρωμένο μόλις το ανοίξεις. Ο μηδενισμός την ξεκινά από την αρχή.</string>
     <string name="settings_learning_data_reset">Μηδενισμός προόδου</string>
+    <string name="settings_privacy_label">Πολιτική απορρήτου</string>
+    <string name="settings_privacy_hint">Η εφαρμογή δεν συλλέγει και δεν στέλνει προσωπικά δεδομένα. Η πολιτική απορρήτου ανοίγει στον browser του κινητού σου.</string>
+    <string name="settings_privacy_open">Διάβασε την πολιτική</string>
+    <string name="settings_privacy_no_browser">Δεν βρέθηκε browser για να ανοίξει η σελίδα.</string>
     <string name="learning_data_export_done">Τα δεδομένα μάθησης αποθηκεύτηκαν στο αρχείο.</string>
     <string name="learning_data_export_failed">Η εξαγωγή απέτυχε: το αρχείο δεν γράφτηκε.</string>
     <string name="learning_data_import_title">Εισαγωγή δεδομένων μάθησης;</string>

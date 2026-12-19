@@ -1,0 +1,17 @@
+<section class="lesson-card lesson-appear" style="--appear-delay: 260ms" data-testid="settings-privacy">
+  <h2 class="lbm-title-medium lesson-card__title">{{ 'settings_privacy_label' | transloco }}</h2>
+  <p class="lbm-body-medium lesson-text">{{ 'settings_privacy_hint' | transloco }}</p>
+  <div class="row">
+    <a
+      class="button ion-activatable"
+      data-testid="settings-privacy-open"
+      target="_blank"
+      rel="noopener"
+      [href]="policyUrl"
+    >
+      <ion-ripple-effect></ion-ripple-effect>
+      <ion-icon name="md-open-in-new" aria-hidden="true"></ion-icon>
+      <span class="button__label">{{ 'settings_privacy_open' | transloco }}</span>
+    </a>
+  </div>
+</section>
