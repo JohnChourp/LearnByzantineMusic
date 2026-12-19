@@ -570,6 +570,28 @@ describe('RecordingsPage', () => {
     rig.page.ngOnDestroy();
   });
 
+  it("shows what the page answers in place of a failed save's error, still as an error, until the recorder's next event, as natively", async () => {
+    const rig = setUp();
+    await opened(rig, state('IDLE'));
+    const failed = state('ERROR', { lastEvent: { kind: 'keptInApp' } as never });
+    rig.recordings.folderUri.mockResolvedValue(null);
+    rig.emit(failed);
+    await vi.waitFor(() => expect(rig.page.folderInfo()?.usable).toBe(false));
+    expect(rig.page.status().key).toBe('recordings_kept_in_app');
+
+    const kept = { id: 'p1', baseName: 'a', durationMs: 1000, label: null, busy: false };
+    await rig.page.savePending(kept as never);
+    expect(rig.page.status()).toEqual({ key: 'recordings_folder_required', args: [] });
+    expect(rig.page.phase()).toBe('ERROR');
+
+    rig.emit(failed);
+    expect(rig.page.status().key).toBe('recordings_kept_in_app');
+    // The folder looked at again answers nothing: the error stays.
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(rig.page.status().key).toBe('recordings_kept_in_app');
+    rig.page.ngOnDestroy();
+  });
+
   it("shows what the user does next in place of the last save's outcome", async () => {
     const rig = setUp();
     await opened(rig, state('IDLE'));
