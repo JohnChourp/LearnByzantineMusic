@@ -35,14 +35,14 @@ it looks the same.
 | Part | Sections | States | `no` | `differs` | `phone` |
 |---|---|---|---|---|---|
 | A: home, lessons, modes, settings | 13 | 126 | 1 | 0 | 30 |
-| B: practice and trainers | 6 | 91 | 0 | 1 | 43 |
+| B: practice and trainers | 6 | 91 | 0 | 0 | 43 |
 | C: calendar, hymns, notes, lectern | 7 | 118 | 0 | 1 | 29 |
 | D: recordings | 3 | 94 | 0 | 2 | 50 |
-| **Total** | 29 | 429 | 1 | 4 | 152 |
+| **Total** | 29 | 429 | 1 | 3 | 152 |
 
 ### Known gaps found while building the list
 
-- **Recordings (part D)** holds 2 of the 5 `no`/`differs` rows: `D-REC-10` (deliberate) and `D-MGR-02` (Ionic
+- **Recordings (part D)** holds 2 of the 4 `no`/`differs` rows: `D-REC-10` (deliberate) and `D-MGR-02` (Ionic
   only). `D-REC-12` became `yes` by the owner's choice «as native» (2026-12-17).
 - `A-MTHEORY-01`: native `ModeTheoryActivity` has no caller in the app (`exported=false`), so no user can reach it;
   Ionic has no page for it. Nothing to capture.
@@ -50,8 +50,7 @@ it looks the same.
   Only reachable by a broken link.
 - `C-NOTE-23`: reopening Notes while the last exit save still runs shows the saving bar until it ends, in both apps
   since the owner's choice «as native» (2026-12-17).
-- The `differs` row in parts A–C: `B-MELODY-45` (same labels in the code; TalkBack itself not run on a phone).
-  `A-MODES-14` became `yes` on the phone, and `B-HIST-08` by the owner's choice «as native» (2026-12-17).
+- `B-MELODY-45` became `yes` with TalkBack on the phone (2026-12-19), `A-MODES-14` on the phone, and `B-HIST-08` by the owner's choice «as native» (2026-12-17).
 - Ionic-only states with no native counterpart (blank screen until saved data loads on three practice pages, Notes
   and Lectern error banners) are listed in each part's Notes; they need no capture pair, only a look.
 - Recordings, Recordings Manager and Recording Analysis have no Playwright spec of their own: `csp.spec.ts`
@@ -327,7 +326,7 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/trainer/Me
 | B-MELODY-42 | Rhythm / combo running (active note status, progress chip) | Sing after «Πάμε» | `trainer/MelodyTrainerActivity.kt:999` | yes `trainer-practice-section.component.html:35` | phone |
 | B-MELODY-43 | Rhythm / combo done (X/Y) | Let the melody time run out | `trainer/MelodyTrainerActivity.kt:1029` | yes `melody-trainer.page.ts:857` | phone |
 | B-MELODY-44 | Mode stopped by leaving screen (status back to hint, greens kept) | Start any mode → Home button → return | `trainer/MelodyTrainerActivity.kt:1193` | yes `melody-trainer.page.ts:448` | phone |
-| B-MELODY-45 | TalkBack: note row state «σωστό» / «τώρα» | Screen reader on, during B-MELODY-39 | `trainer/ui/MelodyTrainerScreen.kt:645` | differs: not run with TalkBack. In code the same strings in the same order (`trainer-sequence-card.component.html:33-43`: row label, then «Σωστό» or «Τώρα»; native `contentDescription` + `stateDescription`); on the phone `uiautomator` does not list the row's `role="group"` label, so TalkBack must confirm it reads it | phone |
+| B-MELODY-45 | TalkBack: note row state «σωστό» / «τώρα» | Screen reader on, during B-MELODY-39 | `trainer/ui/MelodyTrainerScreen.kt:645` | yes: with TalkBack on the phone during playback (2026-12-19) the row is read whole, «Φθόγγος 1: Πα, 4 χρόνοι, Τώρα» (`trainer-sequence-card.component.html:33-43`); natively a touch lands on the name alone. «Σωστό» is from the code | phone |
 
 ## Ear Trainer «Μάντεψε τον ήχο» → `/ear-trainer`
 Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/eartrainer/EarTrainerActivity.kt`, `eartrainer/ui/EarTrainerScreen.kt`, `eartrainer/EarTrainerLevel.kt` · Ionic sources: `ionic/src/app/pages/ear-trainer/ear-trainer.page.html`, `ear-trainer.page.ts`, `ionic/src/app/eartrainer/ear-trainer-player.ts`
