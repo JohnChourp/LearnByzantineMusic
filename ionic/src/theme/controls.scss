@@ -1,6 +1,8 @@
 // The native app's Material 3 controls (Compose `material3` 1.4, ClickUp 1amndjntq9b), 1 dp as 1 CSS px: the pressed
 // ripple, the switch, the slider and the status bar's ground.
 
+@use 'slider-dots';
+
 // The colours the native scheme leaves to Material 3's baseline (`LbmTheme` sets only the palette's own): the
 // switch's off track, the slider's inactive track, the menus' and dialogs' surfaces and a refused field. Light on the
 // light palette, dark on both dark ones, as `lightColorScheme` / `darkColorScheme` give them.
@@ -131,7 +133,8 @@ ion-toggle {
 
 // Material 3's `Slider`: a 16 px track, brown up to a 4 × 44 px bar thumb with a 6 px gap on each side, the rest on
 // `secondaryContainer` with a 4 px stop dot at its end. `lbm-slider--steps` has a dot on every step instead (the
-// native `steps`), the brown ones on the inactive part and the light ones on the active part.
+// native `steps`), the brown ones on the inactive part and the light ones on the active part. The thumb stays inside
+// the slider's column, so the track is half the thumb, 2 px, shorter at each end (ClickUp 1amndjnutgg).
 ion-range.lbm-slider {
   --height: 48px;
   --bar-height: 16px;
@@ -141,8 +144,7 @@ ion-range.lbm-slider {
   --knob-background: var(--lbm-brown);
   --knob-size: 24px;
   min-height: 48px;
-  padding-top: 0;
-  padding-bottom: 0;
+  padding: 0 2px;
 
   &::part(knob) {
     top: 2px;
@@ -166,27 +168,10 @@ ion-range.lbm-slider {
       var(--bar-background);
   }
 
-  &::part(tick),
-  &::part(tick-active) {
-    top: 22px;
-    width: 4px;
-    height: 4px;
-    border-radius: 50%;
-    translate: -50% 0;
-  }
-
-  &::part(tick) {
-    background: var(--lbm-brown);
-  }
-
-  &::part(tick-active) {
-    background: var(--lbm-m3-secondary-container);
-  }
-
   // Disabled, Material 3's defaults: the primary text at 12 % for the inactive track, at 38 % for the active one and
   // the stop dot, the thumb at 38 % over the surface, and the steps at 38 % over the inactive track and 12 % over the
-  // active one. Ionic's active track lies over the inactive one, so it is made opaque. Not Ionic's smaller grey
-  // knob in a white ring.
+  // active one (`lbm-slider--steps`). Ionic's active track lies over the inactive one, so it is made opaque. Not
+  // Ionic's smaller grey knob in a white ring.
   &.range-disabled {
     --bar-background: color-mix(in srgb, var(--lbm-text-primary) 12%, transparent);
     --bar-background-active: color-mix(in srgb, var(--lbm-text-primary) 38%, transparent);
@@ -199,19 +184,57 @@ ion-range.lbm-slider {
     &::part(bar-active) {
       background: color-mix(in srgb, var(--lbm-text-primary) 38%, var(--lbm-surface));
     }
-
-    &::part(tick) {
-      background: var(--bar-background-active);
-    }
-
-    &::part(tick-active) {
-      background: var(--bar-background);
-    }
   }
 }
 
-ion-range.lbm-slider--steps::part(bar) {
-  background: var(--bar-background);
+// The step dots, with `[ticks]="false"` and the slider's `--dots` (`_slider-dots.scss`), as Material 3 places them: from
+// 8 px inside the track's start to 8 px inside its end, while the thumb goes all the way. Ionic's own ticks reach the
+// edges, so they are off (ClickUp 1amndjnutgg, first drawn for the player card). The dot at the end where the thumb is
+// stays out: the thumb's gap would cut it in half.
+ion-range.lbm-slider--steps {
+  --dot: var(--lbm-brown);
+  --dot-active: var(--lbm-m3-secondary-container);
+
+  container-type: inline-size;
+
+  &::part(bar) {
+    background: var(--bar-background);
+  }
+
+  // Both lay the dots on the whole track, 100cqi: the active part's own width is only what is filled.
+  &::part(bar)::before,
+  &::part(bar-active)::before {
+    position: absolute;
+    inset: 6px 10px 6px 0;
+    background: var(--dot-active);
+    content: '';
+    mask:
+      radial-gradient(circle at var(--end, 8px), #000 1.8px, transparent 2.2px),
+      var(--dots) var(--start, 8px) 0 / calc(100cqi - 16px) no-repeat;
+  }
+
+  &::part(bar)::before {
+    --start: -2px;
+    --end: calc(100% - 8px);
+
+    inset-inline: 10px 0;
+    background: var(--dot);
+  }
+
+  &.range-disabled {
+    --dot: color-mix(in srgb, var(--lbm-text-primary) 38%, transparent);
+    --dot-active: color-mix(in srgb, var(--lbm-text-primary) 12%, transparent);
+  }
+}
+
+// The step counts the pages share, here and not in their own styles, which have a 4 kB budget each: a dot for each
+// μόριο of «Μεταφορά βάσης» (−36 to +36), and for each of the 4 steps of the font size.
+ion-range.lbm-slider--moria {
+  --dots: #{slider-dots.dots(72)};
+}
+
+ion-range.lbm-slider--font {
+  --dots: #{slider-dots.dots(4)};
 }
 
 // Material 3's `DropdownMenu` (the mode picker, «Ίσον σε…»): as wide as its items, 112–280 px, on

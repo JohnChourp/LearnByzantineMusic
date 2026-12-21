@@ -251,13 +251,13 @@
         </button>
       </div>
       <ion-range
-        class="lbm-slider lbm-slider--steps shift__slider"
+        class="lbm-slider lbm-slider--steps lbm-slider--moria shift__slider"
         data-testid="modes-shift-slider"
         [min]="minShift"
         [max]="maxShift"
         [step]="1"
         [snaps]="true"
-        [ticks]="true"
+        [ticks]="false"
         [value]="ownShift()"
         [attr.aria-label]="'eight_modes_base_shift_title' | transloco"
         [appRangeValueText]="shiftText"
@@ -375,7 +375,7 @@
   }
   <ion-modal
     class="lbm-chroa-sheet"
-    aria-labelledby="chroa-sheet-title"
+    [attr.aria-label]="'chroa_sheet_title' | transloco"
     [isOpen]="chroaSheetOpen()"
     [initialBreakpoint]="1"
     [breakpoints]="[0, 1]"
@@ -389,7 +389,7 @@
   <ion-modal
     class="lbm-voice-dialog"
     [isOpen]="voiceOffer()"
-    aria-labelledby="voice-dialog-title"
+    [attr.aria-label]="'voice_test_title' | transloco"
     (willDismiss)="endVoiceOffer()"
   >
     <ng-template>

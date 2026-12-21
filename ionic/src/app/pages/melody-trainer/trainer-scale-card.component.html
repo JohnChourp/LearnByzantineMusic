@@ -70,13 +70,13 @@
     </button>
   </div>
   <ion-range
-    class="lbm-slider lbm-slider--steps shift__slider"
+    class="lbm-slider lbm-slider--steps lbm-slider--moria shift__slider"
     data-testid="trainer-shift-slider"
     [min]="minShift"
     [max]="maxShift"
     [step]="1"
     [snaps]="true"
-    [ticks]="true"
+    [ticks]="false"
     [value]="moria"
     [disabled]="!enabled()"
     [attr.aria-label]="'melody_trainer_base_shift_title' | transloco"

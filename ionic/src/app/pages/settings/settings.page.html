@@ -9,13 +9,13 @@
       <p class="lbm-body-medium lesson-text">{{ 'settings_font_size_card_intro' | transloco }}</p>
       <span class="percent" data-testid="settings-font-value">{{ percentText }}</span>
       <ion-range
-        class="lbm-slider lbm-slider--steps slider"
+        class="lbm-slider lbm-slider--steps lbm-slider--font slider"
         data-testid="settings-font-slider"
         [min]="0"
         [max]="fontSteps.length - 1"
         [step]="1"
         [snaps]="true"
-        [ticks]="true"
+        [ticks]="false"
         [value]="stepIndex(selectedStep())"
         [attr.aria-label]="'settings_font_size_label' | transloco"
         [appRangeValueText]="percentText"
@@ -167,7 +167,7 @@
 
   <ion-modal
     class="lbm-voice-dialog"
-    aria-labelledby="voice-dialog-title"
+    [attr.aria-label]="'voice_test_title' | transloco"
     [isOpen]="voiceOpen()"
     (willDismiss)="closeVoice()"
   >
