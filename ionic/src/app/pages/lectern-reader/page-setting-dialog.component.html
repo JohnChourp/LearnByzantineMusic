@@ -42,13 +42,13 @@
               </button>
             </div>
             <ion-range
-              class="lbm-slider lbm-slider--steps slider"
+              class="lbm-slider lbm-slider--steps lbm-slider--moria slider"
               data-testid="page-setting-slider"
               [min]="minShift"
               [max]="maxShift"
               [step]="1"
               [snaps]="true"
-              [ticks]="true"
+              [ticks]="false"
               [value]="holding.baseShiftMoria"
               [attr.aria-label]="'eight_modes_base_shift_title' | transloco"
               [appRangeValueText]="shiftText"

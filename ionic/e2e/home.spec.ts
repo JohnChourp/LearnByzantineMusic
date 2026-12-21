@@ -30,6 +30,16 @@ test('the home shows the tone of the week, the day’s practice and where the pa
   await expect(page.getByTestId('home-path-step')).toHaveText('Βήμα 2 από 9');
   await expect(page.getByTestId('home-path-next')).toHaveText('Δίσημος, Τρίσημος, Τετράσημος');
   await expect(page.locator('.home-progress')).toHaveAttribute('aria-valuenow', '2');
+  // The 2 of 9 in the brown with its 3 px round cap, the rest of the track 4 px after that, as Material 3 draws it.
+  const bar = page.locator('.home-progress');
+  const barWidth = await bar.evaluate((element) => element.getBoundingClientRect().width);
+  // After its 0.3 s width transition.
+  await expect
+    .poll(() => bar.locator('.home-progress__fill').evaluate((element) => element.getBoundingClientRect().width))
+    .toBeCloseTo((barWidth * 2) / 9 + 3, 1);
+  await expect
+    .poll(() => bar.evaluate((element) => parseFloat(getComputedStyle(element, '::before').left)))
+    .toBeCloseTo((barWidth * 2) / 9 + 7, 1);
   await expect(page.getByTestId('home-path-continue')).toContainText('Συνέχεια');
 
   await expect(page.locator('button.nav-tile')).toHaveCount(17);

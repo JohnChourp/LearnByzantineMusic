@@ -565,6 +565,24 @@ test('«Παραλλαγή με αναμονή» waits on each note until the vo
   await expect(page.getByTestId('trainer-wait-guidance')).toHaveText('↑ 12 μόρια πιο ψηλά');
   await expect(page.getByTestId('trainer-play')).toBeDisabled();
   await expect(page.getByTestId('trainer-practice-switch-voice')).toBeDisabled();
+  // The hold bar at a quarter: its round cap reaches half its 4 px height, 2 px, past the hold, and the track starts
+  // 4 px after that, as Material 3 draws it (ClickUp 1amndjnutgg). A real hold passes too fast to measure, so the bar
+  // takes a quarter for the measurement and gets back what it had.
+  const capped = await page.getByTestId('trainer-wait-hold').evaluate((element) => {
+    const bar = element as HTMLElement;
+    const started = bar.classList.contains('hold--started');
+    const hold = bar.style.getPropertyValue('--hold');
+    bar.classList.add('hold--started');
+    bar.style.setProperty('--hold', '25%');
+    const quarter = bar.getBoundingClientRect().width / 4;
+    const fill = bar.querySelector('.hold__fill')!.getBoundingClientRect().width;
+    const track = parseFloat(getComputedStyle(bar, '::before').left);
+    bar.classList.toggle('hold--started', started);
+    bar.style.setProperty('--hold', hold);
+    return { cap: fill - quarter, gap: track - quarter };
+  });
+  expect(capped.cap).toBeCloseTo(2, 1);
+  expect(capped.gap).toBeCloseTo(6, 1);
 
   await page.evaluate(() => {
     (window as unknown as { lbmTone: OscillatorNode }).lbmTone.frequency.value = 220 * 2 ** (12 / 72);

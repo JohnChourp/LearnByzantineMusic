@@ -90,7 +90,8 @@ button {
 }
 
 // `LinearProgressIndicator` of Material 3 (1.4), 6 dp under: 4 px tall, the hold in the green, a 4 px gap, the rest
-// of the track in the green's container, and the 4 px stop dot at its end. With nothing held, the track is whole.
+// of the track in the green's container, and the 4 px stop dot at its end. With nothing held, the track is whole. Its
+// round cap reaches half its height, 2 px, past the hold, and the gap starts there (ClickUp 1amndjnutgg).
 .hold {
   position: relative;
   height: 4px;
@@ -117,7 +118,11 @@ button {
 }
 
 .hold--started::before {
-  left: calc(var(--hold) + 4px);
+  left: calc(var(--hold) + 6px);
+}
+
+.hold--started .hold__fill {
+  width: min(calc(var(--hold) + 2px), 100%);
 }
 
 .hold__fill {

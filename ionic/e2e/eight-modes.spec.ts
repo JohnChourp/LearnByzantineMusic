@@ -233,7 +233,8 @@ test('the first visit offers «Βρες τη φωνή σου» before the tour, 
 
   // 320 dp wide, 20 dp corners on the surface, the screen dimmed by 60 % (measured on the native app).
   const window = page.locator('ion-modal.lbm-voice-dialog');
-  await expect(window).toHaveAttribute('aria-labelledby', 'voice-dialog-title');
+  // Named by `aria-label`: Ionic moves only that into its `role=dialog` (an `aria-labelledby` stayed on the host).
+  await expect(page.getByRole('dialog')).toHaveAccessibleName('Βρες τη φωνή σου');
   const content = window.locator('.modal-wrapper');
   await expect(content).toHaveCSS('width', '320px');
   await expect(content).toHaveCSS('border-top-left-radius', '20px');
@@ -435,6 +436,7 @@ test('«Χρόα»: Κλιτόν on Α΄ changes the ladder, is kept for the mod
   await card.getByTestId('modes-chroa-info').click();
   const sheet = page.locator('app-chroa-sheet');
   await expect(sheet.getByText('Χρόες: Ζυγός, Κλιτόν, Σπάθη')).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveAccessibleName('Χρόες: Ζυγός, Κλιτόν, Σπάθη');
   await expect(sheet.locator('svg.diagram')).toHaveCount(3);
   await sheet.getByTestId('modes-chroa-sheet-close').click();
   await expect(sheet).toHaveCount(0);

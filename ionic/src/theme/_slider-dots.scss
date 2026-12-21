@@ -1,0 +1,9 @@
+// The step dots of `ion-range.lbm-slider--steps` (`controls.scss`): each slider sets `--dots: #{dots(<its steps>)}`,
+// or takes a shared count there (`lbm-slider--moria`, `lbm-slider--font`).
+
+// A dot on each of [$steps] steps and on both ends of a line as wide as the picture. Drawn, and not a repeated
+// background: the browsers round its tile to whole pixels, and over 72 of them the last dots miss their place. The two
+// end dots are drawn by half: the picture ends at their middle.
+@function dots($steps) {
+  @return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cline x2='100%25' y1='2' y2='2' pathLength='#{$steps}' stroke='red' stroke-width='4' stroke-linecap='round' stroke-dasharray='0 1'/%3E%3C/svg%3E");
+}

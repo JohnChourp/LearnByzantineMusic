@@ -208,10 +208,11 @@ describe('RecordingPlayerCardComponent', () => {
         'utf8',
       );
       const { card } = setUp();
-      const steps = (name: string) =>
-        Number(new RegExp(`slider--${name} {\\s+--dots: #{dots\\((\\d+)\\)}`).exec(styles)?.[1]);
-      expect(steps('speed')).toBe((card.maxSpeed - card.minSpeed) * card.speedSteps);
-      expect(steps('shift')).toBe(card.maxShift - card.minShift);
+      const shared = readFileSync(resolve(process.cwd(), 'src/theme/controls.scss'), 'utf8');
+      const steps = (scss: string, rule: string) =>
+        Number(new RegExp(`${rule} {\\s+--dots: #{slider-dots\\.dots\\((\\d+)\\)}`).exec(scss)?.[1]);
+      expect(steps(styles, 'slider--speed')).toBe((card.maxSpeed - card.minSpeed) * card.speedSteps);
+      expect(steps(shared, 'lbm-slider--moria')).toBe(card.maxShift - card.minShift);
     });
   });
 });

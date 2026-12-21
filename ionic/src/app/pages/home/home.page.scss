@@ -157,7 +157,8 @@ ion-content {
 }
 
 // `LinearProgressIndicator` of Material 3 (1.4): 6 px, the brown, a 4 px gap, the rest of the track on the outline, and
-// the 4 px stop dot at its end.
+// the 4 px stop dot at its end. Its round cap reaches 3 px past the progress, and the gap starts there, as in
+// «Πεντάλεπτο της ημέρας» (`daily-practice.page.scss`, measured on the native app; ClickUp 1amndjnutgg).
 .home-progress {
   position: relative;
   height: 6px;
@@ -185,7 +186,7 @@ ion-content {
 }
 
 .home-progress--started::before {
-  left: calc(var(--progress) + 4px);
+  left: calc(var(--progress) + 7px);
 }
 
 .home-progress__fill {
@@ -195,6 +196,10 @@ ion-content {
   border-radius: 3px;
   background: var(--lbm-brown);
   transition: width 0.3s ease;
+}
+
+.home-progress--started .home-progress__fill {
+  width: min(calc(var(--progress) + 3px), 100%);
 }
 
 // `PoweredByFooter`.
