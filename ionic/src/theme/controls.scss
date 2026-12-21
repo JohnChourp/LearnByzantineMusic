@@ -190,7 +190,8 @@ ion-range.lbm-slider {
 // The step dots, with `[ticks]="false"` and the slider's `--dots` (`_slider-dots.scss`), as Material 3 places them: from
 // 8 px inside the track's start to 8 px inside its end, while the thumb goes all the way. Ionic's own ticks reach the
 // edges, so they are off (ClickUp 1amndjnutgg, first drawn for the player card). The dot at the end where the thumb is
-// stays out: the thumb's gap would cut it in half.
+// stays out: the thumb's gap would cut it in half. A slider without `--dots` draws no step dots, not a solid line.
+// Its width comes from its parent only (`inline-size` containment): never put one where it would size to its content.
 ion-range.lbm-slider--steps {
   --dot: var(--lbm-brown);
   --dot-active: var(--lbm-m3-secondary-container);
@@ -210,7 +211,7 @@ ion-range.lbm-slider--steps {
     content: '';
     mask:
       radial-gradient(circle at var(--end, 8px), #000 1.8px, transparent 2.2px),
-      var(--dots) var(--start, 8px) 0 / calc(100cqi - 16px) no-repeat;
+      var(--dots, linear-gradient(transparent, transparent)) var(--start, 8px) 0 / calc(100cqi - 16px) no-repeat;
   }
 
   &::part(bar)::before {

@@ -388,3 +388,13 @@ test('every setting option fits its button at the largest letters', async ({ pag
   );
   expect(cut).toEqual([]);
 });
+
+test('the voice dialog of «Ρυθμίσεις» is named for a screen reader', async ({ page }) => {
+  // Named by `aria-label`: Ionic moves only that into its `role=dialog` (ClickUp 1amndjnutgg).
+  await page.addInitScript((prefix) => {
+    localStorage.setItem(`${prefix}app_language_onboarding_completed`, 'true');
+  }, PREFIX);
+  await page.goto('/settings');
+  await page.getByTestId('settings-voice-find').click();
+  await expect(page.getByRole('dialog')).toHaveAccessibleName('Βρες τη φωνή σου');
+});

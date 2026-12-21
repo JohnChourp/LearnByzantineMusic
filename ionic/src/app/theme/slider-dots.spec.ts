@@ -4,13 +4,29 @@ import { join, resolve } from 'node:path';
 import { BASE_SHIFT_MAX_MORIA, BASE_SHIFT_MIN_MORIA } from '../logic/music/base-shift';
 import { FONT_STEPS } from '../settings/app-font-scale';
 
-/** Every template under [dir], with its path. */
+/** Every file under [dir] that can hold a template: the `.html` ones and the components' inline `template`s. */
 function templates(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
     if (statSync(path).isDirectory()) return templates(path);
-    return name.endsWith('.html') ? [path] : [];
+    return name.endsWith('.html') || (name.endsWith('.ts') && !name.endsWith('.spec.ts')) ? [path] : [];
   });
+}
+
+/** The opening tag at the start of [rest], up to its first `>` outside quotes (a binding may hold `>` or `=>`). */
+function openingTag(rest: string): string {
+  let quote = '';
+  for (let i = 0; i < rest.length; i++) {
+    const c = rest[i];
+    if (quote) {
+      if (c === quote) quote = '';
+    } else if (c === '"' || c === "'") {
+      quote = c;
+    } else if (c === '>') {
+      return rest.slice(0, i);
+    }
+  }
+  return rest;
 }
 
 const app = resolve(process.cwd(), 'src/app');
@@ -22,7 +38,7 @@ function steppedSliders(): { path: string; tag: string }[] {
     readFileSync(path, 'utf8')
       .split('<ion-range')
       .slice(1)
-      .map((range) => ({ path, tag: range.slice(0, range.indexOf('>')) }))
+      .map((range) => ({ path, tag: openingTag(range) }))
       .filter(({ tag }) => tag.includes('lbm-slider--steps')),
   );
 }
