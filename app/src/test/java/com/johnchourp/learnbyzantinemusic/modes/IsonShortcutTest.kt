@@ -28,11 +28,13 @@ class IsonShortcutTest {
         return (0 until nodes.length).map { nodes.item(it) as Element }
     }
 
-    private val shortcuts: List<Element> by lazy {
-        val document = DocumentBuilderFactory.newInstance().newDocumentBuilder()
-            .parse(repoFile("src/main/res/xml/shortcuts.xml"))
-        elements(document.documentElement, "shortcut")
-    }
+    private fun root(path: String): Element =
+        DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(repoFile(path)).documentElement
+
+    private val shortcuts: List<Element> by lazy { elements(root(MAIN_SHORTCUTS), "shortcut") }
+
+    /** The debug build's own copy (ClickUp `1amndjnu1hg`): debug builds take it instead of the main file. */
+    private val debugShortcuts: List<Element> by lazy { elements(root(DEBUG_SHORTCUTS), "shortcut") }
 
     private val ison: Element by lazy {
         shortcuts.singleOrNull { it.getAttribute("android:shortcutId") == "ison" }
@@ -48,6 +50,27 @@ class IsonShortcutTest {
             ?: error("no applicationId in build.gradle.kts")
     }
 
+    /** The debug build's package: the release one plus the debug `applicationIdSuffix`. */
+    private val debugApplicationId: String by lazy {
+        val suffix = Regex("""^\s*applicationIdSuffix\s*=\s*"([^"]+)"""", RegexOption.MULTILINE)
+            .find(repoFile("build.gradle.kts").readText())?.groupValues?.get(1)
+            ?: error("no applicationIdSuffix in build.gradle.kts")
+        applicationId + suffix
+    }
+
+    /** Every element of a shortcuts file, in order, as its depth, tag and attributes, without targetPackage. */
+    private fun withoutPackage(path: String): List<String> {
+        val document = root(path)
+        return elements(document, "*").map { element ->
+            val depth = generateSequence(element.parentNode) { it.parentNode }.takeWhile { it != document }.count()
+            val attributes = (0 until element.attributes.length).map { element.attributes.item(it) }
+                .filter { it.nodeName != "android:targetPackage" }
+                .map { "${it.nodeName}=${it.nodeValue}" }
+                .sorted()
+            "$depth ${element.tagName} $attributes"
+        }
+    }
+
     @Test
     fun everyShortcutOpensTheReleasedPackage() {
         // targetPackage cannot follow the build: a @string there reaches the launcher unresolved
@@ -55,6 +78,21 @@ class IsonShortcutTest {
         // out, and held here to the applicationId, or a package rename leaves the shortcuts dead.
         val packages = shortcuts.flatMap { elements(it, "intent") }.map { it.getAttribute("android:targetPackage") }
         assertEquals(listOf(applicationId, applicationId), packages)
+    }
+
+    @Test
+    fun theDebugBuildsShortcutsOpenTheDebugPackage() {
+        // Without its own copy a debug install's shortcuts opened the released app (ClickUp 1amndjnu1hg).
+        val packages = debugShortcuts.flatMap { elements(it, "intent") }.map { it.getAttribute("android:targetPackage") }
+        assertEquals(listOf(debugApplicationId, debugApplicationId), packages)
+    }
+
+    @Test
+    fun theDebugCopyDiffersFromTheMainFileOnlyInThePackage() {
+        val main = withoutPackage(MAIN_SHORTCUTS)
+        // Guards the comparison: an empty parse would make the two lists equal.
+        assertTrue("no shortcuts parsed from $MAIN_SHORTCUTS", main.any { it.contains(" shortcut ") })
+        assertEquals(main, withoutPackage(DEBUG_SHORTCUTS))
     }
 
     @Test
@@ -97,5 +135,10 @@ class IsonShortcutTest {
                 assertTrue("$name missing from $path", repoFile(path).readText().contains("<string name=\"$name\">"))
             }
         }
+    }
+
+    private companion object {
+        const val MAIN_SHORTCUTS = "src/main/res/xml/shortcuts.xml"
+        const val DEBUG_SHORTCUTS = "src/debug/res/xml/shortcuts.xml"
     }
 }
