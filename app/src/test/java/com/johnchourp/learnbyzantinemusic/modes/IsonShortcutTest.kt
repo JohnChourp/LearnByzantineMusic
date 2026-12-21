@@ -50,11 +50,14 @@ class IsonShortcutTest {
             ?: error("no applicationId in build.gradle.kts")
     }
 
-    /** The debug build's package: the release one plus the debug `applicationIdSuffix`. */
+    /** The debug build's package: the release one plus the `applicationIdSuffix` of the `debug { }` block. */
     private val debugApplicationId: String by lazy {
-        val suffix = Regex("""^\s*applicationIdSuffix\s*=\s*"([^"]+)"""", RegexOption.MULTILINE)
+        val debugBlock = Regex("""^\s*debug\s*\{(.*?)^\s*}""", setOf(RegexOption.MULTILINE, RegexOption.DOT_MATCHES_ALL))
             .find(repoFile("build.gradle.kts").readText())?.groupValues?.get(1)
-            ?: error("no applicationIdSuffix in build.gradle.kts")
+            ?: error("no debug { } block in build.gradle.kts")
+        val suffix = Regex("""^\s*applicationIdSuffix\s*=\s*"([^"]+)"""", RegexOption.MULTILINE)
+            .find(debugBlock)?.groupValues?.get(1)
+            ?: error("no applicationIdSuffix in the debug { } block of build.gradle.kts")
         applicationId + suffix
     }
 
