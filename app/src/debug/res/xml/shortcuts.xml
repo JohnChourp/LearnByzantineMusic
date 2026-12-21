@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The debug build's copy of src/main/res/xml/shortcuts.xml (ClickUp 1amndjnu1hg).
+
+  The debug build installs as com.johnchourp.learnbyzantinemusic.app.debug (applicationIdSuffix in
+  app/build.gradle.kts), and targetPackage cannot follow it: the launcher does not resolve a @string
+  there, and res/xml has no manifest placeholders. With only the main file, a debug install's
+  shortcuts opened the released app. Debug builds take this file instead of the main one; release
+  builds never see it.
+
+  Only targetPackage differs from the main file. Change both together: IsonShortcutTest holds them
+  to each other and to app/build.gradle.kts.
+-->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="new_recording"
+        android:shortcutLongLabel="@string/shortcut_new_recording_long"
+        android:shortcutShortLabel="@string/shortcut_new_recording_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.johnchourp.learnbyzantinemusic.recordings.RecordingsActivity"
+            android:targetPackage="com.johnchourp.learnbyzantinemusic.app.debug" />
+        <categories android:name="android.shortcut.conversation" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="ison"
+        android:shortcutLongLabel="@string/shortcut_ison_long"
+        android:shortcutShortLabel="@string/shortcut_ison_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.johnchourp.learnbyzantinemusic.modes.EightModesActivity"
+            android:targetPackage="com.johnchourp.learnbyzantinemusic.app.debug">
+            <extra
+                android:name="com.johnchourp.learnbyzantinemusic.modes.EXTRA_START_ISON"
+                android:value="true" />
+        </intent>
+    </shortcut>
+</shortcuts>

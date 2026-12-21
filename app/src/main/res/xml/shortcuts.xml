@@ -12,7 +12,8 @@
   EightModesActivity.EXTRA_START_ISON exactly; IsonShortcutTest holds the two together.
 
   targetPackage is the release applicationId written out: the launcher does not resolve a @string
-  here. IsonShortcutTest holds it to app/build.gradle.kts.
+  here. IsonShortcutTest holds it to app/build.gradle.kts. The debug build takes its own copy,
+  src/debug/res/xml/shortcuts.xml, with the debug package (ClickUp 1amndjnu1hg): change both together.
 -->
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <shortcut

@@ -88,9 +88,9 @@ android {
         debug {
             // A debug build (and its instrumented tests) installs next to the released app instead of
             // over it: a different signing key would otherwise force an uninstall, which wipes the
-            // user's notes and settings. Shortcuts in res/xml/shortcuts.xml still name the release
-            // package (a @string there is not resolved by the launcher), so on a debug install they
-            // open the released app.
+            // user's notes and settings. Shortcuts name their package written out (a @string there is
+            // not resolved by the launcher), so the debug build has its own src/debug/res/xml/shortcuts.xml
+            // with this suffix, and its shortcuts open the debug app (ClickUp 1amndjnu1hg).
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
         }

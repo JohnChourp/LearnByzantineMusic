@@ -432,8 +432,8 @@ class EightModesActivity : BaseActivity() {
         private const val STATE_SHOWN_MODE_KEY = "shown_mode_key"
 
         /**
-         * Set by the launcher shortcut «Ίσο» in `res/xml/shortcuts.xml`, whose `<extra>` must spell
-         * this exactly; `IsonShortcutTest` holds the two together.
+         * Set by the launcher shortcut «Ίσο» in `res/xml/shortcuts.xml` and in its debug copy under
+         * `src/debug`, whose `<extra>` must spell this exactly; `IsonShortcutTest` holds them together.
          */
         internal const val EXTRA_START_ISON = "com.johnchourp.learnbyzantinemusic.modes.EXTRA_START_ISON"
 
