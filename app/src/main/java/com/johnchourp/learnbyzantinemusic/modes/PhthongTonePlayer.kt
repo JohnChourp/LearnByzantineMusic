@@ -223,14 +223,19 @@ class PhthongTonePlayer {
 
     /**
      * Starts a fresh tone — its own stream, with its own attack — at [volume]. Full level unless
-     * asked otherwise, so every caller that never heard of volumes sounds exactly as before.
+     * asked otherwise, so every caller that never heard of volumes sounds exactly as before. False
+     * when nothing sounds, as when Android gives no track.
      */
-    fun start(frequencyHz: Double, timbre: ToneTimbre = ToneTimbre.CLEAN, volume: Float = FULL_VOLUME) {
+    fun start(
+        frequencyHz: Double,
+        timbre: ToneTimbre = ToneTimbre.CLEAN,
+        volume: Float = FULL_VOLUME,
+    ): Boolean {
         if (!isPlayable(frequencyHz)) {
-            return
+            return false
         }
         stop()
-        val track = createAudioTrack() ?: return
+        val track = createAudioTrack() ?: return false
         val level = volume.coerceIn(0f, FULL_VOLUME)
         synchronized(lock) {
             try {
@@ -238,7 +243,7 @@ class PhthongTonePlayer {
                 track.play()
             } catch (_: IllegalStateException) {
                 track.release()
-                return
+                return false
             }
             this.volume = level
             shouldRun = true
@@ -253,6 +258,7 @@ class PhthongTonePlayer {
                 start()
             }
         }
+        return true
     }
 
     /**
@@ -377,7 +383,7 @@ class PhthongTonePlayer {
             return null
         }
         val bufferSize = minBufferSize.coerceAtLeast(MIN_BUFFER_BYTES)
-        return AudioTrack.Builder()
+        val builder = AudioTrack.Builder()
             .setAudioAttributes(
                 AudioAttributes.Builder()
                     .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
@@ -393,7 +399,12 @@ class PhthongTonePlayer {
             )
             .setBufferSizeInBytes(bufferSize)
             .setTransferMode(AudioTrack.MODE_STREAM)
-            .build()
+        return try {
+            builder.build()
+        } catch (_: UnsupportedOperationException) {
+            // Android refused the track: [start] then plays nothing, as for a bad buffer size above.
+            null
+        }
     }
 
     private companion object {

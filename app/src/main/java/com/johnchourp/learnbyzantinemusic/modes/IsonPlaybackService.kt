@@ -54,7 +54,8 @@ import kotlinx.coroutines.flow.asStateFlow
  * a plain `startService` from the visible page — never `startForegroundService`, whose failure to reach
  * the foreground gets the whole process killed — and «Αναπαραγωγή» after a stop goes through the page
  * for the same reason. A refused `startForeground` is logged, reported through [refused], and the
- * service steps aside; the page then plays the ison itself, as it did before this service existed.
+ * service steps aside; the page then plays the ison itself, as it did before this service existed. It
+ * steps aside the same way when Android gives the player no track, so nothing is «playing» in silence.
  *
  * **Declared** `exported="false"`, `foregroundServiceType="mediaPlayback"`, with `FOREGROUND_SERVICE`,
  * `FOREGROUND_SERVICE_MEDIA_PLAYBACK` and `POST_NOTIFICATIONS`.
@@ -137,10 +138,16 @@ class IsonPlaybackService : Service() {
         // Just promoted, startForeground posted it; already in the foreground, refresh its text.
         if (promoted) show(notification(request, playing = true))
         last = request
-        when (sound) {
+        val sounding = when (sound) {
             BackgroundIson.Sound.START -> player.start(hz, timbre)
-            BackgroundIson.Sound.RETUNE -> if (!player.retune(hz)) player.start(hz, timbre)
-            BackgroundIson.Sound.STOP, BackgroundIson.Sound.NONE -> Unit
+            BackgroundIson.Sound.RETUNE -> player.retune(hz) || player.start(hz, timbre)
+            BackgroundIson.Sound.STOP, BackgroundIson.Sound.NONE -> true
+        }
+        if (!sounding) {
+            // Android gave no track: the page plays it itself, and no notification says «playing».
+            refusals.tryEmit(request)
+            finish()
+            return
         }
         publish(ison.request)
         scheduleTimeUp(now)
