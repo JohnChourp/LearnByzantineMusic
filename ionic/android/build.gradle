@@ -2,7 +2,7 @@
 
 buildscript {
     // Read here, before variables.gradle is applied below: the buildscript block runs first.
-    ext.kotlinVersion = '2.4.20'
+    ext.kotlinVersion = '2.4.21'
 
     repositories {
         google()
@@ -10,7 +10,7 @@ buildscript {
     }
     dependencies {
         classpath 'com.android.tools.build:gradle:8.13.0'
-        classpath 'com.google.gms:google-services:4.4.4'
+        classpath 'com.google.gms:google-services:4.6.0'
         // The recorder plugin is the native app's Kotlin code, at the native app's Kotlin version (ClickUp 1amndjntq9a).
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlinVersion"
 
