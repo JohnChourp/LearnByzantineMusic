@@ -395,6 +395,80 @@ describe('CalendarPage (native WeeklyModeCalendarActivity, WeeklyModeCalendarScr
     expect(text('calendar-selected-date')).toBe('Πέμπτη, 10 Δεκέμβριος 2026');
   });
 
+  const markedToday = () => [...root().querySelectorAll('.day--today')].map((cell) => cell.getAttribute('data-testid'));
+
+  it('marks the real day when the app comes back the next morning, and leaves the selected day', async () => {
+    await open();
+    press('calendar-day-25');
+    vi.setSystemTime(new Date(2026, 11, 10, 8, 0));
+
+    // On the web, Capacitor's `resume` is the page becoming visible; its plugin loads on first use, so the first page
+    // of a run may not be listening yet.
+    await vi.waitFor(() => {
+      document.dispatchEvent(new Event('visibilitychange'));
+      fixture.detectChanges();
+      expect(markedToday()).toEqual(['calendar-day-10']);
+    });
+    expect(text('calendar-selected-date')).toBe('Παρασκευή, 25 Δεκέμβριος 2026');
+  });
+
+  it('marks the real day when it is shown again after another page', async () => {
+    await open();
+    vi.setSystemTime(new Date(2026, 11, 10, 0, 5));
+
+    page.ionViewWillEnter();
+    fixture.detectChanges();
+    expect(markedToday()).toEqual(['calendar-day-10']);
+    expect(text('calendar-selected-date')).toBe('Τετάρτη, 9 Δεκέμβριος 2026');
+  });
+
+  it('does not lose a midnight that falls while it reads the clock', async () => {
+    await open();
+    vi.useRealTimers();
+    // Every reading of this clock is a millisecond after the one before: the first is the last of the 9th.
+    let next = new Date(2026, 11, 9, 23, 59, 59, 999).getTime();
+    vi.stubGlobal(
+      'Date',
+      class extends Date {
+        constructor(...args: number[]) {
+          super(...((args.length ? args : [next++]) as [number]));
+        }
+      },
+    );
+    try {
+      page.ionViewWillEnter();
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(markedToday()).toEqual(['calendar-day-10']);
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('moves the mark at every midnight while it is on screen, until it closes', async () => {
+    await open();
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+    vi.setSystemTime(new Date(2026, 11, 9, 23, 59));
+    page.ionViewWillEnter();
+
+    vi.advanceTimersByTime(59_999);
+    fixture.detectChanges();
+    expect(markedToday()).toEqual(['calendar-day-9']);
+
+    vi.advanceTimersByTime(1);
+    fixture.detectChanges();
+    expect(markedToday()).toEqual(['calendar-day-10']);
+
+    vi.advanceTimersByTime(24 * 60 * 60_000);
+    fixture.detectChanges();
+    expect(markedToday()).toEqual(['calendar-day-11']);
+    expect(text('calendar-selected-date')).toBe('Τετάρτη, 9 Δεκέμβριος 2026');
+
+    fixture.destroy();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it('keeps waiting when the εορτολόγιο cannot be read, as the native screen', async () => {
     const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     await open();

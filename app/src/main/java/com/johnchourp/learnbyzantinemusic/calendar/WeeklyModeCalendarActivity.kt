@@ -6,7 +6,9 @@ import androidx.activity.compose.setContent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.johnchourp.learnbyzantinemusic.BaseActivity
 import com.johnchourp.learnbyzantinemusic.R
 import com.johnchourp.learnbyzantinemusic.anastasimatarion.AnastasimatarionActivity
@@ -22,8 +24,10 @@ import com.johnchourp.learnbyzantinemusic.calendar.ui.WeeklyModeCalendarUiState
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmTheme
 import java.time.LocalDate
 import java.time.YearMonth
+import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.min
 
@@ -32,6 +36,10 @@ import kotlin.math.min
  * visible month, repository, tone cycle) and rebuilds an immutable [WeeklyModeCalendarUiState] after
  * every interaction; the Compose [WeeklyModeCalendarScreen] is a pure renderer of it. All locale
  * formatting happens here, where the context is already wrapped with the user's language/font scale.
+ *
+ * **«Σήμερα» follows the clock, the selection does not** (ClickUp `1amndjnuxw8`): the state is also
+ * rebuilt each time the screen is shown and at midnight while it is, so the mark is on the real day.
+ * The day the user is looking at is theirs and stays.
  */
 class WeeklyModeCalendarActivity : BaseActivity() {
 
@@ -95,6 +103,18 @@ class WeeklyModeCalendarActivity : BaseActivity() {
         lifecycleScope.launch {
             celebrationsRepository = CalendarCelebrationsRepository.load(this@WeeklyModeCalendarActivity)
             rebuildState()
+        }
+
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (true) {
+                    // Read before the day is drawn: a midnight in between then ends the wait at once, not a day later.
+                    val now = ZonedDateTime.now()
+                    rebuildState()
+                    // The extra millisecond: the wait is cut to whole ones, and must not end before midnight.
+                    delay(untilNextDay(now).toMillis() + 1)
+                }
+            }
         }
     }
 
