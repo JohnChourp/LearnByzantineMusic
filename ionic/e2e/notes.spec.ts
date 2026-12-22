@@ -353,13 +353,13 @@ test('an import puts the notes of the file in place of all, and a broken file ch
   const file = JSON.stringify({ schemaVersion: 1, exportedAtEpochMs: AT, notes: imported });
   await start(page, NOTES, '/notes', { backup: file });
   const notes = page.locator('app-notes');
-  const title = notes.getByTestId('notes-title').locator(FIELD);
+  const titleField = notes.getByTestId('notes-title').locator(FIELD);
   // The same note is open before and after. Typed before its own title is in the field, «Πριν» is lost or joins it.
-  await expect(title).toHaveValue('Κύριε ἐκέκραξα');
-  await title.fill('Πριν');
+  await expect(titleField).toHaveValue('Κύριε ἐκέκραξα');
+  await titleField.fill('Πριν');
   await notes.getByTestId('notes-import').click();
   await expect(notes.getByTestId('notes-status')).toHaveText('Η επαναφορά backup ολοκληρώθηκε.');
-  await expect(title).toHaveValue('Από το backup');
+  await expect(titleField).toHaveValue('Από το backup');
   await expect(notes.getByTestId('notes-row')).toHaveCount(1);
   expect(await stored(page)).toEqual(imported);
   // What was there before, with the text just typed, is in the folder too.
