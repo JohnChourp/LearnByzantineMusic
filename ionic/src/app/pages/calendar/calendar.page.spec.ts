@@ -402,9 +402,13 @@ describe('CalendarPage (native WeeklyModeCalendarActivity, WeeklyModeCalendarScr
     press('calendar-day-25');
     vi.setSystemTime(new Date(2026, 11, 10, 8, 0));
 
-    document.dispatchEvent(new Event('visibilitychange'));
-    fixture.detectChanges();
-    expect(markedToday()).toEqual(['calendar-day-10']);
+    // On the web, Capacitor's `resume` is the page becoming visible; its plugin loads on first use, so the first page
+    // of a run may not be listening yet.
+    await vi.waitFor(() => {
+      document.dispatchEvent(new Event('visibilitychange'));
+      fixture.detectChanges();
+      expect(markedToday()).toEqual(['calendar-day-10']);
+    });
     expect(text('calendar-selected-date')).toBe('Παρασκευή, 25 Δεκέμβριος 2026');
   });
 
@@ -416,6 +420,30 @@ describe('CalendarPage (native WeeklyModeCalendarActivity, WeeklyModeCalendarScr
     fixture.detectChanges();
     expect(markedToday()).toEqual(['calendar-day-10']);
     expect(text('calendar-selected-date')).toBe('Τετάρτη, 9 Δεκέμβριος 2026');
+  });
+
+  it('does not lose a midnight that falls while it reads the clock', async () => {
+    await open();
+    vi.useRealTimers();
+    // Every reading of this clock is a millisecond after the one before: the first is the last of the 9th.
+    let next = new Date(2026, 11, 9, 23, 59, 59, 999).getTime();
+    vi.stubGlobal(
+      'Date',
+      class extends Date {
+        constructor(...args: number[]) {
+          super(...((args.length ? args : [next++]) as [number]));
+        }
+      },
+    );
+    try {
+      page.ionViewWillEnter();
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(markedToday()).toEqual(['calendar-day-10']);
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('moves the mark at every midnight while it is on screen, until it closes', async () => {

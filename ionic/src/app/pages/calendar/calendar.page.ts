@@ -222,9 +222,11 @@ export class CalendarPage implements OnDestroy {
 
   /** Today's date as it is now, and again at the next midnight. */
   private followDay(): void {
-    this.today.set(today());
+    // One reading of the clock for both: with two, a midnight in between would leave the old day marked for a day.
+    const now = new Date();
+    this.today.set(today(now));
     clearTimeout(this.midnight);
-    this.midnight = setTimeout(() => this.followDay(), millisUntilNextDay(new Date()));
+    this.midnight = setTimeout(() => this.followDay(), millisUntilNextDay(now));
   }
 
   /** The native `rebuildState`: the new selection, and today's date as it is now. */
@@ -245,8 +247,7 @@ export class CalendarPage implements OnDestroy {
 }
 
 /** `LocalDate.now()`. */
-function today(): LocalDate {
-  const now = new Date();
+function today(now = new Date()): LocalDate {
   return localDate(now.getFullYear(), now.getMonth() + 1, now.getDate());
 }
 

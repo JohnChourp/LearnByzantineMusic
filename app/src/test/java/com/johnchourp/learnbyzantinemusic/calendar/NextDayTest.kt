@@ -34,13 +34,16 @@ class NextDayTest {
         assertEquals(Duration.ofHours(25), untilNextDay(athens(2026, 10, 25, 0, 0)))
     }
 
-    /** No unit test here can start an Activity (there is no Robolectric), so this reads its source. */
+    /**
+     * No unit test here can start an Activity (there is no Robolectric), so this reads its source. The clock is read
+     * once, before the day is drawn: read again after it, a midnight in between would leave the old day marked.
+     */
     @Test
     fun theCalendarRebuildsWheneverItIsShownAndAtMidnight() {
         val file = File(KotlinSource.mainRoot, "com/johnchourp/learnbyzantinemusic/calendar/WeeklyModeCalendarActivity.kt")
         val code = KotlinSource.withoutComments(file.readText())
         val loop = Regex(
-            """repeatOnLifecycle\(Lifecycle\.State\.STARTED\)\s*\{\s*while\s*\(true\)\s*\{\s*rebuildState\(\)\s*delay\(untilNextDay\(""",
+            """repeatOnLifecycle\(Lifecycle\.State\.STARTED\)\s*\{\s*while\s*\(true\)\s*\{\s*val now = ZonedDateTime\.now\(\)\s*rebuildState\(\)\s*delay\(untilNextDay\(now\)""",
         )
         assertTrue("WeeklyModeCalendarActivity no longer follows the day while it is shown", loop.containsMatchIn(code))
     }

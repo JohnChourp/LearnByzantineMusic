@@ -108,9 +108,11 @@ class WeeklyModeCalendarActivity : BaseActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 while (true) {
+                    // Read before the day is drawn: a midnight in between then ends the wait at once, not a day later.
+                    val now = ZonedDateTime.now()
                     rebuildState()
                     // The extra millisecond: the wait is cut to whole ones, and must not end before midnight.
-                    delay(untilNextDay(ZonedDateTime.now()).toMillis() + 1)
+                    delay(untilNextDay(now).toMillis() + 1)
                 }
             }
         }
