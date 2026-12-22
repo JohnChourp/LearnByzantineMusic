@@ -333,7 +333,8 @@ function inkOnAccents(page: Page, accents: readonly string[]): Promise<{ where: 
 }
 
 // Text and icons on a filled brown, or on another accent, follow the theme: a fixed white could hardly be read on the
-// light gold of the dark themes (ClickUp 1amndjnuyk4). Every page that fills an accent as it opens.
+// light gold of the dark themes (ClickUp 1amndjnuyk4). Every page that fills an accent as it opens, with the class of
+// one thing it must have drawn on it before the colours are read.
 for (const [mode, palette, ink] of [
   ['light', palettes.light, '#FFFFFF'],
   ['dark', palettes.dark, palettes.dark.pageBg],
@@ -356,23 +357,25 @@ for (const [mode, palette, ink] of [
       palette.accentBlueContent,
       palette.accentOrangeContent,
     ].map(rgbOf);
-    for (const path of [
-      '/',
-      '/calendar',
-      '/settings',
-      '/notes',
-      '/recordings',
-      '/melody-trainer',
-      '/lessons/eight-modes',
-      '/lessons/duotrioquatro',
-      '/lessons/phthongs-names',
-      '/lessons/time',
-      '/lessons/ascents',
-      '/lessons/descents',
-      '/lessons/climbing-compositions',
-    ]) {
+    for (const [path, drawn] of [
+      ['/', 'home-button'],
+      ['/calendar', 'nav__today'],
+      ['/settings', 'find'],
+      ['/notes', 'lesson-hero__badge'],
+      ['/recordings', 'lesson-hero__badge'],
+      ['/melody-trainer', 'lesson-hero__badge'],
+      ['/lessons/eight-modes', 'genus-chip--current'],
+      ['/lessons/duotrioquatro', 'number'],
+      ['/lessons/phthongs-names', 'origin__letter'],
+      ['/lessons/time', 'chip--strong'],
+      ['/lessons/ascents', 'simple__badge'],
+      ['/lessons/descents', 'simple__badge'],
+      ['/lessons/climbing-compositions', 'intro__badge'],
+    ] as const) {
       await page.goto(path);
-      await expect.poll(async () => (await inkOnAccents(page, accents)).length, { message: path }).toBeGreaterThan(0);
+      await expect
+        .poll(async () => (await inkOnAccents(page, accents)).map((item) => item.where).join('\n'), { message: path })
+        .toContain(drawn);
       await expect
         .poll(async () => (await inkOnAccents(page, accents)).filter((item) => item.ink !== rgbOf(ink)), {
           message: path,

@@ -158,6 +158,7 @@ private fun PlayerControls(state: PlayerState, actions: RecordingPlayerActions) 
             colors = IconButtonDefaults.filledIconButtonColors(containerColor = LbmBrown, contentColor = LbmOnAccent),
         ) {
             if (state.phase == PlayerPhase.LOADING) {
+                // Shown only while the button is disabled, on its grey: LbmOnAccent would vanish there in the dark themes.
                 CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.5.dp, color = LbmBrown)
             } else {
                 Icon(

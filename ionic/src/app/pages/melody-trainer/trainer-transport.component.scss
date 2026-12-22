@@ -1,8 +1,7 @@
 // The three buttons, on the page's ground, 10 dp apart and each a third of the row, at least 50 dp tall: «Αναπαραγωγή»
-// a filled `Button` on the brown, «Διακοπή» and «Καθαρισμός» `OutlinedButton`s in the brown with
-// its border. Each is a pill 24 dp in, its 20 dp icon 6 dp before a label on one line, cut where it does not fit.
-// Disabled, the content is the primary text at 38 %, the filled one's ground the primary text at 12 % and the
-// outlined ones' border the outline.
+// a filled `Button` on the brown, «Διακοπή» and «Καθαρισμός» `OutlinedButton`s in the brown with its border. Each is a
+// pill 24 dp in, its 20 dp icon 6 dp before a label on one line, cut where it does not fit. Disabled, the content is the
+// primary text at 38 %, the filled one's ground the primary text at 12 % and the outlined ones' border the outline.
 :host {
   display: flex;
   gap: 10px;

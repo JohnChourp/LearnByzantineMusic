@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 
-import { contrast, type LbmPalette, PALETTES, paletteVariables, TEXT_AA } from './palette';
+import { compositeOver, contrast, type LbmPalette, PALETTES, paletteVariables, TEXT_AA } from './palette';
 
 /** Every accent the app fills and writes on. */
 const FILLED_ACCENTS = [
@@ -13,6 +13,9 @@ const FILLED_ACCENTS = [
   'accentBlueContent',
   'accentOrangeContent',
 ] as const satisfies readonly (keyof LbmPalette)[];
+
+/** A fixed white, in any of the ways a stylesheet can spell one; `white-space` is not one. */
+const FIXED_WHITE = /#fff(?:fff)?\b|\bwhite\b(?!-)|\brgba?\(\s*255[\s,]+255[\s,]+255\b/gi;
 
 /** Every stylesheet under [dir]. */
 function stylesheets(dir: string): string[] {
@@ -72,9 +75,29 @@ describe('text and icons on a filled accent', () => {
     const found: Record<string, number> = {};
     for (const path of stylesheets(src)) {
       const rules = readFileSync(path, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
-      const whites = rules.match(/#fff(?:fff)?\b|:\s*white\b/gi)?.length ?? 0;
+      const whites = rules.match(FIXED_WHITE)?.length ?? 0;
       if (whites > 0) found[relative(src, path).split(sep).join('/')] = whites;
     }
     expect(found).toEqual(FIXED_WHITES);
+  });
+
+  it('are guarded in every spelling of white', () => {
+    for (const rule of ['color: #fff;', 'color: #FFFFFF;', 'border: 1px solid white;', 'color: rgb(255 255 255);']) {
+      expect(rule.match(FIXED_WHITE), rule).toHaveLength(1);
+    }
+    for (const rule of ['white-space: nowrap;', 'color: #fffcf7;', 'color: var(--lbm-on-accent);']) {
+      expect(rule.match(FIXED_WHITE), rule).toBeNull();
+    }
+  });
+
+  it('but the player’s spinner, on the disabled button, is the brown', () => {
+    // Shown only while the button is disabled, on the primary text at 10 %. A graphic needs 3:1.
+    for (const [name, palette] of Object.entries(PALETTES)) {
+      const ground = compositeOver(palette.textPrimary, 0.1, palette.surface);
+      expect(contrast(palette.brown, ground), name).toBeGreaterThanOrEqual(3);
+      expect(contrast(paletteVariables(palette)['--lbm-on-accent'], ground), name).toBeLessThan(3);
+    }
+    const card = resolve(process.cwd(), 'src/app/recordings/player-card/recording-player-card.scss');
+    expect(readFileSync(card, 'utf8')).toMatch(/ion-spinner \{[^}]*color: var\(--lbm-brown\);/);
   });
 });
