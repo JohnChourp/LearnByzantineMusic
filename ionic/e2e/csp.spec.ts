@@ -74,6 +74,14 @@ test('the policy is in force: nothing comes from the network, no inline script r
   expect(await refused(page)).toEqual(['connect-src https://example.com/', 'script-src-elem inline']);
 });
 
+// Playwright's browser asks for no icon, so only the element is checked; the request was measured on Android's WebView.
+test('the page names an icon of its own, so Android asks for no /favicon.ico (ClickUp 1amndjnw8p5)', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', 'data:,');
+});
+
 test('the theme ground and the Android class are still set before the app runs', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('lbm-theme-page-ground', '#121212');
