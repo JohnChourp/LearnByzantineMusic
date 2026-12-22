@@ -10,7 +10,6 @@ import {
   IonProgressBar,
   IonRippleEffect,
   IonSpinner,
-  NavController,
   Platform,
   type InfiniteScrollCustomEvent,
 } from '@ionic/angular';
@@ -18,6 +17,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import type { Subscription } from 'rxjs';
 
 import { LessonHeroComponent } from '../../lessons/lesson-hero.component';
+import { injectPageBack } from '../../lessons/page-back';
 import { sanitizeName } from '../../logic/recordings/recording-names';
 import {
   MANAGER_FILTERS,
@@ -88,7 +88,6 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
   private readonly index = inject(AppRecordingsIndex);
   private readonly dialogs = inject(RecordingDialogs);
   private readonly transloco = inject(TranslocoService);
-  private readonly nav = inject(NavController);
   private readonly platform = inject(Platform);
   readonly player = inject(RecordingPlayerSession);
 
@@ -140,6 +139,8 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
 
   /** The hero's back goes up a folder first, as the system's. */
   readonly backAction = (): void => void this.back();
+  /** Out of the page, once: back from the top folder, or the page closing itself without a folder. */
+  private readonly leave = injectPageBack('/recordings');
 
   private searchTimer: ReturnType<typeof setTimeout> | undefined;
   /** Each load gets the next number; a slower, older one never writes over a newer list. */
@@ -178,7 +179,7 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
       if (this.destroyed) return;
       await this.dialogs.toast('recordings_select_folder_first');
       // Left while the toast came up: going back again would close the page under it too.
-      if (!this.destroyed) void this.nav.back();
+      if (!this.destroyed) this.leave();
       return;
     }
     this.rootUri.set(root);
@@ -363,7 +364,7 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
   }
 
   async back(): Promise<void> {
-    if (!(await this.up())) void this.nav.back();
+    if (!(await this.up())) this.leave();
   }
 
   text(key: string, ...args: unknown[]): string {

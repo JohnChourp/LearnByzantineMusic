@@ -1,9 +1,10 @@
 import { Component, type OnDestroy, type OnInit, computed, inject, input, signal } from '@angular/core';
-import { IonContent, IonIcon, IonModal, IonProgressBar, IonRippleEffect, NavController } from '@ionic/angular';
+import { IonContent, IonIcon, IonModal, IonProgressBar, IonRippleEffect } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 
 import { pluralKey, pluralParams } from '../../i18n/transloco';
 import { LessonHeroComponent } from '../../lessons/lesson-hero.component';
+import { injectPageBack } from '../../lessons/page-back';
 import { CHROAI, type ChroaName, chroaFits, fittingChroa } from '../../logic/modes/chroai';
 import { scaleOf } from '../../logic/modes/scales';
 import { IN_TUNE_MORIA } from '../../logic/music/intonation-profile';
@@ -93,7 +94,6 @@ export class RecordingAnalysisPage implements OnInit, OnDestroy {
   private readonly analyzer = inject(RecordingAnalyzer);
   private readonly settings = inject(AnalysisSettingsStore);
   private readonly transloco = inject(TranslocoService);
-  private readonly nav = inject(NavController);
 
   readonly modes = MODES;
   readonly phthongs = PHTHONG_NAMES;
@@ -114,7 +114,7 @@ export class RecordingAnalysisPage implements OnInit, OnDestroy {
   });
 
   /** The hero's back. */
-  readonly backAction = (): void => this.back();
+  readonly backAction = injectPageBack('/recordings');
 
   private contextKey = '';
   private run: AbortController | null = null;
@@ -132,7 +132,7 @@ export class RecordingAnalysisPage implements OnInit, OnDestroy {
   async ngOnInit(): Promise<void> {
     const uri = this.uri();
     if (!uri) {
-      this.back();
+      this.backAction();
       return;
     }
     this.contextKey = this.context() || recordingContextKey(uri);
@@ -167,10 +167,6 @@ export class RecordingAnalysisPage implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroyed = true;
     this.run?.abort();
-  }
-
-  back(): void {
-    void this.nav.back();
   }
 
   retry(): void {

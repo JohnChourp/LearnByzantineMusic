@@ -1,4 +1,5 @@
-import { inject } from '@angular/core';
+import { ElementRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { IonRouterOutlet, NavController } from '@ionic/angular';
 
 /**
@@ -8,7 +9,13 @@ import { IonRouterOutlet, NavController } from '@ionic/angular';
 export function injectPageBack(home = '/'): () => void {
   const nav = inject(NavController);
   const outlet = inject(IonRouterOutlet, { optional: true });
+  const host = inject<ElementRef<HTMLElement>>(ElementRef, { optional: true })?.nativeElement;
   let left = false;
+  // Shown again: the exit took away a page that a shortcut or a reminder had just opened over this one, so it is still
+  // to leave.
+  outlet?.stackWillChange.pipe(takeUntilDestroyed()).subscribe(({ enteringView }) => {
+    if (host && enteringView.element.contains(host)) left = false;
+  });
   return () => {
     if (left) return;
     left = true;

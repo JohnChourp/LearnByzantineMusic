@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import type { NavController } from '@ionic/angular';
+import { type Page, expect, test } from '@playwright/test';
 
 // Capacitor's Preferences keep their values in localStorage on the web, under this prefix.
 const ONBOARDING_DONE = 'CapacitorStorage.app_language_onboarding_completed';
@@ -57,4 +58,54 @@ test('the recordings page opens from the home and does not record in a browser',
   await expect(page.getByTestId('recordings-start')).toHaveCount(0);
   await page.locator('app-recordings').getByTestId('lesson-back').click();
   await expect(page.getByTestId('home-search')).toBeVisible();
+});
+
+/** The app's own navigation, for pages that the browser cannot open by their buttons: it has no recordings folder. */
+async function openPage(page: Page, url: string): Promise<void> {
+  await page.evaluate((url) => {
+    const { ng } = window as unknown as { ng: { getComponent(element: Element): { nav: NavController } } };
+    void ng.getComponent(document.querySelector('app-root')!).nav.navigateForward(url);
+  }, url);
+}
+
+for (const [name, tag] of [
+  ['manage', 'app-recordings-manager'],
+  ['analysis?uri=a', 'app-recording-analysis'],
+])
+  test(`two quick presses on back leave ${tag} only`, async ({ page }) => {
+    await page.addInitScript((key) => localStorage.setItem(key, 'true'), ONBOARDING_DONE);
+    await page.goto('/');
+    await page.getByTestId('home-tile-recordings').click();
+    await expect(page.locator('app-recordings').getByTestId('lesson-title')).toBeVisible();
+    await openPage(page, `/recordings/${name}`);
+    await expect(page.locator(tag).getByTestId('lesson-title')).toBeVisible();
+    await page
+      .locator(tag)
+      .getByTestId('lesson-back')
+      .evaluate(async (back: HTMLElement) => {
+        back.click();
+        await new Promise((resolve) => setTimeout(resolve, 60));
+        back.click();
+      });
+    await expect(page.locator(tag)).toHaveCount(0);
+    await expect(page.locator('app-recordings').getByTestId('lesson-title')).toBeVisible();
+    await expect(page).toHaveURL(/\/recordings$/);
+  });
+
+// A shortcut or a reminder opens a page over the manager in the moment it leaves: the exit takes that page away instead.
+test('back still works on a page shown again after its exit', async ({ page }) => {
+  await page.addInitScript((key) => localStorage.setItem(key, 'true'), ONBOARDING_DONE);
+  await page.goto('/');
+  await page.getByTestId('home-tile-recordings').click();
+  await expect(page.locator('app-recordings').getByTestId('lesson-title')).toBeVisible();
+  await openPage(page, '/recordings/manage');
+  const back = page.locator('app-recordings-manager').getByTestId('lesson-back');
+  await expect(back).toBeVisible();
+  await openPage(page, '/lessons/time');
+  await expect(back).toBeHidden();
+  await back.evaluate((button: HTMLElement) => button.click());
+  await expect(back).toBeVisible();
+  await expect(page).toHaveURL(/\/recordings\/manage$/);
+  await back.click();
+  await expect(page).toHaveURL(/\/recordings$/);
 });
