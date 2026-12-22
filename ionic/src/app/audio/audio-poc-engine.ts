@@ -69,14 +69,15 @@ export class AudioPocEngine {
   /**
    * Pauses the context once nothing has used it for [REST_AFTER_S], as the native player closes its track on stop
    * (ClickUp 1amndjnwf24). Left running it plays silence: Android keeps the output open, up to 30 s by the WebView's
-   * own rule, and with no end while a microphone reader is there. Asked on the tone worklet's beat, once a second.
+   * own rule, and with no end while a microphone reader is there. Asked on the tone worklet's beat, once a second, and
+   * judged by when the beat was sent: a busy page can hear one from before a tone long after the tone started.
    */
-  private restWhenUnused(voices: number): void {
+  private restWhenUnused(voices: number, sentAt: number): void {
     const context = this.context;
     if (!context || this.resting) return;
     if (voices > 0 || this.pitch || this.micOpening) {
       this.keepAwake();
-    } else if (context.currentTime - this.lastUse >= AudioPocEngine.REST_AFTER_S) {
+    } else if (sentAt - this.lastUse >= AudioPocEngine.REST_AFTER_S) {
       this.resting = true;
       void context.suspend().catch(() => undefined);
     }
@@ -239,7 +240,7 @@ export class AudioPocEngine {
     const tone = new AudioWorkletNode(context, 'lbm-tone', { numberOfInputs: 0, outputChannelCount: [1] });
     tone.port.onmessage = (event) => {
       const said = event.data as ToneEvent;
-      if (said.type === 'heartbeat') this.restWhenUnused(said.voices);
+      if (said.type === 'heartbeat') this.restWhenUnused(said.voices, said.contextTime);
       this.emit(this.toneListeners, said);
     };
     tone.connect(context.destination);

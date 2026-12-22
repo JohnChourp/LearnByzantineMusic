@@ -188,6 +188,14 @@ describe('AudioPocEngine at rest (ClickUp 1amndjnwf24)', () => {
     expect(context.state).toBe('suspended');
   });
 
+  it('a beat sent before a tone and heard long after it, by a busy page, does not pause the tone', () => {
+    beats(9, 0);
+    engine.startTone('ison', 220, 'CLEAN');
+    context.currentTime = 25;
+    tone.onmessage?.({ data: { type: 'heartbeat', contextTime: 9, voices: 0 } });
+    expect(context.suspend).not.toHaveBeenCalled();
+  });
+
   it('a click wakes it, and one a while keeps it awake', () => {
     beats(10, 0);
     engine.scheduleClick(10, true);

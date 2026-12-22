@@ -4,8 +4,8 @@
  * several voices mix, which is how the ison and the touch tones sound together without a second player.
  *
  * Messages in: start / retune / volume / stop (with the native five-step fade). Messages out:
- * `rendering` when a started voice writes its first quantum (for latency) and a heartbeat each second
- * (for the background test: the main thread compares it with wall-clock time).
+ * `rendering` when a started voice writes its first quantum (for latency) and a heartbeat each second with
+ * the voices alive, on which the engine pauses an unused context (ClickUp 1amndjnwf24).
  */
 import { fadeLevels, FADE_STEP_MS, isPlayable, TONE_AMPLITUDE, ToneVoice } from '../src/app/audio/tone-voice';
 import type { ToneCommand, ToneEvent } from '../src/app/audio/worklet-messages';

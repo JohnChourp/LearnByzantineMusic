@@ -315,6 +315,13 @@ test('the audio pauses once the ison and the microphone are off, and wakes with 
   });
   const audio = (): Promise<string | undefined> =>
     page.evaluate(() => (window as unknown as { lbmAudio?: AudioContext }).lbmAudio?.state);
+  const devtools = await page.context().newCDPSession(page);
+  const worklets = new Set<string>();
+  devtools.on('WebAudio.audioNodeCreated', ({ node }) => {
+    if (node.nodeType === 'AudioWorklet') worklets.add(node.nodeId);
+  });
+  devtools.on('WebAudio.audioNodeWillBeDestroyed', ({ nodeId }) => worklets.delete(nodeId));
+  await devtools.send('WebAudio.enable');
   await page.goto('/lessons/eight-modes');
   const ison = page.getByTestId('modes-ison-toggle');
   const mirror = page.getByTestId('modes-mirror-toggle');
@@ -323,7 +330,14 @@ test('the audio pauses once the ison and the microphone are off, and wakes with 
   await expect.poll(audio).toBe('running');
   await mirror.click();
   await expect(page.getByTestId('modes-mirror-message')).toContainText('Νη');
+  expect(worklets.size).toBe(2);
   await mirror.click();
+  // The microphone's reader has ended, so the browser frees it: only the tones' worklet is left.
+  const left = async (): Promise<number> => {
+    await devtools.send('HeapProfiler.collectGarbage');
+    return worklets.size;
+  };
+  await expect.poll(left).toBe(1);
   await ison.click();
   await expect.poll(audio, { timeout: 20_000 }).toBe('suspended');
 
