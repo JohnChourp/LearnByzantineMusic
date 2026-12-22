@@ -25,4 +25,5 @@ export type PitchWorkletEvent =
   | { type: 'onset'; contextTime: number; peak: number }
   | { type: 'window'; contextTime: number; samples: Float32Array; sampleRate: number };
 
-export type PitchCommand = { type: 'onsetThreshold'; value: number };
+/** `close` ends the reader for good: a closed microphone's reader is not used again. */
+export type PitchCommand = { type: 'onsetThreshold'; value: number } | { type: 'close' };
