@@ -82,9 +82,9 @@ ion-ripple-effect.ripple-round {
   overflow: hidden;
 }
 
-// Material 3's `Switch`: a 52 × 32 track, on the brown with a 24 px white thumb, off on `surfaceContainerHighest`
-// with the outline's 2 px border and a 16 px thumb of the same outline. Disabled, only the switch is greyed: its
-// label keeps its look (the page decides its colour), as natively.
+// Material 3's `Switch`: a 52 × 32 track, on the brown with a 24 px thumb in the colour of text on it, off on
+// `surfaceContainerHighest` with the outline's 2 px border and a 16 px thumb of the same outline. Disabled, only the
+// switch is greyed: its label keeps its look (the page decides its colour), as natively.
 ion-toggle {
   --track-background: var(--lbm-m3-surface-container-highest);
   --track-background-checked: var(--lbm-brown);

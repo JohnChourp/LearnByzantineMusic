@@ -53,7 +53,6 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -83,6 +82,7 @@ import com.johnchourp.learnbyzantinemusic.ui.components.LessonHero
 import com.johnchourp.learnbyzantinemusic.ui.components.StaggeredAppear
 import com.johnchourp.learnbyzantinemusic.ui.theme.AccentGreenContent
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmBrown
+import com.johnchourp.learnbyzantinemusic.ui.theme.LbmOnAccent
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmOutline
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmPageBg
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmPrimaryContainer
@@ -543,13 +543,13 @@ private fun GenusLegend(currentGenus: ModeScaleGenus) {
                         modifier = Modifier
                             .size(10.dp)
                             .clip(CircleShape)
-                            .background(if (current) Color.White else accent.content),
+                            .background(if (current) LbmOnAccent else accent.content),
                     )
                     Spacer(Modifier.width(7.dp))
                     Text(
                         text = stringResource(accent.nameRes),
                         style = MaterialTheme.typography.labelLarge,
-                        color = if (current) Color.White else accent.content,
+                        color = if (current) LbmOnAccent else accent.content,
                         fontWeight = if (current) FontWeight.Bold else FontWeight.Medium,
                     )
                 }
@@ -1236,7 +1236,7 @@ private fun SectionHeader(number: Int, title: String) {
             Text(
                 text = number.toString(),
                 style = MaterialTheme.typography.labelMedium,
-                color = Color.White,
+                color = LbmOnAccent,
                 fontWeight = FontWeight.Bold,
             )
         }

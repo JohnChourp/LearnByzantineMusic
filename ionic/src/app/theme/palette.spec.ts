@@ -187,15 +187,17 @@ describe('the CSS variables of a palette', () => {
     expect(tokenVariable('brownSoft')).toBe('--lbm-brown-soft');
     expect(light['--lbm-page-bg']).toBe('#F6F2EA');
     expect(light['--lbm-is-dark']).toBeUndefined();
-    expect(Object.keys(light).filter((k) => k.startsWith('--lbm-'))).toHaveLength(37);
+    expect(Object.keys(light).filter((k) => k.startsWith('--lbm-'))).toHaveLength(38);
     expect(light['--ion-color-primary']).toBe('#7A4E24');
     expect(light['--ion-color-primary-contrast']).toBe('#FFFFFF');
+    expect(light['--lbm-on-accent']).toBe('#FFFFFF');
     expect(light['--ion-background-color']).toBe('#F6F2EA');
     expect(light['--ion-text-color']).toBe('#2F251A');
 
     // On a dark palette the brand is a light gold: its text is the page ground, not white.
     const dark = paletteVariables(PALETTES.dark);
     expect(dark['--ion-color-primary-contrast']).toBe(PALETTES.dark.pageBg);
+    expect(dark['--lbm-on-accent']).toBe(PALETTES.dark.pageBg);
     expect(contrast(dark['--ion-color-primary'], dark['--ion-color-primary-contrast'])).toBeGreaterThanOrEqual(TEXT_AA);
   });
 

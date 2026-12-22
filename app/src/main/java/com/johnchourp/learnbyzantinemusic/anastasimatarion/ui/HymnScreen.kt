@@ -29,7 +29,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -47,6 +46,7 @@ import com.johnchourp.learnbyzantinemusic.ui.components.LessonCard
 import com.johnchourp.learnbyzantinemusic.ui.components.LessonHero
 import com.johnchourp.learnbyzantinemusic.ui.components.StaggeredAppear
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmBrown
+import com.johnchourp.learnbyzantinemusic.ui.theme.LbmOnAccent
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmOutline
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmPageBg
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmTextPrimary
@@ -139,7 +139,7 @@ fun HymnScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(52.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = LbmBrown, contentColor = Color.White),
+                        colors = ButtonDefaults.buttonColors(containerColor = LbmBrown, contentColor = LbmOnAccent),
                     ) {
                         Icon(imageVector = Icons.Filled.Mic, contentDescription = null)
                         Spacer(Modifier.width(8.dp))

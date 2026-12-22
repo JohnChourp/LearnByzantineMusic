@@ -74,6 +74,7 @@ import com.johnchourp.learnbyzantinemusic.ui.theme.LbmBrown
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmBrownSoft
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmHeroEnd
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmHeroStart
+import com.johnchourp.learnbyzantinemusic.ui.theme.LbmOnAccent
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmPrimaryContainer
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmSurface
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmTextPrimary
@@ -170,7 +171,7 @@ fun HomeHeroHeader(title: String, subtitle: String, modifier: Modifier = Modifie
                     Icon(
                         imageVector = Icons.Filled.MusicNote,
                         contentDescription = null,
-                        tint = Color.White,
+                        tint = LbmOnAccent,
                         modifier = Modifier.size(34.dp),
                     )
                 }

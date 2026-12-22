@@ -61,6 +61,7 @@ import com.johnchourp.learnbyzantinemusic.ui.components.LessonHero
 import com.johnchourp.learnbyzantinemusic.ui.components.StaggeredAppear
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmBrown
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmBrownSoft
+import com.johnchourp.learnbyzantinemusic.ui.theme.LbmOnAccent
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmOutline
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmPageBg
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmPrimaryContainer
@@ -395,7 +396,7 @@ private fun VoiceBadge(voices: Int) {
         Text(
             text = "-$voices",
             style = MaterialTheme.typography.titleMedium,
-            color = Color.White,
+            color = LbmOnAccent,
             fontWeight = FontWeight.Bold,
         )
     }

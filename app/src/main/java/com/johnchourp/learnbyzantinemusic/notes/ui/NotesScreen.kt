@@ -88,6 +88,7 @@ import com.johnchourp.learnbyzantinemusic.ui.theme.AccentGoldContent
 import com.johnchourp.learnbyzantinemusic.ui.theme.AccentGreenContainer
 import com.johnchourp.learnbyzantinemusic.ui.theme.AccentGreenContent
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmBrown
+import com.johnchourp.learnbyzantinemusic.ui.theme.LbmOnAccent
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmOutline
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmPageBg
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmPrimaryContainer
@@ -578,7 +579,7 @@ private fun EditorCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = LbmBrown, contentColor = Color.White),
+            colors = ButtonDefaults.buttonColors(containerColor = LbmBrown, contentColor = LbmOnAccent),
         ) {
             ButtonContent(Icons.Filled.Add, stringResource(R.string.notes_action_new_note))
         }
@@ -831,7 +832,7 @@ private fun IconActionButton(
             onClick = onClick,
             enabled = enabled,
             modifier = buttonModifier,
-            colors = ButtonDefaults.buttonColors(containerColor = LbmBrown, contentColor = Color.White),
+            colors = ButtonDefaults.buttonColors(containerColor = LbmBrown, contentColor = LbmOnAccent),
         ) { ButtonContent(icon, label) }
 
         ButtonVariant.TONAL -> FilledTonalButton(

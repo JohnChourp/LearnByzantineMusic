@@ -43,11 +43,11 @@
 .genus-chip--current {
   border-color: var(--accent-content);
   background: var(--accent-content);
-  color: #fff;
+  color: var(--lbm-on-accent);
   font-weight: 700;
 
   .legend__dot {
-    background: #fff;
+    background: var(--lbm-on-accent);
   }
 }
 
@@ -257,7 +257,7 @@
   height: 24px;
   border-radius: 50%;
   background: var(--lbm-brown);
-  color: #fff;
+  color: var(--lbm-on-accent);
   font-weight: 700;
 }
 

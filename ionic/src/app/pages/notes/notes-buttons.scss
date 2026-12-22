@@ -37,7 +37,7 @@
 
 .button--primary {
   background: var(--lbm-brown);
-  color: #fff;
+  color: var(--lbm-on-accent);
 
   &:disabled {
     background: color-mix(in srgb, var(--lbm-text-primary) 12%, transparent);

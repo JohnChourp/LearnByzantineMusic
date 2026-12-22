@@ -90,6 +90,7 @@ import com.johnchourp.learnbyzantinemusic.ui.components.LessonChip
 import com.johnchourp.learnbyzantinemusic.ui.components.LessonHero
 import com.johnchourp.learnbyzantinemusic.ui.components.StaggeredAppear
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmBrown
+import com.johnchourp.learnbyzantinemusic.ui.theme.LbmOnAccent
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmOutline
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmPageBg
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmPrimaryContainer
@@ -414,14 +415,14 @@ private fun TodayPill(onToday: () -> Unit, text: String, style: TextStyle, compa
             Icon(
                 imageVector = Icons.Filled.Today,
                 contentDescription = null,
-                tint = Color.White,
+                tint = LbmOnAccent,
                 modifier = Modifier.size(TodayPillIconSize),
             )
             if (!compact) {
                 Text(
                     text = text,
                     style = style,
-                    color = Color.White,
+                    color = LbmOnAccent,
                     maxLines = 1,
                 )
             }

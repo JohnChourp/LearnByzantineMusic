@@ -81,6 +81,12 @@ data class LbmPalette(
     val celebrationNormalBorder: Color,
     val isDark: Boolean,
 ) {
+    /**
+     * Text and icons on a filled [brown], or on any other accent. White on the light theme's deep accents; on the
+     * dark palettes the accents are light, so it is the page's own ground (ClickUp `1amndjnuyk4`).
+     */
+    val onAccent: Color get() = if (isDark) pageBg else Color.White
+
     companion object {
         /** Exactly the values that shipped before dark mode existed. */
         val light = LbmPalette(

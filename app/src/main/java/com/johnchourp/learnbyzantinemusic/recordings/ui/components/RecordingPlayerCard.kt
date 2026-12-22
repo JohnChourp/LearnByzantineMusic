@@ -35,7 +35,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -48,6 +47,7 @@ import com.johnchourp.learnbyzantinemusic.recordings.player.PlayerState
 import com.johnchourp.learnbyzantinemusic.ui.components.LessonCard
 import com.johnchourp.learnbyzantinemusic.ui.theme.AccentCrimsonContent
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmBrown
+import com.johnchourp.learnbyzantinemusic.ui.theme.LbmOnAccent
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmSurfaceVariant
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmTextPrimary
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmTextSecondary
@@ -155,10 +155,11 @@ private fun PlayerControls(state: PlayerState, actions: RecordingPlayerActions) 
             onClick = actions.onTogglePlay,
             enabled = enabled,
             modifier = Modifier.size(52.dp),
-            colors = IconButtonDefaults.filledIconButtonColors(containerColor = LbmBrown, contentColor = Color.White),
+            colors = IconButtonDefaults.filledIconButtonColors(containerColor = LbmBrown, contentColor = LbmOnAccent),
         ) {
             if (state.phase == PlayerPhase.LOADING) {
-                CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.5.dp, color = Color.White)
+                // Shown only while the button is disabled, on its grey: LbmOnAccent would vanish there in the dark themes.
+                CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.5.dp, color = LbmBrown)
             } else {
                 Icon(
                     imageVector = if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,

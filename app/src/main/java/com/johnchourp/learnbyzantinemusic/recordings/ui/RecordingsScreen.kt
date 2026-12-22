@@ -99,6 +99,7 @@ import com.johnchourp.learnbyzantinemusic.ui.theme.AccentGoldContent
 import com.johnchourp.learnbyzantinemusic.ui.theme.AccentGreenContent
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmBrown
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmMeasureBar
+import com.johnchourp.learnbyzantinemusic.ui.theme.LbmOnAccent
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmPageBg
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmSurfaceVariant
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmTextPrimary
@@ -443,7 +444,7 @@ private fun RecordSection(
                             .height(56.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = LbmBrown,
-                            contentColor = Color.White,
+                            contentColor = LbmOnAccent,
                         ),
                     ) {
                         ButtonContent(Icons.Filled.Mic, stringResource(R.string.recordings_start))
@@ -480,7 +481,7 @@ private fun RecordSection(
                                 .height(52.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = LbmMeasureBar,
-                                contentColor = Color.White,
+                                contentColor = LbmOnAccent,
                             ),
                         ) {
                             ButtonContent(Icons.Filled.Stop, stringResource(R.string.recordings_stop))

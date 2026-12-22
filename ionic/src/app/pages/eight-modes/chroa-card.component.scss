@@ -40,7 +40,7 @@
   &[aria-checked='true'] {
     border-color: var(--lbm-brown);
     background: var(--lbm-brown);
-    color: #fff;
+    color: var(--lbm-on-accent);
   }
 
   &:disabled {

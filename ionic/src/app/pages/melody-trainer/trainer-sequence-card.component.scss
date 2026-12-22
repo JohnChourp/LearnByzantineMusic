@@ -110,7 +110,7 @@ button {
   margin-right: 10px;
   border-radius: 50%;
   background: var(--lbm-brown);
-  color: #fff;
+  color: var(--lbm-on-accent);
   font-weight: 700;
 }
 
@@ -210,8 +210,8 @@ button {
 }
 
 // The γοργόν: a chip at least 48 dp tall with 10 dp corners, 12 dp in, its 16 dp bolt 6 dp before the name. On, it
-// fills with the purple and its content turns white, and stays so when it cannot change; off, it is the purple on the
-// surface, its border at 50 %; off and unable to change, the outline and the secondary text at 40 %.
+// fills with the purple and its content takes `--lbm-on-accent`, and stays so when it cannot change; off, it is the
+// purple on the surface, its border at 50 %; off and unable to change, the outline and the secondary text at 40 %.
 .gorgo {
   display: flex;
   flex: none;
@@ -241,5 +241,5 @@ button {
 .gorgo--on {
   border-color: var(--lbm-accent-purple-content);
   background: var(--lbm-accent-purple-content);
-  color: #fff;
+  color: var(--lbm-on-accent);
 }

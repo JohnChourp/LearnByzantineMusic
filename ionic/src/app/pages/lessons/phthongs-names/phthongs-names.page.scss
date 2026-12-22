@@ -29,7 +29,7 @@
   height: 28px;
   border-radius: 50%;
   background: var(--lbm-brown);
-  color: #fff;
+  color: var(--lbm-on-accent);
   font-weight: 700;
 }
 
@@ -73,7 +73,7 @@
   border: 0;
   border-radius: 14px;
   background: var(--lbm-brown);
-  color: #fff;
+  color: var(--lbm-on-accent);
   font-size: 26px;
 }
 
@@ -110,11 +110,11 @@
   &[aria-pressed='true'] {
     border-color: var(--lbm-brown);
     background: var(--lbm-brown);
-    color: #fff;
+    color: var(--lbm-on-accent);
     transform: translateY(-4px) scale(1.03);
 
     .staircase__number {
-      color: #fff;
+      color: var(--lbm-on-accent);
     }
   }
 }

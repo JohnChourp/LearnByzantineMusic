@@ -68,6 +68,7 @@ import com.johnchourp.learnbyzantinemusic.ui.components.LessonHero
 import com.johnchourp.learnbyzantinemusic.ui.components.StaggeredAppear
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmBrown
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmMeasureBar
+import com.johnchourp.learnbyzantinemusic.ui.theme.LbmOnAccent
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmOutline
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmPageBg
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmPrimaryContainer
@@ -437,7 +438,7 @@ private fun BeatChip(text: String, emphasized: Boolean = false) {
         Text(
             text = text,
             style = MaterialTheme.typography.labelLarge,
-            color = if (emphasized) Color.White else LbmBrown,
+            color = if (emphasized) LbmOnAccent else LbmBrown,
             fontWeight = FontWeight.Bold,
         )
     }
