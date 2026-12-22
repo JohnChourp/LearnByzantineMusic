@@ -2,7 +2,7 @@ import { Injectable, NgZone, inject } from '@angular/core';
 
 import { beatsDue, beatTime, isDownbeat } from './metronome-schedule';
 import type { ToneTimbreName } from './tone-voice';
-import type { PitchEvent, PitchWorkletEvent, ToneCommand, ToneEvent } from './worklet-messages';
+import type { PitchCommand, PitchEvent, PitchWorkletEvent, ToneCommand, ToneEvent } from './worklet-messages';
 import { detectPitch } from './yin';
 
 /**
@@ -12,6 +12,9 @@ import { detectPitch } from './yin';
  */
 @Injectable({ providedIn: 'root' })
 export class AudioPocEngine {
+  /** Seconds with nothing to play or hear before the context pauses: more than any silence of a normal use. */
+  static readonly REST_AFTER_S = 10;
+
   private readonly zone = inject(NgZone);
   private context?: AudioContext;
   private starting?: Promise<AudioContext>;
@@ -27,6 +30,10 @@ export class AudioPocEngine {
   private readonly pitchListeners = new Set<(event: PitchEvent) => void>();
   private readonly micLostListeners = new Set<() => void>();
   private clickBuffers?: { downbeat: AudioBuffer; beat: AudioBuffer };
+  /** When something last used the engine, on the context clock. */
+  private lastUse = 0;
+  /** Paused by [restWhenUnused]. Kept apart from `context.state`, which may change only once the pause is done. */
+  private resting = false;
 
   get ctx(): AudioContext | undefined {
     return this.context;
@@ -40,10 +47,39 @@ export class AudioPocEngine {
       throw error;
     });
     const context = await this.starting;
+    this.keepAwake();
     if (context.state !== 'running') {
       await context.resume();
     }
     return context;
+  }
+
+  /**
+   * Something uses the engine now, sounding or not (a silent metronome still counts on the context clock): it does not
+   * pause, and wakes if it had.
+   */
+  keepAwake(): void {
+    if (!this.context) return;
+    this.lastUse = this.context.currentTime;
+    if (!this.resting) return;
+    this.resting = false;
+    void this.context.resume().catch(() => undefined);
+  }
+
+  /**
+   * Pauses the context once nothing has used it for [REST_AFTER_S], as the native player closes its track on stop
+   * (ClickUp 1amndjnwf24). Left running it plays silence: Android keeps the output open, up to 30 s by the WebView's
+   * own rule, and with no end while a microphone reader is there. Asked on the tone worklet's beat, once a second.
+   */
+  private restWhenUnused(voices: number): void {
+    const context = this.context;
+    if (!context || this.resting) return;
+    if (voices > 0 || this.pitch || this.micOpening) {
+      this.keepAwake();
+    } else if (context.currentTime - this.lastUse >= AudioPocEngine.REST_AFTER_S) {
+      this.resting = true;
+      void context.suspend().catch(() => undefined);
+    }
   }
 
   onTone(listener: (event: ToneEvent) => void): () => void {
@@ -65,6 +101,7 @@ export class AudioPocEngine {
   /** Starts a voice and returns the request id its `rendering` event will carry. */
   startTone(id: string, frequency: number, timbre: ToneTimbreName, volume = 1): number {
     const requestId = this.nextRequestId++;
+    this.keepAwake();
     this.send({ type: 'start', id, frequency, timbre, volume, requestId });
     return requestId;
   }
@@ -120,12 +157,16 @@ export class AudioPocEngine {
 
   /**
    * Closes the microphone and its reader. The reader is cut from its source and from the listeners: left connected,
-   * it went on reading the stopped stream and posting «no pitch» between the next reader's pitches.
+   * it went on reading the stopped stream and posting «no pitch» between the next reader's pitches. It is also told to
+   * end: a reader that lives on is never freed, and keeps the WebView from closing a silent output (ClickUp 1amndjnwf24).
    */
   stopMic(): void {
     this.micSource?.disconnect();
     this.micSource = undefined;
-    if (this.pitch) this.pitch.port.onmessage = null;
+    if (this.pitch) {
+      this.pitch.port.onmessage = null;
+      this.pitch.port.postMessage({ type: 'close' } satisfies PitchCommand);
+    }
     this.pitch?.disconnect();
     this.pitch = undefined;
     this.micStream?.getTracks().forEach((track) => track.stop());
@@ -148,6 +189,7 @@ export class AudioPocEngine {
     if (!this.context || !this.clickBuffers) {
       return undefined;
     }
+    this.keepAwake();
     const source = this.context.createBufferSource();
     source.buffer = downbeat ? this.clickBuffers.downbeat : this.clickBuffers.beat;
     if (volume === 1) {
@@ -195,7 +237,11 @@ export class AudioPocEngine {
       throw error;
     }
     const tone = new AudioWorkletNode(context, 'lbm-tone', { numberOfInputs: 0, outputChannelCount: [1] });
-    tone.port.onmessage = (event) => this.emit(this.toneListeners, event.data as ToneEvent);
+    tone.port.onmessage = (event) => {
+      const said = event.data as ToneEvent;
+      if (said.type === 'heartbeat') this.restWhenUnused(said.voices);
+      this.emit(this.toneListeners, said);
+    };
     tone.connect(context.destination);
     this.context = context;
     this.tone = tone;

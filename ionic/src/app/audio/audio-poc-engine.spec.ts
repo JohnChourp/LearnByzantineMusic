@@ -44,7 +44,7 @@ describe('AudioPocEngine.startMic', () => {
     vi.stubGlobal(
       'AudioWorkletNode',
       class {
-        port = { onmessage: null };
+        port = { onmessage: null, postMessage: vi.fn() };
         disconnect = vi.fn();
       },
     );
@@ -66,7 +66,7 @@ describe('AudioPocEngine.startMic', () => {
   });
 
   it('a stopped microphone’s reader posts nothing more: the next start hears only its own', async () => {
-    type Reader = { port: { onmessage: ((event: { data: unknown }) => void) | null } };
+    type Reader = { port: { onmessage: ((event: { data: unknown }) => void) | null; postMessage: () => void } };
     const readers: Reader[] = [];
     const sources: { connect: () => void; disconnect: () => void }[] = [];
     const stream = { getTracks: () => [{ stop: vi.fn() }], getAudioTracks: () => [] } as unknown as MediaStream;
@@ -74,7 +74,7 @@ describe('AudioPocEngine.startMic', () => {
     vi.stubGlobal(
       'AudioWorkletNode',
       class {
-        port = { onmessage: null };
+        port = { onmessage: null, postMessage: vi.fn() };
         disconnect = vi.fn();
         constructor() {
           readers.push(this as unknown as Reader);
@@ -96,11 +96,140 @@ describe('AudioPocEngine.startMic', () => {
     await engine.startMic();
     engine.stopMic();
     expect(sources[0].disconnect).toHaveBeenCalled();
+    // Told to end, or the browser would keep it, and the output with it, for as long as the app lives.
+    expect(readers[0].port.postMessage).toHaveBeenCalledExactlyOnceWith({ type: 'close' });
     await engine.startMic();
     const onset = { type: 'onset', contextTime: 1, peak: 0.5 };
     readers[0].port.onmessage?.({ data: onset });
     readers[1].port.onmessage?.({ data: onset });
     expect(heard).toEqual([onset]);
+  });
+});
+
+describe('AudioPocEngine at rest (ClickUp 1amndjnwf24)', () => {
+  type Said = (event: { data: unknown }) => void;
+  let context: { currentTime: number; state: string; suspend: () => Promise<void>; resume: () => Promise<void> };
+  let engine: AudioPocEngine;
+  let posted: { type: string }[];
+  let tone: { onmessage: Said | null };
+
+  beforeEach(async () => {
+    posted = [];
+    context = {
+      currentTime: 0,
+      state: 'running',
+      suspend: vi.fn(() => {
+        context.state = 'suspended';
+        return Promise.resolve();
+      }),
+      resume: vi.fn(() => {
+        context.state = 'running';
+        return Promise.resolve();
+      }),
+    };
+    Object.assign(context, {
+      sampleRate: 48_000,
+      destination: {},
+      audioWorklet: { addModule: () => Promise.resolve() },
+      createBuffer: (_: number, length: number) => ({ getChannelData: () => new Float32Array(length) }),
+      createBufferSource: () => ({ connect: vi.fn(), start: vi.fn() }),
+    });
+    vi.stubGlobal(
+      'AudioContext',
+      class {
+        constructor() {
+          return context;
+        }
+      },
+    );
+    vi.stubGlobal(
+      'AudioWorkletNode',
+      class {
+        port = { onmessage: null, postMessage: (message: { type: string }) => posted.push(message) };
+        connect = vi.fn();
+        constructor() {
+          tone = this.port;
+        }
+      },
+    );
+    engine = TestBed.inject(AudioPocEngine);
+    await engine.ensureStarted();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    TestBed.resetTestingModule();
+  });
+
+  /** The tone worklet's beats, one a second, up to [until] on the context clock; none come while it is paused. */
+  function beats(until: number, voices: number): void {
+    while (context.state === 'running' && context.currentTime < until) {
+      context.currentTime++;
+      tone.onmessage?.({ data: { type: 'heartbeat', contextTime: context.currentTime, voices } });
+    }
+  }
+
+  it('pauses ten seconds after the last voice, not while one sounds nor in a short silence', () => {
+    beats(60, 1);
+    beats(69, 0);
+    expect(context.suspend).not.toHaveBeenCalled();
+    beats(70, 0);
+    expect(context.suspend).toHaveBeenCalledTimes(1);
+  });
+
+  it('a tone wakes it, and it sounds a full ten seconds’ grace again', () => {
+    beats(10, 0);
+    expect(context.state).toBe('suspended');
+    engine.startTone('ison', 220, 'CLEAN');
+    expect([context.state, posted.at(-1)?.type]).toEqual(['running', 'start']);
+    beats(19, 0);
+    expect(context.state).toBe('running');
+    beats(20, 0);
+    expect(context.state).toBe('suspended');
+  });
+
+  it('a click wakes it, and one a while keeps it awake', () => {
+    beats(10, 0);
+    engine.scheduleClick(10, true);
+    expect(context.state).toBe('running');
+    for (let at = 18; at <= 58; at += 8) {
+      beats(at, 0);
+      engine.scheduleClick(at, false);
+    }
+    expect(context.suspend).toHaveBeenCalledTimes(1);
+  });
+
+  it('a start that comes before the pause is done still wakes it', async () => {
+    // A browser that reports `suspended` only once the hardware has stopped.
+    context.suspend = vi.fn(() => new Promise<void>(() => undefined));
+    beats(10, 0);
+    expect(context.state).toBe('running');
+    await engine.ensureStarted();
+    expect(context.resume).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not pause while the microphone opens or listens, and does once it is closed', async () => {
+    let grant: (stream: MediaStream) => void = () => undefined;
+    const getUserMedia = vi.fn(() => new Promise<MediaStream>((resolve) => (grant = resolve)));
+    vi.stubGlobal('navigator', { mediaDevices: { getUserMedia } });
+    Object.assign(context, { createMediaStreamSource: () => ({ connect: vi.fn(), disconnect: vi.fn() }) });
+    vi.stubGlobal(
+      'AudioWorkletNode',
+      class {
+        port = { onmessage: null, postMessage: vi.fn() };
+        disconnect = vi.fn();
+      },
+    );
+    const opening = engine.startMic();
+    await vi.waitFor(() => expect(getUserMedia).toHaveBeenCalled());
+    beats(40, 0);
+    grant({ getTracks: () => [], getAudioTracks: () => [] } as unknown as MediaStream);
+    await opening;
+    beats(80, 0);
+    expect(context.suspend).not.toHaveBeenCalled();
+    engine.stopMic();
+    beats(90, 0);
+    expect(context.suspend).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -144,7 +273,7 @@ describe('AudioPocEngine levels («Ψάλλε μαζί»)', () => {
     vi.stubGlobal(
       'AudioWorkletNode',
       class {
-        port = { onmessage: null };
+        port = { onmessage: null, postMessage: vi.fn() };
         disconnect = vi.fn();
       },
     );
@@ -175,7 +304,7 @@ describe('AudioPocEngine levels («Ψάλλε μαζί»)', () => {
     vi.stubGlobal(
       'AudioWorkletNode',
       class {
-        port = { onmessage: null };
+        port = { onmessage: null, postMessage: vi.fn() };
         disconnect = vi.fn();
       },
     );

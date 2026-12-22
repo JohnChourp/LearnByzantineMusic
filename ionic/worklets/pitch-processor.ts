@@ -21,6 +21,7 @@ class PitchProcessor extends AudioWorkletProcessor {
   private sinceHop = 0;
   private onsetThreshold = 0.1;
   private quietSamples = 0;
+  private closed = false;
   private readonly quietNeeded = Math.round(sampleRate * QUIET_SECONDS);
 
   constructor() {
@@ -31,13 +32,19 @@ class PitchProcessor extends AudioWorkletProcessor {
     this.hop = size / 2;
     this.port.onmessage = (event) => {
       const command = event.data as PitchCommand;
-      if (command.type === 'onsetThreshold' && command.value > 0) {
+      if (command.type === 'close') {
+        this.closed = true;
+      } else if (command.value > 0) {
         this.onsetThreshold = command.value;
       }
     };
   }
 
   process(inputs: Float32Array[][]): boolean {
+    // Only `false` lets the browser free the reader.
+    if (this.closed) {
+      return false;
+    }
     const input = inputs[0]?.[0];
     if (!input) {
       return true;

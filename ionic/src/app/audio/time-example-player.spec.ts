@@ -13,6 +13,11 @@ import { TimeExamplePlayer } from './time-example-player';
 class FakeEngine {
   readonly calls: string[] = [];
   readonly context = { currentTime: 0, state: 'running' } as unknown as AudioContext;
+  /** When the engine was last told it is in use. */
+  awakeAt = -1;
+  keepAwake(): void {
+    this.awakeAt = Date.now();
+  }
   ensureStarted(): Promise<AudioContext> {
     return Promise.resolve(this.context);
   }
@@ -129,6 +134,30 @@ describe('BeatMetronomeRun (native MetronomeOneScheduleTest)', () => {
     expect(seen.map((s) => s.split(' ')[1])).toEqual(['1', '2']);
     expect(Number(seen[0].split(' ')[0])).toBe(100);
     expect(pulses.slice(0, 2).map((p) => p.split(' ')[1])).toEqual(['STRONG', 'LIGHT']);
+  });
+
+  it('keeps the engine awake while «Σιωπηλά» counts without a sound, and no longer once it ends', async () => {
+    const engine = new FakeEngine();
+    const context = engine.context as unknown as { currentTime: number };
+    const run = new BeatMetronomeRun(
+      engine as unknown as AudioPocEngine,
+      engine.context,
+      { run: (f: () => void) => f() } as never,
+      40,
+      2,
+      () => ({ ...DEFAULT_METRONOME_OPTIONS, silent: true }),
+      { available: true, pulse: () => undefined },
+      () => undefined,
+    );
+    for (let t = 25; t <= 15_000; t += 25) {
+      context.currentTime = t / 1000;
+      await vi.advanceTimersByTimeAsync(25);
+    }
+    expect(engine.calls).toEqual([]);
+    expect(engine.awakeAt).toBe(15_000);
+    run.end();
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(engine.awakeAt).toBe(15_000);
   });
 
   it('cuts the queued clicks and lights nothing after end', async () => {

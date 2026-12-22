@@ -112,6 +112,8 @@ export class BeatMetronomeRun {
   }
 
   private tick(): void {
+    // With «Σιωπηλά» no click is queued, yet the beats count on the context clock: it must not pause.
+    this.engine.keepAwake();
     const now = this.context.currentTime;
     for (const index of beatsDue(this.start, this.bpm, this.next, now, BeatMetronomeRun.LOOK_AHEAD_S)) {
       const event = beatEvent(this.start, this.bpm, this.beats, index, this.options());
