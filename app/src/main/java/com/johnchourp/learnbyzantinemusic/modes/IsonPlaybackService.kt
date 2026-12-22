@@ -137,10 +137,16 @@ class IsonPlaybackService : Service() {
         // Just promoted, startForeground posted it; already in the foreground, refresh its text.
         if (promoted) show(notification(request, playing = true))
         last = request
-        when (sound) {
+        val sounding = when (sound) {
             BackgroundIson.Sound.START -> player.start(hz, timbre)
-            BackgroundIson.Sound.RETUNE -> if (!player.retune(hz)) player.start(hz, timbre)
-            BackgroundIson.Sound.STOP, BackgroundIson.Sound.NONE -> Unit
+            BackgroundIson.Sound.RETUNE -> player.retune(hz) || player.start(hz, timbre)
+            BackgroundIson.Sound.STOP, BackgroundIson.Sound.NONE -> true
+        }
+        if (!sounding) {
+            // Android gave no track: the page plays it itself, and no notification says «playing».
+            refusals.tryEmit(request)
+            finish()
+            return
         }
         publish(ison.request)
         scheduleTimeUp(now)

@@ -398,7 +398,8 @@ class LecternReaderViewModel(application: Application) : AndroidViewModel(applic
         when {
             hz == null -> drone.stop()
             drone.retune(hz) -> Unit
-            else -> drone.start(hz, timbre)
+            // Nothing sounds: the next page tries again, at the same pitch too.
+            !drone.start(hz, timbre) -> droneHz = null
         }
     }
 
