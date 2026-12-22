@@ -1,6 +1,15 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  type OnDestroy,
+  computed,
+  inject,
+  linkedSignal,
+  signal,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { App } from '@capacitor/app';
 import { IonContent, IonIcon, IonRippleEffect, NavController } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 
@@ -22,6 +31,7 @@ import { modeKeyOf } from '../../logic/anastasimatarion/week-mode';
 import type { CalendarCelebration, CalendarRepository } from '../../logic/calendar/celebrations';
 import { resolveTone } from '../../logic/calendar/liturgical-tone';
 import { type LocalDate, type YearMonth, formatLocalDate, localDate } from '../../logic/calendar/local-date';
+import { millisUntilNextDay } from '../../logic/calendar/next-day';
 import type { CalendarSelection } from '../../logic/calendar/opening-selection';
 import { modeNameKey } from '../../logic/music/mode-resources';
 import { AppTheme, paletteName } from '../../settings/app-theme';
@@ -49,7 +59,8 @@ export interface CelebrationView {
  * come, they keep it: the native screen has no message for that either.
  *
  * The page lives as long as it is on the stack, so the selected day is kept without the native saved state. Like
- * the native screen, it takes today's date again at every press and not in between.
+ * the native screen, it takes today's date again at every press, each time it is shown and at midnight; the selected
+ * day stays (ClickUp 1amndjnuxw8).
  */
 @Component({
   selector: 'app-calendar',
@@ -68,7 +79,7 @@ export interface CelebrationView {
   templateUrl: './calendar.page.html',
   styleUrl: './calendar.page.scss',
 })
-export class CalendarPage {
+export class CalendarPage implements OnDestroy {
   private readonly dataset = inject(CalendarDataset);
   private readonly nav = inject(NavController);
   private readonly theme = inject(AppTheme);
@@ -154,9 +165,22 @@ export class CalendarPage {
     return readings !== null && readings.apostle.length === 0 && readings.gospel.length === 0;
   });
 
+  private readonly resume = App.addListener('resume', () => this.followDay()).catch(() => null);
+  private midnight: ReturnType<typeof setTimeout> | undefined;
+
   constructor() {
     registerMaterialIcons();
     void this.load();
+  }
+
+  /** Ionic's `onResume` of a page: shown, or shown again after back. */
+  ionViewWillEnter(): void {
+    this.followDay();
+  }
+
+  ngOnDestroy(): void {
+    clearTimeout(this.midnight);
+    void this.resume.then((handle) => handle?.remove());
   }
 
   previousMonth(): void {
@@ -194,6 +218,13 @@ export class CalendarPage {
   /** The native `openAnastasimatarion`: the page on the selected week's mode. */
   openAnastasimatarion(modeKey: string): void {
     void this.nav.navigateForward(ANASTASIMATARION_ROUTE, { queryParams: { mode: modeKey } });
+  }
+
+  /** Today's date as it is now, and again at the next midnight. */
+  private followDay(): void {
+    this.today.set(today());
+    clearTimeout(this.midnight);
+    this.midnight = setTimeout(() => this.followDay(), millisUntilNextDay(new Date()));
   }
 
   /** The native `rebuildState`: the new selection, and today's date as it is now. */

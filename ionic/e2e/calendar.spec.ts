@@ -120,6 +120,19 @@ test('a pressed day is selected in the calendar’s blue, and today keeps its ow
   await expect(page.getByTestId('calendar-celebration')).toHaveCount(1);
 });
 
+test('left open past midnight, today moves to the new day and the selected day stays', async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 11, 9, 23, 0) });
+  await page.addInitScript((key) => localStorage.setItem(key, 'true'), `${PREFIX}app_language_onboarding_completed`);
+  await page.goto('/calendar');
+  await page.getByTestId('calendar-day-25').click();
+  await expect(page.getByTestId('calendar-day-9')).toHaveCSS('background-color', TODAY_BACKGROUND);
+
+  await page.clock.runFor('01:01:00');
+  await expect(page.getByTestId('calendar-day-10')).toHaveCSS('background-color', TODAY_BACKGROUND);
+  await expect(page.getByTestId('calendar-day-9')).not.toHaveCSS('background-color', TODAY_BACKGROUND);
+  await expect(page.getByTestId('calendar-day-25')).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('the arrows move a month, «Σήμερα» comes back, and a month that is not all filled in says so', async ({
   page,
 }) => {
