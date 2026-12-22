@@ -37,7 +37,8 @@ def raiseToFloors = { configuration ->
         def floor = requested.group == 'io.netty' && requested.version?.startsWith('4.1.')
             ? nettyFloor
             : floors["${requested.group}:${requested.name}".toString()]
-        if (floor && requested.version && isOlderThan(requested.version, floor)) {
+        // A range or `+` has no single version to compare, so it is left as requested.
+        if (floor && requested.version ==~ /\d.*/ && isOlderThan(requested.version, floor)) {
             details.useVersion(floor)
             details.because('Security floor for a vulnerable transitive version')
         }

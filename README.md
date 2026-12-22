@@ -354,7 +354,7 @@
 - `org.bouncycastle:bcprov-jdk18on = 1.85` (forced μέσω root `build.gradle.kts` για transitive hardening από AGP)
 - `org.bouncycastle:bcutil-jdk18on = 1.85` (forced μέσω root `build.gradle.kts` για transitive hardening από AGP)
 - `com.google.guava:guava = 33.7.2-jre` (explicit pin στο app dependency graph για mitigation των advisories του Guava)
-- `com.google.guava:guava >= 33.7.2-jre`, `org.bouncycastle:bcprov/bcpkix/bcutil-jdk18on >= 1.85`, `org.apache.commons:commons-lang3 >= 3.20.0`, `org.apache.httpcomponents:httpclient >= 4.5.14` (security floors στα AGP 9 lint/UTP tool classpaths του `:app`, μέσω `app/build.gradle.kts`· δεν κατεβάζουν το Guava 33.x του lint)
+- `com.google.guava:guava >= 33.7.2-jre`, `org.bouncycastle:bcprov/bcpkix/bcutil-jdk18on >= 1.85`, `org.apache.commons:commons-lang3 >= 3.20.0`, `org.apache.httpcomponents:httpclient >= 4.5.14` (security floors στα AGP 9 lint/UTP tool classpaths του `:app`, μέσω `app/build.gradle.kts`· δεν κατεβάζουν νεότερες εκδόσεις)
 - `io.netty:* 4.1.x = 4.1.138.Final` (ευθυγράμμιση σε όλα τα configurations του `:app` μέσω `app/build.gradle.kts`, για τα AGP/UTP test-platform artifacts που φέρνουν Netty 4.1 μέσω `grpc-netty`)
 
 - Κύρια components:
@@ -586,12 +586,12 @@ source "$HOME/.android/learnbyzantine/release-signing.env"
 - Το `com.google.guava:guava` έρχεται transitive από `androidx.room` και `androidx.work` dependencies.
 - Το advisory για insecure use of temporary directory καλύπτεται από patched γραμμή `>= 32.0.0-android`, με σύσταση απο maintainers να αποφεύγεται το `32.0.0`.
 - Το `CVE-2026-102554` (deserialization) ζητά patched έκδοση `>= 33.7.2`.
-- Το project δηλώνει ρητά `com.google.guava:guava:33.7.2-jre` στο app dependency graph (`implementation` + `kapt`), κάνει forced resolve στην ίδια έκδοση στο build classpath και κρατά security floor `33.7.2-jre` σε όλα τα configurations του `:app`. Τα floors ανεβάζουν μόνο παλαιότερες εκδόσεις, ώστε να μην κατεβαίνει το Guava 33.x που χρειάζεται το lint του AGP 9.
+- Το project δηλώνει ρητά `com.google.guava:guava:33.7.2-jre` στο app dependency graph (`implementation` + `kapt`), κάνει forced resolve στην ίδια έκδοση στο build classpath και κρατά security floor `33.7.2-jre` σε όλα τα configurations του `:app`. Τα floors ανεβάζουν μόνο παλαιότερες εκδόσεις και δεν κατεβάζουν ποτέ μια νεότερη.
 
 ### Γιατί εμφανίστηκαν Dependabot alerts για το `ionic/android`;
 - Αφορούν εργαλεία build και tests (AGP, UTP, Kotlin plugin, Gradle), όχι πακέτα μέσα στην εφαρμογή.
 - Κάθε plugin του Capacitor στο `node_modules` φέρνει το AGP σε δικό του buildscript classpath, οπότε ένα force στο root `build.gradle` δεν το φτάνει.
-- Το `ionic/android/security-floors.gradle` μπαίνει από το `settings.gradle` και ανεβάζει τις παλιές εκδόσεις σε όλα τα projects. Σε νέο advisory ανεβαίνει ο αριθμός εκεί.
+- Το `ionic/android/security-floors.gradle` μπαίνει από το `settings.gradle` και ανεβάζει τις παλιές εκδόσεις σε όλα τα projects. Σε νέο advisory ανεβαίνει ο αριθμός εκεί. Εξαίρεση: το Kotlin plugin ακολουθεί το `kotlinVersion` στο `ionic/android/build.gradle`, και το Gradle το `gradle-wrapper.properties`.
 
 ### Γιατί αποτυγχάνει το login/auth;
 - Η εφαρμογή δεν χρησιμοποιεί login/auth ροή.
