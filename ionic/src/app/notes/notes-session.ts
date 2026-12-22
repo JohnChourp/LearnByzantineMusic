@@ -89,6 +89,11 @@ export class NotesSession {
   readonly folderKnown = signal(false);
   /** The native `canInteractWithNotes`; nor does anybody type into a note that an import is replacing. */
   readonly enabled = computed(() => this.sync().folderUri !== null && !this.importing());
+  /**
+   * The title and the body take text. Not before the first list, which puts its open note over whatever they hold;
+   * natively they do, and text typed that early is lost (ClickUp 1amndjnxbvq).
+   */
+  readonly editable = computed(() => this.enabled() && this.loaded());
 
   constructor() {
     this.notes.changes.pipe(takeUntilDestroyed()).subscribe((notes) => {

@@ -60,7 +60,7 @@
         fill="outline"
         labelPlacement="floating"
         autocorrect="on"
-        [disabled]="!session.enabled()"
+        [disabled]="!session.editable()"
         [value]="state().editorTitle"
         (ionInput)="session.editTitle($event.detail.value ?? '')"
       >
@@ -72,7 +72,7 @@
         fill="outline"
         labelPlacement="floating"
         [autoGrow]="true"
-        [disabled]="!session.enabled()"
+        [disabled]="!session.editable()"
         [value]="state().editorBody"
         (ionInput)="session.editBody($event.detail.value ?? '')"
       >
