@@ -1,7 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// A port of its own: with the default one, `reuseExistingServer` would pick up another project's dev server
-// (optc-team-builder, anime-watch-planner) and test that app instead.
+// A port of its own, so another project's dev server on the default one does not stop the run.
 const port = 4210;
 const baseURL = `http://localhost:${port}`;
 
@@ -24,7 +23,9 @@ export default defineConfig({
   webServer: {
     command: `npm start -- --port ${port}`,
     url: baseURL,
-    reuseExistingServer: !process.env.CI,
+    // Never a server found running: it may be another app, or another copy of this one (ClickUp 1amndjnuzj2). With
+    // the port taken, the run stops at once and says so.
+    reuseExistingServer: false,
     timeout: 120_000,
   },
 });
