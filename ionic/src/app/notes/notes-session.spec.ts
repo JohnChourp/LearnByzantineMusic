@@ -122,6 +122,25 @@ describe('NotesSession (native NotesViewModel)', () => {
     expect(said()).toBeNull();
   });
 
+  it('takes text only once the list has arrived, which would replace it (1amndjnxbvq)', async () => {
+    const next = TestBed.runInInjectionContext(() => new NotesSession());
+    expect([next.enabled(), next.editable()]).toEqual([true, false]);
+    await end();
+    expect([next.editable(), next.state().editorTitle]).toEqual([true, 'Κύριε ἐκέκραξα']);
+    sync.set({ folderUri: null });
+    expect(next.editable()).toBe(false);
+  });
+
+  it('takes no text when the notes could not be read, until a new note is there (1amndjnxbvq)', async () => {
+    const next = TestBed.runInInjectionContext(() => new NotesSession());
+    pending.shift()!.fail();
+    await settle();
+    expect([next.status()?.key, next.enabled(), next.editable()]).toEqual(['port_notes_load_failed', true, false]);
+    void next.create();
+    await end();
+    expect([next.editable(), next.state().selectedNoteId]).toEqual([true, 'new']);
+  });
+
   it('saves 1.2 s after the last letter, once, and says so without showing it as running', async () => {
     session.editBody('στίχοι κ');
     vi.advanceTimersByTime(AUTO_SAVE_DELAY_MS - 1);

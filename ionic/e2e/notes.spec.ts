@@ -29,11 +29,13 @@ interface Phone {
   folder?: string | null;
   picks?: (string | null)[];
   backup?: string | null;
+  /** The notes are read only when the test calls `readNotes`. */
+  slow?: boolean;
 }
 
 async function start(page: Page, rows: NoteRow[], path = '/notes', phone: Phone = {}): Promise<void> {
   await page.addInitScript(
-    ([prefix, table, folderKey, { folder = 'content://notes', picks = [], backup = null }]) => {
+    ([prefix, table, folderKey, { folder = 'content://notes', picks = [], backup = null, slow = false }]) => {
       localStorage.setItem(`${prefix}app_language_onboarding_completed`, 'true');
       if (folder !== null && !localStorage.getItem(folderKey)) localStorage.setItem(folderKey, folder);
       const files: Record<string, string> = {};
@@ -97,7 +99,10 @@ async function start(page: Page, rows: NoteRow[], path = '/notes', phone: Phone 
         return { changes: { changes: 1 } };
       };
       const methods = (names: string[]) => names.map((name) => ({ name, rtype: 'promise' }));
+      let readNotes = () => {};
+      const read = slow ? new Promise<void>((done) => (readNotes = done)) : Promise.resolve();
       Object.assign(window, {
+        readNotes,
         storedNotes: () => [...notes.values()],
         storedFiles: () => files,
         disk,
@@ -120,8 +125,11 @@ async function start(page: Page, rows: NoteRow[], path = '/notes', phone: Phone 
               methods: methods(['pickFolder', 'status', 'backUp', 'syncPending', 'pickBackup']),
             },
           ],
-          nativePromise: (plugin: string, method: string, options: object) =>
-            Promise.resolve(plugin === 'NotesBackup' ? backupAnswer(method, options) : answer(method, options)),
+          nativePromise: async (plugin: string, method: string, options: object) => {
+            if (plugin === 'NotesBackup') return backupAnswer(method, options);
+            if (method === 'query') await read;
+            return answer(method, options);
+          },
         },
       });
     },
@@ -173,6 +181,22 @@ test('the home tile opens the notes: the newest in the editor, and each in the l
   await rows.nth(1).click();
   await expect(notes.getByTestId('notes-body').locator(FIELD)).toHaveValue('Θέλει\nαργό χρόνο');
   await expect(notes.getByTestId('notes-new')).toBeInViewport();
+});
+
+test('the fields take text only once the notes are read, so none of it is lost (1amndjnxbvq)', async ({ page }) => {
+  await start(page, NOTES, '/notes', { slow: true });
+  const notes = page.locator('app-notes');
+  const title = notes.getByTestId('notes-title').locator(FIELD);
+  const body = notes.getByTestId('notes-body').locator(FIELD);
+  // The folder is known, the notes are not.
+  await expect(notes.getByTestId('notes-new')).toBeEnabled();
+  await expect(title).toBeDisabled();
+  await expect(body).toBeDisabled();
+  await page.evaluate(() => (window as unknown as { readNotes: () => void }).readNotes());
+  await title.fill('Νέος τίτλος');
+  await expect(body).toHaveValue('Ήχος Β΄');
+  await expect(notes.getByTestId('notes-status')).toHaveText('Auto-save ολοκληρώθηκε.');
+  expect((await stored(page)).find(({ id }) => id === 'a')?.title).toBe('Νέος τίτλος');
 });
 
 test('what is typed is saved by itself exactly as typed, and on the way out', async ({ page }) => {
@@ -354,7 +378,7 @@ test('an import puts the notes of the file in place of all, and a broken file ch
   await start(page, NOTES, '/notes', { backup: file });
   const notes = page.locator('app-notes');
   const titleField = notes.getByTestId('notes-title').locator(FIELD);
-  // The same note is open before and after. Typed before its own title is in the field, «Πριν» is lost or joins it.
+  // The same note is open before and after.
   await expect(titleField).toHaveValue('Κύριε ἐκέκραξα');
   await titleField.fill('Πριν');
   await notes.getByTestId('notes-import').click();
