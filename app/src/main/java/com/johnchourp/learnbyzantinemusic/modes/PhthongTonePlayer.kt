@@ -377,7 +377,7 @@ class PhthongTonePlayer {
             return null
         }
         val bufferSize = minBufferSize.coerceAtLeast(MIN_BUFFER_BYTES)
-        return AudioTrack.Builder()
+        val builder = AudioTrack.Builder()
             .setAudioAttributes(
                 AudioAttributes.Builder()
                     .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
@@ -393,7 +393,12 @@ class PhthongTonePlayer {
             )
             .setBufferSizeInBytes(bufferSize)
             .setTransferMode(AudioTrack.MODE_STREAM)
-            .build()
+        return try {
+            builder.build()
+        } catch (_: UnsupportedOperationException) {
+            // Android refused the track: [start] then plays nothing, as for a bad buffer size above.
+            null
+        }
     }
 
     private companion object {
