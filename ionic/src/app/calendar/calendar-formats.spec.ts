@@ -3,8 +3,8 @@ import { localDate } from '../logic/calendar/local-date';
 import { calendarFormats } from './calendar-formats';
 
 /**
- * The texts of the native `WeeklyModeCalendarActivity`'s six formatters, as read on the native app (Android 15,
- * 2026-12-09): the month always by the name it has on its own.
+ * The texts of the native `WeeklyModeCalendarActivity`'s six formatters, as read on the native app (Android 15): a
+ * month's full name in the genitive beside a day (ClickUp 1amndjnuyf7), its short one as it is on its own.
  */
 describe('calendarFormats (native WeeklyModeCalendarActivity formatters)', () => {
   const tuesday = localDate(2026, 6, 9);
@@ -14,11 +14,11 @@ describe('calendarFormats (native WeeklyModeCalendarActivity formatters)', () =>
 
     expect(el.monthYear({ year: 2026, month: 6 })).toBe('Ιούνιος 2026');
     expect(el.monthYear({ year: 2026, month: 12 })).toBe('Δεκέμβριος 2026');
-    expect(el.fullDate(tuesday)).toBe('Τρίτη, 9 Ιούνιος 2026');
-    expect(el.fullDate(localDate(2026, 12, 9))).toBe('Τετάρτη, 9 Δεκέμβριος 2026');
+    expect(el.fullDate(tuesday)).toBe('Τρίτη, 9 Ιουνίου 2026');
+    expect(el.fullDate(localDate(2026, 12, 9))).toBe('Τετάρτη, 9 Δεκεμβρίου 2026');
     expect(el.shortDate(localDate(2026, 6, 7))).toBe('7 Ιούν 2026');
     expect(el.shortDate(localDate(2026, 12, 12))).toBe('12 Δεκ 2026');
-    expect(el.longDate(localDate(2026, 6, 28))).toBe('28 Ιούνιος 2026');
+    expect(el.longDate(localDate(2026, 6, 28))).toBe('28 Ιουνίου 2026');
     expect(el.monthNames).toEqual([
       'Ιανουάριος',
       'Φεβρουάριος',
@@ -37,6 +37,25 @@ describe('calendarFormats (native WeeklyModeCalendarActivity formatters)', () =>
     expect(el.monthShortNames.join(' ')).toBe('Ιαν Φεβ Μάρ Απρ Μάι Ιούν Ιούλ Αύγ Σεπ Οκτ Νοέ Δεκ');
   });
 
+  it('writes every Greek month in the genitive beside a day (ClickUp 1amndjnuyf7)', () => {
+    const el = calendarFormats('el');
+
+    expect(Array.from({ length: 12 }, (_, month) => el.longDate(localDate(2026, month + 1, 9)))).toEqual([
+      '9 Ιανουαρίου 2026',
+      '9 Φεβρουαρίου 2026',
+      '9 Μαρτίου 2026',
+      '9 Απριλίου 2026',
+      '9 Μαΐου 2026',
+      '9 Ιουνίου 2026',
+      '9 Ιουλίου 2026',
+      '9 Αυγούστου 2026',
+      '9 Σεπτεμβρίου 2026',
+      '9 Οκτωβρίου 2026',
+      '9 Νοεμβρίου 2026',
+      '9 Δεκεμβρίου 2026',
+    ]);
+  });
+
   it('writes them in English in the native order, day first', () => {
     const en = calendarFormats('en');
 
@@ -51,8 +70,8 @@ describe('calendarFormats (native WeeklyModeCalendarActivity formatters)', () =>
     const el = calendarFormats('el');
 
     // The first and last day of a year, where a zone's offset would move the date.
-    expect(el.fullDate(localDate(2026, 1, 1))).toBe('Πέμπτη, 1 Ιανουάριος 2026');
-    expect(el.fullDate(localDate(2026, 12, 31))).toBe('Πέμπτη, 31 Δεκέμβριος 2026');
+    expect(el.fullDate(localDate(2026, 1, 1))).toBe('Πέμπτη, 1 Ιανουαρίου 2026');
+    expect(el.fullDate(localDate(2026, 12, 31))).toBe('Πέμπτη, 31 Δεκεμβρίου 2026');
     expect(el.monthYear({ year: 1899, month: 12 })).toBe('Δεκέμβριος 1899');
   });
 

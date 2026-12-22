@@ -5,9 +5,8 @@ import type { LocalDate, YearMonth } from '../logic/calendar/local-date';
  * the native `WeeklyModeCalendarActivity`, put together here part by part, because `Intl` orders a date by the
  * language's own habit (English: «June 28, 2026»).
  *
- * On Android `java.time` writes a month by the name it has on its own even beside a day, `MMMM` as `LLLL` and `MMM`
- * as `LLL`: «Τρίτη, 9 Ιούνιος 2026», «7 Ιούν 2026» (measured on the native app, Android 15). So every pattern here
- * takes that name, on Android and on iPhone alike.
+ * Beside a day a month's full name takes the form Greek gives it there: «Τρίτη, 9 Ιουνίου 2026» (ClickUp 1amndjnuyf7).
+ * Its short name stays the one it has on its own, «7 Ιούν 2026».
  */
 export interface CalendarFormats {
   /** `LLLL yyyy`, capitalised: «Ιούνιος 2026». */
@@ -18,11 +17,11 @@ export interface CalendarFormats {
   readonly monthNames: readonly string[];
   /** `LLL` of the twelve months, capitalised: «Ιαν» … */
   readonly monthShortNames: readonly string[];
-  /** `EEEE, d MMMM yyyy`, capitalised: «Κυριακή, 28 Ιούνιος 2026». */
+  /** `EEEE, d MMMM yyyy`, capitalised: «Κυριακή, 28 Ιουνίου 2026». */
   fullDate(date: LocalDate): string;
-  /** `d MMM yyyy`: «28 Ιούν 2026». */
+  /** `d LLL yyyy`: «28 Ιούν 2026». */
   shortDate(date: LocalDate): string;
-  /** `d MMMM yyyy`: «28 Ιούνιος 2026». */
+  /** `d MMMM yyyy`: «28 Ιουνίου 2026». */
   longDate(date: LocalDate): string;
 }
 
@@ -50,27 +49,28 @@ export function calendarFormats(language: string): CalendarFormats {
     new Intl.DateTimeFormat(language, { ...options, timeZone: 'UTC' });
   const instant = (date: LocalDate) => Date.UTC(date.year, date.month - 1, date.day);
   const weekday = format({ weekday: 'long' });
-  // Beside its year alone, `Intl` gives a month the name it has on its own; with nothing beside it, Greek gets
-  // «Ιουνίου».
-  const names = (width: 'long' | 'short') => {
-    const formatter = format({ month: width, year: 'numeric' });
+  // Beside its year alone, `Intl` gives a month the name it has on its own; beside a day, and with nothing beside it,
+  // Greek gets «Ιουνίου».
+  const names = (options: Intl.DateTimeFormatOptions) => {
+    const formatter = format(options);
     return Array.from({ length: 12 }, (_, month) => {
       const parts = formatter.formatToParts(Date.UTC(2000, month, 1));
       return capitalize(parts.find((part) => part.type === 'month')?.value ?? '');
     });
   };
-  const monthNames = names('long');
-  const monthShortNames = language === 'el' ? GREEK_SHORT_MONTHS : names('short');
-  const long = (date: YearMonth) => `${monthNames[date.month - 1]} ${year(date.year)}`;
+  const monthNames = names({ month: 'long', year: 'numeric' });
+  const monthNamesBesideDay = names({ month: 'long', day: 'numeric' });
+  const monthShortNames = language === 'el' ? GREEK_SHORT_MONTHS : names({ month: 'short', year: 'numeric' });
+  const longDate = (date: LocalDate) => `${date.day} ${monthNamesBesideDay[date.month - 1]} ${year(date.year)}`;
 
   return {
-    monthYear: long,
+    monthYear: (date) => `${monthNames[date.month - 1]} ${year(date.year)}`,
     monthYearShort: (date) => `${monthShortNames[date.month - 1]} ${year(date.year)}`,
     monthNames,
     monthShortNames,
-    fullDate: (date) => capitalize(`${weekday.format(instant(date))}, ${date.day} ${long(date)}`),
+    fullDate: (date) => capitalize(`${weekday.format(instant(date))}, ${longDate(date)}`),
     shortDate: (date) => `${date.day} ${monthShortNames[date.month - 1]} ${year(date.year)}`,
-    longDate: (date) => `${date.day} ${long(date)}`,
+    longDate,
   };
 }
 

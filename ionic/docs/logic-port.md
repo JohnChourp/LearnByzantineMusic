@@ -89,8 +89,9 @@ Notes:
 - The asset stays in `app/src/main/assets` until the port replaces the native app. `scripts/copy-datasets.mjs`
   copies it into the build (`src/assets/datasets`, not in git), and the app reads it in a Web Worker the first
   time a screen asks (`src/app/calendar/calendar-dataset.ts`).
-- The native screen writes a month in the nominative beside a day («9 Δεκέμβριος 2026»), as `java.time` does on
-  Android for Greek. `src/app/calendar/calendar-formats.ts` writes the same, measured on the native app.
+- Both screens write a month's full name in the genitive beside a day («9 Δεκεμβρίου 2026», ClickUp `1amndjnuyf7`)
+  and its short name as it is on its own («7 Ιούν 2026»). Native: `calendar/DayMonthYearFormat.kt`. Ionic:
+  `src/app/calendar/calendar-formats.ts`.
 
 ## PR 3: theory search
 

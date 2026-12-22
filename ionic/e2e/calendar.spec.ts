@@ -67,7 +67,7 @@ test('the home tile opens the calendar on today, and the day fills in when the �
   await expectMonth(page, 'Δεκέμβριος 2026', 'Δεκ 2026');
   await expect(page.getByTestId('calendar-tone-name')).toHaveText('Β’ Ήχος');
   await expect(page.getByTestId('calendar-week-range')).toHaveText('Εβδομάδα: 6 Δεκ 2026 – 12 Δεκ 2026');
-  await expect(page.getByTestId('calendar-selected-date')).toHaveText('Τετάρτη, 9 Δεκέμβριος 2026');
+  await expect(page.getByTestId('calendar-selected-date')).toHaveText('Τετάρτη, 9 Δεκεμβρίου 2026');
   await expect(page.getByTestId('calendar-day-9')).toHaveAttribute('aria-pressed', 'true');
 
   // The file is read in the background: then the two cards drop their rings and the days get their dots.
@@ -84,7 +84,7 @@ test('the home tile opens the calendar on today, and the day fills in when the �
     'data-marker',
     'public_holiday',
   );
-  await expect(page.getByTestId('calendar-day-25')).toHaveAttribute('aria-label', '25 Δεκέμβριος 2026, Επίσημη αργία');
+  await expect(page.getByTestId('calendar-day-25')).toHaveAttribute('aria-label', '25 Δεκεμβρίου 2026, Επίσημη αργία');
   await expect(page.getByTestId('calendar-day-25').locator('.day__dot')).toHaveCSS(
     'background-color',
     'rgb(198, 40, 40)',
@@ -99,7 +99,7 @@ test('a pressed day is selected in the calendar’s blue, and today keeps its ow
 
   await christmas.click();
 
-  await expect(page.getByTestId('calendar-selected-date')).toHaveText('Παρασκευή, 25 Δεκέμβριος 2026');
+  await expect(page.getByTestId('calendar-selected-date')).toHaveText('Παρασκευή, 25 Δεκεμβρίου 2026');
   await expect(christmas).toHaveAttribute('aria-pressed', 'true');
   await expect(christmas).toHaveCSS('background-color', SELECTED);
   await expect(christmas).toHaveCSS('color', 'rgb(255, 255, 255)');
@@ -141,7 +141,7 @@ test('the arrows move a month, «Σήμερα» comes back, and a month that is 
 
   await page.getByTestId('calendar-next').click();
   await expectMonth(page, 'Ιανουάριος 2027', 'Ιαν 2027');
-  await expect(page.getByTestId('calendar-selected-date')).toHaveText('Δευτέρα, 25 Ιανουάριος 2027');
+  await expect(page.getByTestId('calendar-selected-date')).toHaveText('Δευτέρα, 25 Ιανουαρίου 2027');
   // 2027 has its feasts, but no readings yet.
   await expect(page.getByTestId('calendar-coverage-notice')).toContainText('τα αναγνώσματα δεν έχουν συμπληρωθεί');
   await expect(page.getByTestId('calendar-readings-empty')).toHaveText('Δεν βρέθηκαν αναγνώσματα για την ημέρα.');
@@ -154,7 +154,7 @@ test('the arrows move a month, «Σήμερα» comes back, and a month that is 
 
   await page.getByTestId('calendar-today').click();
   await expectMonth(page, 'Δεκέμβριος 2026', 'Δεκ 2026');
-  await expect(page.getByTestId('calendar-selected-date')).toHaveText('Τετάρτη, 9 Δεκέμβριος 2026');
+  await expect(page.getByTestId('calendar-selected-date')).toHaveText('Τετάρτη, 9 Δεκεμβρίου 2026');
 });
 
 test('the picker opens on the visible month, changes nothing before «Επιλογή», and goes to the month picked', async ({
@@ -204,7 +204,7 @@ test('the picker opens on the visible month, changes nothing before «Επιλο
 
   await expect(picker).toHaveCount(0);
   await expectMonth(page, 'Απρίλιος 2025', 'Απρ 2025');
-  await expect(page.getByTestId('calendar-selected-date')).toHaveText('Τετάρτη, 9 Απρίλιος 2025');
+  await expect(page.getByTestId('calendar-selected-date')).toHaveText('Τετάρτη, 9 Απριλίου 2025');
   // Before the εορτολόγιο starts: the day gets the «no entry» card, and the month says why.
   await expect(page.getByTestId('calendar-coverage-notice')).toContainText('Δεν υπάρχουν ακόμη δεδομένα εορτολογίου');
   await expect(page.getByTestId('calendar-celebration')).toContainText('Δεν υπάρχει καταχωρημένη εορτή');
@@ -219,7 +219,7 @@ test('a week with no tone names its period and has no «Αναστάσιμα τ�
   await page.getByTestId('calendar-picker-month-4').click();
   await page.getByTestId('calendar-picker-confirm').click();
 
-  await expect(page.getByTestId('calendar-selected-date')).toHaveText('Πέμπτη, 9 Απρίλιος 2026');
+  await expect(page.getByTestId('calendar-selected-date')).toHaveText('Πέμπτη, 9 Απριλίου 2026');
   await expect(page.getByTestId('calendar-tone-name')).toHaveText(
     'Κυριακή των Βαΐων – Μεγάλη Εβδομάδα: χωρίς ήχο εβδομάδας',
   );

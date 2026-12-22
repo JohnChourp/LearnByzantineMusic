@@ -167,12 +167,12 @@ describe('CalendarPage (native WeeklyModeCalendarActivity, WeeklyModeCalendarScr
     expect(day(9).classList.contains('day--selected')).toBe(true);
     expect(day(9).getAttribute('aria-pressed')).toBe('true');
     expect(root().querySelectorAll('.day--selected').length).toBe(1);
-    expect(day(9).getAttribute('aria-label')).toBe('9 Δεκέμβριος 2026');
+    expect(day(9).getAttribute('aria-label')).toBe('9 Δεκεμβρίου 2026');
 
     expect(text('calendar-tone-name')).toBe('Β’ Ήχος');
     expect(text('calendar-week-range')).toBe('Εβδομάδα: 6 Δεκ 2026 – 12 Δεκ 2026');
     expect(text('calendar-open-anastasimatarion')).toBe('Αναστάσιμα του ήχου');
-    expect(text('calendar-selected-date')).toBe('Τετάρτη, 9 Δεκέμβριος 2026');
+    expect(text('calendar-selected-date')).toBe('Τετάρτη, 9 Δεκεμβρίου 2026');
 
     // The two cards that need the file wait for it, and no day has a dot yet.
     expect(all('calendar-loading').map((ring) => ring.getAttribute('aria-label'))).toEqual(['Φόρτωση…', 'Φόρτωση…']);
@@ -203,8 +203,8 @@ describe('CalendarPage (native WeeklyModeCalendarActivity, WeeklyModeCalendarScr
       'half_holiday',
       'public_holiday',
     ]);
-    expect(day(25).getAttribute('aria-label')).toBe('25 Δεκέμβριος 2026, Επίσημη αργία');
-    expect(day(9).getAttribute('aria-label')).toBe('9 Δεκέμβριος 2026');
+    expect(day(25).getAttribute('aria-label')).toBe('25 Δεκεμβρίου 2026, Επίσημη αργία');
+    expect(day(9).getAttribute('aria-label')).toBe('9 Δεκεμβρίου 2026');
     // The same grid was changed in place: a new one would slide in as a change of month does.
     expect(find('calendar-grid')).toBe(grid);
     expect(grid!.className).toBe('grid');
@@ -219,7 +219,7 @@ describe('CalendarPage (native WeeklyModeCalendarActivity, WeeklyModeCalendarScr
     expect(day(25).classList.contains('day--selected')).toBe(true);
     expect(day(9).classList.contains('day--selected')).toBe(false);
     expect(day(9).classList.contains('day--today')).toBe(true);
-    expect(text('calendar-selected-date')).toBe('Παρασκευή, 25 Δεκέμβριος 2026');
+    expect(text('calendar-selected-date')).toBe('Παρασκευή, 25 Δεκεμβρίου 2026');
     expect(celebrations()).toEqual([['Επίσημη αργία', 'Χριστούγεννα', 'Περιγραφή: Χριστούγεννα']]);
     expect(text('calendar-extras-toggle')).toBe('Εμφάνιση επιπλέον (2)');
     expect(find('calendar-extras-toggle')!.getAttribute('aria-expanded')).toBe('false');
@@ -280,19 +280,19 @@ describe('CalendarPage (native WeeklyModeCalendarActivity, WeeklyModeCalendarScr
 
     press('calendar-prev');
     expect(text('calendar-month-label')).toBe('Νοέμβριος 2026');
-    expect(text('calendar-selected-date')).toBe('Δευτέρα, 30 Νοέμβριος 2026');
+    expect(text('calendar-selected-date')).toBe('Δευτέρα, 30 Νοεμβρίου 2026');
     expect(find('calendar-grid')!.classList.contains('grid--back')).toBe(true);
     expect(root().querySelector('.day--today')).toBeNull();
 
     press('calendar-next');
     press('calendar-next');
     expect(text('calendar-month-label')).toBe('Ιανουάριος 2027');
-    expect(text('calendar-selected-date')).toBe('Σάββατο, 30 Ιανουάριος 2027');
+    expect(text('calendar-selected-date')).toBe('Σάββατο, 30 Ιανουαρίου 2027');
     expect(find('calendar-grid')!.classList.contains('grid--forward')).toBe(true);
 
     press('calendar-today');
     expect(text('calendar-month-label')).toBe('Δεκέμβριος 2026');
-    expect(text('calendar-selected-date')).toBe('Τετάρτη, 9 Δεκέμβριος 2026');
+    expect(text('calendar-selected-date')).toBe('Τετάρτη, 9 Δεκεμβρίου 2026');
     expect(day(9).classList.contains('day--selected')).toBe(true);
   });
 
@@ -329,7 +329,7 @@ describe('CalendarPage (native WeeklyModeCalendarActivity, WeeklyModeCalendarScr
     fixture.detectChanges();
     expect(page.picker()).toBeNull();
     expect(text('calendar-month-label')).toBe('Φεβρουάριος 2028');
-    expect(text('calendar-selected-date')).toBe('Τρίτη, 29 Φεβρουάριος 2028');
+    expect(text('calendar-selected-date')).toBe('Τρίτη, 29 Φεβρουαρίου 2028');
   });
 
   it('names the period where a week has no tone, and offers the Anastasimatarion only where it has one', async () => {
@@ -392,7 +392,7 @@ describe('CalendarPage (native WeeklyModeCalendarActivity, WeeklyModeCalendarScr
     expect(day(9).classList.contains('day--today')).toBe(false);
 
     press('calendar-today');
-    expect(text('calendar-selected-date')).toBe('Πέμπτη, 10 Δεκέμβριος 2026');
+    expect(text('calendar-selected-date')).toBe('Πέμπτη, 10 Δεκεμβρίου 2026');
   });
 
   const markedToday = () => [...root().querySelectorAll('.day--today')].map((cell) => cell.getAttribute('data-testid'));
@@ -409,7 +409,7 @@ describe('CalendarPage (native WeeklyModeCalendarActivity, WeeklyModeCalendarScr
       fixture.detectChanges();
       expect(markedToday()).toEqual(['calendar-day-10']);
     });
-    expect(text('calendar-selected-date')).toBe('Παρασκευή, 25 Δεκέμβριος 2026');
+    expect(text('calendar-selected-date')).toBe('Παρασκευή, 25 Δεκεμβρίου 2026');
   });
 
   it('marks the real day when it is shown again after another page', async () => {
@@ -419,7 +419,7 @@ describe('CalendarPage (native WeeklyModeCalendarActivity, WeeklyModeCalendarScr
     page.ionViewWillEnter();
     fixture.detectChanges();
     expect(markedToday()).toEqual(['calendar-day-10']);
-    expect(text('calendar-selected-date')).toBe('Τετάρτη, 9 Δεκέμβριος 2026');
+    expect(text('calendar-selected-date')).toBe('Τετάρτη, 9 Δεκεμβρίου 2026');
   });
 
   it('does not lose a midnight that falls while it reads the clock', async () => {
@@ -463,7 +463,7 @@ describe('CalendarPage (native WeeklyModeCalendarActivity, WeeklyModeCalendarScr
     vi.advanceTimersByTime(24 * 60 * 60_000);
     fixture.detectChanges();
     expect(markedToday()).toEqual(['calendar-day-11']);
-    expect(text('calendar-selected-date')).toBe('Τετάρτη, 9 Δεκέμβριος 2026');
+    expect(text('calendar-selected-date')).toBe('Τετάρτη, 9 Δεκεμβρίου 2026');
 
     fixture.destroy();
     expect(vi.getTimerCount()).toBe(0);

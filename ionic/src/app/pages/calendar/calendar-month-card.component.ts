@@ -27,7 +27,7 @@ import {
 } from '../../calendar/calendar-screen';
 import { registerMaterialIcons } from '../../theme/material-icons';
 
-/** A day of the grid with what a screen reader says for it: «28 Ιούνιος 2026, Θρησκευτική εορτή». */
+/** A day of the grid with what a screen reader says for it: «28 Ιουνίου 2026, Θρησκευτική εορτή». */
 export interface DayCellView extends DayCell {
   readonly label: string;
 }
