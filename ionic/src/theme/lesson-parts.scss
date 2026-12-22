@@ -59,7 +59,7 @@ $lesson-ease: cubic-bezier(0.4, 0, 0.2, 1);
   height: 64px;
   border-radius: 50%;
   background: var(--lbm-brown);
-  color: #fff;
+  color: var(--lbm-on-accent);
   font-size: 32px;
   animation: lesson-pulse 1.8s $lesson-ease infinite alternate;
 }
@@ -191,7 +191,7 @@ $lesson-ease: cubic-bezier(0.4, 0, 0.2, 1);
   &[aria-pressed='true'] {
     border-color: var(--lbm-brown);
     background: var(--lbm-brown);
-    color: #fff;
+    color: var(--lbm-on-accent);
   }
 }
 

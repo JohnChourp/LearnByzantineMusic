@@ -34,7 +34,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -47,6 +46,7 @@ import com.johnchourp.learnbyzantinemusic.R
 import com.johnchourp.learnbyzantinemusic.trainer.TrainerNote
 import com.johnchourp.learnbyzantinemusic.ui.components.LessonCard
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmBrown
+import com.johnchourp.learnbyzantinemusic.ui.theme.LbmOnAccent
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmOutline
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmTextPrimary
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmTextSecondary
@@ -81,7 +81,7 @@ internal fun SingAlongCard(
                 onClick = if (singAlong.running) onStop else onStart,
                 enabled = singAlong.running || singAlong.startEnabled,
                 modifier = Modifier.heightIn(min = 48.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = LbmBrown, contentColor = Color.White),
+                colors = ButtonDefaults.buttonColors(containerColor = LbmBrown, contentColor = LbmOnAccent),
             ) {
                 Icon(
                     imageVector = if (singAlong.running) Icons.Filled.Stop else Icons.Filled.PlayArrow,

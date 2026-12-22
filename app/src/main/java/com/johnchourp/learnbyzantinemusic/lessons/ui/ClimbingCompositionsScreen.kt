@@ -61,6 +61,7 @@ import com.johnchourp.learnbyzantinemusic.ui.components.StaggeredAppear
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmBrown
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmBrownSoft
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmMeasureBar
+import com.johnchourp.learnbyzantinemusic.ui.theme.LbmOnAccent
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmOutline
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmPageBg
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmPrimaryContainer
@@ -267,7 +268,7 @@ private fun EmphasisBadge(@StringRes textRes: Int, sectionReplay: Int) {
         Text(
             text = stringResource(textRes),
             style = MaterialTheme.typography.labelLarge,
-            color = Color.White,
+            color = LbmOnAccent,
             fontWeight = FontWeight.Bold,
         )
     }

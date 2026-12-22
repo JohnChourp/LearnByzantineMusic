@@ -38,7 +38,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.Role
@@ -52,6 +51,7 @@ import com.johnchourp.learnbyzantinemusic.ui.components.LessonCard
 import com.johnchourp.learnbyzantinemusic.ui.components.LessonHero
 import com.johnchourp.learnbyzantinemusic.ui.components.StaggeredAppear
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmBrown
+import com.johnchourp.learnbyzantinemusic.ui.theme.LbmOnAccent
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmOutline
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmPageBg
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmPrimaryContainer
@@ -151,7 +151,7 @@ private fun LetterMappingChip(letter: Char, @StringRes nameRes: Int) {
             Text(
                 text = letter.toString(),
                 style = MaterialTheme.typography.labelLarge,
-                color = Color.White,
+                color = LbmOnAccent,
                 fontWeight = FontWeight.Bold,
             )
         }
@@ -230,7 +230,7 @@ private fun OctaveChip(@StringRes nameRes: Int, selected: Boolean, onClick: () -
         label = "chipBg",
     )
     val textColor by animateColorAsState(
-        targetValue = if (selected) Color.White else LbmTextPrimary,
+        targetValue = if (selected) LbmOnAccent else LbmTextPrimary,
         label = "chipText",
     )
     Box(

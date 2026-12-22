@@ -143,12 +143,12 @@
     height: 56px;
     border-radius: 28px;
     background: var(--lbm-brown);
-    color: #fff;
+    color: var(--lbm-on-accent);
   }
 
   .rec-button--stop {
     background: var(--lbm-measure-bar);
-    color: #fff;
+    color: var(--lbm-on-accent);
   }
 
   // The recording card's content is centred, as the native `Column`.

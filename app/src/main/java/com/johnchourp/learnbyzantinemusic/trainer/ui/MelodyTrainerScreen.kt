@@ -95,6 +95,7 @@ import com.johnchourp.learnbyzantinemusic.ui.theme.AccentGreenContent
 import com.johnchourp.learnbyzantinemusic.ui.theme.AccentPurpleContainer
 import com.johnchourp.learnbyzantinemusic.ui.theme.AccentPurpleContent
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmBrown
+import com.johnchourp.learnbyzantinemusic.ui.theme.LbmOnAccent
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmOutline
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmPageBg
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmPrimaryContainer
@@ -667,7 +668,7 @@ private fun NoteTile(
                 Text(
                     text = (note.index + 1).toString(),
                     style = MaterialTheme.typography.labelMedium,
-                    color = Color.White,
+                    color = LbmOnAccent,
                     fontWeight = FontWeight.Bold,
                 )
             }
@@ -772,7 +773,7 @@ private fun GorgoChip(selected: Boolean, enabled: Boolean, onClick: () -> Unit) 
         label = "gorgoBg",
     )
     val contentColor = when {
-        selected -> Color.White
+        selected -> LbmOnAccent
         enabled -> AccentPurpleContent
         else -> LbmTextSecondary.copy(alpha = 0.4f)
     }
@@ -864,7 +865,7 @@ private fun TransportRow(
             modifier = Modifier.weight(1f).heightIn(min = 50.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = LbmBrown,
-                contentColor = Color.White,
+                contentColor = LbmOnAccent,
             ),
         ) {
             Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(20.dp))
@@ -980,7 +981,7 @@ private fun ModeCard(
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = if (mode.checked) Color.White else LbmBrown,
+                    tint = if (mode.checked) LbmOnAccent else LbmBrown,
                     modifier = Modifier.size(22.dp),
                 )
             }
@@ -997,7 +998,7 @@ private fun ModeCard(
                 onCheckedChange = onToggle,
                 enabled = mode.enabled,
                 colors = SwitchDefaults.colors(
-                    checkedThumbColor = Color.White,
+                    checkedThumbColor = LbmOnAccent,
                     checkedTrackColor = LbmBrown,
                     uncheckedTrackColor = LbmSurface,
                     uncheckedBorderColor = LbmOutline,

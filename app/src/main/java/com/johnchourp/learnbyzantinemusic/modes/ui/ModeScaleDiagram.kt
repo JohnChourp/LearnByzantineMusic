@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import com.johnchourp.learnbyzantinemusic.R
 import com.johnchourp.learnbyzantinemusic.modes.ModeScaleGenus
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmBrown
+import com.johnchourp.learnbyzantinemusic.ui.theme.LbmOnAccent
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmOutline
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmSurface
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmTextPrimary
@@ -287,7 +288,7 @@ private fun NotePill(
         label = "pillBorder",
     )
     val textColor = when {
-        isActive -> Color.White
+        isActive -> LbmOnAccent
         isTonic -> accentInk
         else -> LbmTextPrimary
     }

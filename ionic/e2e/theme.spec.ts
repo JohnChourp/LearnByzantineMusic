@@ -312,6 +312,76 @@ for (const [mode, onBrown] of [
   });
 }
 
+/** What is drawn on a filled accent of [accents]: each text's and icon's colour, by where it is. */
+function inkOnAccents(page: Page, accents: readonly string[]): Promise<{ where: string; ink: string }[]> {
+  return page.evaluate((grounds) => {
+    const parentOf = (element: Element): Element | null =>
+      element.parentElement ?? (element.getRootNode() as ShadowRoot).host ?? null;
+    const drawn = [...document.querySelectorAll('ion-router-outlet > :not(.ion-page-hidden) *')].filter(
+      (element) =>
+        element.getClientRects().length > 0 &&
+        (element.localName === 'ion-icon' ||
+          [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent!.trim() !== '')),
+    );
+    return drawn.flatMap((element) => {
+      let holder: Element | null = element;
+      while (holder && getComputedStyle(holder).backgroundColor === 'rgba(0, 0, 0, 0)') holder = parentOf(holder);
+      if (!holder || !grounds.includes(getComputedStyle(holder).backgroundColor)) return [];
+      return [{ where: `${holder.className} ${element.localName}`.trim(), ink: getComputedStyle(element).color }];
+    });
+  }, accents);
+}
+
+// Text and icons on a filled brown, or on another accent, follow the theme: a fixed white could hardly be read on the
+// light gold of the dark themes (ClickUp 1amndjnuyk4). Every page that fills an accent as it opens.
+for (const [mode, palette, ink] of [
+  ['light', palettes.light, '#FFFFFF'],
+  ['dark', palettes.dark, palettes.dark.pageBg],
+  ['high_contrast', palettes.highContrast, palettes.highContrast.pageBg],
+] as const) {
+  test(`in the ${mode} theme everything drawn on an accent takes the colour that reads on it`, async ({ page }) => {
+    await page.addInitScript(
+      ([prefix, saved]) => {
+        localStorage.setItem(`${prefix}app_language_onboarding_completed`, 'true');
+        localStorage.setItem(`${prefix}app_theme_mode`, saved);
+      },
+      [PREFIX, mode],
+    );
+    const accents = [
+      palette.brown,
+      palette.brownSoft,
+      palette.measureBar,
+      palette.accentGoldContent,
+      palette.accentPurpleContent,
+      palette.accentBlueContent,
+      palette.accentOrangeContent,
+    ].map(rgbOf);
+    for (const path of [
+      '/',
+      '/calendar',
+      '/settings',
+      '/notes',
+      '/recordings',
+      '/melody-trainer',
+      '/lessons/eight-modes',
+      '/lessons/duotrioquatro',
+      '/lessons/phthongs-names',
+      '/lessons/time',
+      '/lessons/ascents',
+      '/lessons/descents',
+      '/lessons/climbing-compositions',
+    ]) {
+      await page.goto(path);
+      await expect.poll(async () => (await inkOnAccents(page, accents)).length, { message: path }).toBeGreaterThan(0);
+      await expect
+        .poll(async () => (await inkOnAccents(page, accents)).filter((item) => item.ink !== rgbOf(ink)), {
+          message: path,
+        })
+        .toEqual([]);
+    }
+  });
+}
+
 test("no press shade takes the browser's default button colour, which is blue on an iPhone", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('CapacitorStorage.app_language_onboarding_completed', 'true'));
   const blue = 'rgb(0, 136, 255)';

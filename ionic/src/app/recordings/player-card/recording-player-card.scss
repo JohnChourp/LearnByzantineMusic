@@ -82,8 +82,8 @@ p {
   gap: 12px;
 }
 
-// The `FilledIconButton`: 52 px, white on the brown whatever the theme. Disabled, Material 3's: the primary text at
-// 10 % behind it, at 38 % for the icon; its spinner stays white.
+// The `FilledIconButton`: 52 px, on the brown. Disabled, Material 3's: the primary text at 10 % behind it, at 38 %
+// for the icon. The spinner shows only while disabled, so it is the brown, which reads on that grey in every theme.
 .play {
   display: grid;
   flex: none;
@@ -94,7 +94,7 @@ p {
   border: 0;
   border-radius: 50%;
   background: var(--lbm-brown);
-  color: #fff;
+  color: var(--lbm-on-accent);
 
   ion-icon {
     font-size: 24px;
@@ -103,7 +103,7 @@ p {
   ion-spinner {
     width: 22px;
     height: 22px;
-    color: #fff;
+    color: var(--lbm-brown);
   }
 
   &:disabled {

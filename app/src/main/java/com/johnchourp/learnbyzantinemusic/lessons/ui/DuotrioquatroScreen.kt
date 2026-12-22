@@ -37,7 +37,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -50,6 +49,7 @@ import com.johnchourp.learnbyzantinemusic.ui.components.LessonHero
 import com.johnchourp.learnbyzantinemusic.ui.components.StaggeredAppear
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmBrown
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmBrownSoft
+import com.johnchourp.learnbyzantinemusic.ui.theme.LbmOnAccent
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmOutline
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmPageBg
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmPrimaryContainer
@@ -185,7 +185,7 @@ private fun NumberBadge(number: Int) {
         Text(
             text = number.toString(),
             style = MaterialTheme.typography.titleLarge,
-            color = Color.White,
+            color = LbmOnAccent,
             fontWeight = FontWeight.Bold,
         )
     }
@@ -254,7 +254,7 @@ private fun RowScope.SelectorChip(
         label = "selectorBg",
     )
     val textColor by animateColorAsState(
-        targetValue = if (selected) Color.White else LbmTextPrimary,
+        targetValue = if (selected) LbmOnAccent else LbmTextPrimary,
         label = "selectorText",
     )
     Box(

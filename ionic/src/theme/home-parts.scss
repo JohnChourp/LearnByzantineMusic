@@ -27,7 +27,7 @@ $elevation-2:
   height: 66px;
   border-radius: 50%;
   background: var(--lbm-brown);
-  color: #fff;
+  color: var(--lbm-on-accent);
   font-size: 34px;
   animation: hero-pulse 1.8s ease-in-out infinite alternate;
 }

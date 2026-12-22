@@ -64,6 +64,7 @@ import com.johnchourp.learnbyzantinemusic.ui.components.StaggeredAppear
 import com.johnchourp.learnbyzantinemusic.ui.theme.AccentGreenContainer
 import com.johnchourp.learnbyzantinemusic.ui.theme.AccentGreenContent
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmBrown
+import com.johnchourp.learnbyzantinemusic.ui.theme.LbmOnAccent
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmOutline
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmPageBg
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmPrimaryContainer
@@ -494,7 +495,7 @@ private fun FontSizeCard(
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = LbmBrown,
-                        contentColor = Color.White,
+                        contentColor = LbmOnAccent,
                     ),
                 ) {
                     Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(20.dp))
@@ -720,7 +721,7 @@ private fun LanguageOptionRow(
             Text(
                 text = option.badge,
                 style = MaterialTheme.typography.labelLarge,
-                color = if (selected) Color.White else LbmBrown,
+                color = if (selected) LbmOnAccent else LbmBrown,
                 fontWeight = FontWeight.Bold,
             )
         }
@@ -766,7 +767,7 @@ private fun SelectionIndicator(selected: Boolean) {
             Icon(
                 imageVector = Icons.Filled.Check,
                 contentDescription = null,
-                tint = Color.White,
+                tint = LbmOnAccent,
                 modifier = Modifier.size(16.dp),
             )
         }
@@ -811,7 +812,7 @@ private fun VoiceCard(
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = LbmBrown,
-                    contentColor = Color.White,
+                    contentColor = LbmOnAccent,
                 ),
             ) {
                 Icon(Icons.Filled.Mic, contentDescription = null, modifier = Modifier.size(20.dp))

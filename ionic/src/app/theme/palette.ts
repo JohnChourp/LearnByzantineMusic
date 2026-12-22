@@ -92,6 +92,8 @@ export function paletteVariables(palette: LbmPalette): Record<string, string> {
   const onAccent = palette.isDark ? palette.pageBg : '#FFFFFF';
   return {
     ...variables,
+    // Text and icons on a filled brown or accent; never a fixed white (the native `LbmOnAccent`, ClickUp 1amndjnuyk4).
+    '--lbm-on-accent': onAccent,
     ...ionicColor('primary', palette.brown, onAccent),
     ...ionicColor('secondary', palette.brownSoft, onAccent),
     '--ion-background-color': palette.pageBg,

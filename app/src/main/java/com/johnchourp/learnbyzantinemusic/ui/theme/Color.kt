@@ -21,6 +21,10 @@ import androidx.compose.ui.graphics.Color
 
 val LbmBrown: Color @Composable @ReadOnlyComposable get() = LocalLbmPalette.current.brown
 val LbmBrownSoft: Color @Composable @ReadOnlyComposable get() = LocalLbmPalette.current.brownSoft
+
+/** Text and icons on a filled brown or accent; never a fixed white (see [LbmPalette.onAccent]). */
+val LbmOnAccent: Color @Composable @ReadOnlyComposable get() = LocalLbmPalette.current.onAccent
+
 val LbmPageBg: Color @Composable @ReadOnlyComposable get() = LocalLbmPalette.current.pageBg
 val LbmSurface: Color @Composable @ReadOnlyComposable get() = LocalLbmPalette.current.surface
 val LbmSurfaceVariant: Color @Composable @ReadOnlyComposable get() = LocalLbmPalette.current.surfaceVariant

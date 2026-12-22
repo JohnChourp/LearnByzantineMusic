@@ -120,9 +120,13 @@
   }
 }
 
-.apply {
+// Everything filled with the brown.
+.apply,
+.language--selected .language__badge,
+.check--on,
+.find {
   background: var(--lbm-brown);
-  color: #fff;
+  color: var(--lbm-on-accent);
 }
 
 .applied {
@@ -221,11 +225,6 @@
   background: var(--lbm-primary-container);
   color: var(--lbm-brown);
   font-weight: 700;
-
-  .language--selected & {
-    background: var(--lbm-brown);
-    color: #fff;
-  }
 }
 
 .language__text {
@@ -245,7 +244,7 @@
   font-weight: 600;
 }
 
-// The 24 dp selection ring, filled brown with a white check when selected.
+// The 24 dp selection ring, filled brown with a check when selected.
 .check {
   display: flex;
   flex: none;
@@ -256,13 +255,11 @@
   height: 24px;
   border: 2px solid var(--lbm-outline);
   border-radius: 50%;
-  color: #fff;
   font-size: 16px;
 }
 
 .check--on {
   border-color: var(--lbm-brown);
-  background: var(--lbm-brown);
 }
 
 // ---- «Φωνή» ------------------------------------------------------------------------------------------------------
@@ -291,8 +288,6 @@
 .find {
   padding: 0 24px;
   border-radius: 14px;
-  background: var(--lbm-brown);
-  color: #fff;
 
   ion-icon {
     font-size: 20px;

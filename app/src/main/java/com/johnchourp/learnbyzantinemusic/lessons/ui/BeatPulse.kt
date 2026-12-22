@@ -43,7 +43,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
@@ -59,6 +58,7 @@ import com.johnchourp.learnbyzantinemusic.R
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmBrown
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmBrownSoft
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmMeasureBar
+import com.johnchourp.learnbyzantinemusic.ui.theme.LbmOnAccent
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmOutline
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmSurface
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmTextPrimary
@@ -299,7 +299,7 @@ private fun PlayPauseButton(playing: Boolean, onToggle: () -> Unit) {
         Icon(
             imageVector = if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
             contentDescription = label,
-            tint = Color.White,
+            tint = LbmOnAccent,
             modifier = Modifier.size(26.dp),
         )
     }
@@ -325,7 +325,7 @@ private fun BeatCell(number: Int, active: Boolean, onTap: () -> Unit) {
         label = "cellBg",
     )
     val textColor by animateColorAsState(
-        targetValue = if (active) Color.White else LbmTextPrimary,
+        targetValue = if (active) LbmOnAccent else LbmTextPrimary,
         label = "cellText",
     )
     val scale by animateFloatAsState(if (active) 1.12f else 1f, label = "cellScale")
@@ -352,7 +352,7 @@ private fun BeatCell(number: Int, active: Boolean, onTap: () -> Unit) {
         Icon(
             imageVector = Icons.Filled.MusicNote,
             contentDescription = null,
-            tint = if (active) Color.White else LbmBrownSoft,
+            tint = if (active) LbmOnAccent else LbmBrownSoft,
             modifier = Modifier.size(16.dp),
         )
         Text(

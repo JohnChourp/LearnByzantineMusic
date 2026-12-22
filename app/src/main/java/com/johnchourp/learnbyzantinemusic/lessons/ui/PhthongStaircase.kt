@@ -36,7 +36,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -46,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import com.johnchourp.learnbyzantinemusic.R
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmBrown
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmBrownSoft
+import com.johnchourp.learnbyzantinemusic.ui.theme.LbmOnAccent
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmOutline
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmSurface
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmTextPrimary
@@ -134,7 +134,7 @@ private fun StaircaseControls(
             Icon(
                 imageVector = if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
                 contentDescription = playLabel,
-                tint = Color.White,
+                tint = LbmOnAccent,
                 modifier = Modifier.size(26.dp),
             )
         }
@@ -168,7 +168,7 @@ private fun StaircaseTread(
         label = "treadBg",
     )
     val textColor by animateColorAsState(
-        targetValue = if (active) Color.White else LbmTextPrimary,
+        targetValue = if (active) LbmOnAccent else LbmTextPrimary,
         label = "treadText",
     )
     val lift by animateDpAsState(if (active) 4.dp else 0.dp, label = "treadLift")
@@ -195,7 +195,7 @@ private fun StaircaseTread(
             Text(
                 text = (position + 1).toString(),
                 style = MaterialTheme.typography.labelLarge,
-                color = if (active) Color.White else LbmTextSecondary,
+                color = if (active) LbmOnAccent else LbmTextSecondary,
             )
             Spacer(Modifier.width(12.dp))
             Text(
