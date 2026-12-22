@@ -56,6 +56,6 @@ class DayMonthYearFormatTest {
         val code = KotlinSource.withoutComments(file.readText())
         assertTrue(code.contains("""fullDateFormatter = dayMonthYearFormatter(appLocale, beforeDay = "EEEE, ")"""))
         assertTrue(code.contains("cellDateFormatter = dayMonthYearFormatter(appLocale)"))
-        assertFalse("`MMMM` writes «9 Δεκέμβριος» in the app", code.contains("MMMM"))
+        assertFalse("`MMMM` writes «9 Δεκέμβριος» in the app, and `MMM` changes with its library", code.contains("MMM"))
     }
 }

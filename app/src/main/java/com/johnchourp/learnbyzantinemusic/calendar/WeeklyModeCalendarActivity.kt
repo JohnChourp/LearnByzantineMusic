@@ -70,7 +70,7 @@ class WeeklyModeCalendarActivity : BaseActivity() {
         monthShortFormatter = DateTimeFormatter.ofPattern("LLL", appLocale)
         monthShortYearFormatter = DateTimeFormatter.ofPattern(MONTH_TITLE_SHORT_PATTERN, appLocale)
         fullDateFormatter = dayMonthYearFormatter(appLocale, beforeDay = "EEEE, ")
-        weekRangeFormatter = DateTimeFormatter.ofPattern("d MMM yyyy", appLocale)
+        weekRangeFormatter = DateTimeFormatter.ofPattern("d LLL yyyy", appLocale)
         cellDateFormatter = dayMonthYearFormatter(appLocale)
         // A recreation (rotation, language or theme change, process death) keeps the chosen date.
         CalendarOpeningSelection.resolve(

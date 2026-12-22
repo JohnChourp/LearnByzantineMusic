@@ -11,7 +11,8 @@ import java.util.Locale
  * «9 Δεκέμβριος 2026» (ClickUp `1amndjnuyf7`).
  *
  * `MMMM` cannot write it. With `minSdk` below 26 the app carries its own `java.time`, and `desugar_jdk_libs` 2.1.5
- * gives `MMMM` the name a month has on its own, as `LLLL`. The phone's [DateFormatSymbols] has the right one.
+ * gives `MMMM` the name a month has on its own, as `LLLL`. The phone's [DateFormatSymbols] has the right one. Where
+ * that name is wanted, the pattern asks for it (`LLL`), so a library that tells the two apart changes nothing.
  */
 internal fun dayMonthYearFormatter(locale: Locale, beforeDay: String = ""): DateTimeFormatter {
     val names = DateFormatSymbols.getInstance(locale).months

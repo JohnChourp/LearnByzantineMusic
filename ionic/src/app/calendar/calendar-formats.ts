@@ -6,8 +6,7 @@ import type { LocalDate, YearMonth } from '../logic/calendar/local-date';
  * language's own habit (English: «June 28, 2026»).
  *
  * Beside a day a month's full name takes the form Greek gives it there: «Τρίτη, 9 Ιουνίου 2026» (ClickUp 1amndjnuyf7).
- * Its short name stays the one it has on its own, «7 Ιούν 2026», as on the native app: the `java.time` that app
- * carries writes `MMM` as `LLL`.
+ * Its short name stays the one it has on its own, «7 Ιούν 2026».
  */
 export interface CalendarFormats {
   /** `LLLL yyyy`, capitalised: «Ιούνιος 2026». */
@@ -20,7 +19,7 @@ export interface CalendarFormats {
   readonly monthShortNames: readonly string[];
   /** `EEEE, d MMMM yyyy`, capitalised: «Κυριακή, 28 Ιουνίου 2026». */
   fullDate(date: LocalDate): string;
-  /** `d MMM yyyy`: «28 Ιούν 2026». */
+  /** `d LLL yyyy`: «28 Ιούν 2026». */
   shortDate(date: LocalDate): string;
   /** `d MMMM yyyy`: «28 Ιουνίου 2026». */
   longDate(date: LocalDate): string;
