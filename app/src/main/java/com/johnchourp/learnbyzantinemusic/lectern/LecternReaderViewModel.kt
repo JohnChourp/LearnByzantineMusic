@@ -381,8 +381,9 @@ class LecternReaderViewModel(application: Application) : AndroidViewModel(applic
     }
 
     private fun playInstead(request: IsonDrone.Request) {
-        playingInstead = request
         playLocally(request)
+        // Nothing sounds here either: the next change asks the service again.
+        playingInstead = request.takeIf { droneHz != null }
     }
 
     private fun silenceLocal() = playLocally(null)
