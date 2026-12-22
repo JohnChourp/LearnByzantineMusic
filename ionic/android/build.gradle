@@ -3,6 +3,8 @@
 buildscript {
     // Read here, before variables.gradle is applied below: the buildscript block runs first.
     ext.kotlinVersion = '2.4.20'
+    // The name Capacitor's plugins read; without it they fall back to an older, vulnerable Kotlin plugin.
+    ext.kotlin_version = kotlinVersion
 
     repositories {
         google()

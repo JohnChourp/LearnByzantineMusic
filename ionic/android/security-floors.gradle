@@ -1,0 +1,50 @@
+// Minimum patched versions for vulnerable build and test tools (AGP, UTP; ClickUp 1amndjnv555). None of these
+// packages is in the app itself. Applied from settings.gradle, before any project is configured, because every
+// Capacitor plugin in node_modules brings AGP on a buildscript classpath of its own, which a rule in the root
+// build.gradle does not reach. They are floors: they raise an older version and never lower a newer one.
+def floors = [
+    'com.google.guava:guava:33.7.2-jre',
+    'com.google.protobuf:protobuf-java:3.25.5',
+    'com.google.protobuf:protobuf-java-util:3.25.5',
+    'com.google.protobuf:protobuf-kotlin:3.25.5',
+    'org.apache.commons:commons-compress:1.28.0',
+    'org.bitbucket.b_c:jose4j:0.9.6',
+    'org.bouncycastle:bcpkix-jdk18on:1.85',
+    'org.bouncycastle:bcprov-jdk18on:1.85',
+    'org.bouncycastle:bcutil-jdk18on:1.85',
+    'org.jdom:jdom2:2.0.6.1',
+    'org.json:json:20260719',
+].collectEntries { [(it.substring(0, it.lastIndexOf(':'))): it.substring(it.lastIndexOf(':') + 1)] }
+
+// The whole Netty 4.1 line moves together, as in the native app; UTP brings it through grpc-netty.
+def nettyFloor = '4.1.138.Final'
+
+def isOlderThan = { String version, String floor ->
+    def numbers = { String v -> v.split('-')[0].tokenize('.').collect { it.isInteger() ? it.toInteger() : 0 } }
+    def a = numbers(version)
+    def b = numbers(floor)
+    for (int i = 0; i < Math.max(a.size(), b.size()); i++) {
+        int x = i < a.size() ? a[i] : 0
+        int y = i < b.size() ? b[i] : 0
+        if (x != y) return x < y
+    }
+    return false
+}
+
+def raiseToFloors = { configuration ->
+    configuration.resolutionStrategy.eachDependency { details ->
+        def requested = details.requested
+        def floor = requested.group == 'io.netty' && requested.version?.startsWith('4.1.')
+            ? nettyFloor
+            : floors["${requested.group}:${requested.name}".toString()]
+        if (floor && requested.version && isOlderThan(requested.version, floor)) {
+            details.useVersion(floor)
+            details.because('Security floor for a vulnerable transitive version')
+        }
+    }
+}
+
+gradle.beforeProject { project ->
+    project.buildscript.configurations.configureEach(raiseToFloors)
+    project.configurations.configureEach(raiseToFloors)
+}

@@ -9,7 +9,7 @@ plugins {
 // these are floors: they raise an older requested version but never lower a newer one (lint
 // needs Guava 33.x, which a plain force would downgrade).
 val securityFloors = mapOf(
-    "com.google.guava:guava" to "32.1.3-jre",
+    "com.google.guava:guava" to "33.7.2-jre",
     "org.bouncycastle:bcprov-jdk18on" to "1.85",
     "org.bouncycastle:bcpkix-jdk18on" to "1.85",
     "org.bouncycastle:bcutil-jdk18on" to "1.85",
@@ -159,7 +159,7 @@ dependencies {
     implementation(libs.androidx.paging.compose)
     implementation(libs.androidx.work.runtime)
     testImplementation(libs.junit)
-    testImplementation("org.json:json:20240303")
+    testImplementation("org.json:json:20260719")
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
