@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ActionSheetController, NavController, Platform } from '@ionic/angular';
+import { ActionSheetController, IonRouterOutlet, NavController, Platform } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -30,6 +30,7 @@ function setUp(folderUri: string | null, usable: boolean, render = false) {
     exists: vi.fn(async () => true),
     forgetRemoved: vi.fn(async () => undefined),
     folderPage: vi.fn(async (): Promise<unknown[]> => []),
+    folderUri: vi.fn(async () => 'content://doc/root'),
   };
   const dialogs = { toast: vi.fn(async () => undefined) };
   const nav = { back: vi.fn() };
@@ -49,6 +50,7 @@ function setUp(folderUri: string | null, usable: boolean, render = false) {
       { provide: ActionSheetController, useValue: {} },
       render ? provideAppTransloco() : { provide: TranslocoService, useValue: { translate: (key: string) => key } },
       { provide: NavController, useValue: nav },
+      { provide: IonRouterOutlet, useValue: { canGoBack: () => true } },
       {
         provide: Platform,
         useValue: { resume, backButton: { subscribeWithPriority: () => ({ unsubscribe: () => undefined }) } },
@@ -94,6 +96,20 @@ describe('RecordingsManagerPage', () => {
     await rig.page.ngOnInit();
     expect(rig.dialogs.toast).toHaveBeenCalledWith('recordings_select_folder_first');
     expect(rig.nav.back).not.toHaveBeenCalled();
+  });
+
+  it('goes up a folder first, then leaves only once when back is pressed twice while the page leaves', async () => {
+    const rig = setUp('content://tree/root', true);
+    await rig.page.ngOnInit();
+    rig.page.rootDocUri.set('content://doc/root');
+    rig.page.currentPath.set('Ήχος Α');
+    await rig.page.back();
+    expect(rig.page.currentPath()).toBe('');
+    expect(rig.nav.back).not.toHaveBeenCalled();
+    await rig.page.back();
+    await rig.page.back();
+    expect(rig.nav.back).toHaveBeenCalledOnce();
+    rig.page.ngOnDestroy();
   });
 
   it('opens and scans a usable folder', async () => {

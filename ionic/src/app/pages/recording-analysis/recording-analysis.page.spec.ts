@@ -1,5 +1,5 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { NavController } from '@ionic/angular';
+import { IonRouterOutlet, NavController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 
 import { provideAppTransloco } from '../../i18n/transloco';
@@ -37,6 +37,7 @@ function setUp(options: { stored?: Record<string, string>; track?: () => Promise
       { provide: AnalysisSettingsStore, useValue: settings },
       { provide: RecordingAnalyzer, useValue: analyzer },
       { provide: NavController, useValue: { back } },
+      { provide: IonRouterOutlet, useValue: { canGoBack: () => true } },
       options.render
         ? provideAppTransloco()
         : { provide: TranslocoService, useValue: { translate: (key: string) => key } },
@@ -92,6 +93,13 @@ describe('RecordingAnalysisPage', () => {
     one('lesson-back')!.click();
     expect(back).toHaveBeenCalled();
     vi.restoreAllMocks();
+  });
+
+  it('goes back only once when back is pressed twice while the page leaves', () => {
+    const { page, back } = setUp();
+    page.backAction();
+    page.backAction();
+    expect(back).toHaveBeenCalledOnce();
   });
 
   it('opens on what the recording stored, analyses it and finds what was sung', async () => {

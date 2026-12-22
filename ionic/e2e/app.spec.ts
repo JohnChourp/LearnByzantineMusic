@@ -1,3 +1,4 @@
+import type { NavController } from '@ionic/angular';
 import { expect, test } from '@playwright/test';
 
 // Capacitor's Preferences keep their values in localStorage on the web, under this prefix.
@@ -58,3 +59,31 @@ test('the recordings page opens from the home and does not record in a browser',
   await page.locator('app-recordings').getByTestId('lesson-back').click();
   await expect(page.getByTestId('home-search')).toBeVisible();
 });
+
+// The browser has no recordings folder, so the pages are opened by the app's own navigation, not by their buttons.
+for (const [name, tag] of [
+  ['manage', 'app-recordings-manager'],
+  ['analysis?uri=a', 'app-recording-analysis'],
+])
+  test(`two quick presses on back leave ${tag} only`, async ({ page }) => {
+    await page.addInitScript((key) => localStorage.setItem(key, 'true'), ONBOARDING_DONE);
+    await page.goto('/');
+    await page.getByTestId('home-tile-recordings').click();
+    await expect(page.locator('app-recordings').getByTestId('lesson-title')).toBeVisible();
+    await page.evaluate((url) => {
+      const { ng } = window as unknown as { ng: { getComponent(element: Element): { nav: NavController } } };
+      void ng.getComponent(document.querySelector('app-root')!).nav.navigateForward(url);
+    }, `/recordings/${name}`);
+    await expect(page.locator(tag).getByTestId('lesson-title')).toBeVisible();
+    await page
+      .locator(tag)
+      .getByTestId('lesson-back')
+      .evaluate(async (back: HTMLElement) => {
+        back.click();
+        await new Promise((resolve) => setTimeout(resolve, 60));
+        back.click();
+      });
+    await expect(page.locator(tag)).toHaveCount(0);
+    await expect(page.locator('app-recordings').getByTestId('lesson-title')).toBeVisible();
+    await expect(page).toHaveURL(/\/recordings$/);
+  });
