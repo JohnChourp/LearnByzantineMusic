@@ -1,6 +1,7 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { IonRouterOutlet, NavController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
+import { NEVER } from 'rxjs';
 
 import { provideAppTransloco } from '../../i18n/transloco';
 import type { PitchTrack } from '../../logic/recordings/analysis/pitch-track';
@@ -37,7 +38,7 @@ function setUp(options: { stored?: Record<string, string>; track?: () => Promise
       { provide: AnalysisSettingsStore, useValue: settings },
       { provide: RecordingAnalyzer, useValue: analyzer },
       { provide: NavController, useValue: { back } },
-      { provide: IonRouterOutlet, useValue: { canGoBack: () => true } },
+      { provide: IonRouterOutlet, useValue: { canGoBack: () => true, stackWillChange: NEVER } },
       options.render
         ? provideAppTransloco()
         : { provide: TranslocoService, useValue: { translate: (key: string) => key } },
@@ -100,6 +101,15 @@ describe('RecordingAnalysisPage', () => {
     page.backAction();
     page.backAction();
     expect(back).toHaveBeenCalledOnce();
+  });
+
+  it('closes itself when it opens without a recording, once, and analyses nothing', async () => {
+    const { page, fixture, analyzer, back } = setUp();
+    fixture.componentRef.setInput('uri', undefined);
+    await page.ngOnInit();
+    page.backAction();
+    expect(back).toHaveBeenCalledOnce();
+    expect(analyzer.track).not.toHaveBeenCalled();
   });
 
   it('opens on what the recording stored, analyses it and finds what was sung', async () => {

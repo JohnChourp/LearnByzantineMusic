@@ -4,7 +4,7 @@ import { ActionSheetController, IonRouterOutlet, NavController, Platform } from 
 import { TranslocoService } from '@jsverse/transloco';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { Subject } from 'rxjs';
+import { NEVER, Subject } from 'rxjs';
 
 import { provideAppTransloco } from '../../i18n/transloco';
 import { EMPTY_PLAYER_STATE } from '../../logic/recordings/player-controller';
@@ -50,7 +50,7 @@ function setUp(folderUri: string | null, usable: boolean, render = false) {
       { provide: ActionSheetController, useValue: {} },
       render ? provideAppTransloco() : { provide: TranslocoService, useValue: { translate: (key: string) => key } },
       { provide: NavController, useValue: nav },
-      { provide: IonRouterOutlet, useValue: { canGoBack: () => true } },
+      { provide: IonRouterOutlet, useValue: { canGoBack: () => true, stackWillChange: NEVER } },
       {
         provide: Platform,
         useValue: { resume, backButton: { subscribeWithPriority: () => ({ unsubscribe: () => undefined }) } },
@@ -96,6 +96,17 @@ describe('RecordingsManagerPage', () => {
     await rig.page.ngOnInit();
     expect(rig.dialogs.toast).toHaveBeenCalledWith('recordings_select_folder_first');
     expect(rig.nav.back).not.toHaveBeenCalled();
+  });
+
+  it('goes back once when back is pressed while the toast that closes the page comes up', async () => {
+    const rig = setUp(null, false);
+    rig.dialogs.toast.mockImplementationOnce(async () => {
+      await rig.page.back();
+      return undefined;
+    });
+    await rig.page.ngOnInit();
+    expect(rig.nav.back).toHaveBeenCalledOnce();
+    rig.page.ngOnDestroy();
   });
 
   it('goes up a folder first, then leaves only once when back is pressed twice while the page leaves', async () => {
