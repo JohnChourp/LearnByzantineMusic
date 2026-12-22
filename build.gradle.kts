@@ -3,6 +3,8 @@ buildscript {
     configurations.matching { it.name == "classpath" }.all {
         // Force patched commons-io due AGP/UTP transitive dependency vulnerability.
         resolutionStrategy.force("commons-io:commons-io:2.22.0")
+        // Force patched guava due AGP transitive dependency vulnerability.
+        resolutionStrategy.force("com.google.guava:guava:33.7.2-jre")
         // Force patched protobuf runtime modules due AGP/UTP transitive dependency vulnerability.
         resolutionStrategy.force("com.google.protobuf:protobuf-java:4.35.1")
         resolutionStrategy.force("com.google.protobuf:protobuf-javalite:4.35.1")
