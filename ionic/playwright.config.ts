@@ -24,7 +24,8 @@ export default defineConfig({
     command: `npm start -- --port ${port}`,
     url: baseURL,
     // Never a server found running: it may be another app, or another copy of this one (ClickUp 1amndjnuzj2). With
-    // the port taken, the run stops at once and says so.
+    // the port taken, the run stops at once and says so. A run that was killed can leave its own server there:
+    // `lsof -i :4210` names the process to end.
     reuseExistingServer: false,
     timeout: 120_000,
   },
