@@ -120,6 +120,18 @@ describe('Android launcher shortcuts', () => {
     );
   });
 
+  it('have the labels of the app’s own texts, which the iPhone shows', () => {
+    for (const [folder, language] of [
+      ['values', 'el'],
+      ['values-en', 'en'],
+    ]) {
+      const texts = JSON.parse(readFileSync(resolve(ionic, `src/app/i18n/strings/${language}.json`), 'utf8'));
+      const labels = [...read(`main/res/${folder}/strings.xml`).matchAll(/name="(shortcut_\w+)">([^<]+)</g)];
+      expect(labels).toHaveLength(4);
+      for (const [, name, label] of labels) expect(label, `${language} ${name}`).toBe(texts[name]);
+    }
+  });
+
   it('carry the extra that the plugin reads', () => {
     const plugin = read('main/java/com/johnchourp/learnbyzantinemusic/app/AppShortcutsPlugin.kt');
     const extra = plugin.match(/EXTRA_SHORTCUT = "([^"]+)"/)?.[1];

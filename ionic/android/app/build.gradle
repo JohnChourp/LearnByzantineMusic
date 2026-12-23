@@ -30,6 +30,8 @@ android {
         // native app's versionCode, as the update from Google Play will be.
         // Install it with `adb install -r` over a native debug build from the same checkout. On a lower versionCode or
         // another signing key that refuses, while `npx cap run` then uninstalls the native app, and its data with it.
+        // The launcher shortcuts of that debug build open the `.debug.ionic` app (`src/debug/res/xml/shortcuts.xml`): test
+        // them with a release build.
         versionCode((nativeVersion('versionCode', '(\\d+)') as int) + (project.hasProperty('lbmUpgradeTest') ? 1 : 0))
         versionName nativeVersion('versionName', '"([^"]+)"')
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
