@@ -1,4 +1,5 @@
 import el from '../../i18n/strings/el.json';
+import en from '../../i18n/strings/en.json';
 import drawables from '../../theme/drawables.json';
 
 import { NEUMES, type Neume, neumeNameKey } from './neume';
@@ -92,6 +93,18 @@ describe('the quality signs', () => {
       expect(neumeNameKey(item.neume) in strings).toBe(true);
       expect(item.meaning in strings).toBe(true);
     }
+  });
+
+  it('are called in English by their own names, not by translated words', () => {
+    const keys = QUALITY_SIGNS.flatMap((sign) => [
+      ...sign.definitions,
+      ...sign.examples.map((example) => example.reading),
+      ...(sign.counter ? [sign.counter.text, sign.counter.contentDescription] : []),
+    ]);
+    keys.push('embroideries_definition', 'flyer_definition', 'ascents_leaping_intro', 'descents_leaping_intro');
+    const translated =
+      /thrower|stitch|embroider|\bheavy is|\bequal\b|\bminor\b|fraction|apostrophe\b|\bslight\b|elaphron|endophone|vowel/i;
+    expect(keys.filter((key) => translated.test(String((en as Record<string, unknown>)[key])))).toEqual([]);
   });
 
   it('size a tile by the whole span of its glyphs, within 64–150 by 58–96', () => {
