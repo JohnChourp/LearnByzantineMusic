@@ -85,12 +85,13 @@ object IsonDrone {
      * octave 0 is the middle octave the απήχημα uses. A "nearest rung to the base" rule put the
      * plagal modes' dominants in the wrong place: it gives Πλ.Α΄'s Πα as the Πα΄ above its Κε, and
      * Πλ.Β΄'s Κε as the Κε under its base. The placement follows where each mode's melody
-     * lives. In Β΄, Γ΄ and Δ΄ the base sits inside the melodic range, so their dominants lie on both
-     * sides of it; Α΄'s lie above its Πα, and Βαρύς's Δι and Ζω above its Γα. In Πλ.Β΄ and Πλ.Δ΄ the
-     * range rises from the low base, so all of their dominants lie above it. Πλ.Α΄ holds its drone on Κε
-     * while its sticheraric range rises from Πα, so its Πα (that lower base) and its Δι lie below Κε and
-     * its Νη΄ above. What is written is respected: ΄ lies above the base, `,` below it, and Β΄'s «κάτω Νη»
-     * and «υψηλός Ζω» (§ 67) are the ends of its middle octave, one below its Δι and one above.
+     * lives. In Β΄, Γ΄ and Δ΄ the base sits inside the melodic range: Β΄'s dominants lie on both sides of
+     * its Δι, Γ΄'s Κε above its Γα, and Δ΄'s Βου and Πα below its Δι. Α΄'s lie above its Πα, and Βαρύς's Δι
+     * and Ζω above its Γα. In Πλ.Β΄ and Πλ.Δ΄ the range rises from the low base, so all of their dominants
+     * lie above it. Πλ.Α΄ holds its drone on Κε while its sticheraric range rises from Πα, so its Πα (that
+     * lower base) and its Δι lie below Κε and its Νη΄ above. What is written is respected: ΄ lies above the
+     * base, `,` below it, and Β΄'s «κάτω Νη» and «υψηλός Ζω» (§ 67) are the ends of its middle octave, one
+     * below its Δι and one above.
      *
      * `IsonChoicesTest` pins every list, octaves included, and holds the names to the Greek
      * `mode_theory_dominants_*` strings.
@@ -105,6 +106,13 @@ object IsonDrone {
         Mode.VARYS -> listOf(Phthong(GA), Phthong(DI), Phthong(ZO))
         Mode.PLAGAL_FOURTH -> listOf(Phthong(NI), Phthong(VOU), Phthong(DI))
     }
+
+    /**
+     * The [dominants] without the ones the Committee calls rare («σπανίως»): Β΄'s «κάτω Νη» and «υψηλός Ζω»
+     * (§ 67, p. 52). For a text that names a mode's dominants; the ison's menu offers the rare ones too.
+     */
+    fun usualDominants(mode: Mode): List<Phthong> =
+        if (mode == Mode.SECOND) dominants(mode) - setOf(Phthong(NI), Phthong(ZO)) else dominants(mode)
 
     /**
      * The selector's options for [mode] on [ladder], or null when the ladder does not hold the base.

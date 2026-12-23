@@ -7,6 +7,7 @@ import {
   isonChoices,
   isonDominants,
   isonFrequencyHz,
+  usualDominants,
 } from '../modes/ison-drone';
 import { DIATONIC, modeLadder } from '../modes/scales';
 import { modeOf } from '../music/mode';
@@ -72,6 +73,7 @@ describe('«Ψάλλε μαζί» and the ison against the Kotlin fixtures', () 
         mode: key,
         base: phthongRow(isonBase(mode)),
         dominants: isonDominants(mode).map(phthongRow),
+        usualDominants: usualDominants(mode).map(phthongRow),
         choices: shifts.map((shift) => {
           const choices = isonChoices(mode, modeLadder(mode, shift));
           return (

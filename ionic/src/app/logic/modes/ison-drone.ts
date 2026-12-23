@@ -62,6 +62,15 @@ export function isonDominants(mode: Mode): readonly Phthong[] {
 }
 
 /**
+ * The dominants without the ones the Committee calls rare («σπανίως»), Β΄'s «κάτω Νη» and «υψηλός Ζω» (§ 67, p. 52): for
+ * a text that names them. The ison's menu offers the rare ones too.
+ */
+export function usualDominants(mode: Mode): readonly Phthong[] {
+  const dominants = isonDominants(mode);
+  return mode.name === 'SECOND' ? dominants.filter(({ name }) => name !== 'NI' && name !== 'ZO') : dominants;
+}
+
+/**
  * The chips of the ison picker on [ladder]: the base, its dominants that are on the ladder, then each
  * other φθόγγος at its rung nearest the base (the lower one on a tie), lowest first. Null when the base
  * itself is not on the ladder. With a χρόα, [ladder] is still the mode's own: the χρόα moves their pitches, never which

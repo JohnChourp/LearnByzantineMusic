@@ -31,7 +31,7 @@ import {
 } from '../../logic/eartrainer/ear-trainer-scores';
 import { signedMoria } from '../../logic/modes/chroai';
 import { EIGHT_MODES, genusAccent } from '../../logic/modes/eight-modes';
-import { isonBase, isonDominants } from '../../logic/modes/ison-drone';
+import { isonBase, usualDominants } from '../../logic/modes/ison-drone';
 import { scaleOf } from '../../logic/modes/scales';
 import type { Mode } from '../../logic/music/mode';
 import { modeNameKey } from '../../logic/music/mode-resources';
@@ -80,7 +80,7 @@ export function modeFacts(mode: Mode): ModeFacts {
     moria: phraseMoriaFromBase(mode)
       .map((value) => (value < 0 ? `−${-value}` : `${value}`))
       .join(' '),
-    dominants: isonDominants(mode)
+    dominants: usualDominants(mode)
       .map((phthong) => phthong.label)
       .join(', '),
   };

@@ -173,10 +173,20 @@ class IsonChoicesTest {
         }
     }
 
+    @Test
+    fun theUsualDominantsLeaveOutTheOnesTheTextCallsRare() {
+        val rare = Mode.entries.associateWith { mode ->
+            val usual = dominantsAsWritten(mode).filterNot { it.rare }.map { it.name }.distinct()
+            assertEquals("${mode.key}", usual, IsonDrone.usualDominants(mode).map { it.name })
+            (IsonDrone.dominants(mode) - IsonDrone.usualDominants(mode).toSet()).map { it.label }
+        }
+        assertEquals(mapOf(Mode.SECOND to listOf("Νη", "Ζω")), rare.filterValues { it.isNotEmpty() })
+    }
+
     /**
      * The 1881 Committee's φθόγγοι (owner's decision, 2026-12-23, ClickUp `1amndjnwybd`) at the octaves the owner
-     * decided on 2026-09-25, written out in full so that moving any one fails here. Octave 0 is the απήχημα's middle octave, so it prints bare; ΄ is the
-     * octave above it.
+     * decided on 2026-09-25, written out in full so that moving any one fails here. Octave 0 is the απήχημα's
+     * middle octave, so it prints bare; ΄ is the octave above it.
      */
     private val decidedDominants = mapOf(
         Mode.FIRST to "Πα Δι Γα",
