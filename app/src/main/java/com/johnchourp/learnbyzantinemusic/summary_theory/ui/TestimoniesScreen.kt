@@ -74,7 +74,8 @@ import com.johnchourp.learnbyzantinemusic.ui.theme.LbmTextSecondary
  * martyria signs are (they tell us which mode and note we are on), a highlighted «δεν ψέλνονται»
  * (not sung) reminder, and an interactive example row that walks one octave Νη→Νη΄. Each column is
  * a phthong with its martyria; tapping one expands a detail card with the enlarged sign and the
- * mode(s) that start there. Nothing on the page produces sound, faithful to «οι μαρτυρίες δεν ψέλνονται». Back navigation via [onBack].
+ * mode(s) that start there. Nothing on the page produces sound, faithful to «οι μαρτυρίες δεν
+ * ψέλνονται». Back navigation via [onBack].
  */
 @Composable
 fun TestimoniesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {

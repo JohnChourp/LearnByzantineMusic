@@ -51,4 +51,21 @@ class TestimoniesModelTest {
         assertEquals(Mode.entries.sumOf { it.openings.size }, badges.size)
         assertEquals(badges.size, badges.map { it.descRes }.toSet().size)
     }
+
+    @Test
+    fun aModeOfSeveralOpeningsSaysUnderEachTheOneOfThatColumn() {
+        val texts = { nameRes: Int ->
+            TESTIMONY_ROW.map { column -> column.modes.firstOrNull { it.nameRes == nameRes }?.descRes }
+        }
+        val firstPa = R.string.mode_theory_sign_first_pa_desc
+        val firstKe = R.string.mode_theory_sign_first_ke_desc
+        assertEquals(listOf(null, firstPa, null, null, null, firstKe, null, null), texts(R.string.mode_first))
+        val fourthPa = R.string.mode_theory_sign_fourth_pa_desc
+        val fourthVou = R.string.mode_theory_sign_fourth_vou_desc
+        val fourthDi = R.string.mode_theory_sign_fourth_di_desc
+        assertEquals(listOf(null, fourthPa, fourthVou, null, fourthDi, null, null, null), texts(R.string.mode_fourth))
+        val varysGa = R.string.mode_theory_sign_varys_ga_desc
+        val varysZo = R.string.mode_theory_sign_varys_zo_desc
+        assertEquals(listOf(null, null, null, varysGa, null, null, varysZo, null), texts(R.string.mode_varys))
+    }
 }
