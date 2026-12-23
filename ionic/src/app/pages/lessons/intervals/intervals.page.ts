@@ -5,6 +5,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 
 import { LessonHeroComponent } from '../../../lessons/lesson-hero.component';
 import { NeumeStackComponent } from '../../../lessons/neume-stack.component';
+import { TheorySourceLineComponent } from '../../../lessons/theory-source-line.component';
 import { tween } from '../../../logic/motion/fast-out-slow-in';
 import {
   type IntervalCharacter,
@@ -30,7 +31,15 @@ export const RUNG_PX = 44;
 @Component({
   selector: 'app-intervals',
   standalone: true,
-  imports: [IonContent, IonIcon, IonRippleEffect, TranslocoPipe, LessonHeroComponent, NeumeStackComponent],
+  imports: [
+    IonContent,
+    IonIcon,
+    IonRippleEffect,
+    TranslocoPipe,
+    LessonHeroComponent,
+    NeumeStackComponent,
+    TheorySourceLineComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './intervals.page.html',
   styleUrl: './intervals.page.scss',

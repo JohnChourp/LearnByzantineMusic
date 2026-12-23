@@ -537,7 +537,7 @@
     <string name="mode_theory_section_attractions">Έλξεις</string>
     <string name="mode_theory_section_phthores">Φθορές</string>
     <string name="mode_theory_section_ethos">Ήθος</string>
-    <string name="mode_theory_source_note">Πηγή: ΗΧΟΙ.pdf, ο πίνακας Οκτωηχείας που δόθηκε. Τα κενά κελιά του πίνακα αποδίδονται ως «Δεν σημειώνεται στον πίνακα». Δεν προστέθηκαν νέα μουσικά σύμβολα πέρα από τα ήδη επιβεβαιωμένα τοπικά assets.</string>
+    <string name="mode_theory_source_note">Θεωρία κατά τη Μουσική Επιτροπή του 1881</string>
     <string name="theory_topic_octave_diapason_title">Σύστημα διαπασών</string>
     <string name="theory_topic_middle_acute_grave_diapason_title">Υπάτη, Μέση, Νήτη</string>
     <string name="theory_topic_scale_title">Κλίμακα</string>
@@ -713,6 +713,23 @@
     <string name="settings_learning_data_import">Εισαγωγή</string>
     <string name="settings_learning_data_reset_hint">Ένα μάθημα της διαδρομής «Από το μηδέν» μετρά ως ολοκληρωμένο μόλις το ανοίξεις. Ο μηδενισμός την ξεκινά από την αρχή.</string>
     <string name="settings_learning_data_reset">Μηδενισμός προόδου</string>
+    <!-- «Πηγή της θεωρίας» (ClickUp 1amndjnwycv), a page of the Ionic app only -->
+    <string name="theory_source_title">Πηγή της θεωρίας</string>
+    <string name="theory_source_subtitle">Από ποιο βιβλίο είναι, και τι είναι δικό μας</string>
+    <string name="theory_source_link">Πηγή</string>
+    <string name="theory_source_settings_hint">Από ποιο βιβλίο είναι η θεωρία της εφαρμογής, και τι είναι δικό μας.</string>
+    <string name="theory_source_settings_open">Δες την πηγή</string>
+    <string name="theory_source_book_title">Το βιβλίο</string>
+    <string name="theory_source_book_body">«Στοιχειώδης διδασκαλία της εκκλησιαστικής μουσικής», της Μουσικής Επιτροπής του Οικουμενικού Πατριαρχείου. Κωνσταντινούπολη, 1888.</string>
+    <string name="theory_source_book_year">Η Επιτροπή συστάθηκε το 1881. Γι\' αυτό η εφαρμογή τη λέει «Επιτροπή του 1881».</string>
+    <string name="theory_source_follows_title">Από το βιβλίο</string>
+    <string name="theory_source_follows_body">Οι κλίμακες των ήχων, οι δεσπόζοντες φθόγγοι, οι καταλήξεις, οι έλξεις, οι μεταβολές, οι φθορές, οι χρόες, οι μαρτυρίες και τα σημάδια.</string>
+    <string name="theory_source_ours_title">Δικά μας</string>
+    <string name="theory_source_ours_hint">Τα πιο σημαντικά που δεν είναι από το βιβλίο:</string>
+    <string name="theory_source_ours_apichimata">Τα απηχήματα. Το βιβλίο δεν τα έχει.</string>
+    <string name="theory_source_ours_moria">Τα μόρια. Το βιβλίο χωρίζει τη διαπασών σε 36 τμήματα, εμείς σε 72 μόρια.</string>
+    <string name="theory_source_ours_scales">Οι αριθμοί στο πάνω μέρος της δεύτερης κλίμακας του Πλ. Α΄ και της μικτής του Πλ. Β΄. Το βιβλίο το περιγράφει με λόγια.</string>
+    <string name="theory_source_ours_pitch">Το ύψος του Νη, στα 220 Hz.</string>
     <string name="settings_privacy_label">Πολιτική απορρήτου</string>
     <string name="settings_privacy_hint">Η εφαρμογή δεν συλλέγει και δεν στέλνει προσωπικά δεδομένα. Η πολιτική απορρήτου ανοίγει στον browser του κινητού σου.</string>
     <string name="settings_privacy_open">Διάβασε την πολιτική</string>

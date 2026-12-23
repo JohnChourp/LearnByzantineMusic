@@ -5,6 +5,7 @@ import { IonContent } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 
 import { injectPageBack } from '../../lessons/page-back';
+import { TheorySourceLineComponent } from '../../lessons/theory-source-line.component';
 import { theoryTextPieces } from '../../logic/modes/theory-text-segments';
 import { findTopicLinks } from '../../logic/modes/theory-topic-links';
 import { pathForLinkedTopic, resolveTopicPath, topicByKey } from '../../logic/modes/theory-topics';
@@ -26,7 +27,7 @@ import { AppTheme, xmlScreenVariables } from '../../settings/app-theme';
   selector: 'app-theory-topic',
   templateUrl: 'theory-topic.page.html',
   styleUrl: 'theory-topic.page.scss',
-  imports: [IonContent, NgTemplateOutlet, TranslocoPipe],
+  imports: [IonContent, NgTemplateOutlet, TranslocoPipe, TheorySourceLineComponent],
   host: { '[style]': 'xmlColours()' },
 })
 export class TheoryTopicPage {

@@ -53,6 +53,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/eight-modes/eight-modes.page').then((m) => m.EightModesPage),
   },
   {
+    // «Πηγή της θεωρίας» (ClickUp 1amndjnwycv): the book, from «Ρυθμίσεις» and the line under every page of theory.
+    path: 'theory-source',
+    loadComponent: () => import('./pages/theory-source/theory-source.page').then((m) => m.TheorySourcePage),
+  },
+  {
     // «Ρυθμίσεις Εφαρμογής» (ClickUp 1amndjntq9f).
     path: 'settings',
     loadComponent: () => import('./pages/settings/settings.page').then((m) => m.SettingsPage),

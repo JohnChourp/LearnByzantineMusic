@@ -116,11 +116,11 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/modes/Theo
 | ID | State | How to reach it | Native evidence | Ionic | Device |
 |---|---|---|---|---|---|
 | A-TOPIC-01 | Page with body card (cross-links shown) | Menu → "Octave/diapason" | `modes/TheoryTopicActivity.kt:130` | yes `theory-topic.page.html:38` | any |
-| A-TOPIC-03 | Search term highlighted in title and body | Search "τροχ" → "Pentachord or trochos" | `modes/TheoryTopicActivity.kt:90` | yes `theory-topic.page.html:56` | any |
+| A-TOPIC-03 | Search term highlighted in title and body | Search "τροχ" → "Pentachord or trochos" | `modes/TheoryTopicActivity.kt:90` | yes `theory-topic.page.html:58` | any |
 | A-TOPIC-04 | Breadcrumb grows when following a cross-link | Octave page → tap a linked term | `modes/TheoryTopicActivity.kt:123`, `modes/TheoryTopicLinks.kt:141` | yes `theory-topic.page.html:42` | any |
 | A-TOPIC-05 | Star off (☆) | Open an unstarred page | `modes/TheoryTopicActivity.kt:112` | yes `theory-topic.page.html:25` | any |
 | A-TOPIC-06 | Star on (★) after tap | Tap the star | `modes/TheoryTopicActivity.kt:71` | yes `theory-topic.page.html:23` | any |
-| A-TOPIC-07 | Unknown key falls back to first topic | Ionic: `/theory/xyz`; native: intent with bad key | `modes/TheoryTopicCatalog.kt:58` | yes `theory-topic.page.ts:44` | any |
+| A-TOPIC-07 | Unknown key falls back to first topic | Ionic: `/theory/xyz`; native: intent with bad key | `modes/TheoryTopicCatalog.kt:58` | yes `theory-topic.page.ts:45` | any |
 | A-TOPIC-08 | Pages menu opened on this page | Tap menu button | `modes/TheoryTopicActivity.kt:73` | yes `theory-topic.page.html:9` | any |
 | A-TOPIC-09 | Each topic opens (5 topics) | Menu → each row | `modes/TheoryTopicCatalog.kt:23` | yes `app.routes.ts:12` | any |
 
@@ -132,8 +132,8 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/modes/Eigh
 | A-MODES-01 | First visit: voice-test offer dialog (then the dialog states B-VOICE-01, 02, 04..12) | Clear data, open 8 Modes tile | `modes/ui/EightModesScreen.kt:438` | yes `eight-modes.page.html:315` | any |
 | A-MODES-02 | Tour step 1 of 4 (Mode), panel at bottom, card outlined | Dismiss the offer ("Not now") | `modes/ui/EightModesScreen.kt:423`, `:292` | yes `eight-modes.page.html:303` | any |
 | A-MODES-03 | Tour last step (Mirror): button "Finish" | Tap Next 3 times | `modes/ui/EightModesScreen.kt:508` | yes `tour-panel.component.ts:25` | any |
-| A-MODES-04 | Tour skipped/finished, never shown again | Tap Skip, reopen page | `modes/EightModesActivity.kt:277` | yes `eight-modes.page.ts:784` | any |
-| A-MODES-05 | Opened busy (ison shortcut / over background ison): no offer, no tour | Launcher shortcut "Ison" on a fresh install | `modes/EightModesFirstRun.kt:26` | yes `eight-modes.page.ts:782` | phone |
+| A-MODES-04 | Tour skipped/finished, never shown again | Tap Skip, reopen page | `modes/EightModesActivity.kt:277` | yes `eight-modes.page.ts:786` | any |
+| A-MODES-05 | Opened busy (ison shortcut / over background ison): no offer, no tour | Launcher shortcut "Ison" on a fresh install | `modes/EightModesFirstRun.kt:26` | yes `eight-modes.page.ts:784` | phone |
 | A-MODES-06 | Default: saved mode, ison off, mirror off | Open after first run | `modes/EightModesActivity.kt:179` | yes `eight-modes.page.html:10` | any |
 | A-MODES-07 | Opened one-shot on the tone of the week (not saved) | Home tone card → "Open in 8 Modes" | `modes/EightModesActivity.kt:177` | yes `home.page.ts:124` | any |
 | A-MODES-08 | Mode dropdown menu open (8 options, current bold) | Tap mode picker | `modes/ui/EightModesScreen.kt:606` | yes `eight-modes.page.html:54` | any |
@@ -143,9 +143,9 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/modes/Eigh
 | A-MODES-12 | "Ison on…" dropdown open (dominants / others / back to base) | Tap ison selector | `modes/ui/EightModesScreen.kt:894` | yes `ison-selector.component.html:36` | any |
 | A-MODES-13 | Ison on a non-base note; "back to base" enabled (disabled while on base) | Choose a dominant in A-MODES-12 | `modes/ui/EightModesScreen.kt:914` | yes `ison-selector.component.html:72` | any |
 | A-MODES-14 | "Continue in background" on; Android 13+ notification permission prompt (first time) | Toggle background switch | `modes/EightModesActivity.kt:338` | yes on the phone (2026-12-17): the switch and its hint in the ison card, as native; the web build has none, and no web app ships. The first-time notification prompt was not re-run: the test app already holds the permission | phone |
-| A-MODES-15 | Mirror on, mic permission prompt | Toggle "Where am I" first time | `modes/EightModesActivity.kt:374` | yes `eight-modes.page.ts:298` | phone |
-| A-MODES-16 | Mirror denied message, switch off | Deny the mic prompt | `modes/ui/EightModesScreen.kt:993` | yes `eight-modes.page.ts:298` | phone |
-| A-MODES-17 | Mirror listening, no pitch yet | Grant mic, stay silent | `modes/ui/EightModesScreen.kt:995` | yes `eight-modes.page.ts:301` | phone |
+| A-MODES-15 | Mirror on, mic permission prompt | Toggle "Where am I" first time | `modes/EightModesActivity.kt:374` | yes `eight-modes.page.ts:300` | phone |
+| A-MODES-16 | Mirror denied message, switch off | Deny the mic prompt | `modes/ui/EightModesScreen.kt:993` | yes `eight-modes.page.ts:300` | phone |
+| A-MODES-17 | Mirror listening, no pitch yet | Grant mic, stay silent | `modes/ui/EightModesScreen.kt:995` | yes `eight-modes.page.ts:303` | phone |
 | A-MODES-18 | Mirror on pitch (green) / sharp / flat by N moria | Sing on, above, below a rung | `modes/ui/EightModesScreen.kt:996` | yes `eight-modes.page.html:159` | phone |
 | A-MODES-19 | Speaker-ison hint under mirror | Ison on + mirror on, no headphones | `modes/ui/EightModesScreen.kt:1019` | yes `eight-modes.page.html:163` | phone |
 | A-MODES-20 | Timbre chip selected (Clean/Soft/Crystal) | Tap each chip | `modes/ui/EightModesScreen.kt:386` | yes `eight-modes.page.html:175` | any |
@@ -197,7 +197,7 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/summary_th
 |---|---|---|---|---|---|
 | A-INT-01 | Default: first character selected, ladder at its level | Open "Ascents" (or "Descents") | `summary_theory/ui/AscentsScreen.kt:154`, `summary_theory/ui/DescentsScreen.kt:148` | yes `intervals.page.html:13` | any |
 | A-INT-02 | Character chip selected → ladder animates, caption updates | Tap another chip | `summary_theory/ui/AscentsScreen.kt:171`, `summary_theory/ui/DescentsScreen.kt:165` | yes `intervals.page.html:19` | any |
-| A-INT-03 | Ascents caption for 0-voice character ("zero" wording) | Ascents → tap a 0-voice sign (e.g. Ison) | `summary_theory/ui/AscentsScreen.kt:187` | yes `intervals.page.ts:119` | any |
+| A-INT-03 | Ascents caption for 0-voice character ("zero" wording) | Ascents → tap a 0-voice sign (e.g. Ison) | `summary_theory/ui/AscentsScreen.kt:187` | yes `intervals.page.ts:128` | any |
 | A-INT-04 | Replay re-runs the ladder | Tap Replay | `summary_theory/ui/AscentsScreen.kt:205`, `summary_theory/ui/DescentsScreen.kt:196` | yes `intervals.page.html:50` | any |
 | A-INT-05 | Leaping chip selected → meter animates, forms change | Tap a leap chip | `summary_theory/ui/AscentsScreen.kt:439`, `summary_theory/ui/DescentsScreen.kt:432` | yes `intervals.page.html:96` | any |
 | A-INT-06 | Each topic opens (2 pages share this layout) | Home tiles Ascents, Descents | `summary_theory/ui/AscentsScreen.kt:103`, `summary_theory/ui/DescentsScreen.kt:97` | yes `app.routes.ts:29` | any |
@@ -229,11 +229,11 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/summary_th
 | ID | State | How to reach it | Native evidence | Ionic | Device |
 |---|---|---|---|---|---|
 | A-TIME-01 | Default: all equations, nothing playing | Open tile | `summary_theory/ui/TimeScreen.kt:93` | yes `time.page.html:5` | any |
-| A-TIME-02 | Symbol row playing: Stop icon, glyph lit, beat dots | Tap Play on an intro row | `summary_theory/ui/TimeScreen.kt:257`, `:263` | yes `time.page.html:116`, `:125` | phone |
+| A-TIME-02 | Symbol row playing: Stop icon, glyph lit, beat dots | Tap Play on an intro row | `summary_theory/ui/TimeScreen.kt:257`, `:263` | yes `time.page.html:118`, `:127` | phone |
 | A-TIME-03 | Equation "Listen" playing: "Stop", dot advances | Tap Listen under an equation | `summary_theory/ui/TimeScreen.kt:509` | yes `time.page.html:80` | phone |
 | A-TIME-04 | Equation "Slow" playing (half tempo) | Tap Slow | `summary_theory/ui/TimeScreen.kt:526` | yes `time.page.html:89` | phone |
-| A-TIME-05 | Starting another example stops the previous one | Play row A, then row B | `summary_theory/ui/TimeScreen.kt:466` | yes `time.page.ts:172` | phone |
-| A-TIME-06 | Playback stops on background | Play, press Home, return | `summary_theory/ui/TimeScreen.kt:99` | yes `time.page.ts:78` | phone |
+| A-TIME-05 | Starting another example stops the previous one | Play row A, then row B | `summary_theory/ui/TimeScreen.kt:466` | yes `time.page.ts:174` | phone |
+| A-TIME-06 | Playback stops on background | Play, press Home, return | `summary_theory/ui/TimeScreen.kt:99` | yes `time.page.ts:80` | phone |
 
 ## Testimonies (Testimonies) → `/lessons/testimonies`
 Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/summary_theory/Testimonies.kt`, `summary_theory/ui/TestimoniesScreen.kt`, `summary_theory/ui/TestimoniesModel.kt` · Ionic sources: `ionic/src/app/pages/lessons/testimonies/testimonies.page.html`, `testimonies.page.ts`
@@ -252,10 +252,10 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/SettingsAc
 |---|---|---|---|---|---|
 | A-SET-01 | Default: font "Applied" chip, theme/language selected, voice "none" | Open Settings tile | `settings/ui/SettingsScreen.kt:185` | yes `settings.page.html:7` | any |
 | A-SET-02 | Font slider moved: live preview, "Apply" button replaces chip | Drag font slider | `settings/ui/SettingsScreen.kt:400`, `:462` | yes `settings.page.html:11`, `:56` | any |
-| A-SET-03 | Font applied: screen recreated at new size, chip back | Tap Apply | `SettingsActivity.kt:130` | yes `settings.page.ts:162` | any |
+| A-SET-03 | Font applied: screen recreated at new size, chip back | Tap Apply | `SettingsActivity.kt:130` | yes `settings.page.ts:165` | any |
 | A-SET-04 | Theme Dark / High contrast selected (screen restarts) | Tap each theme row | `settings/ui/SettingsScreen.kt:587` | yes `settings.page.html:85` | any |
 | A-SET-05 | Language confirm dialog in target language | Tap "English" while Greek | `settings/ui/SettingsScreen.kt:222` | yes `language-flow.ts:95` | any |
-| A-SET-06 | Tap current language: nothing happens | Tap selected language | `SettingsActivity.kt:153` | yes `settings.page.ts:181` | any |
+| A-SET-06 | Tap current language: nothing happens | Tap selected language | `SettingsActivity.kt:153` | yes `settings.page.ts:184` | any |
 | A-SET-07 | Voice set: "+N moria", Reset enabled (disabled when none) | Apply a voice result (B-VOICE-10) | `settings/ui/SettingsScreen.kt:773`, `:804` | yes `settings.page.html:142`, `:155` | any |
 | A-SET-08 | Export: system save picker | Tap Export | `SettingsActivity.kt:66` | yes `learning-data-card.component.ts:78` | phone |
 | A-SET-09 | Export toast done / failed | Save a file / pick an unwritable target | `SettingsActivity.kt:206` | yes `learning-data-card.component.ts:82` | phone |
@@ -274,6 +274,9 @@ A-SET-16..23 are not used: the voice range dialog that Settings opens is listed 
 - Ionic star on a theory page is disabled briefly while the favourite is read (`theory-topic.page.html:20`); native is not.
 - A-MODES-24 and A-SET-14 could not be forced from data I could find; the evidence is code only.
 - The Ionic background-ison switch only exists on a native build (`background-ison.ts:28`), so test A-MODES-14 on a device.
+- Ionic-only: the page «Πηγή της θεωρίας» (`/theory-source`, ClickUp 1amndjnwycv), with the card in Settings and the line at
+  the end of the 15 pages of theory (`lessons/theory-source-line.component.ts`) that open it. The string of that line is
+  `mode_theory_source_note`, which natively only the unreachable `ModeTheoryActivity` shows.
 - Ionic-only: «Κλίμακα» in the 8 Ήχοι page (ClickUp 1amndjnwyb3, points 8, 55 and 56), under the mode's picker in Πλ. Α΄,
   Πλ. Β΄ and Βαρύς, with the second scale that the 1881 Committee gives each (`logic/modes/second-scales.ts`).
 - Ionic-only: the theory page «Χρόες: Ζυγός, Κλιτόν, Σπάθη» (`chroai`, ClickUp 1amndjnu39d), last in the pages menu, so the menu has 7 rows and A-TOPIC-09 has 6 topics in Ionic. The names Ζυγός, Κλιτόν, Σπάθη (Zygos, Kliton, Spathi) link to it when they start with a capital, with or without accents, after every native pattern (`IONIC_ONLY_LINK_PATTERNS`). The χρόες exist only in Ionic, so native has neither; the fixture tests compare the native pages and links and test these apart (`IONIC_ONLY_TOPIC_KEYS`).
@@ -395,7 +398,7 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/voice/ui/V
 |---|---|---|---|---|---|
 | B-VOICE-01 | Intro (Ξεκίνα / Όχι τώρα) | Settings → Φωνή → «Βρες τη φωνή σου» | `voice/ui/VoiceRangeDialog.kt:77`, `:148` | yes `voice/voice-range-dialog.component.ts:53` | any |
 | B-VOICE-02 | Intro with «ison will stop» hint | Start background ison in 8 Ήχοι → Settings → open test | `voice/ui/VoiceRangeDialog.kt:79` | yes `voice/voice-range-dialog.component.ts:55` | phone |
-| B-VOICE-04 | Mic permission prompt | Fresh install → Ξεκίνα | `voice/VoiceMicrophone.kt:70` | yes `pages/settings/settings.page.ts:205` | phone |
+| B-VOICE-04 | Mic permission prompt | Fresh install → Ξεκίνα | `voice/VoiceMicrophone.kt:70` | yes `pages/settings/settings.page.ts:208` | phone |
 | B-VOICE-05 | Lowest step, waiting (Έτοιμο disabled) | Grant mic, stay silent | `voice/ui/VoiceRangeDialog.kt:87`, `:97`, `:132` | yes `voice/voice-range-dialog.component.ts:88`, `:104` | phone |
 | B-VOICE-06 | Lowest step, hearing «N Hz» (Έτοιμο enabled after held note) | Hum a steady low note | `voice/ui/VoiceRangeDialog.kt:96` | yes `voice/voice-range-dialog.component.ts:86` | phone |
 | B-VOICE-07 | Mic denied hint in listening step | Deny prompt in B-VOICE-04 | `voice/ui/VoiceRangeDialog.kt:94` | yes `voice/voice-range-dialog.component.ts:84` | phone |
@@ -403,7 +406,7 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/voice/ui/V
 | B-VOICE-09 | Retry (notes do not form a range) | Sing the same note for lowest and highest | `voice/VoiceRangeTest.kt:59`, `voice/ui/VoiceRangeDialog.kt:120` | yes `voice/voice-range-dialog.component.ts:61` | phone |
 | B-VOICE-10 | Result with new shift (Εφαρμογή / Όχι) | Sing a real low and high note | `voice/ui/VoiceRangeDialog.kt:116`, `:138` | yes `voice/voice-range-dialog.component.ts:74` | phone |
 | B-VOICE-11 | Result same as current (only «Κλείσιμο») | Apply once, redo test with same range | `voice/ui/VoiceRangeDialog.kt:114`, `:136`, `:152` | yes `voice/voice-range-dialog.component.ts:95` | phone |
-| B-VOICE-12 | Dismiss by tapping outside (mic released) | Tap scrim in any step | `voice/ui/VoiceRangeDialog.kt:72` | yes `pages/settings/settings.page.html:171` | any |
+| B-VOICE-12 | Dismiss by tapping outside (mic released) | Tap scrim in any step | `voice/ui/VoiceRangeDialog.kt:72` | yes `pages/settings/settings.page.html:172` | any |
 
 B-VOICE-03 is not used: the first-run offer on 8 Modes is `A-MODES-01`.
 

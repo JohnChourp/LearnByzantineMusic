@@ -1,0 +1,11 @@
+<section class="lesson-card lesson-appear" style="--appear-delay: 240ms" data-testid="settings-theory-source">
+  <h2 class="lbm-title-medium lesson-card__title">{{ 'theory_source_title' | transloco }}</h2>
+  <p class="lbm-body-medium lesson-text">{{ 'theory_source_settings_hint' | transloco }}</p>
+  <div class="row">
+    <button type="button" class="button ion-activatable" data-testid="settings-theory-source-open" (click)="open()">
+      <ion-ripple-effect></ion-ripple-effect>
+      <ion-icon name="md-menu-book" aria-hidden="true"></ion-icon>
+      <span class="button__label">{{ 'theory_source_settings_open' | transloco }}</span>
+    </button>
+  </div>
+</section>

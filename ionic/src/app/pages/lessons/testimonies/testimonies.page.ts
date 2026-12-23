@@ -3,6 +3,7 @@ import { IonContent, IonIcon, IonRippleEffect } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { LessonHeroComponent } from '../../../lessons/lesson-hero.component';
+import { TheorySourceLineComponent } from '../../../lessons/theory-source-line.component';
 import { type Martyria, TESTIMONY_ROW } from '../../../logic/theory/testimonies';
 import drawables from '../../../theme/drawables.json';
 import { registerMaterialIcons } from '../../../theme/material-icons';
@@ -15,7 +16,7 @@ import { registerMaterialIcons } from '../../../theme/material-icons';
 @Component({
   selector: 'app-testimonies',
   standalone: true,
-  imports: [IonContent, IonIcon, IonRippleEffect, TranslocoPipe, LessonHeroComponent],
+  imports: [IonContent, IonIcon, IonRippleEffect, TranslocoPipe, LessonHeroComponent, TheorySourceLineComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './testimonies.page.html',
   styleUrl: './testimonies.page.scss',

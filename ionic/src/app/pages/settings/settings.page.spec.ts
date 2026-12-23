@@ -105,7 +105,7 @@ describe('SettingsPage (native SettingsActivity, SettingsScreen)', () => {
     fixture.detectChanges();
   };
 
-  it('shows the cards in the native order', async () => {
+  it('shows the cards in the native order, with «Πηγή της θεωρίας» before the last', async () => {
     await open();
     const titles = [...root().querySelectorAll('.lesson-card__title')].map((h) => h.textContent!.trim());
     expect(titles).toEqual([
@@ -114,6 +114,7 @@ describe('SettingsPage (native SettingsActivity, SettingsScreen)', () => {
       'Γλώσσα εφαρμογής',
       'Φωνή',
       'Δεδομένα μάθησης',
+      'Πηγή της θεωρίας',
       'Πολιτική απορρήτου',
     ]);
   });
