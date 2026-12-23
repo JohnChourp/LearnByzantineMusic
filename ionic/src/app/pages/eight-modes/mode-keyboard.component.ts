@@ -43,7 +43,10 @@ const OCTAVE_LABELS = [
 export class ModeKeyboardComponent {
   readonly labels = input.required<readonly string[]>();
   readonly intervals = input.required<readonly number[]>();
+  /** The rungs marked as the mode's base, as on the ladder. */
   readonly tonics = input.required<ReadonlySet<number>>();
+  /** The rungs where an octave of keys starts and ends ([keyboardOctaves]). */
+  readonly octaveEnds = input.required<ReadonlySet<number>>();
   readonly accent = input.required<GenusAccent>();
   readonly activeIndex = input(-1);
   /** The χρόα's marks, as on the ladder (ClickUp 1amndjnu38p); none without a χρόα. */
@@ -52,7 +55,7 @@ export class ModeKeyboardComponent {
   readonly active = output<number>();
   readonly pulse = output<number>();
 
-  readonly octaves = computed(() => keyboardOctaves(this.tonics()));
+  readonly octaves = computed(() => keyboardOctaves(this.octaveEnds()));
   /**
    * The octave chosen, kept by the page ([(octave)]) so it outlives a switch to the ladder and back; null until one is
    * chosen, which shows the middle one. Never saved.

@@ -1,7 +1,10 @@
+import { MORIA_PER_OCTAVE } from '../../audio/tuning';
 import { type Mode, modeOf } from '../music/mode';
 import type { ModeLadder } from '../music/mode-ladder';
 import { modeNameKey } from '../music/mode-resources';
+import type { PhthongName } from '../music/phthong';
 
+import { isonBase } from './ison-drone';
 import { type Genus, type ModeScaleDefinition, scaleOf } from './scales';
 
 /**
@@ -119,18 +122,29 @@ export function indexForY(y: number, centres: readonly number[], height: number)
   return best;
 }
 
-/** The rungs, top → bottom, whose φθόγγος is the scale's base in any octave: the diagram marks them. */
-export function tonicIndices(ladder: ModeLadder, scale: ModeScaleDefinition): Set<number> {
+/** The rungs, top → bottom, that hold [name] in any octave. */
+export function rungsOf(ladder: ModeLadder, name: PhthongName): Set<number> {
   const indices = new Set<number>();
   ladder.steps.forEach((step, index) => {
-    if (step.phthong.name === scale.base) indices.add(index);
+    if (step.phthong.name === name) indices.add(index);
   });
   return indices;
 }
 
 /**
- * For each φθόγγος, top → bottom, how many μόρια it sits above the nearest base **below** it, or null with none
- * below: «Δι, 30 μόρια πάνω από τη βάση» places it inside its own octave, as the interval is taught.
+ * The rungs the ladder and the keyboard mark as the base of [mode]: the φθόγγος its ison is held on, in every octave,
+ * so they name the same one as «Ίσον σε … (βάση)» (owner's decision, 2026-12-23, ClickUp 1amndjnwyb3). Until then it
+ * was the φθόγγος the scale is built from, Πα or Νη, another one in six of the eight ήχοι. The native `baseIndices`.
+ */
+export function baseIndices(mode: Mode, ladder: ModeLadder): Set<number> {
+  return rungsOf(ladder, isonBase(mode).name);
+}
+
+/**
+ * For each φθόγγος, top → bottom, how many μόρια it sits above the nearest base **below** it: «Δι, 30 μόρια πάνω από τη
+ * βάση» places it inside its own octave, as the interval is taught. The φθόγγοι under the lowest base are measured from
+ * the base an octave under that one, since the ladder repeats by octave. Null on a ladder with no base, and for a rung
+ * an octave or more under every base (no ήχος has one).
  */
 export function moriaFromNearestBaseBelow(
   intervalsTopToBottom: readonly number[],
@@ -147,6 +161,12 @@ export function moriaFromNearestBaseBelow(
       sinceBase += intervalsTopToBottom[i];
       result[i] = sinceBase;
     }
+  }
+  if (tonics.size === 0) return result;
+  let underBase = 0;
+  for (let i = Math.max(...tonics) + 1; i < count; i++) {
+    underBase += intervalsTopToBottom[i - 1];
+    result[i] = underBase < MORIA_PER_OCTAVE ? MORIA_PER_OCTAVE - underBase : null;
   }
   return result;
 }

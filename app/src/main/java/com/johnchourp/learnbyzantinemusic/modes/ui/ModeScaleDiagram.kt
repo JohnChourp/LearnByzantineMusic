@@ -45,7 +45,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.johnchourp.learnbyzantinemusic.R
+import com.johnchourp.learnbyzantinemusic.modes.IsonDrone
 import com.johnchourp.learnbyzantinemusic.modes.ModeScaleGenus
+import com.johnchourp.learnbyzantinemusic.music.ByzantineTuning.MORIA_PER_OCTAVE
+import com.johnchourp.learnbyzantinemusic.music.Mode
+import com.johnchourp.learnbyzantinemusic.music.ModeLadder
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmBrown
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmOnAccent
 import com.johnchourp.learnbyzantinemusic.ui.theme.LbmOutline
@@ -331,9 +335,8 @@ private fun NotePill(
  * Spoken description of one φθόγγος: its name, whether it is the base, and how many μόρια above the
  * base it sits (ClickUp `869f4tpju`).
  *
- * Null [moriaFromBase] means the distance could not be derived — the base itself, or a ladder with
- * no marked tonic. The description then falls back to the name alone rather than announcing a
- * number that might be wrong.
+ * Null [moriaFromBase] means the distance could not be derived ([moriaFromNearestBaseBelow]). The
+ * description then falls back to the name alone rather than announcing a number that might be wrong.
  */
 @Composable
 private fun phthongDescription(label: String, moriaFromBase: Int?, isTonic: Boolean): String = when {
@@ -343,8 +346,26 @@ private fun phthongDescription(label: String, moriaFromBase: Int?, isTonic: Bool
 }
 
 /**
+ * The rungs of [ladder] (top → bottom) the diagram marks as the base of [mode]: the φθόγγος its ison is held on
+ * ([IsonDrone.base]), in every octave. So the ladder and «Ίσον σε … (βάση)» name the same one (owner's decision,
+ * 2026-12-23, ClickUp `1amndjnwyb3`). Until then it was the φθόγγος the scale is built from, Πα or Νη, which is
+ * another one in six of the eight ήχοι.
+ *
+ * Found by the typed φθόγγος **name**, not by trimming suffixes off a label: the difference between "the same note
+ * in any octave" and "any label that happens to start the same way".
+ */
+internal fun baseIndices(mode: Mode, ladder: ModeLadder): Set<Int> {
+    val base = IsonDrone.base(mode).name
+    return ladder.steps.indices.filter { ladder.steps[it].phthong.name == base }.toSet()
+}
+
+/**
  * For each φθόγγος (top → bottom), its distance in μόρια above the nearest base **below** it, or
- * null when there is none below.
+ * null on a ladder with no base, and for a rung an octave or more under every base (no ήχος has one).
+ *
+ * The φθόγγοι under the lowest base have none on the ladder, which starts from the φθόγγος the scale is built from.
+ * The ladder repeats by octave, so they are measured from the base an octave under that one: the same number as
+ * their namesakes an octave up.
  *
  * Measuring from the base below rather than from the bottom of the ladder is what makes the number
  * useful: «Δι, 30 μόρια πάνω από τη βάση» locates the φθόγγος inside its own octave, which is how
@@ -369,6 +390,12 @@ internal fun moriaFromNearestBaseBelow(
             sinceBase += intervalsTopToBottom[i]
             result[i] = sinceBase
         }
+    }
+    val lowestBase = tonicIndices.maxOrNull() ?: return result.toList()
+    var underBase = 0
+    for (i in lowestBase + 1 until count) {
+        underBase += intervalsTopToBottom[i - 1]
+        result[i] = (MORIA_PER_OCTAVE - underBase).takeIf { it > 0 }
     }
     return result.toList()
 }

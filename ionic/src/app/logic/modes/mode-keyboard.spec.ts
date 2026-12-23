@@ -1,6 +1,6 @@
 import { modeOf } from '../music/mode';
 
-import { indexForY, tonicIndices } from './eight-modes';
+import { indexForY, rungsOf } from './eight-modes';
 import {
   KEY_END_PX,
   KEY_GAP_COLUMN_PX,
@@ -17,10 +17,10 @@ import {
 import { modeLadder, scaleOf } from './scales';
 
 describe('the «Πληκτρολόγιο» geometry (ClickUp 869f4tqcn)', () => {
-  it('splits a three-octave ladder into its octaves, top → bottom, base to base', () => {
+  it('splits a three-octave ladder into its octaves, top → bottom, between the φθόγγοι its scale is built from', () => {
     const scale = scaleOf(modeOf('first'));
     const ladder = modeLadder(scale, 0);
-    const octaves = keyboardOctaves(tonicIndices(ladder, scale));
+    const octaves = keyboardOctaves(rungsOf(ladder, scale.base));
 
     expect(octaves).toEqual([
       { from: 0, to: 7 },
@@ -41,7 +41,7 @@ describe('the «Πληκτρολόγιο» geometry (ClickUp 869f4tqcn)', () => 
     ]);
   });
 
-  it('has no octave without two bases, and starts on the first of two', () => {
+  it('has no octave without two ends, and starts on the first of two', () => {
     expect(keyboardOctaves(new Set([4]))).toEqual([]);
     expect(keyboardOctaves(new Set([9, 2]))).toEqual([{ from: 2, to: 9 }]);
     expect(defaultOctave(0)).toBe(0);

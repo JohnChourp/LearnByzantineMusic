@@ -39,11 +39,12 @@ import {
   GENUS_ORDER,
   MODE_THEORY,
   TIMBRE_OPTIONS,
+  baseIndices,
   eightModeName,
   eightModeScale,
   eightModesIndexOf,
   genusAccent,
-  tonicIndices,
+  rungsOf,
 } from '../../logic/modes/eight-modes';
 import { TOUR_STOPS, type TourStopKey, nextFirstRun } from '../../logic/modes/eight-modes-first-run';
 import { isonChoices } from '../../logic/modes/ison-drone';
@@ -274,7 +275,10 @@ export class EightModesPage implements OnDestroy {
   /** The mode's own ladder, without its χρόα. */
   private readonly plainLadder = computed(() => modeLadder(this.plainScale(), this.combinedShift()));
   readonly intervals = computed(() => this.scale().repeatedIntervals(LADDER_OCTAVES).reverse());
-  readonly tonics = computed(() => tonicIndices(this.ladder(), this.scale()));
+  /** The rungs marked as the base: the φθόγγος of the ison. */
+  readonly tonics = computed(() => baseIndices(this.row().mode, this.ladder()));
+  /** The rungs the keyboard's octaves run between: the φθόγγος the scale is built from. */
+  readonly octaveEnds = computed(() => rungsOf(this.ladder(), this.scale().base));
   readonly nowPlaying = computed(() => this.ladder().labels[this.activeIndex()] ?? null);
   readonly theory = computed(() => MODE_THEORY[this.row().mode.key]);
 

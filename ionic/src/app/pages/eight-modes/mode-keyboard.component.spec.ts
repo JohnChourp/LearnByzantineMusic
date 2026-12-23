@@ -1,7 +1,7 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { provideAppTransloco } from '../../i18n/transloco';
-import { tonicIndices } from '../../logic/modes/eight-modes';
+import { baseIndices, rungsOf } from '../../logic/modes/eight-modes';
 import { keyCentres } from '../../logic/modes/mode-keyboard';
 import { modeLadder, scaleOf } from '../../logic/modes/scales';
 import { modeOf } from '../../logic/music/mode';
@@ -37,19 +37,39 @@ describe('ModeKeyboardComponent (ClickUp 869f4tqcn)', () => {
     keyboard = fixture.componentInstance;
     fixture.componentRef.setInput('labels', ladder.labels);
     fixture.componentRef.setInput('intervals', scale.repeatedIntervals(3).reverse());
-    fixture.componentRef.setInput('tonics', tonicIndices(ladder, scale));
+    fixture.componentRef.setInput('tonics', baseIndices(modeOf('first'), ladder));
+    fixture.componentRef.setInput('octaveEnds', rungsOf(ladder, scale.base));
     fixture.componentRef.setInput('accent', 'gold');
     reported = [];
     keyboard.active.subscribe((index) => reported.push(index));
     fixture.detectChanges();
   });
 
-  it('opens on the middle octave, one key per φθόγγος from base to base', () => {
+  it('opens on the middle octave, one key per φθόγγος of it', () => {
     const keys = [...fixture.nativeElement.querySelectorAll('[data-testid="keyboard-key"]')] as HTMLElement[];
 
     expect(keyboard.octave()).toBe(1);
     expect(keys.map((key) => key.textContent?.trim())).toEqual(ladder.labels.slice(7, 15));
     expect(fixture.nativeElement.querySelectorAll('[data-testid="keyboard-octave"]').length).toBe(3);
+  });
+
+  it('marks the φθόγγος of the ison, and keeps every key from the φθόγγος the scale is built from (1amndjnwyb3)', () => {
+    const varys = modeOf('varys');
+    const varysLadder = modeLadder(varys, 0);
+    fixture.componentRef.setInput('labels', varysLadder.labels);
+    fixture.componentRef.setInput('intervals', scaleOf(varys).repeatedIntervals(3).reverse());
+    fixture.componentRef.setInput('tonics', baseIndices(varys, varysLadder));
+    fixture.componentRef.setInput('octaveEnds', rungsOf(varysLadder, scaleOf(varys).base));
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const keys = [...root.querySelectorAll('[data-testid="keyboard-key"]')];
+
+    expect(keys.map((key) => key.textContent?.trim())).toEqual(['Νη΄', 'Ζω', 'Κε', 'Δι', 'Γα', 'Βου', 'Πα', 'Νη']);
+    expect(keys.filter((key) => key.matches('.key--tonic')).map((key) => key.textContent?.trim())).toEqual(['Γα']);
+    expect(root.querySelectorAll('[data-testid="keyboard-octave"]').length).toBe(3);
+    // Under the base too, a screen reader hears how far the key is above the base an octave lower.
+    expect(varysLadder.labels[14]).toBe('Νη');
+    expect(keyboard.moriaFromBase()[14]).toBe(42);
   });
 
   it('marks a χρόα as the ladder does: its centre, the intervals it changed, how far each key moved (1amndjnu38p)', () => {

@@ -665,13 +665,7 @@ private fun ScaleCard(
     val intervalsTopToBottom = remember(modeIndex) {
         scale.repeatedIntervals(SCALE_OCTAVES).reversed()
     }
-    // Tonic rungs are found by φθόγγος NAME across every octave — that is what the diagram marks.
-    // Matching the typed name, rather than trimming suffixes off a label, is the difference between
-    // "the same note in any octave" and "any label that happens to start the same way".
-    val tonicName = scale.base.base.name
-    val tonicIndices = remember(modeIndex) {
-        ladder.steps.indices.filter { i -> ladder.steps[i].phthong.name == tonicName }.toSet()
-    }
+    val tonicIndices = remember(modeIndex) { baseIndices(mode.mode, ladder) }
     val frequencies = ladder.frequencies
     // Tracks the in-flight TalkBack tone pulse so a newer activation cancels the older one's delayed
     // release — otherwise an earlier pulse could stop a note that a later activation is still sounding.
