@@ -145,6 +145,20 @@ test('the tone card opens «8 Ήχοι» on its mode once, and the voice’s shi
   await expect(modes.getByTestId('modes-picker')).toContainText('Βαρύς');
 });
 
+// Βαρύς is built from Νη and its ison is held on Γα: the page has to mark the second (ClickUp 1amndjnwyb3).
+test('the ladder and the keyboard mark the φθόγγος the ison names as the base', async ({ page }) => {
+  await seed(page, { selected_mode_key: 'varys' });
+  await page.goto('/lessons/eight-modes');
+  const modes = page.locator('app-eight-modes');
+  await expect(modes.getByTestId('modes-ison-selector')).toContainText('Γα (βάση)');
+  await expect(modes.locator('.pill--tonic')).toHaveText(['Γα΄', 'Γα', 'Γα,']);
+  await expect(modes.getByTestId('ladder-pill').last()).toHaveAccessibleName(/^Φθόγγος Νη,, 42 μόρια πάνω από τη βάση/);
+
+  await modes.getByTestId('modes-view-keyboard').click();
+  await expect(modes.getByTestId('keyboard-key')).toHaveText(['Νη΄', 'Ζω', 'Κε', 'Δι', 'Γα', 'Βου', 'Πα', 'Νη']);
+  await expect(modes.locator('.key--tonic')).toHaveText(['Γα']);
+});
+
 test('the «8 Ήχοι» controls are a finger wide', async ({ page }) => {
   await seed(page);
   await page.goto('/lessons/eight-modes');

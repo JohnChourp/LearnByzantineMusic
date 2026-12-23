@@ -335,9 +335,8 @@ private fun NotePill(
  * Spoken description of one φθόγγος: its name, whether it is the base, and how many μόρια above the
  * base it sits (ClickUp `869f4tpju`).
  *
- * Null [moriaFromBase] means the distance could not be derived: a ladder with
- * no marked tonic. The description then falls back to the name alone rather than announcing a
- * number that might be wrong.
+ * Null [moriaFromBase] means the distance could not be derived ([moriaFromNearestBaseBelow]). The
+ * description then falls back to the name alone rather than announcing a number that might be wrong.
  */
 @Composable
 private fun phthongDescription(label: String, moriaFromBase: Int?, isTonic: Boolean): String = when {
@@ -362,7 +361,7 @@ internal fun baseIndices(mode: Mode, ladder: ModeLadder): Set<Int> {
 
 /**
  * For each φθόγγος (top → bottom), its distance in μόρια above the nearest base **below** it, or
- * null on a ladder with no base.
+ * null on a ladder with no base, and for a rung an octave or more under every base (no ήχος has one).
  *
  * The φθόγγοι under the lowest base have none on the ladder, which starts from the φθόγγος the scale is built from.
  * The ladder repeats by octave, so they are measured from the base an octave under that one: the same number as

@@ -141,9 +141,10 @@ export function baseIndices(mode: Mode, ladder: ModeLadder): Set<number> {
 }
 
 /**
- * For each φθόγγος, top → bottom, how many μόρια it sits above the nearest base **below** it, or null on a ladder with
- * no base: «Δι, 30 μόρια πάνω από τη βάση» places it inside its own octave, as the interval is taught. The φθόγγοι
- * under the lowest base are measured from the base an octave under that one, since the ladder repeats by octave.
+ * For each φθόγγος, top → bottom, how many μόρια it sits above the nearest base **below** it: «Δι, 30 μόρια πάνω από τη
+ * βάση» places it inside its own octave, as the interval is taught. The φθόγγοι under the lowest base are measured from
+ * the base an octave under that one, since the ladder repeats by octave. Null on a ladder with no base, and for a rung
+ * an octave or more under every base (no ήχος has one).
  */
 export function moriaFromNearestBaseBelow(
   intervalsTopToBottom: readonly number[],
