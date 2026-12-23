@@ -24,14 +24,9 @@ const NATIVE_TOPICS = THEORY_TOPICS.filter((t) => nativeOnly(t.key));
 describe('theory pages and the pages menu against the Kotlin fixtures', () => {
   const data = fixture.data;
 
-  it('keeps the pages, their order and which have a body', () => {
+  it('keeps the pages and their order', () => {
     expect(HOME_ENTRY_KEY).toBe(data.homeEntryKey);
-    expect(
-      fixtureMismatches(
-        NATIVE_TOPICS.map((t) => [t.key, t.hasBody]),
-        data.topics,
-      ),
-    ).toEqual([]);
+    expect(NATIVE_TOPICS.map((t) => t.key)).toEqual(data.topics);
     expect(fixtureMismatches(navigationEntryKeys().filter(nativeOnly), data.entryKeys)).toEqual([]);
     expect(
       fixtureMismatches(
@@ -91,11 +86,11 @@ describe('theory pages and the pages menu against the Kotlin fixtures', () => {
   });
 });
 
-/** «Χρόες», the Ionic-only page (ClickUp 1amndjnu39d): last in the menu, with a body, starrable and searchable. */
+/** «Χρόες», the Ionic-only page (ClickUp 1amndjnu39d): last in the menu, starrable and searchable. */
 describe('the Ionic-only «Χρόες» page', () => {
-  it('comes last, after every native page, and has a body', () => {
+  it('comes last, after every native page', () => {
     expect([...IONIC_ONLY_TOPIC_KEYS]).toEqual(['chroai']);
-    expect(THEORY_TOPICS.at(-1)).toEqual({ key: 'chroai', hasBody: true });
+    expect(THEORY_TOPICS.at(-1)).toEqual({ key: 'chroai' });
     expect(topicByKey('chroai').key).toBe('chroai');
     expect(navigationEntryKeys().at(-1)).toBe('chroai');
   });
@@ -118,7 +113,7 @@ describe('the Ionic-only «Χρόες» page', () => {
   });
 
   it('opens one level deeper from a link, as every page', () => {
-    expect(pathForLinkedTopic(['trochos'], 'chroai')).toEqual(['trochos', 'chroai']);
+    expect(pathForLinkedTopic(['scale'], 'chroai')).toEqual(['scale', 'chroai']);
     expect(resolveTopicPath(['chroai'], 'chroai')).toEqual(['chroai']);
   });
 });

@@ -35,10 +35,9 @@
       </h1>
     </header>
 
-    @if (bodyPieces(); as pieces) {
     <div class="lbm-card theory-topic__card">
       <p class="theory-topic__body" data-testid="theory-topic-body">
-        @for (piece of pieces; track $index) { @if (piece.topicKey; as linked) {
+        @for (piece of bodyPieces(); track $index) { @if (piece.topicKey; as linked) {
         <button type="button" class="theory-topic__link" [attr.data-topic]="linked" (click)="openLink(linked)">
           <ng-container *ngTemplateOutlet="text; context: { $implicit: piece.runs }"></ng-container>
         </button>
@@ -47,7 +46,6 @@
         } }
       </p>
     </div>
-    }
   </div>
 </ion-content>
 

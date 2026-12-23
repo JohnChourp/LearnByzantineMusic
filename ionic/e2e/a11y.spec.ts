@@ -157,7 +157,7 @@ test('every control is at least 48 × 48 px to touch, at the smallest letters to
   await expect(page.getByTestId('daily-result')).toBeVisible();
   await expectTouchTargets(page.locator('app-daily-practice button'));
 
-  await page.goto('/theory/trochos');
+  await page.goto('/theory/pentachord_trochos');
   await expect(page.getByTestId('theory-topic-title')).toBeVisible();
   await expectTouchTargets(page.locator('.theory-topic__actions button'));
 

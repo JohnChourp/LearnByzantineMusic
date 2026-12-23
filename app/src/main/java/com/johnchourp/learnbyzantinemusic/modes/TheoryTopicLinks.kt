@@ -21,13 +21,10 @@ object TheoryTopicLinks {
     data class TopicLink(val start: Int, val endExclusive: Int, val topicKey: String)
 
     val linkPatterns: List<LinkPattern> = listOf(
-        LinkPattern(Regex("""\(2\)"""), TheoryTopicCatalog.TROCHOS),
-        LinkPattern(Regex("""\(6\)"""), TheoryTopicCatalog.MIDDLE_ACUTE_GRAVE_DIAPASON),
-        LinkPattern(Regex("""\(4\)"""), TheoryTopicCatalog.SCALE),
-        LinkPattern(Regex("""\(9\)"""), TheoryTopicCatalog.TESTIMONIES),
-        LinkPattern(Regex("""\(44\)"""), TheoryTopicCatalog.PENTACHORD_TROCHOS),
-        LinkPattern(Regex("""Σχήμα\s+XVI""", RegexOption.IGNORE_CASE), TheoryTopicCatalog.FIGURE_XVI),
-        LinkPattern(Regex("""Figure\s+XVI""", RegexOption.IGNORE_CASE), TheoryTopicCatalog.FIGURE_XVI),
+        // A page's title in quotes, exactly as `strings.xml` has it (`TheoryTopicCatalogTest` holds the two together).
+        LinkPattern(Regex("«Κλίμακα»|“Scale”"), TheoryTopicCatalog.SCALE),
+        LinkPattern(Regex("«Υπάτη, Μέση, Νήτη»|“Ypati, Mesi, Niti”"), TheoryTopicCatalog.MIDDLE_ACUTE_GRAVE_DIAPASON),
+        LinkPattern(Regex("«Μαρτυρίες των φθόγγων»|“Testimonies of the phthongs”"), TheoryTopicCatalog.TESTIMONIES),
         LinkPattern(
             Regex("""οκτάχορδ\p{L}*(?:\s+ή\s+διαπασών)?|διαπασών""", RegexOption.IGNORE_CASE),
             TheoryTopicCatalog.OCTAVE_DIAPASON

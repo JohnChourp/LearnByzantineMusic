@@ -35,9 +35,8 @@ export function buildNavigationEntries(
   return [
     { key: HOME_ENTRY_KEY, title: homeTitle, searchableText: homeSearchParts.join(' '), topicKey: null },
     ...ordered.map((topic) => {
-      const body = topic.hasBody ? texts.body(topic) : '';
       const title = texts.title(topic);
-      return { key: topic.key, title, searchableText: `${title} ${body}`, topicKey: topic.key };
+      return { key: topic.key, title, searchableText: `${title} ${texts.body(topic)}`, topicKey: topic.key };
     }),
   ];
 }

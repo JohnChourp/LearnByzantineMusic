@@ -4,31 +4,20 @@
  * are string resources: they come with i18n (04). What lives here is the keys, the paths and the order.
  */
 export type TheoryTopicKey =
-  | 'octave_diapason'
-  | 'middle_acute_grave_diapason'
-  | 'scale'
-  | 'testimonies'
-  | 'pentachord_trochos'
-  | 'trochos'
-  | 'figure_xvi'
-  | 'chroai';
+  'octave_diapason' | 'middle_acute_grave_diapason' | 'scale' | 'testimonies' | 'pentachord_trochos' | 'chroai';
 
 export interface TheoryTopic {
   readonly key: TheoryTopicKey;
-  /** False for a page whose body is not written yet. */
-  readonly hasBody: boolean;
 }
 
 /** In menu order. The key is what a star stores, never the title, which changes with wording and language. */
 export const THEORY_TOPICS: readonly TheoryTopic[] = [
-  { key: 'octave_diapason', hasBody: true },
-  { key: 'middle_acute_grave_diapason', hasBody: false },
-  { key: 'scale', hasBody: false },
-  { key: 'testimonies', hasBody: false },
-  { key: 'pentachord_trochos', hasBody: true },
-  { key: 'trochos', hasBody: true },
-  { key: 'figure_xvi', hasBody: false },
-  { key: 'chroai', hasBody: true },
+  { key: 'octave_diapason' },
+  { key: 'middle_acute_grave_diapason' },
+  { key: 'scale' },
+  { key: 'testimonies' },
+  { key: 'pentachord_trochos' },
+  { key: 'chroai' },
 ];
 
 /**

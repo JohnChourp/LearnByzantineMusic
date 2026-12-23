@@ -104,8 +104,8 @@ themselves come with i18n (04).
 | `search/OneSearchNormalizerTest` | `search/search.fixtures.spec.ts` | every BMP character alone (a hash, plus 1,200 Latin and Greek ones listed), 237 texts trimmed and untrimmed; the source scan is Kotlin-only |
 | `modes/TheorySearchTest` | `search/search.fixtures.spec.ts` | 67 texts × 139 queries: match and highlight ranges |
 | `notes/NotesSearchTest` | `search/search.fixtures.spec.ts` | 69 notes, 141 queries, the title–body seam |
-| `modes/TheoryTopicCatalogTest` | `modes/theory-topics.fixtures.spec.ts`, `modes/theory-topic-links.fixtures.spec.ts` | keys, paths (279 cases), the links in 266 texts with each linked page excluded in turn |
-| `modes/TheoryTopicFavoritesTest` | `modes/theory-topics.fixtures.spec.ts` | the order for all 128 sets of stars; storing them belongs to the preferences, with the screens |
+| `modes/TheoryTopicCatalogTest` | `modes/theory-topics.fixtures.spec.ts`, `modes/theory-topic-links.fixtures.spec.ts` | keys, paths (217 cases), the links in 291 texts with each linked page excluded in turn |
+| `modes/TheoryTopicFavoritesTest` | `modes/theory-topics.fixtures.spec.ts` | the order for all 32 sets of stars; storing them belongs to the preferences, with the screens |
 | — | `modes/theory-topics.fixtures.spec.ts` | the pages menu: its rows built from each language's strings with 4 sets of stars (`EightModesNavigation.buildEntries`, which `entries(context)` now calls), and its filter over 139 queries |
 | `modes/ModeTheoryCatalogTest` | `modes/eight-modes.spec.ts` | which string each field of the details card reads, from `modes-theory.json`; the texts themselves are held to the 1881 Committee's book in Kotlin |
 

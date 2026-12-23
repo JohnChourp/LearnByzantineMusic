@@ -65,13 +65,11 @@ export class TheoryTopicPage {
     return theoryTextPieces(title, [], theoryMatchRanges(title, this.q() ?? ''));
   });
 
-  /** Null for a hub page. */
   readonly bodyPieces = computed(() => {
     this.lang();
-    const topic = this.topic();
-    if (!topic.hasBody) return null;
-    const body = this.transloco.translate(`theory_topic_${topic.key}_body`);
-    return theoryTextPieces(body, findTopicLinks(body, topic.key), theoryMatchRanges(body, this.q() ?? ''));
+    const { key } = this.topic();
+    const body = this.transloco.translate(`theory_topic_${key}_body`);
+    return theoryTextPieces(body, findTopicLinks(body, key), theoryMatchRanges(body, this.q() ?? ''));
   });
 
   constructor() {

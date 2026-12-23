@@ -17,7 +17,7 @@ class TheoryTopicFavoritesTest {
 
     @Test
     fun favouritesComeFirstAndNothingIsHidden() {
-        val favorites = setOf(TheoryTopicCatalog.TROCHOS, TheoryTopicCatalog.SCALE)
+        val favorites = setOf(TheoryTopicCatalog.PENTACHORD_TROCHOS, TheoryTopicCatalog.SCALE)
         val ordered = TheoryTopicFavorites.order(allKeys, favorites)
 
         assertEquals("no page may be dropped from the menu", allKeys.size, ordered.size)
@@ -32,7 +32,7 @@ class TheoryTopicFavoritesTest {
 
     @Test
     fun orderingIsStableWithinEachGroup() {
-        val favorites = setOf(TheoryTopicCatalog.TROCHOS, TheoryTopicCatalog.SCALE)
+        val favorites = setOf(TheoryTopicCatalog.PENTACHORD_TROCHOS, TheoryTopicCatalog.SCALE)
         val ordered = TheoryTopicFavorites.order(allKeys, favorites)
 
         // Catalog order is preserved inside both groups, so the menu never reshuffles under the user.

@@ -106,14 +106,14 @@ internal object SearchFixtures {
 
     fun navigation(): Map<String, Any> {
         val keys = TheoryTopicCatalog.topics.map { it.key }
-        val alphabet = listOf(keys[0], keys[5], keys[2], "unknown", EightModesNavigation.HOME_ENTRY_KEY)
+        val alphabet = listOf(keys[0], keys[4], keys[2], "unknown", EightModesNavigation.HOME_ENTRY_KEY)
         val paths = listOf(emptyList<String>()) + alphabet.map { listOf(it) } +
             alphabet.flatMap { a -> alphabet.map { b -> listOf(a, b) } }
         val targets = keys + listOf("unknown", EightModesNavigation.HOME_ENTRY_KEY)
         val subsets = (0 until (1 shl keys.size)).map { mask -> keys.filterIndexed { i, _ -> mask and (1 shl i) != 0 }.toSet() }
         return linkedMapOf(
             "homeEntryKey" to EightModesNavigation.HOME_ENTRY_KEY,
-            "topics" to TheoryTopicCatalog.topics.map { listOf(it.key, it.bodyRes != 0) },
+            "topics" to TheoryTopicCatalog.topics.map { it.key },
             "byKey" to (targets + listOf("")).map { listOf(it, TheoryTopicCatalog.byKey(it).key) },
             "entryKeys" to EightModesNavigation.navigationEntryKeys(),
             "paths" to paths.flatMap { path ->
@@ -141,11 +141,11 @@ internal object SearchFixtures {
 
     /**
      * The real menu rows, from each language's strings, for several sets of stars: [EightModesNavigation.buildEntries]
-     * is what `entries(context)` calls. Each topic's title and body (null for a page with no body) go with them.
+     * is what `entries(context)` calls. Each topic's title and body go with them.
      */
     fun menuEntries(): Map<String, Any> {
         val keys = TheoryTopicCatalog.topics.map { it.key }
-        val starSets = listOf(emptySet(), setOf(keys[5]), setOf(keys[6], keys[0]), keys.toSet())
+        val starSets = listOf(emptySet(), setOf(keys[4]), setOf(keys[3], keys[0]), keys.toSet())
         val homeParts = listOf(
             R.string.eight_modes_navigation_home_title,
             R.string.eight_modes_page_title,
@@ -162,7 +162,7 @@ internal object SearchFixtures {
                     "homeTitle" to text(R.string.eight_modes_navigation_home_menu_title),
                     "homeSearchParts" to homeParts.map(text),
                     "topics" to TheoryTopicCatalog.topics.map { topic ->
-                        listOf(topic.key, text(topic.titleRes), if (topic.bodyRes == 0) null else text(topic.bodyRes))
+                        listOf(topic.key, text(topic.titleRes), text(topic.bodyRes))
                     },
                     "entries" to starSets.map { stars ->
                         listOf(

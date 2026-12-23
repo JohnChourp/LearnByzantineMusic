@@ -67,8 +67,8 @@ describe('links to «Χρόες»', () => {
   });
 
   it('comes after the native patterns, so a native link keeps its place', () => {
-    expect(linked('διαπασών Κλιτόν (2)')).toEqual([
-      ['(2)', 'trochos'],
+    expect(linked('διαπασών Κλιτόν «Κλίμακα»')).toEqual([
+      ['«Κλίμακα»', 'scale'],
       ['διαπασών', 'octave_diapason'],
       ['Κλιτόν', 'chroai'],
     ]);

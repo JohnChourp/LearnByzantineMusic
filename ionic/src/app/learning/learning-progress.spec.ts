@@ -39,16 +39,16 @@ describe('LearningProgress', () => {
 
 describe('TheoryFavorites', () => {
   it('stars and unstars a page, lists the known ones in catalog order, and refuses an unknown key', async () => {
-    const store = memoryStore({ [FAVORITE_TOPIC_IDS_KEY]: '["gone","trochos"]' });
+    const store = memoryStore({ [FAVORITE_TOPIC_IDS_KEY]: '["gone","scale"]' });
     const favorites = TestBed.inject(TheoryFavorites);
     favorites.useStore(store);
 
     expect(await favorites.toggle('octave_diapason')).toBe(true);
-    expect(await favorites.favorites()).toEqual(['octave_diapason', 'trochos']);
+    expect(await favorites.favorites()).toEqual(['octave_diapason', 'scale']);
     // A key missing from this build keeps its star in the store.
-    expect(store.values[FAVORITE_TOPIC_IDS_KEY]).toBe('["gone","octave_diapason","trochos"]');
-    expect(await favorites.toggle('trochos')).toBe(false);
-    expect(await favorites.isFavorite('trochos')).toBe(false);
+    expect(store.values[FAVORITE_TOPIC_IDS_KEY]).toBe('["gone","octave_diapason","scale"]');
+    expect(await favorites.toggle('scale')).toBe(false);
+    expect(await favorites.isFavorite('scale')).toBe(false);
     expect(await favorites.toggle('nowhere')).toBe(false);
     expect(store.values[FAVORITE_TOPIC_IDS_KEY]).toBe('["gone","octave_diapason"]');
   });
@@ -60,7 +60,7 @@ describe('quick changes of a set', () => {
     const favorites = TestBed.inject(TheoryFavorites);
     favorites.useStore(store);
 
-    const [first, second] = await Promise.all([favorites.toggle('trochos'), favorites.toggle('trochos')]);
+    const [first, second] = await Promise.all([favorites.toggle('scale'), favorites.toggle('scale')]);
     expect([first, second]).toEqual([true, false]);
     expect(store.values[FAVORITE_TOPIC_IDS_KEY]).toBe('[]');
   });
