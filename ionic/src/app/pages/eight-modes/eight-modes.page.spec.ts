@@ -457,6 +457,30 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
       expect(background.play).not.toHaveBeenCalled();
     });
 
+    it('a tap on a stopped notification that changes the scale or the ήχος starts the ison on its base', async () => {
+      const { page, inputs } = await open(onSecond, 'varys', { available: true });
+      const asked = page as unknown as { mode: () => string | undefined };
+      const low = page.isonByPitch()[0];
+      expect(low.phthong.label).toBe('Κε,');
+      page.chooseIson(low.phthong);
+      asked.mode = signal('varys:own');
+      inputs.opened.set('1');
+      TestBed.tick();
+      expect(page.onSecondScale()).toBe(false);
+      page.setDrone(true);
+      TestBed.tick();
+      expect(page.isonState()!.onBase).toBe(true);
+      expect(background.play.mock.lastCall![0]).toMatchObject({ modeKey: 'varys:own', index: 3 });
+
+      page.setDrone(false);
+      page.chooseIson(page.isonByPitch()[0].phthong);
+      asked.mode = signal('first');
+      inputs.opened.set('2');
+      TestBed.tick();
+      expect(page.row().mode.key).toBe('first');
+      expect(page.isonState()!.onBase).toBe(true);
+    });
+
     it('the απήχημα stays on the mode’s own scale', async () => {
       const { page } = await open({ [SELECTED_MODE_KEY]: 'varys' });
       await vi.waitFor(() => expect(page.apichimaTones()).not.toBeNull());

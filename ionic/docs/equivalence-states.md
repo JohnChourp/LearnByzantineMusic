@@ -132,8 +132,8 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/modes/Eigh
 | A-MODES-01 | First visit: voice-test offer dialog (then the dialog states B-VOICE-01, 02, 04..12) | Clear data, open 8 Modes tile | `modes/ui/EightModesScreen.kt:438` | yes `eight-modes.page.html:315` | any |
 | A-MODES-02 | Tour step 1 of 4 (Mode), panel at bottom, card outlined | Dismiss the offer ("Not now") | `modes/ui/EightModesScreen.kt:423`, `:292` | yes `eight-modes.page.html:303` | any |
 | A-MODES-03 | Tour last step (Mirror): button "Finish" | Tap Next 3 times | `modes/ui/EightModesScreen.kt:508` | yes `tour-panel.component.ts:25` | any |
-| A-MODES-04 | Tour skipped/finished, never shown again | Tap Skip, reopen page | `modes/EightModesActivity.kt:277` | yes `eight-modes.page.ts:780` | any |
-| A-MODES-05 | Opened busy (ison shortcut / over background ison): no offer, no tour | Launcher shortcut "Ison" on a fresh install | `modes/EightModesFirstRun.kt:26` | yes `eight-modes.page.ts:778` | phone |
+| A-MODES-04 | Tour skipped/finished, never shown again | Tap Skip, reopen page | `modes/EightModesActivity.kt:277` | yes `eight-modes.page.ts:784` | any |
+| A-MODES-05 | Opened busy (ison shortcut / over background ison): no offer, no tour | Launcher shortcut "Ison" on a fresh install | `modes/EightModesFirstRun.kt:26` | yes `eight-modes.page.ts:782` | phone |
 | A-MODES-06 | Default: saved mode, ison off, mirror off | Open after first run | `modes/EightModesActivity.kt:179` | yes `eight-modes.page.html:10` | any |
 | A-MODES-07 | Opened one-shot on the tone of the week (not saved) | Home tone card → "Open in 8 Modes" | `modes/EightModesActivity.kt:177` | yes `home.page.ts:124` | any |
 | A-MODES-08 | Mode dropdown menu open (8 options, current bold) | Tap mode picker | `modes/ui/EightModesScreen.kt:606` | yes `eight-modes.page.html:54` | any |

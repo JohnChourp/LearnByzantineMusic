@@ -668,11 +668,15 @@ export class EightModesPage implements OnDestroy {
     this.secondScales.update((scales) => ({ ...scales, [key]: second }));
   }
 
-  /** The scale [on] says, if it does, for this opening only: the ison that sounds, or sounds again, is on it. */
+  /**
+   * The scale [on] says, if it does, for this opening only: the ison that sounds, or sounds again, is on it. The φθόγγος
+   * chosen on the other scale may not be offered on this one: a caller that knows the one held sets it after.
+   */
   private showScale({ mode, second }: ModeOnScale): void {
     if (second === undefined || (this.secondScales()[mode.key] ?? false) === second) return;
     this.silence();
     this.stopApichima();
+    this.isonChoice.set(null);
     this.secondScales.update((scales) => ({ ...scales, [mode.key]: second }));
   }
 
@@ -862,6 +866,8 @@ export class EightModesPage implements OnDestroy {
       this.stopApichima();
       this.silence();
       this.selected.set(index);
+      // As a mode picked here: the φθόγγος chosen on the last one may not be offered on this.
+      this.isonChoice.set(null);
     }
     if (on) this.showScale(on);
     if (isonIndex === undefined) return;
