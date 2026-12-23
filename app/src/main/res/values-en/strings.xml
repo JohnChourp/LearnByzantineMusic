@@ -159,7 +159,7 @@
     <string name="embroideries_definition">The Kentimata are used when I want to join one phthong to another.\nThey also draw the voice along: a weaker ascent, with less intensity on the phthong:</string>
     <string name="flyer">Petasti</string>
     <string name="flyer_definition">The Petasti is used when I want a more accented ascent, with much intensity on the phthong:</string>
-    <string name="climbing_compositions">Ascending Combinations</string>
+    <string name="climbing_compositions">Ascending Compositions</string>
     <string name="equal">=</string>
     <string name="yfen_examples">Examples of Hyphen</string>
     <string name="trisimos_definition">Trisimos means that for every 3 beats (or counts) 3 phthongs are said.</string>
@@ -171,7 +171,7 @@
     <string name="time_1_by_2">½</string>
     <string name="gorgo_definition_1">In one beat we sing two phthongs, both on the ison.</string>
     <string name="gorgo_definition_2">The gorgon divides the beat between the phthong it sits on and the one before it.</string>
-    <string name="gorgo_in_climbing_compositions">The gorgon in climbing compositions</string>
+    <string name="gorgo_in_climbing_compositions">The gorgon in ascending compositions</string>
     <string name="presented_gorgo">Dotted Gorgon</string>
     <string name="presented_gorgo_definition">The dotted gorgon divides the beat of the phthong it sits on, and divides it again.\nThe side the dot is on gets the larger part of the divided beat.</string>
     <string name="time_3_by_4">¾</string>
@@ -181,7 +181,7 @@
     <string name="time_2_by_3">⅔</string>
     <string name="trigorgo">Trigorgon</string>
     <string name="presented_digorgo">Dotted Digorgon</string>
-    <string name="digorgo_in_climbing_compositions">The digorgon in climbing compositions</string>
+    <string name="digorgo_in_climbing_compositions">The digorgon in ascending compositions</string>
     <string name="title_activity_lesson5">Lesson 5</string>
     <string name="argo">Argon</string>
     <string name="time_2">2</string>
@@ -233,7 +233,7 @@
     <string name="ascents_replay">Show again</string>
     <string name="ascents_simple_title">Ison and the simple ascending characters</string>
     <string name="ascents_simple_intro">The ison keeps the same voice. The other five characters raise it:</string>
-    <string name="ascents_leaping_intro">For bigger leaps we combine a base character (Oligon or Petasti) with Kentima and Ypsili signs. Pick an interval to see how it is written.</string>
+    <string name="ascents_leaping_intro">For bigger leaps we combine a base character (Oligon or Petasti) with Kentima, Kentimata and Ypsili signs. Pick an interval to see how it is written.</string>
     <string name="ascents_leaping_pick">Pick an interval</string>
     <string name="ascents_leaping_forms_title">How it is written</string>
     <string name="ascents_base">with %1$s</string>
