@@ -54,7 +54,9 @@ data class ModeTheoryStyleRow(
  * **The system** is named in the paragraphs of Α΄ and Δ΄ alone, and the heirmologic Πλ. Α΄ takes Κε as Πα, which is
  * the τροχός. All the rest take [GENERAL_SYSTEM], which follows from the general rule: the scale of each of the three
  * genera is two similar tetrachords with a major tone between them (§ 48, p. 47), and that is the system διαπασών
- * (§ 49, pp. 47–48). `ModeTheoryCatalogTest` holds the app's scales to it.
+ * (§ 49, pp. 47–48). `ModeTheoryCatalogTest` holds the app's scales to it. Outside that rule are the scales of the book
+ * that the app does not have: the second one of Πλ. Α΄ (§ 88), and the mixed ones of Πλ. Β΄ (note of § 96) and of the
+ * slow sticheraric Βαρύς (§ 108).
  */
 object ModeTheoryCatalog {
     const val EXTRA_MODE_KEY = "mode_key"

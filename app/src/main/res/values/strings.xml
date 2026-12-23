@@ -584,7 +584,7 @@
     <string name="mode_theory_sign_plagal_fourth_desc">Μαρτυρία Νη για τον πλάγιο του Δ΄</string>
     <string name="mode_theory_system_diapason">Διαπασών</string>
     <string name="mode_theory_system_first">Διαπασών· σε πολλά μέλη πεντάχορδο ή τροχός, με τον Κε ως Πα</string>
-    <string name="mode_theory_system_fourth">Διαπασών· σε μερικά μέλη πεντάχορδο ή τροχός, με τον υψηλό Πα ως Δι</string>
+    <string name="mode_theory_system_fourth">Διαπασών· σε μερικά μέλη, κυρίως στιχηραρικά και παπαδικά, πεντάχορδο ή τροχός, με τον υψηλό Πα ως Δι</string>
     <string name="mode_theory_system_plagal_first_eirmologic">Πεντάχορδο ή τροχός, με τον Κε ως Πα</string>
     <string name="mode_theory_scale_diatonic">Διατονική</string>
     <string name="mode_theory_scale_enharmonic">Εναρμόνια</string>
