@@ -205,6 +205,13 @@
       "export": "NO"
     },
     {
+      "id": "EightModesSecondScale",
+      "name": "eight_modes_second_scale_<modeKey>",
+      "store": "EIGHT_MODES",
+      "type": "BOOLEAN",
+      "export": "NO"
+    },
+    {
       "id": "IsonInBackground",
       "name": "ison_in_background",
       "store": "EIGHT_MODES",

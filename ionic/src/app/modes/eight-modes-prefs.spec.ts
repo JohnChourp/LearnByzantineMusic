@@ -13,6 +13,7 @@ import {
   VOICE_RANGE_OFFERED_KEY,
   baseShiftKey,
   chroaKey,
+  secondScaleKey,
 } from './eight-modes-prefs';
 
 function memoryStore(initial: Record<string, string>): KeyValueStore & { data: Record<string, string> } {
@@ -58,6 +59,17 @@ describe('EightModesPrefs (native EightModesActivity)', () => {
     expect(await p.savedChroa('fourth')).toBeNull();
     await p.saveChroa('first', null);
     expect(await p.savedChroa('first')).toBeNull();
+  });
+
+  it('keeps the second scale per mode, off until it is chosen (1amndjnwyb3, 8, 55, 56)', async () => {
+    expect(NATIVE_PREF_KEYS.map((key) => key.name)).toContain('eight_modes_second_scale_<modeKey>');
+    const { prefs: p, data } = prefs({ [secondScaleKey('varys')]: 'true' });
+    expect(await p.onSecondScale('varys')).toBe(true);
+    expect(await p.onSecondScale('plagal_second')).toBe(false);
+    await p.saveSecondScale('plagal_second', true);
+    await p.saveSecondScale('varys', false);
+    expect(data['eight_modes_second_scale_plagal_second']).toBe('true');
+    expect(await p.onSecondScale('varys')).toBe(false);
   });
 
   it('reads the defaults from an empty store', async () => {

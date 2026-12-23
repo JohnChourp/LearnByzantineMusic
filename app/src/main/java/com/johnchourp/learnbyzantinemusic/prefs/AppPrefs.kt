@@ -401,6 +401,21 @@ object AppPrefs {
         export = Export.NO,
     )
 
+    /**
+     * `eight_modes_second_scale_<modeKey>`: the 8 Ήχοι page shows the mode on the second scale that the 1881 Committee
+     * gives it (ClickUp `1amndjnwyb3`, points 8, 55 and 56). Written by the Ionic app only; the native app never reads it.
+     */
+    val EightModesSecondScale = Key(
+        name = "eight_modes_second_scale_<modeKey>",
+        store = Store.EIGHT_MODES,
+        type = Type.BOOLEAN,
+        default = "false — the mode's own scale",
+        allowed = "true, false; a mode without a second scale ignores it",
+        writtenBy = "«Κλίμακα» under the mode's picker, in Πλ. Α΄, Πλ. Β΄ and Βαρύς; «Επαναφορά» stores false",
+        readBy = "the same page, which puts its ladder, touch tones, ison and voice mirror on that scale",
+        export = Export.NO,
+    )
+
     val IsonInBackground = Key(
         name = "ison_in_background",
         store = Store.EIGHT_MODES,
@@ -695,6 +710,7 @@ object AppPrefs {
         SelectedToneTimbre,
         BaseShiftMoria,
         EightModesChroa,
+        EightModesSecondScale,
         IsonInBackground,
         VoiceRangeOffered,
         EightModesTourShown,

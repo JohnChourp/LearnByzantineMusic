@@ -535,6 +535,43 @@ test('«Χρόα»: Κλιτόν on Α΄ changes the ladder, is kept for the mod
   expect(await stored(page, 'eight_modes_chroa_first')).toBe('');
 });
 
+test('«Κλίμακα»: Πλ. Β΄ on its mixed scale, kept for the mode, and «Επαναφορά» brings its own back (1amndjnwyb3)', async ({
+  page,
+}) => {
+  await seed(page, { selected_mode_key: 'plagal_second' });
+  await page.goto('/lessons/eight-modes');
+  const modes = page.locator('app-eight-modes');
+  const own = modes.getByTestId('modes-scale-own');
+  const second = modes.getByTestId('modes-scale-second');
+  const cells = async (): Promise<string> =>
+    (await modes.locator('app-scale-ladder .cell').allInnerTexts()).map((text) => text.trim()).join(',');
+  await expect(own).toHaveText('Χρωματική');
+  await expect(own).toHaveAttribute('aria-checked', 'true');
+  // Top → bottom, one octave: Πα΄–Νη 4, Νη–Ζω 20, Ζω–Κε 6, Κε–Δι 12, Δι–Γα 4, Γα–Βου 20, Βου–Πα 6.
+  await expect.poll(cells).toContain('4,20,6,12,4,20,6');
+
+  // By the keys of a radio group.
+  await own.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(second).toHaveAttribute('aria-checked', 'true');
+  await expect(second).toBeFocused();
+  await expect(second).toHaveText('Μικτή');
+  await expect(modes.getByTestId('modes-scale-note')).toContainText('όπως στον Δ΄ ήχο');
+  await expect.poll(cells).toContain('12,8,10,12,4,20,6');
+  expect(await stored(page, 'eight_modes_second_scale_plagal_second')).toBe('true');
+
+  await page.reload();
+  await expect(second).toHaveAttribute('aria-checked', 'true');
+  await modes.getByTestId('modes-shift-reset').click();
+  await expect(own).toHaveAttribute('aria-checked', 'true');
+  await expect.poll(cells).toContain('4,20,6,12,4,20,6');
+
+  // A mode of one scale has nothing to choose.
+  await modes.getByTestId('modes-picker').click();
+  await page.getByTestId('modes-option').first().click();
+  await expect(modes.locator('app-scale-choice')).toHaveCount(0);
+});
+
 test('a finger moving down in the scrolled theory of «Χρόα» scrolls it back, and closes the sheet only from its top (1amndjnu38p)', async ({
   page,
 }) => {

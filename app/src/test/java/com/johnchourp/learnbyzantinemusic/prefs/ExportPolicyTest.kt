@@ -63,6 +63,8 @@ class ExportPolicyTest {
         "voice_range_offered" to NO,
         // The χρόα shown per mode (1amndjnu38p): a way to look at the scale, kept on the phone only.
         "eight_modes_chroa_<modeKey>" to NO,
+        // The second scale of a mode (1amndjnwyb3): kept on the phone only, as its χρόα.
+        "eight_modes_second_scale_<modeKey>" to NO,
         // The χρόα of an analysis (1amndjnu39m): kept on the phone only, as the χρόα of each mode.
         "<analysisContext>|chroa" to NO,
         // The χρόα of the Melody Trainer (1amndjnu39n): kept on the phone only, as the χρόα of each mode.

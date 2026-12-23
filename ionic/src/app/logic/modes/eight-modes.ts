@@ -135,9 +135,10 @@ export function rungsOf(ladder: ModeLadder, name: PhthongName): Set<number> {
  * The rungs the ladder and the keyboard mark as the base of [mode]: the φθόγγος its ison is held on, in every octave,
  * so they name the same one as «Ίσον σε … (βάση)» (owner's decision, 2026-12-23, ClickUp 1amndjnwyb3). Until then it
  * was the φθόγγος the scale is built from, Πα or Νη, another one in six of the eight ήχοι. The native `baseIndices`.
+ * With [second], the base of the mode's second scale.
  */
-export function baseIndices(mode: Mode, ladder: ModeLadder): Set<number> {
-  return rungsOf(ladder, isonBase(mode).name);
+export function baseIndices(mode: Mode, ladder: ModeLadder, second = false): Set<number> {
+  return rungsOf(ladder, isonBase(mode, second).name);
 }
 
 /**

@@ -328,6 +328,94 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
     });
   });
 
+  describe('«Κλίμακα» (1amndjnwyb3, 8, 55, 56)', () => {
+    const hzOf = (page: EightModesPage, label: string): number =>
+      page.ladder().steps.find((step) => step.phthong.label === label)!.frequencyHz;
+    const base = (page: EightModesPage): string[] => [...page.tonics()].map((i) => page.ladder().labels[i]);
+
+    it('is offered in Πλ. Α΄, Πλ. Β΄ and Βαρύς alone, and opens on the mode’s own', async () => {
+      const { page } = await open();
+      const offered = EIGHT_MODES.filter((_, i) => {
+        page.pick(i);
+        expect(page.onSecondScale()).toBe(false);
+        expect(page.scale()).toBe(scaleOf(page.row().mode));
+        return page.secondScale() !== null;
+      }).map((row) => row.mode.key);
+      expect(offered).toEqual(['plagal_first', 'varys', 'plagal_second']);
+      // On a mode of one scale there is nothing to choose.
+      page.pick(EIGHT_MODES.findIndex((row) => row.mode.key === 'first'));
+      page.chooseScale(true);
+      expect(page.onSecondScale()).toBe(false);
+    });
+
+    it('the mixed scale of Πλ. Β΄ moves only what is over Κε, and is kept for the mode', async () => {
+      const { page, data } = await open({ [SELECTED_MODE_KEY]: 'plagal_second' });
+      const own = Object.fromEntries(['Πα', 'Βου', 'Γα', 'Δι', 'Κε', 'Ζω'].map((label) => [label, hzOf(page, label)]));
+      page.touch(3);
+      page.chooseScale(true);
+      await Promise.resolve();
+      expect(page.activeIndex()).toBe(-1);
+      expect(page.scale().intervals).toEqual([6, 20, 4, 12, 10, 8, 12]);
+      for (const label of ['Πα', 'Βου', 'Γα', 'Δι', 'Κε']) expect(hzOf(page, label), label).toBeCloseTo(own[label], 9);
+      expect(72 * Math.log2(hzOf(page, 'Ζω') / own['Ζω'])).toBeCloseTo(4, 9);
+      expect(base(page)).toEqual(['Πα΄΄', 'Πα΄', 'Πα', 'Πα,'].filter((label) => page.ladder().labels.includes(label)));
+      expect(data['eight_modes_second_scale_plagal_second']).toBe('true');
+
+      // «Επαναφορά» is back to the mode as it was.
+      page.resetShift();
+      await Promise.resolve();
+      expect(page.scale()).toBe(scaleOf(modeOf('plagal_second')));
+      expect(data['eight_modes_second_scale_plagal_second']).toBe('false');
+    });
+
+    it('the diatonic Βαρύς takes its base, its ison and its colour to the diatonic Ζω', async () => {
+      const { page } = await open({ [SELECTED_MODE_KEY]: 'varys' });
+      page.setDrone(true);
+      page.chooseIson(page.isonState()!.choices.dominants[0]);
+      page.chooseScale(true);
+      // The φθόγγος chosen on the other scale is not carried over: the ison is on the new base.
+      expect(page.isonState()!.held.phthong.label).toBe('Ζω,');
+      expect(page.isonState()!.held.moriaFromNi).toBe(-8);
+      expect(page.isonState()!.choices.dominants.map((phthong) => phthong.label)).toEqual(['Πα', 'Γα', 'Δι']);
+      expect(new Set(base(page).map((label) => label.slice(0, 2)))).toEqual(new Set(['Ζω']));
+      expect(page.accent().accent).toBe('gold');
+      expect(page.pickerGenus()).toBe('mode_genus_diatonic');
+      page.chooseScale(false);
+      expect(page.pickerGenus()).toBe('mode_genus_enharmonic');
+      expect(page.isonState()!.held.phthong.label).toBe('Γα');
+      expect(page.accent().accent).toBe('orange');
+    });
+
+    it('opens on the stored scale, with its χρόα, and the background ison sounds it', async () => {
+      const { page } = await open(
+        {
+          [SELECTED_MODE_KEY]: 'plagal_first',
+          eight_modes_second_scale_plagal_first: 'true',
+          eight_modes_chroa_plagal_first: 'KLITON',
+          [ISON_IN_BACKGROUND_KEY]: 'true',
+        },
+        undefined,
+        { available: true },
+      );
+      expect(page.onSecondScale()).toBe(true);
+      expect(page.scale().intervals).toEqual([14, 12, 4, 12, 6, 12, 12]);
+      page.setDrone(true);
+      for (const step of page.isonByPitch()) {
+        page.chooseIson(step.phthong);
+        const request = page.backgroundRequest()!;
+        expect(request.choices[request.index].frequencyHz, step.phthong.label).toBe(step.frequencyHz);
+      }
+    });
+
+    it('the απήχημα stays on the mode’s own scale', async () => {
+      const { page } = await open({ [SELECTED_MODE_KEY]: 'varys' });
+      await vi.waitFor(() => expect(page.apichimaTones()).not.toBeNull());
+      const own = page.apichimaTones();
+      page.chooseScale(true);
+      expect(page.apichimaTones()).toEqual(own);
+    });
+  });
+
   it('a screen reader’s activation pulses the tone for a moment', async () => {
     vi.useFakeTimers();
     try {

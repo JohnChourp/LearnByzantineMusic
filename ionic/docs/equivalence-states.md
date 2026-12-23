@@ -274,6 +274,8 @@ A-SET-16..23 are not used: the voice range dialog that Settings opens is listed 
 - Ionic star on a theory page is disabled briefly while the favourite is read (`theory-topic.page.html:20`); native is not.
 - A-MODES-24 and A-SET-14 could not be forced from data I could find; the evidence is code only.
 - The Ionic background-ison switch only exists on a native build (`background-ison.ts:28`), so test A-MODES-14 on a device.
+- Ionic-only: «Κλίμακα» in the 8 Ήχοι page (ClickUp 1amndjnwyb3, points 8, 55 and 56), under the mode's picker in Πλ. Α΄,
+  Πλ. Β΄ and Βαρύς, with the second scale that the 1881 Committee gives each (`logic/modes/second-scales.ts`).
 - Ionic-only: the theory page «Χρόες: Ζυγός, Κλιτόν, Σπάθη» (`chroai`, ClickUp 1amndjnu39d), last in the pages menu, so the menu has 7 rows and A-TOPIC-09 has 6 topics in Ionic. The names Ζυγός, Κλιτόν, Σπάθη (Zygos, Kliton, Spathi) link to it when they start with a capital, with or without accents, after every native pattern (`IONIC_ONLY_LINK_PATTERNS`). The χρόες exist only in Ionic, so native has neither; the fixture tests compare the native pages and links and test these apart (`IONIC_ONLY_TOPIC_KEYS`).
 
 ## Melody Trainer → `/melody-trainer`

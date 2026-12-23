@@ -25,7 +25,7 @@ describe('the native preferences registry', () => {
       'learn_byzantine_music_lectern_pages',
       'learn_byzantine_music_device',
     ]);
-    expect(NATIVE_PREF_KEYS).toHaveLength(40);
+    expect(NATIVE_PREF_KEYS).toHaveLength(41);
     expect(NATIVE_PREF_KEYS.find((k) => k.id === 'FontStep')).toEqual({
       id: 'FontStep',
       name: 'app_font_step',

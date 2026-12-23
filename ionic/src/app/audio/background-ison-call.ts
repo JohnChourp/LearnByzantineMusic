@@ -1,8 +1,8 @@
 import { choiceAt, indexOfChoice, isonChoicesByPitch } from '../logic/modes/background-ison';
 import { CHROAI } from '../logic/modes/chroai';
 import { EIGHT_MODES } from '../logic/modes/eight-modes';
-import { type IsonRequest, heldIson, isonBase, isonChoices, isonLadder } from '../logic/modes/ison-drone';
-import { modeLadder } from '../logic/modes/scales';
+import { type IsonRequest, heldIson, isonBase, isonLadder, requestChoices } from '../logic/modes/ison-drone';
+import { secondScaleOf } from '../logic/modes/second-scales';
 import { modeFromKey } from '../logic/music/mode';
 
 import type { BackgroundIsonRequest } from './native/background-ison';
@@ -18,7 +18,7 @@ export function backgroundIsonCall(
   translate: (key: string) => string,
 ): BackgroundIsonRequest | null {
   const ladder = isonLadder(ison);
-  const choices = isonChoices(ison.mode, modeLadder(ison.mode, ison.baseShiftMoria));
+  const choices = requestChoices(ison);
   const held = heldIson(ison);
   if (!choices || !held) return null;
   const byPitch = isonChoicesByPitch(choices, ladder);
@@ -47,27 +47,39 @@ export function backgroundIsonCall(
 
 /**
  * The ison a [call] of [backgroundIsonCall] holds, as the service hands it back; null when it is not one. The call
- * names neither its shift nor its χρόα, so both are read from its pitches: the χρόα is the one whose ladder gives them
- * all, and the shift is how far the base sits from where that ladder has it (one μόριο is 1/72 of an octave).
+ * names neither its scale, nor its shift, nor its χρόα, so they are read from its pitches: the scale and the χρόα are
+ * the ones whose ladder gives them all, on the same φθόγγοι, and the shift is how far the base sits from where that
+ * ladder has it (one μόριο is 1/72 of an octave).
  */
 export function isonOfCall(call: BackgroundIsonRequest | null): IsonRequest | null {
   const mode = modeFromKey(call?.modeKey);
   const baseHz = call?.choices[call.baseIndex]?.frequencyHz;
   if (!call || !mode || baseHz === undefined) return null;
-  const read = [null, ...CHROAI.map((chroa) => chroa.name)].map((chroa) => {
-    const unshiftedHz = heldIson({ mode, baseShiftMoria: 0, chroa })!.frequencyHz;
-    const ison = { mode, baseShiftMoria: Math.round(moriaBetween(unshiftedHz, baseHz)) || 0, ...(chroa && { chroa }) };
-    const ladder = isonLadder(ison);
-    const choices = isonChoices(mode, modeLadder(mode, ison.baseShiftMoria));
-    return { ison, byPitch: choices ? isonChoicesByPitch(choices, ladder) : [] };
+  const ladders = (secondScaleOf(mode) ? [false, true] : [false]).flatMap((second) =>
+    [null, ...CHROAI.map((chroa) => chroa.name)].map((chroa) => ({ second, chroa })),
+  );
+  const read = ladders.map(({ second, chroa }) => {
+    const unshiftedHz = heldIson({ mode, baseShiftMoria: 0, chroa, second })!.frequencyHz;
+    const ison: IsonRequest = {
+      mode,
+      baseShiftMoria: Math.round(moriaBetween(unshiftedHz, baseHz)) || 0,
+      ...(chroa && { chroa }),
+      ...(second && { second }),
+    };
+    const choices = requestChoices(ison);
+    return { ison, byPitch: choices ? isonChoicesByPitch(choices, isonLadder(ison)) : [] };
   });
   const { ison, byPitch } =
     read.find(
       ({ byPitch: steps }) =>
         steps.length === call.choices.length &&
-        steps.every((step, i) => Math.abs(moriaBetween(step.frequencyHz, call.choices[i].frequencyHz)) < 0.1),
+        steps.every(
+          (step, i) =>
+            step.phthong.label === call.choices[i].label &&
+            Math.abs(moriaBetween(step.frequencyHz, call.choices[i].frequencyHz)) < 0.1,
+        ),
     ) ?? read[0];
-  const choice = choiceAt(byPitch, isonBase(mode), call.index);
+  const choice = choiceAt(byPitch, isonBase(mode, ison.second), call.index);
   return choice === undefined ? null : { ...ison, choice };
 }
 
