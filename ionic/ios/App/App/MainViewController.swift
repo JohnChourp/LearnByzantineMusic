@@ -7,6 +7,14 @@ import UIKit
 /// the notes' backup folder, the lectern's PDFs and its reader's window (1amndjntq9e), and the «Δεδομένα μάθησης»
 /// file's pickers (1amndjntq9f).
 class MainViewController: CAPBridgeViewController {
+    /// `server.errorPath` (capacitor.config.ts) is Android's page for an old WebView. Capacitor opens it on the iPhone too,
+    /// after any page load that fails, and it speaks of Google Play (ClickUp 1amndjntq9j).
+    override open func instanceDescriptor() -> InstanceDescriptor {
+        let descriptor = super.instanceDescriptor()
+        descriptor.errorPath = nil
+        return descriptor
+    }
+
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(IsonPlayerPlugin())
         bridge?.registerPluginInstance(RecorderPlugin())

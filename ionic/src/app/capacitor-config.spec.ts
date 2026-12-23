@@ -17,4 +17,9 @@ describe('capacitor.config', () => {
     expect(browsers).toMatch(new RegExp(`^Chrome >=${config.android?.minWebViewVersion}$`, 'm'));
     expect(existsSync(resolve(process.cwd(), 'src', config.server?.errorPath ?? ''))).toBe(true);
   });
+
+  it('keeps that page off the iPhone, where Capacitor would open it after any page load that fails', () => {
+    const controller = readFileSync(resolve(process.cwd(), 'ios/App/App/MainViewController.swift'), 'utf8');
+    expect(controller).toMatch(/override open func instanceDescriptor\(\)[^}]*descriptor\.errorPath = nil/);
+  });
 });
