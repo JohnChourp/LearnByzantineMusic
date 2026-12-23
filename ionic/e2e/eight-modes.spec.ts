@@ -76,7 +76,7 @@ test('«8 Ήχοι» opens from its tile; the legend, the picker, the ladder to 
   await expect(modes.locator('.genus-chip--current')).toHaveText('Διατονικό');
   await expect(modes.getByTestId('modes-picker')).toContainText('Α’ Ήχος');
   await expect(modes.getByTestId('ladder-pill')).toHaveCount(22);
-  await expect(modes.locator('.pill--tonic')).toHaveCount(4);
+  await expect(modes.locator('.pill--tonic')).toHaveText(['Πα΄΄', 'Πα΄', 'Πα', 'Πα,']);
   await expect(modes.getByTestId('modes-readout')).toHaveText('οι αριθμοί δείχνουν τα μόρια κάθε διαστήματος');
 
   // Held, a φθόγγος sounds and lights; dragged, the next one takes over; let go, it stops.

@@ -14,15 +14,19 @@ export const KEY_END_PX = 30;
 /** The column beside the keys that holds the μόρια: a touch there plays nothing, as no key is drawn under it. */
 export const KEY_GAP_COLUMN_PX = 56;
 
-/** One octave of the ladder: the indices of its top and bottom base, both included. */
+/** One octave of the ladder: the indices of its top and bottom φθόγγος, both included. */
 export interface KeyboardOctave {
   readonly from: number;
   readonly to: number;
 }
 
-/** The ladder's octaves, top → bottom, between each two bases that follow each other; none with fewer than two. */
-export function keyboardOctaves(tonics: ReadonlySet<number>): KeyboardOctave[] {
-  const sorted = [...tonics].sort((a, b) => a - b);
+/**
+ * The ladder's octaves, top → bottom, between each two of [ends] that follow each other; none with fewer than two. The
+ * ends are the φθόγγος the scale is built from, where the ladder itself starts and ends, not the base the keys mark:
+ * between two of those the lowest and the highest φθόγγοι of the ladder would have no key.
+ */
+export function keyboardOctaves(ends: ReadonlySet<number>): KeyboardOctave[] {
+  const sorted = [...ends].sort((a, b) => a - b);
   return sorted.slice(1).map((to, i) => ({ from: sorted[i], to }));
 }
 

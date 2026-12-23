@@ -1,9 +1,8 @@
 package com.johnchourp.learnbyzantinemusic.modes.ui
 
-import com.johnchourp.learnbyzantinemusic.modes.EightModeScaleDefinitions
-import com.johnchourp.learnbyzantinemusic.music.PhthongName
+import com.johnchourp.learnbyzantinemusic.modes.ModeLadders
+import com.johnchourp.learnbyzantinemusic.music.Mode
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -29,10 +28,16 @@ class ScaleDiagramAccessibilityTest {
     }
 
     @Test
-    fun aPhthongBelowEveryBaseHasNoDistanceRatherThanAWrongOne() {
-        // Nothing below it to measure from — the description must fall back to the name alone.
+    fun aPhthongBelowEveryBaseIsMeasuredFromTheBaseAnOctaveUnderIt() {
+        // The ladder repeats by octave: 10 μόρια under a base is 62 above the one an octave lower.
         val result = moriaFromNearestBaseBelow(listOf(10, 8, 12), setOf(0))
-        assertEquals(listOf(0, null, null, null), result)
+        assertEquals(listOf(0, 62, 54, 42), result)
+    }
+
+    @Test
+    fun aPhthongAnOctaveOrMoreBelowEveryBaseHasNoDistanceRatherThanAWrongOne() {
+        // No real ladder has one: a rung an octave under a base is itself a base.
+        assertEquals(listOf(0, 32, null, null), moriaFromNearestBaseBelow(listOf(40, 32, 10), setOf(0)))
     }
 
     @Test
@@ -61,15 +66,36 @@ class ScaleDiagramAccessibilityTest {
     }
 
     @Test
+    fun theLadderMarksThePhthongOfTheIsonInEveryOctave() {
+        // Top → bottom. The ladder starts and ends on the φθόγγος its scale is built from, so a base that is
+        // another one has a rung less.
+        val expected = mapOf(
+            Mode.FIRST to "Πα΄΄ Πα΄ Πα Πα,",
+            Mode.SECOND to "Δι΄ Δι Δι,",
+            Mode.THIRD to "Γα΄ Γα Γα,",
+            Mode.FOURTH to "Δι΄ Δι Δι,",
+            Mode.PLAGAL_FIRST to "Κε΄ Κε Κε,",
+            Mode.PLAGAL_SECOND to "Πα΄΄ Πα΄ Πα Πα,",
+            Mode.VARYS to "Γα΄ Γα Γα,",
+            Mode.PLAGAL_FOURTH to "Νη΄΄ Νη΄ Νη",
+        )
+        val marked = Mode.entries.associateWith { mode ->
+            val ladder = ModeLadders.ladder(mode, 0)
+            baseIndices(mode, ladder).sorted().joinToString(" ") { ladder.steps[it].phthong.label }
+        }
+        assertEquals(expected, marked)
+    }
+
+    @Test
     fun realModeLaddersProduceSensibleSpokenDistances() {
-        val octaves = 3
-        EightModeScaleDefinitions.MODE_SCALES.forEach { (key, scale) ->
-            val phthongi = scale.ascendingPhthongi(octaves).reversed()
-            val intervals = scale.repeatedIntervals(octaves).reversed()
-            val tonic = phthongi.indices.filter { phthongi[it].name == scale.base.base.name }.toSet()
+        Mode.entries.forEach { mode ->
+            val key = mode.key
+            val steps = ModeLadders.ladder(mode, 0).steps
+            val intervals = steps.zipWithNext { above, below -> (above.moriaFromNi - below.moriaFromNi).value }
+            val tonic = baseIndices(mode, ModeLadders.ladder(mode, 0))
             val distances = moriaFromNearestBaseBelow(intervals, tonic)
 
-            assertEquals("$key: one distance per φθόγγος", phthongi.size, distances.size)
+            assertEquals("$key: one distance per φθόγγος", steps.size, distances.size)
             assertTrue("$key: the base must be marked", tonic.isNotEmpty())
             tonic.forEach { assertEquals("$key: a base is 0 from itself", 0, distances[it]) }
 
@@ -77,11 +103,10 @@ class ScaleDiagramAccessibilityTest {
             distances.filterNotNull().forEach { moria ->
                 assertTrue("$key: $moria μόρια is outside one octave", moria in 0..72)
             }
-            // Only φθόγγοι below the lowest base may be unknown.
-            val lowestBase = tonic.max()
-            distances.forEachIndexed { index, value ->
-                if (index <= lowestBase) assertTrue("$key index $index", value != null)
-                else assertNull("$key index $index is below every base", value)
+            // Every φθόγγος has one, and the same one in every octave.
+            steps.indices.groupBy { steps[it].phthong.name }.forEach { (name, rungs) ->
+                assertEquals("$key $name", 1, rungs.map { distances[it] }.toSet().size)
+                assertTrue("$key $name", rungs.all { distances[it] != null })
             }
         }
     }

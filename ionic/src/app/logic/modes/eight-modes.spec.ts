@@ -1,21 +1,23 @@
 import el from '../../i18n/strings/el.json';
 import en from '../../i18n/strings/en.json';
+import { MODES } from '../music/mode';
 
 import {
   EIGHT_MODES,
   MIN_SEGMENT_PX,
   MODE_THEORY,
   PILL_HEIGHT_PX,
+  baseIndices,
   boundaries,
   eightModeScale,
   eightModesIndexOf,
   genusAccent,
   indexForY,
   moriaFromNearestBaseBelow,
+  rungsOf,
   segmentHeights,
-  tonicIndices,
 } from './eight-modes';
-import { modeLadder } from './scales';
+import { LADDER_OCTAVES, modeLadder, scaleOf } from './scales';
 
 const strings = [el, en] as unknown as Record<string, string>[];
 
@@ -99,18 +101,49 @@ describe('the ladder geometry (native ModeScaleDiagram)', () => {
     expect(indexForY(115, centres, 114)).toBe(-1);
   });
 
-  it('marks the base in every octave of the three', () => {
-    const scale = eightModeScale(EIGHT_MODES[0]);
-    const ladder = modeLadder(scale, 0);
-    expect(ladder.labels).toHaveLength(22);
-    expect([...tonicIndices(ladder, scale)]).toEqual([0, 7, 14, 21]);
-    expect(ladder.steps[0].phthong.name).toBe('PA');
-    expect(ladder.steps[21].phthong.name).toBe('PA');
+  it('marks the φθόγγος of the ison in every octave of the three, as the native ladder', () => {
+    // Top → bottom. The ladder starts and ends on the φθόγγος its scale is built from ([rungsOf] its base), so a base
+    // that is another one has a rung less.
+    const marked = MODES.map((mode) => {
+      const ladder = modeLadder(mode, 0);
+      expect(ladder.labels).toHaveLength(22);
+      expect([...rungsOf(ladder, scaleOf(mode).base)]).toEqual([0, 7, 14, 21]);
+      return [mode.key, [...baseIndices(mode, ladder)].map((index) => ladder.labels[index]).join(' ')];
+    });
+    expect(Object.fromEntries(marked)).toEqual({
+      first: 'Πα΄΄ Πα΄ Πα Πα,',
+      second: 'Δι΄ Δι Δι,',
+      third: 'Γα΄ Γα Γα,',
+      fourth: 'Δι΄ Δι Δι,',
+      plagal_first: 'Κε΄ Κε Κε,',
+      plagal_second: 'Πα΄΄ Πα΄ Πα Πα,',
+      varys: 'Γα΄ Γα Γα,',
+      plagal_fourth: 'Νη΄΄ Νη΄ Νη',
+    });
   });
 
   it('measures each φθόγγος from the base below it', () => {
     const intervals = [10, 8, 12];
     expect(moriaFromNearestBaseBelow(intervals, new Set([3]))).toEqual([30, 20, 12, 0]);
-    expect(moriaFromNearestBaseBelow(intervals, new Set([0]))).toEqual([0, null, null, null]);
+    // Under every base: from the base an octave lower, since the ladder repeats; a whole octave under, nothing.
+    expect(moriaFromNearestBaseBelow(intervals, new Set([0]))).toEqual([0, 62, 54, 42]);
+    expect(moriaFromNearestBaseBelow([40, 32, 10], new Set([0]))).toEqual([0, 32, null, null]);
+    expect(moriaFromNearestBaseBelow(intervals, new Set())).toEqual([null, null, null, null]);
+  });
+
+  it('tells a screen reader the same distance for a φθόγγος in every octave', () => {
+    for (const mode of MODES) {
+      const ladder = modeLadder(mode, 0);
+      const intervals = scaleOf(mode).repeatedIntervals(LADDER_OCTAVES).reverse();
+      const distances = moriaFromNearestBaseBelow(intervals, baseIndices(mode, ladder));
+      const byName = new Map<string, Set<number | null>>();
+      ladder.steps.forEach(({ phthong }, i) =>
+        byName.set(phthong.name, (byName.get(phthong.name) ?? new Set()).add(distances[i])),
+      );
+      for (const [name, found] of byName) {
+        expect(found.size, `${mode.key} ${name}`).toBe(1);
+        expect([...found][0], `${mode.key} ${name}`).not.toBeNull();
+      }
+    }
   });
 });
