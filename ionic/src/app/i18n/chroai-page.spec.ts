@@ -7,7 +7,6 @@ const SHEET_KEYS = [
   'chroa_theory_zygos',
   'chroa_theory_kliton',
   'chroa_theory_spathi',
-  'chroa_disagree_body',
   'chroa_resolve_body',
 ] as const;
 

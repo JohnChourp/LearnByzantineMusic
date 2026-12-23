@@ -680,12 +680,6 @@ export class EightModesPage implements OnDestroy {
     this.tones.stop();
   }
 
-  /** «Δοκίμασέ το» in the mode's theory: the χρόα on the ladder, which is then scrolled into view. */
-  tryChroa(name: ChroaName): void {
-    this.chooseChroa(name);
-    this.host.nativeElement.querySelector('[data-testid="modes-scale-card"]')?.scrollIntoView({ behavior: 'smooth' });
-  }
-
   /** A finger on the ladder: the φθόγγος under it sounds, and -1 lets it go. */
   touch(index: number): void {
     clearTimeout(this.pulseTimer);

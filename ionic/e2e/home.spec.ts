@@ -149,7 +149,9 @@ test('«Κλίμακα» has its text, a title in quotes opens its page, and bac
   await expect(page.getByTestId('home-search')).toBeVisible();
 });
 
-test('«Χρόες» is a page of the menu, found by its words, with no link to itself (1amndjnu39d)', async ({ page }) => {
+test('«Χρόες» is a page of the menu, found by its words, and links to the pentachord, not to itself (1amndjnu39d)', async ({
+  page,
+}) => {
   await openHome(page);
   await page.getByTestId('home-search').click();
   const search = page.getByTestId('pages-menu-search');
@@ -160,8 +162,8 @@ test('«Χρόες» is a page of the menu, found by its words, with no link to 
   const shown = page.locator('app-theory-topic').last();
   await expect(shown.getByTestId('theory-topic-title')).toHaveText('Χρόες: Ζυγός, Κλιτόν, Σπάθη');
   await expect(shown.getByTestId('theory-topic-breadcrumb')).toHaveText('8 Ήχοι -> Χρόες: Ζυγός, Κλιτόν, Σπάθη');
-  await expect(shown.getByTestId('theory-topic-body')).toContainText('Οι δάσκαλοι διαφωνούν.');
-  await expect(shown.getByTestId('theory-topic-body').locator('[data-topic]')).toHaveCount(0);
+  await expect(shown.getByTestId('theory-topic-body')).toContainText('Νη 12 Πα 14 Βου 12 Γα 4 Δι');
+  await expect(shown.getByTestId('theory-topic-body').locator('[data-topic]')).toHaveText(['πεντάχορδο', 'πεντάχορδο']);
 });
 
 test('a double tap on the search opens one menu', async ({ page }) => {

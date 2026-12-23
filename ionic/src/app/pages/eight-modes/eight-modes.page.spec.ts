@@ -302,16 +302,16 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
       expect(page.apichimaTones()).toEqual(plain);
     });
 
-    it('«Άκου τη διαφορά» plays Δι Γα Βου Πα without the χρόα, then with it', async () => {
+    it('«Άκου τη διαφορά» plays Δι Γα Βου Πα Νη without the χρόα, then with it', async () => {
       vi.useFakeTimers();
       try {
         const { page } = await open({ [SELECTED_MODE_KEY]: 'first' });
         page.playChroaDemo('KLITON');
         await vi.runAllTimersAsync();
         const played = tones.start.mock.calls.map(([hz]) => hz as number);
-        expect(played.length).toBe(8);
-        expect(played[0]).toBeCloseTo(played[4], 9);
-        expect(played[1]).toBeLessThan(played[5]);
+        expect(played.length).toBe(10);
+        expect(played[0]).toBeCloseTo(played[5], 9);
+        expect(played[1]).toBeLessThan(played[6]);
         expect(tones.stop).toHaveBeenCalled();
 
         // Closing the sheet cuts it.

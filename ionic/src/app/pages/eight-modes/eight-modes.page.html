@@ -342,21 +342,6 @@
       <ng-container
         *ngTemplateOutlet="section; context: { n: 8, title: 'mode_theory_section_phthores', body: t.phthores | transloco }"
       />
-      @if (current.mode.key === 'first') {
-      <div class="section" data-testid="modes-details-chroai">
-        <ng-container *ngTemplateOutlet="header; context: { n: 9, title: 'mode_theory_section_chroai' }" />
-        <app-linked-theory-text class="lbm-body-medium section__body" [text]="'mode_theory_chroai_first' | transloco" />
-        <button
-          type="button"
-          class="lbm-label-large lesson-chip ion-activatable"
-          data-testid="modes-details-chroa-try"
-          (click)="tryChroa('KLITON')"
-        >
-          <ion-ripple-effect></ion-ripple-effect>
-          {{ 'chroa_try' | transloco }}
-        </button>
-      </div>
-      }
     </section>
   </div>
   } @if (touring()) { @let stop = tourStops[tourStep()];
