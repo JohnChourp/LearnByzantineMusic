@@ -1,6 +1,6 @@
 package com.johnchourp.learnbyzantinemusic.modes
 
-import com.johnchourp.learnbyzantinemusic.R
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -9,40 +9,63 @@ import org.junit.Test
 class TheoryTopicCatalogTest {
     @Test
     fun catalogContainsRequestedTheoryTopics() {
-        assertEquals(7, TheoryTopicCatalog.topics.size)
+        // The keys are what a star is kept under: a page may change its title and its text, never its key.
+        assertEquals(
+            listOf("octave_diapason", "middle_acute_grave_diapason", "scale", "testimonies", "pentachord_trochos"),
+            TheoryTopicCatalog.topics.map { it.key },
+        )
+    }
 
-        val topicKeys = TheoryTopicCatalog.topics.map { it.key }
-        assertTrue(TheoryTopicCatalog.OCTAVE_DIAPASON in topicKeys)
-        assertTrue(TheoryTopicCatalog.MIDDLE_ACUTE_GRAVE_DIAPASON in topicKeys)
-        assertTrue(TheoryTopicCatalog.SCALE in topicKeys)
-        assertTrue(TheoryTopicCatalog.TESTIMONIES in topicKeys)
-        assertTrue(TheoryTopicCatalog.PENTACHORD_TROCHOS in topicKeys)
-        assertTrue(TheoryTopicCatalog.TROCHOS in topicKeys)
-        assertTrue(TheoryTopicCatalog.FIGURE_XVI in topicKeys)
-
+    @Test
+    fun everyTopicHasATitleAndABody() {
+        // Until 2026-12-23 four of the pages were a title and nothing else.
         TheoryTopicCatalog.topics.forEach { topic ->
-            assertNotEquals(0, topic.titleRes)
+            assertNotEquals(topic.key, 0, topic.titleRes)
+            assertNotEquals(topic.key, 0, topic.bodyRes)
         }
     }
 
     @Test
-    fun writtenTopicsHaveBodyAndFutureTopicsStayBlank() {
-        val octachordTopic = TheoryTopicCatalog.byKey(TheoryTopicCatalog.OCTAVE_DIAPASON)
-        assertEquals(R.string.theory_topic_octave_diapason_body, octachordTopic.bodyRes)
-        val pentachordTopic = TheoryTopicCatalog.byKey(TheoryTopicCatalog.PENTACHORD_TROCHOS)
-        assertEquals(R.string.theory_topic_pentachord_trochos_body, pentachordTopic.bodyRes)
-        val trochosTopic = TheoryTopicCatalog.byKey(TheoryTopicCatalog.TROCHOS)
-        assertEquals(R.string.theory_topic_trochos_body, trochosTopic.bodyRes)
-
-        val futureTopicKeys = listOf(
-            TheoryTopicCatalog.MIDDLE_ACUTE_GRAVE_DIAPASON,
-            TheoryTopicCatalog.SCALE,
-            TheoryTopicCatalog.TESTIMONIES,
-            TheoryTopicCatalog.FIGURE_XVI
-        )
-        futureTopicKeys.forEach { key ->
-            assertEquals(0, TheoryTopicCatalog.byKey(key).bodyRes)
+    fun aTitleInQuotesOpensItsPage() {
+        val quoted = listOf(TheoryTopicCatalog.SCALE, TheoryTopicCatalog.MIDDLE_ACUTE_GRAVE_DIAPASON, TheoryTopicCatalog.TESTIMONIES)
+        listOf("values" to ("«" to "»"), "values-en" to ("“" to "”")).forEach { (folder, marks) ->
+            quoted.forEach { key ->
+                val title = marks.first + text(folder, "theory_topic_${key}_title") + marks.second
+                assertEquals("$folder $title", listOf(key), TheoryTopicLinks.findTopicLinks(title).map { it.topicKey })
+            }
         }
+    }
+
+    @Test
+    fun everyPageIsLinkedFromAnotherOneInBothLanguages() {
+        val keys = TheoryTopicCatalog.topics.map { it.key }
+        listOf("values", "values-en").forEach { folder ->
+            val linked = keys.flatMap { key ->
+                TheoryTopicLinks.findTopicLinks(text(folder, "theory_topic_${key}_body"), excludedTopicKey = key).map { it.topicKey }
+            }
+            assertEquals(folder, keys.toSet(), linked.toSet())
+        }
+    }
+
+    /** The numbers of the pages, as the 1881 Committee gives them, against the diatonic scale the app plays. */
+    @Test
+    fun theDiatonicTonesOfThePagesAreTheOnesTheAppPlays() {
+        val names = listOf("Νη", "Πα", "Βου", "Γα", "Δι", "Κε", "Ζω", "Νη΄")
+        val tones = listOf(6, 5, 4, 6, 6, 5, 4).map { 2 * it } // § 5–6 and the diagram, pp. 32–33.
+        val scale = text("values", "theory_topic_scale_body").split("\\n")
+        names.zipWithNext().zip(tones).forEach { (pair, moria) ->
+            assertTrue("${pair.first}–${pair.second}: $moria", "${pair.first}–${pair.second}: $moria" in scale)
+        }
+        val fromPa = EightModeScaleDefinitions.DIATONIC.intervals
+        assertEquals(tones, fromPa.takeLast(1) + fromPa.dropLast(1))
+        val pentachord = tones.subList(1, 5)
+        assertTrue(text("values", "theory_topic_pentachord_trochos_body").contains("${pentachord.take(3).joinToString(", ")} και ${pentachord[3]} μόρια"))
+    }
+
+    private fun text(folder: String, name: String): String {
+        val file = listOf(File("src/main/res/$folder/strings.xml"), File("app/src/main/res/$folder/strings.xml")).first { it.exists() }
+        return Regex("""<string name="$name">(.*?)</string>""").find(file.readText())?.groupValues?.get(1)
+            ?: error("$folder has no $name")
     }
 
     @Test
@@ -79,8 +102,8 @@ class TheoryTopicCatalogTest {
         )
 
         assertEquals(
-            listOf(TheoryTopicCatalog.TROCHOS),
-            EightModesNavigation.pathForMenuTopic(TheoryTopicCatalog.TROCHOS)
+            listOf(TheoryTopicCatalog.PENTACHORD_TROCHOS),
+            EightModesNavigation.pathForMenuTopic(TheoryTopicCatalog.PENTACHORD_TROCHOS)
         )
     }
 
@@ -97,12 +120,6 @@ class TheoryTopicCatalogTest {
 
     @Test
     fun linkPatternsMatchRequestedReferencesAndSystemWords() {
-        assertTrue(hasTopicLink("(2)", TheoryTopicCatalog.TROCHOS))
-        assertTrue(hasTopicLink("(6)", TheoryTopicCatalog.MIDDLE_ACUTE_GRAVE_DIAPASON))
-        assertTrue(hasTopicLink("(4)", TheoryTopicCatalog.SCALE))
-        assertTrue(hasTopicLink("(9)", TheoryTopicCatalog.TESTIMONIES))
-        assertTrue(hasTopicLink("(44)", TheoryTopicCatalog.PENTACHORD_TROCHOS))
-        assertTrue(hasTopicLink("Σχήμα XVI", TheoryTopicCatalog.FIGURE_XVI))
         assertTrue(hasTopicLink("Οκτάχορδον ή διαπασών", TheoryTopicCatalog.OCTAVE_DIAPASON))
         assertTrue(hasTopicLink("πεντάχορδον ή τον τροχόν", TheoryTopicCatalog.PENTACHORD_TROCHOS))
     }
@@ -110,26 +127,20 @@ class TheoryTopicCatalogTest {
     @Test
     fun currentTopicLinksDoNotPointBackToTheSamePage() {
         val topicKeys = TheoryTopicLinks.findTopicLinks(
-            textValue = "οκτάχορδον σύστημα ή διαπασών (6), κλίμακος (4), εννέα (9)",
+            textValue = "Η διαπασών και το πεντάχορδο ή τροχός. Δες «Κλίμακα» και «Υπάτη, Μέση, Νήτη».",
             excludedTopicKey = TheoryTopicCatalog.OCTAVE_DIAPASON
         ).map { it.topicKey }
 
-        assertTrue(TheoryTopicCatalog.OCTAVE_DIAPASON !in topicKeys)
-        assertTrue(TheoryTopicCatalog.MIDDLE_ACUTE_GRAVE_DIAPASON in topicKeys)
-        assertTrue(TheoryTopicCatalog.SCALE in topicKeys)
-        assertTrue(TheoryTopicCatalog.TESTIMONIES in topicKeys)
+        assertEquals(
+            setOf(TheoryTopicCatalog.PENTACHORD_TROCHOS, TheoryTopicCatalog.SCALE, TheoryTopicCatalog.MIDDLE_ACUTE_GRAVE_DIAPASON),
+            topicKeys.toSet(),
+        )
     }
 
     @Test
-    fun pentachordTopicKeepsTrochosFootnoteAndFigureLinkButAvoidsSelfLinks() {
-        val topicKeys = TheoryTopicLinks.findTopicLinks(
-            textValue = "πεντάχορδον σύστημα ή τροχός (2). Σχήμα XVI.",
-            excludedTopicKey = TheoryTopicCatalog.PENTACHORD_TROCHOS
-        ).map { it.topicKey }
-
-        assertTrue(TheoryTopicCatalog.PENTACHORD_TROCHOS !in topicKeys)
-        assertTrue(TheoryTopicCatalog.TROCHOS in topicKeys)
-        assertTrue(TheoryTopicCatalog.FIGURE_XVI in topicKeys)
+    fun aNumberInBracketsOpensNothing() {
+        // Until 2026-12-23 such numbers in the texts were links.
+        assertEquals(emptyList<String>(), TheoryTopicLinks.findTopicLinks("(2) (4) (6) (9) (44) Σχήμα XVI").map { it.topicKey })
     }
 
     private fun hasTopicLink(textValue: String, topicKey: String): Boolean =

@@ -1,7 +1,7 @@
 import { type TheoryTopicKey } from './theory-topics';
 
 /**
- * The words and figure numbers inside a theory text that open another page, ported from the native
+ * The words and the titles in quotes inside a theory text that open another page, ported from the native
  * `TheoryTopicLinks.findTopicLinks` (ClickUp 1amndjntq97).
  *
  * The native patterns are Java regexes with Unicode case-insensitivity. Two things differ in JavaScript
@@ -19,17 +19,16 @@ const I = '[iİı]';
 
 const pattern = (source: string, topicKey: TheoryTopicKey) => ({ regex: new RegExp(source, 'giu'), topicKey });
 
+/** A page's title in quotes, exactly as the strings have it: the native test holds the two together. */
+const titleInQuotes = (source: string, topicKey: TheoryTopicKey) => ({ regex: new RegExp(source, 'gu'), topicKey });
+
 type LinkPattern = { readonly regex: RegExp; readonly topicKey: TheoryTopicKey };
 
 /** In the native order: an earlier pattern's match wins over a later one that overlaps it. */
 export const LINK_PATTERNS: readonly LinkPattern[] = [
-  pattern('\\(2\\)', 'trochos'),
-  pattern('\\(6\\)', 'middle_acute_grave_diapason'),
-  pattern('\\(4\\)', 'scale'),
-  pattern('\\(9\\)', 'testimonies'),
-  pattern('\\(44\\)', 'pentachord_trochos'),
-  pattern(`Σχήμα${S}+XV${I}`, 'figure_xvi'),
-  pattern(`F${I}gure${S}+XV${I}`, 'figure_xvi'),
+  titleInQuotes('«Κλίμακα»|“Scale”', 'scale'),
+  titleInQuotes('«Υπάτη, Μέση, Νήτη»|“Ypati, Mesi, Niti”', 'middle_acute_grave_diapason'),
+  titleInQuotes('«Μαρτυρίες των φθόγγων»|“Testimonies of the phthongs”', 'testimonies'),
   pattern(`οκτάχορδ\\p{L}*(?:${S}+ή${S}+διαπασών)?|διαπασών`, 'octave_diapason'),
   pattern(`octave(?:${S}+or${S}+d${I}apason)?|d${I}apason`, 'octave_diapason'),
   pattern(`πεντάχορδ\\p{L}*(?:${S}+ή${S}+(?:τον${S}+)?τροχ\\p{L}*)?`, 'pentachord_trochos'),

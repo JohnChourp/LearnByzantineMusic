@@ -4,14 +4,7 @@
  * are string resources: they come with i18n (04). What lives here is the keys, the paths and the order.
  */
 export type TheoryTopicKey =
-  | 'octave_diapason'
-  | 'middle_acute_grave_diapason'
-  | 'scale'
-  | 'testimonies'
-  | 'pentachord_trochos'
-  | 'trochos'
-  | 'figure_xvi'
-  | 'chroai';
+  'octave_diapason' | 'middle_acute_grave_diapason' | 'scale' | 'testimonies' | 'pentachord_trochos' | 'chroai';
 
 export interface TheoryTopic {
   readonly key: TheoryTopicKey;
@@ -22,12 +15,10 @@ export interface TheoryTopic {
 /** In menu order. The key is what a star stores, never the title, which changes with wording and language. */
 export const THEORY_TOPICS: readonly TheoryTopic[] = [
   { key: 'octave_diapason', hasBody: true },
-  { key: 'middle_acute_grave_diapason', hasBody: false },
-  { key: 'scale', hasBody: false },
-  { key: 'testimonies', hasBody: false },
+  { key: 'middle_acute_grave_diapason', hasBody: true },
+  { key: 'scale', hasBody: true },
+  { key: 'testimonies', hasBody: true },
   { key: 'pentachord_trochos', hasBody: true },
-  { key: 'trochos', hasBody: true },
-  { key: 'figure_xvi', hasBody: false },
   { key: 'chroai', hasBody: true },
 ];
 

@@ -5,13 +5,13 @@ import { findTopicLinks } from './theory-topic-links';
 
 describe('theoryTextPieces', () => {
   it('cuts a text into its links and plain text, marking the search inside both', () => {
-    const text = 'Ο τροχός (2) και το διαπασών.';
-    const pieces = theoryTextPieces(text, findTopicLinks(text), theoryMatchRanges(text, 'τροχος (2'));
+    const text = 'Ο τροχός, «Κλίμακα» και η διαπασών.';
+    const pieces = theoryTextPieces(text, findTopicLinks(text), theoryMatchRanges(text, 'τροχος, «κλιμ'));
 
     expect(pieces.map((p) => [p.topicKey, p.runs.map((r) => (r.marked ? `[${r.text}]` : r.text)).join('')])).toEqual([
-      [null, 'Ο [τροχός ]'],
-      ['trochos', '[(2])'],
-      [null, ' και το '],
+      [null, 'Ο [τροχός, ]'],
+      ['scale', '[«Κλίμ]ακα»'],
+      [null, ' και η '],
       ['octave_diapason', 'διαπασών'],
       [null, '.'],
     ]);

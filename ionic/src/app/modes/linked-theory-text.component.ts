@@ -7,7 +7,7 @@ import { pathForLinkedTopic } from '../logic/modes/theory-topics';
 import { TheoryNavigation } from './theory-navigation';
 
 /**
- * Teaching text with its links to the theory pages («πεντάχορδο», «(2)», «διαπασών»), ported from the native
+ * Teaching text with its links to the theory pages («πεντάχορδο ή τροχός», «διαπασών»), ported from the native
  * `LinkedTheoryText`, which renders through `TheoryTopicLinks.setLinkedText` (ClickUp 1amndjntq9b). [text] is already
  * translated; a link opens its page with no trail before it, as from the «8 Ήχοι» page.
  */

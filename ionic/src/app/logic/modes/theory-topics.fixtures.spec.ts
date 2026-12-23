@@ -118,7 +118,7 @@ describe('the Ionic-only «Χρόες» page', () => {
   });
 
   it('opens one level deeper from a link, as every page', () => {
-    expect(pathForLinkedTopic(['trochos'], 'chroai')).toEqual(['trochos', 'chroai']);
+    expect(pathForLinkedTopic(['scale'], 'chroai')).toEqual(['scale', 'chroai']);
     expect(resolveTopicPath(['chroai'], 'chroai')).toEqual(['chroai']);
   });
 });

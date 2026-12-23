@@ -1290,7 +1290,7 @@ private fun TheoryRow(label: String, value: String) {
 
 /**
  * Renders teaching copy through the legacy [TheoryTopicLinks] so the tappable theory cross-links
- * (e.g. «πεντάχορδο», «(2)», «διαπασών») keep working exactly as before, inside Compose.
+ * (e.g. «πεντάχορδο ή τροχός», «διαπασών») keep working exactly as before, inside Compose.
  */
 @Composable
 private fun LinkedTheoryText(text: String, textSizeSp: Float, modifier: Modifier = Modifier) {

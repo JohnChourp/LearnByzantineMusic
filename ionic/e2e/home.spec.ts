@@ -88,51 +88,61 @@ test('the theory search finds a page, opens it lit, stars it and follows its lin
     document.documentElement.style.removeProperty('--ion-safe-area-top');
     document.documentElement.style.removeProperty('--ion-safe-area-bottom');
   });
-  await expect(page.locator('.pages-menu__row')).toHaveCount(9);
+  await expect(page.locator('.pages-menu__row')).toHaveCount(7);
 
   await search.fill('ζζζ');
   await expect(page.getByTestId('pages-menu-empty')).toHaveText('Δεν βρέθηκε σελίδα');
   // Without its accents, as the native search.
-  await search.fill('σχημα τροχου');
-  await expect(page.locator('.pages-menu__row')).toHaveText(['Τροχός']);
-  await page.getByTestId('pages-menu-row-trochos').click();
+  await search.fill('ενα ομοιο πενταχορδο');
+  await expect(page.locator('.pages-menu__row')).toHaveText(['Πεντάχορδο ή τροχός']);
+  await page.getByTestId('pages-menu-row-pentachord_trochos').click();
 
   // The page on top: during a transition the one under it is still there.
   const shown = page.locator('app-theory-topic').last();
-  await expect(shown.getByTestId('theory-topic-title')).toHaveText('Τροχός');
-  await expect(shown.getByTestId('theory-topic-breadcrumb')).toHaveText('8 Ήχοι -> Τροχός');
-  await expect(shown.getByTestId('theory-topic-body').locator('mark')).toHaveText(['σχήμα τροχού']);
+  await expect(shown.getByTestId('theory-topic-title')).toHaveText('Πεντάχορδο ή τροχός');
+  await expect(shown.getByTestId('theory-topic-breadcrumb')).toHaveText('8 Ήχοι -> Πεντάχορδο ή τροχός');
+  await expect(shown.getByTestId('theory-topic-body').locator('mark')).toHaveText(['ένα όμοιο πεντάχορδο']);
 
   const star = shown.getByTestId('theory-topic-favorite');
   await expect(star).toHaveText('☆');
   await star.click();
   await expect(star).toHaveText('★');
   await expect(star).toHaveAttribute('aria-label', 'Αφαίρεση από τα αγαπημένα');
-  expect(await page.evaluate((key) => localStorage.getItem(key), `${PREFIX}favorite_topic_ids`)).toBe('["trochos"]');
+  expect(await page.evaluate((key) => localStorage.getItem(key), `${PREFIX}favorite_topic_ids`)).toBe(
+    '["pentachord_trochos"]',
+  );
 
   // Starred first, after the «8 Ήχοι» row, and ticked as the page it was opened on.
   await shown.getByTestId('theory-topic-menu').click();
-  await expect(page.locator('.pages-menu__row').nth(1)).toHaveText('✓ Τροχός');
+  await expect(page.locator('.pages-menu__row').nth(1)).toHaveText('✓ Πεντάχορδο ή τροχός');
   // Its own row closes the menu and stays.
   await page.locator('.pages-menu__row').nth(1).click();
   await expect(page.locator('ion-modal')).toHaveCount(0);
-  await expect(shown.getByTestId('theory-topic-title')).toHaveText('Τροχός');
+  await expect(shown.getByTestId('theory-topic-title')).toHaveText('Πεντάχορδο ή τροχός');
 
   // A link goes one level deeper; back returns.
-  await shown.getByTestId('theory-topic-body').locator('[data-topic=pentachord_trochos]').click();
-  await expect(shown.getByTestId('theory-topic-title')).toHaveText('Το πεντάχορδον σύστημα ή τροχός');
+  await shown.getByTestId('theory-topic-body').locator('[data-topic=octave_diapason]').first().click();
+  await expect(shown.getByTestId('theory-topic-title')).toHaveText('Σύστημα διαπασών');
   await expect(shown.getByTestId('theory-topic-breadcrumb')).toHaveText(
-    '8 Ήχοι -> Τροχός -> Το πεντάχορδον σύστημα ή τροχός',
+    '8 Ήχοι -> Πεντάχορδο ή τροχός -> Σύστημα διαπασών',
   );
   await shown.getByTestId('theory-topic-back').click();
-  await expect(shown.getByTestId('theory-topic-title')).toHaveText('Τροχός');
+  await expect(shown.getByTestId('theory-topic-title')).toHaveText('Πεντάχορδο ή τροχός');
 });
 
-test('a hub page has no body card, and back from a first page goes home', async ({ page }) => {
+test('«Κλίμακα» has its text, a title in quotes opens its page, and back from a first page goes home', async ({
+  page,
+}) => {
   await openHome(page);
   await page.goto('/theory/scale');
-  await expect(page.getByTestId('theory-topic-title')).toHaveText('Κλίμαξ');
-  await expect(page.getByTestId('theory-topic-body')).toHaveCount(0);
+  await expect(page.getByTestId('theory-topic-title')).toHaveText('Κλίμακα');
+  // Until 2026-12-23 this page was a title and nothing else (1amndjnwyb3, 51).
+  const body = page.getByTestId('theory-topic-body');
+  await expect(body).toContainText(/Μείζων: 12 μόρια\s+Ελάσσων: 10 μόρια\s+Ελάχιστος: 8 μόρια/);
+  await body.locator('[data-topic=middle_acute_grave_diapason]').click();
+  await expect(page.getByTestId('theory-topic-title')).toHaveText('Υπάτη, Μέση, Νήτη');
+  await page.getByTestId('theory-topic-back').click();
+  await expect(page.getByTestId('theory-topic-title')).toHaveText('Κλίμακα');
   await page.getByTestId('theory-topic-back').click();
   await expect(page.getByTestId('home-search')).toBeVisible();
 });

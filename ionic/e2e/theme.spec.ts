@@ -257,7 +257,7 @@ for (const [mode, palette, framework, xml] of [
     };
     await page.getByTestId('home-search').click();
     await menuOn();
-    await page.getByTestId('pages-menu-row-trochos').click();
+    await page.getByTestId('pages-menu-row-pentachord_trochos').click();
 
     // The page on top: during a transition the one under it is still there.
     const shown = page.locator('app-theory-topic').last();
@@ -266,17 +266,17 @@ for (const [mode, palette, framework, xml] of [
       await expect(shown.getByTestId('theory-topic-title')).toHaveCSS('color', rgbOf(xml.textPrimary));
       await expect.poll(() => painted(shown.locator('ion-content'))).toBe(rgbOf(xml.pageBg));
     };
-    await pageOn('Τροχός');
+    await pageOn('Πεντάχορδο ή τροχός');
     // A link one level deeper and back: both pages, the one shown again too.
-    await shown.getByTestId('theory-topic-body').locator('[data-topic=pentachord_trochos]').click();
-    await pageOn('Το πεντάχορδον σύστημα ή τροχός');
+    await shown.getByTestId('theory-topic-body').locator('[data-topic=octave_diapason]').first().click();
+    await pageOn('Σύστημα διαπασών');
     await shown.getByTestId('theory-topic-back').click();
-    await pageOn('Τροχός');
+    await pageOn('Πεντάχορδο ή τροχός');
     // The menu opened from the theory page.
     await shown.getByTestId('theory-topic-menu').click();
     await menuOn();
     // Its own page's row closes it and stays.
-    await page.getByTestId('pages-menu-row-trochos').click();
+    await page.getByTestId('pages-menu-row-pentachord_trochos').click();
     await expect(page.locator('ion-modal')).toHaveCount(0);
     // The rest of the app stays on the theme's own palette: the window's ground (under the navigation bar) and the home.
     await expect(page.locator('html')).toHaveCSS('background-color', rgbOf(palette.pageBg));

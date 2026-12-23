@@ -106,7 +106,7 @@ internal object SearchFixtures {
 
     fun navigation(): Map<String, Any> {
         val keys = TheoryTopicCatalog.topics.map { it.key }
-        val alphabet = listOf(keys[0], keys[5], keys[2], "unknown", EightModesNavigation.HOME_ENTRY_KEY)
+        val alphabet = listOf(keys[0], keys[4], keys[2], "unknown", EightModesNavigation.HOME_ENTRY_KEY)
         val paths = listOf(emptyList<String>()) + alphabet.map { listOf(it) } +
             alphabet.flatMap { a -> alphabet.map { b -> listOf(a, b) } }
         val targets = keys + listOf("unknown", EightModesNavigation.HOME_ENTRY_KEY)
@@ -145,7 +145,7 @@ internal object SearchFixtures {
      */
     fun menuEntries(): Map<String, Any> {
         val keys = TheoryTopicCatalog.topics.map { it.key }
-        val starSets = listOf(emptySet(), setOf(keys[5]), setOf(keys[6], keys[0]), keys.toSet())
+        val starSets = listOf(emptySet(), setOf(keys[4]), setOf(keys[3], keys[0]), keys.toSet())
         val homeParts = listOf(
             R.string.eight_modes_navigation_home_title,
             R.string.eight_modes_page_title,

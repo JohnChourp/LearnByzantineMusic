@@ -116,8 +116,8 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/modes/Theo
 | ID | State | How to reach it | Native evidence | Ionic | Device |
 |---|---|---|---|---|---|
 | A-TOPIC-01 | Page with body card (cross-links shown) | Menu → "Octave/diapason" | `modes/TheoryTopicActivity.kt:130` | yes `theory-topic.page.html:38` | any |
-| A-TOPIC-02 | Hub page, body card hidden | Menu → "Scale" | `modes/TheoryTopicActivity.kt:126` | yes `theory-topic.page.ts:71` | any |
-| A-TOPIC-03 | Search term highlighted in title and body | Search "τροχ" → "Trochos" | `modes/TheoryTopicActivity.kt:90` | yes `theory-topic.page.html:56` | any |
+| A-TOPIC-02 | Hub page, body card hidden | No page is one since 2026-12-23: all have a text | `modes/TheoryTopicActivity.kt:126` | yes `theory-topic.page.ts:71` | any |
+| A-TOPIC-03 | Search term highlighted in title and body | Search "τροχ" → "Pentachord or trochos" | `modes/TheoryTopicActivity.kt:90` | yes `theory-topic.page.html:56` | any |
 | A-TOPIC-04 | Breadcrumb grows when following a cross-link | Octave page → tap a linked term | `modes/TheoryTopicActivity.kt:123`, `modes/TheoryTopicLinks.kt:141` | yes `theory-topic.page.html:42` | any |
 | A-TOPIC-05 | Star off (☆) | Open an unstarred page | `modes/TheoryTopicActivity.kt:112` | yes `theory-topic.page.html:25` | any |
 | A-TOPIC-06 | Star on (★) after tap | Tap the star | `modes/TheoryTopicActivity.kt:71` | yes `theory-topic.page.html:23` | any |
