@@ -583,13 +583,10 @@
     <string name="mode_theory_sign_plagal_second_desc">Di testimony for the Plagal of the Second</string>
     <string name="mode_theory_sign_varys_desc">Zo testimony for Varys</string>
     <string name="mode_theory_sign_plagal_fourth_desc">Ni testimony for the Plagal of the Fourth</string>
-    <string name="mode_theory_system_octave_pentachord">Octave and pentachord</string>
-    <string name="mode_theory_system_octave_diapason">Octave or diapason</string>
-    <string name="mode_theory_system_pentachord">Pentachord</string>
-    <string name="mode_theory_system_octave">Octave</string>
-    <string name="mode_theory_system_tetrachord">Tetrachord</string>
-    <string name="mode_theory_system_tetrachord_triphonia">Tetrachord or triphonia</string>
-    <string name="mode_theory_system_pentachord_trochos">Pentachord or trochos</string>
+    <string name="mode_theory_system_diapason">Diapason</string>
+    <string name="mode_theory_system_first">Diapason; in many melodies pentachord or trochos, with Ke as Pa</string>
+    <string name="mode_theory_system_fourth">Diapason; in some melodies, mostly sticheraric and papadic, pentachord or trochos, with the high Pa as Di</string>
+    <string name="mode_theory_system_plagal_first_eirmologic">Pentachord or trochos, with Ke as Pa</string>
     <string name="mode_theory_scale_diatonic">Diatonic</string>
     <string name="mode_theory_scale_enharmonic">Enharmonic</string>
     <string name="mode_theory_scale_hard_first">1. Hard (6, 20, 4)</string>

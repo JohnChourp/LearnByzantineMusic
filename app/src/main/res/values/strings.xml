@@ -582,13 +582,10 @@
     <string name="mode_theory_sign_plagal_second_desc">Μαρτυρία Δι για τον πλάγιο του Β΄</string>
     <string name="mode_theory_sign_varys_desc">Μαρτυρία Ζω για τον Βαρύ</string>
     <string name="mode_theory_sign_plagal_fourth_desc">Μαρτυρία Νη για τον πλάγιο του Δ΄</string>
-    <string name="mode_theory_system_octave_pentachord">Οκτάχορδο και πεντάχορδο</string>
-    <string name="mode_theory_system_octave_diapason">Οκτάχορδο ή διαπασών</string>
-    <string name="mode_theory_system_pentachord">Πεντάχορδο</string>
-    <string name="mode_theory_system_octave">Οκτάχορδο</string>
-    <string name="mode_theory_system_tetrachord">Τετράχορδο</string>
-    <string name="mode_theory_system_tetrachord_triphonia">Τετράχορδο ή κατά τριφωνία</string>
-    <string name="mode_theory_system_pentachord_trochos">Πεντάχορδο ή τροχός</string>
+    <string name="mode_theory_system_diapason">Διαπασών</string>
+    <string name="mode_theory_system_first">Διαπασών· σε πολλά μέλη πεντάχορδο ή τροχός, με τον Κε ως Πα</string>
+    <string name="mode_theory_system_fourth">Διαπασών· σε μερικά μέλη, κυρίως στιχηραρικά και παπαδικά, πεντάχορδο ή τροχός, με τον υψηλό Πα ως Δι</string>
+    <string name="mode_theory_system_plagal_first_eirmologic">Πεντάχορδο ή τροχός, με τον Κε ως Πα</string>
     <string name="mode_theory_scale_diatonic">Διατονική</string>
     <string name="mode_theory_scale_enharmonic">Εναρμόνια</string>
     <string name="mode_theory_scale_hard_first">1. Σκληρή (6, 20, 4)</string>

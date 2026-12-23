@@ -1,6 +1,7 @@
 package com.johnchourp.learnbyzantinemusic.modes
 
 import com.johnchourp.learnbyzantinemusic.R
+import com.johnchourp.learnbyzantinemusic.modes.ui.EIGHT_MODES
 import com.johnchourp.learnbyzantinemusic.music.Mode
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -121,15 +122,52 @@ class ModeTheoryCatalogTest {
 
     @Test
     fun theEnglishNamesTheSamePhthongiInTheSameOrder() {
-        val greek = Regex("Νη|Πα|Βου|Γα|Δι|Κε|Ζω")
+        val greek = Regex("(?<!\\p{L})(?:Νη|Πα|Βου|Γα|Δι|Κε|Ζω)(?!\\p{L})")
         val english = Regex("\\b(Ni|Pa|Vou|Ga|Di|Ke|Zo)\\b")
         val order = listOf("Νη" to "Ni", "Πα" to "Pa", "Βου" to "Vou", "Γα" to "Ga", "Δι" to "Di", "Κε" to "Ke", "Ζω" to "Zo").toMap()
         ModeTheoryCatalog.modes.flatMap { it.styleRows }
-            .flatMap { listOf(it.dominantsRes, it.cadencesRes, it.finalCadencesRes) }.distinct().forEach { id ->
+            .flatMap { listOf(it.systemRes, it.dominantsRes, it.cadencesRes, it.finalCadencesRes) }.distinct().forEach { id ->
                 val inGreek = greek.findAll(text("values", id)).map { order.getValue(it.value) }.toList()
                 val inEnglish = english.findAll(text("values-en", id)).map { it.value }.toList()
                 assertEquals(nameOf(id), inGreek, inEnglish)
             }
+    }
+
+    /** The heirmologic, the sticheraric and the papadic. */
+    private val systemsOfTheBook = Mode.entries.associateWith { mode ->
+        when (mode) {
+            // § 55, p. 49.
+            Mode.FIRST -> List(3) { "Διαπασών· σε πολλά μέλη πεντάχορδο ή τροχός, με τον Κε ως Πα" }
+            // § 80 and its note, p. 54.
+            Mode.FOURTH -> List(3) {
+                "Διαπασών· σε μερικά μέλη, κυρίως στιχηραρικά και παπαδικά, πεντάχορδο ή τροχός, " +
+                    "με τον υψηλό Πα ως Δι"
+            }
+            // § 91, p. 56, with § 55.
+            Mode.PLAGAL_FIRST -> listOf("Πεντάχορδο ή τροχός, με τον Κε ως Πα", "Διαπασών", "Διαπασών")
+            // § 48–49, pp. 47–48.
+            else -> List(3) { "Διαπασών" }
+        }
+    }
+
+    @Test
+    fun theSystemsAreTheCommittees() {
+        systemsOfTheBook.forEach { (mode, inTheBook) ->
+            assertEquals(mode.key, inTheBook, ModeTheoryCatalog.byKey(mode.key).styleRows.map { text("values", it.systemRes) })
+        }
+    }
+
+    @Test
+    fun everyScaleOfTheAppIsTheBooksDiapason() {
+        // § 48–49, pp. 47–48: two similar tetrachords, 15 τμήματα each (§ 43, p. 46), with a major tone of 6 between them.
+        EIGHT_MODES.forEach { row ->
+            val twoOctaves = row.scale.repeatedIntervals(2)
+            val starts = (0 until 7).filter { start ->
+                val steps = twoOctaves.subList(start, start + 7)
+                steps.take(3) == steps.takeLast(3) && steps.take(3).sum() == 2 * 15 && steps[3] == 2 * 6
+            }
+            assertTrue("${row.mode.key} ${row.scale.intervals}", starts.isNotEmpty())
+        }
     }
 
     /**
