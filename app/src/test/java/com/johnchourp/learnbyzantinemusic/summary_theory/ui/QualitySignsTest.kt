@@ -11,8 +11,8 @@ class QualitySignsTest {
         val signs = QualitySigns.all.map { it.neume }
         // § 28, p. 41.
         assertEquals(
-            setOf(Neume.VAREIA, Neume.ANTIKENOMA, Neume.OMALON, Neume.PSIFISTON, Neume.SYNDESMOS, Neume.ENDOFONON),
-            signs.take(6).toSet(),
+            listOf(Neume.VAREIA, Neume.PSIFISTON, Neume.OMALON, Neume.ANTIKENOMA, Neume.SYNDESMOS, Neume.ENDOFONON),
+            signs.take(6),
         )
         assertEquals(listOf(Neume.SYNECHES_ELAFRON, Neume.YFEN), signs.drop(6))
     }

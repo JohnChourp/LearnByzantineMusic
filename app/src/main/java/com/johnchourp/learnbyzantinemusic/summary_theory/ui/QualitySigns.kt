@@ -161,6 +161,7 @@ object QualitySigns {
                 ),
             ),
         ),
+
         // 2 — Ψηφιστόν (§ 32, p. 42): strong on its note, then falling off over the next two or three.
         QualitySign(
             neume = Neume.PSIFISTON,
@@ -179,6 +180,7 @@ object QualitySigns {
                 ),
             ),
         ),
+
         // 3 — Ομαλόν: smooth wave of the voice up to the high note.
         QualitySign(
             neume = Neume.OMALON,
@@ -208,6 +210,7 @@ object QualitySigns {
                 ),
             ),
         ),
+
         // 4 — Αντικένωμα (§ 30, p. 42): a livelier ολίγον; with an απλή, a descent joined to it.
         QualitySign(
             neume = Neume.ANTIKENOMA,
@@ -227,6 +230,7 @@ object QualitySigns {
                 ),
             ),
         ),
+
         // 5 — Σύνδεσμος: joins notes into one continuous, single-syllable phrase.
         QualitySign(
             neume = Neume.SYNDESMOS,
@@ -246,6 +250,7 @@ object QualitySigns {
                 ),
             ),
         ),
+
         // 6 — Ενδόφωνο: sung with a closed mouth — weakly, through the nose.
         QualitySign(
             neume = Neume.ENDOFONON,
@@ -260,6 +265,7 @@ object QualitySigns {
                 ),
             ),
         ),
+
         // 7 — Συνεχές ελαφρόν: απόστροφος + ελαφρόν almost glued; apostrophe acts, then a one-note
         // descent. With a do/don't static example below.
         QualitySign(
@@ -284,6 +290,7 @@ object QualitySigns {
             counterTextRes = R.string.continuous_slight_definition_2,
             counterCdRes = R.string.cd_continuous_slight_example,
         ),
+
         // 8 — Υφέν: a single timed note expands into repeated isons bridged by the υφέν.
         QualitySign(
             neume = Neume.YFEN,
