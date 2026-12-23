@@ -469,7 +469,6 @@
     <string name="mode_apichima_varys">Αανές</string>
     <string name="mode_apichima_plagal_fourth">Νεάγιε</string>
     <string name="mode_apichima_alternative_fourth">Λέγετος</string>
-    <string name="mode_apichima_alternative_plagal_second">Λέγετος</string>
     <string name="mode_apichima_phthongs_first">Πα → Βου → Πα</string>
     <string name="mode_apichima_syllables_first">Α(Πα) - να(Βου) - νές(Πα)</string>
     <string name="mode_apichima_phthongs_second">Δι → Κε → Δι</string>
@@ -478,14 +477,12 @@
     <string name="mode_apichima_syllables_third">Νά(Γα) - να(Δι) - να(Γα)</string>
     <string name="mode_apichima_phthongs_fourth">Δι → Κε → Δι</string>
     <string name="mode_apichima_syllables_fourth">Ά(Δι) - γι(Κε) - α(Δι)</string>
-    <string name="mode_apichima_alternative_phthongs_fourth">Νη → Πα → Νη</string>
-    <string name="mode_apichima_alternative_syllables_fourth">Λέ(Νη) - γε(Πα) - τος(Νη)</string>
+    <string name="mode_apichima_alternative_phthongs_fourth">Βου → Γα → Βου</string>
+    <string name="mode_apichima_alternative_syllables_fourth">Λέ(Βου) - γε(Γα) - τος(Βου)</string>
     <string name="mode_apichima_phthongs_plagal_first">Κε → Ζω → Κε → Κε</string>
     <string name="mode_apichima_syllables_plagal_first">Α(Κε) - νε(Ζω) - α(Κε) - νές(Κε)</string>
     <string name="mode_apichima_phthongs_plagal_second">Πα → Βου → Πα → Πα</string>
     <string name="mode_apichima_syllables_plagal_second">Νε(Πα) - χε(Βου) - α(Πα) - νές(Πα)</string>
-    <string name="mode_apichima_alternative_phthongs_plagal_second">Πα → Βου → Πα</string>
-    <string name="mode_apichima_alternative_syllables_plagal_second">Λέ(Πα) - γε(Βου) - τος(Πα)</string>
     <string name="mode_apichima_phthongs_varys">Ζω → Νη΄ → Ζω</string>
     <string name="mode_apichima_syllables_varys">Α(Ζω) - α(Νη΄) - νές(Ζω)</string>
     <string name="mode_apichima_phthongs_plagal_fourth">Νη → Πα → Νη → Νη</string>
