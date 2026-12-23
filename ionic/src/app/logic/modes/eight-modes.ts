@@ -176,7 +176,11 @@ export function moriaFromNearestBaseBelow(
 export interface ModeTheoryStyleRow {
   readonly styleName: string;
   readonly system: string;
-  readonly dominantsCadences: string;
+  readonly dominants: string;
+  /** Where a phrase rests: the imperfect cadences (ατελείς), then the perfect ones (εντελείς). */
+  readonly cadences: string;
+  /** Where the hymn ends (τελικές). */
+  readonly finalCadences: string;
 }
 
 export interface ModeTheory {
@@ -187,15 +191,35 @@ export interface ModeTheory {
 }
 
 const NOT_SPECIFIED = 'mode_theory_not_specified';
+const NOT_STATED = 'mode_theory_not_stated_by_committee';
 
+/** The dominants, the cadences and the final cadences of a style. */
+type Notes = readonly [dominants: string, cadences: string, finalCadences: string];
+
+const notes = (key: string): Notes => [
+  `mode_theory_dominants_${key}`,
+  `mode_theory_cadences_${key}`,
+  `mode_theory_final_cadences_${key}`,
+];
+
+const styleRow = (style: string, system: string, [dominants, cadences, finalCadences]: Notes): ModeTheoryStyleRow => ({
+  styleName: `mode_theory_style_${style}`,
+  system,
+  dominants,
+  cadences,
+  finalCadences,
+});
+
+/** Without a system for the papadic style: the table the systems come from gives none. */
 function rows(
-  eirmologic: [system: string, dominants: string],
-  sticheraric: [system: string, dominants: string],
+  eirmologic: [system: string, notes: Notes],
+  sticheraric: [system: string, notes: Notes],
+  papadic: Notes,
 ): ModeTheoryStyleRow[] {
   return [
-    { styleName: 'mode_theory_style_eirmologic', system: eirmologic[0], dominantsCadences: eirmologic[1] },
-    { styleName: 'mode_theory_style_sticheraric', system: sticheraric[0], dominantsCadences: sticheraric[1] },
-    { styleName: 'mode_theory_style_papadic', system: NOT_SPECIFIED, dominantsCadences: NOT_SPECIFIED },
+    styleRow('eirmologic', ...eirmologic),
+    styleRow('sticheraric', ...sticheraric),
+    styleRow('papadic', NOT_SPECIFIED, papadic),
   ];
 }
 
@@ -209,44 +233,79 @@ function theory(key: string, styleRows: ModeTheoryStyleRow[], phthores = NOT_SPE
 }
 
 const S = 'mode_theory_system_';
-const D = 'mode_theory_dominants_';
 
-/** What the details card shows of each ήχος, by its key (the native `ModeTheoryCatalog`, its fields this page reads). */
+/** The 1881 Committee gives Β΄ perfect and final cadences for the heirmologic style alone (§ 70, p. 52). */
+const SECOND: Notes = [notes('second_sticheraric')[0], notes('second_sticheraric')[1], NOT_STATED];
+
+/**
+ * What the details card shows of each ήχος, by its key (the native `ModeTheoryCatalog`, its fields this page reads). The
+ * dominants and the cadences are what the 1881 Committee writes, with the paragraphs beside each ήχος (owner's decision,
+ * 2026-12-23, ClickUp 1amndjnwybd).
+ */
 export const MODE_THEORY: Readonly<Record<string, ModeTheory>> = {
+  // § 58, p. 50; § 62, p. 51.
   first: theory(
     'first',
-    rows([`${S}octave_pentachord`, `${D}first_eirmologic`], [`${S}octave_pentachord`, `${D}first_sticheraric`]),
+    rows(
+      [`${S}octave_pentachord`, notes('first_eirmologic')],
+      [`${S}octave_pentachord`, notes('first_sticheraric')],
+      notes('first_papadic'),
+    ),
   ),
+  // § 67 and § 70, p. 52; the first list of each is given for every style but the heirmologic.
   second: theory(
     'second',
-    rows([`${S}pentachord_trochos`, `${D}second_eirmologic`], [`${S}pentachord_trochos`, `${D}second_sticheraric`]),
+    rows([`${S}pentachord_trochos`, notes('second_eirmologic')], [`${S}pentachord_trochos`, SECOND], SECOND),
   ),
+  // § 75 and § 78, p. 53; § 75 names the heirmologic and the sticheraric only.
   third: theory(
     'third',
-    rows([`${S}tetrachord_triphonia`, `${D}third_eirmologic`], [`${S}tetrachord_triphonia`, `${D}third_sticheraric`]),
+    rows(
+      [`${S}tetrachord_triphonia`, notes('third')],
+      [`${S}tetrachord_triphonia`, notes('third')],
+      [NOT_STATED, notes('third')[1], notes('third')[2]],
+    ),
     'mode_theory_phthores_third',
   ),
+  // § 82, p. 54; § 85, p. 55.
   fourth: theory(
     'fourth',
-    rows([`${S}octave_diapason`, `${D}fourth_eirmologic`], [`${S}octave_diapason`, `${D}fourth_sticheraric`]),
+    rows(
+      [`${S}octave_diapason`, notes('fourth_eirmologic')],
+      [`${S}octave_diapason`, notes('fourth_sticheraric')],
+      notes('fourth_papadic'),
+    ),
   ),
+  // § 90, p. 56; § 93, pp. 56–57.
   plagal_first: theory(
     'plagal_first',
-    rows([`${S}pentachord`, `${D}plagal_first_eirmologic`], [`${S}octave_pentachord`, `${D}plagal_first_sticheraric`]),
+    rows(
+      [`${S}pentachord`, notes('plagal_first_eirmologic')],
+      [`${S}octave_pentachord`, notes('plagal_first_sticheraric')],
+      notes('plagal_first_sticheraric'),
+    ),
   ),
+  // § 98, p. 57; § 101, p. 58.
   plagal_second: theory(
     'plagal_second',
     rows(
-      [`${S}pentachord_trochos`, `${D}plagal_second_eirmologic`],
-      [`${S}pentachord_trochos`, `${D}plagal_second_sticheraric`],
+      [`${S}pentachord_trochos`, notes('plagal_second_eirmologic')],
+      [`${S}pentachord_trochos`, notes('plagal_second_sticheraric')],
+      notes('plagal_second_sticheraric'),
     ),
   ),
+  // § 106, p. 59; § 109, p. 60; the papadic is the diatonic Βαρύς.
   varys: theory(
     'varys',
-    rows([`${S}tetrachord_triphonia`, NOT_SPECIFIED], [`${S}tetrachord_triphonia`, `${D}varys_sticheraric`]),
+    rows(
+      [`${S}tetrachord_triphonia`, notes('varys')],
+      [`${S}tetrachord_triphonia`, notes('varys')],
+      notes('varys_papadic'),
+    ),
   ),
+  // § 113 and § 116, p. 61, the same for every style.
   plagal_fourth: theory(
     'plagal_fourth',
-    rows([`${S}octave`, `${D}plagal_fourth_eirmologic`], [`${S}tetrachord`, `${D}plagal_fourth_sticheraric`]),
+    rows([`${S}octave`, notes('plagal_fourth')], [`${S}tetrachord`, notes('plagal_fourth')], notes('plagal_fourth')),
   ),
 };

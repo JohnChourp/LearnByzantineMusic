@@ -127,34 +127,45 @@ class IsonChoicesTest {
 
     // ---- the dominants ---------------------------------------------------------------------------
 
-    /** One dominant as the theory page writes it: the φθόγγος, its octave mark, its brackets. */
-    private data class Written(val name: PhthongName, val mark: Char?, val bracketed: Boolean)
+    /** One dominant as the theory page writes it: the φθόγγος, which side of the base it is on, «σπανίως». */
+    private data class Written(val name: PhthongName, val side: Int?, val rare: Boolean)
 
-    /** Heirmologic then sticheraric, exactly as the Greek theory strings list them. */
+    /**
+     * Heirmologic then sticheraric, exactly as the Greek theory strings list them. The papadic ones are not the
+     * ison's, nor is the second pair of Α΄ («ή Κε, Νη»): see [IsonDrone.dominants].
+     */
     private fun dominantsAsWritten(mode: Mode): List<Written> {
         val theory = ModeTheoryCatalog.modes.single { it.key == mode.key }
         return theory.styleRows
-            .map { it.dominantsCadencesRes }
-            .filter { it != R.string.mode_theory_not_specified }
-            // ", " and not ",": a lower-octave mark is a comma too, and must stay on its φθόγγος.
-            .flatMap { id -> greekText(id).split(", ").map { it.trim() } }
-            .map { item ->
-                val bracketed = item.startsWith("(") && item.endsWith(")")
-                val label = item.removePrefix("(").removeSuffix(")")
+            .filter { it.styleNameRes != R.string.mode_theory_style_papadic }
+            .flatMap { row ->
+                val (usual, rare) = greekText(row.dominantsRes).substringBefore(", ή ").split("· σπανίως: ").let {
+                    it.first() to it.getOrNull(1)
+                }
+                // ", " and not ",": a lower-octave mark is a comma too, and must stay on its φθόγγος.
+                usual.split(", ").map { it to false } + rare?.split(", ").orEmpty().map { it to true }
+            }
+            .map { (item, rare) ->
+                val label = item.removePrefix("κάτω ").removePrefix("υψηλός ")
                 val phthong = Phthong.parse(label) ?: error("${mode.key}: «$item» names no φθόγγος")
-                Written(phthong.name, label.last().takeIf { it == '΄' || it == ',' }, bracketed)
+                val side = when {
+                    item.startsWith("κάτω ") || label.endsWith(",") -> -1
+                    item.startsWith("υψηλός ") || label.endsWith("΄") -> 1
+                    else -> null
+                }
+                Written(phthong.name, side, rare)
             }
     }
 
-    /** Each φθόγγος once, in the order it first appears, the bracketed ones last. */
+    /** Each φθόγγος once, in the order it first appears, the rare ones last. */
     private fun dominantsInTheText(mode: Mode): List<PhthongName> {
         val written = dominantsAsWritten(mode)
-        val plain = written.filterNot { it.bracketed }.map { it.name }.distinct()
-        return plain + written.filter { it.bracketed }.map { it.name }.distinct().filterNot { it in plain }
+        val usual = written.filterNot { it.rare }.map { it.name }.distinct()
+        return usual + written.filter { it.rare }.map { it.name }.distinct().filterNot { it in usual }
     }
 
     @Test
-    fun theDominantsAreTheTheoryPagesInItsOrderBracketedLast() {
+    fun theDominantsAreTheTheoryPagesInItsOrderRareLast() {
         Mode.entries.forEach { mode ->
             val fromText = dominantsInTheText(mode)
             assertTrue("${mode.key}: no dominants found in the text", fromText.isNotEmpty())
@@ -163,19 +174,19 @@ class IsonChoicesTest {
     }
 
     /**
-     * The owner's decision (2026-09-25), written out in full so that moving any one dominant to
-     * another octave fails here. Octave 0 is the απήχημα's middle octave, so it prints bare; ΄ is the
+     * The 1881 Committee's φθόγγοι (owner's decision, 2026-12-23, ClickUp `1amndjnwybd`) at the octaves the owner
+     * decided on 2026-09-25, written out in full so that moving any one fails here. Octave 0 is the απήχημα's middle octave, so it prints bare; ΄ is the
      * octave above it.
      */
     private val decidedDominants = mapOf(
         Mode.FIRST to "Πα Δι Γα",
-        Mode.SECOND to "Πα Δι Βου Ζω",
-        Mode.THIRD to "Πα Γα Κε",
-        Mode.FOURTH to "Βου Δι Πα Ζω",
+        Mode.SECOND to "Πα Δι Βου Νη Ζω",
+        Mode.THIRD to "Γα Κε",
+        Mode.FOURTH to "Βου Δι Πα",
         Mode.PLAGAL_FIRST to "Κε Νη΄ Πα Δι",
-        Mode.PLAGAL_SECOND to "Δι Βου Πα Ζω",
+        Mode.PLAGAL_SECOND to "Βου Δι Πα Κε",
         Mode.VARYS to "Γα Δι Ζω",
-        Mode.PLAGAL_FOURTH to "Νη Βου Δι Γα",
+        Mode.PLAGAL_FOURTH to "Νη Βου Δι",
     )
 
     @Test
@@ -198,20 +209,17 @@ class IsonChoicesTest {
     }
 
     @Test
-    fun theWrittenOctaveMarksAreRespected() {
-        // ΄ lies above the base and `,` below it. Only ΄ is written today: Πλ.Α΄'s Νη΄ and Πλ.Β΄'s
-        // «(Ζω΄)» — the Ζω just under Νη΄, never the one under the base.
-        var marked = 0
-        Mode.entries.forEach { mode ->
-            dominantsAsWritten(mode).filter { it.mark != null }.forEach { written ->
+    fun theWrittenOctavesAreRespected() {
+        // ΄ and «υψηλός» lie above the base, `,` and «κάτω» below it: Πλ.Α΄'s Νη΄, Β΄'s «κάτω Νη» and «υψηλός Ζω».
+        val marked = Mode.entries.flatMap { mode ->
+            dominantsAsWritten(mode).filter { it.side != null }.map { written ->
                 val typed = IsonDrone.dominants(mode).single { it.name == written.name }
-                val expected = if (written.mark == '΄') 1 else -1
                 val where = "${mode.key}: ${typed.label} is on the wrong side of the base"
-                assertEquals(where, expected, sideOfTheBase(mode, typed))
-                marked++
+                assertEquals(where, written.side, sideOfTheBase(mode, typed))
+                "${mode.key} ${typed.label}"
             }
         }
-        assertTrue("expected the marks of Πλ.Α΄ and Πλ.Β΄, found $marked", marked >= 2)
+        assertEquals(listOf("second Νη", "second Ζω", "plagal_first Νη΄"), marked)
     }
 
     @Test

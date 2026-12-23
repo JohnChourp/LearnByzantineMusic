@@ -181,12 +181,12 @@ export class EightModesPage implements OnDestroy {
   readonly maxShift = BASE_SHIFT_MAX_MORIA;
   readonly genusAccent = genusAccent;
   readonly modeName = eightModeName;
-  /** A style's rows: its system, then its dominants, cadences and final cadences, which the table gives as one. */
+  /** A style's rows, each with its label. */
   readonly styleFields = [
-    'mode_theory_field_system',
-    'mode_theory_field_dominant_phthongs',
-    'mode_theory_field_cadences',
-    'mode_theory_field_final_cadences',
+    { label: 'mode_theory_field_system', value: 'system' },
+    { label: 'mode_theory_field_dominant_phthongs', value: 'dominants' },
+    { label: 'mode_theory_field_cadences', value: 'cadences' },
+    { label: 'mode_theory_field_final_cadences', value: 'finalCadences' },
   ] as const;
 
   /** Null until the saved state is read: the page shows nothing it would then have to take back. */

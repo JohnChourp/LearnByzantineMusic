@@ -30,7 +30,7 @@ describe('the app texts from strings.xml', () => {
   it('has every native string and plural in both languages', () => {
     for (const [, strings] of languages) {
       const values = Object.values(strings);
-      expect(values.filter((v) => typeof v === 'string')).toHaveLength(1463);
+      expect(values.filter((v) => typeof v === 'string')).toHaveLength(1495);
       expect(values.filter((v) => typeof v !== 'string')).toHaveLength(2);
     }
     expect(Object.keys(en)).toEqual(Object.keys(el));

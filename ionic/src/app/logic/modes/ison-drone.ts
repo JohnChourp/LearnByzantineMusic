@@ -36,15 +36,19 @@ const BASES: Readonly<Record<ModeName, Phthong>> = {
   PLAGAL_FOURTH: p('NI'),
 };
 
+/**
+ * The δεσπόζοντες of the 1881 Committee at the octaves of the native `IsonDrone.dominants`, which says what is left out:
+ * the heirmologic ones, then the sticheraric ones, the rare ones last.
+ */
 const DOMINANTS: Readonly<Record<ModeName, readonly Phthong[]>> = {
   FIRST: [p('PA'), p('DI'), p('GA')],
-  SECOND: [p('PA'), p('DI'), p('VOU'), p('ZO')],
-  THIRD: [p('PA'), p('GA'), p('KE')],
-  FOURTH: [p('VOU'), p('DI'), p('PA'), p('ZO')],
+  SECOND: [p('PA'), p('DI'), p('VOU'), p('NI'), p('ZO')],
+  THIRD: [p('GA'), p('KE')],
+  FOURTH: [p('VOU'), p('DI'), p('PA')],
   PLAGAL_FIRST: [p('KE'), p('NI', 1), p('PA'), p('DI')],
-  PLAGAL_SECOND: [p('DI'), p('VOU'), p('PA'), p('ZO')],
+  PLAGAL_SECOND: [p('VOU'), p('DI'), p('PA'), p('KE')],
   VARYS: [p('GA'), p('DI'), p('ZO')],
-  PLAGAL_FOURTH: [p('NI'), p('VOU'), p('DI'), p('GA')],
+  PLAGAL_FOURTH: [p('NI'), p('VOU'), p('DI')],
 };
 
 /** The φθόγγος the ison is held on by default. */

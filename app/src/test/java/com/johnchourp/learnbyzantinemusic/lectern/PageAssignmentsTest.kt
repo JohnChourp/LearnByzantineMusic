@@ -125,6 +125,11 @@ class PageAssignmentsTest {
         assertEquals(Phthong(PhthongName.NI), kept(Phthong(PhthongName.NI, octave = 1)))
         assertEquals(Phthong(PhthongName.PA), kept(Phthong(PhthongName.PA, octave = 1)))
         assertNull("the base, whatever its octave", kept(Phthong(PhthongName.GA, octave = 1)))
+        // Until 2026-12-23 Πλ. Β΄ had Ζω among its dominants, above the base, and Β΄ offered the upper Νη.
+        val zo = PageAssignments.normalizedChoice(Mode.PLAGAL_SECOND, 0, Phthong(PhthongName.ZO))
+        assertEquals(Phthong(PhthongName.ZO, octave = -1), zo)
+        val ni = PageAssignments.normalizedChoice(Mode.SECOND, 0, Phthong(PhthongName.NI, octave = 1))
+        assertEquals(Phthong(PhthongName.NI), ni)
         // Every φθόγγος of every ladder keeps its name, and what is kept once is kept as it is.
         Mode.entries.forEach { mode ->
             val base = IsonDrone.base(mode).name

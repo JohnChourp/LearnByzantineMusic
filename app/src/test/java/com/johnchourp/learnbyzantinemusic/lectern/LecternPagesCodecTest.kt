@@ -20,7 +20,7 @@ class LecternPagesCodecTest {
     private val map = listOf(
         PageAssignment(0, Mode.FIRST, 0),
         PageAssignment(4, Mode.PLAGAL_FIRST, -3, Phthong(PhthongName.PA)),
-        PageAssignment(12, Mode.PLAGAL_SECOND, BaseShift.MAX_MORIA, Phthong(PhthongName.ZO)),
+        PageAssignment(12, Mode.PLAGAL_SECOND, BaseShift.MAX_MORIA, Phthong(PhthongName.KE)),
         PageAssignment(LecternPagesCodec.MAX_PAGE_INDEX, Mode.VARYS, BaseShift.MIN_MORIA),
     )
 

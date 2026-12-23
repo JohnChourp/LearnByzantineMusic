@@ -37,9 +37,19 @@ data class ModeTheoryStyleRow(
     @StringRes val systemRes: Int,
     @StringRes val scaleRes: Int,
     @StringRes val baseRes: Int,
-    @StringRes val dominantsCadencesRes: Int
+    @StringRes val dominantsRes: Int,
+    /** Where a phrase rests: the imperfect cadences (ατελείς), then the perfect ones (εντελείς). */
+    @StringRes val cadencesRes: Int,
+    /** Where the hymn ends (τελικές). */
+    @StringRes val finalCadencesRes: Int
 )
 
+/**
+ * The theory of the eight ήχοι. The dominants and the cadences of each style are what the 1881 Committee writes,
+ * with the paragraphs beside each ήχος (owner's decision, 2026-12-23, ClickUp `1amndjnwybd`); where it writes
+ * nothing, `mode_theory_not_stated_by_committee` says so. The rest comes from `ΗΧΟΙ.pdf` and is compared with the
+ * Committee in ClickUp `1amndjnwyb3`.
+ */
 object ModeTheoryCatalog {
     const val EXTRA_MODE_KEY = "mode_key"
 
@@ -49,20 +59,29 @@ object ModeTheoryCatalog {
             subtitleRes = R.string.mode_theory_subtitle_first,
             apichimaRes = R.string.mode_theory_apichima_first_source,
             heroSummaryRes = R.string.mode_theory_summary_first,
+            // § 58, p. 50; § 62, p. 51.
             styleRows = rows(
                 eirmologic(
                     system = R.string.mode_theory_system_octave_pentachord,
                     scale = R.string.mode_theory_not_specified,
                     base = R.string.mode_theory_base_pa,
-                    dominants = R.string.mode_theory_dominants_first_eirmologic
+                    dominants = R.string.mode_theory_dominants_first_eirmologic,
+                    cadences = R.string.mode_theory_cadences_first_eirmologic,
+                    finalCadences = R.string.mode_theory_final_cadences_first_eirmologic
                 ),
                 sticheraric(
                     system = R.string.mode_theory_system_octave_pentachord,
                     scale = R.string.mode_theory_not_specified,
                     base = R.string.mode_theory_base_pa,
-                    dominants = R.string.mode_theory_dominants_first_sticheraric
+                    dominants = R.string.mode_theory_dominants_first_sticheraric,
+                    cadences = R.string.mode_theory_cadences_first_sticheraric,
+                    finalCadences = R.string.mode_theory_final_cadences_first_sticheraric
                 ),
-                papadic()
+                papadic(
+                    dominants = R.string.mode_theory_dominants_first_papadic,
+                    cadences = R.string.mode_theory_cadences_first_papadic,
+                    finalCadences = R.string.mode_theory_final_cadences_first_papadic
+                )
             ),
             modulationsRes = R.string.mode_theory_modulations_first,
             attractionsRes = R.string.mode_theory_attractions_first,
@@ -74,20 +93,29 @@ object ModeTheoryCatalog {
             subtitleRes = R.string.mode_theory_subtitle_second,
             apichimaRes = R.string.mode_theory_apichima_second_source,
             heroSummaryRes = R.string.mode_theory_summary_second,
+            // § 67 and § 70, p. 52; the first list of each is given for every style but the heirmologic.
             styleRows = rows(
                 eirmologic(
                     system = R.string.mode_theory_system_pentachord_trochos,
                     scale = R.string.mode_theory_scale_hard_first,
                     base = R.string.mode_theory_base_pa,
-                    dominants = R.string.mode_theory_dominants_second_eirmologic
+                    dominants = R.string.mode_theory_dominants_second_eirmologic,
+                    cadences = R.string.mode_theory_cadences_second_eirmologic,
+                    finalCadences = R.string.mode_theory_final_cadences_second_eirmologic
                 ),
                 sticheraric(
                     system = R.string.mode_theory_system_pentachord_trochos,
                     scale = R.string.mode_theory_scale_soft_second,
                     base = R.string.mode_theory_base_di,
-                    dominants = R.string.mode_theory_dominants_second_sticheraric
+                    dominants = R.string.mode_theory_dominants_second_sticheraric,
+                    cadences = R.string.mode_theory_cadences_second_sticheraric,
+                    finalCadences = R.string.mode_theory_not_stated_by_committee
                 ),
-                papadic()
+                papadic(
+                    dominants = R.string.mode_theory_dominants_second_sticheraric,
+                    cadences = R.string.mode_theory_cadences_second_sticheraric,
+                    finalCadences = R.string.mode_theory_not_stated_by_committee
+                )
             ),
             modulationsRes = R.string.mode_theory_modulations_second,
             attractionsRes = R.string.mode_theory_attractions_second,
@@ -99,20 +127,29 @@ object ModeTheoryCatalog {
             subtitleRes = R.string.mode_theory_subtitle_third,
             apichimaRes = R.string.mode_theory_apichima_third_source,
             heroSummaryRes = R.string.mode_theory_summary_third,
+            // § 75 and § 78, p. 53; § 75 names the heirmologic and the sticheraric only.
             styleRows = rows(
                 eirmologic(
                     system = R.string.mode_theory_system_tetrachord_triphonia,
                     scale = R.string.mode_theory_not_specified,
                     base = R.string.mode_theory_base_ga,
-                    dominants = R.string.mode_theory_dominants_third_eirmologic
+                    dominants = R.string.mode_theory_dominants_third,
+                    cadences = R.string.mode_theory_cadences_third,
+                    finalCadences = R.string.mode_theory_final_cadences_third
                 ),
                 sticheraric(
                     system = R.string.mode_theory_system_tetrachord_triphonia,
                     scale = R.string.mode_theory_not_specified,
                     base = R.string.mode_theory_base_ga,
-                    dominants = R.string.mode_theory_dominants_third_sticheraric
+                    dominants = R.string.mode_theory_dominants_third,
+                    cadences = R.string.mode_theory_cadences_third,
+                    finalCadences = R.string.mode_theory_final_cadences_third
                 ),
-                papadic()
+                papadic(
+                    dominants = R.string.mode_theory_not_stated_by_committee,
+                    cadences = R.string.mode_theory_cadences_third,
+                    finalCadences = R.string.mode_theory_final_cadences_third
+                )
             ),
             modulationsRes = R.string.mode_theory_modulations_third,
             attractionsRes = R.string.mode_theory_attractions_third,
@@ -124,20 +161,30 @@ object ModeTheoryCatalog {
             subtitleRes = R.string.mode_theory_subtitle_fourth,
             apichimaRes = R.string.mode_theory_apichima_fourth_source,
             heroSummaryRes = R.string.mode_theory_summary_fourth,
+            // § 82, p. 54; § 85, p. 55.
             styleRows = rows(
                 eirmologic(
                     system = R.string.mode_theory_system_octave_diapason,
                     scale = R.string.mode_theory_not_specified,
                     base = R.string.mode_theory_base_bou,
-                    dominants = R.string.mode_theory_dominants_fourth_eirmologic
+                    dominants = R.string.mode_theory_dominants_fourth_eirmologic,
+                    cadences = R.string.mode_theory_cadences_fourth_eirmologic,
+                    finalCadences = R.string.mode_theory_final_cadences_fourth_eirmologic
                 ),
                 sticheraric(
                     system = R.string.mode_theory_system_octave_diapason,
                     scale = R.string.mode_theory_not_specified,
                     base = R.string.mode_theory_base_pa,
-                    dominants = R.string.mode_theory_dominants_fourth_sticheraric
+                    dominants = R.string.mode_theory_dominants_fourth_sticheraric,
+                    cadences = R.string.mode_theory_cadences_fourth_sticheraric,
+                    finalCadences = R.string.mode_theory_final_cadences_fourth_sticheraric
                 ),
-                papadic(base = R.string.mode_theory_base_di)
+                papadic(
+                    base = R.string.mode_theory_base_di,
+                    dominants = R.string.mode_theory_dominants_fourth_papadic,
+                    cadences = R.string.mode_theory_cadences_fourth_papadic,
+                    finalCadences = R.string.mode_theory_final_cadences_fourth_papadic
+                )
             ),
             modulationsRes = R.string.mode_theory_modulations_fourth,
             attractionsRes = R.string.mode_theory_attractions_fourth,
@@ -149,20 +196,29 @@ object ModeTheoryCatalog {
             subtitleRes = R.string.mode_theory_subtitle_plagal_first,
             apichimaRes = R.string.mode_theory_apichima_plagal_first_source,
             heroSummaryRes = R.string.mode_theory_summary_plagal_first,
+            // § 90, p. 56; § 93, pp. 56–57.
             styleRows = rows(
                 eirmologic(
                     system = R.string.mode_theory_system_pentachord,
                     scale = R.string.mode_theory_not_specified,
                     base = R.string.mode_theory_base_ke,
-                    dominants = R.string.mode_theory_dominants_plagal_first_eirmologic
+                    dominants = R.string.mode_theory_dominants_plagal_first_eirmologic,
+                    cadences = R.string.mode_theory_cadences_plagal_first_eirmologic,
+                    finalCadences = R.string.mode_theory_final_cadences_plagal_first_eirmologic
                 ),
                 sticheraric(
                     system = R.string.mode_theory_system_octave_pentachord,
                     scale = R.string.mode_theory_scale_diatonic,
                     base = R.string.mode_theory_base_pa,
-                    dominants = R.string.mode_theory_dominants_plagal_first_sticheraric
+                    dominants = R.string.mode_theory_dominants_plagal_first_sticheraric,
+                    cadences = R.string.mode_theory_cadences_plagal_first_sticheraric,
+                    finalCadences = R.string.mode_theory_final_cadences_plagal_first_sticheraric
                 ),
-                papadic()
+                papadic(
+                    dominants = R.string.mode_theory_dominants_plagal_first_sticheraric,
+                    cadences = R.string.mode_theory_cadences_plagal_first_sticheraric,
+                    finalCadences = R.string.mode_theory_final_cadences_plagal_first_sticheraric
+                )
             ),
             modulationsRes = R.string.mode_theory_modulations_plagal_first,
             attractionsRes = R.string.mode_theory_attractions_plagal_first,
@@ -174,20 +230,29 @@ object ModeTheoryCatalog {
             subtitleRes = R.string.mode_theory_subtitle_plagal_second,
             apichimaRes = R.string.mode_theory_apichima_plagal_second_source,
             heroSummaryRes = R.string.mode_theory_summary_plagal_second,
+            // § 98, p. 57; § 101, p. 58.
             styleRows = rows(
                 eirmologic(
                     system = R.string.mode_theory_system_pentachord_trochos,
                     scale = R.string.mode_theory_scale_soft_second,
                     base = R.string.mode_theory_base_di,
-                    dominants = R.string.mode_theory_dominants_plagal_second_eirmologic
+                    dominants = R.string.mode_theory_dominants_plagal_second_eirmologic,
+                    cadences = R.string.mode_theory_cadences_plagal_second_eirmologic,
+                    finalCadences = R.string.mode_theory_final_cadences_plagal_second_eirmologic
                 ),
                 sticheraric(
                     system = R.string.mode_theory_system_pentachord_trochos,
                     scale = R.string.mode_theory_scale_hard_first,
                     base = R.string.mode_theory_base_pa,
-                    dominants = R.string.mode_theory_dominants_plagal_second_sticheraric
+                    dominants = R.string.mode_theory_dominants_plagal_second_sticheraric,
+                    cadences = R.string.mode_theory_cadences_plagal_second_sticheraric,
+                    finalCadences = R.string.mode_theory_final_cadences_plagal_second_sticheraric
                 ),
-                papadic()
+                papadic(
+                    dominants = R.string.mode_theory_dominants_plagal_second_sticheraric,
+                    cadences = R.string.mode_theory_cadences_plagal_second_sticheraric,
+                    finalCadences = R.string.mode_theory_final_cadences_plagal_second_sticheraric
+                )
             ),
             modulationsRes = R.string.mode_theory_modulations_plagal_second,
             attractionsRes = R.string.mode_theory_attractions_plagal_second,
@@ -199,20 +264,30 @@ object ModeTheoryCatalog {
             subtitleRes = R.string.mode_theory_subtitle_varys,
             apichimaRes = R.string.mode_theory_apichima_varys_source,
             heroSummaryRes = R.string.mode_theory_summary_varys,
+            // § 106, p. 59; § 109, p. 60; the papadic is the diatonic Βαρύς.
             styleRows = rows(
                 eirmologic(
                     system = R.string.mode_theory_system_tetrachord_triphonia,
                     scale = R.string.mode_theory_not_specified,
                     base = R.string.mode_theory_base_ga,
-                    dominants = R.string.mode_theory_not_specified
+                    dominants = R.string.mode_theory_dominants_varys,
+                    cadences = R.string.mode_theory_cadences_varys,
+                    finalCadences = R.string.mode_theory_final_cadences_varys
                 ),
                 sticheraric(
                     system = R.string.mode_theory_system_tetrachord_triphonia,
                     scale = R.string.mode_theory_scale_enharmonic,
                     base = R.string.mode_theory_base_ga,
-                    dominants = R.string.mode_theory_dominants_varys_sticheraric
+                    dominants = R.string.mode_theory_dominants_varys,
+                    cadences = R.string.mode_theory_cadences_varys,
+                    finalCadences = R.string.mode_theory_final_cadences_varys
                 ),
-                papadic(base = R.string.mode_theory_base_zo)
+                papadic(
+                    base = R.string.mode_theory_base_zo,
+                    dominants = R.string.mode_theory_dominants_varys_papadic,
+                    cadences = R.string.mode_theory_cadences_varys_papadic,
+                    finalCadences = R.string.mode_theory_final_cadences_varys_papadic
+                )
             ),
             modulationsRes = R.string.mode_theory_modulations_varys,
             attractionsRes = R.string.mode_theory_attractions_varys,
@@ -224,20 +299,29 @@ object ModeTheoryCatalog {
             subtitleRes = R.string.mode_theory_subtitle_plagal_fourth,
             apichimaRes = R.string.mode_theory_apichima_plagal_fourth_source,
             heroSummaryRes = R.string.mode_theory_summary_plagal_fourth,
+            // § 113 and § 116, p. 61, the same for every style.
             styleRows = rows(
                 eirmologic(
                     system = R.string.mode_theory_system_octave,
                     scale = R.string.mode_theory_not_specified,
                     base = R.string.mode_theory_base_ni,
-                    dominants = R.string.mode_theory_dominants_plagal_fourth_eirmologic
+                    dominants = R.string.mode_theory_dominants_plagal_fourth,
+                    cadences = R.string.mode_theory_cadences_plagal_fourth,
+                    finalCadences = R.string.mode_theory_final_cadences_plagal_fourth
                 ),
                 sticheraric(
                     system = R.string.mode_theory_system_tetrachord,
                     scale = R.string.mode_theory_not_specified,
                     base = R.string.mode_theory_base_ga_as_ni,
-                    dominants = R.string.mode_theory_dominants_plagal_fourth_sticheraric
+                    dominants = R.string.mode_theory_dominants_plagal_fourth,
+                    cadences = R.string.mode_theory_cadences_plagal_fourth,
+                    finalCadences = R.string.mode_theory_final_cadences_plagal_fourth
                 ),
-                papadic()
+                papadic(
+                    dominants = R.string.mode_theory_dominants_plagal_fourth,
+                    cadences = R.string.mode_theory_cadences_plagal_fourth,
+                    finalCadences = R.string.mode_theory_final_cadences_plagal_fourth
+                )
             ),
             modulationsRes = R.string.mode_theory_modulations_plagal_fourth,
             attractionsRes = R.string.mode_theory_attractions_plagal_fourth,
@@ -259,38 +343,50 @@ object ModeTheoryCatalog {
         @StringRes system: Int,
         @StringRes scale: Int,
         @StringRes base: Int,
-        @StringRes dominants: Int
+        @StringRes dominants: Int,
+        @StringRes cadences: Int,
+        @StringRes finalCadences: Int
     ): ModeTheoryStyleRow = ModeTheoryStyleRow(
         styleNameRes = R.string.mode_theory_style_eirmologic,
         systemRes = system,
         scaleRes = scale,
         baseRes = base,
-        dominantsCadencesRes = dominants
+        dominantsRes = dominants,
+        cadencesRes = cadences,
+        finalCadencesRes = finalCadences
     )
 
     private fun sticheraric(
         @StringRes system: Int,
         @StringRes scale: Int,
         @StringRes base: Int,
-        @StringRes dominants: Int
+        @StringRes dominants: Int,
+        @StringRes cadences: Int,
+        @StringRes finalCadences: Int
     ): ModeTheoryStyleRow = ModeTheoryStyleRow(
         styleNameRes = R.string.mode_theory_style_sticheraric,
         systemRes = system,
         scaleRes = scale,
         baseRes = base,
-        dominantsCadencesRes = dominants
+        dominantsRes = dominants,
+        cadencesRes = cadences,
+        finalCadencesRes = finalCadences
     )
 
     private fun papadic(
         @StringRes system: Int = R.string.mode_theory_not_specified,
         @StringRes scale: Int = R.string.mode_theory_not_specified,
         @StringRes base: Int = R.string.mode_theory_not_specified,
-        @StringRes dominants: Int = R.string.mode_theory_not_specified
+        @StringRes dominants: Int,
+        @StringRes cadences: Int,
+        @StringRes finalCadences: Int
     ): ModeTheoryStyleRow = ModeTheoryStyleRow(
         styleNameRes = R.string.mode_theory_style_papadic,
         systemRes = system,
         scaleRes = scale,
         baseRes = base,
-        dominantsCadencesRes = dominants
+        dominantsRes = dominants,
+        cadencesRes = cadences,
+        finalCadencesRes = finalCadences
     )
 }
