@@ -57,6 +57,15 @@ class ClimbingCompositionTest {
         }
     }
 
+    /** The 1881 Committee's table (§ 19, p. 37): 2, 2, α α, 0 α; and the υπορροή, two φθόγγοι down (§ 18, p. 36; § 21, p. 39). */
+    @Test
+    fun the_base_compositions_move_the_voice_as_the_book_says() {
+        val moves = ClimbingCompositions.simple.map { c ->
+            c.parts.map { form -> form.glyphs.firstNotNullOf { it.neume.voices } }
+        }
+        assertEquals(listOf(listOf(1, 1), listOf(1, 1), listOf(-1, 1), listOf(0, 1), listOf(-1, -1)), moves)
+    }
+
     @Test
     fun base_compositions_carry_no_timing_emphasis() {
         ClimbingCompositions.simple.forEach { c ->

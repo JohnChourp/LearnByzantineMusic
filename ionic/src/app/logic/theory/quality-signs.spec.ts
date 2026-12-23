@@ -6,6 +6,7 @@ import type { NeumeForm } from './neume-form';
 import { QUALITY_LEGEND, QUALITY_SIGNS, neumeTileSize } from './quality-signs';
 
 const strings = el as Record<string, unknown>;
+const signOf = (neume: Neume) => QUALITY_SIGNS.find((s) => s.neume === neume)!;
 const allForms = (forms: readonly NeumeForm[]): Neume[] => forms.flatMap((f) => f.glyphs.map((g) => g.neume));
 
 /** The native `QualitySignsTest` and the table's own checks of `OneNeumeTableTest` (ClickUp 1amndjntq9b). */
@@ -35,16 +36,16 @@ describe('the sign table', () => {
 });
 
 describe('the quality signs', () => {
-  it('are the eight, in the order of the page', () => {
+  it('are the six of the 1881 Committee (§ 28, p. 41), then the two it does not count', () => {
     expect(QUALITY_SIGNS.map((s) => s.neume)).toEqual([
       'VAREIA',
-      'YFEN',
-      'SYNECHES_ELAFRON',
       'PSIFISTON',
       'OMALON',
       'ANTIKENOMA',
       'SYNDESMOS',
       'ENDOFONON',
+      'SYNECHES_ELAFRON',
+      'YFEN',
     ]);
   });
 
@@ -80,7 +81,7 @@ describe('the quality signs', () => {
 
   it('give only the συνεχές ελαφρόν a «watch out» picture', () => {
     expect(QUALITY_SIGNS.filter((s) => s.counter).map((s) => s.neume)).toEqual(['SYNECHES_ELAFRON']);
-    const counter = QUALITY_SIGNS[2].counter;
+    const counter = signOf('SYNECHES_ELAFRON').counter;
     expect(counter && counter.drawable in drawables).toBe(true);
   });
 
@@ -95,8 +96,8 @@ describe('the quality signs', () => {
 
   it('size a tile by the whole span of its glyphs, within 64–150 by 58–96', () => {
     // Three isons at ±28: 2·28 + 40 + 28 of padding.
-    expect(neumeTileSize(QUALITY_SIGNS[1].examples[1].parts[0])).toEqual({ width: 124, height: 64 });
-    expect(neumeTileSize(QUALITY_SIGNS[1].examples[0].combined[0])).toEqual({ width: 88, height: 68 });
+    expect(neumeTileSize(signOf('YFEN').examples[1].parts[0])).toEqual({ width: 124, height: 64 });
+    expect(neumeTileSize(signOf('YFEN').examples[0].combined[0])).toEqual({ width: 88, height: 68 });
     expect(
       neumeTileSize({ frameHeight: 9, glyphs: [{ neume: 'GORGON', w: 18, h: 9, align: 'CENTER', dx: 0, dy: 0 }] }),
     ).toEqual({ width: 64, height: 58 });

@@ -92,6 +92,9 @@ test('«Ποιότητος» has the eight signs, their highlighted glyphs, and 
   await expect(lesson.getByTestId('lesson-title')).toHaveText('Ποιότητος');
   await expect(lesson.getByTestId('quality-taxonomy').locator('li')).toHaveCount(8);
   await expect(lesson.locator('[data-testid^="quality-sign-"]')).toHaveCount(8);
+  // The six of the 1881 Committee first, and the note on the one it does not have (1amndjnwyb3, 32).
+  await expect(lesson.getByTestId('quality-taxonomy').locator('li').nth(7)).toContainText('Υφέν');
+  await expect(lesson.getByTestId('quality-sign-YFEN')).toContainText('Η Επιτροπή του 1881 δεν το έχει στα έξι');
 
   // The υφέν: its glyph named for a screen reader and tinted, an «=» and a replay.
   const yfen = lesson.getByTestId('quality-sign-YFEN');

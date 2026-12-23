@@ -163,7 +163,8 @@ private fun TaxonomyRow(number: Int, sign: QualitySign) {
             style = MaterialTheme.typography.titleSmall,
             color = LbmTextPrimary,
             fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.widthIn(min = 116.dp),
+            // The padding keeps the longest name off its tag.
+            modifier = Modifier.widthIn(min = 116.dp).padding(end = 8.dp),
         )
         Text(
             text = stringResource(sign.tagRes),

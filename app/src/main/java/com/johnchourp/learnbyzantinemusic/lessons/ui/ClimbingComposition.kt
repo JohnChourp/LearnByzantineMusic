@@ -130,11 +130,11 @@ object ClimbingCompositions {
             parts = listOf(form(18, ison()), form(18, embroideries())),
             readingRes = R.string.climbing_reading_simple_4,
         ),
-        // Υπορροή with στιγμή ⇒ Ίσον · Απόστροφος · (Απόστροφος με κλάσμα)
+        // Υπορροή with απλή ⇒ Απόστροφος · (Απόστροφος με κλάσμα): the απλή lengthens its second φθόγγος
+        // (1881 Committee, § 21, p. 39).
         Composition(
             combined = listOf(form(36, underflow(), dot(align = NeumeAlign.BOTTOM_CENTER, dx = -3))),
             parts = listOf(
-                form(18, ison()),
                 form(18, apostrophe()),
                 form(36, apostrophe(), fraction(align = NeumeAlign.TOP_CENTER, dx = -3, dy = -4)),
             ),

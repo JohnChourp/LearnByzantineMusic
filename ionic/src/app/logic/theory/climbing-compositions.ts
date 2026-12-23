@@ -100,10 +100,10 @@ export const SIMPLE_COMPOSITIONS: readonly Composition[] = [
     [form(18, ison()), form(18, embroideries())],
     'climbing_reading_simple_4',
   ),
-  // Υπορροή with στιγμή ⇒ Ίσον · Απόστροφος · (Απόστροφος με κλάσμα)
+  // Υπορροή with απλή ⇒ Απόστροφος · (Απόστροφος με κλάσμα)
   composition(
     [form(36, underflow(), dot({ dx: -3 }))],
-    [form(18, ison()), form(18, apostrophe()), form(36, apostrophe(), fraction({ dx: -3, dy: -4 }))],
+    [form(18, apostrophe()), form(36, apostrophe(), fraction({ dx: -3, dy: -4 }))],
     'climbing_reading_simple_5',
   ),
 ];

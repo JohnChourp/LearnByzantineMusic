@@ -36,6 +36,8 @@
 .taxonomy__name {
   flex: none;
   min-width: 116px;
+  // Keeps the longest name off its tag.
+  padding-inline-end: 8px;
   font-weight: 600;
   color: var(--lbm-text-primary);
 }
@@ -125,6 +127,8 @@
 
 .sign__definition {
   margin-top: 8px;
+  // The line breaks of the text, as the native Text shows them.
+  white-space: pre-line;
 
   .sign__head + & {
     margin-top: 12px;

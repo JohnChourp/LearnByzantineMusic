@@ -153,7 +153,7 @@
     <string name="phthong_1_for_4_time">1 φθόγγο για 4 χρόνους</string>
     <string name="title_activity_lesson3">Lesson3</string>
     <string name="yfen">Υφέν</string>
-    <string name="yfen_definition">Υφέν σημαίνει ότι η νότα εκτελείται με μικρές διακυμάνσεις στο ύψος της.</string>
+    <string name="yfen_definition">Υφέν σημαίνει ότι η νότα εκτελείται με μικρές διακυμάνσεις στο ύψος της.\nΗ Επιτροπή του 1881 δεν το έχει στα έξι σημάδια ποιότητος.</string>
     <string name="embroideries">Κεντήματα</string>
     <string name="embroideries_definition">Τα κεντήματα χρησιμοποιούνται όταν θέλω να ενώσω έναν φθόγγο με έναν άλλον.\nΕπίσης είναι σαν να σέρνω τη φωνή,δηλαδή, κάνω μια πιο ασθενή ανάβαση με λιγότερη ένταση εννόντας το φθόγγο:</string>
     <string name="flyer">Πεταστή</string>
@@ -230,8 +230,8 @@
     <string name="ascents_interactive_caption">Το «%1$s» ανεβάζει τη φωνή κατά %2$s.</string>
     <string name="ascents_interactive_caption_zero">Το «%1$s» κρατάει την ίδια φωνή.</string>
     <string name="ascents_replay">Δείξε ξανά</string>
-    <string name="ascents_simple_title">Απλοί ανιόντες χαρακτήρες</string>
-    <string name="ascents_simple_intro">Κάθε χαρακτήρας ανεβάζει τη φωνή κατά ορισμένες φωνές:</string>
+    <string name="ascents_simple_title">Ίσον και απλοί ανιόντες χαρακτήρες</string>
+    <string name="ascents_simple_intro">Το ίσον κρατά την ίδια φωνή. Οι άλλοι πέντε χαρακτήρες την ανεβάζουν:</string>
     <string name="ascents_leaping_intro">Για μεγαλύτερα πηδήματα συνδυάζουμε έναν βασικό χαρακτήρα (Ολίγον ή Πεταστή) με κεντήματα και υψηλές. Διάλεξε διάστημα για να δεις πώς γράφεται.</string>
     <string name="ascents_leaping_pick">Διάλεξε διάστημα</string>
     <string name="ascents_leaping_forms_title">Πώς γράφεται</string>
@@ -283,7 +283,7 @@
     <string name="minus_twelve_voice">-12 φωνές</string>
     <string name="title_activity_quality">Quality</string>
     <string name="digital">Ψηφιστόν</string>
-    <string name="digital_definition">Το Ψηφιστόν λέγεται και οξεία και γράφεται κάτω από φθόγγο και απαιτεί να προφέρει αυτόν τον φθόγγο με ζωηρότητα ή δύναμη ή οξύτερα.</string>
+    <string name="digital_definition">Το Ψηφιστόν γράφεται κάτω από φθόγγο και δυναμώνει εκεί τη φωνή. Στους επόμενους φθόγγους η φωνή πέφτει σιγά σιγά. Η ενέργειά του πιάνει τρεις ή τέσσερις χαρακτήρες.</string>
     <string name="all_right">Ομαλόν</string>
     <string name="all_right_definition">Το Ομαλόν γραφεται κάτω από τον φθόγγο, συνήθως του ίσου και του ολίγου και απαιτεί ομαλό κυματισμό της φωνής μέχρι την υψηλή φωνή.</string>
     <string name="all_right_examples">Μερικά παραδείγματα με το Ομαλόν:</string>
@@ -299,7 +299,7 @@
     <string name="link_example_5_definition">Στην πεμπτη σύνθεση ο σύνδεσμος συνδέει την φωνή της αποστρόφου με την φωνή του ολίγου.</string>
     <string name="link_example_6_definition">Στην έκτη σύνθεση ο σύνδεσμος συνδέει τον δεύτερο φθόγγο της υπορροής με την φωνή του ίσου.</string>
     <string name="vaccum">Αντικένωμα</string>
-    <string name="vaccum_definition">Το Αντικένωμα τοποθετείται επίσης κάτω από φθόγγους και πάντα ακολουθείται από κατιόντες.\nΠροφέρει τη φωνή με μικρό πέταγμα, το οποίο προσδίδει ζωηρότητα στον απαγγελλόμενο φθόγγο.</string>
+    <string name="vaccum_definition">Το Αντικένωμα γράφεται κάτω από το ολίγον και ζητά πιο ζωηρή απαγγελία.\nΌταν έχει και απλή από κάτω και ακολουθεί κατιών χαρακτήρας, ο κατιών λέγεται αχώριστα από τον προηγούμενο φθόγγο.</string>
     <string name="vaccum_examples">Μερικά παραδείγματα με αντικένωμα έχουμε παρακάτω:</string>
     <string name="vaccum_examples_with_one_dot">Συνήθως το αντικένωμα βρίσκεται συνδεδεμένο με απλήν, οπότε ακολουθείται από κατιόντα φθόγγο με γοργόν.\nΓια παράδειγμα:</string>
     <string name="vaccum_examples_with_one_dot_definition">Σε τέτοια περίπτωση, το αντικένωμα ενεργεί μεταξύ του πρώτου και του δεύτερου χρόνου του φθόγγου, σε αυτόν που βρίσκεται.\nΟ φθόγγος του ακόλουθου φθόγγου προφέρεται κερματισμένος, κάπως αχρηστοποιημένος, από τον φθόγγο του ίσου ή το ολίγον φθόγγο.</string>
@@ -313,7 +313,7 @@
     <string name="all_right_complex_examples">Παρακάτω έχουμε λίγο πιο σύνθετα παραδείγματα:\nΣτη σύνθεση (1) και (2) το ομαλόν ενεργεί στο ολίγον.\nΣτη σύνθεση (3) και (4) η ενέργεια του ομαλού καταναλώνεται μεταξύ του πρώτου και του δεύτερου χρόνου.</string>
     <string name="all_right_under_three_characters_example">Εννοείτε ότι όταν το ομαλόν βρίσκεται κάτω από τρεις φθόγγους, εκ των οποίων ο δεύτερος και ο τρίτος είναι ίσον, ο δεύτερος εχει και γοργο.\nΓια παράδειγμα:</string>
     <string name="all_right_under_three_characters_example_definition">Στην παραπάνω σύνθεση η ενέργεια του ομαλού εκτείνεται στους τρεις φθόγγους.\nΗ παραπάνω σύνθεση αυτή αναλύεται ως εξής:</string>
-    <string name="digital_example_definition">Στη παρακάτω σύνθεση ο πρώτος φθόγγος θα απαγγελθή με ζωηρότητα, η οποία ζωηρότητα διακρίνει αυτόν τον φθόγγο από τους δύο επόμενους φθόγγους.</string>
+    <string name="digital_example_definition">Στο παράδειγμα ο πρώτος φθόγγος λέγεται πιο δυνατά, και οι δύο επόμενοι όλο και πιο ήπια.</string>
     <string name="digital_example_oligon_definition">Στη παρακάτω σύνθεση το ψηφιστόν ενεργεί στο ολίγον:</string>
     <string name="digital_example_embroideries_definition">Στις παρακάτω συνθέσεις το ψηφιστόν ενεργεί στα κεντήματα, τα οποία εν τοιαύτη περίπτωση λαμβάνουν ζωηρότερα της συνηθούς απαγγελίας:</string>
     <string name="heavy_example_definition">Η Βαρεία τοποθετείται πάντα έμπροσθεν εμφώνου χαρακτήρος και απαιτεί να απαγγείλει τον φθόγγο αυτό με τόνο βαρύτερο, ώστε να διακρίνεται ο φθόγγος αυτός από τον προηγούμενον και τον επόμενον.</string>
@@ -323,7 +323,7 @@
     <string name="heavy_example_definition_5">Όταν η βαρεία βρίσκεται μπροστά από μια ή δυο κλπ. κουκκίδες, τότε δεν συνδέεται πλέον με αυτήν, παρα παύσιν ή σιωπή ενός χρόνου ή δυο κλπ.</string>
     <string name="pause">Παύση</string>
     <string name="title_activity_time">Time</string>
-    <string name="continuous_slight_definition">Το συνεχες ελαφρόν το ξεχωρίζουμε παρατηρώντας οτι η απόστροφος και το ελαφρόν είναι σχεδόν κολλητά(υπαρχεί πολυ μικρο κενο ανάμεσά τους).\nΕνεργεί πρώτα η απόστροφος και μετα το ελαφρόν το οποίο όμως σε αυτή τη σύνθεση κάνει κατάβαση μόνος ενός φθόγγου.</string>
+    <string name="continuous_slight_definition">Δεν είναι σημάδι ποιότητος, αλλά σύνθεση ποσότητος: απόστροφος και ελαφρόν σχεδόν κολλητά, που κατεβάζουν τη φωνή δύο φθόγγους, τον έναν μετά τον άλλο. Έτσι τη δείχνει η Επιτροπή του 1881, χωρίς να της δίνει όνομα.\nΕνεργεί πρώτα η απόστροφος και μετά το ελαφρόν, που εδώ κατεβαίνει μόνο έναν φθόγγο.</string>
     <string name="continuous_slight_definition_2">Στην παρακάτω σύνθεση δεν εκτελώ συνεχές ελαφρόν επειδή αλλάζει συλλαβή και έχει κλάσμα πάνω την απόστροφο.</string>
     <string name="title_activity_testimonies">Testimonies</string>
     <string name="testimonies">Μαρτυρίες</string>
@@ -1216,19 +1216,19 @@
     <!-- Συνθέσεις ανάβασης (ClimbingCompositions) — Compose redesign -->
     <string name="climbing_subtitle">Πώς γράφονται οι σύνθετοι χαρακτήρες ανάβασης</string>
     <string name="climbing_concept_title">Τι είναι μια σύνθεση ανάβασης;</string>
-    <string name="climbing_concept_body">Ένας σύνθετος χαρακτήρας ανάβασης είναι ένα και μόνο γραπτό σημάδι που διαβάζεται σαν συνδυασμός απλούστερων νευμάτων. Βρες πρώτα τη βάση (Ολίγον, Ίσον ή Απόστροφος) — αυτή ορίζει την κίνηση της φωνής — και μετά τα μικρά σημάδια γύρω της, που προσθέτουν στόλισμα ή χρόνο. Τη σειρά με την οποία διαβάζονται τη δείχνει η ανάλυση δεξιά από κάθε σύνθεση.</string>
+    <string name="climbing_concept_body">Ένας σύνθετος χαρακτήρας ανάβασης είναι ένα και μόνο γραπτό σημάδι που διαβάζεται σαν συνδυασμός απλούστερων νευμάτων. Βρες πρώτα τη βάση (Ολίγον, Ίσον ή Απόστροφος) — αυτή ορίζει την κίνηση της φωνής — και μετά τα μικρά σημάδια γύρω της, που προσθέτουν φθόγγους ή χρόνο. Τη σειρά με την οποία διαβάζονται τη δείχνει η ανάλυση δεξιά από κάθε σύνθεση.</string>
     <string name="climbing_how_to_read">Σε κάθε γραμμή, αριστερά είναι ο σύνθετος χαρακτήρας και δεξιά τα νεύματα που τον αποτελούν. Πάτησε μια γραμμή για να δεις ξανά πώς «σπάει» στα μέρη του.</string>
 
     <string name="climbing_legend_title">Τα σύμβολα με μια ματιά</string>
     <string name="climbing_legend_oligon">Ανεβαίνει μία φωνή — η βασική ανάβαση.</string>
     <string name="climbing_legend_ison">Μένει στην ίδια φωνή (κράτημα).</string>
-    <string name="climbing_legend_apostrophe">Κατεβαίνει μία φωνή ή δίνει κλίση.</string>
-    <string name="climbing_legend_embroideries">Κεντήματα: στολίζουν και ανεβάζουν τη φωνή.</string>
-    <string name="climbing_legend_underflow">Υπορροή: γρήγορη κατιούσα κίνηση.</string>
+    <string name="climbing_legend_apostrophe">Κατεβαίνει μία φωνή.</string>
+    <string name="climbing_legend_embroideries">Κεντήματα: ανεβαίνουν μία φωνή.</string>
+    <string name="climbing_legend_underflow">Υπορροή: κατεβαίνει δύο φωνές, τη μία μετά την άλλη, με έναν χρόνο η καθεμία.</string>
     <string name="climbing_legend_gorgo">Γοργόν: τα νεύματα διαβάζονται γρήγορα, στον μισό χρόνο (½).</string>
     <string name="climbing_legend_digorgo">Δίγοργον: ακόμη πιο γρήγορα — τα νεύματα στο ⅓ του χρόνου.</string>
-    <string name="climbing_legend_simple_dot">Απλή στιγμή: σημάδι χρόνου.</string>
-    <string name="climbing_legend_fraction">Κλάσμα: μικρή χρονική προσθήκη.</string>
+    <string name="climbing_legend_simple_dot">Απλή στιγμή: προσθέτει έναν χρόνο.</string>
+    <string name="climbing_legend_fraction">Κλάσμα: προσθέτει έναν χρόνο.</string>
 
     <string name="gorgo_section_intro">Το γοργόν είναι ένα μικρό σημάδι που μπαίνει πάνω σε μια σύνθεση και κάνει τα νεύματά της να διαβάζονται γρήγορα — στον μισό χρόνο (½) το καθένα.</string>
     <string name="digorgo_section_intro">Το δίγοργον επιταχύνει ακόμη περισσότερο: μοιράζει έναν χρόνο σε τρία ίσα μέρη, ώστε τα νεύματα να διαβάζονται στο ⅓ — ο συνολικός χρόνος της σύνθεσης μένει ίδιος.</string>
@@ -1241,18 +1241,18 @@
     <string name="climbing_timing_caption">Ο συνολικός χρόνος μένει ίδιος και στις δύο πλευρές — απλώς μοιράζεται σε περισσότερα, ταχύτερα μέρη.</string>
 
     <string name="climbing_tip_title">Συμβουλή</string>
-    <string name="climbing_tip_body">Βρες πρώτα τη βάση (Ολίγον / Ίσον / Απόστροφος) — αυτή ορίζει την ανάβαση — και μετά κοίτα τα μικρά σημάδια που προσθέτουν στόλισμα ή χρόνο. Τη σειρά με την οποία διαβάζονται τη δείχνει η ανάλυση δεξιά.</string>
+    <string name="climbing_tip_body">Βρες πρώτα τη βάση (Ολίγον / Ίσον / Απόστροφος) — αυτή ορίζει την ανάβαση — και μετά κοίτα τα μικρά σημάδια που προσθέτουν φθόγγους ή χρόνο. Τη σειρά με την οποία διαβάζονται τη δείχνει η ανάλυση δεξιά.</string>
     <string name="climbing_replay">Ξαναπαίξτε</string>
 
-    <string name="climbing_reading_simple_1">Ολίγον με κεντήματα από πάνω: ανέβα μία φωνή και στόλισέ την με τα κεντήματα.</string>
+    <string name="climbing_reading_simple_1">Ολίγον με κεντήματα από πάνω: ανέβα μία φωνή με το ολίγον και άλλη μία με τα κεντήματα.</string>
     <string name="climbing_reading_simple_2">Τα κεντήματα μπαίνουν κάτω-δεξιά: διαβάζεται κεντήματα και μετά Ολίγον.</string>
     <string name="climbing_reading_simple_3">Ολίγον με απόστροφο και κεντήματα πάνω στη βάση.</string>
     <string name="climbing_reading_simple_4">Ολίγον με ίσον και κεντήματα: ίσον (ίδια φωνή) και κεντήματα.</string>
-    <string name="climbing_reading_simple_5">Η υπορροή με στιγμή διαβάζεται ίσον, απόστροφος και απόστροφος με κλάσμα (κατιούσα ροή).</string>
+    <string name="climbing_reading_simple_5">Η υπορροή με απλή διαβάζεται απόστροφος και απόστροφος με κλάσμα: ο δεύτερος φθόγγος κρατά έναν χρόνο παραπάνω.</string>
     <string name="climbing_reading_gorgo_1">Με γοργόν: Ολίγον και κεντήματα, αλλά στον μισό χρόνο.</string>
     <string name="climbing_reading_gorgo_2">Κεντήματα με γοργόν και μετά Ολίγον — διπλή ταχύτητα.</string>
     <string name="climbing_reading_gorgo_3">Ίσον και κεντήματα με γοργόν: η σύνθεση τρέχει στο ½ του χρόνου.</string>
-    <string name="climbing_reading_gorgo_4">Απόστροφος και κεντήματα με γοργόν — γρήγορο στόλισμα.</string>
+    <string name="climbing_reading_gorgo_4">Απόστροφος και κεντήματα με γοργόν: μία φωνή κάτω και μία πάνω, μέσα σε έναν χρόνο.</string>
     <string name="climbing_reading_gorgo_5">Υπορροή με γοργόν: απόστροφος με γοργόν και απόστροφος, στον μισό χρόνο.</string>
     <string name="climbing_reading_digorgo_1">Με δίγοργον: ίσον, κεντήματα με δίγοργον και Ολίγον — ⅓ του χρόνου το καθένα.</string>
 
@@ -1260,7 +1260,7 @@
     <string name="quality_subtitle">Τα σημάδια που αλλάζουν το χρώμα του φθόγγου</string>
     <string name="quality_intro_title">Τι είναι τα σημάδια ποιότητος;</string>
     <string name="quality_intro_body">Τα σημάδια ποιότητος δεν μετακινούν τον φθόγγο σε άλλη νότα· αλλάζουν τον τρόπο που τον λες — τον τονισμό, τη ζωηρότητα, την ομαλότητα, τη χροιά ή μικρές διακυμάνσεις στο ύψος του. Μπαίνουν πάνω, κάτω ή δίπλα από έναν φθόγγο και του δίνουν χαρακτήρα.</string>
-    <string name="quality_taxonomy_hint">Τα οκτώ σημάδια ποιότητος με μια ματιά:</string>
+    <string name="quality_taxonomy_hint">Τα έξι σημάδια ποιότητος της Επιτροπής του 1881, και δύο ακόμη που θα συναντήσεις (7 και 8):</string>
     <string name="quality_legend_title">Βασικά νεύματα στα παραδείγματα</string>
     <string name="quality_tip_title">Καλό να θυμάσαι</string>
     <string name="quality_tip_body">Το ίδιο νεύμα βάσης (ίσον, ολίγον, απόστροφος) ακούγεται διαφορετικά ανάλογα με το σημάδι ποιότητος που το συνοδεύει. Μάθε πρώτα τη βάση και μετά «βάψε» την με την ποιότητα.</string>
@@ -1273,8 +1273,8 @@
     <!-- Quality: «what it changes» tags -->
     <string name="q_tag_heavy">Αλλάζει: τονισμό</string>
     <string name="q_tag_yfen">Αλλάζει: ύψος</string>
-    <string name="q_tag_continuous_slight">Αλλάζει: ροή</string>
-    <string name="q_tag_digital">Αλλάζει: ζωηρότητα</string>
+    <string name="q_tag_continuous_slight">Σύνθεση: -2 φωνές</string>
+    <string name="q_tag_digital">Αλλάζει: δύναμη</string>
     <string name="q_tag_all_right">Αλλάζει: ομαλότητα</string>
     <string name="q_tag_vaccum">Αλλάζει: ζωηρότητα</string>
     <string name="q_tag_link">Αλλάζει: σύνδεση</string>
@@ -1285,13 +1285,13 @@
     <string name="q_legend_oligon">Ανεβαίνει έναν φθόγγο</string>
     <string name="q_legend_apostrophe">Κατεβαίνει έναν φθόγγο</string>
     <string name="q_legend_gorgo">Διπλάσια ταχύτητα (μισός χρόνος)</string>
-    <string name="q_legend_embroideries">Στόλισμα πάνω από τη βάση</string>
-    <string name="q_legend_embroidery">Ένα μονό στόλισμα (κέντημα)</string>
-    <string name="q_legend_fraction">Μικρή χρονική προσθήκη</string>
-    <string name="q_legend_slight">Κατάβαση με ελαφρότητα</string>
-    <string name="q_legend_flyer">Ζωηρό, τονισμένο ανέβασμα</string>
+    <string name="q_legend_embroideries">Ανεβαίνουν έναν φθόγγο</string>
+    <string name="q_legend_embroidery">Πηδά δύο φθόγγους πάνω</string>
+    <string name="q_legend_fraction">Προσθέτει έναν χρόνο</string>
+    <string name="q_legend_slight">Πηδά δύο φθόγγους κάτω</string>
+    <string name="q_legend_flyer">Ανεβαίνει έναν φθόγγο, ζωηρά και τονισμένα</string>
     <string name="q_legend_underflow">Δύο κατιόντες σε ένα σημάδι</string>
-    <string name="q_legend_double_dots">Προσθέτουν χρόνους στον φθόγγο</string>
+    <string name="q_legend_double_dots">Προσθέτει δύο χρόνους</string>
 
     <!-- Quality: the counter-example's description -->
     <string name="cd_continuous_slight_example">Παράδειγμα όπου ΔΕΝ εκτελείται συνεχές ελαφρόν, γιατί αλλάζει συλλαβή και υπάρχει κλάσμα πάνω στην απόστροφο.</string>
@@ -1304,12 +1304,11 @@
     <string name="q_read_yfen_2">Ίσον με δύο κουκκίδες = τρία ίσα ενωμένα με δύο υφέν.</string>
     <string name="q_read_cs_1">Συνεχές ελαφρόν = απόστροφος με γοργόν και απόστροφος, σχεδόν κολλητά.</string>
     <string name="q_read_cs_2">Με ίσον μπροστά: ίσον, μετά απόστροφος με γοργόν και απόστροφος.</string>
-    <string name="q_read_digital_1">Το ψηφιστόν κάτω από τον πρώτο φθόγγο τον κάνει πιο ζωηρό από τους δύο επόμενους.</string>
-    <string name="q_read_digital_3">Στα κεντήματα το ψηφιστόν δίνει πιο ζωηρή απαγγελία.</string>
+    <string name="q_read_digital_1">Δυνατά στον φθόγγο που έχει το ψηφιστόν, και σιγά σιγά πιο ήπια στους δύο επόμενους.</string>
     <string name="q_read_omalon_1">Ολίγον με ομαλόν: ολίγον, κεντήματα με γοργόν και απόστροφος — ομαλός κυματισμός της φωνής.</string>
     <string name="q_read_omalon_3">Κάτω από τρεις φθόγγους η ενέργεια του ομαλού απλώνεται και στους τρεις.</string>
-    <string name="q_read_vaccum_1">Αντικένωμα κάτω από ολίγον, με απόστροφο να ακολουθεί — ένα μικρό πέταγμα της φωνής.</string>
-    <string name="q_read_vaccum_2">Συνδεδεμένο με απλήν, ενεργεί ανάμεσα στον πρώτο και τον δεύτερο χρόνο του φθόγγου.</string>
+    <string name="q_read_vaccum_1">Αντικένωμα κάτω από ολίγον: το ολίγον λέγεται πιο ζωηρά.</string>
+    <string name="q_read_vaccum_2">Με απλή από κάτω: η απόστροφος που ακολουθεί λέγεται αχώριστα από το ολίγον.</string>
     <string name="q_read_link_1">Ο σύνδεσμος ενώνει δύο ίσα σε μία συλλαβή, χωρίς να κόβεται η φωνή.</string>
     <string name="q_read_link_3">Ενώνει επίσης έναν ολίγον με ίσον σε μία συλλαβή.</string>
     <string name="q_read_intercom_1">Ο φθόγγος με ενδόφωνον προφέρεται με κλειστό στόμα, ασθενώς και διά της ρινός.</string>

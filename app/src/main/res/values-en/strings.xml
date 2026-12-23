@@ -154,7 +154,7 @@
     <string name="phthong_1_for_4_time">1 phthong for 4 beats</string>
     <string name="title_activity_lesson3">Lesson3</string>
     <string name="yfen">Yfen</string>
-    <string name="yfen_definition">Yfen means that the note is played with small variations in its pitch.</string>
+    <string name="yfen_definition">Yfen means that the note is sung with small variations in its pitch.\nThe Committee of 1881 does not have it among its six quality signs.</string>
     <string name="embroideries">Kentimata</string>
     <string name="embroideries_definition">Stitches are used when one phthong is joined to another. This is a smoother ascent with lighter intensity on the phthong.</string>
     <string name="flyer">Petasti</string>
@@ -231,8 +231,8 @@
     <string name="ascents_interactive_caption">“%1$s” raises the voice by %2$s.</string>
     <string name="ascents_interactive_caption_zero">“%1$s” keeps the same voice.</string>
     <string name="ascents_replay">Show again</string>
-    <string name="ascents_simple_title">Simple ascending characters</string>
-    <string name="ascents_simple_intro">Each character raises the voice by a set number of voices:</string>
+    <string name="ascents_simple_title">Ison and the simple ascending characters</string>
+    <string name="ascents_simple_intro">The ison keeps the same voice. The other five characters raise it:</string>
     <string name="ascents_leaping_intro">For bigger leaps we combine a base character (Oligon or Petasti) with embroideries and highs. Pick an interval to see how it is written.</string>
     <string name="ascents_leaping_pick">Pick an interval</string>
     <string name="ascents_leaping_forms_title">How it is written</string>
@@ -284,7 +284,7 @@
     <string name="minus_twelve_voice">-12 voices</string>
     <string name="title_activity_quality">Quality</string>
     <string name="digital">Psifiston</string>
-    <string name="digital_definition">The Psifiston is also called oxeia and is written below a note, and requires that note to be pronounced with liveliness or force, or higher.</string>
+    <string name="digital_definition">The Psifiston is written below a note and strengthens the voice there. On the notes that follow the voice falls off little by little. It acts on three or four characters.</string>
     <string name="all_right">Omalon</string>
     <string name="all_right_definition">Omalon is written below the phthong, usually the equal and the minor, and requires a smooth undulation of the voice up to the high voice.</string>
     <string name="all_right_examples">Some examples with Omalon:</string>
@@ -300,7 +300,7 @@
     <string name="link_example_5_definition">In the fifth composition the conjunction connects the voice of the apostrophe with the voice of the olig.</string>
     <string name="link_example_6_definition">In the sixth composition the link connects the second note of the undertone with the voice of the equal.</string>
     <string name="vaccum">Antikenoma</string>
-    <string name="vaccum_definition">The Antiquenoma is also placed under phthongs and is always followed by caiontes.\nHe pronounces the voice with a small flutter, which gives liveliness to the uttered phthong.</string>
+    <string name="vaccum_definition">The Antikenoma is written below the oligon and asks for a livelier delivery.\nWhen it also has an apli below it and a descending character follows, that character is sung without a break from the note before it.</string>
     <string name="vaccum_examples">We have some examples with antivacum below:</string>
     <string name="vaccum_examples_with_one_dot">Usually the antivacune is bound to a singlet, so it is followed by phthong and gorgon cations.\nFor example:</string>
     <string name="vaccum_examples_with_one_dot_definition">In such a case, the antikenoma acts between the first and the second time of the phthong, in the one it is in.\nThe phthong of the following phthong is pronounced chopped, somewhat disused, from the phthong of the equal or the little phthong.</string>
@@ -314,7 +314,7 @@
     <string name="all_right_complex_examples">Below we have slightly more complex examples:\nIn the composition (1) and (2) the smooth acts on the oligon.\nIn the composition (3) and (4) the energy of the smooth is consumed between the first and the second time.</string>
     <string name="all_right_under_three_characters_example">You mean that when the omalon is under three photogons, of which the second and third are equal, the second one also has a gorgo.\nFor example:</string>
     <string name="all_right_under_three_characters_example_definition">In the above composition, the energy of the normal extends to the three phthongos.\nThis above composition is analyzed as follows:</string>
-    <string name="digital_example_definition">In the following composition the first phthong will be recited with liveliness, which liveliness distinguishes this phthong from the two following phthongs.</string>
+    <string name="digital_example_definition">In the example the first note is sung more strongly, and the two that follow more and more gently.</string>
     <string name="digital_example_oligon_definition">In the following composition, the digit acts in the minor:</string>
     <string name="digital_example_embroideries_definition">In the following compositions, the gehiston acts on the embroideries, which in this case take on a livelier than usual recitation:</string>
     <string name="heavy_example_definition">Varea is always placed before an accented character and requires to recite this phthong with a heavier tone, so that this phthong can be distinguished from the previous and the following one.</string>
@@ -324,7 +324,7 @@
     <string name="heavy_example_definition_5">When the weight is in front of one or two etc. dots, then it is no longer connected with it, despite a pause or silence of a time or two etc.</string>
     <string name="pause">Rest</string>
     <string name="title_activity_time">Time</string>
-    <string name="continuous_slight_definition">We can distinguish the continuous light by observing that the apostrophe and the light are almost adjacent (there is a very small gap between them).\nThe apostrophe acts first and then the light, which in this composition, however, descends by only one second.</string>
+    <string name="continuous_slight_definition">It is not a quality sign but a composition of quantity: an apostrophos and an elafron almost touching, which take the voice two notes down, one after the other. So the Committee of 1881 shows it, without giving it a name.\nThe apostrophos acts first and then the elafron, which here goes down only one note.</string>
     <string name="continuous_slight_definition_2">In the composition below I do not perform a continuous light because it changes syllables and has a fraction over the apostrophe.</string>
     <string name="title_activity_testimonies">Testimonies</string>
     <string name="testimonies">Testimonies</string>
@@ -1217,19 +1217,19 @@
     <!-- Ascending compositions (ClimbingCompositions) — Compose redesign -->
     <string name="climbing_subtitle">How the compound ascending characters are written</string>
     <string name="climbing_concept_title">What is an ascending composition?</string>
-    <string name="climbing_concept_body">A compound ascending character is a single written sign read as a combination of simpler neumes. Find the base first (Oligon, Ison or Apostrophos) — it sets the movement of the voice — then the small marks around it that add ornament or timing. The order they are read in is shown in the breakdown to the right of each composition.</string>
+    <string name="climbing_concept_body">A compound ascending character is a single written sign read as a combination of simpler neumes. Find the base first (Oligon, Ison or Apostrophos) — it sets the movement of the voice — then the small marks around it that add notes or time. The order they are read in is shown in the breakdown to the right of each composition.</string>
     <string name="climbing_how_to_read">On each line the compound character is on the left and the neumes that make it up are on the right. Tap a line to watch it break apart into its parts again.</string>
 
     <string name="climbing_legend_title">The symbols at a glance</string>
     <string name="climbing_legend_oligon">Rises one voice — the basic ascent.</string>
     <string name="climbing_legend_ison">Stays on the same voice (a hold).</string>
-    <string name="climbing_legend_apostrophe">Descends one voice or gives an inflection.</string>
-    <string name="climbing_legend_embroideries">Kentimata: ornament that lifts the voice.</string>
-    <string name="climbing_legend_underflow">Yporroi: a quick descending run.</string>
+    <string name="climbing_legend_apostrophe">Descends one voice.</string>
+    <string name="climbing_legend_embroideries">Kentimata: rise one voice.</string>
+    <string name="climbing_legend_underflow">Yporroi: descends two voices, one after the other, each lasting one beat.</string>
     <string name="climbing_legend_gorgo">Gorgon: the notes read fast, at half the time (½).</string>
     <string name="climbing_legend_digorgo">Digorgon: faster still — the notes at a third of the time (⅓).</string>
-    <string name="climbing_legend_simple_dot">Apli: a timing mark.</string>
-    <string name="climbing_legend_fraction">Klasma: a small timing addition.</string>
+    <string name="climbing_legend_simple_dot">Apli: adds one beat.</string>
+    <string name="climbing_legend_fraction">Klasma: adds one beat.</string>
 
     <string name="gorgo_section_intro">The gorgon is a small mark placed on a composition that makes its notes read fast — each in half the time (½).</string>
     <string name="digorgo_section_intro">The digorgon speeds things up even more: it splits one beat into three equal parts so the notes read at ⅓ — the composition\'s total time stays the same.</string>
@@ -1242,18 +1242,18 @@
     <string name="climbing_timing_caption">The total time stays the same on both sides — it is just shared among more, faster parts.</string>
 
     <string name="climbing_tip_title">Tip</string>
-    <string name="climbing_tip_body">Find the base first (Oligon / Ison / Apostrophos) — it sets the ascent — then look at the small marks that add ornament or timing. The order they are read in is shown in the breakdown to the right.</string>
+    <string name="climbing_tip_body">Find the base first (Oligon / Ison / Apostrophos) — it sets the ascent — then look at the small marks that add notes or time. The order they are read in is shown in the breakdown to the right.</string>
     <string name="climbing_replay">Replay</string>
 
-    <string name="climbing_reading_simple_1">Oligon with kentimata above: rise one voice and ornament it with the kentimata.</string>
+    <string name="climbing_reading_simple_1">Oligon with kentimata above: rise one voice with the oligon and one more with the kentimata.</string>
     <string name="climbing_reading_simple_2">The kentimata sit below-right: read as kentimata, then Oligon.</string>
     <string name="climbing_reading_simple_3">Oligon with an apostrophos and kentimata over the base.</string>
     <string name="climbing_reading_simple_4">Oligon with an ison and kentimata: ison (same voice) and kentimata.</string>
-    <string name="climbing_reading_simple_5">The yporroi with a dot reads as ison, apostrophos and apostrophos with a fraction (a descending run).</string>
+    <string name="climbing_reading_simple_5">The yporroi with an apli reads as apostrophos and apostrophos with a klasma: the second phthong lasts one beat more.</string>
     <string name="climbing_reading_gorgo_1">With a gorgon: Oligon and kentimata, but in half the time.</string>
     <string name="climbing_reading_gorgo_2">Kentimata with a gorgon, then Oligon — double speed.</string>
     <string name="climbing_reading_gorgo_3">Ison and kentimata with a gorgon: the composition runs at ½ time.</string>
-    <string name="climbing_reading_gorgo_4">Apostrophos and kentimata with a gorgon — fast ornament.</string>
+    <string name="climbing_reading_gorgo_4">Apostrophos and kentimata with a gorgon: one voice down and one up, within one beat.</string>
     <string name="climbing_reading_gorgo_5">Yporroi with a gorgon: apostrophos with a gorgon and apostrophos, in half the time.</string>
     <string name="climbing_reading_digorgo_1">With a digorgon: ison, kentimata with a digorgon and Oligon — ⅓ of the time each.</string>
 
@@ -1261,7 +1261,7 @@
     <string name="quality_subtitle">The signs that change the colour of a note</string>
     <string name="quality_intro_title">What are the quality signs?</string>
     <string name="quality_intro_body">Quality signs do not move a note to a different pitch; they change how you sing it — its accent, liveliness, smoothness, timbre or a small waver in pitch. They sit above, below or beside a note and give it character.</string>
-    <string name="quality_taxonomy_hint">All eight quality signs at a glance:</string>
+    <string name="quality_taxonomy_hint">The six quality signs of the Committee of 1881, and two more you will meet (7 and 8):</string>
     <string name="quality_legend_title">Base neumes used in the examples</string>
     <string name="quality_tip_title">Worth remembering</string>
     <string name="quality_tip_body">The same base neume (ison, oligon, apostrophe) sounds different depending on the quality sign next to it. Learn the base first, then “colour” it with the quality.</string>
@@ -1274,8 +1274,8 @@
     <!-- Quality: «what it changes» tags -->
     <string name="q_tag_heavy">Changes: the accent</string>
     <string name="q_tag_yfen">Changes: the pitch</string>
-    <string name="q_tag_continuous_slight">Changes: the flow</string>
-    <string name="q_tag_digital">Changes: the liveliness</string>
+    <string name="q_tag_continuous_slight">Composition: -2 voices</string>
+    <string name="q_tag_digital">Changes: the force</string>
     <string name="q_tag_all_right">Changes: the smoothness</string>
     <string name="q_tag_vaccum">Changes: the liveliness</string>
     <string name="q_tag_link">Changes: the linking</string>
@@ -1286,13 +1286,13 @@
     <string name="q_legend_oligon">Goes up one note</string>
     <string name="q_legend_apostrophe">Goes down one note</string>
     <string name="q_legend_gorgo">Double speed (half the time)</string>
-    <string name="q_legend_embroideries">Ornament above the base</string>
-    <string name="q_legend_embroidery">A single ornament (kentima)</string>
-    <string name="q_legend_fraction">A small time addition</string>
-    <string name="q_legend_slight">A light descent</string>
-    <string name="q_legend_flyer">A lively, accented ascent</string>
+    <string name="q_legend_embroideries">Go up one note</string>
+    <string name="q_legend_embroidery">Leaps two notes up</string>
+    <string name="q_legend_fraction">Adds one beat</string>
+    <string name="q_legend_slight">Leaps two notes down</string>
+    <string name="q_legend_flyer">Goes up one note, lively and accented</string>
     <string name="q_legend_underflow">Two descents in one sign</string>
-    <string name="q_legend_double_dots">Add time to the note</string>
+    <string name="q_legend_double_dots">Adds two beats</string>
 
     <!-- Quality: the counter-example's description -->
     <string name="cd_continuous_slight_example">An example where a continuous elaphron is NOT performed, because the syllable changes and there is a fraction over the apostrophe.</string>
@@ -1305,12 +1305,11 @@
     <string name="q_read_yfen_2">Ison with two dots = three isons joined by two yfen.</string>
     <string name="q_read_cs_1">Continuous elaphron = apostrophe with a gorgon and apostrophe, almost glued together.</string>
     <string name="q_read_cs_2">With an ison in front: ison, then apostrophe with a gorgon and apostrophe.</string>
-    <string name="q_read_digital_1">The psifiston under the first note makes it livelier than the two that follow.</string>
-    <string name="q_read_digital_3">On the kentimata the psifiston gives a livelier delivery.</string>
+    <string name="q_read_digital_1">Strong on the note that has the psifiston, then little by little gentler on the two that follow.</string>
     <string name="q_read_omalon_1">Oligon with an omalon: oligon, kentimata with a gorgon and apostrophe — a smooth wave of the voice.</string>
     <string name="q_read_omalon_3">Under three notes the omalon’s energy spreads across all three.</string>
-    <string name="q_read_vaccum_1">Antikenoma under an oligon, with an apostrophe following — a small flick of the voice.</string>
-    <string name="q_read_vaccum_2">Bound to a single dot, it acts between the first and second beat of the note.</string>
+    <string name="q_read_vaccum_1">Antikenoma under an oligon: the oligon is sung in a livelier way.</string>
+    <string name="q_read_vaccum_2">With an apli below: the apostrophos that follows is sung without a break from the oligon.</string>
     <string name="q_read_link_1">The syndesmos joins two isons into one syllable, without breaking the voice.</string>
     <string name="q_read_link_3">It likewise joins an oligon and an ison into one syllable.</string>
     <string name="q_read_intercom_1">A note with an endofono is sung with a closed mouth, weakly and through the nose.</string>
