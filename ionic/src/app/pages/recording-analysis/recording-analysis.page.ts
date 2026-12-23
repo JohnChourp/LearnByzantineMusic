@@ -187,7 +187,7 @@ export class RecordingAnalysisPage implements OnInit, OnDestroy {
 
   selectMode(mode: Mode): void {
     if (!this.loaded || mode.key === this.state().mode.key) return;
-    // A new mode starts without a χρόα, as it starts on its own martyria.
+    // A new mode starts without a χρόα, as it starts on the base of its own ison.
     this.state.update((it) => ({ ...it, mode, startPhthong: defaultStartPhthong(mode), chroa: null }));
     this.saveScale();
     this.recompute();

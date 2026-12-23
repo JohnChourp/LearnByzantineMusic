@@ -39,15 +39,4 @@ class ModeScalePositionsTest {
             assertTrue(modeKey, positions.last() < ModeScalePositions.MORIA_PER_OCTAVE)
         }
     }
-
-    @Test
-    fun defaultStartPhthongsFollowTheModeSigns() {
-        assertEquals(PhthongName.PA, ModeScalePositions.defaultStartPhthong(Mode.FIRST))
-        assertEquals(PhthongName.GA, ModeScalePositions.defaultStartPhthong(Mode.THIRD))
-        assertEquals(PhthongName.VOU, ModeScalePositions.defaultStartPhthong(Mode.FOURTH))
-        assertEquals(PhthongName.KE, ModeScalePositions.defaultStartPhthong(Mode.PLAGAL_FIRST))
-        assertEquals(PhthongName.DI, ModeScalePositions.defaultStartPhthong(Mode.PLAGAL_SECOND))
-        assertEquals(PhthongName.ZO, ModeScalePositions.defaultStartPhthong(Mode.VARYS))
-        assertEquals(PhthongName.NI, ModeScalePositions.defaultStartPhthong(Mode.PLAGAL_FOURTH))
-    }
 }

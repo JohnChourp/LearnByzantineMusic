@@ -1,5 +1,6 @@
 import { MORIA_PER_OCTAVE } from '../../../audio/tuning';
 import { type ChroaName, applyChroa, chroaByName } from '../../modes/chroai';
+import { isonBase } from '../../modes/ison-drone';
 import { type ModeScaleDefinition, scaleOf } from '../../modes/scales';
 import type { Mode } from '../../music/mode';
 import type { PhthongName } from '../../music/phthong';
@@ -39,9 +40,10 @@ export function positionsForDefinition(definition: ModeScaleDefinition): number[
 }
 
 /**
- * The φθόγγος the melody is assumed to start on unless the user picks another: the mode's martyria.
- * Deliberately not a style's base, as in the native app.
+ * The φθόγγος the melody is assumed to start on unless the user picks another: the base of the mode's ison, since that
+ * is what a singer who practises over the ison starts from. Until 2026-12-23 it was the mode's martyria, which names
+ * another φθόγγος in Β΄, Δ΄, Πλ. Β΄ and Βαρύς (owner's decision, ClickUp 1amndjnwybn).
  */
 export function defaultStartPhthong(mode: Mode): PhthongName {
-  return mode.martyria;
+  return isonBase(mode).name;
 }

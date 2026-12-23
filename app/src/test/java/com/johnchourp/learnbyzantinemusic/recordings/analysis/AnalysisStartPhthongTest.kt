@@ -1,5 +1,6 @@
 package com.johnchourp.learnbyzantinemusic.recordings.analysis
 
+import com.johnchourp.learnbyzantinemusic.modes.IsonDrone
 import com.johnchourp.learnbyzantinemusic.modes.ModeResources
 import com.johnchourp.learnbyzantinemusic.music.Mode
 import com.johnchourp.learnbyzantinemusic.music.PhthongName
@@ -10,22 +11,22 @@ import org.junit.Test
 
 /**
  * Where the phthong analysis assumes a melody starts, for all eight modes (ClickUp `869f5x299`; the
- * old test skipped Β΄). Three things that used to be written separately must agree: the start
- * phthong, the mode's martyria, and the column of the «Μαρτυρίες» page that shows the mode.
+ * old test skipped Β΄): on the base of the ison, since 2026-12-23 (owner's decision, ClickUp
+ * `1amndjnwybn`). The mode's martyria, where it started before, must still agree with the column of the
+ * «Μαρτυρίες» page that shows the mode.
  */
 class AnalysisStartPhthongTest {
 
     @Test
-    fun theAnalysisStartsWhereItAlwaysDid() {
-        // Unchanged by the refactor: Α΄/Β΄ Πα, Γ΄ Γα, Δ΄ Βου, πλ. Α΄ Κε, πλ. Β΄ Δι, Βαρύς Ζω, πλ. Δ΄ Νη.
+    fun theAnalysisStartsOnTheseBases() {
         val expected = mapOf(
             Mode.FIRST to PhthongName.PA,
-            Mode.SECOND to PhthongName.PA,
+            Mode.SECOND to PhthongName.DI,
             Mode.THIRD to PhthongName.GA,
-            Mode.FOURTH to PhthongName.VOU,
+            Mode.FOURTH to PhthongName.DI,
             Mode.PLAGAL_FIRST to PhthongName.KE,
-            Mode.PLAGAL_SECOND to PhthongName.DI,
-            Mode.VARYS to PhthongName.ZO,
+            Mode.PLAGAL_SECOND to PhthongName.PA,
+            Mode.VARYS to PhthongName.GA,
             Mode.PLAGAL_FOURTH to PhthongName.NI,
         )
         Mode.entries.forEach { mode ->
@@ -34,10 +35,12 @@ class AnalysisStartPhthongTest {
     }
 
     @Test
-    fun theStartIsTheMartyria() {
+    fun theStartIsTheIsonsBaseAndLeavesTheMartyriaInFourModes() {
         Mode.entries.forEach { mode ->
-            assertEquals(mode.key, mode.martyria, ModeScalePositions.defaultStartPhthong(mode))
+            assertEquals(mode.key, IsonDrone.base(mode).name, ModeScalePositions.defaultStartPhthong(mode))
         }
+        val moved = Mode.entries.filter { it.martyria != ModeScalePositions.defaultStartPhthong(it) }
+        assertEquals(listOf(Mode.SECOND, Mode.FOURTH, Mode.PLAGAL_SECOND, Mode.VARYS), moved)
     }
 
     @Test
