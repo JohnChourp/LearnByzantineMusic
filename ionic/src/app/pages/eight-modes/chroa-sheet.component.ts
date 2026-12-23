@@ -9,6 +9,8 @@ import type { ModeScaleDefinition } from '../../logic/modes/scales';
 /** px per μόριο of the diagram: one octave is 216 px. */
 const PX = 3;
 const TOP = 28;
+/** Under the octave: room for a Νη that a χρόα lowers, 8 μόρια at most (Ζυγός and Σπάθη on Πλ. Β΄), and its name. */
+const BOTTOM = 36;
 
 /**
  * «Τι είναι;» of the «Χρόα» card (ClickUp 1amndjnu38p, 04.3 and 05.1): what a χρόα is, then each of the three with its
@@ -32,7 +34,7 @@ export class ChroaSheetComponent {
   readonly listen = output<ChroaName>();
   readonly closed = output<void>();
 
-  readonly height = 72 * PX + 2 * TOP;
+  readonly height = 72 * PX + TOP + BOTTOM;
   readonly sections = computed(() =>
     CHROAI.map((chroa) => {
       const diagram = chroaDiagram(this.plain(), chroa);

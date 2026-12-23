@@ -126,7 +126,8 @@ data class ModeScaleDefinition(
 
     /**
      * How far above the bottom of the ladder the pitch it is measured from sits, in μόρια: [reference],
-     * less the scale's [niOffset]. Every pitch goes through here, so no path can forget the offset.
+     * less the scale's [niOffset], whichever φθόγγος [reference] is. Every pitch goes through here, so no
+     * path can forget the offset.
      *
      * Typed throughout: the φθόγγος is matched **by value, octave included**, so it cannot be
      * confused with the same name an octave away — which a label comparison would do the moment

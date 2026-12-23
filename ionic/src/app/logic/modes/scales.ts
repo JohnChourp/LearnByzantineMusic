@@ -73,7 +73,7 @@ export class ModeScaleDefinition {
 
   /**
    * How far above the bottom of the ladder the pitch it is measured from sits, in μόρια: [reference], less the scale's
-   * [niOffset].
+   * [niOffset], whichever φθόγγος [reference] is.
    */
   referenceMoria(reference: Phthong, octaves: number, lowestOctave = LOW_OCTAVE): number {
     const ladder = this.ascendingPhthongi(octaves, lowestOctave);
