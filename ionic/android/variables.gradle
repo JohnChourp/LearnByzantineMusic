@@ -16,4 +16,5 @@ ext {
     // The recorder (ClickUp 1amndjntq9a), at the native app's versions; kotlinVersion is set in build.gradle.
     kotlinxCoroutinesVersion = '1.10.2'
     androidxDocumentFileVersion = '1.1.0'
+    desugarJdkLibsVersion = '2.1.5'
 }

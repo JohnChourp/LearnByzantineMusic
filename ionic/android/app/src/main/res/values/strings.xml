@@ -3,8 +3,8 @@
     <!-- The native app_name in each language: the launcher, permission dialogs and notifications (ClickUp 1amndjntq9b). -->
     <string name="app_name">Μάθετε Βυζαντινή Μουσική</string>
     <string name="title_activity_main">Μάθετε Βυζαντινή Μουσική</string>
-    <string name="package_name">com.johnchourp.learnbyzantinemusic.app</string>
-    <string name="custom_url_scheme">com.johnchourp.learnbyzantinemusic.app</string>
+    <string name="package_name" translatable="false">com.johnchourp.learnbyzantinemusic.app</string>
+    <string name="custom_url_scheme" translatable="false">com.johnchourp.learnbyzantinemusic.app</string>
     <!-- The native labels of the launcher shortcuts (`xml/shortcuts.xml`, ClickUp 1amndjntq9j). -->
     <string name="shortcut_new_recording_short">Νέα ηχογράφηση</string>
     <string name="shortcut_new_recording_long">Νέα ηχογράφηση</string>

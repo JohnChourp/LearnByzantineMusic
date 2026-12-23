@@ -91,19 +91,21 @@ class DeviceVibratorPlugin : Plugin() {
         val effect = when (plan) {
             is BeatVibration.Amplitude -> VibrationEffect.createOneShot(plan.millis, plan.amplitude)
             is BeatVibration.OneShot -> VibrationEffect.createOneShot(plan.millis, VibrationEffect.DEFAULT_AMPLITUDE)
-            is BeatVibration.Predefined -> if (Build.VERSION.SDK_INT >= 29) predefined(plan.effect) else return
+            is BeatVibration.Predefined -> if (Build.VERSION.SDK_INT >= 29) VibrationEffect.createPredefined(predefined(plan.effect)) else return
             is BeatVibration.Legacy -> return
         }
         vibrator.vibrate(effect)
     }
 
+    /**
+     * The effect's number, not the `VibrationEffect`: Capacitor reads the signature of every plugin method as the app
+     * opens, and Android 7, which does not have that class, then closes the app (ClickUp 1amndjnxbc1).
+     */
     @RequiresApi(29)
-    private fun predefined(effect: BeatVibration.Effect): VibrationEffect = VibrationEffect.createPredefined(
-        when (effect) {
-            BeatVibration.Effect.HEAVY_CLICK -> VibrationEffect.EFFECT_HEAVY_CLICK
-            BeatVibration.Effect.TICK -> VibrationEffect.EFFECT_TICK
-        },
-    )
+    private fun predefined(effect: BeatVibration.Effect): Int = when (effect) {
+        BeatVibration.Effect.HEAVY_CLICK -> VibrationEffect.EFFECT_HEAVY_CLICK
+        BeatVibration.Effect.TICK -> VibrationEffect.EFFECT_TICK
+    }
 
     private fun hapticFallback(strength: BeatStrength) {
         val view = bridge?.webView ?: return
