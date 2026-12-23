@@ -22,7 +22,7 @@ export interface ChroaDiagramRow {
 export interface ChroaDiagram {
   /** Νη up to Νη΄, low → high. */
   readonly rows: readonly ChroaDiagramRow[];
-  /** «Άκου τη διαφορά»: the χρόα's φθόγγοι from the top down, first without it, then with it. */
+  /** «Άκου τη διαφορά»: the φθόγγοι of the χρόα's demo from the top down, first without it, then with it. */
   readonly demoBefore: readonly number[];
   readonly demoAfter: readonly number[];
 }
@@ -43,7 +43,6 @@ export function chroaDiagram(
   };
   const ni = plain.niOffset + baseShiftMoria;
   const rows: Omit<ChroaDiagramRow, 'inChroa'>[] = [];
-  const demo: number[] = [];
   before.forEach((step, i) => {
     if (!inOctave(i)) return;
     rows.push({
@@ -54,20 +53,23 @@ export function chroaDiagram(
       centre: step.phthong.name === chroa.centre,
     });
   });
-  // The χρόα's span, top down: from its highest φθόγγος to its lowest, as the theory hears it fall to the centre.
   const centre = rows.find((row) => row.centre)!;
-  // Each φθόγγος in the octave where the χρόα places it (Σπάθη's Νη΄, not the Νη below).
-  const span = rows.filter((row) => row.centre || row.after - centre.after === chroa.places[row.name]);
-  const top = Math.max(...span.map((row) => row.before));
-  const bottom = Math.min(...span.map((row) => row.before));
-  before.forEach((step, i) => {
-    const moria = step.moriaFromNi - ni;
-    if (inOctave(i) && moria >= bottom && moria <= top) demo.push(i);
-  });
+  // Each φθόγγος in the octave where the χρόα places it (Ζυγός' Νη, not the Νη΄ above).
+  const placed = (row: { name: PhthongName; after: number }): boolean =>
+    row.after - centre.after === chroa.places[row.name];
+  // The ladder runs from the top down, and so does the demo.
+  const middle = before.findIndex((step) => step.phthong.octave === 0 && step.phthong.name === chroa.centre);
+  const reach = (name: PhthongName, step: 1 | -1): number => {
+    let i = middle;
+    while (before[i].phthong.name !== name) i += step;
+    return i;
+  };
+  const [top, bottom] = [reach(chroa.demo.above, -1), reach(chroa.demo.below, 1)];
+  const hz = (steps: typeof before): number[] => steps.slice(top, bottom + 1).map((step) => step.frequencyHz);
   return {
-    rows: rows.map((row) => ({ ...row, inChroa: span.includes(row) })).reverse(),
-    demoBefore: demo.map((i) => before[i].frequencyHz),
-    demoAfter: demo.map((i) => after[i].frequencyHz),
+    rows: rows.map((row) => ({ ...row, inChroa: row.centre || placed(row) })).reverse(),
+    demoBefore: hz(before),
+    demoAfter: hz(after),
   };
 }
 

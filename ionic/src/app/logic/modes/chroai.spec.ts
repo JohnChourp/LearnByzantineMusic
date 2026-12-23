@@ -1,12 +1,13 @@
 import { MODES } from '../music/mode';
 import type { ModeLadder } from '../music/mode-ladder';
+import { PHTHONG_NAMES } from '../music/phthong';
 
 import { chroaDiagram, chroaMovesText } from './chroa-diagram';
 import { CHROAI, type ChroaDefinition, applyChroa, chroaByName, chroaFits, chroaLadder } from './chroai';
 import { MISFIT_SCALE } from './misfit-scale.testing';
 import { DIATONIC, HARD_CHROMATIC, type ModeScaleDefinition, SOFT_CHROMATIC, modeLadder, scaleOf } from './scales';
 
-/** ClickUp 1amndjnu38p, 03.4: the owner's numbers (02.1) and the rule for the other scales (02.2). */
+/** ClickUp 1amndjnu38p, 03.4: the 1881 Committee's numbers (§ 122, pp. 62–63) and the rule for the other scales (02.2). */
 describe('chroai: Ζυγός, Κλιτόν, Σπάθη', () => {
   const chroa = (name: string): ChroaDefinition => chroaByName(name)!;
   const intervalsOf = (scale: ModeScaleDefinition, name: string): readonly number[] =>
@@ -24,11 +25,11 @@ describe('chroai: Ζυγός, Κλιτόν, Σπάθη', () => {
     expect(chroaByName('HISAR')).toBeNull();
   });
 
-  it('puts the owner’s numbers on the diatonic scale (Πα Βου Γα Δι Κε Ζω Νη Πα΄)', () => {
+  it('puts the Committee’s numbers on the diatonic scale (Πα Βου Γα Δι Κε Ζω Νη Πα΄)', () => {
     expect(DIATONIC.intervals).toEqual([10, 8, 12, 12, 10, 8, 12]);
     // Νη 18 Πα 4 Βου 16 Γα 4 Δι: Πα–Βου 4, Βου–Γα 16, Γα–Δι 4, …, Νη–Πα΄ 18.
     expect(intervalsOf(DIATONIC, 'ZYGOS')).toEqual([4, 16, 4, 12, 10, 8, 18]);
-    // Πα 14 Βου 12 Γα 4 Δι.
+    // Νη 12 Πα 14 Βου 12 Γα 4 Δι.
     expect(intervalsOf(DIATONIC, 'KLITON')).toEqual([14, 12, 4, 12, 10, 8, 12]);
     // Γα 20 Δι 4 Κε 4 Ζω 14 Νη΄.
     expect(intervalsOf(DIATONIC, 'SPATHI')).toEqual([10, 8, 20, 4, 4, 14, 12]);
@@ -107,8 +108,32 @@ describe('chroai: Ζυγός, Κλιτόν, Σπάθη', () => {
     // Πα 4 Βου 16 Γα 4 Δι, and Νη 18 under Πα.
     expect(applied.scale.intervals.slice(0, 3)).toEqual([4, 16, 4]);
     expect(applied.scale.intervals[6]).toBe(18);
-    // Κλιτόν's Πα–Δι of 30 is the scale's own, so only Βου moves.
-    expect(applyChroa(HARD_CHROMATIC, chroa('KLITON'))!.moves).toEqual([{ phthong: 'VOU', moria: 8 }]);
+  });
+
+  it('in every mode, Ζυγός and Κλιτόν take the whole Νη–Δι, 21 τμήματα (§ 122, p. 63)', () => {
+    for (const [name, tmimata] of [
+      ['ZYGOS', [9, 2, 8, 2]],
+      ['KLITON', [6, 7, 6, 2]],
+    ] as const) {
+      for (const mode of MODES) {
+        const { base, intervals } = applyChroa(scaleOf(mode), chroa(name))!.scale;
+        const ni = (PHTHONG_NAMES.indexOf('NI') - PHTHONG_NAMES.indexOf(base) + 7) % 7;
+        const fromNi = [0, 1, 2, 3].map((i) => intervals[(ni + i) % 7]);
+        expect(fromNi, `${mode.key} ${name}`).toEqual(tmimata.map((t) => 2 * t));
+      }
+    }
+  });
+
+  it('in every mode, Σπάθη moves its two neighbours to 2 τμήματα and nothing else (§ 122, p. 63)', () => {
+    for (const mode of MODES) {
+      const { scale, moves } = applyChroa(scaleOf(mode), chroa('SPATHI'))!;
+      const di = (PHTHONG_NAMES.indexOf('DI') - PHTHONG_NAMES.indexOf(scale.base) + 7) % 7;
+      expect([scale.intervals[di], scale.intervals[(di + 1) % 7]], mode.key).toEqual([4, 4]);
+      expect(
+        moves.map((move) => move.phthong),
+        mode.key,
+      ).toEqual(['DI', 'ZO']);
+    }
   });
 
   it('fits every χρόα on every ήχος, and refuses one whose φθόγγος would cross another', () => {
@@ -135,7 +160,8 @@ describe('chroa-diagram: what the «Χρόα» card says and draws', () => {
     expect(chroaMovesText(DIATONIC, chroaByName('KLITON')!)).toBe('Βου +4, Γα +8');
     expect(chroaMovesText(DIATONIC, chroaByName('ZYGOS')!)).toBe('Πα +6, Γα +8');
     expect(chroaMovesText(DIATONIC, chroaByName('SPATHI')!)).toBe('Δι +8, Ζω −6');
-    expect(chroaMovesText(HARD_CHROMATIC, chroaByName('SPATHI')!)).toBe('Γα −8, Δι +8, Ζω −2, Νη −8');
+    expect(chroaMovesText(HARD_CHROMATIC, chroaByName('SPATHI')!)).toBe('Δι +8, Ζω −2');
+    expect(chroaMovesText(HARD_CHROMATIC, chroaByName('KLITON')!)).toBe('Βου +8, Νη −8');
     expect(chroaMovesText(MISFIT_SCALE, chroaByName('SPATHI')!)).toBeNull();
   });
 
@@ -145,13 +171,17 @@ describe('chroa-diagram: what the «Χρόα» card says and draws', () => {
     expect(diagram.rows.map((row) => row.before)).toEqual([0, 12, 22, 30, 42, 54, 64, 72]);
     expect(diagram.rows.map((row) => row.after)).toEqual([0, 12, 26, 38, 42, 54, 64, 72]);
     expect(diagram.rows.filter((row) => row.centre).map((row) => row.label)).toEqual(['Δι']);
-    // Δι Γα Βου Πα, as 04.3 asks.
-    expect(diagram.demoBefore.length).toBe(4);
+    expect(diagram.rows.filter((row) => row.inChroa).map((row) => row.label)).toEqual(['Νη', 'Πα', 'Βου', 'Γα', 'Δι']);
+    // Δι Γα Βου Πα Νη, its whole pentachord.
+    expect(diagram.demoBefore.length).toBe(5);
     expect(diagram.demoBefore[0]).toBeCloseTo(diagram.demoAfter[0], 9);
     expect(diagram.demoAfter[1]).toBeGreaterThan(diagram.demoBefore[1]);
     const spathi = chroaDiagram(DIATONIC, chroaByName('SPATHI')!)!;
-    // Νη΄ Ζω Κε Δι Γα.
+    expect(spathi.rows.filter((row) => row.inChroa).map((row) => row.label)).toEqual(['Δι', 'Κε', 'Ζω']);
+    // Νη΄ Ζω Κε Δι Γα: the two at the ends stay.
     expect(spathi.demoBefore.length).toBe(5);
+    expect(spathi.demoAfter[0]).toBeCloseTo(spathi.demoBefore[0], 9);
+    expect(spathi.demoAfter[4]).toBeCloseTo(spathi.demoBefore[4], 9);
     expect(chroaDiagram(MISFIT_SCALE, chroaByName('SPATHI')!)).toBeNull();
     // Πλ. Β΄ sounds its Νη 8 μόρια over the tuning's, but its diagram still starts at 0.
     const hard = chroaDiagram(HARD_CHROMATIC, chroaByName('KLITON')!, 5)!;

@@ -122,7 +122,7 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/modes/Theo
 | A-TOPIC-06 | Star on (★) after tap | Tap the star | `modes/TheoryTopicActivity.kt:71` | yes `theory-topic.page.html:23` | any |
 | A-TOPIC-07 | Unknown key falls back to first topic | Ionic: `/theory/xyz`; native: intent with bad key | `modes/TheoryTopicCatalog.kt:58` | yes `theory-topic.page.ts:44` | any |
 | A-TOPIC-08 | Pages menu opened on this page | Tap menu button | `modes/TheoryTopicActivity.kt:73` | yes `theory-topic.page.html:9` | any |
-| A-TOPIC-09 | Each topic opens (7 topics: 3 with body, 4 hubs) | Menu → each row | `modes/TheoryTopicCatalog.kt:23` | yes `app.routes.ts:12` | any |
+| A-TOPIC-09 | Each topic opens (5 topics) | Menu → each row | `modes/TheoryTopicCatalog.kt:23` | yes `app.routes.ts:12` | any |
 
 ## 8 Modes (EightModesActivity) → `/lessons/eight-modes`
 Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/modes/EightModesActivity.kt`, `modes/ui/EightModesScreen.kt`, `modes/EightModesFirstRun.kt`, `modes/SpeakerIsonHint.kt`, `voice/ui/VoiceRangeDialog.kt` · Ionic sources: `ionic/src/app/pages/eight-modes/eight-modes.page.html`, `eight-modes.page.ts`, `ison-card.component.html`, `ison-selector.component.html`, `apichima-player.component.html`, `tour-panel.component.ts`
@@ -274,7 +274,7 @@ A-SET-16..23 are not used: the voice range dialog that Settings opens is listed 
 - Ionic star on a theory page is disabled briefly while the favourite is read (`theory-topic.page.html:20`); native is not.
 - A-MODES-24 and A-SET-14 could not be forced from data I could find; the evidence is code only.
 - The Ionic background-ison switch only exists on a native build (`background-ison.ts:28`), so test A-MODES-14 on a device.
-- Ionic-only: the theory page «Χρόες: Ζυγός, Κλιτόν, Σπάθη» (`chroai`, ClickUp 1amndjnu39d), last in the pages menu, so the menu has 9 rows and A-TOPIC-09 has 8 topics in Ionic (4 with body). The names Ζυγός, Κλιτόν, Σπάθη (Zygos, Kliton, Spathi) link to it when they start with a capital, with or without accents, after every native pattern (`IONIC_ONLY_LINK_PATTERNS`). The χρόες exist only in Ionic, so native has neither; the fixture tests compare the native pages and links and test these apart (`IONIC_ONLY_TOPIC_KEYS`).
+- Ionic-only: the theory page «Χρόες: Ζυγός, Κλιτόν, Σπάθη» (`chroai`, ClickUp 1amndjnu39d), last in the pages menu, so the menu has 7 rows and A-TOPIC-09 has 6 topics in Ionic. The names Ζυγός, Κλιτόν, Σπάθη (Zygos, Kliton, Spathi) link to it when they start with a capital, with or without accents, after every native pattern (`IONIC_ONLY_LINK_PATTERNS`). The χρόες exist only in Ionic, so native has neither; the fixture tests compare the native pages and links and test these apart (`IONIC_ONLY_TOPIC_KEYS`).
 
 ## Melody Trainer → `/melody-trainer`
 Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/trainer/MelodyTrainerActivity.kt`, `trainer/ui/MelodyTrainerScreen.kt`, `trainer/ui/MelodyTrainerUiState.kt`, `trainer/ui/SingAlongCard.kt`, `trainer/ui/WaitModeCard.kt`, `trainer/ui/TrainerExercisesCard.kt`, `trainer/ui/TrainerScaleCard.kt` · Ionic sources: `ionic/src/app/pages/melody-trainer/melody-trainer.page.html`, `melody-trainer.page.ts`, `trainer-*.component.html`, `ionic/src/app/trainer/trainer-mic.ts`

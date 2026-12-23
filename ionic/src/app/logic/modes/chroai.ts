@@ -5,15 +5,16 @@ import { PHTHONG_NAMES, Phthong, type PhthongName } from '../music/phthong';
 import { LADDER_OCTAVES, ModeScaleDefinition, scaleOf } from './scales';
 
 /**
- * The three χρόες of the «8 Ήχοι» page, Ζυγός, Κλιτόν and Σπάθη (ClickUp 1amndjnu38p). The owner's decisions of
- * 2026-12-06 (02 of that task) are here and only here:
+ * The three χρόες of the «8 Ήχοι» page, Ζυγός, Κλιτόν and Σπάθη (ClickUp 1amndjnu38p), as the 1881 Committee has them
+ * (§ 122, pp. 62–63; 1 τμήμα is 2 μόρια). A change of the numbers later is a change of [CHROAI] alone:
  *
- * - 02.1, the μόρια: Ζυγός on Δι, Νη 18 Πα 4 Βου 16 Γα 4 Δι; Κλιτόν on Δι, Πα 14 Βου 12 Γα 4 Δι; Σπάθη on Κε,
- *   Γα 20 Δι 4 Κε 4 Ζω 14 Νη΄. A change of the numbers later is a change of [CHROAI] alone.
- * - 02.2, a scale that is not the diatonic: a χρόα is where its φθόγγοι sit **around its centre**. The centre stays
- *   where the ήχος puts it and the others take the χρόα's places, whatever the ήχος had there (Ζυγός in Πλ. Β΄ moves
- *   Νη too, since that scale's Νη–Δι is 34, not 42).
- * - 02.3, Σπάθη only on Κε: on Γα it is named in the theory, with no button.
+ * - Ζυγός and Κλιτόν sit on Δι and take the whole pentachord under it: Νη 18 Πα 4 Βου 16 Γα 4 Δι, and
+ *   Νη 12 Πα 14 Βου 12 Γα 4 Δι.
+ * - Σπάθη moves only the two φθόγγοι beside its own, to 4 μόρια from it. The book does not say which φθόγγος it sits
+ *   on: Κε alone is the owner's choice (2026-12-06, 02.3 of that task).
+ * - On a scale that is not the diatonic (02.2) a χρόα is where its φθόγγοι sit **around its centre**. The centre stays
+ *   where the ήχος puts it and the others take the χρόα's places, whatever the ήχος had there (Ζυγός and Κλιτόν in
+ *   Πλ. Β΄ move Νη too, since that scale's Νη–Δι is 34, not 42).
  */
 export type ChroaName = 'ZYGOS' | 'KLITON' | 'SPATHI';
 
@@ -21,10 +22,12 @@ export interface ChroaDefinition {
   readonly name: ChroaName;
   /** The φθόγγος the χρόα sits on; it never moves. */
   readonly centre: PhthongName;
-  /** Its sign (φθορά), from the app's own font (Noto Sans Byzantine Music, SIL OFL 1.1). */
+  /** Its sign, from the app's own font (Noto Sans Byzantine Music, SIL OFL 1.1). */
   readonly sign: string;
   /** Where each φθόγγος it moves sits, in μόρια from the centre: below is negative. */
   readonly places: Readonly<Partial<Record<PhthongName, number>>>;
+  /** What «Άκου τη διαφορά» plays: from the first of [below] under the centre up to the first [above] over it. */
+  readonly demo: { readonly below: PhthongName; readonly above: PhthongName };
   /** Its name, a string key. */
   readonly label: string;
 }
@@ -35,20 +38,24 @@ export const CHROAI: readonly ChroaDefinition[] = [
     centre: 'DI',
     sign: String.fromCodePoint(0x1d0c8),
     places: { NI: -42, PA: -24, VOU: -20, GA: -4 },
+    demo: { below: 'NI', above: 'DI' },
     label: 'chroa_zygos',
   },
   {
     name: 'KLITON',
     centre: 'DI',
     sign: String.fromCodePoint(0x1d0c9),
-    places: { PA: -30, VOU: -16, GA: -4 },
+    places: { NI: -42, PA: -30, VOU: -16, GA: -4 },
+    demo: { below: 'NI', above: 'DI' },
     label: 'chroa_kliton',
   },
   {
     name: 'SPATHI',
     centre: 'KE',
     sign: String.fromCodePoint(0x1d0ca),
-    places: { GA: -24, DI: -4, ZO: 4, NI: 18 },
+    places: { DI: -4, ZO: 4 },
+    // One more on each side, so that the two it moves are heard against what stays.
+    demo: { below: 'GA', above: 'NI' },
     label: 'chroa_spathi',
   },
 ];
@@ -110,7 +117,7 @@ export function applyChroa(scale: ModeScaleDefinition, chroa: ChroaDefinition | 
   const centre = before.get(chroa.centre)!;
   for (const [name, place] of Object.entries(chroa.places) as [PhthongName, number][]) {
     const target = centre + place;
-    // The same φθόγγος in whichever octave lies nearest its place: Σπάθη's Νη΄ is the Νη of the next octave up.
+    // The same φθόγγος in whichever octave lies nearest its place, whatever the scale's base.
     after.set(name, target + OCTAVE_MORIA * Math.round((before.get(name)! - target) / OCTAVE_MORIA));
   }
   const intervals = names.map((name, i) => {
