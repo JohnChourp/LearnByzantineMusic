@@ -182,6 +182,8 @@ dependencies {
 val fixtureExportDir: String? = providers.gradleProperty("lbm.exportFixtures").orNull
     ?.let { rootProject.file(it).absolutePath }
 tasks.withType<Test>().configureEach {
+    // Some tests read this file. Unless Gradle knows it, a change here alone leaves them «up to date» and unrun.
+    inputs.file("build.gradle.kts").withPropertyName("buildFile").withPathSensitivity(PathSensitivity.RELATIVE)
     if (fixtureExportDir != null) {
         systemProperty("lbm.exportFixtures", fixtureExportDir)
         outputs.upToDateWhen { false }
