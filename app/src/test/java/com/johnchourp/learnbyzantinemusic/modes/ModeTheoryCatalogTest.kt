@@ -5,6 +5,7 @@ import com.johnchourp.learnbyzantinemusic.music.Mode
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ModeTheoryCatalogTest {
@@ -130,6 +131,65 @@ class ModeTheoryCatalogTest {
                 assertEquals(nameOf(id), inGreek, inEnglish)
             }
     }
+
+    /**
+     * The attractions in the book's τμήματα, a sharp up and a flat down, a line for each φθόγγος: «Κε +1 +2» is one τμήμα
+     * most of the time and two more at Ζω. The cards write them in μόρια, twice as many.
+     */
+    private val attractionsOfTheBook = mapOf(
+        Mode.FIRST to "Ειρμολογικά: Βου +1, Γα +4, Ζω -3. Στιχηραρικά, ιδίως παπαδικά: Δι -2", // § 59–60, p. 50
+        Mode.SECOND to "Γα +2", // § 68, p. 52
+        Mode.THIRD to "Βου +1", // § 76, p. 53
+        // § 83, pp. 54–55.
+        Mode.FOURTH to "Ειρμολογικά: Πα +3, Γα -1, Ζω -1. Στιχηραρικά: Γα +1. Παπαδικά: Κε +1 +2, Γα +4",
+        Mode.PLAGAL_FIRST to "Ειρμολογικά: Ζω -3. Μέλη με βάση τον Πα: Ζω -3", // § 91, p. 56
+        Mode.PLAGAL_SECOND to "Ειρμολογικά: Γα +1. Στιχηραρικά και παπαδικά: Γα +1", // § 99, p. 58
+        // § 107, p. 59.
+        Mode.VARYS to "Ειρμολογικά και στιχηραρικά: Κε +1, Κάτω Πα +1, Βου +1. " +
+            "Παπαδικά (διατονικός Βαρύς): Γα +3, Κε +3, Βου -2",
+        Mode.PLAGAL_FOURTH to "Πα +1 +2, Βου +1, Γα +2, Ζω +2", // § 114, p. 61
+    )
+
+    @Test
+    fun theAttractionsAreTheCommitteesInMoria() {
+        assertEquals(Mode.entries.toSet(), attractionsOfTheBook.keys)
+        attractionsOfTheBook.forEach { (mode, inTheBook) ->
+            assertEquals(mode.key, inTheBook, attractionsInTmimata(attractions("values", ModeTheoryCatalog.byKey(mode.key).attractionsRes)))
+        }
+    }
+
+    /** What the card says, in the form of [attractionsOfTheBook]; the lines that name no size are left out. */
+    private fun attractionsInTmimata(card: String): String =
+        card.split("\n\n").joinToString(". ") { style ->
+            val lines = style.split("\n")
+            val heading = lines.first().takeIf { it.endsWith(":") }
+            val sizes = lines.filter { "μόρια" in it }.joinToString(", ") { line ->
+                val sign = if ("δίεση" in line) "+" else "-"
+                assertTrue(line, ("δίεση" in line) != ("ύφεση" in line))
+                val moria = Regex("\\d+").findAll(line).map { it.value.toInt() }.toList()
+                assertTrue(line, moria.isNotEmpty() && moria.all { it % 2 == 0 })
+                line.substringBefore(":") + moria.joinToString("") { " $sign${it / 2}" }
+            }
+            listOfNotNull(heading, sizes).joinToString(" ")
+        }
+
+    @Test
+    fun theEnglishAttractionsAreTheGreekOnes() {
+        val greek = Regex("(?<!\\p{L})(?:Νη|Πα|Βου|Γα|Δι|Κε|Ζω)(?!\\p{L})|\\d+|δίεση|ύφεση|\\n")
+        val english = Regex("\\b(?:Ni|Pa|Vou|Ga|Di|Ke|Zo)\\b|\\d+|raised|lowered|\\n")
+        val names = mapOf(
+            "Νη" to "Ni", "Πα" to "Pa", "Βου" to "Vou", "Γα" to "Ga", "Δι" to "Di", "Κε" to "Ke", "Ζω" to "Zo",
+            "δίεση" to "raised", "ύφεση" to "lowered",
+        )
+        ModeTheoryCatalog.modes.map { it.attractionsRes }.forEach { id ->
+            val inGreek = greek.findAll(attractions("values", id)).map { names[it.value] ?: it.value }.toList()
+            val inEnglish = english.findAll(attractions("values-en", id)).map { it.value }.toList()
+            assertEquals(nameOf(id), inGreek, inEnglish)
+        }
+    }
+
+    /** The text with its line breaks, so that a φθόγγος at the start of a line stands apart from the `\\n` before it. */
+    private fun attractions(folder: String, id: Int): String = text(folder, id).replace("\\n", "\n")
 
     private fun nameOf(id: Int): String = R.string::class.java.fields.single { it.getInt(null) == id }.name
 

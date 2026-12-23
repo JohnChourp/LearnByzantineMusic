@@ -240,7 +240,7 @@ const SECOND: Notes = [notes('second_sticheraric')[0], notes('second_sticheraric
 /**
  * What the details card shows of each ήχος, by its key (the native `ModeTheoryCatalog`, its fields this page reads). The
  * dominants and the cadences are what the 1881 Committee writes, with the paragraphs beside each ήχος (owner's decision,
- * 2026-12-23, ClickUp 1amndjnwybd).
+ * 2026-12-23, ClickUp 1amndjnwybd). So are the attractions, in μόρια; their paragraphs are in the native catalog.
  */
 export const MODE_THEORY: Readonly<Record<string, ModeTheory>> = {
   // § 58, p. 50; § 62, p. 51.
