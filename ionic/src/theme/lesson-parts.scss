@@ -273,7 +273,7 @@ $lesson-ease: cubic-bezier(0.4, 0, 0.2, 1);
   color: var(--lbm-accent-green-content);
 }
 
-// A χρόα's sign (ClickUp 1amndjnu38p). Noto Sans Byzantine Music draws the φθορές small and away from the middle of
+// A χρόα's sign (ClickUp 1amndjnu38p). Noto Sans Byzantine Music draws these signs small and away from the middle of
 // their em: in a 1em line, Ζυγός's and Κλιτόν's ink is centred 0.22em above the middle, Σπάθη's 0.21em below it
 // (measured on the app's own pages, in Chromium, on pixels). `--chroa-ink` moves each to the middle of its box; place the box as usual.
 .lbm-chroa-sign {
