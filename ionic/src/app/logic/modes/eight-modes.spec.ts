@@ -1,5 +1,6 @@
 import el from '../../i18n/strings/el.json';
 import en from '../../i18n/strings/en.json';
+import theoryFixture from '../fixtures/modes-theory.json';
 import { MODES } from '../music/mode';
 
 import {
@@ -66,7 +67,7 @@ describe('the «8 Ήχοι» catalogue (native EightModeUiModels, ModeTheoryCata
     ]);
     for (const theory of Object.values(MODE_THEORY)) {
       keys.push(theory.modulations, theory.attractions, theory.phthores);
-      for (const style of theory.styleRows) keys.push(style.styleName, style.system, style.dominantsCadences);
+      for (const style of theory.styleRows) keys.push(...Object.values(style));
     }
     for (const table of strings) {
       expect(keys.filter((key) => !(key in table))).toEqual([]);
@@ -74,14 +75,32 @@ describe('the «8 Ήχοι» catalogue (native EightModeUiModels, ModeTheoryCata
     expect(Object.keys(MODE_THEORY).sort()).toEqual(EIGHT_MODES.map((row) => row.mode.key).sort());
   });
 
-  it('gives the Γ΄ its φθορές and the Βαρύς no eirmologic dominants, as the native table', () => {
-    expect(MODE_THEORY['third'].phthores).toBe('mode_theory_phthores_third');
-    expect(MODE_THEORY['first'].phthores).toBe('mode_theory_not_specified');
-    expect(MODE_THEORY['varys'].styleRows[0].dominantsCadences).toBe('mode_theory_not_specified');
-    expect(MODE_THEORY['plagal_fourth'].styleRows.map((row) => row.system)).toEqual([
-      'mode_theory_system_octave',
-      'mode_theory_system_tetrachord',
-      'mode_theory_not_specified',
+  it('reads for every field of every ήχος the string the native table reads', () => {
+    const read = Object.entries(MODE_THEORY).map(([mode, theory]) => ({
+      mode,
+      styles: theory.styleRows.map((row) => [
+        row.styleName,
+        row.system,
+        row.dominants,
+        row.cadences,
+        row.finalCadences,
+      ]),
+      modulations: theory.modulations,
+      attractions: theory.attractions,
+      phthores: theory.phthores,
+    }));
+    const byMode = (rows: { mode: string }[]) => [...rows].sort((a, b) => (a.mode < b.mode ? -1 : 1));
+    expect(byMode(read)).toEqual(byMode(theoryFixture.data.modes));
+  });
+
+  it('gives each of the three fields its own text (1amndjnwybd)', () => {
+    // Until 2026-12-23 the dominants were shown as the cadences and the final cadences too.
+    const third = MODE_THEORY['third'].styleRows[1];
+    const greek = strings[0];
+    expect([third.dominants, third.cadences, third.finalCadences].map((key) => greek[key])).toEqual([
+      'Γα, Κε',
+      'Ατελείς: Γα, Κε\nΕντελείς: Πα, Κε',
+      'Γα',
     ]);
   });
 });

@@ -1,11 +1,13 @@
 package com.johnchourp.learnbyzantinemusic.fixtures
 
+import com.johnchourp.learnbyzantinemusic.R
 import com.johnchourp.learnbyzantinemusic.modes.ApichimaSequence
 import com.johnchourp.learnbyzantinemusic.modes.EightModeScaleDefinitions
 import com.johnchourp.learnbyzantinemusic.modes.LadderPitchMirror
 import com.johnchourp.learnbyzantinemusic.modes.ModeLadders
 import com.johnchourp.learnbyzantinemusic.modes.ModeScaleDefinition
 import com.johnchourp.learnbyzantinemusic.modes.ModeScaleFrequencies
+import com.johnchourp.learnbyzantinemusic.modes.ModeTheoryCatalog
 import com.johnchourp.learnbyzantinemusic.music.BaseShift
 import com.johnchourp.learnbyzantinemusic.music.Beats
 import com.johnchourp.learnbyzantinemusic.music.ByzantineRhythmMapper
@@ -46,6 +48,7 @@ class GoldenFixtureExportTest {
         write(dir, "music-rhythm.json", rhythm())
         write(dir, "modes-scales.json", scales())
         write(dir, "modes-apichima.json", apichimata())
+        write(dir, "modes-theory.json", modeTheory())
         write(dir, "modes-pitch-mirror.json", pitchMirror())
     }
 
@@ -395,6 +398,26 @@ class GoldenFixtureExportTest {
             }
         },
     )
+
+    /** What the details card of «8 Ήχοι» shows of each ήχος, as the names of the strings it reads. */
+    private fun modeTheory(): Map<String, Any> {
+        val names = R.string::class.java.fields.associate { it.getInt(null) to it.name }
+        fun nameOf(id: Int): String = names.getValue(id)
+        return linkedMapOf(
+            "modes" to ModeTheoryCatalog.modes.map { theory ->
+                linkedMapOf(
+                    "mode" to theory.key,
+                    "styles" to theory.styleRows.map { row ->
+                        listOf(row.styleNameRes, row.systemRes, row.dominantsRes, row.cadencesRes, row.finalCadencesRes)
+                            .map(::nameOf)
+                    },
+                    "modulations" to nameOf(theory.modulationsRes),
+                    "attractions" to nameOf(theory.attractionsRes),
+                    "phthores" to nameOf(theory.phthoresRes),
+                )
+            },
+        )
+    }
 
     private fun apichimata(): Map<String, Any> {
         val xml = stringsXml()

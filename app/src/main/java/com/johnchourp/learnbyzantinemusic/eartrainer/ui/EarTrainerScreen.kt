@@ -267,7 +267,7 @@ private fun ModeFacts(mode: Mode, playing: Boolean, onPlay: () -> Unit, onStop: 
             color = LbmTextPrimary,
         )
         Text(
-            text = stringResource(R.string.ear_trainer_dominants, IsonDrone.dominants(mode).joinToString(", ") { it.label }),
+            text = stringResource(R.string.ear_trainer_dominants, IsonDrone.usualDominants(mode).joinToString(", ") { it.label }),
             style = MaterialTheme.typography.bodyMedium,
             color = LbmTextSecondary,
         )

@@ -76,32 +76,43 @@ object IsonDrone {
 
     /**
      * The mode's δεσπόζοντες φθόγγοι, each at the octave the ison sounds it: the heirmologic ones and
-     * then the sticheraric ones, each once, in the order the theory page lists them, bracketed last.
+     * then the sticheraric ones, each once, in the order the theory page lists them, the rare ones
+     * («σπανίως») last. They are the 1881 Committee's ([ModeTheoryCatalog] has the paragraphs). Two things
+     * of its text stay out: the papadic ones, and the second pair of Α΄, «ή Κε, Νη», which is for the
+     * melodies that take Κε as Πα (§ 55, p. 49).
      *
      * **The octaves are data, not a rule** (owner decision, 2026-09-25), counted like [base]'s:
      * octave 0 is the middle octave the απήχημα uses. A "nearest rung to the base" rule put the
-     * plagal modes' dominants in the wrong place — Πλ.Β΄'s «(Ζω΄)» came out as the Ζω under its
-     * base, Πλ.Α΄'s Πα as the Πα΄ above its Κε. The placement follows where each mode's melody
-     * lives. In Β΄, Γ΄ and Δ΄ the base sits inside the melodic range, so their dominants lie on both
-     * sides of it; Α΄'s lie above its Πα, and Βαρύς's Δι and Ζω above its Γα. In Πλ.Β΄ and Πλ.Δ΄ the
-     * range rises from the low base, so all of their dominants lie above it. Πλ.Α΄ holds its drone on Κε
-     * while its sticheraric range rises from Πα, so its Πα (that lower base) and its Δι lie below Κε and
-     * its Νη΄ above. The written marks are respected: ΄ lies above the base, `,` below it — Πλ.Β΄'s
-     * «(Ζω΄)» is the Ζω just under Νη΄, above Δι.
+     * plagal modes' dominants in the wrong place: it gives Πλ.Α΄'s Πα as the Πα΄ above its Κε, and
+     * Πλ.Β΄'s Κε as the Κε under its base. The placement follows where each mode's melody
+     * lives. In Β΄, Γ΄ and Δ΄ the base sits inside the melodic range: Β΄'s dominants lie on both sides of
+     * its Δι, Γ΄'s Κε above its Γα, and Δ΄'s Βου and Πα below its Δι. Α΄'s lie above its Πα, and Βαρύς's Δι
+     * and Ζω above its Γα. In Πλ.Β΄ and Πλ.Δ΄ the range rises from the low base, so all of their dominants
+     * lie above it. Πλ.Α΄ holds its drone on Κε while its sticheraric range rises from Πα, so its Πα (that
+     * lower base) and its Δι lie below Κε and its Νη΄ above. What is written is respected: ΄ lies above the
+     * base, `,` below it, and Β΄'s «κάτω Νη» and «υψηλός Ζω» (§ 67) are the ends of its middle octave, one
+     * below its Δι and one above.
      *
      * `IsonChoicesTest` pins every list, octaves included, and holds the names to the Greek
      * `mode_theory_dominants_*` strings.
      */
     fun dominants(mode: Mode): List<Phthong> = when (mode) {
         Mode.FIRST -> listOf(Phthong(PA), Phthong(DI), Phthong(GA))
-        Mode.SECOND -> listOf(Phthong(PA), Phthong(DI), Phthong(VOU), Phthong(ZO))
-        Mode.THIRD -> listOf(Phthong(PA), Phthong(GA), Phthong(KE))
-        Mode.FOURTH -> listOf(Phthong(VOU), Phthong(DI), Phthong(PA), Phthong(ZO))
+        Mode.SECOND -> listOf(Phthong(PA), Phthong(DI), Phthong(VOU), Phthong(NI), Phthong(ZO))
+        Mode.THIRD -> listOf(Phthong(GA), Phthong(KE))
+        Mode.FOURTH -> listOf(Phthong(VOU), Phthong(DI), Phthong(PA))
         Mode.PLAGAL_FIRST -> listOf(Phthong(KE), Phthong(NI, octave = 1), Phthong(PA), Phthong(DI))
-        Mode.PLAGAL_SECOND -> listOf(Phthong(DI), Phthong(VOU), Phthong(PA), Phthong(ZO))
+        Mode.PLAGAL_SECOND -> listOf(Phthong(VOU), Phthong(DI), Phthong(PA), Phthong(KE))
         Mode.VARYS -> listOf(Phthong(GA), Phthong(DI), Phthong(ZO))
-        Mode.PLAGAL_FOURTH -> listOf(Phthong(NI), Phthong(VOU), Phthong(DI), Phthong(GA))
+        Mode.PLAGAL_FOURTH -> listOf(Phthong(NI), Phthong(VOU), Phthong(DI))
     }
+
+    /**
+     * The [dominants] without the ones the Committee calls rare («σπανίως»): Β΄'s «κάτω Νη» and «υψηλός Ζω»
+     * (§ 67, p. 52). For a text that names a mode's dominants; the ison's menu offers the rare ones too.
+     */
+    fun usualDominants(mode: Mode): List<Phthong> =
+        if (mode == Mode.SECOND) dominants(mode) - setOf(Phthong(NI), Phthong(ZO)) else dominants(mode)
 
     /**
      * The selector's options for [mode] on [ladder], or null when the ladder does not hold the base.

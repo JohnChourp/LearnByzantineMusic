@@ -390,6 +390,14 @@ describe('EarTrainerPage (native EarTrainerActivity, EarTrainerScreen)', () => {
     ]);
   });
 
+  it('names the dominants the Committee does not call rare (§ 67)', () => {
+    expect(['first', 'second', 'third'].map((key) => modeFacts(modeOf(key)).dominants)).toEqual([
+      'Πα, Δι, Γα',
+      'Πα, Δι, Βου',
+      'Γα, Κε',
+    ]);
+  });
+
   describe('«Ποια χρόα ακούς;» (1amndjnu39p)', () => {
     function chroaAnswers(): { key: string; label: string; enabled: boolean; look: string }[] {
       return [...root().querySelectorAll<HTMLButtonElement>('button[data-testid^="ear-chroa-answer-"]')].map(

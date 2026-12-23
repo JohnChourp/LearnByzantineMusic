@@ -12,7 +12,7 @@ describe('the stored page → ήχος map', () => {
   const map = [
     page(0, 'first'),
     page(4, 'plagal_first', -3, new Phthong('PA')),
-    page(12, 'plagal_second', BASE_SHIFT_MAX_MORIA, new Phthong('ZO')),
+    page(12, 'plagal_second', BASE_SHIFT_MAX_MORIA, new Phthong('KE')),
     page(MAX_PAGE_INDEX, 'varys', BASE_SHIFT_MIN_MORIA),
   ];
 

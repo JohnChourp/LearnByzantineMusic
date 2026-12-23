@@ -1260,15 +1260,15 @@ private fun StyleSection(number: Int, row: ModeTheoryStyleRow) {
     TheoryRow(stringResource(R.string.mode_theory_field_system), stringResource(row.systemRes))
     TheoryRow(
         stringResource(R.string.mode_theory_field_dominant_phthongs),
-        stringResource(row.dominantsCadencesRes),
+        stringResource(row.dominantsRes),
     )
     TheoryRow(
         stringResource(R.string.mode_theory_field_cadences),
-        stringResource(row.dominantsCadencesRes),
+        stringResource(row.cadencesRes),
     )
     TheoryRow(
         stringResource(R.string.mode_theory_field_final_cadences),
-        stringResource(row.dominantsCadencesRes),
+        stringResource(row.finalCadencesRes),
     )
 }
 

@@ -89,6 +89,9 @@ describe('the page → ήχος map', () => {
     expect(kept(new Phthong('NI', 1))).toEqual(new Phthong('NI'));
     expect(kept(new Phthong('PA', 1))).toEqual(new Phthong('PA'));
     expect(kept(new Phthong('GA', 1))).toBeNull();
+    // Until 2026-12-23 Πλ. Β΄ had Ζω among its dominants, above the base, and Β΄ offered the upper Νη.
+    expect(normalizedChoice(modeOf('plagal_second'), 0, new Phthong('ZO'))).toEqual(new Phthong('ZO', -1));
+    expect(normalizedChoice(modeOf('second'), 0, new Phthong('NI', 1))).toEqual(new Phthong('NI'));
     for (const mode of MODES) {
       for (const { phthong } of modeLadder(mode, 0).steps) {
         const once = normalizedChoice(mode, 0, phthong);

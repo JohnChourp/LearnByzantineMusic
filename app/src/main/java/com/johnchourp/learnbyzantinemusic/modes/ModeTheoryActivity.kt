@@ -124,12 +124,9 @@ class ModeTheoryActivity : BaseActivity() {
         card.addView(createFieldText(R.string.mode_theory_field_system, row.systemRes))
         card.addView(createFieldText(R.string.mode_theory_field_scale, row.scaleRes))
         card.addView(createFieldText(R.string.mode_theory_field_base, row.baseRes))
-        card.addView(
-            createFieldText(
-                R.string.mode_theory_field_dominants_cadences,
-                row.dominantsCadencesRes
-            )
-        )
+        card.addView(createFieldText(R.string.mode_theory_field_dominant_phthongs, row.dominantsRes))
+        card.addView(createFieldText(R.string.mode_theory_field_cadences, row.cadencesRes))
+        card.addView(createFieldText(R.string.mode_theory_field_final_cadences, row.finalCadencesRes))
         return card
     }
 

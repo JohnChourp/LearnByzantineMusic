@@ -562,6 +562,7 @@ internal object TrainerFixtures {
                     "mode" to mode.key,
                     "base" to phthong(IsonDrone.base(mode)),
                     "dominants" to IsonDrone.dominants(mode).map(::phthong),
+                    "usualDominants" to IsonDrone.usualDominants(mode).map(::phthong),
                     "choices" to shifts.map { shift ->
                         IsonDrone.choices(mode, ModeLadders.ladder(mode, shift))?.let { listOf(phthong(it.base), it.dominants.map(::phthong), it.others.map(::phthong), it.all.map(::phthong)) }
                     },

@@ -325,13 +325,10 @@
       @for (style of t.styleRows; track style.styleName; let i = $index) {
       <div class="section" data-testid="modes-details-section">
         <ng-container *ngTemplateOutlet="header; context: { n: i + 3, title: style.styleName }" />
-        @for (field of styleFields; track field) {
+        @for (field of styleFields; track field.label) {
         <div class="field">
-          <span class="lbm-body-small field__label">{{ field | transloco }}</span>
-          <app-linked-theory-text
-            class="field__value"
-            [text]="(field === 'mode_theory_field_system' ? style.system : style.dominantsCadences) | transloco"
-          />
+          <span class="lbm-body-small field__label">{{ field.label | transloco }}</span>
+          <app-linked-theory-text class="field__value" [text]="style[field.value] | transloco" />
         </div>
         }
       </div>
