@@ -23,12 +23,18 @@ jobs:
           # Full history and tags: the release notes list the changes since the previous tag.
           fetch-depth: 0
 
-      - name: Set up JDK 17
+      # The released app is the Ionic one (ionic/, ClickUp 1amndjntq9j); Capacitor 8 needs JDK 21.
+      - name: Set up JDK 21
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
           cache: gradle
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26'
 
       - name: Guard against committed secrets
         run: ./scripts/check-no-secrets.sh
@@ -51,6 +57,15 @@ jobs:
             exit 1
           fi
 
+      # Before the keystore exists on the runner: the code of the npm packages never sees it.
+      - name: Build the web app and copy it into the Android project
+        working-directory: ionic
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+          npm run build
+          npx cap sync android
+
       - name: Prepare signing keystore
         run: |
           set -euo pipefail
@@ -59,6 +74,7 @@ jobs:
           echo "ANDROID_SIGNING_STORE_FILE=$KEYSTORE_PATH" >> "$GITHUB_ENV"
 
       - name: Build release artifacts
+        working-directory: ionic/android
         env:
           ANDROID_SIGNING_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_SIGNING_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -69,8 +85,8 @@ jobs:
         id: package
         run: |
           set -euo pipefail
-          APK_PATH="$(find app/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' ! -name '*-unsigned.apk' | sort | tail -n1 || true)"
-          UNSIGNED_APK_PATH="$(find app/build/outputs/apk/release -maxdepth 1 -type f -name '*-unsigned.apk' | sort | tail -n1 || true)"
+          APK_PATH="$(find ionic/android/app/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' ! -name '*-unsigned.apk' | sort | tail -n1 || true)"
+          UNSIGNED_APK_PATH="$(find ionic/android/app/build/outputs/apk/release -maxdepth 1 -type f -name '*-unsigned.apk' | sort | tail -n1 || true)"
 
           if [[ -z "$APK_PATH" ]]; then
             if [[ -n "$UNSIGNED_APK_PATH" ]]; then
@@ -85,7 +101,7 @@ jobs:
 
           # The AAB is what Google Play takes. Same key (Play App Signing, option A), so Play and GitHub
           # installs update each other; and no native library may break 16 KB pages, which Play rejects.
-          AAB_PATH="$(find app/build/outputs/bundle/release -maxdepth 1 -type f -name '*.aab' | sort | tail -n1 || true)"
+          AAB_PATH="$(find ionic/android/app/build/outputs/bundle/release -maxdepth 1 -type f -name '*.aab' | sort | tail -n1 || true)"
           if [[ -z "$AAB_PATH" ]]; then
             echo "Missing AAB output" >&2
             exit 1

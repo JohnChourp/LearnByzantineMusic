@@ -15,6 +15,10 @@
     <!-- The daily practice reminder (ClickUp 1amndjntq9c, PR 9) comes near its time, as the native WorkManager one:
          @capacitor/local-notifications asks for exact alarms, which the native app never did. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
+    <!-- @capacitor-community/sqlite brings these for a database locked with a fingerprint. No database here is locked, and
+         the native app never asked for them (ClickUp 1amndjntq9j). -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" tools:node="remove" />
+    <uses-permission android:name="android.permission.USE_FINGERPRINT" tools:node="remove" />
 
     <!-- «Άνοιγμα σε άλλη εφαρμογή» (ClickUp 1amndjntq9a, PR 4a): the apps that view audio are visible from Android 11,
          so the recording is offered to the chooser only when one of them can take it. -->
@@ -42,6 +46,13 @@
             android:label="@string/title_activity_main"
             android:theme="@style/AppTheme.NoActionBarLaunch"
             android:launchMode="singleTask"
+            android:exported="true" />
+
+        <!-- The launcher opens the app by the native app's activity name. An icon the user has on the home screen is kept
+             under that name, and some launchers drop it when an update takes the name away (ClickUp 1amndjntq9j). -->
+        <activity-alias
+            android:name="com.johnchourp.learnbyzantinemusic.MainActivity"
+            android:targetActivity=".MainActivity"
             android:exported="true">
 
             <intent-filter>
@@ -49,7 +60,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-        </activity>
+        </activity-alias>
 
         <service
             android:name=".IsonService"

@@ -402,13 +402,33 @@ fi
 
 echo "[release] Build release artifacts για $TAG"
 ensure_release_signing_env
-./gradlew clean assembleRelease bundleRelease
+# Η εφαρμογή που βγαίνει είναι η Ionic (ClickUp 1amndjntq9j). Το tag πρέπει να έχει ακριβώς ό,τι χτίστηκε: αν το npm ή το
+# build αλλάξει αρχείο του repo (π.χ. το package-lock.json), το «git add -A» πιο κάτω θα το έβαζε στο release αθόρυβα.
+repo_state() {
+    git status --porcelain
+    git diff HEAD
+}
+STATE_BEFORE_BUILD="$(repo_state)"
+(
+    # Ο κώδικας των πακέτων npm δεν βλέπει το κλειδί υπογραφής· το χρειάζεται μόνο το Gradle.
+    unset ANDROID_SIGNING_STORE_FILE ANDROID_SIGNING_STORE_PASSWORD ANDROID_SIGNING_KEY_ALIAS ANDROID_SIGNING_KEY_PASSWORD
+    cd "$ROOT_DIR/ionic"
+    npm install --prefer-offline --no-audit --no-fund
+    npm run build
+    npx cap sync android
+)
+(cd "$ROOT_DIR/ionic/android" && ./gradlew clean assembleRelease bundleRelease)
+if [[ "$(repo_state)" != "$STATE_BEFORE_BUILD" ]]; then
+    echo "ERROR: Το build άλλαξε αρχεία του repo. Το release ΔΕΝ προχωράει:" >&2
+    git status --short >&2
+    exit 1
+fi
 
 RELEASE_DIR="$ROOT_DIR/build-artifacts/release/$TAG"
 mkdir -p "$RELEASE_DIR"
 
-APK_PATH="$(find "$ROOT_DIR/app/build/outputs/apk/release" -maxdepth 1 -type f -name '*.apk' ! -name '*-unsigned.apk' | sort | tail -n1 || true)"
-UNSIGNED_APK_PATH="$(find "$ROOT_DIR/app/build/outputs/apk/release" -maxdepth 1 -type f -name '*-unsigned.apk' | sort | tail -n1 || true)"
+APK_PATH="$(find "$ROOT_DIR/ionic/android/app/build/outputs/apk/release" -maxdepth 1 -type f -name '*.apk' ! -name '*-unsigned.apk' | sort | tail -n1 || true)"
+UNSIGNED_APK_PATH="$(find "$ROOT_DIR/ionic/android/app/build/outputs/apk/release" -maxdepth 1 -type f -name '*-unsigned.apk' | sort | tail -n1 || true)"
 
 if [[ -z "$APK_PATH" ]]; then
     if [[ -n "$UNSIGNED_APK_PATH" ]]; then
@@ -422,7 +442,7 @@ fi
 "$BASH" "$SIGNER_CHECK_SCRIPT" "$APK_PATH"
 
 # Το AAB πάει στο Google Play: ίδιοι έλεγχοι με το android-release.yml, ώστε να κόβεται εδώ και όχι μετά το tag.
-AAB_PATH="$(find "$ROOT_DIR/app/build/outputs/bundle/release" -maxdepth 1 -type f -name '*.aab' | sort | tail -n1 || true)"
+AAB_PATH="$(find "$ROOT_DIR/ionic/android/app/build/outputs/bundle/release" -maxdepth 1 -type f -name '*.aab' | sort | tail -n1 || true)"
 if [[ -z "$AAB_PATH" ]]; then
     echo "ERROR: Δεν βρέθηκε AAB release artifact." >&2
     exit 1

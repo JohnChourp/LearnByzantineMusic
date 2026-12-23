@@ -43,11 +43,12 @@ const steps = [
   ['unit tests', 'npm', ['run', 'test:unit'], ionicDir],
   ['web build', 'npm', ['run', 'build'], ionicDir],
   ['cap sync', 'npx', ['cap', 'sync'], ionicDir],
-  // assembleDebug and testDebugUnitTest in one run: the recorder's JVM tests (ClickUp 1amndjntq9a) are in the gate.
+  // In one run: the recorder's JVM tests (ClickUp 1amndjntq9a), and the unsigned release that the release scripts build
+  // (ClickUp 1amndjntq9j), with its lint vital.
   [
-    'android debug build and unit tests',
+    'android debug and release builds, unit tests',
     './gradlew',
-    ['--no-daemon', '--max-workers=1', 'assembleDebug', 'testDebugUnitTest'],
+    ['--no-daemon', '--max-workers=1', 'assembleDebug', 'testDebugUnitTest', 'assembleRelease'],
     join(ionicDir, 'android'),
   ],
   // Configuration only: the update-test build reads the native app's versionCode (ClickUp 1amndjntq99), and this

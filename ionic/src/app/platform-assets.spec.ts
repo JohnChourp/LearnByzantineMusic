@@ -84,4 +84,13 @@ describe('Android launcher icon', () => {
     const manifest = readFileSync(resolve(ionic, 'android/app/src/main/AndroidManifest.xml'), 'utf8');
     expect(manifest).toContain('android:roundIcon="@mipmap/ic_launcher"');
   });
+
+  it('is opened by the name of the native launcher activity, so an update keeps the icon on the home screen', () => {
+    const manifest = readFileSync(resolve(ionic, 'android/app/src/main/AndroidManifest.xml'), 'utf8');
+    const launchers = manifest
+      .split(/<(?=activity)/)
+      .filter((part) => part.includes('android.intent.category.LAUNCHER'));
+    expect(launchers).toHaveLength(1);
+    expect(launchers[0]).toMatch(/^activity-alias\s+android:name="com\.johnchourp\.learnbyzantinemusic\.MainActivity"/);
+  });
 });

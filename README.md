@@ -119,6 +119,7 @@
 - Το touch playback καλύπτει όλο το Πα-based ή Νη-based τριπλό εύρος του επιλεγμένου ήχου.
 - Με απελευθέρωση (`UP`) ή έξοδο του δαχτύλου εκτός label (`EXIT`), ο τόνος σταματά άμεσα.
 - Για νέα έκδοση app, ο maintainer τρέχει `scripts/release-and-tag.sh` (ή το skill wrapper), γίνεται bump έκδοσης, build release artifacts, ενιαίο commit με όλες τις αλλαγές του working tree, και tag push.
+- Η εφαρμογή που χτίζεται και δημοσιεύεται είναι η Ionic (`ionic/`): `npm install`, `npm run build`, `npx cap sync android` και Gradle στο `ionic/android`. Θέλει Node 26 και JDK 21. Το `versionCode` και το `versionName` γράφονται ακόμη στο `app/build.gradle.kts` της παλιάς native εφαρμογής, και η Ionic τα διαβάζει από εκεί.
 - Τα release notes (`RELEASE_NOTES.md`) τα παράγει το `scripts/generate-release-notes.sh`, κοινό για το release script και το tag workflow: οι αλλαγές από το προηγούμενο tag ανά pull request (first-parent history), ομαδοποιημένες ανά είδος (Νέα, Διορθώσεις, Ασφάλεια, Εξαρτήσεις, Build & CI, Τεκμηρίωση), οδηγίες εγκατάστασης του `apk-release.apk` (μέγεθος, SHA-256, ελάχιστη έκδοση Android) και τεχνικά στοιχεία έκδοσης, χωρίς να επαναλαμβάνεται ο τίτλος του release.
 - Το release script δημοσιεύει άμεσα GitHub Release με μόνο custom asset το `apk-release.apk` (για εύκολο mobile install download) και χρησιμοποιεί τα generated notes ως release description.
 - Τα `Source code (zip)` και `Source code (tar.gz)` εμφανίζονται αυτόματα από το GitHub σε κάθε tag release.
