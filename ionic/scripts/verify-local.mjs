@@ -2,7 +2,7 @@
 // The local build signal of the Ionic app (ClickUp 1amndjntq95). Hosted CI is not a gate in this repository;
 // run this before every commit, push or merge that touches ionic/, and write its result in the pull request.
 //
-//   npm run verify:local              secrets, lint, unit tests, web build, cap sync, Android and iOS builds
+//   npm run verify:local              secrets, lint, unit tests, web build, cap sync, Android and iOS builds, Android's lint
 //   npm run verify:local -- --with-e2e   the same, plus the Playwright e2e tests
 //   npm run verify:local -- --skip-ios   on a machine without Xcode (Android and web only)
 //
