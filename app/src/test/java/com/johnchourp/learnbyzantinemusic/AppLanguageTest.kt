@@ -1,11 +1,14 @@
 package com.johnchourp.learnbyzantinemusic
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 /**
  * Locks the pure language-code helpers the redesigned Settings language picker relies on:
- * normalization to a supported code and the native display name.
+ * normalization to a supported code and the native display name. It also keeps the texts of both
+ * languages in what Google Play installs, because the picker can only show texts that are there.
  */
 class AppLanguageTest {
 
@@ -36,5 +39,22 @@ class AppLanguageTest {
         assertEquals("Ελληνικά", AppLanguage.getNativeLanguageName("el"))
         // Unsupported codes normalize to Greek first.
         assertEquals("Ελληνικά", AppLanguage.getNativeLanguageName("fr"))
+    }
+
+    /**
+     * By default Google Play installs only the texts of the languages the phone uses. On a phone without
+     * English, «English» then showed Greek, up to v1.19.5 (ClickUp `1amndjnxemx`). An APK always has both
+     * languages, so no build or test of an APK can see this.
+     */
+    @Test
+    fun the_play_bundle_keeps_both_languages() {
+        val build = listOf(File("build.gradle.kts"), File("app/build.gradle.kts"))
+            .first { it.isFile && "applicationId" in it.readText() }
+        val code = build.readLines().joinToString("\n") { it.substringBefore("//") }
+
+        assertTrue(
+            "bundle { language { enableSplit = false } } is missing from ${build.absolutePath}",
+            Regex("""\bbundle\s*\{\s*language\s*\{\s*enableSplit\s*=\s*false\s*\}""").containsMatchIn(code),
+        )
     }
 }
