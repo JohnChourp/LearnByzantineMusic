@@ -15,7 +15,7 @@ import {
   SIMPLE_COMPOSITIONS,
   climbingTileWidth,
 } from './climbing-compositions';
-import type { Neume } from './neume';
+import { NEUMES, type Neume } from './neume';
 import { form, glyph } from './neume-form';
 
 const drawn = (c: Composition): Neume[] => [...c.combined, ...c.parts].flatMap((f) => f.glyphs.map((g) => g.neume));
@@ -34,6 +34,20 @@ describe('the climbing compositions', () => {
     expect(GORGO_COMPOSITIONS).toHaveLength(5);
     expect(DIGORGO_COMPOSITIONS).toHaveLength(1);
     expect(ALL_COMPOSITIONS).toHaveLength(11);
+  });
+
+  it('move the voice as the book says: the table of § 19, and the υπορροή two φθόγγοι down (§ 18, § 21)', () => {
+    const voices = (neume: Neume): number | undefined => (NEUMES[neume] as { voices?: number }).voices;
+    const moves = SIMPLE_COMPOSITIONS.map((c) =>
+      c.parts.map((f) => f.glyphs.map((g) => voices(g.neume)).find((v) => v !== undefined)),
+    );
+    expect(moves).toEqual([
+      [1, 1],
+      [1, 1],
+      [-1, 1],
+      [0, 1],
+      [-1, -1],
+    ]);
   });
 
   it('give each a written character, parts with glyphs and sizes, and a reading of its own', () => {

@@ -5,8 +5,10 @@ import androidx.annotation.StringRes
 import com.johnchourp.learnbyzantinemusic.R
 
 /**
- * Model of the «Ποιότητος» (Quality) reference: the eight quality signs (σημάδια ποιότητος) and the
- * worked examples that show what each one does to a φθόγγος.
+ * Model of the «Ποιότητος» (Quality) reference: the quality signs (σημάδια ποιότητος) and the worked
+ * examples that show what each one does to a φθόγγος. First the six of the 1881 Committee (§ 28–34,
+ * pp. 41–43); then Συνεχές ελαφρόν, which the book has as a composition of quantity (§ 19, p. 37), and
+ * Υφέν, which it does not have among the six (owner's decision, 2026-12-23, ClickUp `1amndjnwyb3`, 32).
  *
  * Distilled from the original `res/layout/layout_quality.xml`, where every example was built by
  * overlaying glyph `ImageView`s inside `FrameLayout`s with hand-tuned `translation` offsets. Here
@@ -159,56 +161,7 @@ object QualitySigns {
                 ),
             ),
         ),
-
-        // 2 — Υφέν: a single timed note expands into repeated isons bridged by the υφέν.
-        QualitySign(
-            neume = Neume.YFEN,
-            tagRes = R.string.q_tag_yfen,
-            glyph = f(24, NeumeGlyph(Neume.YFEN, 56, 16, NeumeAlign.CENTER)),
-            highlight = setOf(Neume.YFEN),
-            definitionRes = listOf(R.string.yfen_definition),
-            examples = listOf(
-                QualityExample(
-                    combined = listOf(f(34, ison(a = NeumeAlign.TOP_CENTER), fraction(dx = -2))),
-                    parts = listOf(f(30, ison(dx = -16), ison(dx = 16), yfen(w = 46))),
-                    readingRes = R.string.q_read_yfen_1,
-                ),
-                QualityExample(
-                    combined = listOf(f(34, ison(a = NeumeAlign.TOP_CENTER), doubleDots(dx = 4))),
-                    parts = listOf(
-                        f(30, ison(w = 40, dx = -28), ison(w = 40), ison(w = 40, dx = 28), yfen(w = 28, dx = -14), yfen(w = 28, dx = 14)),
-                    ),
-                    readingRes = R.string.q_read_yfen_2,
-                ),
-            ),
-        ),
-
-        // 3 — Συνεχές ελαφρόν: απόστροφος + ελαφρόν almost glued; apostrophe acts, then a one-note
-        // descent. With a do/don't static example below.
-        QualitySign(
-            neume = Neume.SYNECHES_ELAFRON,
-            tagRes = R.string.q_tag_continuous_slight,
-            glyph = f(20, NeumeGlyph(Neume.SYNECHES_ELAFRON, 60, 16, NeumeAlign.CENTER)),
-            highlight = setOf(Neume.SYNECHES_ELAFRON, Neume.ELAFRON),
-            definitionRes = listOf(R.string.continuous_slight_definition),
-            examples = listOf(
-                QualityExample(
-                    combined = listOf(f(18, NeumeGlyph(Neume.SYNECHES_ELAFRON, 60, 16, NeumeAlign.CENTER))),
-                    parts = listOf(apGorgoF(), apostropheF()),
-                    readingRes = R.string.q_read_cs_1,
-                ),
-                QualityExample(
-                    combined = listOf(isonF(), f(18, NeumeGlyph(Neume.SYNECHES_ELAFRON, 60, 16, NeumeAlign.CENTER))),
-                    parts = listOf(isonF(), apGorgoF(), apostropheF()),
-                    readingRes = R.string.q_read_cs_2,
-                ),
-            ),
-            counterImageRes = R.drawable.lesson5_continuous_slight_example,
-            counterTextRes = R.string.continuous_slight_definition_2,
-            counterCdRes = R.string.cd_continuous_slight_example,
-        ),
-
-        // 4 — Ψηφιστόν: written under a note, sung with liveliness / force.
+        // 2 — Ψηφιστόν (§ 32, p. 42): strong on its note, then falling off over the next two or three.
         QualitySign(
             neume = Neume.PSIFISTON,
             tagRes = R.string.q_tag_digital,
@@ -224,16 +177,9 @@ object QualitySigns {
                     readingRes = R.string.q_read_digital_1,
                     tone = ExampleTone.DO,
                 ),
-                QualityExample(
-                    combined = listOf(
-                        f(50, oligon(a = NeumeAlign.TOP_CENTER), embroideries(dy = 1), under(Neume.PSIFISTON)),
-                    ),
-                    readingRes = R.string.q_read_digital_3,
-                ),
             ),
         ),
-
-        // 5 — Ομαλόν: smooth wave of the voice up to the high note.
+        // 3 — Ομαλόν: smooth wave of the voice up to the high note.
         QualitySign(
             neume = Neume.OMALON,
             tagRes = R.string.q_tag_all_right,
@@ -262,8 +208,7 @@ object QualitySigns {
                 ),
             ),
         ),
-
-        // 6 — Αντικένωμα: a small «flick» of the voice, always followed by a descent.
+        // 4 — Αντικένωμα (§ 30, p. 42): a livelier ολίγον; with an απλή, a descent joined to it.
         QualitySign(
             neume = Neume.ANTIKENOMA,
             tagRes = R.string.q_tag_vaccum,
@@ -277,13 +222,12 @@ object QualitySigns {
                     tone = ExampleTone.DO,
                 ),
                 QualityExample(
-                    combined = listOf(f(50, ison(a = NeumeAlign.TOP_CENTER), under(Neume.ANTIKENOMA_APLI)), apGorgoF()),
+                    combined = listOf(f(50, oligon(a = NeumeAlign.TOP_CENTER), under(Neume.ANTIKENOMA_APLI)), apGorgoF()),
                     readingRes = R.string.q_read_vaccum_2,
                 ),
             ),
         ),
-
-        // 7 — Σύνδεσμος: joins notes into one continuous, single-syllable phrase.
+        // 5 — Σύνδεσμος: joins notes into one continuous, single-syllable phrase.
         QualitySign(
             neume = Neume.SYNDESMOS,
             tagRes = R.string.q_tag_link,
@@ -302,8 +246,7 @@ object QualitySigns {
                 ),
             ),
         ),
-
-        // 8 — Ενδόφωνο: sung with a closed mouth — weakly, through the nose.
+        // 6 — Ενδόφωνο: sung with a closed mouth — weakly, through the nose.
         QualitySign(
             neume = Neume.ENDOFONON,
             tagRes = R.string.q_tag_intercom,
@@ -314,6 +257,52 @@ object QualitySigns {
                 QualityExample(
                     combined = listOf(f(44, ison(a = NeumeAlign.TOP_CENTER), under(Neume.ENDOFONON))),
                     readingRes = R.string.q_read_intercom_1,
+                ),
+            ),
+        ),
+        // 7 — Συνεχές ελαφρόν: απόστροφος + ελαφρόν almost glued; apostrophe acts, then a one-note
+        // descent. With a do/don't static example below.
+        QualitySign(
+            neume = Neume.SYNECHES_ELAFRON,
+            tagRes = R.string.q_tag_continuous_slight,
+            glyph = f(20, NeumeGlyph(Neume.SYNECHES_ELAFRON, 60, 16, NeumeAlign.CENTER)),
+            highlight = setOf(Neume.SYNECHES_ELAFRON, Neume.ELAFRON),
+            definitionRes = listOf(R.string.continuous_slight_definition),
+            examples = listOf(
+                QualityExample(
+                    combined = listOf(f(18, NeumeGlyph(Neume.SYNECHES_ELAFRON, 60, 16, NeumeAlign.CENTER))),
+                    parts = listOf(apGorgoF(), apostropheF()),
+                    readingRes = R.string.q_read_cs_1,
+                ),
+                QualityExample(
+                    combined = listOf(isonF(), f(18, NeumeGlyph(Neume.SYNECHES_ELAFRON, 60, 16, NeumeAlign.CENTER))),
+                    parts = listOf(isonF(), apGorgoF(), apostropheF()),
+                    readingRes = R.string.q_read_cs_2,
+                ),
+            ),
+            counterImageRes = R.drawable.lesson5_continuous_slight_example,
+            counterTextRes = R.string.continuous_slight_definition_2,
+            counterCdRes = R.string.cd_continuous_slight_example,
+        ),
+        // 8 — Υφέν: a single timed note expands into repeated isons bridged by the υφέν.
+        QualitySign(
+            neume = Neume.YFEN,
+            tagRes = R.string.q_tag_yfen,
+            glyph = f(24, NeumeGlyph(Neume.YFEN, 56, 16, NeumeAlign.CENTER)),
+            highlight = setOf(Neume.YFEN),
+            definitionRes = listOf(R.string.yfen_definition),
+            examples = listOf(
+                QualityExample(
+                    combined = listOf(f(34, ison(a = NeumeAlign.TOP_CENTER), fraction(dx = -2))),
+                    parts = listOf(f(30, ison(dx = -16), ison(dx = 16), yfen(w = 46))),
+                    readingRes = R.string.q_read_yfen_1,
+                ),
+                QualityExample(
+                    combined = listOf(f(34, ison(a = NeumeAlign.TOP_CENTER), doubleDots(dx = 4))),
+                    parts = listOf(
+                        f(30, ison(w = 40, dx = -28), ison(w = 40), ison(w = 40, dx = 28), yfen(w = 28, dx = -14), yfen(w = 28, dx = 14)),
+                    ),
+                    readingRes = R.string.q_read_yfen_2,
                 ),
             ),
         ),

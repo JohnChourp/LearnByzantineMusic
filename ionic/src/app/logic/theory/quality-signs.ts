@@ -3,8 +3,9 @@ import { type NeumeAlign, type NeumeForm, type NeumeGlyph, form as f, glyph } fr
 
 /**
  * The «Ποιότητος» page's model, ported from the native `summary_theory/ui/QualitySigns.kt` (ClickUp 1amndjntq9b): the
- * eight quality signs and the worked examples that show what each does to a φθόγγος. Each example is a small
- * [NeumeForm], or a written character and the simpler neumes it is read as, after an animated «=».
+ * quality signs and the worked examples that show what each does to a φθόγγος. First the six of the 1881 Committee, then
+ * Συνεχές ελαφρόν and Υφέν (the paragraphs are in the native model). Each example is a small [NeumeForm], or a written
+ * character and the simpler neumes it is read as, after an animated «=».
  */
 
 /** A plain example, a recommended «do», or a «watch out». */
@@ -113,44 +114,7 @@ export const QUALITY_SIGNS: readonly QualitySign[] = [
     ],
   },
 
-  // 2 — Υφέν: one timed note opens into repeated isons bridged by the υφέν.
-  {
-    neume: 'YFEN',
-    tag: 'q_tag_yfen',
-    glyph: f(24, glyph('YFEN', 56, 16)),
-    highlight: new Set<Neume>(['YFEN']),
-    definitions: ['yfen_definition'],
-    examples: [
-      example([f(34, ison(60, 18, 'TOP_CENTER'), fraction('BOTTOM_CENTER', -2))], 'q_read_yfen_1', {
-        parts: [f(30, ison(60, 18, 'CENTER', -16), ison(60, 18, 'CENTER', 16), yfen(46))],
-      }),
-      example([f(34, ison(60, 18, 'TOP_CENTER'), doubleDots('BOTTOM_CENTER', 4))], 'q_read_yfen_2', {
-        parts: [
-          f(30, ison(40, 18, 'CENTER', -28), ison(40), ison(40, 18, 'CENTER', 28), yfen(28, 14, -14), yfen(28, 14, 14)),
-        ],
-      }),
-    ],
-  },
-
-  // 3 — Συνεχές ελαφρόν: απόστροφος and ελαφρόν almost joined; with a «watch out» picture below.
-  {
-    neume: 'SYNECHES_ELAFRON',
-    tag: 'q_tag_continuous_slight',
-    glyph: f(20, glyph('SYNECHES_ELAFRON', 60, 16)),
-    highlight: new Set<Neume>(['SYNECHES_ELAFRON', 'ELAFRON']),
-    definitions: ['continuous_slight_definition'],
-    examples: [
-      example([continuousSlight()], 'q_read_cs_1', { parts: [apGorgoF(), apostropheF()] }),
-      example([isonF(), continuousSlight()], 'q_read_cs_2', { parts: [isonF(), apGorgoF(), apostropheF()] }),
-    ],
-    counter: {
-      drawable: 'lesson5_continuous_slight_example',
-      text: 'continuous_slight_definition_2',
-      contentDescription: 'cd_continuous_slight_example',
-    },
-  },
-
-  // 4 — Ψηφιστόν: written under a note, sung with liveliness.
+  // 2 — Ψηφιστόν: strong on its note, then falling off over the next two or three.
   {
     neume: 'PSIFISTON',
     tag: 'q_tag_digital',
@@ -167,14 +131,10 @@ export const QUALITY_SIGNS: readonly QualitySign[] = [
         'q_read_digital_1',
         { tone: 'DO' },
       ),
-      example(
-        [f(50, oligon(64, 'TOP_CENTER'), embroideries(26, 16, 'TOP_CENTER', 0, 1), under('PSIFISTON'))],
-        'q_read_digital_3',
-      ),
     ],
   },
 
-  // 5 — Ομαλόν: a smooth wave of the voice up to the high note.
+  // 3 — Ομαλόν: a smooth wave of the voice up to the high note.
   {
     neume: 'OMALON',
     tag: 'q_tag_all_right',
@@ -202,7 +162,7 @@ export const QUALITY_SIGNS: readonly QualitySign[] = [
     ],
   },
 
-  // 6 — Αντικένωμα: a small flick of the voice, always followed by a descent.
+  // 4 — Αντικένωμα: a livelier ολίγον; with an απλή, a descent joined to it.
   {
     neume: 'ANTIKENOMA',
     tag: 'q_tag_vaccum',
@@ -213,11 +173,11 @@ export const QUALITY_SIGNS: readonly QualitySign[] = [
       example([f(50, oligon(64, 'TOP_CENTER'), under('ANTIKENOMA')), apostropheF()], 'q_read_vaccum_1', {
         tone: 'DO',
       }),
-      example([f(50, ison(60, 18, 'TOP_CENTER'), under('ANTIKENOMA_APLI')), apGorgoF()], 'q_read_vaccum_2'),
+      example([f(50, oligon(64, 'TOP_CENTER'), under('ANTIKENOMA_APLI')), apGorgoF()], 'q_read_vaccum_2'),
     ],
   },
 
-  // 7 — Σύνδεσμος: joins notes into one continuous phrase on one syllable.
+  // 5 — Σύνδεσμος: joins notes into one continuous phrase on one syllable.
   {
     neume: 'SYNDESMOS',
     tag: 'q_tag_link',
@@ -237,7 +197,7 @@ export const QUALITY_SIGNS: readonly QualitySign[] = [
     ],
   },
 
-  // 8 — Ενδόφωνον: sung with a closed mouth, weakly, through the nose.
+  // 6 — Ενδόφωνον: sung with a closed mouth, weakly, through the nose.
   {
     neume: 'ENDOFONON',
     tag: 'q_tag_intercom',
@@ -245,6 +205,43 @@ export const QUALITY_SIGNS: readonly QualitySign[] = [
     highlight: new Set<Neume>(['ENDOFONON']),
     definitions: ['intercom_definition'],
     examples: [example([f(44, ison(60, 18, 'TOP_CENTER'), under('ENDOFONON'))], 'q_read_intercom_1')],
+  },
+
+  // 7 — Συνεχές ελαφρόν: απόστροφος and ελαφρόν almost joined; with a «watch out» picture below.
+  {
+    neume: 'SYNECHES_ELAFRON',
+    tag: 'q_tag_continuous_slight',
+    glyph: f(20, glyph('SYNECHES_ELAFRON', 60, 16)),
+    highlight: new Set<Neume>(['SYNECHES_ELAFRON', 'ELAFRON']),
+    definitions: ['continuous_slight_definition'],
+    examples: [
+      example([continuousSlight()], 'q_read_cs_1', { parts: [apGorgoF(), apostropheF()] }),
+      example([isonF(), continuousSlight()], 'q_read_cs_2', { parts: [isonF(), apGorgoF(), apostropheF()] }),
+    ],
+    counter: {
+      drawable: 'lesson5_continuous_slight_example',
+      text: 'continuous_slight_definition_2',
+      contentDescription: 'cd_continuous_slight_example',
+    },
+  },
+
+  // 8 — Υφέν: one timed note opens into repeated isons bridged by the υφέν.
+  {
+    neume: 'YFEN',
+    tag: 'q_tag_yfen',
+    glyph: f(24, glyph('YFEN', 56, 16)),
+    highlight: new Set<Neume>(['YFEN']),
+    definitions: ['yfen_definition'],
+    examples: [
+      example([f(34, ison(60, 18, 'TOP_CENTER'), fraction('BOTTOM_CENTER', -2))], 'q_read_yfen_1', {
+        parts: [f(30, ison(60, 18, 'CENTER', -16), ison(60, 18, 'CENTER', 16), yfen(46))],
+      }),
+      example([f(34, ison(60, 18, 'TOP_CENTER'), doubleDots('BOTTOM_CENTER', 4))], 'q_read_yfen_2', {
+        parts: [
+          f(30, ison(40, 18, 'CENTER', -28), ison(40), ison(40, 18, 'CENTER', 28), yfen(28, 14, -14), yfen(28, 14, 14)),
+        ],
+      }),
+    ],
   },
 ];
 

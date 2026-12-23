@@ -7,16 +7,14 @@ import org.junit.Test
 class QualitySignsTest {
 
     @Test
-    fun the_eight_quality_signs_are_present_in_on_screen_order() {
-        // Mirrors the order rendered by res/layout/layout_quality.xml before the Compose redesign.
+    fun the_six_signs_of_the_1881_Committee_come_first_then_the_two_it_does_not_count() {
         val signs = QualitySigns.all.map { it.neume }
+        // § 28, p. 41.
         assertEquals(
-            listOf(
-                Neume.VAREIA, Neume.YFEN, Neume.SYNECHES_ELAFRON, Neume.PSIFISTON,
-                Neume.OMALON, Neume.ANTIKENOMA, Neume.SYNDESMOS, Neume.ENDOFONON,
-            ),
-            signs,
+            setOf(Neume.VAREIA, Neume.ANTIKENOMA, Neume.OMALON, Neume.PSIFISTON, Neume.SYNDESMOS, Neume.ENDOFONON),
+            signs.take(6).toSet(),
         )
+        assertEquals(listOf(Neume.SYNECHES_ELAFRON, Neume.YFEN), signs.drop(6))
     }
 
     @Test
