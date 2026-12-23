@@ -19,7 +19,7 @@ export function shortcutLanguage(deviceLanguages: readonly string[]): 'el' | 'en
   return deviceLanguages.some((it) => it.toLowerCase().startsWith('en')) ? 'en' : 'el';
 }
 
-/** The native shortcut ids, kept so a launcher that pinned one still finds it. */
+/** The native shortcut ids. Android declares them in `res/xml/shortcuts.xml`, so one pinned before the update still opens. */
 export const NEW_RECORDING_SHORTCUT = 'new_recording';
 export const ISON_SHORTCUT = 'ison';
 
@@ -42,7 +42,8 @@ const SHORTCUTS = [
  * - «Ίσο» opens «8 Ήχοι» on the last mode and its base shift, with the ison sounding on its base. It only plays.
  *   While a recording runs it opens the page silent: the microphone would take the ison into the recording.
  *
- * They are published at every start, in the device's language (`shortcutLanguage`), as the native ones are.
+ * On the iPhone they are published at every start, in the device's language (`shortcutLanguage`). Android declares its
+ * own in `res/xml/shortcuts.xml`, as the native app does, and picks the language itself.
  */
 @Injectable({ providedIn: 'root' })
 export class AppShortcuts {
@@ -56,12 +57,13 @@ export class AppShortcuts {
   available = Capacitor.isNativePlatform();
   platform = Capacitor.getPlatform();
 
-  /** Publishes the shortcuts and opens the page of the one chosen, once for the app's life. */
+  /** Opens the page of the shortcut chosen, and on the iPhone publishes them, once for the app's life. */
   connect(): void {
     if (!this.available) return;
     void this.native
       .addListener('open', (event) => this.zone.run(() => void this.open(event.id)))
       .catch(() => undefined);
+    if (this.platform === 'android') return;
     void this.items()
       .then((items) => this.native.publish({ items }))
       .catch(() => undefined);

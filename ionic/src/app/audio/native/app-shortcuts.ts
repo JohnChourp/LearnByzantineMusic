@@ -5,7 +5,7 @@ export interface AppShortcutItem {
   readonly id: string;
   readonly shortLabel: string;
   readonly longLabel: string;
-  /** An SF Symbol name, for the iPhone's quick action; Android shows the app's icon, as the native one does. */
+  /** An SF Symbol name, for the iPhone's quick action. */
   readonly symbol: string;
 }
 
@@ -15,6 +15,7 @@ export interface AppShortcutItem {
  * reports the one chosen, a cold start's included.
  */
 export interface AppShortcutsPlugin {
+  /** iOS only: Android declares its shortcuts in `res/xml/shortcuts.xml`. */
   publish(options: { items: readonly AppShortcutItem[] }): Promise<{ published: boolean }>;
   /** iOS only: the device's languages in its order, as WKWebView's `navigator.languages` has only the first. */
   languages(): Promise<{ languages: string[] }>;

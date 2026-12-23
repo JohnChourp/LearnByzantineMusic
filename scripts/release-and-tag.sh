@@ -175,7 +175,21 @@ run_launch_smoke_test() {
         exit 1
     fi
 
-    echo "[release] Smoke test OK - εγκαταστάθηκε, ξεκίνησε, ζει (pid $pid), χωρίς fatal exception."
+    # Η διαδικασία της Ionic ζει και με άδεια σελίδα: περιμένουμε τον τίτλο της αρχικής ή, σε νέα εγκατάσταση, την ερώτηση
+    # για τη γλώσσα. Αν αλλάξουν αυτά τα κείμενα, αλλάζουν και εδώ.
+    local page="" attempt
+    for attempt in 1 2 3 4 5 6; do
+        page="$(adb -s "$serial" exec-out uiautomator dump /dev/tty 2>/dev/null \
+            | grep -oE 'ΜΑΘΕΤΕ ΒΥΖΑΝΤΙΝΗ ΜΟΥΣΙΚΗ|LEARN BYZANTINE MUSIC|Επιλογή γλώσσας' | head -n1 || true)"
+        [[ -n "$page" ]] && break
+        sleep 3
+    done
+    if [[ -z "$page" ]]; then
+        echo "ERROR: Το app ζει, αλλά η αρχική του σελίδα δεν φάνηκε. Ξεκλείδωσε τη συσκευή και δες την οθόνη της." >&2
+        exit 1
+    fi
+
+    echo "[release] Smoke test OK - εγκαταστάθηκε, ξεκίνησε, ζει (pid $pid), δείχνει «${page}», χωρίς fatal exception."
     SMOKE_TEST_RESULT="verified on $serial"
 }
 
@@ -492,7 +506,7 @@ write_release_notes "$PREVIOUS_TAG" "$TAG" "$RELEASE_NOTES_PATH" "$APK_ALIAS_PAT
     if [[ "$SMOKE_TEST_RESULT" == NOT\ VERIFIED* ]]; then
         printf -- '- ⚠️ Launch smoke test: **%s** - το APK δεν αποδείχθηκε ότι εγκαθίσταται και ανοίγει.\n' "$SMOKE_TEST_RESULT"
     else
-        printf -- '- ✅ Launch smoke test: %s (install + launcher intent + process alive + κανένα fatal exception).\n' "$SMOKE_TEST_RESULT"
+        printf -- '- ✅ Launch smoke test: %s (install + launcher intent + process alive + αρχική σελίδα + κανένα fatal exception).\n' "$SMOKE_TEST_RESULT"
     fi
 } >> "$RELEASE_NOTES_PATH"
 echo "[release] Δημιουργήθηκαν release notes: $RELEASE_NOTES_PATH"

@@ -145,6 +145,17 @@ describe('AppShortcuts', () => {
     await vi.waitFor(() => expect(nav.navigateForward).toHaveBeenCalledWith('/recordings'));
   });
 
+  it('on Android only listens: the shortcuts are declared in res/xml/shortcuts.xml', async () => {
+    const { service, native, nav, choose } = setUp();
+    service.platform = 'android';
+    const items = vi.spyOn(service, 'items');
+    service.connect();
+    choose(ISON_SHORTCUT);
+    await vi.waitFor(() => expect(nav.navigateForward).toHaveBeenCalled());
+    expect(items).not.toHaveBeenCalled();
+    expect(native.publish).not.toHaveBeenCalled();
+  });
+
   it('an unknown shortcut opens nothing', async () => {
     const { service, nav } = setUp();
     await service.open('old_shortcut');
