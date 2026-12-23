@@ -170,6 +170,41 @@ class ModeTheoryCatalogTest {
         }
     }
 
+    /** The changes of base, scale and ήχος that the book gives for each ήχος. */
+    private val modulationsOfTheBook = mapOf(
+        // § 55, p. 49.
+        Mode.FIRST to "Σε πολλά μέλη η βάση γίνεται ο Κε, ως Πα, κατά το πεντάχορδο ή τον τροχό.",
+        // § 64, pp. 51–52; the note of § 67 and § 70, p. 52.
+        Mode.SECOND to "Ειρμολογικά:\nΤο μέλος είναι σε πλ. Β΄ ήχο.\n\n" +
+            "Στιχηραρικά και παπαδικά:\nΑντί για τον Δι, η βάση είναι μερικές φορές ο Βου και πολύ σπάνια ο Νη.",
+        // the note of § 72, p. 53.
+        Mode.THIRD to "Παπαδικά:\nΟ Νη μπαίνει πάνω στον Γα, και το μέλος ακολουθεί την κλίμακα του πλ. Δ΄.",
+        // the note of § 80, p. 54.
+        Mode.FOURTH to "Σε μερικά μέλη, κυρίως στιχηραρικά και παπαδικά, εφαρμόζεται και το πεντάχορδο ή " +
+            "τροχός. Τότε ο υψηλός Πα γίνεται Δι.",
+        // § 88 and § 91, p. 56.
+        Mode.PLAGAL_FIRST to "Έχει και δεύτερη κλίμακα από τον Πα: το πρώτο τετράχορδο διατονικό και το δεύτερο εναρμόνιο.\n\n" +
+            "Ειρμολογικά:\nΗ βάση είναι ο Κε, και το μέλος προχωρεί όπως από τον Πα.",
+        // § 95, the note of § 96, and § 98, p. 57.
+        Mode.PLAGAL_SECOND to "Εκτός από τον Πα, έχει βάση και τον Δι. Αυτό οι μουσικοί το λένε νενανώ.\n\n" +
+            "Ειρμολογικά:\nΤο μέλος είναι σε Β΄ ήχο, με βάση τον Δι.\n\n" +
+            "Στιχηραρικά και παπαδικά:\nΧρησιμοποιούν και μικτή κλίμακα: το πρώτο τετράχορδο χρωματικό και το δεύτερο διατονικό, του Δ΄ ήχου.",
+        // § 103, pp. 58–59; § 108, p. 60.
+        Mode.VARYS to "Αργά στιχηραρικά:\nΧρησιμοποιούν μικτή κλίμακα. Η Επιτροπή του 1881 δεν την περιγράφει.\n\n" +
+            "Παπαδικά:\nΤο μέλος είναι διατονικό, με βάση τον διατονικό Ζω.",
+        // § 111, p. 60.
+        Mode.PLAGAL_FOURTH to "Σε μερικά μέλη η βάση γίνεται ο Γα, με τα διαστήματα που έχει ο ήχος από τον Νη. Το " +
+            "ίδιο και σε μερικά ειρμολογικά, αργά και σύντομα.",
+    )
+
+    @Test
+    fun theModulationsAreTheCommittees() {
+        assertEquals(Mode.entries.toSet(), modulationsOfTheBook.keys)
+        modulationsOfTheBook.forEach { (mode, inTheBook) ->
+            assertEquals(mode.key, inTheBook, shown("values", ModeTheoryCatalog.byKey(mode.key).modulationsRes))
+        }
+    }
+
     /**
      * The attractions in the book's τμήματα, a sharp up and a flat down. «Κε +1 και άλλα +2» is one τμήμα most of the
      * time and two more at Ζω; «Πα +1 ή +2» is one or two in all. The cards write them in μόρια, twice as many.
@@ -192,7 +227,7 @@ class ModeTheoryCatalogTest {
     fun theAttractionsAreTheCommitteesInMoria() {
         assertEquals(Mode.entries.toSet(), attractionsOfTheBook.keys)
         attractionsOfTheBook.forEach { (mode, inTheBook) ->
-            assertEquals(mode.key, inTheBook, attractionsInTmimata(attractions("values", ModeTheoryCatalog.byKey(mode.key).attractionsRes)))
+            assertEquals(mode.key, inTheBook, attractionsInTmimata(shown("values", ModeTheoryCatalog.byKey(mode.key).attractionsRes)))
         }
     }
 
@@ -213,22 +248,22 @@ class ModeTheoryCatalogTest {
         }
 
     @Test
-    fun theEnglishAttractionsAreTheGreekOnes() {
+    fun theEnglishModulationsAndAttractionsAreTheGreekOnes() {
         val greek = Regex("(?<!\\p{L})(?:Νη|Πα|Βου|Γα|Δι|Κε|Ζω)(?!\\p{L})|\\d+|δίεση|ύφεση|\\n")
         val english = Regex("\\b(?:Ni|Pa|Vou|Ga|Di|Ke|Zo)\\b|\\d+|raised|lowered|\\n")
         val names = mapOf(
             "Νη" to "Ni", "Πα" to "Pa", "Βου" to "Vou", "Γα" to "Ga", "Δι" to "Di", "Κε" to "Ke", "Ζω" to "Zo",
             "δίεση" to "raised", "ύφεση" to "lowered",
         )
-        ModeTheoryCatalog.modes.map { it.attractionsRes }.forEach { id ->
-            val inGreek = greek.findAll(attractions("values", id)).map { names[it.value] ?: it.value }.toList()
-            val inEnglish = english.findAll(attractions("values-en", id)).map { it.value }.toList()
+        ModeTheoryCatalog.modes.flatMap { listOf(it.modulationsRes, it.attractionsRes) }.forEach { id ->
+            val inGreek = greek.findAll(shown("values", id)).map { names[it.value] ?: it.value }.toList()
+            val inEnglish = english.findAll(shown("values-en", id)).map { it.value }.toList()
             assertEquals(nameOf(id), inGreek, inEnglish)
         }
     }
 
     /** The text with its line breaks, so that a φθόγγος at the start of a line stands apart from the `\\n` before it. */
-    private fun attractions(folder: String, id: Int): String = text(folder, id).replace("\\n", "\n")
+    private fun shown(folder: String, id: Int): String = text(folder, id).replace("\\n", "\n")
 
     private fun nameOf(id: Int): String = R.string::class.java.fields.single { it.getInt(null) == id }.name
 

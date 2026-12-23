@@ -110,6 +110,10 @@ test('«8 Ήχοι» opens from its tile; the legend, the picker, the ladder to 
     /^Ατελείς: Βου, Δι· σπανίως: κάτω Νη, υψηλός Ζω\s+Εντελείς: δεν τις ορίζει η Επιτροπή του 1881$/,
     'Δεν το ορίζει η Επιτροπή του 1881',
   ]);
+  // The μεταβολές, by style (1amndjnwybd).
+  await expect(modes.getByTestId('modes-details-section').nth(5)).toContainText(
+    /Στιχηραρικά και παπαδικά:\s+Αντί για τον Δι, η βάση είναι μερικές φορές ο Βου και πολύ σπάνια ο Νη\./,
+  );
   // The έλξεις, with their size in μόρια and the line break between the two sentences (1amndjnwybd).
   await expect(modes.getByTestId('modes-details-section').nth(6)).toContainText(
     /Γα: δίεση 4 μόρια προς τον Δι, στην ανάβαση\.\s+Στην κατάβαση προς τον Βου επιστρέφει στη θέση του\./,
