@@ -1,5 +1,7 @@
+import { isonBase } from '../modes/ison-drone';
+import { modeLadder } from '../modes/scales';
 import { BASE_SHIFT_MAX_MORIA, BASE_SHIFT_MIN_MORIA } from '../music/base-shift';
-import { modeOf } from '../music/mode';
+import { MODES, modeOf } from '../music/mode';
 import { Phthong } from '../music/phthong';
 
 import {
@@ -12,6 +14,7 @@ import {
   holdingOn,
   isSetOn,
   isonOfPage,
+  normalizedChoice,
 } from './page-assignments';
 
 /** From the native `PageAssignmentsTest` (ClickUp 1amndjntq9e, PR 5). */
@@ -72,12 +75,27 @@ describe('the page → ήχος map', () => {
     expect(chooseShift([], 0, 3)).toEqual([]);
   });
 
-  it('the ison φθόγγος is kept only when the ήχος offers it, and the base is no choice', () => {
+  it('the ison φθόγγος is kept only when the ladder holds it, and the base is no choice', () => {
     const chosen = (choice: Phthong | null) => holdingOn(chooseIson(book, 4, choice), 4);
     expect(chosen(new Phthong('PA'))?.isonChoice).toEqual(new Phthong('PA'));
     expect(chosen(new Phthong('KE'))?.isonChoice).toBeNull();
     expect(chosen(new Phthong('PA', 5))).toEqual({ ...plagalFirst, isonChoice: null });
     expect(chooseIson([], 0, new Phthong('PA'))).toEqual([]);
+  });
+
+  it('a φθόγγος in an octave the ήχος does not offer is kept in the one it does', () => {
+    // Until its base moved from Ζω to Γα, Βαρύς offered Νη΄ and Πα΄.
+    const kept = (phthong: Phthong) => normalizedChoice(modeOf('varys'), 0, phthong);
+    expect(kept(new Phthong('NI', 1))).toEqual(new Phthong('NI'));
+    expect(kept(new Phthong('PA', 1))).toEqual(new Phthong('PA'));
+    expect(kept(new Phthong('GA', 1))).toBeNull();
+    for (const mode of MODES) {
+      for (const { phthong } of modeLadder(mode, 0).steps) {
+        const once = normalizedChoice(mode, 0, phthong);
+        expect(once?.name ?? isonBase(mode).name, `${mode.key} ${phthong.label}`).toBe(phthong.name);
+        expect(normalizedChoice(mode, 0, once), `${mode.key} ${phthong.label}`).toEqual(once);
+      }
+    }
   });
 
   it('the voice’s global shift is added where the ison is built, inside the range', () => {

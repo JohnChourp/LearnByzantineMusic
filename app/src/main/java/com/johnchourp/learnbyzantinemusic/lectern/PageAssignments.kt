@@ -89,7 +89,7 @@ object PageAssignments {
     }
 
     /**
-     * «Ίσον σε…» on [pageIndex]: [choice], or null for the base. A choice the ήχος does not offer is
+     * «Ίσον σε…» on [pageIndex]: [choice], or null for the base. A choice off the ήχος's ladder is
      * the base — the same normalisation the stored form applies ([normalizedChoice]).
      */
     fun chooseIson(assignments: List<PageAssignment>, pageIndex: Int, choice: Phthong?): List<PageAssignment> {
@@ -100,12 +100,15 @@ object PageAssignments {
 
     /**
      * [choice] as the app keeps it: null for the base — «no choice», as the 8 Ήχοι page asks for it —
-     * and null for anything «Ίσον σε…» does not offer for [mode], so no stored value can name a φθόγγος
-     * the ladder cannot sound.
+     * and null for a φθόγγος off [mode]'s ladder, so no stored value can name one it cannot sound. A φθόγγος of
+     * the ladder in an octave «Ίσον σε…» does not offer is kept in the one it does: Βαρύς offered Νη΄ and Πα΄ until
+     * its base moved from Ζω to Γα, and a page set to them holds Νη and Πα (ClickUp `1amndjnwybn`).
      */
     fun normalizedChoice(mode: Mode, baseShiftMoria: Int, choice: Phthong?): Phthong? {
         if (choice == null) return null
-        val choices = LecternIson.choices(IsonDrone.Request(mode, baseShiftMoria)) ?: return null
-        return choice.takeIf { it != choices.base && it in choices.all }
+        val request = IsonDrone.Request(mode, baseShiftMoria, choice)
+        val choices = LecternIson.choices(request) ?: return null
+        if (LecternIson.held(request) == null) return null
+        return choices.all.firstOrNull { it.name == choice.name }?.takeIf { it != choices.base }
     }
 }

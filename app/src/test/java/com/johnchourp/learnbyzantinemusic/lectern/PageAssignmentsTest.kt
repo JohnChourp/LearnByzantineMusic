@@ -1,5 +1,7 @@
 package com.johnchourp.learnbyzantinemusic.lectern
 
+import com.johnchourp.learnbyzantinemusic.modes.IsonDrone
+import com.johnchourp.learnbyzantinemusic.modes.ModeLadders
 import com.johnchourp.learnbyzantinemusic.music.BaseShift
 import com.johnchourp.learnbyzantinemusic.music.Mode
 import com.johnchourp.learnbyzantinemusic.music.Phthong
@@ -103,7 +105,7 @@ class PageAssignmentsTest {
     }
 
     @Test
-    fun `the ison φθόγγος is kept only when the ήχος offers it, and the base is no choice`() {
+    fun `the ison φθόγγος is kept only when the ladder holds it, and the base is no choice`() {
         // Πλ.Α΄: base Κε; Πα is one of its δεσπόζοντες.
         val pa = PageAssignments.chooseIson(book, 4, Phthong(PhthongName.PA))
         assertEquals(Phthong(PhthongName.PA), PageAssignments.resolve(pa, 4)?.isonChoice)
@@ -114,5 +116,23 @@ class PageAssignmentsTest {
         val offLadder = PageAssignments.chooseIson(book, 4, Phthong(PhthongName.PA, octave = 5))
         assertNull("a φθόγγος the ladder does not hold is the base", PageAssignments.resolve(offLadder, 4)?.isonChoice)
         assertEquals(Mode.PLAGAL_FIRST, PageAssignments.resolve(offLadder, 4)?.mode)
+    }
+
+    @Test
+    fun `a φθόγγος in an octave the ήχος does not offer is kept in the one it does`() {
+        // Until its base moved from Ζω to Γα, Βαρύς offered Νη΄ and Πα΄.
+        fun kept(phthong: Phthong) = PageAssignments.normalizedChoice(Mode.VARYS, 0, phthong)
+        assertEquals(Phthong(PhthongName.NI), kept(Phthong(PhthongName.NI, octave = 1)))
+        assertEquals(Phthong(PhthongName.PA), kept(Phthong(PhthongName.PA, octave = 1)))
+        assertNull("the base, whatever its octave", kept(Phthong(PhthongName.GA, octave = 1)))
+        // Every φθόγγος of every ladder keeps its name, and what is kept once is kept as it is.
+        Mode.entries.forEach { mode ->
+            val base = IsonDrone.base(mode).name
+            ModeLadders.ladder(mode, 0).steps.map { it.phthong }.forEach { phthong ->
+                val once = PageAssignments.normalizedChoice(mode, 0, phthong)
+                assertEquals("${mode.key} ${phthong.label}", phthong.name.takeIf { it != base }, once?.name)
+                assertEquals("${mode.key} ${phthong.label}", once, PageAssignments.normalizedChoice(mode, 0, once))
+            }
+        }
     }
 }

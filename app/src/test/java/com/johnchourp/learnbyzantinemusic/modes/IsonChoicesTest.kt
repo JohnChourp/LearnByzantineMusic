@@ -25,9 +25,10 @@ import kotlin.math.sign
  *
  * The drone used to hold the scale's *construction* base — Πα, or Νη for the Νη-based scales — which
  * in six of the eight modes is not where the mode rests. The owner decided it starts on **the end of
- * the απήχημα**, at the very pitch the page's απήχημα sounds it. That base and the mode's δεσπόζοντες
- * are typed data in [IsonDrone]; this test holds them to the Greek text they come from, and holds the
- * drone to the απήχημα's own last tone at every base shift the slider offers.
+ * the απήχημα**, at the very pitch the page's απήχημα sounds it, and later (2026-12-23) that Βαρύς alone
+ * is held on Γα instead. That base and the mode's δεσπόζοντες are typed data in [IsonDrone]; this test
+ * holds them to the Greek text they come from, and holds the drone to the απήχημα's own last tone at
+ * every base shift the slider offers.
  */
 class IsonChoicesTest {
 

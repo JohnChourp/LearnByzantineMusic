@@ -68,14 +68,15 @@ class EarTrainerPhraseTest {
     }
 
     @Test
-    fun theClosestPairIsTellableByItsRegister() {
-        // Γ΄ and Πλ.Δ΄ are 2 μόρια apart around the base; their bases are 30 μόρια apart. That is why
-        // the phrase is played without any base shift.
-        val third = EarTrainerPhrase.moriaFromBase(Mode.THIRD)
-        val plagalFourth = EarTrainerPhrase.moriaFromBase(Mode.PLAGAL_FOURTH)
-        assertEquals(2, third.zip(plagalFourth).maxOf { (a, b) -> abs(a - b) })
-        val bases = EarTrainerPhrase.ison(Mode.THIRD).moriaFromNi - EarTrainerPhrase.ison(Mode.PLAGAL_FOURTH).moriaFromNi
-        assertEquals(30, bases.value)
+    fun theClosestPairsAreTellableByTheirRegister() {
+        // Γ΄ and Πλ.Δ΄ are 2 μόρια apart around the base, and so are Δ΄ and Βαρύς; their bases are 30 and 12 μόρια
+        // apart. That is why the phrase is played without any base shift.
+        fun basesApart(a: Mode, b: Mode): Int {
+            assertEquals(2, EarTrainerPhrase.moriaFromBase(a).zip(EarTrainerPhrase.moriaFromBase(b)).maxOf { (x, y) -> abs(x - y) })
+            return (EarTrainerPhrase.ison(a).moriaFromNi - EarTrainerPhrase.ison(b).moriaFromNi).value
+        }
+        assertEquals(30, basesApart(Mode.THIRD, Mode.PLAGAL_FOURTH))
+        assertEquals(12, basesApart(Mode.FOURTH, Mode.VARYS))
     }
 
     @Test
