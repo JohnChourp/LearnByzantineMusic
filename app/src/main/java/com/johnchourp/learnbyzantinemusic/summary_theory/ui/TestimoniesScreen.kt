@@ -74,8 +74,8 @@ import com.johnchourp.learnbyzantinemusic.ui.theme.LbmTextSecondary
  * martyria signs are (they tell us which mode and note we are on), a highlighted «δεν ψέλνονται»
  * (not sung) reminder, and an interactive example row that walks one octave Νη→Νη΄. Each column is
  * a phthong with its martyria; tapping one expands a detail card with the enlarged sign and the
- * mode(s) that use it — every mode quoted verbatim from the app's own theory strings. Nothing on the
- * page produces sound, faithful to «οι μαρτυρίες δεν ψέλνονται». Back navigation via [onBack].
+ * mode(s) that start there. Nothing on the page produces sound, faithful to «οι μαρτυρίες δεν
+ * ψέλνονται». Back navigation via [onBack].
  */
 @Composable
 fun TestimoniesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
@@ -292,7 +292,7 @@ private fun MartyriaTile(
     }
 }
 
-/** Detail card for the tapped column: enlarged sign + the mode(s) that use it (verbatim app strings). */
+/** Detail card for the tapped column: enlarged sign + the mode(s) that start there. */
 @Composable
 private fun MartyriaDetailCard(item: MartyriaUiModel) {
     ElevatedCard(
@@ -331,16 +331,13 @@ private fun MartyriaDetailCard(item: MartyriaUiModel) {
                     )
                     item.modes.forEach { mode ->
                         Spacer(Modifier.height(8.dp))
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            ModeChip(text = stringResource(mode.nameRes))
-                            Spacer(Modifier.width(10.dp))
-                            Text(
-                                text = stringResource(mode.descRes),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = LbmTextSecondary,
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
+                        ModeChip(text = stringResource(mode.nameRes))
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = stringResource(mode.descRes),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = LbmTextSecondary,
+                        )
                     }
                 }
             }

@@ -23,14 +23,17 @@ import com.johnchourp.learnbyzantinemusic.modes.ModeScaleDefinition
  *   reset a user's «Μεταφορά βάσης» for that mode.
  * - [number] — 1 … 8 in the order of the liturgical cycle, which is also the order of the entries.
  *   The calendar's tone index is `number − 1`: [ofToneIndex].
- * - [martyria] — the φθόγγος of the mode's martyria, as the «Μαρτυρίες» page draws it. The phthong
- *   analysis started there until 2026-12-23; it now starts on the ison's base (`ModeScalePositions`).
+ * - [openings] — the φθόγγοι of the mode's opening martyria (αρκτική μαρτυρία), as the 1881 Committee
+ *   prints it: § 57, p. 50 · § 66, p. 52 · § 74, p. 53 · § 81, p. 54 · § 89, p. 56 · § 97, p. 57 ·
+ *   § 105, p. 59 · § 112, p. 61. The sign of Β΄ names no φθόγγος, so it has the base (§ 64, p. 51). The
+ *   «Μαρτυρίες» page shows the mode under each. Not where the phthong analysis starts, which is the
+ *   ison's base (`ModeScalePositions`).
  * - [anastasimatarionFolder] — the folder of the mode's recordings under «Αναστασιματάριο».
  *   **Frozen, byte for byte**: those folders exist on users' devices, and «Α΄» ends in U+0384 GREEK
  *   TONOS, not an apostrophe. Never normalise it.
  * - [scale] — from `EightModeScaleDefinitions.SCALE_BY_MODE`, the one mode → scale table.
  *
- * Android resources (the name, the martyria's sign and description) are mapped in `modes/ModeResources`,
+ * Android resources (the name, and what the page says of each opening) are mapped in `modes/ModeResources`,
  * so this enum stays free of `R`. Derived from here: the calendar's tone names, `AnastasimatarionLabels`,
  * `HymnFolders`, `ModeScalePositions`, `ModeTheoryCatalog`, the «Μαρτυρίες» badges and the rows of
  * `EIGHT_MODES`, whose genus DISPLAY order stays deliberately its own. The Anastasimatarion generator
@@ -45,17 +48,17 @@ import com.johnchourp.learnbyzantinemusic.modes.ModeScaleDefinition
 enum class Mode(
     val key: String,
     val number: Int,
-    val martyria: PhthongName,
+    val openings: List<PhthongName>,
     val anastasimatarionFolder: String,
 ) {
-    FIRST("first", 1, PhthongName.PA, "Ήχος Α΄"),
-    SECOND("second", 2, PhthongName.PA, "Ήχος Β΄"),
-    THIRD("third", 3, PhthongName.GA, "Ήχος Γ΄"),
-    FOURTH("fourth", 4, PhthongName.VOU, "Ήχος Δ΄"),
-    PLAGAL_FIRST("plagal_first", 5, PhthongName.KE, "Ήχος πλ. Α΄"),
-    PLAGAL_SECOND("plagal_second", 6, PhthongName.DI, "Ήχος πλ. Β΄"),
-    VARYS("varys", 7, PhthongName.ZO, "Ήχος Βαρύς"),
-    PLAGAL_FOURTH("plagal_fourth", 8, PhthongName.NI, "Ήχος πλ. Δ΄");
+    FIRST("first", 1, listOf(PhthongName.PA, PhthongName.KE), "Ήχος Α΄"),
+    SECOND("second", 2, listOf(PhthongName.DI), "Ήχος Β΄"),
+    THIRD("third", 3, listOf(PhthongName.GA), "Ήχος Γ΄"),
+    FOURTH("fourth", 4, listOf(PhthongName.PA, PhthongName.VOU, PhthongName.DI), "Ήχος Δ΄"),
+    PLAGAL_FIRST("plagal_first", 5, listOf(PhthongName.PA), "Ήχος πλ. Α΄"),
+    PLAGAL_SECOND("plagal_second", 6, listOf(PhthongName.PA), "Ήχος πλ. Β΄"),
+    VARYS("varys", 7, listOf(PhthongName.GA, PhthongName.ZO), "Ήχος Βαρύς"),
+    PLAGAL_FOURTH("plagal_fourth", 8, listOf(PhthongName.NI), "Ήχος πλ. Δ΄");
 
     /** The mode's scale: `EightModeScaleDefinitions.SCALE_BY_MODE` is the only mode → scale table. */
     val scale: ModeScaleDefinition get() = EightModeScaleDefinitions.SCALE_BY_MODE.getValue(this)

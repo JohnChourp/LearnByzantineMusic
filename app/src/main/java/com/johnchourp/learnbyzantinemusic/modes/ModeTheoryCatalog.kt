@@ -34,10 +34,10 @@ data class ModeTheory(
     val titleRes: Int get() = ModeResources.nameRes(mode)
 
     @get:DrawableRes
-    val signRes: Int get() = ModeResources.martyriaSignRes(mode)
+    val signRes: Int get() = ModeResources.martyriaSignRes(mode.openings.first())
 
     @get:StringRes
-    val signDescriptionRes: Int get() = ModeResources.martyriaDescriptionRes(mode)
+    val signDescriptionRes: Int get() = ModeResources.openingDescriptionRes(mode, mode.openings.first())
 }
 
 data class ModeTheoryStyleRow(

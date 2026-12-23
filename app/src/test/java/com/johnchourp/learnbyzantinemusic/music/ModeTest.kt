@@ -44,9 +44,12 @@ class ModeTest {
     }
 
     @Test
-    fun theMartyriaOfEveryModeIsTheOneTheAppAlwaysUsed() {
-        // Α΄/Β΄ Πα, Γ΄ Γα, Δ΄ Βου, πλ. Α΄ Κε, πλ. Β΄ Δι, Βαρύς Ζω, πλ. Δ΄ Νη — unchanged by the refactor.
-        assertEquals(listOf(PA, PA, GA, VOU, KE, DI, ZO, NI), Mode.entries.map { it.martyria })
+    fun theOpeningsOfEveryModeAreTheOnesOfThe1881Committee() {
+        // § 57, § 66 with § 64, § 74, § 81, § 89, § 97, § 105, § 112 (pp. 50–61).
+        assertEquals(
+            listOf(listOf(PA, KE), listOf(DI), listOf(GA), listOf(PA, VOU, DI), listOf(PA), listOf(PA), listOf(GA, ZO), listOf(NI)),
+            Mode.entries.map { it.openings },
+        )
     }
 
     @Test
