@@ -4,6 +4,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 
 import { BEAT_GROUPINGS, type BeatGrouping } from '../../../audio/metronome-beats';
 import { LessonHeroComponent } from '../../../lessons/lesson-hero.component';
+import { TheorySourceLineComponent } from '../../../lessons/theory-source-line.component';
 import drawables from '../../../theme/drawables.json';
 import { registerMaterialIcons } from '../../../theme/material-icons';
 
@@ -17,7 +18,15 @@ import { BeatPulseComponent } from './beat-pulse.component';
 @Component({
   selector: 'app-duotrioquatro',
   standalone: true,
-  imports: [IonContent, IonIcon, IonRippleEffect, TranslocoPipe, LessonHeroComponent, BeatPulseComponent],
+  imports: [
+    IonContent,
+    IonIcon,
+    IonRippleEffect,
+    TranslocoPipe,
+    LessonHeroComponent,
+    BeatPulseComponent,
+    TheorySourceLineComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './duotrioquatro.page.html',
   styleUrl: './duotrioquatro.page.scss',

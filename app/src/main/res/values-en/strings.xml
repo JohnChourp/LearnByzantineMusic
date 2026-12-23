@@ -538,7 +538,7 @@
     <string name="mode_theory_section_attractions">Attractions</string>
     <string name="mode_theory_section_phthores">Phthores</string>
     <string name="mode_theory_section_ethos">Ethos</string>
-    <string name="mode_theory_source_note">Source: ΗΧΟΙ.pdf, the provided Octoechos table. Empty cells in the source table are shown as “Not specified in the source table”. No new musical symbols were added beyond the verified local assets already present in the app.</string>
+    <string name="mode_theory_source_note">Theory after the Music Committee of 1881</string>
     <string name="theory_topic_octave_diapason_title">Diapason system</string>
     <string name="theory_topic_middle_acute_grave_diapason_title">Ypati, Mesi, Niti</string>
     <string name="theory_topic_scale_title">Scale</string>
@@ -714,6 +714,23 @@
     <string name="settings_learning_data_import">Import</string>
     <string name="settings_learning_data_reset_hint">A lesson of the \"From scratch\" path counts as done as soon as you open it. Resetting starts the path over.</string>
     <string name="settings_learning_data_reset">Reset progress</string>
+    <!-- «Πηγή της θεωρίας» (ClickUp 1amndjnwycv), a page of the Ionic app only -->
+    <string name="theory_source_title">Source of the theory</string>
+    <string name="theory_source_subtitle">Which book it comes from, and what is our own</string>
+    <string name="theory_source_link">Source</string>
+    <string name="theory_source_settings_hint">Which book the theory of the app comes from, and what is our own.</string>
+    <string name="theory_source_settings_open">See the source</string>
+    <string name="theory_source_book_title">The book</string>
+    <string name="theory_source_book_body">«Στοιχειώδης διδασκαλία της εκκλησιαστικής μουσικής» (Elementary teaching of ecclesiastical music), by the Music Committee of the Ecumenical Patriarchate. Constantinople, 1888.</string>
+    <string name="theory_source_book_year">The Committee was set up in 1881. That is why the app calls it the «Committee of 1881».</string>
+    <string name="theory_source_follows_title">From the book</string>
+    <string name="theory_source_follows_body">The scales of the modes, the dominant phthongs, the cadences, the attractions, the modulations, the phthores, the chroes, the testimonies and the signs.</string>
+    <string name="theory_source_ours_title">Our own</string>
+    <string name="theory_source_ours_hint">The main things that do not come from the book:</string>
+    <string name="theory_source_ours_apichimata">The apichima of each mode. The book does not have them.</string>
+    <string name="theory_source_ours_moria">The moria. The book divides the diapason into 36 parts, the app into 72 moria.</string>
+    <string name="theory_source_ours_scales">The numbers in the upper part of the second scale of the Plagal of the First, and of the mixed one of the Plagal of the Second. The book describes it in words.</string>
+    <string name="theory_source_ours_pitch">The pitch of Ni, at 220 Hz.</string>
     <string name="settings_privacy_label">Privacy policy</string>
     <string name="settings_privacy_hint">The app does not collect or send personal data. The privacy policy opens in your phone\'s browser.</string>
     <string name="settings_privacy_open">Read the policy</string>

@@ -1,0 +1,13 @@
+.next {
+  margin-top: 8px;
+}
+
+.ours {
+  margin: 8px 0 0;
+  padding-inline-start: 20px;
+  list-style: disc;
+
+  li + li {
+    margin-top: 8px;
+  }
+}

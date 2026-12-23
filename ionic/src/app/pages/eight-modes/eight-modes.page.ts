@@ -29,6 +29,7 @@ import type { ToneTimbreName } from '../../audio/tone-voice';
 import { TouchTones } from '../../audio/touch-tones';
 import { ISON_AT_BASE } from '../../learning/lesson-screens';
 import { LessonHeroComponent } from '../../lessons/lesson-hero.component';
+import { TheorySourceLineComponent } from '../../lessons/theory-source-line.component';
 import { APICHIMA_SPEED_MS, apichimaFrequencies, playableApichima } from '../../logic/modes/apichima';
 import { choiceAt, isonChoicesByPitch } from '../../logic/modes/background-ison';
 import { chroaDiagram, chroaMovesText } from '../../logic/modes/chroa-diagram';
@@ -143,6 +144,7 @@ const TOUR_PANEL_MARGIN_PX = 12;
     ModeKeyboardComponent,
     ScaleChoiceComponent,
     ScaleLadderComponent,
+    TheorySourceLineComponent,
     TourPanelComponent,
     VoiceRangeDialogComponent,
   ],

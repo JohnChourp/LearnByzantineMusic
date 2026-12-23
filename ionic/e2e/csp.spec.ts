@@ -16,6 +16,7 @@ const PAGES = [
   '/lessons/time',
   '/lessons/duotrioquatro',
   '/lessons/eight-modes',
+  '/theory-source',
   '/settings',
   '/ear-trainer',
   '/melody-trainer',

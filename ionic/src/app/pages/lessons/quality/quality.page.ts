@@ -6,6 +6,7 @@ import { warningOutline } from 'ionicons/icons';
 
 import { LessonHeroComponent } from '../../../lessons/lesson-hero.component';
 import { NeumeStackComponent } from '../../../lessons/neume-stack.component';
+import { TheorySourceLineComponent } from '../../../lessons/theory-source-line.component';
 import { NEUMES, NEUME_KIND_DESCRIPTION, type Neume, neumeNameKey } from '../../../logic/theory/neume';
 import { QUALITY_LEGEND, QUALITY_SIGNS, type QualitySign } from '../../../logic/theory/quality-signs';
 import drawables from '../../../theme/drawables.json';
@@ -29,6 +30,7 @@ import { QualityExampleComponent } from './quality-example.component';
     LessonHeroComponent,
     NeumeStackComponent,
     QualityExampleComponent,
+    TheorySourceLineComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './quality.page.html',

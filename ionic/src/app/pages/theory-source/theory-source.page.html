@@ -1,0 +1,26 @@
+<ion-content class="lesson-page">
+  <app-lesson-hero heading="theory_source_title" subheading="theory_source_subtitle" icon="md-menu-book" />
+
+  <div class="lesson-column">
+    <section class="lesson-card lesson-appear" style="--appear-delay: 60ms" data-testid="theory-source-book">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'theory_source_book_title' | transloco }}</h2>
+      <p class="lbm-body-medium lesson-text">{{ 'theory_source_book_body' | transloco }}</p>
+      <p class="lbm-body-medium lesson-text next">{{ 'theory_source_book_year' | transloco }}</p>
+    </section>
+
+    <section class="lesson-card lesson-appear" style="--appear-delay: 120ms" data-testid="theory-source-follows">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'theory_source_follows_title' | transloco }}</h2>
+      <p class="lbm-body-medium lesson-text">{{ 'theory_source_follows_body' | transloco }}</p>
+    </section>
+
+    <section class="lesson-card lesson-appear" style="--appear-delay: 180ms" data-testid="theory-source-ours">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'theory_source_ours_title' | transloco }}</h2>
+      <p class="lbm-body-medium lesson-text">{{ 'theory_source_ours_hint' | transloco }}</p>
+      <ul class="lbm-body-medium lesson-text ours">
+        @for (item of ours; track item) {
+        <li>{{ item | transloco }}</li>
+        }
+      </ul>
+    </section>
+  </div>
+</ion-content>

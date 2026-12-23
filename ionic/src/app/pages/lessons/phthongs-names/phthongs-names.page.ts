@@ -5,6 +5,7 @@ import { addIcons } from 'ionicons';
 import { arrowForward, musicalNote, pause, play, trendingDown, trendingUp } from 'ionicons/icons';
 
 import { LessonHeroComponent } from '../../../lessons/lesson-hero.component';
+import { TheorySourceLineComponent } from '../../../lessons/theory-source-line.component';
 import {
   BY_ALPHABET,
   OCTAVE,
@@ -24,7 +25,7 @@ import drawables from '../../../theme/drawables.json';
 @Component({
   selector: 'app-phthongs-names',
   standalone: true,
-  imports: [IonContent, IonIcon, IonRippleEffect, TranslocoPipe, LessonHeroComponent],
+  imports: [IonContent, IonIcon, IonRippleEffect, TranslocoPipe, LessonHeroComponent, TheorySourceLineComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './phthongs-names.page.html',
   styleUrl: './phthongs-names.page.scss',

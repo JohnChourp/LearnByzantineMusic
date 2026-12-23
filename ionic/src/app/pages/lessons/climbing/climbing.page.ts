@@ -3,6 +3,7 @@ import { IonContent, IonIcon, IonRippleEffect } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { LessonHeroComponent } from '../../../lessons/lesson-hero.component';
+import { TheorySourceLineComponent } from '../../../lessons/theory-source-line.component';
 import {
   CLIMBING_LEGEND,
   DIGORGO_COMPOSITIONS,
@@ -26,7 +27,15 @@ import { ClimbingRowComponent } from './climbing-row.component';
 @Component({
   selector: 'app-climbing',
   standalone: true,
-  imports: [IonContent, IonIcon, IonRippleEffect, TranslocoPipe, LessonHeroComponent, ClimbingRowComponent],
+  imports: [
+    IonContent,
+    IonIcon,
+    IonRippleEffect,
+    TranslocoPipe,
+    LessonHeroComponent,
+    ClimbingRowComponent,
+    TheorySourceLineComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './climbing.page.html',
   styleUrl: './climbing.page.scss',

@@ -9,6 +9,7 @@ import { MetronomePrefs } from '../../../audio/metronome-prefs';
 import { TimeExamplePlayer } from '../../../audio/time-example-player';
 import { LessonHeroComponent } from '../../../lessons/lesson-hero.component';
 import { NeumeStackComponent } from '../../../lessons/neume-stack.component';
+import { TheorySourceLineComponent } from '../../../lessons/theory-source-line.component';
 import { type RevealSchedule, revealSchedule } from '../../../logic/motion/fast-out-slow-in';
 import type { RhythmCue } from '../../../logic/music/rhythm-timeline';
 import { neumeNameKey } from '../../../logic/theory/neume';
@@ -62,6 +63,7 @@ interface Listening {
     TranslocoPipe,
     LessonHeroComponent,
     NeumeStackComponent,
+    TheorySourceLineComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './time.page.html',
