@@ -16,6 +16,7 @@ data class ModeTheory(
     @StringRes val heroSummaryRes: Int,
     val styleRows: List<ModeTheoryStyleRow>,
     @StringRes val modulationsRes: Int,
+    /** The attractions (έλξεις) of the 1881 Committee, in μόρια: the book has 36 τμήματα to the διαπασών (§ 4, p. 32), the app 72. */
     @StringRes val attractionsRes: Int,
     @StringRes val phthoresRes: Int,
     @StringRes val ethosRes: Int
@@ -84,6 +85,7 @@ object ModeTheoryCatalog {
                 )
             ),
             modulationsRes = R.string.mode_theory_modulations_first,
+            // § 59–60, p. 50.
             attractionsRes = R.string.mode_theory_attractions_first,
             phthoresRes = R.string.mode_theory_not_specified,
             ethosRes = R.string.mode_theory_ethos_diatonic
@@ -118,6 +120,7 @@ object ModeTheoryCatalog {
                 )
             ),
             modulationsRes = R.string.mode_theory_modulations_second,
+            // § 68, p. 52.
             attractionsRes = R.string.mode_theory_attractions_second,
             phthoresRes = R.string.mode_theory_not_specified,
             ethosRes = R.string.mode_theory_ethos_chromatic
@@ -152,6 +155,7 @@ object ModeTheoryCatalog {
                 )
             ),
             modulationsRes = R.string.mode_theory_modulations_third,
+            // § 76, p. 53.
             attractionsRes = R.string.mode_theory_attractions_third,
             phthoresRes = R.string.mode_theory_phthores_third,
             ethosRes = R.string.mode_theory_ethos_enharmonic
@@ -187,6 +191,7 @@ object ModeTheoryCatalog {
                 )
             ),
             modulationsRes = R.string.mode_theory_modulations_fourth,
+            // § 83, pp. 54–55.
             attractionsRes = R.string.mode_theory_attractions_fourth,
             phthoresRes = R.string.mode_theory_not_specified,
             ethosRes = R.string.mode_theory_ethos_diatonic
@@ -221,6 +226,7 @@ object ModeTheoryCatalog {
                 )
             ),
             modulationsRes = R.string.mode_theory_modulations_plagal_first,
+            // § 91, p. 56.
             attractionsRes = R.string.mode_theory_attractions_plagal_first,
             phthoresRes = R.string.mode_theory_not_specified,
             ethosRes = R.string.mode_theory_ethos_diatonic
@@ -255,6 +261,7 @@ object ModeTheoryCatalog {
                 )
             ),
             modulationsRes = R.string.mode_theory_modulations_plagal_second,
+            // § 99, p. 58.
             attractionsRes = R.string.mode_theory_attractions_plagal_second,
             phthoresRes = R.string.mode_theory_not_specified,
             ethosRes = R.string.mode_theory_ethos_chromatic
@@ -290,6 +297,7 @@ object ModeTheoryCatalog {
                 )
             ),
             modulationsRes = R.string.mode_theory_modulations_varys,
+            // § 107, p. 59.
             attractionsRes = R.string.mode_theory_attractions_varys,
             phthoresRes = R.string.mode_theory_not_specified,
             ethosRes = R.string.mode_theory_ethos_enharmonic
@@ -324,6 +332,7 @@ object ModeTheoryCatalog {
                 )
             ),
             modulationsRes = R.string.mode_theory_modulations_plagal_fourth,
+            // § 114, p. 61.
             attractionsRes = R.string.mode_theory_attractions_plagal_fourth,
             phthoresRes = R.string.mode_theory_not_specified,
             ethosRes = R.string.mode_theory_ethos_diatonic
