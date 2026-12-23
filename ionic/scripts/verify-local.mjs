@@ -2,7 +2,7 @@
 // The local build signal of the Ionic app (ClickUp 1amndjntq95). Hosted CI is not a gate in this repository;
 // run this before every commit, push or merge that touches ionic/, and write its result in the pull request.
 //
-//   npm run verify:local              secrets, lint, unit tests, web build, cap sync, Android and iOS builds
+//   npm run verify:local              secrets, lint, unit tests, web build, cap sync, Android and iOS builds, Android's lint
 //   npm run verify:local -- --with-e2e   the same, plus the Playwright e2e tests
 //   npm run verify:local -- --skip-ios   on a machine without Xcode (Android and web only)
 //
@@ -58,6 +58,8 @@ const steps = [
     ['--no-daemon', '--max-workers=1', '-PlbmUpgradeTest', ':app:help'],
     join(ionicDir, 'android'),
   ],
+  // It fails on a call that the oldest Android of the app does not have (ClickUp 1amndjnxbc1).
+  ['android lint', './gradlew', ['--no-daemon', '--max-workers=1', ':app:lintDebug'], join(ionicDir, 'android')],
 ];
 if (!args.has('--skip-ios')) {
   // The iPhone recorder's core on the Mac (ClickUp 1amndjntq9a): compiled into the ignored App/build, then run.
