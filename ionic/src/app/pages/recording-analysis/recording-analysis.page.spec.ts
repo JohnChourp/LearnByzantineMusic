@@ -4,6 +4,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { NEVER } from 'rxjs';
 
 import { provideAppTransloco } from '../../i18n/transloco';
+import { misfitOnPlagalSecond } from '../../logic/modes/misfit-scale.testing';
 import type { PitchTrack } from '../../logic/recordings/analysis/pitch-track';
 import { ExerciseBook } from '../../logic/trainer/exercise-book';
 import { AnalysisSettingsStore } from '../../recordings/analysis/analysis-settings-store';
@@ -176,6 +177,7 @@ describe('RecordingAnalysisPage', () => {
   });
 
   it('opens on the stored χρόα, and offers none that does not fit the mode', async () => {
+    onTestFinished(misfitOnPlagalSecond());
     const opened = setUp({ stored: { 'recording:content://doc/a.flac|chroa': 'first:ZYGOS' } });
     await settled(opened.fixture, opened.page);
     expect(opened.page.state().chroa).toBe('ZYGOS');

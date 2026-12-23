@@ -204,7 +204,7 @@ and its fixture is `voice-range.json`, written by `fixtures/VoiceFixtures.kt`.
 
 | Kotlin test | TypeScript coverage | Notes |
 | --- | --- | --- |
-| `voice/VoiceRangeAdvisorTest` | `voice/voice-range.fixtures.spec.ts` | the constants and the average ison base (29.5); the whole advice for 521 ranges (every pair of 11 pitches, from the edges of what can be heard to the middle, and 400 seeded ranges), with all 73 shifts; 80 seeded runs of detections for the held note |
+| `voice/VoiceRangeAdvisorTest` | `voice/voice-range.fixtures.spec.ts` | the constants and the average ison base (31.5); the whole advice for 521 ranges (every pair of 11 pitches, from the edges of what can be heard to the middle, and 400 seeded ranges), with all 73 shifts; 80 seeded runs of detections for the held note |
 | `voice/VoiceRangeStepsTest` | `voice/voice-range.fixtures.spec.ts` | 40 seeded walks of taps and detections (3,499 states, with every step, and steps that hear past the last 80); a state that does not change stays the same object |
 | `voice/GlobalShiftLaddersTest` | `trainer/trainer-pitch.fixtures.spec.ts` for the Trainer | `combinedBaseShift` is ported; the other screens that add the global shift are checked with each screen |
 

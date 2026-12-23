@@ -51,8 +51,8 @@ class WaitModeToleranceTest {
         assertEquals(listOf(true, false, false), (0..2).map { locks(diatonic, PhthongName.VOU, 2.8, it) })
         assertEquals(listOf(true, true, false), (0..2).map { locks(diatonic, PhthongName.VOU, 2.3, it) })
         assertEquals(listOf(true, true, true), (0..2).map { locks(diatonic, PhthongName.VOU, 1.8, it) })
-        // The soft chromatic's smallest step is 8 too (Πα–Βου in the second mode).
-        assertEquals(listOf(true, false, false), (0..2).map { locks(TrainerScale(Mode.SECOND, 0), PhthongName.PA, 2.8, it) })
+        // The soft chromatic's smallest step is 8 too (Δι–Κε in the second mode).
+        assertEquals(listOf(true, false, false), (0..2).map { locks(TrainerScale(Mode.SECOND, 0), PhthongName.DI, 2.8, it) })
     }
 
     @Test
@@ -66,10 +66,10 @@ class WaitModeToleranceTest {
 
     @Test
     fun onTheHardChromaticsFourMoriaStepNoLevelChangesAnything() {
-        // Βου–Γα is 4 μόρια in the plagal second: up to its middle the voice is on Βου at every level,
-        // past it the voice is on Γα at every level.
+        // Γα–Δι is 4 μόρια in the plagal second: up to its middle the voice is on Γα at every level,
+        // past it the voice is on Δι at every level.
         val hardChromatic = TrainerScale(Mode.PLAGAL_SECOND, 0)
-        assertEquals(listOf(true, true, true), (0..2).map { locks(hardChromatic, PhthongName.VOU, 1.9, it) })
-        assertEquals(listOf(false, false, false), (0..2).map { locks(hardChromatic, PhthongName.VOU, 2.1, it) })
+        assertEquals(listOf(true, true, true), (0..2).map { locks(hardChromatic, PhthongName.GA, 1.9, it) })
+        assertEquals(listOf(false, false, false), (0..2).map { locks(hardChromatic, PhthongName.GA, 2.1, it) })
     }
 }

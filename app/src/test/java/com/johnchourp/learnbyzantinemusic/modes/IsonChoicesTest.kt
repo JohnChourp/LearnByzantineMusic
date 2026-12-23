@@ -31,14 +31,16 @@ import kotlin.math.sign
  */
 class IsonChoicesTest {
 
-    private val greek: Map<String, String> by lazy {
-        val file = listOf("app/src/main/res/values/strings.xml", "src/main/res/values/strings.xml")
+    private val greek: Map<String, String> by lazy { strings("values") }
+
+    private fun strings(folder: String): Map<String, String> {
+        val file = listOf("app/src/main/res/$folder/strings.xml", "src/main/res/$folder/strings.xml")
             .map(::File)
             .firstOrNull { it.isFile }
-            ?: error("Cannot locate values/strings.xml from ${File("").absolutePath}")
+            ?: error("Cannot locate $folder/strings.xml from ${File("").absolutePath}")
         val nodes = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file)
             .getElementsByTagName("string")
-        (0 until nodes.length)
+        return (0 until nodes.length)
             .map { nodes.item(it) as Element }
             .associate { it.getAttribute("name") to it.textContent }
     }
@@ -97,6 +99,18 @@ class IsonChoicesTest {
             }
         }
         assertEquals(Mode.entries.size * (shifts.last - shifts.first + 1), compared)
+    }
+
+    @Test
+    fun theTwoChromaticApichimataAreNamedAsTheirSyllablesSpell() {
+        // From 2026-06-08 to ClickUp `1amndjnwyam` the two names stood over each other's syllables.
+        listOf("values", "values-en").forEach { folder ->
+            val texts = strings(folder)
+            listOf("second", "plagal_second").forEach { key ->
+                val sung = ApichimaSequence.parse(texts.getValue("mode_apichima_syllables_$key"))
+                assertEquals("$folder $key", texts.getValue("mode_apichima_$key"), sung.joinToString("") { it.syllable })
+            }
+        }
     }
 
     // ---- the dominants ---------------------------------------------------------------------------
@@ -174,7 +188,7 @@ class IsonChoicesTest {
     @Test
     fun theWrittenOctaveMarksAreRespected() {
         // ΄ lies above the base and `,` below it. Only ΄ is written today: Πλ.Α΄'s Νη΄ and Πλ.Β΄'s
-        // «(Ζω΄)» — the Ζω just under Νη΄, never the one 4 μόρια under the base.
+        // «(Ζω΄)» — the Ζω just under Νη΄, never the one under the base.
         var marked = 0
         Mode.entries.forEach { mode ->
             dominantsAsWritten(mode).filter { it.mark != null }.forEach { written ->

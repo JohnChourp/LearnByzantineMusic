@@ -11,7 +11,7 @@ import { type ModeScaleDefinition, modeLadder } from './scales';
 export interface ChroaDiagramRow {
   readonly name: PhthongName;
   readonly label: string;
-  /** μόρια above the octave's Νη, without the χρόα and with it. */
+  /** μόρια above the octave's Νη of the plain scale, without the χρόα and with it. */
   readonly before: number;
   readonly after: number;
   readonly centre: boolean;
@@ -41,6 +41,7 @@ export function chroaDiagram(
     const phthong = before[i].phthong;
     return phthong.octave === 0 || (phthong.octave === 1 && phthong.name === 'NI');
   };
+  const ni = plain.niOffset + baseShiftMoria;
   const rows: Omit<ChroaDiagramRow, 'inChroa'>[] = [];
   const demo: number[] = [];
   before.forEach((step, i) => {
@@ -48,8 +49,8 @@ export function chroaDiagram(
     rows.push({
       name: step.phthong.name,
       label: step.phthong.label,
-      before: step.moriaFromNi - baseShiftMoria,
-      after: after[i].moriaFromNi - baseShiftMoria,
+      before: step.moriaFromNi - ni,
+      after: after[i].moriaFromNi - ni,
       centre: step.phthong.name === chroa.centre,
     });
   });
@@ -60,7 +61,7 @@ export function chroaDiagram(
   const top = Math.max(...span.map((row) => row.before));
   const bottom = Math.min(...span.map((row) => row.before));
   before.forEach((step, i) => {
-    const moria = step.moriaFromNi - baseShiftMoria;
+    const moria = step.moriaFromNi - ni;
     if (inOctave(i) && moria >= bottom && moria <= top) demo.push(i);
   });
   return {

@@ -13,6 +13,7 @@ import { ISON_AT_BASE } from '../../learning/lesson-screens';
 import { choiceAt } from '../../logic/modes/background-ison';
 import { EIGHT_MODES } from '../../logic/modes/eight-modes';
 import { isonBase } from '../../logic/modes/ison-drone';
+import { misfitOnPlagalSecond } from '../../logic/modes/misfit-scale.testing';
 import { modeLadder, scaleOf } from '../../logic/modes/scales';
 import { modeOf } from '../../logic/music/mode';
 import {
@@ -243,7 +244,14 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
       expect(data['eight_modes_chroa_fourth']).toBe('');
     });
 
-    it('offers Σπάθη disabled on Πλ. Β΄, and reads a stored one there as none', async () => {
+    it('offers all three on Πλ. Β΄, and opens with a stored Σπάθη there', async () => {
+      const { page } = await open({ [SELECTED_MODE_KEY]: 'plagal_second', eight_modes_chroa_plagal_second: 'SPATHI' });
+      expect(page.chroa()?.name).toBe('SPATHI');
+      expect(page.chroaOptions().map((option) => option.fits)).toEqual([true, true, true]);
+    });
+
+    it('offers a χρόα that does not fit the ήχος disabled, and reads a stored one there as none', async () => {
+      onTestFinished(misfitOnPlagalSecond());
       const { page } = await open({ [SELECTED_MODE_KEY]: 'plagal_second', eight_modes_chroa_plagal_second: 'SPATHI' });
       expect(page.chroa()).toBeNull();
       expect(page.chroaOptions().map((option) => option.fits)).toEqual([true, true, false]);

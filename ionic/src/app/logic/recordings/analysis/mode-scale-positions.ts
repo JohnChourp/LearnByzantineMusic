@@ -15,7 +15,7 @@ export function positionsForMode(mode: Mode, chroa: ChroaName | null = null): nu
 
 /**
  * The scale an analysis places the notes on: [mode]'s, with [chroa] on it as the 8 Ήχοι page puts it (ClickUp
- * 1amndjnu39m). A χρόα that does not fit the mode (Σπάθη in Πλ. Β΄) leaves the scale as it is. Where the χρόα moves
+ * 1amndjnu39m). A χρόα that does not fit the mode leaves the scale as it is. Where the χρόα moves
  * Νη the positions are still measured from the new Νη: the calibration on the starting φθόγγος absorbs the shift.
  */
 export function analysisScale(mode: Mode, chroa: ChroaName | null): ModeScaleDefinition {

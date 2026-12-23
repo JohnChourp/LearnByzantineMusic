@@ -57,7 +57,7 @@ import kotlin.math.roundToInt
  * (`NearestRungFirstTest`). ±3 is also what «Πού είμαι» already used.
  *
  * **Known limit.** By the same rule, a step of 6 μόρια or less can never say «έξω» even at ±3: the
- * hard chromatic scale (πλ. Β΄) has 4 μόρια at Βου–Γα and Ζω–Νη΄ and 6 at Νη–Πα and Δι–Κε, and the
+ * hard chromatic scale (πλ. Β΄) has 4 μόρια at Γα–Δι and Νη–Πα and 6 at Πα–Βου and Κε–Ζω, and the
  * enharmonic one (Γ΄, Βαρύς) has 6 at Βου–Γα and Κε–Ζω. A voice between those rungs is always given
  * to one of them. This touches every screen that reads a mode's own scale: «Πού είμαι», the analysis,
  * and — since F2 (ClickUp `869f5x24v`) — the Trainer once a ήχος is chosen; «Διατονικός» has no step
@@ -81,7 +81,7 @@ import kotlin.math.roundToInt
  * | 1 | 2.5 | more than 5 | also the 6-μόρια steps of the enharmonic and the hard chromatic |
  * | 2 | 2 | more than 4 | the same — the hard chromatic's 4-μόρια steps can never say «έξω» |
  *
- * So on the hard chromatic's Βου–Γα and Ζω–Νη΄ narrowing changes nothing: a voice past the middle of
+ * So on the hard chromatic's Γα–Δι and Νη–Πα narrowing changes nothing: a voice past the middle of
  * that step is simply on the neighbour, at every level. `WaitModeToleranceTest` pins the table.
  *
  * [IN_TUNE_MORIA] is a whole number on purpose: the analysis summary prints it as «±N μόρια».

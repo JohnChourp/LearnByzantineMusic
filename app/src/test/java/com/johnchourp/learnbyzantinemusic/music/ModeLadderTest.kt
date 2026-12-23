@@ -78,12 +78,14 @@ class ModeLadderTest {
     }
 
     @Test
-    fun theReferenceNiSoundsAtTheReferenceFrequency() {
+    fun theReferenceNiSoundsAtTheReferenceFrequencyButOnTheHardChromatic() {
         scales.forEach { (name, scale) ->
+            // The hard chromatic is anchored on its Πα, 4 μόρια over its Νη, so its Νη is 8 higher.
+            val expected = if (name == "HARD_CHROMATIC") Moria(8) else Moria.ZERO
             val step = scale.ladder(octaves, reference).stepFor(reference)
             assertNotNull("$name has no middle Νη", step)
-            assertEquals(name, ByzantineTuning.NI_BASE_HZ, step!!.frequencyHz, 1e-9)
-            assertEquals(Moria.ZERO, step.moriaFromNi)
+            assertEquals(name, expected, step!!.moriaFromNi)
+            assertEquals(name, ByzantineTuning.frequencyHz(expected.value), step.frequencyHz, 1e-9)
         }
     }
 
