@@ -133,21 +133,21 @@ class ModeTheoryCatalogTest {
     }
 
     /**
-     * The attractions in the book's τμήματα, a sharp up and a flat down, a line for each φθόγγος: «Κε +1 +2» is one τμήμα
-     * most of the time and two more at Ζω. The cards write them in μόρια, twice as many.
+     * The attractions in the book's τμήματα, a sharp up and a flat down. «Κε +1 και άλλα +2» is one τμήμα most of the
+     * time and two more at Ζω; «Πα +1 ή +2» is one or two in all. The cards write them in μόρια, twice as many.
      */
     private val attractionsOfTheBook = mapOf(
         Mode.FIRST to "Ειρμολογικά: Βου +1, Γα +4, Ζω -3. Στιχηραρικά, ιδίως παπαδικά: Δι -2", // § 59–60, p. 50
         Mode.SECOND to "Γα +2", // § 68, p. 52
         Mode.THIRD to "Βου +1", // § 76, p. 53
         // § 83, pp. 54–55.
-        Mode.FOURTH to "Ειρμολογικά: Πα +3, Γα -1, Ζω -1. Στιχηραρικά: Γα +1. Παπαδικά: Κε +1 +2, Γα +4",
+        Mode.FOURTH to "Ειρμολογικά: Πα +3, Γα -1, Ζω -1. Στιχηραρικά: Γα +1. Παπαδικά: Κε +1 και άλλα +2, Γα +4",
         Mode.PLAGAL_FIRST to "Ειρμολογικά: Ζω -3. Μέλη με βάση τον Πα: Ζω -3", // § 91, p. 56
         Mode.PLAGAL_SECOND to "Ειρμολογικά: Γα +1. Στιχηραρικά και παπαδικά: Γα +1", // § 99, p. 58
         // § 107, p. 59.
         Mode.VARYS to "Ειρμολογικά και στιχηραρικά: Κε +1, Κάτω Πα +1, Βου +1. " +
             "Παπαδικά (διατονικός Βαρύς): Γα +3, Κε +3, Βου -2",
-        Mode.PLAGAL_FOURTH to "Πα +1 +2, Βου +1, Γα +2, Ζω +2", // § 114, p. 61
+        Mode.PLAGAL_FOURTH to "Πα +1 ή +2, Βου +1, Γα +2, Ζω +2", // § 114, p. 61
     )
 
     @Test
@@ -168,7 +168,8 @@ class ModeTheoryCatalogTest {
                 assertTrue(line, ("δίεση" in line) != ("ύφεση" in line))
                 val moria = Regex("\\d+").findAll(line).map { it.value.toInt() }.toList()
                 assertTrue(line, moria.isNotEmpty() && moria.all { it % 2 == 0 })
-                line.substringBefore(":") + moria.joinToString("") { " $sign${it / 2}" }
+                val joined = if ("και άλλα" in line) " και άλλα " else " ή "
+                line.substringBefore(":") + " " + moria.joinToString(joined) { "$sign${it / 2}" }
             }
             listOfNotNull(heading, sizes).joinToString(" ")
         }
