@@ -54,6 +54,11 @@ export class PhthongsNamesPage {
     inject(DestroyRef).onDestroy(() => this.stop());
   }
 
+  /** The line of the source opens its page over this one, which stays: the climb does not go on behind it. */
+  ionViewWillLeave(): void {
+    this.stop();
+  }
+
   togglePlay(): void {
     if (this.playing()) {
       this.stop();

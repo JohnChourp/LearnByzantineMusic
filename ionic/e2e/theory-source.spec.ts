@@ -74,6 +74,20 @@ test('the line opens «Πηγή της θεωρίας», and back returns to the
   }
 });
 
+test('the staircase of «Ονόματα Φθόγγων» stops when the line opens its page over it', async ({ page }) => {
+  await seed(page);
+  await page.goto('/lessons/phthongs-names');
+  const lesson = page.locator('app-phthongs-names');
+  await lesson.getByTestId('staircase-play').click();
+  await expect(lesson.getByTestId('staircase-play')).toHaveAttribute('aria-label', 'Παύση');
+  await lesson.getByTestId('theory-source-line').click();
+  const source = page.locator('app-theory-source');
+  await expect(source.getByTestId('lesson-title')).toBeVisible();
+  await source.getByTestId('lesson-back').click();
+  await expect(source).toHaveCount(0);
+  await expect(lesson.getByTestId('staircase-play')).toHaveAttribute('aria-label', 'Αναπαραγωγή');
+});
+
 test('«Ρυθμίσεις» opens it too', async ({ page }) => {
   await seed(page);
   await page.goto('/settings');
