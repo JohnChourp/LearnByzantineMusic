@@ -189,10 +189,22 @@ object EightModeScaleDefinitions {
         niOffset = 8
     )
 
+    /** Γ΄: Γα–Δι 6, Δι–Κε 6, Κε–Ζω 3, … Πα–Βου 6, Βου–Γα 3 τμήματα of the 1881 Committee (§ 73, p. 53), doubled. */
     val ENHARMONIC = ModeScaleDefinition(
         genus = ModeScaleGenus.ENHARMONIC,
         base = ModeScaleBase.NI,
         intervals = listOf(12, 12, 6, 12, 12, 6, 12)
+    )
+
+    /**
+     * Βαρύς: the enharmonic scale with the low Βου, Πα–Βου 3, Βου–Γα 6 τμήματα of the 1881 Committee (Πρόλογος,
+     * pp. 20–21, and § 48, p. 47), doubled. § 104 (p. 59) prints Γ΄'s numbers instead; it is most likely on the sheet
+     * added in 1904, and the pages of 1888 hold over it (owner's decision, 2026-12-23, ClickUp `1amndjnwybn`).
+     */
+    val ENHARMONIC_VARYS = ModeScaleDefinition(
+        genus = ModeScaleGenus.ENHARMONIC,
+        base = ModeScaleBase.NI,
+        intervals = listOf(12, 6, 12, 12, 12, 6, 12)
     )
 
     /** The scale of every ήχος, typed. [MODE_SCALES] is the same table addressed by stored key. */
@@ -203,7 +215,7 @@ object EightModeScaleDefinitions {
         Mode.FOURTH to DIATONIC,
         Mode.PLAGAL_FIRST to DIATONIC,
         Mode.PLAGAL_SECOND to HARD_CHROMATIC,
-        Mode.VARYS to ENHARMONIC,
+        Mode.VARYS to ENHARMONIC_VARYS,
         Mode.PLAGAL_FOURTH to DIATONIC
     )
 

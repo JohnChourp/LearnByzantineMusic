@@ -58,8 +58,8 @@ import kotlin.math.roundToInt
  *
  * **Known limit.** By the same rule, a step of 6 μόρια or less can never say «έξω» even at ±3: the
  * hard chromatic scale (πλ. Β΄) has 4 μόρια at Γα–Δι and Νη–Πα and 6 at Πα–Βου and Κε–Ζω, and the
- * enharmonic one (Γ΄, Βαρύς) has 6 at Βου–Γα and Κε–Ζω. A voice between those rungs is always given
- * to one of them. This touches every screen that reads a mode's own scale: «Πού είμαι», the analysis,
+ * enharmonic ones have 6 at Κε–Ζω and at Βου–Γα (Γ΄) or Πα–Βου (Βαρύς). A voice between those rungs is always
+ * given to one of them. This touches every screen that reads a mode's own scale: «Πού είμαι», the analysis,
  * and — since F2 (ClickUp `869f5x24v`) — the Trainer once a ήχος is chosen; «Διατονικός» has no step
  * under 8. Closing it needs a tolerance under ±2 μόρια or one per step, and neither is decided, so the
  * limit is written here and pinned by `NearestRungFirstTest`.

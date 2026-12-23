@@ -24,7 +24,7 @@ class EarTrainerPhraseTest {
             Mode.FOURTH to listOf(-20, -12, 0, 12, 22, 30),
             Mode.PLAGAL_FIRST to listOf(-24, -12, 0, 10, 18, 30),
             Mode.PLAGAL_SECOND to listOf(-24, -4, 0, 6, 26, 30),
-            Mode.VARYS to listOf(-18, -6, 0, 12, 24, 36),
+            Mode.VARYS to listOf(-18, -12, 0, 12, 24, 30),
             Mode.PLAGAL_FOURTH to listOf(-18, -8, 0, 12, 22, 30),
         )
         assertEquals(expected, Mode.entries.associateWith(EarTrainerPhrase::moriaFromBase))
@@ -37,33 +37,46 @@ class EarTrainerPhraseTest {
     }
 
     @Test
-    fun aboveTheBaseAloneTwoPairsWouldSoundTheSame() {
+    fun aboveTheBaseAloneThreePairsWouldSoundTheSame() {
         // Why the phrase goes below the base too: drop those φθόγγοι and these pairs collide.
         fun above(mode: Mode) = EarTrainerPhrase.moriaFromBase(mode).drop(EarTrainerPhrase.STEPS_BELOW)
         assertEquals(above(Mode.FOURTH), above(Mode.PLAGAL_FOURTH))
         assertEquals(above(Mode.FIRST), above(Mode.PLAGAL_FIRST))
+        assertEquals(above(Mode.THIRD), above(Mode.VARYS))
     }
 
     @Test
-    fun theClosestPairIsThirdAndPlagalFourth() {
-        // The FAQ names it: by the largest gap at any one φθόγγος, it is the only pair 2 μόρια apart.
+    fun theClosestPairsAreThirdWithPlagalFourthAndFourthWithVarys() {
+        // The FAQ names them: by the largest gap at any one φθόγγος, they are the only pairs 2 μόρια apart.
         fun gap(a: Mode, b: Mode) = EarTrainerPhrase.moriaFromBase(a).zip(EarTrainerPhrase.moriaFromBase(b))
             .maxOf { (x, y) -> abs(x - y) }
         val pairs = Mode.entries.flatMapIndexed { i, a -> Mode.entries.drop(i + 1).map { b -> Triple(a, b, gap(a, b)) } }
         val closest = pairs.minOf { it.third }
         assertEquals(2, closest)
-        assertEquals(listOf(Mode.THIRD to Mode.PLAGAL_FOURTH), pairs.filter { it.third == closest }.map { it.first to it.second })
+        assertEquals(
+            listOf(Mode.THIRD to Mode.PLAGAL_FOURTH, Mode.FOURTH to Mode.VARYS),
+            pairs.filter { it.third == closest }.map { it.first to it.second },
+        )
     }
 
     @Test
-    fun theClosestPairIsTellableByItsRegister() {
-        // Γ΄ and Πλ.Δ΄ are 2 μόρια apart around the base; their bases are 30 μόρια apart. That is why
-        // the phrase is played without any base shift.
-        val third = EarTrainerPhrase.moriaFromBase(Mode.THIRD)
-        val plagalFourth = EarTrainerPhrase.moriaFromBase(Mode.PLAGAL_FOURTH)
-        assertEquals(2, third.zip(plagalFourth).maxOf { (a, b) -> abs(a - b) })
-        val bases = EarTrainerPhrase.ison(Mode.THIRD).moriaFromNi - EarTrainerPhrase.ison(Mode.PLAGAL_FOURTH).moriaFromNi
-        assertEquals(30, bases.value)
+    fun thirdAndVarysShareTheirBaseAndDifferOnlyInTheVouUnderIt() {
+        // On Ζω, where its απήχημα ends, Βαρύς would sit around the base exactly as Γ΄ does.
+        assertEquals(EarTrainerPhrase.ison(Mode.THIRD).phthong, EarTrainerPhrase.ison(Mode.VARYS).phthong)
+        val gaps = EarTrainerPhrase.moriaFromBase(Mode.THIRD).zip(EarTrainerPhrase.moriaFromBase(Mode.VARYS)) { a, b -> a - b }
+        assertEquals(listOf(0, 6, 0, 0, 0, 0), gaps)
+    }
+
+    @Test
+    fun theClosestPairsAreTellableByTheirRegister() {
+        // Γ΄ and Πλ.Δ΄ are 2 μόρια apart around the base, and so are Δ΄ and Βαρύς; their bases are 30 and 12 μόρια
+        // apart. That is why the phrase is played without any base shift.
+        fun basesApart(a: Mode, b: Mode): Int {
+            assertEquals(2, EarTrainerPhrase.moriaFromBase(a).zip(EarTrainerPhrase.moriaFromBase(b)).maxOf { (x, y) -> abs(x - y) })
+            return (EarTrainerPhrase.ison(a).moriaFromNi - EarTrainerPhrase.ison(b).moriaFromNi).value
+        }
+        assertEquals(30, basesApart(Mode.THIRD, Mode.PLAGAL_FOURTH))
+        assertEquals(12, basesApart(Mode.FOURTH, Mode.VARYS))
     }
 
     @Test

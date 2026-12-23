@@ -46,7 +46,8 @@ import java.time.LocalDate
  * Trainer's own formats ([TrainerMelodyCodec], [ExerciseBook.normalized]), the lectern's
  * [LecternPagesCodec] and the enums. The
  * export writes normalised values; the import accepts a value only when it is already in that form.
- * So whatever the app exports, it can import back.
+ * So whatever the app exports, it can import back. A lectern map from an older version may name an ison
+ * φθόγγος that this one keeps otherwise: it is taken in today's form ([LecternPagesCodec.imported]).
  *
  * **Import is all or nothing.** [decode] checks the whole file — version, stores, keys, types,
  * values — before anything can be written; one bad entry rejects it with a [Result.Rejected]. Only an
@@ -153,10 +154,11 @@ object LearningDataFile {
                 val key = exportedKey(store, name) ?: return Result.Rejected(Reason.NOT_IMPORTABLE, name)
                 val entry = entries.optJSONObject(name) ?: return Result.Rejected(Reason.BAD_VALUE, name)
                 val value = fromJson(entry, key.type) ?: return Result.Rejected(Reason.BAD_VALUE, name)
-                if (normalized(key, value) != value || carriesUri(name, value)) {
+                val taken = imported(key, value)
+                if (taken == null || carriesUri(name, value)) {
                     return Result.Rejected(Reason.BAD_VALUE, name)
                 }
-                values[name] = value
+                values[name] = taken
             }
             if (values.isNotEmpty()) {
                 changes[store] = values
@@ -269,6 +271,12 @@ object LearningDataFile {
 
     private fun isHymnContext(context: String): Boolean =
         HYMN_CONTEXT.matchEntire(context)?.let { Mode.fromKey(it.groupValues[1]) != null } ?: false
+
+    /** What the import writes for [value] under [key], or null when it refuses it: see the class header. */
+    private fun imported(key: AppPrefs.Key, value: Any): Any? = when (key) {
+        AppPrefs.LecternPageModes -> (value as? String)?.let(LecternPagesCodec::imported)
+        else -> value.takeIf { normalized(key, it) == it }
+    }
 
     /**
      * The value the app itself uses when it reads [value] under [key], or null when it cannot use it

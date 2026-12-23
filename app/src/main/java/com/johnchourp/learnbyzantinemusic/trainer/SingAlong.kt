@@ -16,9 +16,9 @@ import kotlin.math.roundToInt
  * scheduler that plays the melody ([MelodySequencePlayer.playLoop]). This holds the rest — pure, so
  * it is tested without a device:
  *
- * - **The ison** holds the base of the chosen ήχος — the end of its απήχημα ([IsonDrone.base]) — at
- *   the very frequency the 8 Ήχοι page's ison sounds, with the same shift: the mode's «Μεταφορά
- *   βάσης» plus the voice's global one (J4), combined as the page combines them
+ * - **The ison** holds the base of the chosen ήχος ([IsonDrone.base]) at the very frequency the 8 Ήχοι
+ *   page's ison sounds, with the same shift: the mode's «Μεταφορά βάσης» plus the voice's global one
+ *   (J4), combined as the page combines them
  *   ([TrainerScale.ladderShiftMoria], [IsonDrone.held]). For «Διατονικός», which is no ήχος, it holds
  *   Νη on the Trainer's own ladder: 220 Hz, moved only by the voice's global shift.
  * - **What the line shows**: the φθόγγοι, or the syllables of the text once the learner has typed

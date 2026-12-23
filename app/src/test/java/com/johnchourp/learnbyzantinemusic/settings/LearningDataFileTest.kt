@@ -284,6 +284,40 @@ class LearningDataFileTest {
     }
 
     @Test
+    fun `an older version's lectern pages come in as this version keeps them, and do not refuse the file`() {
+        // Written by v1.19.5, where the ison of Βαρύς was held on Ζω and Πλ. Β΄'s on Νη: Γα and Πα were choices then.
+        val store = "learn_byzantine_music_lectern_pages"
+        val key = "lectern_pages_" + "a".repeat(64)
+        fun pages(vararg assignments: String) = assignments.joinToString(",", """{"schemaVersion":1,"assignments":[""", "]}")
+        fun page(index: Int, mode: String, ison: String) = """{"pageIndex":$index,"mode":"$mode","shiftMoria":2$ison}"""
+        fun ison(phthong: String, octave: Int) = ""","ison":{"phthong":"$phthong","octave":$octave}"""
+        val old = pages(
+            page(0, "varys", ison("GA", 0)), page(1, "varys", ison("NI", 1)), page(2, "varys", ison("DI", 0)),
+            page(3, "plagal_second", ison("PA", 0)), page(4, "first", ""),
+        )
+        val today = pages(
+            page(0, "varys", ""), page(1, "varys", ison("NI", 0)), page(2, "varys", ison("DI", 0)),
+            page(3, "plagal_second", ""), page(4, "first", ""),
+        )
+        val settings = "learn_byzantine_music_settings"
+        val file = fileWith(Triple(store, key, entry("STRING", old)), Triple(settings, "metronome_foot_mode", entry("BOOLEAN", true)))
+        val changes = accepted(file).changes.mapKeys { it.key.fileName }
+        assertEquals(mapOf(store to mapOf(key to today), settings to mapOf("metronome_foot_mode" to true)), changes)
+
+        // What no version writes is still refused: another layout, a φθόγγος off the ladder, a shift out of range.
+        listOf(
+            old.replace(",", ", "),
+            pages(page(1, "first", ""), page(0, "first", "")),
+            pages(page(0, "varys", ison("NI", 7))),
+            pages(page(0, "varys", ison("GA", 0)).replace(":2,", ":400,")),
+            pages(),
+        ).forEach { text ->
+            val refused = LearningDataFile.decode(fileWith(Triple(store, key, entry("STRING", text))))
+            assertEquals(text, Rejected(Reason.BAD_VALUE, key), refused)
+        }
+    }
+
+    @Test
     fun `a key that stays on each device, or one this version does not know, rejects the whole file`() {
         val notImportable = listOf(
             Triple("learn_byzantine_music_notes", "notes_folder_tree_uri", entry("STRING", "content://x")),

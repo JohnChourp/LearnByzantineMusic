@@ -15,7 +15,7 @@ import kotlin.math.roundToInt
  * strains, or «fails» every pitch check. The shift already existed, per mode; a beginner did not know
  * he needed it, nor which value to set.
  *
- * **What it places.** Each mode's ison rests on its own base (the end of its απήχημα), and those bases
+ * **What it places.** Each mode's ison rests on its own base ([IsonDrone.base]), and those bases
  * sit at different heights. On average they lie [anchorMoria] μόρια above Νη; the advice puts that
  * average about [BASE_FRACTION] of the way up the comfortable range — room for the melody above the
  * base, as a chanter needs, and a little below it.

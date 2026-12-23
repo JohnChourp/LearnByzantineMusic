@@ -2,7 +2,7 @@ import analysisFixture from '../fixtures/recordings-analysis.json';
 import filesFixture from '../fixtures/recordings-files.json';
 import formatsFixture from '../fixtures/recordings-formats.json';
 import playerFixture from '../fixtures/recordings-player.json';
-import { DIATONIC, ENHARMONIC, HARD_CHROMATIC, SOFT_CHROMATIC } from '../modes/scales';
+import { DIATONIC, ENHARMONIC, ENHARMONIC_VARYS, HARD_CHROMATIC, SOFT_CHROMATIC } from '../modes/scales';
 import { MODES, modeOf } from '../music/mode';
 import type { PhthongName } from '../music/phthong';
 import { fixtureMismatches } from '../testing/fixture-match';
@@ -185,7 +185,7 @@ describe('the player against the Kotlin fixtures', () => {
 
 describe('the analysis against the Kotlin fixtures', () => {
   const data = analysisFixture.data;
-  const definitions = { DIATONIC, SOFT_CHROMATIC, HARD_CHROMATIC, ENHARMONIC };
+  const definitions = { DIATONIC, SOFT_CHROMATIC, HARD_CHROMATIC, ENHARMONIC, ENHARMONIC_VARYS };
   const track = (t: { frames: number[][]; hopMs: number; durationMs: number }): PitchTrack => ({
     frames: t.frames.map(([timeMs, frequencyHz]) => ({ timeMs, frequencyHz })),
     hopMs: t.hopMs,

@@ -1,6 +1,7 @@
 package com.johnchourp.learnbyzantinemusic.recordings.analysis
 
 import com.johnchourp.learnbyzantinemusic.modes.EightModeScaleDefinitions
+import com.johnchourp.learnbyzantinemusic.modes.IsonDrone
 import com.johnchourp.learnbyzantinemusic.music.ByzantineTuning
 import com.johnchourp.learnbyzantinemusic.modes.ModeScaleBase
 import com.johnchourp.learnbyzantinemusic.modes.ModeScaleDefinition
@@ -39,13 +40,13 @@ object ModeScalePositions {
     }
 
     /**
-     * The phthong the melody is assumed to start on unless the user picks another: [Mode.martyria],
-     * the φθόγγος of the mode's martyria (Α΄/Β΄ Πα, Γ΄ Γα, Δ΄ Βου, πλ. Α΄ Κε, πλ. Β΄ Δι, Βαρύς Ζω,
-     * πλ. Δ΄ Νη) — the same values this used to list by hand.
+     * The phthong the melody is assumed to start on unless the user picks another: the base of the
+     * mode's ison ([IsonDrone.base]), since that is what a singer who practises over the ison starts from.
      *
-     * Deliberately the martyria, not a style's base: the theory gives some modes another sticheraric
-     * base (Β΄ on Δι, for one). Whether that should drive the analysis is the owner's call, not
-     * something a refactor changes.
+     * Until 2026-12-23 it was [Mode.martyria], which names another φθόγγος in Β΄ (Πα, ison on Δι), Δ΄ (Βου,
+     * on Δι), πλ. Β΄ (Δι, on Πα) and Βαρύς (Ζω, on Γα): a singer who starts on today's ison and leaves that
+     * default would get every φθόγγος named wrong. Owner's decision, ClickUp `1amndjnwybn`. A start already
+     * stored is not touched.
      */
-    fun defaultStartPhthong(mode: Mode): PhthongName = mode.martyria
+    fun defaultStartPhthong(mode: Mode): PhthongName = IsonDrone.base(mode).name
 }

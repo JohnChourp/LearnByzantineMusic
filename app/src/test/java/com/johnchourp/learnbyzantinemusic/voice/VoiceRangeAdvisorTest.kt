@@ -55,7 +55,7 @@ class VoiceRangeAdvisorTest {
         val bases = Mode.entries.map { IsonDrone.held(IsonDrone.Request(it, BaseShift.DEFAULT_MORIA))!!.moriaFromNi.value }
         assertEquals(8, bases.size)
         assertEquals(bases.average(), VoiceRangeAdvisor.anchorMoria, 0.0)
-        assertEquals(31.5, VoiceRangeAdvisor.anchorMoria, 0.0)
+        assertEquals(27.75, VoiceRangeAdvisor.anchorMoria, 0.0)
         assertTrue(VoiceRangeAdvisor.anchorMoria > bases.min() && VoiceRangeAdvisor.anchorMoria < bases.max())
     }
 

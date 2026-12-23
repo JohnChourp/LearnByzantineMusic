@@ -106,18 +106,15 @@ class NearestRungFirstTest {
      */
     @Test
     fun theKnownLimitIsTheStepsOfSixMoriaOrLess() {
-        val blind = listOf(
-            EightModeScaleDefinitions.DIATONIC,
-            EightModeScaleDefinitions.SOFT_CHROMATIC,
-            EightModeScaleDefinitions.HARD_CHROMATIC,
-            EightModeScaleDefinitions.ENHARMONIC,
-        ).associate { scale ->
-            scale.genus to scale.intervals.filter { it / 2.0 <= IntonationProfile.IN_TUNE_MORIA }
+        val blind = listOf(Mode.FIRST, Mode.SECOND, Mode.PLAGAL_SECOND, Mode.THIRD, Mode.VARYS).associateWith { mode ->
+            mode.scale.intervalPairs().filter { it.moria / 2.0 <= IntonationProfile.IN_TUNE_MORIA }
+                .joinToString { "${it.from}–${it.to.trimEnd('΄')} ${it.moria}" }
         }
-        assertEquals(emptyList<Int>(), blind[Genus.DIATONIC])
-        assertEquals(emptyList<Int>(), blind[Genus.SOFT_CHROMATIC])
-        assertEquals("Πα–Βου 6, Γα–Δι 4, Κε–Ζω 6, Νη–Πα 4", listOf(6, 4, 6, 4), blind[Genus.HARD_CHROMATIC])
-        assertEquals("Βου–Γα 6, Κε–Ζω 6", listOf(6, 6), blind[Genus.ENHARMONIC])
+        assertEquals("", blind[Mode.FIRST])
+        assertEquals("", blind[Mode.SECOND])
+        assertEquals("Πα–Βου 6, Γα–Δι 4, Κε–Ζω 6, Νη–Πα 4", blind[Mode.PLAGAL_SECOND])
+        assertEquals("Βου–Γα 6, Κε–Ζω 6", blind[Mode.THIRD])
+        assertEquals("Πα–Βου 6, Κε–Ζω 6", blind[Mode.VARYS])
     }
 
     @Test

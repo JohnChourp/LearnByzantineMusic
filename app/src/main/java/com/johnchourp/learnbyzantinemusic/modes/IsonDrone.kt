@@ -30,8 +30,8 @@ import kotlin.math.abs
  * ## Where the ison starts, and where it can go
  *
  * It starts on the mode's [base] — the last φθόγγος of its απήχημα, at the pitch the page's απήχημα
- * sounds it — and «Ίσον σε…» moves it to any other φθόγγος: the mode's [dominants] first, then the
- * rest ([choices]). Everything here is typed data; nothing is parsed out of displayed text.
+ * sounds it, except in Βαρύς — and «Ίσον σε…» moves it to any other φθόγγος: the mode's [dominants]
+ * first, then the rest ([choices]). Everything here is typed data; nothing is parsed out of displayed text.
  */
 object IsonDrone {
 
@@ -56,7 +56,12 @@ object IsonDrone {
      * Νη for the Νη-based scales), which is where six of the eight modes do not rest: Β΄ moved from Πα
      * to Δι, Γ΄ from Νη to Γα, Δ΄ from Πα to Δι, Πλ.Α΄ from Πα to Κε, Βαρύς from Νη to Ζω and Πλ.Δ΄
      * from Πα to Νη. Πλ.Β΄ followed from Νη to Πα when its scale took its own base (ClickUp
-     * `1amndjnwyam`). `IsonChoicesTest` pins every entry to the last step of the Greek απήχημα.
+     * `1amndjnwyam`).
+     *
+     * **Βαρύς is the one exception** (owner decision, 2026-12-23, ClickUp `1amndjnwybn`): it holds Γα, the base
+     * the 1881 Committee gives its enharmonic scale (§ 103, pp. 58–59), while its απήχημα still ends on Ζω: the
+     * Committee printed no απηχήματα. On Ζω its new scale would sit around the base exactly as Γ΄'s does
+     * (`EarTrainerPhraseTest`). `IsonChoicesTest` pins every entry to the last step of the Greek απήχημα, but for it.
      */
     fun base(mode: Mode): Phthong = when (mode) {
         Mode.FIRST -> Phthong(PA)
@@ -65,7 +70,7 @@ object IsonDrone {
         Mode.FOURTH -> Phthong(DI)
         Mode.PLAGAL_FIRST -> Phthong(KE)
         Mode.PLAGAL_SECOND -> Phthong(PA)
-        Mode.VARYS -> Phthong(ZO)
+        Mode.VARYS -> Phthong(GA)
         Mode.PLAGAL_FOURTH -> Phthong(NI)
     }
 
@@ -78,11 +83,11 @@ object IsonDrone {
      * plagal modes' dominants in the wrong place — Πλ.Β΄'s «(Ζω΄)» came out as the Ζω under its
      * base, Πλ.Α΄'s Πα as the Πα΄ above its Κε. The placement follows where each mode's melody
      * lives. In Β΄, Γ΄ and Δ΄ the base sits inside the melodic range, so their dominants lie on both
-     * sides of it; Α΄'s lie above its Πα. In Πλ.Β΄ and Πλ.Δ΄ the range rises from the low base, so
-     * all of their dominants lie above it. Πλ.Α΄ holds its drone on Κε while its sticheraric range
-     * rises from Πα, so its Πα (that lower base) and its Δι lie below Κε and its Νη΄ above; Βαρύς
-     * has its Γα and Δι under its Ζω. The written marks are respected: ΄ lies above the base, `,`
-     * below it — Πλ.Β΄'s «(Ζω΄)» is the Ζω just under Νη΄, above Δι.
+     * sides of it; Α΄'s lie above its Πα, and Βαρύς's Δι and Ζω above its Γα. In Πλ.Β΄ and Πλ.Δ΄ the
+     * range rises from the low base, so all of their dominants lie above it. Πλ.Α΄ holds its drone on Κε
+     * while its sticheraric range rises from Πα, so its Πα (that lower base) and its Δι lie below Κε and
+     * its Νη΄ above. The written marks are respected: ΄ lies above the base, `,` below it — Πλ.Β΄'s
+     * «(Ζω΄)» is the Ζω just under Νη΄, above Δι.
      *
      * `IsonChoicesTest` pins every list, octaves included, and holds the names to the Greek
      * `mode_theory_dominants_*` strings.
@@ -103,8 +108,9 @@ object IsonDrone {
      *
      * The dominants are offered at their typed octaves ([dominants]). Every other φθόγγος is offered
      * at the rung **nearest the base in μόρια**, so the rest of the menu stays in the base's register;
-     * a tie — only Βαρύς's Βου, exactly 36 μόρια either way — goes to the lower rung, because an ison
-     * sits under the voice. The base shift moves every rung alike, so no octave depends on it.
+     * a tie, 36 μόρια either way, goes to the lower rung, because an ison sits under the voice (no ήχος has
+     * one today: Βαρύς's Βου did while it was held on Ζω). The base shift moves every rung alike, so no
+     * octave depends on it.
      */
     fun choices(mode: Mode, ladder: ModeLadder): Choices? {
         val base = base(mode)

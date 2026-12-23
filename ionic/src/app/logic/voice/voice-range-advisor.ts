@@ -37,7 +37,7 @@ export interface VoiceRangeAdvice {
   readonly octaves: number;
 }
 
-/** Where the eight modes' ison bases sit on average, in μόρια above Νη, with no shift: 31.5. */
+/** Where the eight modes' ison bases sit on average, in μόρια above Νη, with no shift: 27.75. */
 export const VOICE_ANCHOR_MORIA: number =
   MODES.reduce((sum, mode) => {
     const base = heldIson({ mode, baseShiftMoria: BASE_SHIFT_DEFAULT_MORIA });

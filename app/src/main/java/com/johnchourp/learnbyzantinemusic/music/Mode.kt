@@ -24,7 +24,7 @@ import com.johnchourp.learnbyzantinemusic.modes.ModeScaleDefinition
  * - [number] — 1 … 8 in the order of the liturgical cycle, which is also the order of the entries.
  *   The calendar's tone index is `number − 1`: [ofToneIndex].
  * - [martyria] — the φθόγγος of the mode's martyria, as the «Μαρτυρίες» page draws it. The phthong
- *   analysis starts there unless the user picks another.
+ *   analysis started there until 2026-12-23; it now starts on the ison's base (`ModeScalePositions`).
  * - [anastasimatarionFolder] — the folder of the mode's recordings under «Αναστασιματάριο».
  *   **Frozen, byte for byte**: those folders exist on users' devices, and «Α΄» ends in U+0384 GREEK
  *   TONOS, not an apostrophe. Never normalise it.

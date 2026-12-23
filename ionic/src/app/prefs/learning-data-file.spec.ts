@@ -278,6 +278,48 @@ describe('the «Δεδομένα μάθησης» file (native LearningDataFile)
       }
     });
 
+    it('takes an older version’s lectern pages as this version keeps them, and does not refuse the file', () => {
+      // Written by v1.19.5, where the ison of Βαρύς was held on Ζω and Πλ. Β΄'s on Νη: Γα and Πα were choices then.
+      const store = 'learn_byzantine_music_lectern_pages';
+      const key = `lectern_pages_${'a'.repeat(64)}`;
+      const pages = (...assignments: string[]) => `{"schemaVersion":1,"assignments":[${assignments.join(',')}]}`;
+      const page = (index: number, mode: string, ison = '') =>
+        `{"pageIndex":${index},"mode":"${mode}","shiftMoria":2${ison}}`;
+      const ison = (phthong: string, octave: number) => `,"ison":{"phthong":"${phthong}","octave":${octave}}`;
+      const old = pages(
+        page(0, 'varys', ison('GA', 0)),
+        page(1, 'varys', ison('NI', 1)),
+        page(2, 'varys', ison('DI', 0)),
+        page(3, 'plagal_second', ison('PA', 0)),
+        page(4, 'first'),
+      );
+      const today = pages(
+        page(0, 'varys'),
+        page(1, 'varys', ison('NI', 0)),
+        page(2, 'varys', ison('DI', 0)),
+        page(3, 'plagal_second'),
+        page(4, 'first'),
+      );
+      const { changes } = accepted(fileWith([store, key, entry('STRING', old)]));
+      expect([...changes.values()].map((values) => [...values])).toEqual([[[key, today]]]);
+
+      // What no version writes is still refused: another layout, a φθόγγος off the ladder, a shift out of range.
+      const refused = [
+        old.replaceAll(',', ', '),
+        pages(page(1, 'first'), page(0, 'first')),
+        pages(page(0, 'varys', ison('NI', 7))),
+        pages(page(0, 'varys', ison('GA', 0)).replace(':2,', ':400,')),
+        pages(),
+      ];
+      for (const text of refused) {
+        expect(decodeLearningData(fileWith([store, key, entry('STRING', text)])), text).toEqual({
+          accepted: false,
+          reason: 'BAD_VALUE',
+          detail: key,
+        });
+      }
+    });
+
     it('rejects the whole file for a key that stays on each device, or one this version does not know', () => {
       const notImportable: [string, string, unknown][] = [
         ['learn_byzantine_music_notes', 'notes_folder_tree_uri', entry('STRING', 'content://x')],

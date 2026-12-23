@@ -25,9 +25,10 @@ import kotlin.math.sign
  *
  * The drone used to hold the scale's *construction* base — Πα, or Νη for the Νη-based scales — which
  * in six of the eight modes is not where the mode rests. The owner decided it starts on **the end of
- * the απήχημα**, at the very pitch the page's απήχημα sounds it. That base and the mode's δεσπόζοντες
- * are typed data in [IsonDrone]; this test holds them to the Greek text they come from, and holds the
- * drone to the απήχημα's own last tone at every base shift the slider offers.
+ * the απήχημα**, at the very pitch the page's απήχημα sounds it, and later (2026-12-23) that Βαρύς alone
+ * is held on Γα instead. That base and the mode's δεσπόζοντες are typed data in [IsonDrone]; this test
+ * holds them to the Greek text they come from, and holds the drone to the απήχημα's own last tone at
+ * every base shift the slider offers.
  */
 class IsonChoicesTest {
 
@@ -64,9 +65,20 @@ class IsonChoicesTest {
 
     // ---- the base --------------------------------------------------------------------------------
 
+    /** The ήχοι held where their απήχημα ends: all but Βαρύς (owner decision, 2026-12-23, ClickUp `1amndjnwybn`). */
+    private val heldOnTheApichimasEnd = Mode.entries - Mode.VARYS
+
     @Test
-    fun theBaseIsTheLastStepOfTheGreekApichimaInEveryMode() {
-        Mode.entries.forEach { mode ->
+    fun varysIsHeldOnTheCommitteesBaseWhileItsApichimaEndsOnZo() {
+        // § 103 (pp. 58–59) gives its enharmonic scale the base Γα; the Committee printed no απηχήματα.
+        assertEquals(Phthong(PhthongName.GA), IsonDrone.base(Mode.VARYS))
+        val steps = ApichimaSequence.parse(greekText(row(Mode.VARYS).apichimaSyllablesRes))
+        assertEquals(Phthong(PhthongName.ZO), steps.last().phthong)
+    }
+
+    @Test
+    fun theBaseIsTheLastStepOfTheGreekApichimaInEveryOtherMode() {
+        heldOnTheApichimasEnd.forEach { mode ->
             val steps = ApichimaSequence.parse(greekText(row(mode).apichimaSyllablesRes))
             assertTrue("${mode.key}: the απήχημα parsed to nothing", steps.isNotEmpty())
             assertEquals(
@@ -82,7 +94,7 @@ class IsonChoicesTest {
         // Guards the sweep: the range must be real and must include "no shift".
         assertTrue("shift range $shifts", 0 in shifts && shifts.first < shifts.last)
         var compared = 0
-        Mode.entries.forEach { mode ->
+        heldOnTheApichimasEnd.forEach { mode ->
             val apichima = ApichimaSequence.parse(greekText(row(mode).apichimaSyllablesRes))
             shifts.forEach { shift ->
                 val ladder = ladder(mode, shift)
@@ -98,7 +110,7 @@ class IsonChoicesTest {
                 compared++
             }
         }
-        assertEquals(Mode.entries.size * (shifts.last - shifts.first + 1), compared)
+        assertEquals(heldOnTheApichimasEnd.size * (shifts.last - shifts.first + 1), compared)
     }
 
     @Test
@@ -254,10 +266,17 @@ class IsonChoicesTest {
     }
 
     @Test
-    fun theOneTieAmongTheOthersGoesToTheLowerRung() {
-        // Βαρύς's Βου is 36 μόρια below and above its base Ζω. The lower one wins, because an ison
-        // sits under the voice.
+    fun aTieAmongTheOthersGoesToTheLowerRung() {
+        // A made-up scale whose Πα is 36 μόρια above and below Νη, the base of Πλ. Δ΄: no ήχος has a tie today. The
+        // lower one wins, because an ison sits under the voice.
+        val scale = ModeScaleDefinition(ModeScaleGenus.DIATONIC, ModeScaleBase.NI, listOf(36, 6, 6, 6, 6, 6, 6))
+        val choices = IsonDrone.choices(Mode.PLAGAL_FOURTH, scale.ladder(octaves = SCALE_OCTAVES))!!
+        assertTrue(choices.all.toString(), Phthong(PhthongName.PA, octave = -1) in choices.others)
+    }
+
+    @Test
+    fun varysOffersEveryOtherPhthongInTheMiddleOctave() {
         val varys = IsonDrone.choices(Mode.VARYS, ladder(Mode.VARYS))!!
-        assertTrue(varys.all.toString(), Phthong(PhthongName.VOU, octave = 0) in varys.others)
+        assertEquals("Γα Δι Ζω Νη Πα Βου Κε", varys.all.joinToString(" ") { it.label })
     }
 }

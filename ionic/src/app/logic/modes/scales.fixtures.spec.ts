@@ -7,6 +7,7 @@ import { fixtureMismatches } from '../testing/fixture-match';
 import {
   DIATONIC,
   ENHARMONIC,
+  ENHARMONIC_VARYS,
   frequenciesTopToBottom,
   HARD_CHROMATIC,
   LADDER_OCTAVES,
@@ -20,7 +21,13 @@ import {
 /** `EightModeScaleDefinitionsTest`, `ModeScaleFrequenciesTest`, `ModeLadderTest`, `NearestRungFirstTest`. */
 describe('the eight modes’ scales against the Kotlin fixtures', () => {
   const data = fixture.data;
-  const SCALES: Record<string, ModeScaleDefinition> = { DIATONIC, SOFT_CHROMATIC, HARD_CHROMATIC, ENHARMONIC };
+  const SCALES: Record<string, ModeScaleDefinition> = {
+    DIATONIC,
+    SOFT_CHROMATIC,
+    HARD_CHROMATIC,
+    ENHARMONIC,
+    ENHARMONIC_VARYS,
+  };
   const steps = (ladder: ModeLadder): unknown[] =>
     ladder.steps.map((s) => [s.phthong.label, s.moriaFromNi, s.frequencyHz]);
   const orNull = <T>(f: () => T): T | null => {
@@ -31,7 +38,7 @@ describe('the eight modes’ scales against the Kotlin fixtures', () => {
     }
   };
 
-  it('defines the same four scales and the same mode → scale table', () => {
+  it('defines the same five scales and the same mode → scale table', () => {
     expect(fixtureMismatches([LOW_OCTAVE, LADDER_OCTAVES], [data.lowOctave, data.octaves])).toEqual([]);
     const actual = Object.entries(SCALES).map(([name, scale]) => ({
       name,
@@ -57,8 +64,8 @@ describe('the eight modes’ scales against the Kotlin fixtures', () => {
     ).toEqual([]);
   });
 
-  it('builds all 100 scale × transposition ladders to the same μόρια and Hz', () => {
-    expect(data.ladders).toHaveLength(100);
+  it('builds all 125 scale × transposition ladders to the same μόρια and Hz', () => {
+    expect(data.ladders).toHaveLength(125);
     const actual = data.ladders.map((l) => {
       const scale = SCALES[l.scale];
       return {

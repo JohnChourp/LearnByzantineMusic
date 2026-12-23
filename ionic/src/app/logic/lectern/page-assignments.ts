@@ -92,12 +92,15 @@ export function chooseIson(assignments: PageAssignments, pageIndex: number, choi
 }
 
 /**
- * [choice] as the app keeps it: null for the base, and for anything «Ίσον σε…» does not offer for [mode], so no
- * stored value can name a φθόγγος the ladder cannot sound.
+ * [choice] as the app keeps it: null for the base, and for a φθόγγος off [mode]'s ladder, so no stored value can name
+ * one it cannot sound. A φθόγγος of the ladder in an octave «Ίσον σε…» does not offer is kept in the one it does: Βαρύς
+ * offered Νη΄ and Πα΄ until its base moved from Ζω to Γα, and a page set to them holds Νη and Πα (ClickUp 1amndjnwybn).
  */
 export function normalizedChoice(mode: Mode, baseShiftMoria: number, choice: Phthong | null): Phthong | null {
   if (choice === null) return null;
-  const choices = isonChoices(mode, modeLadder(mode, baseShiftMoria));
-  if (!choices || choice.equals(choices.base)) return null;
-  return allIsonChoices(choices).find((offered) => offered.equals(choice)) ?? null;
+  const ladder = modeLadder(mode, baseShiftMoria);
+  const choices = isonChoices(mode, ladder);
+  if (!choices || !ladder.stepFor(choice)) return null;
+  const offered = allIsonChoices(choices).find((one) => one.name === choice.name);
+  return offered && !offered.equals(choices.base) ? offered : null;
 }
