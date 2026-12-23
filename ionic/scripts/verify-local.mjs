@@ -58,6 +58,8 @@ const steps = [
     ['--no-daemon', '--max-workers=1', '-PlbmUpgradeTest', ':app:help'],
     join(ionicDir, 'android'),
   ],
+  // It fails on a call that the oldest Android of the app does not have (ClickUp 1amndjnxbc1).
+  ['android lint', './gradlew', ['--no-daemon', '--max-workers=1', ':app:lintDebug'], join(ionicDir, 'android')],
 ];
 if (!args.has('--skip-ios')) {
   // The iPhone recorder's core on the Mac (ClickUp 1amndjntq9a): compiled into the ignored App/build, then run.
