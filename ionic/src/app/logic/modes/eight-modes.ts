@@ -187,10 +187,29 @@ export interface ModeTheory {
   readonly styleRows: readonly ModeTheoryStyleRow[];
   readonly modulations: string;
   readonly attractions: string;
+  /** The φθορές of the ήχος, a line for each: what the φθόγγος it sits on becomes. */
   readonly phthores: string;
+  /** The sign of each line of [phthores], a character of the app's own font. */
+  readonly phthoraSigns: readonly string[];
 }
 
-const NOT_SPECIFIED = 'mode_theory_not_specified';
+/** The signs of the φθορές, as the 1881 Committee prints them (§ 119, p. 62): the native `PhthoraSign`, by its names. */
+const PHTHORA_SIGNS = {
+  DIATONIC_PA: 0x1d0ba,
+  DIATONIC_VOU: 0x1d0b6,
+  DIATONIC_DI: 0x1d0bd,
+  DIATONIC_KE: 0x1d0bf,
+  DIATONIC_ZO: 0x1d0c0,
+  DIATONIC_NI: 0x1d0c1,
+  DIATONIC_HIGH_NI: 0x1d0c2,
+  SECOND_DI: 0x1d0c3,
+  SECOND_NI: 0x1d0c4,
+  PLAGAL_SECOND_PA: 0x1d0c5,
+  PLAGAL_SECOND_DI: 0x1d0c7,
+  ENHARMONIC: 0x1d0cb,
+  THIRD: 0x1d0bb,
+} as const;
+
 const NOT_STATED = 'mode_theory_not_stated_by_committee';
 
 /** The dominants, the cadences and the final cadences of a style. */
@@ -229,12 +248,17 @@ function rows(
   ];
 }
 
-function theory(key: string, styleRows: ModeTheoryStyleRow[], phthores = NOT_SPECIFIED): ModeTheory {
+function theory(
+  key: string,
+  styleRows: ModeTheoryStyleRow[],
+  ...phthoraSigns: (keyof typeof PHTHORA_SIGNS)[]
+): ModeTheory {
   return {
     styleRows,
     modulations: `mode_theory_modulations_${key}`,
     attractions: `mode_theory_attractions_${key}`,
-    phthores,
+    phthores: `mode_theory_phthores_${key}`,
+    phthoraSigns: phthoraSigns.map((name) => String.fromCodePoint(PHTHORA_SIGNS[name])),
   };
 }
 
@@ -244,22 +268,25 @@ const SECOND: Notes = [notes('second_sticheraric')[0], notes('second_sticheraric
 /**
  * What the details card shows of each ήχος, by its key (the native `ModeTheoryCatalog`, its fields this page reads). The
  * systems, the dominants and the cadences are what the 1881 Committee writes, with the paragraphs beside each ήχος
- * (owner's decisions, 2026-12-23, ClickUp 1amndjnwybd). So are the modulations, and the attractions in μόρια; their
- * paragraphs are in the native catalog.
+ * (owner's decisions, 2026-12-23, ClickUp 1amndjnwybd). So are the modulations, the attractions in μόρια, and the φθορές
+ * with their signs; their paragraphs are in the native catalog.
  */
 export const MODE_THEORY: Readonly<Record<string, ModeTheory>> = {
   // § 55, p. 49 (the system); § 58, p. 50; § 62, p. 51.
   first: theory(
     'first',
     rows(notes('first_eirmologic'), notes('first_sticheraric'), notes('first_papadic'), Array(3).fill(system('first'))),
+    'DIATONIC_PA',
+    'DIATONIC_KE',
   ),
   // § 67 and § 70, p. 52; the first list of each is given for every style but the heirmologic.
-  second: theory('second', rows(notes('second_eirmologic'), SECOND, SECOND)),
+  second: theory('second', rows(notes('second_eirmologic'), SECOND, SECOND), 'SECOND_DI', 'SECOND_NI'),
   // § 75 and § 78, p. 53; § 75 names the heirmologic and the sticheraric only.
   third: theory(
     'third',
     rows(notes('third'), notes('third'), [NOT_STATED, notes('third')[1], notes('third')[2]]),
-    'mode_theory_phthores_third',
+    'ENHARMONIC',
+    'THIRD',
   ),
   // § 80 and its note, p. 54 (the system); § 82, p. 54; § 85, p. 55.
   fourth: theory(
@@ -270,6 +297,9 @@ export const MODE_THEORY: Readonly<Record<string, ModeTheory>> = {
       notes('fourth_papadic'),
       Array(3).fill(system('fourth')),
     ),
+    'DIATONIC_PA',
+    'DIATONIC_VOU',
+    'DIATONIC_DI',
   ),
   // § 91, p. 56 (the system: Κε taken as Πα, which § 55 calls τροχός); § 90, p. 56; § 93, pp. 56–57.
   plagal_first: theory(
@@ -279,14 +309,23 @@ export const MODE_THEORY: Readonly<Record<string, ModeTheory>> = {
       DIAPASON,
       DIAPASON,
     ]),
+    'DIATONIC_KE',
+    'ENHARMONIC',
   ),
   // § 98, p. 57; § 101, p. 58.
   plagal_second: theory(
     'plagal_second',
     rows(notes('plagal_second_eirmologic'), notes('plagal_second_sticheraric'), notes('plagal_second_sticheraric')),
+    'PLAGAL_SECOND_PA',
+    'PLAGAL_SECOND_DI',
   ),
   // § 106, p. 59; § 109, p. 60; the papadic is the diatonic Βαρύς.
-  varys: theory('varys', rows(notes('varys'), notes('varys'), notes('varys_papadic'))),
+  varys: theory('varys', rows(notes('varys'), notes('varys'), notes('varys_papadic')), 'ENHARMONIC', 'DIATONIC_ZO'),
   // § 113 and § 116, p. 61, the same for every style.
-  plagal_fourth: theory('plagal_fourth', rows(notes('plagal_fourth'), notes('plagal_fourth'), notes('plagal_fourth'))),
+  plagal_fourth: theory(
+    'plagal_fourth',
+    rows(notes('plagal_fourth'), notes('plagal_fourth'), notes('plagal_fourth')),
+    'DIATONIC_NI',
+    'DIATONIC_HIGH_NI',
+  ),
 };

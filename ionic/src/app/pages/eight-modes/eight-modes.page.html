@@ -340,8 +340,9 @@
         *ngTemplateOutlet="section; context: { n: 7, title: 'mode_theory_section_attractions', body: t.attractions | transloco }"
       />
       <ng-container
-        *ngTemplateOutlet="section; context: { n: 8, title: 'mode_theory_section_phthores', body: t.phthores | transloco }"
+        *ngTemplateOutlet="section; context: { n: 8, title: 'mode_theory_section_phthores', body: 'mode_theory_phthores_rule' | transloco }"
       />
+      <app-phthores class="lbm-body-medium section__body" [text]="t.phthores | transloco" [signs]="t.phthoraSigns" />
     </section>
   </div>
   } @if (touring()) { @let stop = tourStops[tourStep()];

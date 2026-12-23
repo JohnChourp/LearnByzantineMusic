@@ -118,6 +118,14 @@ test('«8 Ήχοι» opens from its tile; the legend, the picker, the ladder to 
   await expect(modes.getByTestId('modes-details-section').nth(6)).toContainText(
     /Γα: δίεση 4 μόρια προς τον Δι, στην ανάβαση\.\s+Στην κατάβαση προς τον Βου επιστρέφει στη θέση του\./,
   );
+  // The φθορές, each beside its sign, which is drawn large enough to read (1amndjnwyb3, 14).
+  const phthores = modes.getByTestId('modes-phthora');
+  await expect(phthores).toHaveText([
+    /Γίνεται Δι, βάση χρωματικού τετραχόρδου\./,
+    /Γίνεται Νη, κορυφή του τετραχόρδου\./,
+  ]);
+  await expect(phthores.locator('svg text')).toHaveText(['\u{1d0c3}', '\u{1d0c4}']);
+  for (const sign of await phthores.locator('svg').all()) expect((await sign.boundingBox())!.width).toBeGreaterThan(36);
   await expect.poll(() => stored(page, 'selected_mode_key')).toBe('second');
 
   await modes.getByTestId('modes-timbre').nth(1).click();

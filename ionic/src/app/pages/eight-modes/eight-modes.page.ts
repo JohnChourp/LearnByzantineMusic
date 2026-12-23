@@ -73,6 +73,7 @@ import { ChroaSheetComponent } from './chroa-sheet.component';
 import { IsonCardComponent } from './ison-card.component';
 import type { IsonState } from './ison-selector.component';
 import { ModeKeyboardComponent } from './mode-keyboard.component';
+import { PhthoresComponent } from './phthores.component';
 import { RangeValueTextDirective } from './range-value-text.directive';
 import { type LadderChroaMarks, ScaleLadderComponent } from './scale-ladder.component';
 import { TourPanelComponent } from './tour-panel.component';
@@ -131,6 +132,7 @@ const TOUR_PANEL_MARGIN_PX = 12;
     TranslocoPipe,
     LessonHeroComponent,
     LinkedTheoryTextComponent,
+    PhthoresComponent,
     ApichimaPlayerComponent,
     ChroaCardComponent,
     ChroaSheetComponent,
