@@ -41,10 +41,10 @@ export function decodePages(stored: string | null): DecodedPages {
 }
 
 /**
- * What the «Δεδομένα μάθησης» import takes for [exported]: the map in today's form, or null when no version of the app
- * would have written it. The two differ when a φθόγγος chosen in an older version is the base today, or is offered in
- * another octave — Γα or Νη΄ in Βαρύς, whose base was Ζω until v1.19.5 — and that must not refuse the user's whole file
- * (ClickUp 1amndjnwybn). The native `LecternPagesCodec.imported`.
+ * What the «Δεδομένα μάθησης» import takes for [exported]: the map in today's form, or null when it is not in the form
+ * [encodePages] writes or names a φθόγγος off the ladder. The two differ when a φθόγγος chosen in an older version is
+ * the base today, or is offered in another octave — Γα or Νη΄ in Βαρύς, whose base was Ζω until v1.19.5 — and that must
+ * not refuse the user's whole file (ClickUp 1amndjnwybn). The native `LecternPagesCodec.imported`.
  */
 export function importedPages(exported: string): string | null {
   const asWritten = readPages(exported, (mode, shift, choice) =>

@@ -11,7 +11,7 @@ import org.junit.Test
 
 /**
  * The ison under «Ψάλλε μαζί» (ClickUp `869f5x2cv`, J2). With a ήχος chosen it holds that ήχος's base
- * — the end of its απήχημα (F3) — at exactly the pitch the 8 Ήχοι page's ison sounds: the same lookup
+ * ([IsonDrone.base]) at exactly the pitch the 8 Ήχοι page's ison sounds: the same lookup
  * on the same ladder, never a second calculation, with the same shift — the mode's «Μεταφορά βάσης»
  * plus the voice's global one from «Βρες τη φωνή σου» (J4), combined the way the page combines them.
  * «Διατονικός» is no ήχος, so it holds Νη, the Trainer's own base: 220 Hz, moved only by the global

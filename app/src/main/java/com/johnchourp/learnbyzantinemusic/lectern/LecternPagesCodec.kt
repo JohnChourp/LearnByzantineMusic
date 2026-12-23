@@ -125,10 +125,10 @@ object LecternPagesCodec {
     }
 
     /**
-     * What `LearningDataFile` imports for [exported]: its [normalized] text, or null when no version of the
-     * app would have written [exported]. The two differ when a φθόγγος chosen in an older version is the base
-     * today, or is offered in another octave — Γα or Νη΄ in Βαρύς, whose base was Ζω until v1.19.5 — and that
-     * must not refuse the user's whole file (ClickUp `1amndjnwybn`).
+     * What `LearningDataFile` imports for [exported]: its [normalized] text, or null when [exported] is not in
+     * the form [encode] writes or names a φθόγγος off the ladder. The two differ when a φθόγγος chosen in an
+     * older version is the base today, or is offered in another octave — Γα or Νη΄ in Βαρύς, whose base was Ζω
+     * until v1.19.5 — and that must not refuse the user's whole file (ClickUp `1amndjnwybn`).
      */
     fun imported(exported: String): String? {
         val asWritten = read(exported) { mode, shift, choice ->

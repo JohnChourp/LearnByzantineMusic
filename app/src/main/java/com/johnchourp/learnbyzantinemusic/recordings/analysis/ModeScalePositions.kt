@@ -45,7 +45,8 @@ object ModeScalePositions {
      *
      * Until 2026-12-23 it was [Mode.martyria], which names another φθόγγος in Β΄ (Πα, ison on Δι), Δ΄ (Βου,
      * on Δι), πλ. Β΄ (Δι, on Πα) and Βαρύς (Ζω, on Γα): a singer who starts on today's ison and leaves that
-     * default would get every φθόγγος named wrong. Owner's decision, ClickUp `1amndjnwybn`. A start already stored is not touched.
+     * default would get every φθόγγος named wrong. Owner's decision, ClickUp `1amndjnwybn`. A start already
+     * stored is not touched.
      */
     fun defaultStartPhthong(mode: Mode): PhthongName = IsonDrone.base(mode).name
 }

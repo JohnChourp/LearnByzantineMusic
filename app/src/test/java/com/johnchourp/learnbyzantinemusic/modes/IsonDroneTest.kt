@@ -35,7 +35,7 @@ class IsonDroneTest {
     @Test
     fun theBaseResolvesForEveryOneOfTheEightModes() {
         EightModeScaleDefinitions.MODE_SCALES.forEach { (key, scale) ->
-            // The ison's base, which since ClickUp `869f5x251` is the end of the απήχημα.
+            // The ison's base: the end of the απήχημα (ClickUp `869f5x251`), but for Βαρύς.
             val base = IsonDrone.base(Mode.fromKey(key)!!).label
             val hz = IsonDrone.frequencyHz(labels(scale), frequencies(scale, 0), base)
             assertNotNull("no ison resolved for $key", hz)
