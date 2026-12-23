@@ -105,7 +105,14 @@ export const DIATONIC = new ModeScaleDefinition('DIATONIC', 'PA', [10, 8, 12, 12
 export const SOFT_CHROMATIC = new ModeScaleDefinition('SOFT_CHROMATIC', 'NI', [8, 14, 8, 12, 8, 14, 8]);
 /** Πλ. Β΄: Πα–Βου 3, Βου–Γα 10, Γα–Δι 2, Δι–Κε 6, … τμήματα of the 1881 Committee (§ 96, p. 57), doubled. */
 export const HARD_CHROMATIC = new ModeScaleDefinition('HARD_CHROMATIC', 'PA', [6, 20, 4, 12, 6, 20, 4], 8);
+/** Γ΄: Γα–Δι 6, Δι–Κε 6, Κε–Ζω 3, … Πα–Βου 6, Βου–Γα 3 τμήματα of the 1881 Committee (§ 73, p. 53), doubled. */
 export const ENHARMONIC = new ModeScaleDefinition('ENHARMONIC', 'NI', [12, 12, 6, 12, 12, 6, 12]);
+/**
+ * Βαρύς: the enharmonic scale with the low Βου, Πα–Βου 3, Βου–Γα 6 τμήματα of the 1881 Committee (Πρόλογος,
+ * pp. 20–21, and § 48, p. 47), doubled. § 104 (p. 59) prints Γ΄'s numbers instead; it is most likely on the sheet
+ * added in 1904, and the pages of 1888 hold over it (owner's decision, 2026-12-23, ClickUp `1amndjnwybn`).
+ */
+export const ENHARMONIC_VARYS = new ModeScaleDefinition('ENHARMONIC', 'NI', [12, 6, 12, 12, 12, 6, 12]);
 
 /** The one mode → scale table. */
 export const SCALE_BY_MODE: Readonly<Record<ModeName, ModeScaleDefinition>> = {
@@ -115,7 +122,7 @@ export const SCALE_BY_MODE: Readonly<Record<ModeName, ModeScaleDefinition>> = {
   FOURTH: DIATONIC,
   PLAGAL_FIRST: DIATONIC,
   PLAGAL_SECOND: HARD_CHROMATIC,
-  VARYS: ENHARMONIC,
+  VARYS: ENHARMONIC_VARYS,
   PLAGAL_FOURTH: DIATONIC,
 };
 

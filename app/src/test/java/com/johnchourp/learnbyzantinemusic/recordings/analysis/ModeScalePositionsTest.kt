@@ -23,6 +23,7 @@ class ModeScalePositionsTest {
         assertArrayEquals(intArrayOf(0, 8, 22, 30, 42, 50, 64), ModeScalePositions.forDefinition(EightModeScaleDefinitions.SOFT_CHROMATIC))
         assertArrayEquals(intArrayOf(0, 4, 10, 30, 34, 46, 52), ModeScalePositions.forDefinition(EightModeScaleDefinitions.HARD_CHROMATIC))
         assertArrayEquals(intArrayOf(0, 12, 24, 30, 42, 54, 60), ModeScalePositions.forDefinition(EightModeScaleDefinitions.ENHARMONIC))
+        assertArrayEquals(intArrayOf(0, 12, 18, 30, 42, 54, 60), ModeScalePositions.forDefinition(EightModeScaleDefinitions.ENHARMONIC_VARYS))
     }
 
     @Test

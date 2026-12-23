@@ -21,6 +21,10 @@ export function allIsonChoices(choices: IsonChoices): Phthong[] {
 
 const p = (name: PhthongName, octave = 0): Phthong => new Phthong(name, octave);
 
+/**
+ * Where each mode's απήχημα ends, except in Βαρύς: Γα, the base the 1881 Committee gives its enharmonic scale (§ 103,
+ * pp. 58–59), while its απήχημα still ends on Ζω (owner's decision, 2026-12-23, ClickUp `1amndjnwybn`).
+ */
 const BASES: Readonly<Record<ModeName, Phthong>> = {
   FIRST: p('PA'),
   SECOND: p('DI'),
@@ -28,7 +32,7 @@ const BASES: Readonly<Record<ModeName, Phthong>> = {
   FOURTH: p('DI'),
   PLAGAL_FIRST: p('KE'),
   PLAGAL_SECOND: p('PA'),
-  VARYS: p('ZO'),
+  VARYS: p('GA'),
   PLAGAL_FOURTH: p('NI'),
 };
 

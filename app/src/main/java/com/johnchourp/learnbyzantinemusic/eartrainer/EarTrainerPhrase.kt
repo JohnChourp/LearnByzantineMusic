@@ -14,18 +14,19 @@ import com.johnchourp.learnbyzantinemusic.music.ModeLadder
  *
  * ## Why not the απήχημα
  *
- * It was the first idea, and it cannot tell the ήχοι apart: in 11 of the 28 pairs it has the same
- * shape. Β΄, Γ΄, Δ΄, Βαρύς and Πλ.Δ΄ all go up 12 μόρια and back, so they differ only in absolute
+ * It was the first idea, and it cannot tell the ήχοι apart: in 7 of the 28 pairs it has the same
+ * shape. Γ΄, Δ΄, Βαρύς and Πλ.Δ΄ all go up 12 μόρια and back, so they differ only in absolute
  * pitch. Around the base, two φθόγγοι below and three above make all eight different; above the base
- * alone, Δ΄ is Πλ.Δ΄ and Α΄ is Πλ.Α΄. `EarTrainerPhraseTest` pins both.
+ * alone, Δ΄ is Πλ.Δ΄, Α΄ is Πλ.Α΄ and Γ΄ is Βαρύς. `EarTrainerPhraseTest` pins both.
  *
  * ## Where the pitches come from
  *
  * The ladder the 8 Ήχοι page draws ([ModeLadders]) and the ison's base ([IsonDrone.base]), nothing
  * written by hand. **No base shift** (owner decision, 2026-10-29): each ήχος sounds at its own
  * pitch, because the register is part of what tells some of them apart — Γ΄ and Πλ.Δ΄ are only 2
- * μόρια apart around the base, while their bases are 30 μόρια apart, and a user's «Μεταφορά βάσης»
- * moves one mode and not another. The voice's global shift is left out too, by the same decision.
+ * μόρια apart around the base, while their bases are 30 μόρια apart (Δ΄ and Βαρύς: 2 and 12), and a user's
+ * «Μεταφορά βάσης» moves one mode and not another. Γ΄ and Βαρύς share their base Γα; the Βου under it, 6 μόρια
+ * lower in Βαρύς, tells them apart. The voice's global shift is left out too, by the same decision.
  */
 object EarTrainerPhrase {
 
@@ -50,7 +51,7 @@ object EarTrainerPhrase {
         return OFFSETS.map { window.getValue(it) }
     }
 
-    /** The rung the ison holds under [mode]'s question: the base of its απήχημα. */
+    /** The rung the ison holds under [mode]'s question: the mode's base ([IsonDrone.base]). */
     fun ison(mode: Mode): ModeLadder.Step = window(mode).getValue(0)
 
     /**

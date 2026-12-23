@@ -48,7 +48,7 @@ class EightModeScaleDefinitionsTest {
             modeId = "varys",
             expectedGenus = ModeScaleGenus.ENHARMONIC,
             expectedBase = ModeScaleBase.NI,
-            expectedIntervals = listOf(12, 12, 6, 12, 12, 6, 12)
+            expectedIntervals = listOf(12, 6, 12, 12, 12, 6, 12)
         )
         assertScale(
             modeId = "plagal_fourth",
@@ -85,6 +85,24 @@ class EightModeScaleDefinitionsTest {
     }
 
     @Test
+    fun `the two enharmonic scales are the 1881 Committee's and differ only in their Βου`() {
+        // In τμήματα: § 73 (p. 53) for Γ΄; the Πρόλογος (pp. 20–21) and § 48 (p. 47) for Βαρύς.
+        val third = mapOf("Νη" to 6, "Πα" to 6, "Βου" to 3, "Γα" to 6, "Δι" to 6, "Κε" to 3, "Ζω" to 6)
+        val varys = mapOf("Νη" to 6, "Πα" to 3, "Βου" to 6, "Γα" to 6, "Δι" to 6, "Κε" to 3, "Ζω" to 6)
+        fun scale(modeId: String) = EightModeScaleDefinitions.MODE_SCALES.getValue(modeId)
+        fun steps(modeId: String) = scale(modeId).intervalPairs().associate { it.from to it.moria }
+        assertEquals(third.mapValues { it.value * 2 }, steps("third"))
+        assertEquals(varys.mapValues { it.value * 2 }, steps("varys"))
+
+        fun moria(modeId: String) =
+            scale(modeId).ladder(octaves = 3).steps.associate { it.phthong to it.moriaFromNi.value }
+        val thirdMoria = moria("third")
+        val moved = moria("varys").filter { (phthong, value) -> thirdMoria.getValue(phthong) != value }
+        assertEquals(setOf(PhthongName.VOU), moved.keys.map { it.name }.toSet())
+        moved.forEach { (phthong, value) -> assertEquals(phthong.label, thirdMoria.getValue(phthong) - 6, value) }
+    }
+
+    @Test
     fun `the hard chromatic's base sounds the diatonic Πα and only its Νη moves up to it`() {
         val pa = Phthong(PhthongName.PA)
         val ni = Phthong(PhthongName.NI)
@@ -98,6 +116,7 @@ class EightModeScaleDefinitionsTest {
             EightModeScaleDefinitions.DIATONIC,
             EightModeScaleDefinitions.SOFT_CHROMATIC,
             EightModeScaleDefinitions.ENHARMONIC,
+            EightModeScaleDefinitions.ENHARMONIC_VARYS,
         ).forEach { assertEquals("${it.genus}", 0, it.ladder(octaves = 3).stepFor(ni)!!.moriaFromNi.value) }
     }
 
@@ -107,6 +126,7 @@ class EightModeScaleDefinitionsTest {
         assertEquals(72, EightModeScaleDefinitions.SOFT_CHROMATIC.referenceMoriaFromBottom("Νη", octaves = 3))
         assertEquals(60, EightModeScaleDefinitions.HARD_CHROMATIC.referenceMoriaFromBottom("Νη", octaves = 3))
         assertEquals(72, EightModeScaleDefinitions.ENHARMONIC.referenceMoriaFromBottom("Νη", octaves = 3))
+        assertEquals(72, EightModeScaleDefinitions.ENHARMONIC_VARYS.referenceMoriaFromBottom("Νη", octaves = 3))
     }
 
     private fun assertScale(

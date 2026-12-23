@@ -331,6 +331,7 @@ class GoldenFixtureExportTest {
         "SOFT_CHROMATIC" to EightModeScaleDefinitions.SOFT_CHROMATIC,
         "HARD_CHROMATIC" to EightModeScaleDefinitions.HARD_CHROMATIC,
         "ENHARMONIC" to EightModeScaleDefinitions.ENHARMONIC,
+        "ENHARMONIC_VARYS" to EightModeScaleDefinitions.ENHARMONIC_VARYS,
     )
 
     private fun ladder(ladder: ModeLadder): List<List<Any>> =
