@@ -414,6 +414,7 @@ class GoldenFixtureExportTest {
                     "modulations" to nameOf(theory.modulationsRes),
                     "attractions" to nameOf(theory.attractionsRes),
                     "phthores" to nameOf(theory.phthoresRes),
+                    "phthoraSigns" to theory.phthoraSigns.map { it.codePoint.toString(16) },
                 )
             },
         )

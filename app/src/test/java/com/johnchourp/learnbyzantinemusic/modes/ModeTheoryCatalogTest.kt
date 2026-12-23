@@ -247,15 +247,58 @@ class ModeTheoryCatalogTest {
             listOfNotNull(heading, sizes).joinToString(" ")
         }
 
+    /** § 119, p. 62: the signs that are each ήχος's own, in the order of the card. */
+    private val phthoresOfTheBook = mapOf(
+        Mode.FIRST to listOf("Πα" to 0x1D0BA, "Κε" to 0x1D0BF), // § 63, p. 51
+        Mode.SECOND to listOf("Δι" to 0x1D0C3, "Νη" to 0x1D0C4), // § 71, pp. 52–53
+        Mode.THIRD to listOf("Εναρμόνια" to 0x1D0CB, "χωρίς να γράφει" to 0x1D0BB), // § 79, pp. 53–54
+        Mode.FOURTH to listOf("Πα" to 0x1D0BA, "Βου" to 0x1D0B6, "Δι" to 0x1D0BD), // § 86, p. 55
+        Mode.PLAGAL_FIRST to listOf("Κε" to 0x1D0BF, "Εναρμόνια" to 0x1D0CB), // § 94, p. 57
+        Mode.PLAGAL_SECOND to listOf("Πα" to 0x1D0C5, "Δι" to 0x1D0C7), // § 102, p. 58
+        Mode.VARYS to listOf("Εναρμόνια" to 0x1D0CB, "διατονικός Ζω" to 0x1D0C0), // § 110, p. 60
+        Mode.PLAGAL_FOURTH to listOf("Νη" to 0x1D0C1, "υψηλός Νη" to 0x1D0C2), // § 117, p. 61
+    )
+
     @Test
-    fun theEnglishModulationsAndAttractionsAreTheGreekOnes() {
+    fun thePhthoresAreTheCommitteesEachWithItsSign() {
+        assertEquals(Mode.entries.toSet(), phthoresOfTheBook.keys)
+        phthoresOfTheBook.forEach { (mode, inTheBook) ->
+            val theory = ModeTheoryCatalog.byKey(mode.key)
+            assertEquals(mode.key, inTheBook.map { it.second }, theory.phthoraSigns.map { it.codePoint })
+            listOf("values", "values-en").forEach { folder ->
+                assertEquals("$folder ${mode.key}", inTheBook.size, shown(folder, theory.phthoresRes).lines().size)
+            }
+            shown("values", theory.phthoresRes).lines().zip(inTheBook).forEach { (line, phthora) ->
+                assertTrue("${mode.key}: $line", Regex("(?<!\\p{L})${phthora.first}(?!\\p{L})") in line)
+            }
+        }
+        assertEquals(PhthoraSign.entries.toSet(), ModeTheoryCatalog.modes.flatMap { it.phthoraSigns }.toSet())
+    }
+
+    @Test
+    fun theFontOfTheAppHasEverySignInsideTheBoxTheCardDraws() {
+        val path = "src/main/res/font/noto_sans_byzantine_music.ttf"
+        val file = listOf(File(path), File("app/$path")).first { it.exists() }
+        val font = java.awt.Font.createFont(java.awt.Font.TRUETYPE_FONT, file).deriveFont(1000f)
+        val context = java.awt.font.FontRenderContext(null, true, true)
+        PhthoraSign.entries.forEach { sign ->
+            assertTrue(sign.name, font.canDisplay(sign.codePoint))
+            val ink = font.createGlyphVector(context, sign.text).visualBounds
+            // `PHTHORA_BOX` of `EightModesScreen`, and the viewBox of the Ionic `phthores.component.ts`.
+            assertTrue("${sign.name} $ink", java.awt.geom.Rectangle2D.Double(90.0, -740.0, 440.0, 310.0).contains(ink))
+        }
+    }
+
+    @Test
+    fun theEnglishModulationsAttractionsAndPhthoresAreTheGreekOnes() {
         val greek = Regex("(?<!\\p{L})(?:Νη|Πα|Βου|Γα|Δι|Κε|Ζω)(?!\\p{L})|\\d+|δίεση|ύφεση|\\n")
         val english = Regex("\\b(?:Ni|Pa|Vou|Ga|Di|Ke|Zo)\\b|\\d+|raised|lowered|\\n")
         val names = mapOf(
             "Νη" to "Ni", "Πα" to "Pa", "Βου" to "Vou", "Γα" to "Ga", "Δι" to "Di", "Κε" to "Ke", "Ζω" to "Zo",
             "δίεση" to "raised", "ύφεση" to "lowered",
         )
-        ModeTheoryCatalog.modes.flatMap { listOf(it.modulationsRes, it.attractionsRes) }.forEach { id ->
+        val rule = R.string.mode_theory_phthores_rule
+        ModeTheoryCatalog.modes.flatMap { listOf(it.modulationsRes, it.attractionsRes, it.phthoresRes) }.plus(rule).forEach { id ->
             val inGreek = greek.findAll(shown("values", id)).map { names[it.value] ?: it.value }.toList()
             val inEnglish = english.findAll(shown("values-en", id)).map { it.value }.toList()
             assertEquals(nameOf(id), inGreek, inEnglish)

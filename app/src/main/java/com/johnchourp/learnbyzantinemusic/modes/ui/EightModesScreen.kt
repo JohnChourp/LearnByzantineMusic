@@ -1,10 +1,12 @@
 package com.johnchourp.learnbyzantinemusic.modes.ui
 
 import android.content.res.Configuration
+import android.graphics.Paint
 import android.widget.TextView
 import androidx.annotation.StringRes
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -53,6 +55,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -63,7 +66,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.res.ResourcesCompat
 import com.johnchourp.learnbyzantinemusic.AppLanguage
 import com.johnchourp.learnbyzantinemusic.R
 import com.johnchourp.learnbyzantinemusic.modes.IsonDrone
@@ -71,8 +76,10 @@ import com.johnchourp.learnbyzantinemusic.modes.LadderPitchMirror
 import com.johnchourp.learnbyzantinemusic.modes.ModeLadders
 import com.johnchourp.learnbyzantinemusic.modes.ModeScaleFrequencies
 import com.johnchourp.learnbyzantinemusic.modes.ModeScaleGenus
+import com.johnchourp.learnbyzantinemusic.modes.ModeTheory
 import com.johnchourp.learnbyzantinemusic.modes.ModeTheoryCatalog
 import com.johnchourp.learnbyzantinemusic.modes.ModeTheoryStyleRow
+import com.johnchourp.learnbyzantinemusic.modes.PhthoraSign
 import com.johnchourp.learnbyzantinemusic.modes.SpeakerIsonHint
 import com.johnchourp.learnbyzantinemusic.modes.TheoryTopicLinks
 import com.johnchourp.learnbyzantinemusic.modes.ToneTimbre
@@ -1190,11 +1197,7 @@ private fun ModeDetailsCard(
             stringResource(R.string.mode_theory_section_attractions),
             stringResource(theory.attractionsRes),
         )
-        TextSection(
-            8,
-            stringResource(R.string.mode_theory_section_phthores),
-            stringResource(theory.phthoresRes),
-        )
+        PhthoresSection(8, theory)
     }
 }
 
@@ -1251,6 +1254,50 @@ private fun TextSection(number: Int, title: String, body: String) {
     Spacer(Modifier.height(4.dp))
     LinkedTheoryText(text = body, textSizeSp = 15f)
 }
+
+/** The φθορές of the ήχος: what they all share, then a line for each, after its sign. */
+@Composable
+private fun PhthoresSection(number: Int, theory: ModeTheory) {
+    TextSection(
+        number,
+        stringResource(R.string.mode_theory_section_phthores),
+        stringResource(R.string.mode_theory_phthores_rule),
+    )
+    stringResource(theory.phthoresRes).split("\n").zip(theory.phthoraSigns).forEach { (line, sign) ->
+        Spacer(Modifier.height(4.dp))
+        Row {
+            PhthoraSignMark(sign)
+            Spacer(Modifier.width(8.dp))
+            // Down to the middle of the sign, which is taller than a line of text.
+            LinkedTheoryText(text = line, textSizeSp = 15f, modifier = Modifier.weight(1f).padding(top = 5.dp))
+        }
+    }
+}
+
+/**
+ * [sign], drawn large: the font's φθορές fill only a small part of their em, so as text they would be specks. All are
+ * drawn at one scale, in the box of the em that holds the ink of every one. A screen reader reads the line beside it.
+ */
+@Composable
+private fun PhthoraSignMark(sign: PhthoraSign) {
+    val context = LocalContext.current
+    val ink = LbmBrown.toArgb()
+    val paint = remember(context, ink) {
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = ResourcesCompat.getFont(context, R.font.noto_sans_byzantine_music)
+            color = ink
+        }
+    }
+    val width = with(LocalDensity.current) { 42.sp.toDp() }
+    Canvas(Modifier.size(width, width * (PHTHORA_BOX.height / PHTHORA_BOX.width))) {
+        val em = size.width / PHTHORA_BOX.width
+        paint.textSize = em
+        drawContext.canvas.nativeCanvas.drawText(sign.text, -PHTHORA_BOX.left * em, -PHTHORA_BOX.top * em, paint)
+    }
+}
+
+/** Where the ink of every [PhthoraSign] lies, in ems from the start of its baseline (measured on the font's outlines). */
+private val PHTHORA_BOX = Rect(left = 0.09f, top = -0.74f, right = 0.53f, bottom = -0.43f)
 
 @Composable
 private fun StyleSection(number: Int, row: ModeTheoryStyleRow) {

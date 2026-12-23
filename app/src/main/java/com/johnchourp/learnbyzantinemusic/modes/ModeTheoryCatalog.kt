@@ -22,7 +22,10 @@ data class ModeTheory(
     @StringRes val modulationsRes: Int,
     /** The attractions (έλξεις) of the 1881 Committee, in μόρια: the book has 36 τμήματα to the διαπασών (§ 4, p. 32), the app 72. */
     @StringRes val attractionsRes: Int,
+    /** The φθορές of the ήχος, a line for each: what the φθόγγος it sits on becomes. */
     @StringRes val phthoresRes: Int,
+    /** The sign of each line of [phthoresRes]. */
+    val phthoraSigns: List<PhthoraSign>,
     @StringRes val ethosRes: Int
 ) {
     val key: String get() = mode.key
@@ -50,9 +53,10 @@ data class ModeTheoryStyleRow(
 )
 
 /**
- * The theory of the eight ήχοι. The system, the dominants and the cadences of each style, the modulations and the
- * attractions are what the 1881 Committee writes, with the paragraphs beside each ήχος (owner's decisions, 2026-12-23,
- * ClickUp `1amndjnwybd`); where it writes nothing, `mode_theory_not_stated_by_committee` says so. The rest comes from
+ * The theory of the eight ήχοι. The system, the dominants and the cadences of each style, the modulations, the
+ * attractions and the φθορές are what the 1881 Committee writes, with the paragraphs beside each ήχος (owner's decisions,
+ * 2026-12-23, ClickUp `1amndjnwybd` and `1amndjnwyb3`); where it writes nothing, `mode_theory_not_stated_by_committee`
+ * says so. What all the φθορές share (§ 120, p. 62) is `mode_theory_phthores_rule`. The rest comes from
  * `ΗΧΟΙ.pdf` and is compared with the Committee in ClickUp `1amndjnwyb3`.
  *
  * **The system** is named in the paragraphs of Α΄ and Δ΄ alone, and the heirmologic Πλ. Α΄ takes Κε as Πα, which is
@@ -102,7 +106,9 @@ object ModeTheoryCatalog {
             modulationsRes = R.string.mode_theory_modulations_first,
             // § 59–60, p. 50.
             attractionsRes = R.string.mode_theory_attractions_first,
-            phthoresRes = R.string.mode_theory_not_specified,
+            // § 63, p. 51.
+            phthoresRes = R.string.mode_theory_phthores_first,
+            phthoraSigns = listOf(PhthoraSign.DIATONIC_PA, PhthoraSign.DIATONIC_KE),
             ethosRes = R.string.mode_theory_ethos_diatonic
         ),
         ModeTheory(
@@ -136,7 +142,9 @@ object ModeTheoryCatalog {
             modulationsRes = R.string.mode_theory_modulations_second,
             // § 68, p. 52.
             attractionsRes = R.string.mode_theory_attractions_second,
-            phthoresRes = R.string.mode_theory_not_specified,
+            // § 71, pp. 52–53.
+            phthoresRes = R.string.mode_theory_phthores_second,
+            phthoraSigns = listOf(PhthoraSign.SECOND_DI, PhthoraSign.SECOND_NI),
             ethosRes = R.string.mode_theory_ethos_chromatic
         ),
         ModeTheory(
@@ -170,7 +178,9 @@ object ModeTheoryCatalog {
             modulationsRes = R.string.mode_theory_modulations_third,
             // § 76, p. 53.
             attractionsRes = R.string.mode_theory_attractions_third,
+            // § 79, pp. 53–54; § 119, p. 62, for the second sign.
             phthoresRes = R.string.mode_theory_phthores_third,
+            phthoraSigns = listOf(PhthoraSign.ENHARMONIC, PhthoraSign.THIRD),
             ethosRes = R.string.mode_theory_ethos_enharmonic
         ),
         ModeTheory(
@@ -208,7 +218,9 @@ object ModeTheoryCatalog {
             modulationsRes = R.string.mode_theory_modulations_fourth,
             // § 83, pp. 54–55.
             attractionsRes = R.string.mode_theory_attractions_fourth,
-            phthoresRes = R.string.mode_theory_not_specified,
+            // § 86, p. 55.
+            phthoresRes = R.string.mode_theory_phthores_fourth,
+            phthoraSigns = listOf(PhthoraSign.DIATONIC_PA, PhthoraSign.DIATONIC_VOU, PhthoraSign.DIATONIC_DI),
             ethosRes = R.string.mode_theory_ethos_diatonic
         ),
         ModeTheory(
@@ -243,7 +255,9 @@ object ModeTheoryCatalog {
             modulationsRes = R.string.mode_theory_modulations_plagal_first,
             // § 91, p. 56.
             attractionsRes = R.string.mode_theory_attractions_plagal_first,
-            phthoresRes = R.string.mode_theory_not_specified,
+            // § 94, p. 57; § 119, p. 62, for its own diatonic one.
+            phthoresRes = R.string.mode_theory_phthores_plagal_first,
+            phthoraSigns = listOf(PhthoraSign.DIATONIC_KE, PhthoraSign.ENHARMONIC),
             ethosRes = R.string.mode_theory_ethos_diatonic
         ),
         ModeTheory(
@@ -277,7 +291,9 @@ object ModeTheoryCatalog {
             modulationsRes = R.string.mode_theory_modulations_plagal_second,
             // § 99, p. 58.
             attractionsRes = R.string.mode_theory_attractions_plagal_second,
-            phthoresRes = R.string.mode_theory_not_specified,
+            // § 102, p. 58.
+            phthoresRes = R.string.mode_theory_phthores_plagal_second,
+            phthoraSigns = listOf(PhthoraSign.PLAGAL_SECOND_PA, PhthoraSign.PLAGAL_SECOND_DI),
             ethosRes = R.string.mode_theory_ethos_chromatic
         ),
         ModeTheory(
@@ -312,7 +328,9 @@ object ModeTheoryCatalog {
             modulationsRes = R.string.mode_theory_modulations_varys,
             // § 107, p. 59.
             attractionsRes = R.string.mode_theory_attractions_varys,
-            phthoresRes = R.string.mode_theory_not_specified,
+            // § 110, p. 60.
+            phthoresRes = R.string.mode_theory_phthores_varys,
+            phthoraSigns = listOf(PhthoraSign.ENHARMONIC, PhthoraSign.DIATONIC_ZO),
             ethosRes = R.string.mode_theory_ethos_enharmonic
         ),
         ModeTheory(
@@ -346,7 +364,9 @@ object ModeTheoryCatalog {
             modulationsRes = R.string.mode_theory_modulations_plagal_fourth,
             // § 114, p. 61.
             attractionsRes = R.string.mode_theory_attractions_plagal_fourth,
-            phthoresRes = R.string.mode_theory_not_specified,
+            // § 117, p. 61.
+            phthoresRes = R.string.mode_theory_phthores_plagal_fourth,
+            phthoraSigns = listOf(PhthoraSign.DIATONIC_NI, PhthoraSign.DIATONIC_HIGH_NI),
             ethosRes = R.string.mode_theory_ethos_diatonic
         )
     )

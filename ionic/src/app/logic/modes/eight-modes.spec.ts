@@ -66,7 +66,7 @@ describe('the «8 Ήχοι» catalogue (native EightModeUiModels, ModeTheoryCata
       ...[row.apichimaAlternative, row.apichimaAlternativeSyllables].filter((key): key is string => key !== null),
     ]);
     for (const theory of Object.values(MODE_THEORY)) {
-      keys.push(theory.modulations, theory.attractions, theory.phthores);
+      keys.push(theory.modulations, theory.attractions, theory.phthores, 'mode_theory_phthores_rule');
       for (const style of theory.styleRows) keys.push(...Object.values(style));
     }
     for (const table of strings) {
@@ -88,6 +88,7 @@ describe('the «8 Ήχοι» catalogue (native EightModeUiModels, ModeTheoryCata
       modulations: theory.modulations,
       attractions: theory.attractions,
       phthores: theory.phthores,
+      phthoraSigns: theory.phthoraSigns.map((sign) => sign.codePointAt(0)!.toString(16)),
     }));
     const byMode = (rows: { mode: string }[]) => [...rows].sort((a, b) => (a.mode < b.mode ? -1 : 1));
     expect(byMode(read)).toEqual(byMode(theoryFixture.data.modes));
