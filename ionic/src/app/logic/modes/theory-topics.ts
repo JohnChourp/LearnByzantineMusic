@@ -8,18 +8,16 @@ export type TheoryTopicKey =
 
 export interface TheoryTopic {
   readonly key: TheoryTopicKey;
-  /** False for a page whose body is not written yet. */
-  readonly hasBody: boolean;
 }
 
 /** In menu order. The key is what a star stores, never the title, which changes with wording and language. */
 export const THEORY_TOPICS: readonly TheoryTopic[] = [
-  { key: 'octave_diapason', hasBody: true },
-  { key: 'middle_acute_grave_diapason', hasBody: true },
-  { key: 'scale', hasBody: true },
-  { key: 'testimonies', hasBody: true },
-  { key: 'pentachord_trochos', hasBody: true },
-  { key: 'chroai', hasBody: true },
+  { key: 'octave_diapason' },
+  { key: 'middle_acute_grave_diapason' },
+  { key: 'scale' },
+  { key: 'testimonies' },
+  { key: 'pentachord_trochos' },
+  { key: 'chroai' },
 ];
 
 /**

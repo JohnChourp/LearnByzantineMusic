@@ -1,9 +1,7 @@
 package com.johnchourp.learnbyzantinemusic.modes
 
 import android.os.Bundle
-import android.view.View
 import android.widget.Button
-import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import com.johnchourp.learnbyzantinemusic.BaseActivity
@@ -26,9 +24,6 @@ import androidx.core.graphics.ColorUtils
  *   breadcrumb. [EightModesNavigation.resolveTopicPath] repairs a missing or inconsistent trail, so a
  *   deep link with no path still renders a sensible breadcrumb.
  *
- * **Body may be empty by design:** a topic whose `bodyRes` is 0 is a navigation hub, and the body card
- * is hidden rather than shown blank.
- *
  * **Stores nothing.**
  */
 class TheoryTopicActivity : BaseActivity() {
@@ -37,7 +32,6 @@ class TheoryTopicActivity : BaseActivity() {
     private lateinit var backButton: Button
     private lateinit var breadcrumbText: TextView
     private lateinit var titleText: TextView
-    private lateinit var bodyCard: LinearLayout
     private lateinit var bodyText: TextView
     private lateinit var currentTopic: TheoryTopic
     private var currentPathTopicKeys: List<String> = emptyList()
@@ -52,7 +46,6 @@ class TheoryTopicActivity : BaseActivity() {
         backButton = findViewById(R.id.theory_topic_back_button)
         breadcrumbText = findViewById(R.id.theory_topic_breadcrumb)
         titleText = findViewById(R.id.theory_topic_title)
-        bodyCard = findViewById(R.id.theory_topic_body_card)
         bodyText = findViewById(R.id.theory_topic_body)
 
         currentTopic = TheoryTopicCatalog.byKey(
@@ -123,24 +116,17 @@ class TheoryTopicActivity : BaseActivity() {
         breadcrumbText.text = EightModesNavigation.breadcrumbText(this, currentPathTopicKeys)
         titleText.setText(topic.titleRes)
         applyHighlight(titleText)
-        if (topic.bodyRes == 0) {
-            bodyCard.visibility = View.GONE
-            bodyText.text = ""
-        } else {
-            bodyCard.visibility = View.VISIBLE
-            TheoryTopicLinks.setLinkedText(
-                context = this,
-                textView = bodyText,
-                textValue = getString(topic.bodyRes),
-                excludedTopicKey = topic.key,
-                currentPathTopicKeys = currentPathTopicKeys
-            )
-            bodyText.setTextColor(
-                ContextCompat.getColor(this, R.color.first_mode_theory_text_primary)
-            )
-            applyHighlight(bodyText)
-        }
+        TheoryTopicLinks.setLinkedText(
+            context = this,
+            textView = bodyText,
+            textValue = getString(topic.bodyRes),
+            excludedTopicKey = topic.key,
+            currentPathTopicKeys = currentPathTopicKeys
+        )
+        bodyText.setTextColor(ContextCompat.getColor(this, R.color.first_mode_theory_text_primary))
+        applyHighlight(bodyText)
     }
+
     private companion object {
         /** Enough to find the word at a glance, light enough to keep the text readable. */
         const val HIGHLIGHT_ALPHA = 64

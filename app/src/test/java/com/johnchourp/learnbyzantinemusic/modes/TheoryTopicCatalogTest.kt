@@ -62,6 +62,21 @@ class TheoryTopicCatalogTest {
         assertTrue(text("values", "theory_topic_pentachord_trochos_body").contains("${pentachord.take(3).joinToString(", ")} και ${pentachord[3]} μόρια"))
     }
 
+    @Test
+    fun theEnglishPagesHaveTheGreekPhthongiAndNumbersInTheSameOrder() {
+        val greek = Regex("(?<!\\p{L})(?:Νη|Πα|Βου|Γα|Δι|Κε|Ζω)(?!\\p{L})|\\d+|\\n")
+        val english = Regex("\\b(?:Ni|Pa|Vou|Ga|Di|Ke|Zo)\\b|\\d+|\\n")
+        val names = mapOf("Νη" to "Ni", "Πα" to "Pa", "Βου" to "Vou", "Γα" to "Ga", "Δι" to "Di", "Κε" to "Ke", "Ζω" to "Zo")
+        TheoryTopicCatalog.topics.forEach { topic ->
+            val (inGreek, inEnglish) = listOf("values", "values-en").map { text(it, "theory_topic_${topic.key}_body").replace("\\n", "\n") }
+            assertEquals(
+                topic.key,
+                greek.findAll(inGreek).map { names[it.value] ?: it.value }.toList(),
+                english.findAll(inEnglish).map { it.value }.toList(),
+            )
+        }
+    }
+
     private fun text(folder: String, name: String): String {
         val file = listOf(File("src/main/res/$folder/strings.xml"), File("app/src/main/res/$folder/strings.xml")).first { it.exists() }
         return Regex("""<string name="$name">(.*?)</string>""").find(file.readText())?.groupValues?.get(1)

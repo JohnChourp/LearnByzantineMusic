@@ -6,7 +6,7 @@ import com.johnchourp.learnbyzantinemusic.R
 data class TheoryTopic(
     val key: String,
     @StringRes val titleRes: Int,
-    @StringRes val bodyRes: Int = 0
+    @StringRes val bodyRes: Int
 )
 
 /**

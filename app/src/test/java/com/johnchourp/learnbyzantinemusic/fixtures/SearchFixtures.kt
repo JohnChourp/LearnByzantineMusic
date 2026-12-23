@@ -113,7 +113,7 @@ internal object SearchFixtures {
         val subsets = (0 until (1 shl keys.size)).map { mask -> keys.filterIndexed { i, _ -> mask and (1 shl i) != 0 }.toSet() }
         return linkedMapOf(
             "homeEntryKey" to EightModesNavigation.HOME_ENTRY_KEY,
-            "topics" to TheoryTopicCatalog.topics.map { listOf(it.key, it.bodyRes != 0) },
+            "topics" to TheoryTopicCatalog.topics.map { it.key },
             "byKey" to (targets + listOf("")).map { listOf(it, TheoryTopicCatalog.byKey(it).key) },
             "entryKeys" to EightModesNavigation.navigationEntryKeys(),
             "paths" to paths.flatMap { path ->
@@ -141,7 +141,7 @@ internal object SearchFixtures {
 
     /**
      * The real menu rows, from each language's strings, for several sets of stars: [EightModesNavigation.buildEntries]
-     * is what `entries(context)` calls. Each topic's title and body (null for a page with no body) go with them.
+     * is what `entries(context)` calls. Each topic's title and body go with them.
      */
     fun menuEntries(): Map<String, Any> {
         val keys = TheoryTopicCatalog.topics.map { it.key }
@@ -162,7 +162,7 @@ internal object SearchFixtures {
                     "homeTitle" to text(R.string.eight_modes_navigation_home_menu_title),
                     "homeSearchParts" to homeParts.map(text),
                     "topics" to TheoryTopicCatalog.topics.map { topic ->
-                        listOf(topic.key, text(topic.titleRes), if (topic.bodyRes == 0) null else text(topic.bodyRes))
+                        listOf(topic.key, text(topic.titleRes), text(topic.bodyRes))
                     },
                     "entries" to starSets.map { stars ->
                         listOf(

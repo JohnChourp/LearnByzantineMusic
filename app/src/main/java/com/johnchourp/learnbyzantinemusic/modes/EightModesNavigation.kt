@@ -114,7 +114,7 @@ object EightModesNavigation {
                 searchableText = homeSearchParts.joinToString(" ")
             )
         ) + orderedTopics(favorites).map { topic ->
-            val bodyText = if (topic.bodyRes == 0) "" else text(topic.bodyRes)
+            val bodyText = text(topic.bodyRes)
             val title = text(topic.titleRes)
             NavigationEntry(
                 key = topic.key,
