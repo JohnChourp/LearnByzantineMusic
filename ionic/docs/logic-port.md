@@ -43,14 +43,14 @@ TypeScript in `src/app/logic/music/` and `src/app/logic/modes/`; 02's `src/app/a
 | `music/OneToleranceOnEveryScreenTest` | `music/modes-and-profiles.fixtures.spec.ts` | the same constants; the screen scan is Kotlin-only |
 | `music/SingleIntonationSourceTest` | — | scans the Kotlin code for copies of the profile |
 | `music/SingleTuningSourceTest` | — | scans the Kotlin code for a second `2^(m/72)` |
-| `music/ModeLadderTest` | `modes/scales.fixtures.spec.ts` | 100 ladders and 72 shorter ones |
+| `music/ModeLadderTest` | `modes/scales.fixtures.spec.ts` | 125 ladders and the shorter ones |
 | `music/NearestRungFirstTest` | `modes/ladder-pitch-mirror.fixtures.spec.ts` | 162 pitches on 16 ladders |
 | `music/TimeRulesTest` | `music/rhythm.fixtures.spec.ts` | 2,129 melodies, 1,467 with problems |
 | `music/TimeSignIdsTest` | `music/rhythm.fixtures.spec.ts` | the 18 signs, ids and shares |
 | `music/ShownBeats` (helper) | — | reads the beat labels the screens show from `strings.xml`: with i18n (04) |
 | — | `music/rhythm.fixtures.spec.ts` | `beatsToString` for −30 … 60 ticks, `millisAt`, `nearest` |
-| `modes/EightModeScaleDefinitionsTest` | `modes/scales.fixtures.spec.ts` | the four scales, summaries, references |
-| `modes/ModeScaleFrequenciesTest` | `modes/scales.fixtures.spec.ts` | `frequenciesTopToBottom` for all 100 ladders |
+| `modes/EightModeScaleDefinitionsTest` | `modes/scales.fixtures.spec.ts` | the five scales, summaries, references |
+| `modes/ModeScaleFrequenciesTest` | `modes/scales.fixtures.spec.ts` | `frequenciesTopToBottom` for all 125 ladders |
 | `modes/ApichimaSequenceTest` | `modes/apichima.fixtures.spec.ts` | all 10 απηχήματα at 3 shifts, edge cases |
 | `modes/LadderPitchMirrorTest` | `modes/ladder-pitch-mirror.fixtures.spec.ts` | rung, deviation, in-tune verdict |
 | `modes/ToneVoiceTest`, `modes/ToneFadeOutTest` | `audio/tone-voice.spec.ts` | ported in 02 |
@@ -204,7 +204,7 @@ and its fixture is `voice-range.json`, written by `fixtures/VoiceFixtures.kt`.
 
 | Kotlin test | TypeScript coverage | Notes |
 | --- | --- | --- |
-| `voice/VoiceRangeAdvisorTest` | `voice/voice-range.fixtures.spec.ts` | the constants and the average ison base (31.5); the whole advice for 521 ranges (every pair of 11 pitches, from the edges of what can be heard to the middle, and 400 seeded ranges), with all 73 shifts; 80 seeded runs of detections for the held note |
+| `voice/VoiceRangeAdvisorTest` | `voice/voice-range.fixtures.spec.ts` | the constants and the average ison base (27.75); the whole advice for 521 ranges (every pair of 11 pitches, from the edges of what can be heard to the middle, and 400 seeded ranges), with all 73 shifts; 80 seeded runs of detections for the held note |
 | `voice/VoiceRangeStepsTest` | `voice/voice-range.fixtures.spec.ts` | 40 seeded walks of taps and detections (3,499 states, with every step, and steps that hear past the last 80); a state that does not change stays the same object |
 | `voice/GlobalShiftLaddersTest` | `trainer/trainer-pitch.fixtures.spec.ts` for the Trainer | `combinedBaseShift` is ported; the other screens that add the global shift are checked with each screen |
 

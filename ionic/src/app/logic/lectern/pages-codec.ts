@@ -1,3 +1,4 @@
+import { modeLadder } from '../modes/scales';
 import { clampBaseShift } from '../music/base-shift';
 import { modeFromKey } from '../music/mode';
 import { Phthong } from '../music/phthong';
@@ -36,19 +37,39 @@ export function encodePages(assignments: PageAssignments): string {
 
 /** All or nothing: one damaged entry, or a page set twice, refuses the whole map rather than guess at half of it. */
 export function decodePages(stored: string | null): DecodedPages {
+  return readPages(stored, normalizedChoice);
+}
+
+/**
+ * What the «Δεδομένα μάθησης» import takes for [exported]: the map in today's form, or null when no version of the app
+ * would have written it. The two differ when a φθόγγος chosen in an older version is the base today, or is offered in
+ * another octave — Γα or Νη΄ in Βαρύς, whose base was Ζω until v1.19.5 — and that must not refuse the user's whole file
+ * (ClickUp 1amndjnwybn). The native `LecternPagesCodec.imported`.
+ */
+export function importedPages(exported: string): string | null {
+  const asWritten = readPages(exported, (mode, shift, choice) =>
+    choice && modeLadder(mode, shift).stepFor(choice) ? choice : null,
+  );
+  if (!Array.isArray(asWritten) || asWritten.length === 0 || encodePages(asWritten) !== exported) return null;
+  const pages = decodePages(exported);
+  return Array.isArray(pages) ? encodePages(pages) : null;
+}
+
+/** [choiceOf] turns the stored φθόγγος of an entry into its choice. */
+function readPages(stored: string | null, choiceOf: typeof normalizedChoice): DecodedPages {
   if (stored === null) return [];
   const root = parsed(stored);
   if (!isRecord(root) || !isInteger(root['schemaVersion'])) return 'unreadable';
   if (root['schemaVersion'] > PAGES_SCHEMA_VERSION) return 'newer';
   const items = root['assignments'];
   if (root['schemaVersion'] !== 1 || !Array.isArray(items)) return 'unreadable';
-  const assignments = items.map(assignmentOf);
+  const assignments = items.map((item) => assignmentOf(item, choiceOf));
   if (!assignments.every((one) => one !== null)) return 'unreadable';
   if (new Set(assignments.map((one) => one.pageIndex)).size !== assignments.length) return 'unreadable';
   return assignments.sort((a, b) => a.pageIndex - b.pageIndex);
 }
 
-function assignmentOf(item: unknown): PageAssignment | null {
+function assignmentOf(item: unknown, choiceOf: typeof normalizedChoice): PageAssignment | null {
   if (!isRecord(item)) return null;
   const { pageIndex, shiftMoria, ison } = item;
   const mode = typeof item['mode'] === 'string' ? modeFromKey(item['mode']) : null;
@@ -62,7 +83,7 @@ function assignmentOf(item: unknown): PageAssignment | null {
     choice = new Phthong(name, ison['octave']);
   }
   const baseShiftMoria = clampBaseShift(shiftMoria);
-  return { pageIndex, mode, baseShiftMoria, isonChoice: normalizedChoice(mode, baseShiftMoria, choice) };
+  return { pageIndex, mode, baseShiftMoria, isonChoice: choiceOf(mode, baseShiftMoria, choice) };
 }
 
 function parsed(text: string): unknown {

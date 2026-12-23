@@ -3,7 +3,7 @@ import { TONE_TIMBRES } from '../audio/tone-voice';
 import { earTrainerLevelFromKey } from '../logic/eartrainer/ear-trainer';
 import { decodeEarTrainerScores, encodeEarTrainerScores } from '../logic/eartrainer/ear-trainer-scores';
 import { isLearningPathStep } from '../logic/learning/learning-path';
-import { decodePages, encodePages } from '../logic/lectern/pages-codec';
+import { decodePages, encodePages, importedPages } from '../logic/lectern/pages-codec';
 import { clampBaseShift } from '../logic/music/base-shift';
 import { modeFromKey } from '../logic/music/mode';
 import { decodePracticeLog, encodePracticeLog } from '../logic/practice/practice-log-codec';
@@ -43,7 +43,8 @@ import { NATIVE_PREF_KEYS, NATIVE_STORES, type NativePrefKey } from './app-prefs
  *
  * **One rule for both directions: [normalized]**, the value the app itself would use when it reads that key. The
  * export writes normalised values; the import accepts a value only when it is already in that form. So whatever
- * either app exports, it can import back.
+ * either app exports, it can import back. A lectern map from an older version may name an ison φθόγγος that this one
+ * keeps otherwise: it is taken in today's form ([importedPages]).
  *
  * **Import is all or nothing.** [decodeLearningData] checks the whole file before anything can be written; one bad
  * entry rejects it. Only an accepted file is written, and then only the keys it carries.
@@ -170,10 +171,11 @@ function decodeVersion1(root: Record<string, unknown>): LearningDataResult {
       const key = exportedKey(store.name, name);
       if (!key) return { accepted: false, reason: 'NOT_IMPORTABLE', detail: name };
       const value = isObject(entry) ? fromJson(entry, key.type) : null;
-      if (value === null || !sameValue(normalized(key, value), value) || carriesUri(name, value)) {
+      const taken = value === null ? null : imported(key, value);
+      if (value === null || taken === null || carriesUri(name, value)) {
         return { accepted: false, reason: 'BAD_VALUE', detail: name };
       }
-      values.set(name, value);
+      values.set(name, taken);
     }
     if (values.size > 0) changes.set(store.name, values);
   }
@@ -323,6 +325,12 @@ function analysisContext(storedName: string): string {
 function isHymnContext(context: string): boolean {
   const match = HYMN_CONTEXT.exec(context);
   return match !== null && modeFromKey(match[1]) !== null;
+}
+
+/** What the import writes for [value] under [key], or null when it refuses it: see the file's header. */
+function imported(key: NativePrefKey, value: LearningValue): LearningValue | null {
+  if (key.id === 'LecternPageModes') return typeof value === 'string' ? importedPages(value) : null;
+  return sameValue(normalized(key, value), value) ? value : null;
 }
 
 /**
