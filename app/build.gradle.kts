@@ -115,6 +115,13 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+    // Google Play would otherwise install only the texts of the languages the phone uses, but the language is
+    // chosen in the app: on a phone without English, «English» showed Greek (ClickUp 1amndjnxemx).
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
 }
 
 kapt {
@@ -175,6 +182,8 @@ dependencies {
 val fixtureExportDir: String? = providers.gradleProperty("lbm.exportFixtures").orNull
     ?.let { rootProject.file(it).absolutePath }
 tasks.withType<Test>().configureEach {
+    // Some tests read this file. Unless Gradle knows it, a change here alone leaves them «up to date» and unrun.
+    inputs.file("build.gradle.kts").withPropertyName("buildFile").withPathSensitivity(PathSensitivity.RELATIVE)
     if (fixtureExportDir != null) {
         systemProperty("lbm.exportFixtures", fixtureExportDir)
         outputs.upToDateWhen { false }
