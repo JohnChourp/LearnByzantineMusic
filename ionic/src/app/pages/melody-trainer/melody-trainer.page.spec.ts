@@ -8,6 +8,7 @@ import { AudioPocEngine } from '../../audio/audio-poc-engine';
 import type { PitchEvent } from '../../audio/worklet-messages';
 import { provideAppTransloco } from '../../i18n/transloco';
 import { heldIson, isonBase } from '../../logic/modes/ison-drone';
+import { misfitOnPlagalSecond } from '../../logic/modes/misfit-scale.testing';
 import { modeOf } from '../../logic/music/mode';
 import { modeNameKey } from '../../logic/music/mode-resources';
 import { Phthong, type PhthongName } from '../../logic/music/phthong';
@@ -703,7 +704,8 @@ describe('MelodyTrainerPage (native MelodyTrainerActivity, MelodyTrainerScreen):
       expect(page().scale().chroa).toBeNull();
     });
 
-    it('shows Σπάθη disabled on Πλ. Β΄, with the reason, and never takes it there', async () => {
+    it('shows a χρόα that does not fit the ήχος disabled, with the reason, and never takes it there', async () => {
+      onTestFinished(misfitOnPlagalSecond());
       await open();
       act((p) => p.pickScale(modeOf('plagal_second')));
       expect(byId('trainer-chroa-SPATHI').disabled).toBe(true);
@@ -2501,7 +2503,7 @@ describe('MelodyTrainerPage (native MelodyTrainerActivity, MelodyTrainerScreen):
       vi.useFakeTimers({ now: 0 });
       act((p) => p.pickScale(modeOf('second')));
       await start();
-      expect(page().waitCard().rungOffsets).toEqual([14, 0, -8]);
+      expect(page().waitCard().rungOffsets).toEqual([8, 0, -14]);
     });
 
     it('prints the seconds as the native «0.0», half to even', async () => {

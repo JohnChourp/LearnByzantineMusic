@@ -27,7 +27,7 @@ const BASES: Readonly<Record<ModeName, Phthong>> = {
   THIRD: p('GA'),
   FOURTH: p('DI'),
   PLAGAL_FIRST: p('KE'),
-  PLAGAL_SECOND: p('NI'),
+  PLAGAL_SECOND: p('PA'),
   VARYS: p('ZO'),
   PLAGAL_FOURTH: p('NI'),
 };

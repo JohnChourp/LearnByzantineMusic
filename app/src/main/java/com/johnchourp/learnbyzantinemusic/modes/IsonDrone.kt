@@ -55,7 +55,8 @@ object IsonDrone {
      * the page's απήχημα plays it. Until then the drone held the scale's *construction* base (Πα, or
      * Νη for the Νη-based scales), which is where six of the eight modes do not rest: Β΄ moved from Πα
      * to Δι, Γ΄ from Νη to Γα, Δ΄ from Πα to Δι, Πλ.Α΄ from Πα to Κε, Βαρύς from Νη to Ζω and Πλ.Δ΄
-     * from Πα to Νη. `IsonChoicesTest` pins every entry to the last step of the Greek απήχημα.
+     * from Πα to Νη. Πλ.Β΄ followed from Νη to Πα when its scale took its own base (ClickUp
+     * `1amndjnwyam`). `IsonChoicesTest` pins every entry to the last step of the Greek απήχημα.
      */
     fun base(mode: Mode): Phthong = when (mode) {
         Mode.FIRST -> Phthong(PA)
@@ -63,7 +64,7 @@ object IsonDrone {
         Mode.THIRD -> Phthong(GA)
         Mode.FOURTH -> Phthong(DI)
         Mode.PLAGAL_FIRST -> Phthong(KE)
-        Mode.PLAGAL_SECOND -> Phthong(NI)
+        Mode.PLAGAL_SECOND -> Phthong(PA)
         Mode.VARYS -> Phthong(ZO)
         Mode.PLAGAL_FOURTH -> Phthong(NI)
     }
@@ -74,8 +75,8 @@ object IsonDrone {
      *
      * **The octaves are data, not a rule** (owner decision, 2026-09-25), counted like [base]'s:
      * octave 0 is the middle octave the απήχημα uses. A "nearest rung to the base" rule put the
-     * plagal modes' dominants in the wrong place — Πλ.Β΄'s «(Ζω΄)» came out as the Ζω 4 μόρια under
-     * its Νη, Πλ.Α΄'s Πα as the Πα΄ above its Κε. The placement follows where each mode's melody
+     * plagal modes' dominants in the wrong place — Πλ.Β΄'s «(Ζω΄)» came out as the Ζω under its
+     * base, Πλ.Α΄'s Πα as the Πα΄ above its Κε. The placement follows where each mode's melody
      * lives. In Β΄, Γ΄ and Δ΄ the base sits inside the melodic range, so their dominants lie on both
      * sides of it; Α΄'s lie above its Πα. In Πλ.Β΄ and Πλ.Δ΄ the range rises from the low base, so
      * all of their dominants lie above it. Πλ.Α΄ holds its drone on Κε while its sticheraric range

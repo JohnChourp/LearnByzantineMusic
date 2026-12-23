@@ -19,7 +19,7 @@ class EarTrainerPhraseTest {
         // μόρια from the base of the ison, two φθόγγοι below to three above (audit 2026-10-29).
         val expected = mapOf(
             Mode.FIRST to listOf(-20, -12, 0, 10, 18, 30),
-            Mode.SECOND to listOf(-22, -8, 0, 12, 20, 34),
+            Mode.SECOND to listOf(-20, -12, 0, 8, 22, 30),
             Mode.THIRD to listOf(-18, -6, 0, 12, 24, 30),
             Mode.FOURTH to listOf(-20, -12, 0, 12, 22, 30),
             Mode.PLAGAL_FIRST to listOf(-24, -12, 0, 10, 18, 30),

@@ -50,7 +50,13 @@ data class ModeScaleInterval(
 data class ModeScaleDefinition(
     val genus: ModeScaleGenus,
     val base: ModeScaleBase,
-    val intervals: List<Int>
+    val intervals: List<Int>,
+    /**
+     * Where the scale's own Νη sounds, in μόρια above the tuning's Νη. 0 for every scale but the hard
+     * chromatic: that one is anchored on its base Πα, which keeps the diatonic Πα's pitch, and its Νη
+     * is only 4 μόρια below it instead of 12.
+     */
+    val niOffset: Int = 0
 ) {
     /** μόρια between successive φθόγγοι, typed. [intervals] is the same list at the boundary. */
     val stepMoria: List<Moria> get() = intervals.map(::Moria)
@@ -119,7 +125,8 @@ data class ModeScaleDefinition(
         intervalPairs().joinToString(separator = ", ") { "${it.from}-${it.to} ${it.moria}" }
 
     /**
-     * How far [reference] sits above the bottom of the ladder, in μόρια.
+     * How far above the bottom of the ladder the pitch it is measured from sits, in μόρια: [reference],
+     * less the scale's [niOffset]. Every pitch goes through here, so no path can forget the offset.
      *
      * Typed throughout: the φθόγγος is matched **by value, octave included**, so it cannot be
      * confused with the same name an octave away — which a label comparison would do the moment
@@ -135,7 +142,7 @@ data class ModeScaleDefinition(
         require(referenceIndex >= 0) {
             "reference phthong ${reference.label} is not present in ${ladder.joinToString { it.label }}"
         }
-        return cumulativeMoria(octaves)[referenceIndex]
+        return cumulativeMoria(octaves)[referenceIndex] - Moria(niOffset)
     }
 
     /**
@@ -166,16 +173,19 @@ object EightModeScaleDefinitions {
         intervals = listOf(10, 8, 12, 12, 10, 8, 12)
     )
 
+    /** Β΄: Νη–Πα 4, Πα–Βου 7, Βου–Γα 4, Γα–Δι 6, … τμήματα of the 1881 Committee (§ 65, p. 52), doubled. */
     val SOFT_CHROMATIC = ModeScaleDefinition(
         genus = ModeScaleGenus.SOFT_CHROMATIC,
-        base = ModeScaleBase.PA,
+        base = ModeScaleBase.NI,
         intervals = listOf(8, 14, 8, 12, 8, 14, 8)
     )
 
+    /** Πλ. Β΄: Πα–Βου 3, Βου–Γα 10, Γα–Δι 2, Δι–Κε 6, … τμήματα of the 1881 Committee (§ 96, p. 57), doubled. */
     val HARD_CHROMATIC = ModeScaleDefinition(
         genus = ModeScaleGenus.HARD_CHROMATIC,
-        base = ModeScaleBase.NI,
-        intervals = listOf(6, 20, 4, 12, 6, 20, 4)
+        base = ModeScaleBase.PA,
+        intervals = listOf(6, 20, 4, 12, 6, 20, 4),
+        niOffset = 8
     )
 
     val ENHARMONIC = ModeScaleDefinition(

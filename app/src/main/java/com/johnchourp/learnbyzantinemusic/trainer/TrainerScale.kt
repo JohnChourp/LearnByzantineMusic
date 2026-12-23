@@ -15,7 +15,7 @@ import com.johnchourp.learnbyzantinemusic.music.Moria
  *
  * Until F2 the Trainer judged every voice against one fixed table — the natural diatonic scale with
  * Νη = 220 Hz (`TrainerPitchTable`) — so a singer at home a little lower than that was «έξω» on
- * every note, and a correct Δι of the soft chromatic was 4 μόρια off. The 8 Ήχοι page had already
+ * every note, and a correct Πα of the soft chromatic was 4 μόρια off. The 8 Ήχοι page had already
  * solved both, with a per-mode ladder and its «Μεταφορά βάσης». This puts the Trainer on the same
  * [ModeLadder]: the one the 8 Ήχοι diagram draws, the ison sounds and «Πού είμαι» reads. There is no
  * third table of pitches.

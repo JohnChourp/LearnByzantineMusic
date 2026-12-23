@@ -20,8 +20,8 @@ class ModeScalePositionsTest {
 
     @Test
     fun chromaticAndEnharmonicPositions() {
-        assertArrayEquals(intArrayOf(0, 8, 16, 30, 38, 50, 58), ModeScalePositions.forDefinition(EightModeScaleDefinitions.SOFT_CHROMATIC))
-        assertArrayEquals(intArrayOf(0, 6, 26, 30, 42, 48, 68), ModeScalePositions.forDefinition(EightModeScaleDefinitions.HARD_CHROMATIC))
+        assertArrayEquals(intArrayOf(0, 8, 22, 30, 42, 50, 64), ModeScalePositions.forDefinition(EightModeScaleDefinitions.SOFT_CHROMATIC))
+        assertArrayEquals(intArrayOf(0, 4, 10, 30, 34, 46, 52), ModeScalePositions.forDefinition(EightModeScaleDefinitions.HARD_CHROMATIC))
         assertArrayEquals(intArrayOf(0, 12, 24, 30, 42, 54, 60), ModeScalePositions.forDefinition(EightModeScaleDefinitions.ENHARMONIC))
     }
 

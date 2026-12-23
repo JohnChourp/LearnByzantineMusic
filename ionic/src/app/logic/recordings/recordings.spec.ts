@@ -1,3 +1,4 @@
+import { misfitOnPlagalSecond } from '../modes/misfit-scale.testing';
 import { MODES } from '../music/mode';
 import { PHTHONG_NAMES, type PhthongName } from '../music/phthong';
 import { ExerciseBook } from '../trainer/exercise-book';
@@ -197,9 +198,9 @@ describe('the φθόγγοι sung', () => {
       expect(plain[2].phthong).toBe('DI');
     });
 
-    it('keeps the centre and what lies above it when the χρόα moves Νη (Ζυγός in Β΄)', () => {
-      const plain = positionsForMode(mode('second'));
-      const zygos = positionsForMode(mode('second'), 'ZYGOS');
+    it('keeps the centre and what lies above it when the χρόα moves Νη (Ζυγός in Πλ. Β΄)', () => {
+      const plain = positionsForMode(mode('plagal_second'));
+      const zygos = positionsForMode(mode('plagal_second'), 'ZYGOS');
       expect(zygos[0]).toBe(0);
       expect(at('DI', zygos) - at('GA', zygos)).toBe(4);
       expect(at('KE', zygos) - at('DI', zygos)).toBe(at('KE', plain) - at('DI', plain));
@@ -217,7 +218,8 @@ describe('the φθόγγοι sung', () => {
       }
     });
 
-    it('leaves the scale as it is for a χρόα that does not fit (Σπάθη in Πλ. Β΄), and for none', () => {
+    it('leaves the scale as it is for a χρόα that does not fit, and for none', () => {
+      onTestFinished(misfitOnPlagalSecond());
       expect(positionsForMode(mode('plagal_second'), 'SPATHI')).toEqual(positionsForMode(mode('plagal_second')));
       expect(positionsForMode(MODES[0], null)).toEqual(diatonic);
     });

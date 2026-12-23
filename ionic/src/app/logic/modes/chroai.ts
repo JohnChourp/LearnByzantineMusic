@@ -11,8 +11,8 @@ import { LADDER_OCTAVES, ModeScaleDefinition, scaleOf } from './scales';
  * - 02.1, the μόρια: Ζυγός on Δι, Νη 18 Πα 4 Βου 16 Γα 4 Δι; Κλιτόν on Δι, Πα 14 Βου 12 Γα 4 Δι; Σπάθη on Κε,
  *   Γα 20 Δι 4 Κε 4 Ζω 14 Νη΄. A change of the numbers later is a change of [CHROAI] alone.
  * - 02.2, a scale that is not the diatonic: a χρόα is where its φθόγγοι sit **around its centre**. The centre stays
- *   where the ήχος puts it and the others take the χρόα's places, whatever the ήχος had there (Ζυγός in Β΄ moves Νη
- *   too; Κλιτόν in Πλ. Β΄ moves Πα, since that scale's Πα–Δι is 36, not 30).
+ *   where the ήχος puts it and the others take the χρόα's places, whatever the ήχος had there (Ζυγός in Πλ. Β΄ moves
+ *   Νη too, since that scale's Νη–Δι is 34, not 42).
  * - 02.3, Σπάθη only on Κε: on Γα it is named in the theory, with no button.
  */
 export type ChroaName = 'ZYGOS' | 'KLITON' | 'SPATHI';
@@ -122,22 +122,21 @@ export function applyChroa(scale: ModeScaleDefinition, chroa: ChroaDefinition | 
     .map((phthong) => ({ phthong, moria: after.get(phthong)! - before.get(phthong)! }))
     .filter((move) => move.moria !== 0);
   return {
-    scale: new ModeScaleDefinition(scale.genus, scale.base, intervals),
+    scale: new ModeScaleDefinition(scale.genus, scale.base, intervals, scale.niOffset),
     niMoria: after.get('NI')! - before.get('NI')!,
     moves,
   };
 }
 
 /**
- * Whether [chroa] fits [scale]: its places cross no φθόγγος the scale keeps. Only Σπάθη on the hard chromatic of
- * Πλ. Β΄ does not: there Βου–Γα is 4 μόρια, and Σπάθη's Γα, 24 below Κε, would fall under Βου. The page offers it
- * there disabled, with the reason.
+ * Whether [chroa] fits [scale]: its places cross no φθόγγος the scale keeps. Every χρόα fits every ήχος since
+ * Πλ. Β΄ took its own base (ClickUp 1amndjnwyam); the pages still offer one that does not fit disabled, with the reason.
  */
 export function chroaFits(scale: ModeScaleDefinition, chroa: ChroaDefinition): boolean {
   return applyChroa(scale, chroa) !== null;
 }
 
-/** [chroa] when it fits [mode]'s scale, else none: a stored Σπάθη cannot reach Πλ. Β΄. */
+/** [chroa] when it fits [mode]'s scale, else none. */
 export function fittingChroa(mode: Mode, chroa: ChroaName | null): ChroaName | null {
   const definition = chroaByName(chroa);
   return definition && chroaFits(scaleOf(mode), definition) ? definition.name : null;

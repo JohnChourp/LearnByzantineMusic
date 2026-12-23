@@ -21,6 +21,11 @@ export class ModeScaleDefinition {
     readonly genus: Genus,
     readonly base: ScaleBase,
     readonly intervals: readonly number[],
+    /**
+     * Where the scale's own Νη sounds, in μόρια above the tuning's Νη. 0 for every scale but the hard chromatic: that
+     * one is anchored on its base Πα, which keeps the diatonic Πα's pitch, and its Νη is only 4 μόρια below it.
+     */
+    readonly niOffset = 0,
   ) {}
 
   get basePhthong(): string {
@@ -66,6 +71,10 @@ export class ModeScaleDefinition {
       .join(', ');
   }
 
+  /**
+   * How far above the bottom of the ladder the pitch it is measured from sits, in μόρια: [reference], less the scale's
+   * [niOffset].
+   */
   referenceMoria(reference: Phthong, octaves: number, lowestOctave = LOW_OCTAVE): number {
     const ladder = this.ascendingPhthongi(octaves, lowestOctave);
     const referenceIndex = ladder.findIndex((phthong) => phthong.equals(reference));
@@ -79,7 +88,7 @@ export class ModeScaleDefinition {
     for (let i = 0; i < referenceIndex; i++) {
       cumulative += repeated[i];
     }
-    return cumulative;
+    return cumulative - this.niOffset;
   }
 
   referenceMoriaFromBottom(referencePhthong: string, octaves: number): number {
@@ -92,8 +101,10 @@ export class ModeScaleDefinition {
 }
 
 export const DIATONIC = new ModeScaleDefinition('DIATONIC', 'PA', [10, 8, 12, 12, 10, 8, 12]);
-export const SOFT_CHROMATIC = new ModeScaleDefinition('SOFT_CHROMATIC', 'PA', [8, 14, 8, 12, 8, 14, 8]);
-export const HARD_CHROMATIC = new ModeScaleDefinition('HARD_CHROMATIC', 'NI', [6, 20, 4, 12, 6, 20, 4]);
+/** Β΄: Νη–Πα 4, Πα–Βου 7, Βου–Γα 4, Γα–Δι 6, … τμήματα of the 1881 Committee (§ 65, p. 52), doubled. */
+export const SOFT_CHROMATIC = new ModeScaleDefinition('SOFT_CHROMATIC', 'NI', [8, 14, 8, 12, 8, 14, 8]);
+/** Πλ. Β΄: Πα–Βου 3, Βου–Γα 10, Γα–Δι 2, Δι–Κε 6, … τμήματα of the 1881 Committee (§ 96, p. 57), doubled. */
+export const HARD_CHROMATIC = new ModeScaleDefinition('HARD_CHROMATIC', 'PA', [6, 20, 4, 12, 6, 20, 4], 8);
 export const ENHARMONIC = new ModeScaleDefinition('ENHARMONIC', 'NI', [12, 12, 6, 12, 12, 6, 12]);
 
 /** The one mode → scale table. */

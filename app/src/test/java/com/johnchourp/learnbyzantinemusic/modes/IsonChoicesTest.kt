@@ -174,7 +174,7 @@ class IsonChoicesTest {
     @Test
     fun theWrittenOctaveMarksAreRespected() {
         // ΄ lies above the base and `,` below it. Only ΄ is written today: Πλ.Α΄'s Νη΄ and Πλ.Β΄'s
-        // «(Ζω΄)» — the Ζω just under Νη΄, never the one 4 μόρια under the base.
+        // «(Ζω΄)» — the Ζω just under Νη΄, never the one under the base.
         var marked = 0
         Mode.entries.forEach { mode ->
             dominantsAsWritten(mode).filter { it.mark != null }.forEach { written ->

@@ -1,4 +1,5 @@
 import { heldIson } from '../modes/ison-drone';
+import { misfitOnPlagalSecond } from '../modes/misfit-scale.testing';
 import { modeOf } from '../music/mode';
 import { PHTHONG_NAMES, type PhthongName } from '../music/phthong';
 
@@ -37,8 +38,8 @@ describe('a χρόα on the Trainer scale', () => {
     expect(plain.match(sung)?.phthong).toBe('DI');
   });
 
-  it('keeps the centre at its pitch in every octave when the χρόα moves Νη (Ζυγός on Β΄)', () => {
-    const plain = new TrainerScale(modeOf('second'), 4, -2);
+  it('keeps the centre at its pitch in every octave when the χρόα moves Νη (Ζυγός on Πλ. Β΄)', () => {
+    const plain = new TrainerScale(modeOf('plagal_second'), 4, -2);
     const zygos = plain.withChroa('ZYGOS');
     for (const octave of [-1, 0, 1]) {
       expect(hz(zygos, 'DI', octave)).toBeCloseTo(hz(plain, 'DI', octave), 9);
@@ -46,7 +47,8 @@ describe('a χρόα on the Trainer scale', () => {
     expect(hz(zygos, 'NI')).not.toBeCloseTo(hz(plain, 'NI'), 3);
   });
 
-  it('leaves Πλ. Β΄ as it is with Σπάθη, which does not fit it', () => {
+  it('leaves the ήχος as it is with a χρόα that does not fit it', () => {
+    onTestFinished(misfitOnPlagalSecond());
     const plain = new TrainerScale(modeOf('plagal_second'));
     const spathi = plain.withChroa('SPATHI');
     expect(spathi.ladder.steps.map((step) => step.frequencyHz)).toEqual(plain.ladder.steps.map((s) => s.frequencyHz));

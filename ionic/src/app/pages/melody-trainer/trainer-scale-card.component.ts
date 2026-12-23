@@ -58,7 +58,7 @@ export class TrainerScaleCardComponent {
     SCALE_OPTIONS.find((option) => (option.mode?.key ?? null) === (this.scale().mode?.key ?? null))!,
   );
 
-  /** The three χρόες, each with whether it fits the ήχος: Σπάθη does not fit Πλ. Β΄, and is shown disabled. */
+  /** The three χρόες, each with whether it fits the ήχος: one that does not is shown disabled. */
   readonly chroaOptions = computed(() => {
     const mode = this.scale().mode;
     return mode === null ? [] : CHROAI.map((chroa) => ({ chroa, fits: chroaFits(scaleOf(mode), chroa) }));

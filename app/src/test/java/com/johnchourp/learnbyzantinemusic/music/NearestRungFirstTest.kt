@@ -116,20 +116,20 @@ class NearestRungFirstTest {
         }
         assertEquals(emptyList<Int>(), blind[Genus.DIATONIC])
         assertEquals(emptyList<Int>(), blind[Genus.SOFT_CHROMATIC])
-        assertEquals("Νη–Πα 6, Βου–Γα 4, Δι–Κε 6, Ζω–Νη΄ 4", listOf(6, 4, 6, 4), blind[Genus.HARD_CHROMATIC])
+        assertEquals("Πα–Βου 6, Γα–Δι 4, Κε–Ζω 6, Νη–Πα 4", listOf(6, 4, 6, 4), blind[Genus.HARD_CHROMATIC])
         assertEquals("Βου–Γα 6, Κε–Ζω 6", listOf(6, 6), blind[Genus.ENHARMONIC])
     }
 
     @Test
-    fun onTheHardChromaticVouGaStepWhereAmICannotSayOut() {
-        // The limit, observed on the real matcher: Βου–Γα of πλ. Β΄ is 4 μόρια, so every pitch between
+    fun onTheHardChromaticGaDiStepWhereAmICannotSayOut() {
+        // The limit, observed on the real matcher: Γα–Δι of πλ. Β΄ is 4 μόρια, so every pitch between
         // the two is within 2 of one of them.
         val ladder = EightModeScaleDefinitions.HARD_CHROMATIC.ladder(octaves = 3)
-        val vou = ladder.stepFor(Phthong(PhthongName.VOU))!!.moriaFromNi.value
         val ga = ladder.stepFor(Phthong(PhthongName.GA))!!.moriaFromNi.value
-        assertEquals(4, ga - vou)
+        val di = ladder.stepFor(Phthong(PhthongName.DI))!!.moriaFromNi.value
+        assertEquals(4, di - ga)
         val readings = (0 until 80).map { index ->
-            LadderPitchMirror.read(ladder, ByzantineTuning.frequencyHz(vou + 0.025 + index * 0.05))!!
+            LadderPitchMirror.read(ladder, ByzantineTuning.frequencyHz(ga + 0.025 + index * 0.05))!!
         }
         assertTrue(readings.all { it.isInTune() })
     }

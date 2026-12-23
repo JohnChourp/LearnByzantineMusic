@@ -29,7 +29,7 @@ export const TRAINER_OCTAVES = 4;
  * shift combined. A null mode is «Διατονικός», the old fixed table, which has no shift of its own.
  *
  * A ήχος may carry a χρόα for the whole melody (ClickUp 1amndjnu39n): the ladder is then the mode's with the χρόα on
- * it, as the 8 Ήχοι page builds it. A χρόα that does not fit the mode (Σπάθη in Πλ. Β΄) leaves the scale as it is.
+ * it, as the 8 Ήχοι page builds it. A χρόα that does not fit the mode leaves the scale as it is.
  */
 export class TrainerScale {
   private builtLadder: ModeLadder | null = null;
