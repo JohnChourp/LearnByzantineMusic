@@ -24,12 +24,17 @@ export function chroaKey(modeKey: string): string {
   return `eight_modes_chroa_${modeKey}`;
 }
 
+/** `eight_modes_second_scale_<modeKey>`: the page shows the mode on its second scale (ClickUp 1amndjnwyb3, 8, 55, 56). */
+export function secondScaleKey(modeKey: string): string {
+  return `eight_modes_second_scale_${modeKey}`;
+}
+
 const TIMBRES: readonly ToneTimbreName[] = ['CLEAN', 'SOFT', 'CRYSTAL'];
 
 /**
  * What the «8 Ήχοι» page keeps, ported from the native `EightModesActivity` (ClickUp 1amndjntq9b): the mode last
- * picked here, the timbre, each mode's own «Μεταφορά βάσης» and χρόα, and the voice's global shift it adds to them all. Shifts
- * are clamped on read as well as on write, so a value an older build stored cannot push the slider out of range.
+ * picked here, the timbre, each mode's own «Μεταφορά βάσης», χρόα and scale, and the voice's global shift it adds to them
+ * all. Shifts are clamped on read as well as on write, so a value an older build stored cannot push the slider out of range.
  */
 @Injectable({ providedIn: 'root' })
 export class EightModesPrefs {
@@ -82,6 +87,15 @@ export class EightModesPrefs {
   /** None is stored as an empty value, which reads as none. */
   async saveChroa(modeKey: string, chroa: ChroaName | null): Promise<void> {
     await this.store.set({ key: chroaKey(modeKey), value: chroa ?? '' });
+  }
+
+  /** The mode is shown on its second scale; its own until that is chosen. */
+  async onSecondScale(modeKey: string): Promise<boolean> {
+    return this.flag(secondScaleKey(modeKey));
+  }
+
+  async saveSecondScale(modeKey: string, second: boolean): Promise<void> {
+    await this.store.set({ key: secondScaleKey(modeKey), value: String(second) });
   }
 
   /** Whether the page has offered «Βρες τη φωνή σου» by itself; set however the offer ended. */

@@ -51,6 +51,7 @@ import { isonChoices } from '../../logic/modes/ison-drone';
 import { readLadderPitch, readingInTune, readingLabel } from '../../logic/modes/ladder-pitch-mirror';
 import { SCALE_VIEW_OPTIONS, type ScaleView } from '../../logic/modes/mode-keyboard';
 import { LADDER_OCTAVES, modeLadder } from '../../logic/modes/scales';
+import { type ModeOnScale, modeOfScaleKey, modeScale, secondScaleOf } from '../../logic/modes/second-scales';
 import {
   BASE_SHIFT_DEFAULT_MORIA,
   BASE_SHIFT_MAX_MORIA,
@@ -75,6 +76,7 @@ import type { IsonState } from './ison-selector.component';
 import { ModeKeyboardComponent } from './mode-keyboard.component';
 import { PhthoresComponent } from './phthores.component';
 import { RangeValueTextDirective } from './range-value-text.directive';
+import { ScaleChoiceComponent } from './scale-choice.component';
 import { type LadderChroaMarks, ScaleLadderComponent } from './scale-ladder.component';
 import { TourPanelComponent } from './tour-panel.component';
 
@@ -139,6 +141,7 @@ const TOUR_PANEL_MARGIN_PX = 12;
     IsonCardComponent,
     RangeValueTextDirective,
     ModeKeyboardComponent,
+    ScaleChoiceComponent,
     ScaleLadderComponent,
     TourPanelComponent,
     VoiceRangeDialogComponent,
@@ -259,26 +262,39 @@ export class EightModesPage implements OnDestroy {
   /** The theory sheet of the «Χρόα» card is open. */
   readonly chroaSheetOpen = signal(false);
 
+  /** The modes shown on their second scale (ClickUp 1amndjnwyb3, 8, 55, 56), kept per mode as the χρόα is. */
+  private readonly secondScales = signal<Record<string, boolean>>({});
+
   readonly row = computed(() => EIGHT_MODES[this.selected() ?? 0]);
-  /** The mode's own scale, without its χρόα. */
-  readonly plainScale = computed(() => eightModeScale(this.row()));
+  /** The mode's second scale, or null for a mode of one: only then is «Κλίμακα» offered. */
+  readonly secondScale = computed(() => secondScaleOf(this.row().mode));
+  /** The page is on the mode's second scale. */
+  readonly onSecondScale = computed(
+    () => this.secondScale() !== null && (this.secondScales()[this.row().mode.key] ?? false),
+  );
+  /** The γένος under the mode's name in the picker, of the scale chosen. */
+  readonly pickerGenus = computed(
+    () => (this.onSecondScale() ? this.secondScale()?.selectorGenus : undefined) ?? this.row().selectorGenus,
+  );
+  /** The scale chosen for the mode, its own or its second, without its χρόα. */
+  readonly plainScale = computed(() => modeScale(this.row().mode, this.onSecondScale()));
   /** The χρόα shown, if it fits the mode's scale; a stored one that does not reads as none. */
   readonly chroa = computed(() => {
     const chroa = chroaByName(this.chroas()[this.row().mode.key]);
     return chroa && chroaFits(this.plainScale(), chroa) ? chroa : null;
   });
   private readonly chroaScale = computed(() => applyChroa(this.plainScale(), this.chroa())!);
-  /** The scale every view, tone, ison and mirror of the page uses: the mode's, with its χρόα. */
+  /** The scale every view, tone, ison and mirror of the page uses: the one chosen, with its χρόα. */
   readonly scale = computed(() => this.chroaScale().scale);
   readonly accent = computed(() => genusAccent(this.scale().genus));
   readonly ownShift = computed(() => this.shifts()[this.row().mode.key] ?? BASE_SHIFT_DEFAULT_MORIA);
   private readonly combinedShift = computed(() => combinedBaseShift(this.ownShift(), this.globalShift()));
   readonly ladder = computed(() => chroaLadder(this.chroaScale(), this.combinedShift()));
-  /** The mode's own ladder, without its χρόα. */
+  /** The ladder of the scale chosen, without its χρόα. */
   private readonly plainLadder = computed(() => modeLadder(this.plainScale(), this.combinedShift()));
   readonly intervals = computed(() => this.scale().repeatedIntervals(LADDER_OCTAVES).reverse());
   /** The rungs marked as the base: the φθόγγος of the ison. */
-  readonly tonics = computed(() => baseIndices(this.row().mode, this.ladder()));
+  readonly tonics = computed(() => baseIndices(this.row().mode, this.ladder(), this.onSecondScale()));
   /** The rungs the keyboard's octaves run between: the φθόγγος the scale is built from. */
   readonly octaveEnds = computed(() => rungsOf(this.ladder(), this.scale().base));
   readonly nowPlaying = computed(() => this.ladder().labels[this.activeIndex()] ?? null);
@@ -321,7 +337,7 @@ export class EightModesPage implements OnDestroy {
   /** What the ison can hold on this ladder, and the rung it holds; null when the base is not on it. */
   readonly isonState = computed((): IsonState | null => {
     const ladder = this.ladder();
-    const choices = isonChoices(this.row().mode, this.plainLadder());
+    const choices = isonChoices(this.row().mode, this.plainLadder(), this.onSecondScale());
     if (!choices) return null;
     const held = ladder.stepFor(this.isonChoice() ?? choices.base);
     return held ? { choices, held, onBase: held.phthong.equals(choices.base) } : null;
@@ -345,6 +361,7 @@ export class EightModesPage implements OnDestroy {
       baseShiftMoria: combinedBaseShift(this.ownShift(), this.globalShift()),
       choice: this.isonChoice(),
       chroa: this.chroa()?.name ?? null,
+      second: this.onSecondScale(),
     };
     return backgroundIsonCall(ison, this.timbre(), (key) => this.transloco.translate<string>(key));
   });
@@ -379,10 +396,12 @@ export class EightModesPage implements OnDestroy {
   });
 
   /**
-   * On the mode's own ladder, whatever its χρόα: the απήχημα intones the ήχος. Null when a φθόγγος of it is not on the
-   * ladder: better silent than a wrong pitch.
+   * On the mode's own ladder, whatever its χρόα and its scale: the απήχημα intones the ήχος. Null when a φθόγγος of it
+   * is not on the ladder: better silent than a wrong pitch.
    */
-  readonly apichimaTones = computed(() => apichimaFrequencies(this.apichimaSteps(), this.plainLadder()));
+  readonly apichimaTones = computed(() =>
+    apichimaFrequencies(this.apichimaSteps(), modeLadder(this.row().mode, this.combinedShift())),
+  );
 
   private pulseTimer?: ReturnType<typeof setTimeout>;
   private chroaDemoTimer?: ReturnType<typeof setTimeout>;
@@ -628,10 +647,37 @@ export class EightModesPage implements OnDestroy {
     void this.prefs.saveBaseShift(key, moria);
   }
 
-  /** «Επαναφορά»: the mode's own shift back to 0, and no χρόα (decision 02.4). */
+  /** «Επαναφορά»: the mode's own shift back to 0, no χρόα (decision 02.4), and its own scale. */
   resetShift(): void {
     this.moveShift(BASE_SHIFT_DEFAULT_MORIA);
     this.chooseChroa(null);
+    this.chooseScale(false);
+  }
+
+  /** «Κλίμακα»: the mode's own scale or its [second]; the ladder, tones, ison and mirror follow. Kept for this mode. */
+  chooseScale(second: boolean): void {
+    if (!this.secondScale()) return;
+    const key = this.row().mode.key;
+    // Kept even when it is the one shown: an opening may have put the page on it without saving it.
+    void this.prefs.saveSecondScale(key, second);
+    if (this.onSecondScale() === second) return;
+    // The held tone was the old ladder's, and the ison may have another base there.
+    this.silence();
+    this.stopApichima();
+    this.isonChoice.set(null);
+    this.secondScales.update((scales) => ({ ...scales, [key]: second }));
+  }
+
+  /**
+   * The scale [on] says, if it does, for this opening only: the ison that sounds, or sounds again, is on it. The φθόγγος
+   * chosen on the other scale may not be offered on this one: a caller that knows the one held sets it after.
+   */
+  private showScale({ mode, second }: ModeOnScale): void {
+    if (second === undefined || (this.secondScales()[mode.key] ?? false) === second) return;
+    this.silence();
+    this.stopApichima();
+    this.isonChoice.set(null);
+    this.secondScales.update((scales) => ({ ...scales, [mode.key]: second }));
   }
 
   /** A χρόα, or none, for the mode shown: its ladder, tones, ison and mirror follow; kept for this mode only. */
@@ -797,9 +843,11 @@ export class EightModesPage implements OnDestroy {
     this.holdChoiceOf(playing);
   }
 
-  /** The page shows the φθόγγος [playing] holds, on its own mode only. */
+  /** The page shows the φθόγγος [playing] holds, on the scale it holds it, on its own mode only. */
   private holdChoiceOf(playing: BackgroundIsonRequest): void {
-    if (playing.modeKey !== this.row().mode.key) return;
+    const on = modeOfScaleKey(playing.modeKey);
+    if (on?.mode !== this.row().mode) return;
+    this.showScale(on);
     const base = this.isonState()?.choices.base;
     const choice = base ? choiceAt(this.isonByPitch(), base, playing.index) : undefined;
     if (choice === undefined) return;
@@ -808,16 +856,20 @@ export class EightModesPage implements OnDestroy {
   }
 
   /**
-   * The notification's or the shortcut's way in: the page on [modeKey], and with [isonIndex], that φθόγγος sounding
-   * again, or the base for [ISON_AT_BASE].
+   * The notification's or the shortcut's way in: the page on [modeKey], and on the scale it says if it does, and with
+   * [isonIndex], that φθόγγος sounding again, or the base for [ISON_AT_BASE].
    */
   private applyOpening(modeKey: string | undefined, isonIndex: string | undefined): void {
-    const index = eightModesIndexOf(modeKey);
+    const on = modeOfScaleKey(modeKey);
+    const index = eightModesIndexOf(on?.mode.key);
     if (index !== null && index !== this.selected()) {
       this.stopApichima();
       this.silence();
       this.selected.set(index);
+      // As a mode picked here: the φθόγγος chosen on the last one may not be offered on this.
+      this.isonChoice.set(null);
     }
+    if (on) this.showScale(on);
     if (isonIndex === undefined) return;
     const base = this.isonState()?.choices.base;
     const choice =
@@ -858,17 +910,19 @@ export class EightModesPage implements OnDestroy {
     let tour = false;
     let over: BackgroundIsonRequest | null = null;
     try {
-      const [key, timbre, globalShift, shifts, chroas, offered, tourShown, inBackground, sounding] = await Promise.all([
-        this.prefs.savedModeKey(),
-        this.prefs.savedTimbre(),
-        this.prefs.globalShift(),
-        Promise.all(EIGHT_MODES.map((row) => this.prefs.savedBaseShift(row.mode.key))),
-        Promise.all(EIGHT_MODES.map((row) => this.prefs.savedChroa(row.mode.key))),
-        this.prefs.voiceTestOffered(),
-        this.prefs.tourShown(),
-        this.prefs.isonInBackground(),
-        this.background.current(),
-      ]);
+      const [key, timbre, globalShift, shifts, chroas, seconds, offered, tourShown, inBackground, sounding] =
+        await Promise.all([
+          this.prefs.savedModeKey(),
+          this.prefs.savedTimbre(),
+          this.prefs.globalShift(),
+          Promise.all(EIGHT_MODES.map((row) => this.prefs.savedBaseShift(row.mode.key))),
+          Promise.all(EIGHT_MODES.map((row) => this.prefs.savedChroa(row.mode.key))),
+          Promise.all(EIGHT_MODES.map((row) => this.prefs.onSecondScale(row.mode.key))),
+          this.prefs.voiceTestOffered(),
+          this.prefs.tourShown(),
+          this.prefs.isonInBackground(),
+          this.background.current(),
+        ]);
       savedKey = key;
       this.inBackground.set(inBackground);
       over = inBackground && this.backgroundAvailable ? sounding : null;
@@ -884,14 +938,20 @@ export class EightModesPage implements OnDestroy {
       this.globalShift.set(globalShift);
       this.shifts.set(Object.fromEntries(EIGHT_MODES.map((row, i) => [row.mode.key, shifts[i]])));
       this.chroas.set(Object.fromEntries(EIGHT_MODES.map((row, i) => [row.mode.key, chroas[i]])));
+      this.secondScales.set(Object.fromEntries(EIGHT_MODES.map((row, i) => [row.mode.key, seconds[i]])));
     } catch (error) {
       // Unreadable preferences: the page still opens, on its defaults.
       console.error('The 8 Ήχοι preferences could not be read.', error);
     }
     // The mode this opening asked for; else the one the background ison plays; else the last one picked here.
+    const asked = modeOfScaleKey(this.mode());
     this.selected.set(
-      eightModesIndexOf(this.mode()) ?? eightModesIndexOf(over?.modeKey) ?? eightModesIndexOf(savedKey) ?? 0,
+      eightModesIndexOf(asked?.mode.key) ??
+        eightModesIndexOf(modeOfScaleKey(over?.modeKey)?.mode.key) ??
+        eightModesIndexOf(savedKey) ??
+        0,
     );
+    if (asked) this.showScale(asked);
     // Over a background ison the page shows it sounding; on another mode asked for, the ison moves there.
     this.backgroundSeen = this.background.playing();
     this.backgroundHolds = backgroundKey(over);

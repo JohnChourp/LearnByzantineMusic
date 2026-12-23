@@ -45,7 +45,9 @@
       >
         <span class="picker__text">
           <span class="lbm-title-medium picker__name">{{ current.selectorName | transloco }}</span>
-          <span class="lbm-body-small lesson-text">{{ current.selectorGenus | transloco }}</span>
+          <span class="lbm-body-small lesson-text" data-testid="modes-picker-genus"
+            >{{ pickerGenus() | transloco }}</span
+          >
         </span>
         <ion-icon name="md-arrow-drop-down" aria-hidden="true"></ion-icon>
       </button>
@@ -78,6 +80,9 @@
           </div>
         </ng-template>
       </ion-popover>
+      @if (secondScale(); as second) {
+      <app-scale-choice [scale]="second" [second]="onSecondScale()" (chosen)="chooseScale($event)" />
+      }
     </section>
 
     <section

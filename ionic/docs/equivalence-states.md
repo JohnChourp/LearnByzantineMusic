@@ -129,28 +129,28 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/modes/Eigh
 
 | ID | State | How to reach it | Native evidence | Ionic | Device |
 |---|---|---|---|---|---|
-| A-MODES-01 | First visit: voice-test offer dialog (then the dialog states B-VOICE-01, 02, 04..12) | Clear data, open 8 Modes tile | `modes/ui/EightModesScreen.kt:438` | yes `eight-modes.page.html:310` | any |
-| A-MODES-02 | Tour step 1 of 4 (Mode), panel at bottom, card outlined | Dismiss the offer ("Not now") | `modes/ui/EightModesScreen.kt:423`, `:292` | yes `eight-modes.page.html:298` | any |
+| A-MODES-01 | First visit: voice-test offer dialog (then the dialog states B-VOICE-01, 02, 04..12) | Clear data, open 8 Modes tile | `modes/ui/EightModesScreen.kt:438` | yes `eight-modes.page.html:315` | any |
+| A-MODES-02 | Tour step 1 of 4 (Mode), panel at bottom, card outlined | Dismiss the offer ("Not now") | `modes/ui/EightModesScreen.kt:423`, `:292` | yes `eight-modes.page.html:303` | any |
 | A-MODES-03 | Tour last step (Mirror): button "Finish" | Tap Next 3 times | `modes/ui/EightModesScreen.kt:508` | yes `tour-panel.component.ts:25` | any |
-| A-MODES-04 | Tour skipped/finished, never shown again | Tap Skip, reopen page | `modes/EightModesActivity.kt:277` | yes `eight-modes.page.ts:738` | any |
-| A-MODES-05 | Opened busy (ison shortcut / over background ison): no offer, no tour | Launcher shortcut "Ison" on a fresh install | `modes/EightModesFirstRun.kt:26` | yes `eight-modes.page.ts:736` | phone |
+| A-MODES-04 | Tour skipped/finished, never shown again | Tap Skip, reopen page | `modes/EightModesActivity.kt:277` | yes `eight-modes.page.ts:784` | any |
+| A-MODES-05 | Opened busy (ison shortcut / over background ison): no offer, no tour | Launcher shortcut "Ison" on a fresh install | `modes/EightModesFirstRun.kt:26` | yes `eight-modes.page.ts:782` | phone |
 | A-MODES-06 | Default: saved mode, ison off, mirror off | Open after first run | `modes/EightModesActivity.kt:179` | yes `eight-modes.page.html:10` | any |
 | A-MODES-07 | Opened one-shot on the tone of the week (not saved) | Home tone card → "Open in 8 Modes" | `modes/EightModesActivity.kt:177` | yes `home.page.ts:124` | any |
-| A-MODES-08 | Mode dropdown menu open (8 options, current bold) | Tap mode picker | `modes/ui/EightModesScreen.kt:606` | yes `eight-modes.page.html:52` | any |
-| A-MODES-09 | Each mode selected (8): legend chip, diagram, details change | Pick each option | `modes/ui/EightModesScreen.kt:326` | yes `eight-modes.page.html:71` | any |
-| A-MODES-10 | Diagram touched: "Now playing X" readout, tone sounds | Press and hold a rung | `modes/ui/EightModesScreen.kt:707` | yes `eight-modes.page.html:101` | phone |
+| A-MODES-08 | Mode dropdown menu open (8 options, current bold) | Tap mode picker | `modes/ui/EightModesScreen.kt:606` | yes `eight-modes.page.html:54` | any |
+| A-MODES-09 | Each mode selected (8): legend chip, diagram, details change | Pick each option | `modes/ui/EightModesScreen.kt:326` | yes `eight-modes.page.html:73` | any |
+| A-MODES-10 | Diagram touched: "Now playing X" readout, tone sounds | Press and hold a rung | `modes/ui/EightModesScreen.kt:707` | yes `eight-modes.page.html:106` | phone |
 | A-MODES-11 | Ison on: "Ison on X", drone sounds | Toggle ison switch | `modes/ui/EightModesScreen.kt:798` | yes `ison-card.component.html:15` | phone |
 | A-MODES-12 | "Ison on…" dropdown open (dominants / others / back to base) | Tap ison selector | `modes/ui/EightModesScreen.kt:894` | yes `ison-selector.component.html:36` | any |
 | A-MODES-13 | Ison on a non-base note; "back to base" enabled (disabled while on base) | Choose a dominant in A-MODES-12 | `modes/ui/EightModesScreen.kt:914` | yes `ison-selector.component.html:72` | any |
 | A-MODES-14 | "Continue in background" on; Android 13+ notification permission prompt (first time) | Toggle background switch | `modes/EightModesActivity.kt:338` | yes on the phone (2026-12-17): the switch and its hint in the ison card, as native; the web build has none, and no web app ships. The first-time notification prompt was not re-run: the test app already holds the permission | phone |
-| A-MODES-15 | Mirror on, mic permission prompt | Toggle "Where am I" first time | `modes/EightModesActivity.kt:374` | yes `eight-modes.page.ts:282` | phone |
-| A-MODES-16 | Mirror denied message, switch off | Deny the mic prompt | `modes/ui/EightModesScreen.kt:993` | yes `eight-modes.page.ts:282` | phone |
-| A-MODES-17 | Mirror listening, no pitch yet | Grant mic, stay silent | `modes/ui/EightModesScreen.kt:995` | yes `eight-modes.page.ts:285` | phone |
-| A-MODES-18 | Mirror on pitch (green) / sharp / flat by N moria | Sing on, above, below a rung | `modes/ui/EightModesScreen.kt:996` | yes `eight-modes.page.html:154` | phone |
-| A-MODES-19 | Speaker-ison hint under mirror | Ison on + mirror on, no headphones | `modes/ui/EightModesScreen.kt:1019` | yes `eight-modes.page.html:158` | phone |
-| A-MODES-20 | Timbre chip selected (Clean/Soft/Crystal) | Tap each chip | `modes/ui/EightModesScreen.kt:386` | yes `eight-modes.page.html:170` | any |
-| A-MODES-21 | Base shift "default" vs "+N moria" | Drag slider right | `modes/ui/EightModesScreen.kt:1070` | yes `eight-modes.page.html:185` | any |
-| A-MODES-22 | Global voice-shift note under base shift | Apply a voice-test result (B-VOICE-10) | `modes/ui/EightModesScreen.kt:1137` | yes `eight-modes.page.html:220` | any |
+| A-MODES-15 | Mirror on, mic permission prompt | Toggle "Where am I" first time | `modes/EightModesActivity.kt:374` | yes `eight-modes.page.ts:298` | phone |
+| A-MODES-16 | Mirror denied message, switch off | Deny the mic prompt | `modes/ui/EightModesScreen.kt:993` | yes `eight-modes.page.ts:298` | phone |
+| A-MODES-17 | Mirror listening, no pitch yet | Grant mic, stay silent | `modes/ui/EightModesScreen.kt:995` | yes `eight-modes.page.ts:301` | phone |
+| A-MODES-18 | Mirror on pitch (green) / sharp / flat by N moria | Sing on, above, below a rung | `modes/ui/EightModesScreen.kt:996` | yes `eight-modes.page.html:159` | phone |
+| A-MODES-19 | Speaker-ison hint under mirror | Ison on + mirror on, no headphones | `modes/ui/EightModesScreen.kt:1019` | yes `eight-modes.page.html:163` | phone |
+| A-MODES-20 | Timbre chip selected (Clean/Soft/Crystal) | Tap each chip | `modes/ui/EightModesScreen.kt:386` | yes `eight-modes.page.html:175` | any |
+| A-MODES-21 | Base shift "default" vs "+N moria" | Drag slider right | `modes/ui/EightModesScreen.kt:1070` | yes `eight-modes.page.html:190` | any |
+| A-MODES-22 | Global voice-shift note under base shift | Apply a voice-test result (B-VOICE-10) | `modes/ui/EightModesScreen.kt:1137` | yes `eight-modes.page.html:225` | any |
 | A-MODES-23 | Apichima playing: Stop button, syllable lit | Details card → Play short | `modes/ui/EightModesScreen.kt:1392` | yes `apichima-player.component.html:9` | phone |
 | A-MODES-24 | Apichima buttons disabled (no tones) | Mode whose apichima has no playable steps (if any) | `modes/ui/EightModesScreen.kt:1393` | yes `apichima-player.component.html:9` | any |
 | A-MODES-25 | Pages menu opened from hero menu button | Tap hero menu icon | `modes/EightModesActivity.kt:219` | yes `eight-modes.page.html:7` | any |
@@ -274,6 +274,8 @@ A-SET-16..23 are not used: the voice range dialog that Settings opens is listed 
 - Ionic star on a theory page is disabled briefly while the favourite is read (`theory-topic.page.html:20`); native is not.
 - A-MODES-24 and A-SET-14 could not be forced from data I could find; the evidence is code only.
 - The Ionic background-ison switch only exists on a native build (`background-ison.ts:28`), so test A-MODES-14 on a device.
+- Ionic-only: «Κλίμακα» in the 8 Ήχοι page (ClickUp 1amndjnwyb3, points 8, 55 and 56), under the mode's picker in Πλ. Α΄,
+  Πλ. Β΄ and Βαρύς, with the second scale that the 1881 Committee gives each (`logic/modes/second-scales.ts`).
 - Ionic-only: the theory page «Χρόες: Ζυγός, Κλιτόν, Σπάθη» (`chroai`, ClickUp 1amndjnu39d), last in the pages menu, so the menu has 7 rows and A-TOPIC-09 has 6 topics in Ionic. The names Ζυγός, Κλιτόν, Σπάθη (Zygos, Kliton, Spathi) link to it when they start with a capital, with or without accents, after every native pattern (`IONIC_ONLY_LINK_PATTERNS`). The χρόες exist only in Ionic, so native has neither; the fixture tests compare the native pages and links and test these apart (`IONIC_ONLY_TOPIC_KEYS`).
 
 ## Melody Trainer → `/melody-trainer`

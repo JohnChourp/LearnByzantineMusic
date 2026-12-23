@@ -398,6 +398,14 @@
     <string name="eight_modes_scale_card_hint">Press and hold a phthong to hear its tone — drag up and down to glide between them.</string>
     <string name="eight_modes_view_label">View of the scale</string>
     <!-- Χρόες: Ζυγός, Κλιτόν, Σπάθη (ClickUp 1amndjnu38p). Ionic only. -->
+    <string name="second_scale_title">Scale</string>
+    <string name="second_scale_own_note">The main scale of the mode. The mode has a second one too.</string>
+    <string name="second_scale_plagal_first">Second</string>
+    <string name="second_scale_plagal_first_note">From Ke upward it becomes enharmonic: Ke 6 Zo 12 Ni 12 Pa moria. The Committee of 1881 describes it in words; the numbers are the app\'s own reckoning.</string>
+    <string name="second_scale_plagal_second_own">Chromatic</string>
+    <string name="second_scale_plagal_second">Mixed</string>
+    <string name="second_scale_plagal_second_note">For sticheraric and papadic melodies. From Di upward it becomes diatonic, as in the Fourth Mode: Di 12 Ke 10 Zo 8 Ni 12 Pa moria. The Committee of 1881 describes it in words; the numbers are the app\'s own reckoning.</string>
+    <string name="second_scale_varys_note">For papadic melodies. The whole scale becomes diatonic, with Zo as its base. The ison moves there too.</string>
     <string name="chroa_card_title">Chroa</string>
     <string name="chroa_card_hint">Pick a chroa: the intervals near the phthong it sits on change. Press the ladder to hear the difference.</string>
     <string name="chroa_group_label">Chroa of the mode</string>

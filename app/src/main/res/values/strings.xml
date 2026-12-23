@@ -397,6 +397,14 @@
     <string name="eight_modes_scale_card_hint">Κράτα πατημένο έναν φθόγγο για να ακούσεις τον τόνο — σύρε πάνω-κάτω για γλίστρημα.</string>
     <string name="eight_modes_view_label">Προβολή της κλίμακας</string>
     <!-- Χρόες: Ζυγός, Κλιτόν, Σπάθη (ClickUp 1amndjnu38p). Ionic only. -->
+    <string name="second_scale_title">Κλίμακα</string>
+    <string name="second_scale_own_note">Η κύρια κλίμακα του ήχου. Ο ήχος έχει και δεύτερη.</string>
+    <string name="second_scale_plagal_first">Δεύτερη</string>
+    <string name="second_scale_plagal_first_note">Από τον Κε και πάνω γίνεται εναρμόνια: Κε 6 Ζω 12 Νη 12 Πα μόρια. Η Επιτροπή του 1881 την περιγράφει με λόγια· οι αριθμοί είναι υπολογισμός της εφαρμογής.</string>
+    <string name="second_scale_plagal_second_own">Χρωματική</string>
+    <string name="second_scale_plagal_second">Μικτή</string>
+    <string name="second_scale_plagal_second_note">Για στιχηραρικά και παπαδικά. Από τον Δι και πάνω γίνεται διατονική, όπως στον Δ΄ ήχο: Δι 12 Κε 10 Ζω 8 Νη 12 Πα μόρια. Η Επιτροπή του 1881 την περιγράφει με λόγια· οι αριθμοί είναι υπολογισμός της εφαρμογής.</string>
+    <string name="second_scale_varys_note">Για παπαδικά. Όλη η κλίμακα γίνεται διατονική, με βάση τον Ζω. Εκεί πηγαίνει και το ίσο.</string>
     <string name="chroa_card_title">Χρόα</string>
     <string name="chroa_card_hint">Διάλεξε χρόα: αλλάζουν τα διαστήματα κοντά στον φθόγγο όπου μπαίνει. Πάτα τη σκάλα για να ακούσεις τη διαφορά.</string>
     <string name="chroa_group_label">Χρόα του ήχου</string>

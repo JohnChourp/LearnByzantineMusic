@@ -1,0 +1,21 @@
+<h3 class="lbm-title-small title" id="scale-choice-title">{{ 'second_scale_title' | transloco }}</h3>
+<div class="chips" role="radiogroup" aria-labelledby="scale-choice-title">
+  @for (option of options(); track option.second) {
+    <button
+      type="button"
+      role="radio"
+      class="lbm-label-large lesson-chip chip ion-activatable"
+      [attr.data-testid]="option.second ? 'modes-scale-second' : 'modes-scale-own'"
+      [attr.aria-checked]="option.second === second()"
+      [tabindex]="option.second === second() ? 0 : -1"
+      (click)="chosen.emit(option.second)"
+      (keydown)="step($event, option.second)"
+    >
+      <ion-ripple-effect></ion-ripple-effect>
+      {{ option.label | transloco }}
+    </button>
+  }
+</div>
+<p class="lbm-body-small lesson-text note" data-testid="modes-scale-note" aria-live="polite">
+  {{ (second() ? scale().note : 'second_scale_own_note') | transloco }}
+</p>
