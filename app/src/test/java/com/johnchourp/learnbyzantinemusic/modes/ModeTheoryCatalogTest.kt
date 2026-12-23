@@ -251,7 +251,7 @@ class ModeTheoryCatalogTest {
     private val phthoresOfTheBook = mapOf(
         Mode.FIRST to listOf("Πα" to 0x1D0BA, "Κε" to 0x1D0BF), // § 63, p. 51
         Mode.SECOND to listOf("Δι" to 0x1D0C3, "Νη" to 0x1D0C4), // § 71, pp. 52–53
-        Mode.THIRD to listOf("Εναρμόνια" to 0x1D0CB, "χωρίς να γράφει" to 0x1D0BB), // § 79, pp. 53–54
+        Mode.THIRD to listOf("Εναρμόνια" to 0x1D0CB, "Δικό του σημάδι" to 0x1D0BB), // § 79, pp. 53–54
         Mode.FOURTH to listOf("Πα" to 0x1D0BA, "Βου" to 0x1D0B6, "Δι" to 0x1D0BD), // § 86, p. 55
         Mode.PLAGAL_FIRST to listOf("Κε" to 0x1D0BF, "Εναρμόνια" to 0x1D0CB), // § 94, p. 57
         Mode.PLAGAL_SECOND to listOf("Πα" to 0x1D0C5, "Δι" to 0x1D0C7), // § 102, p. 58

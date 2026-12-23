@@ -660,7 +660,7 @@
     <string name="mode_theory_phthores_rule">The phthong a phthora sits on becomes the one its sign shows. From there the intervals of the other phthongs change too, until the phthora of the original melody, or another one, ends it.</string>
     <string name="mode_theory_phthores_first">Becomes Pa, the base of a diatonic pentachord.\nBecomes Ke, the top of a pentachord.</string>
     <string name="mode_theory_phthores_second">Becomes Di, the base of a chromatic tetrachord.\nBecomes Ni, the top of the tetrachord.</string>
-    <string name="mode_theory_phthores_third">Enharmonic, shared with the enharmonic Varys. When the next phthongs rise, it becomes the base of an enharmonic tetrachord, Zo Ni Pa Vou or Ga Di Ke Zo. When they fall, it becomes its top, Zo Ke Di Ga or Vou Pa Ni Zo.\nThe Committee of 1881 shows this sign too, without stating what it does.</string>
+    <string name="mode_theory_phthores_third">Enharmonic, shared with the enharmonic Varys. When the next phthongs rise, it becomes the base of an enharmonic tetrachord, Zo Ni Pa Vou or Ga Di Ke Zo. When they fall, it becomes its top, Zo Ke Di Ga or Vou Pa Ni Zo.\nA sign of its own: the Committee of 1881 shows it, but does not state what it does.</string>
     <string name="mode_theory_phthores_fourth">Diatonic: becomes Pa.\nDiatonic: becomes Vou.\nDiatonic, called «agia»: becomes Di.</string>
     <string name="mode_theory_phthores_plagal_first">Diatonic: becomes Ke. The mode uses the other diatonic ones too.\nEnharmonic, the same as the Third Mode’s.</string>
     <string name="mode_theory_phthores_plagal_second">Becomes Pa, the base of a chromatic tetrachord.\nBecomes Di, the top of the tetrachord.</string>

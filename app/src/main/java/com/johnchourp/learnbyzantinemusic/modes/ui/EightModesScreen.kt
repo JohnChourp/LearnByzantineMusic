@@ -1263,13 +1263,14 @@ private fun PhthoresSection(number: Int, theory: ModeTheory) {
         stringResource(R.string.mode_theory_section_phthores),
         stringResource(R.string.mode_theory_phthores_rule),
     )
+    // Down to the middle of the sign, which is taller than a line of text at every letter size.
+    val textTop = with(LocalDensity.current) { 5.sp.toDp() }
     stringResource(theory.phthoresRes).split("\n").zip(theory.phthoraSigns).forEach { (line, sign) ->
         Spacer(Modifier.height(4.dp))
         Row {
             PhthoraSignMark(sign)
             Spacer(Modifier.width(8.dp))
-            // Down to the middle of the sign, which is taller than a line of text.
-            LinkedTheoryText(text = line, textSizeSp = 15f, modifier = Modifier.weight(1f).padding(top = 5.dp))
+            LinkedTheoryText(text = line, textSizeSp = 15f, modifier = Modifier.weight(1f).padding(top = textTop))
         }
     }
 }
