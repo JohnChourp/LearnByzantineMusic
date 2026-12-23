@@ -26,11 +26,18 @@ class PluginSignaturesTest {
         "android.os.Vibrator",
         "android.service.notification.StatusBarNotification",
         "android.view.KeyEvent",
+        "android.view.View",
         "android.webkit.WebView",
         "android.widget.TimePicker",
     )
 
-    /** The app's own plugins, from `MainActivity`, and those of npm, from the list that `cap sync` writes. */
+    /** What is checked: Android's classes, and Java's file paths (Android 8), which this desugaring does not bring. */
+    private val checked = Regex("""^(android|java\.nio\.file)\.""")
+
+    /** The plugins that Capacitor's `Bridge.registerAllPlugins` adds by itself. */
+    private val builtIn = listOf("CapacitorCookies", "WebView", "CapacitorHttp", "SystemBars").map { "com.getcapacitor.plugin.$it" }
+
+    /** Capacitor's, the app's own, from `MainActivity`, and those of npm, from the list that `cap sync` writes. */
     private val plugins: List<Class<*>> by lazy {
         val source = file("src/main/java/com/johnchourp/learnbyzantinemusic/app/MainActivity.java").readText()
         val own = Regex("""registerPlugin\((\w+)\.class\)""").findAll(source).map { it.groupValues[1] }.map { name ->
@@ -41,7 +48,7 @@ class PluginSignaturesTest {
             .map { it.groupValues[1] }.toList()
         assertTrue("the plugins of MainActivity: $own", own.size >= 17)
         assertTrue("the plugins of npm: $npm", npm.size >= 5)
-        (own + npm).map { Class.forName(it, false, javaClass.classLoader) }
+        (builtIn + own + npm).map { Class.forName(it, false, javaClass.classLoader) }
     }
 
     private fun file(path: String) = File(path).takeIf { it.isFile } ?: File("app/$path")
@@ -54,7 +61,7 @@ class PluginSignaturesTest {
             plugin.declaredMethods.flatMap { method ->
                 (method.parameterTypes.toList() + method.returnType)
                     .map { it.name.removePrefix("[L").removeSuffix(";") }
-                    .filter { it.startsWith("android.") && it !in inAndroid7 }
+                    .filter { checked.containsMatchIn(it) && it !in inAndroid7 }
                     .map { "${plugin.simpleName}.${method.name}: $it" }
             }
         }
