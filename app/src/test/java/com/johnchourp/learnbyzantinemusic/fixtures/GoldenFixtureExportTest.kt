@@ -198,7 +198,7 @@ class GoldenFixtureExportTest {
                 "name" to it.name,
                 "key" to it.key,
                 "number" to it.number,
-                "martyria" to it.martyria.name,
+                "openings" to it.openings.map { opening -> opening.name },
                 "anastasimatarionFolder" to it.anastasimatarionFolder,
                 "genus" to it.scale.genus.name,
             )

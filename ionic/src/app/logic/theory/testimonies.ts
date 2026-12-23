@@ -1,19 +1,20 @@
 import { MODES } from '../music/mode';
-import { martyriaDescriptionKey, martyriaSignDrawable, modeNameKey } from '../music/mode-resources';
+import { modeNameKey, openingDescriptionKey } from '../music/mode-resources';
+import type { PhthongName } from '../music/phthong';
 
 /**
  * The «Μαρτυρίες» page's model, ported from the native `summary_theory/ui/TestimoniesModel.kt` (ClickUp 1amndjntq9b):
- * the octave row and the modes that use each martyria. The badges are never written by hand: a column lists the modes
- * whose martyria sign is its drawable, so a badge cannot name a mode whose sign the column does not draw.
+ * the octave row and the modes that start on each φθόγγος. The badges are never written by hand: a column lists the modes
+ * that have an opening martyria there, by the 1881 Committee (ClickUp 1amndjnwyb3, 49).
  */
 
-/** A mode that uses a martyria: its name and the app's own description of the sign. */
+/** A mode that starts on a φθόγγος: its name and what the page says of it there. */
 export interface ModeBadge {
   readonly name: string;
   readonly description: string;
 }
 
-/** One column: a phthong, its martyria's drawable, its TalkBack text, and the modes that use it. */
+/** One column: a phthong, its martyria's drawable, its TalkBack text, and the modes that start there. */
 export interface Martyria {
   readonly phthong: string;
   readonly drawable: string;
@@ -21,29 +22,64 @@ export interface Martyria {
   readonly modes: readonly ModeBadge[];
 }
 
-function badgesFor(drawable: string): ModeBadge[] {
-  return MODES.filter((mode) => martyriaSignDrawable(mode) === drawable).map((mode) => ({
+function badgesFor(phthong: PhthongName): ModeBadge[] {
+  return MODES.filter((mode) => mode.openings.includes(phthong)).map((mode) => ({
     name: modeNameKey(mode),
-    description: martyriaDescriptionKey(mode),
+    description: openingDescriptionKey(mode, phthong),
   }));
-}
-
-function martyria(phthong: string, drawable: string, contentDescription: string): Martyria {
-  return { phthong, drawable, contentDescription, modes: badgesFor(drawable) };
 }
 
 /**
  * The eight columns, Νη Πα Βου Γα Δι Κε Ζω Νη΄: one octave, which is why it begins and ends on Νη. The two Νη have
- * different signs: the opening one backs no mode, the filamentous one of the octave backs πλ. Δ΄. Πα is the only one
- * with two modes (Α΄ and Β΄).
+ * different signs, as in the book (§ 13, p. 35): the opening one is πλ. Δ΄'s, and no mode starts on the octave's.
  */
 export const TESTIMONY_ROW: readonly Martyria[] = [
-  martyria('phthong_ni', 'diatonic_intermediates_testimonial_ni', 'cd_testimonial_ni'),
-  martyria('phthong_pa', 'diatonic_intermediates_testimonial_pa', 'cd_testimonial_pa'),
-  martyria('phthong_bou', 'diatonic_intermediates_testimonial_bou', 'cd_testimonial_bou'),
-  martyria('phthong_ga', 'diatonic_intermediates_testimonial_ga', 'cd_testimonial_ga'),
-  martyria('phthong_di', 'diatonic_intermediates_testimonial_di', 'cd_testimonial_di'),
-  martyria('phthong_ke', 'diatonic_intermediates_testimonial_ke', 'cd_testimonial_ke'),
-  martyria('phthong_zo', 'diatonic_filamentous_testimonial_zo', 'cd_testimonial_zo'),
-  martyria('phthong_ni_high', 'diatonic_filamentous_testimonial_ni', 'cd_testimonial_ni_high'),
+  {
+    phthong: 'phthong_ni',
+    drawable: 'diatonic_intermediates_testimonial_ni',
+    contentDescription: 'cd_testimonial_ni',
+    modes: badgesFor('NI'),
+  },
+  {
+    phthong: 'phthong_pa',
+    drawable: 'diatonic_intermediates_testimonial_pa',
+    contentDescription: 'cd_testimonial_pa',
+    modes: badgesFor('PA'),
+  },
+  {
+    phthong: 'phthong_bou',
+    drawable: 'diatonic_intermediates_testimonial_bou',
+    contentDescription: 'cd_testimonial_bou',
+    modes: badgesFor('VOU'),
+  },
+  {
+    phthong: 'phthong_ga',
+    drawable: 'diatonic_intermediates_testimonial_ga',
+    contentDescription: 'cd_testimonial_ga',
+    modes: badgesFor('GA'),
+  },
+  {
+    phthong: 'phthong_di',
+    drawable: 'diatonic_intermediates_testimonial_di',
+    contentDescription: 'cd_testimonial_di',
+    modes: badgesFor('DI'),
+  },
+  {
+    phthong: 'phthong_ke',
+    drawable: 'diatonic_intermediates_testimonial_ke',
+    contentDescription: 'cd_testimonial_ke',
+    modes: badgesFor('KE'),
+  },
+  {
+    phthong: 'phthong_zo',
+    drawable: 'diatonic_filamentous_testimonial_zo',
+    contentDescription: 'cd_testimonial_zo',
+    modes: badgesFor('ZO'),
+  },
+  {
+    phthong: 'phthong_ni_high',
+    drawable: 'diatonic_filamentous_testimonial_ni',
+    contentDescription: 'cd_testimonial_ni_high',
+    modes: [],
+  },
 ];

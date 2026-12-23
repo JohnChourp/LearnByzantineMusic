@@ -9,7 +9,8 @@ export interface Mode {
   readonly name: ModeName;
   readonly key: string;
   readonly number: number;
-  readonly martyria: PhthongName;
+  /** The φθόγγοι of its opening martyria, by the 1881 Committee (the paragraphs are in the native enum). */
+  readonly openings: readonly PhthongName[];
   readonly anastasimatarionFolder: string;
 }
 
@@ -17,14 +18,14 @@ export type ModeName =
   'FIRST' | 'SECOND' | 'THIRD' | 'FOURTH' | 'PLAGAL_FIRST' | 'PLAGAL_SECOND' | 'VARYS' | 'PLAGAL_FOURTH';
 
 export const MODES: readonly Mode[] = [
-  { name: 'FIRST', key: 'first', number: 1, martyria: 'PA', anastasimatarionFolder: 'Ήχος Α΄' },
-  { name: 'SECOND', key: 'second', number: 2, martyria: 'PA', anastasimatarionFolder: 'Ήχος Β΄' },
-  { name: 'THIRD', key: 'third', number: 3, martyria: 'GA', anastasimatarionFolder: 'Ήχος Γ΄' },
-  { name: 'FOURTH', key: 'fourth', number: 4, martyria: 'VOU', anastasimatarionFolder: 'Ήχος Δ΄' },
-  { name: 'PLAGAL_FIRST', key: 'plagal_first', number: 5, martyria: 'KE', anastasimatarionFolder: 'Ήχος πλ. Α΄' },
-  { name: 'PLAGAL_SECOND', key: 'plagal_second', number: 6, martyria: 'DI', anastasimatarionFolder: 'Ήχος πλ. Β΄' },
-  { name: 'VARYS', key: 'varys', number: 7, martyria: 'ZO', anastasimatarionFolder: 'Ήχος Βαρύς' },
-  { name: 'PLAGAL_FOURTH', key: 'plagal_fourth', number: 8, martyria: 'NI', anastasimatarionFolder: 'Ήχος πλ. Δ΄' },
+  { name: 'FIRST', key: 'first', number: 1, openings: ['PA', 'KE'], anastasimatarionFolder: 'Ήχος Α΄' },
+  { name: 'SECOND', key: 'second', number: 2, openings: ['DI'], anastasimatarionFolder: 'Ήχος Β΄' },
+  { name: 'THIRD', key: 'third', number: 3, openings: ['GA'], anastasimatarionFolder: 'Ήχος Γ΄' },
+  { name: 'FOURTH', key: 'fourth', number: 4, openings: ['PA', 'VOU', 'DI'], anastasimatarionFolder: 'Ήχος Δ΄' },
+  { name: 'PLAGAL_FIRST', key: 'plagal_first', number: 5, openings: ['PA'], anastasimatarionFolder: 'Ήχος πλ. Α΄' },
+  { name: 'PLAGAL_SECOND', key: 'plagal_second', number: 6, openings: ['PA'], anastasimatarionFolder: 'Ήχος πλ. Β΄' },
+  { name: 'VARYS', key: 'varys', number: 7, openings: ['GA', 'ZO'], anastasimatarionFolder: 'Ήχος Βαρύς' },
+  { name: 'PLAGAL_FOURTH', key: 'plagal_fourth', number: 8, openings: ['NI'], anastasimatarionFolder: 'Ήχος πλ. Δ΄' },
 ];
 
 /** Boundary parser: a stored or catalog key → the mode, or null when it names none. */

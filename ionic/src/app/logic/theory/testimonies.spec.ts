@@ -1,5 +1,6 @@
+import el from '../../i18n/strings/el.json';
+import en from '../../i18n/strings/en.json';
 import { MODES } from '../music/mode';
-import { martyriaSignDrawable } from '../music/mode-resources';
 
 import { TESTIMONY_ROW } from './testimonies';
 
@@ -13,24 +14,27 @@ describe('the testimonies row', () => {
     expect(TESTIMONY_ROW[7].drawable).toBe('diatonic_filamentous_testimonial_ni');
   });
 
-  it('gives the opening Νη no mode, Πα two, and the Νη of the octave πλ. Δ΄', () => {
-    expect(TESTIMONY_ROW[0].modes).toEqual([]);
-    expect(TESTIMONY_ROW[1].modes.map((m) => m.name)).toEqual(['mode_first', 'mode_second']);
-    expect(TESTIMONY_ROW.filter((c) => c.modes.length === 0)).toHaveLength(1);
-    expect(TESTIMONY_ROW.filter((c) => c.modes.length === 2)).toHaveLength(1);
-    expect(TESTIMONY_ROW[7].contentDescription).toBe('cd_testimonial_ni_high');
-    expect(TESTIMONY_ROW[7].modes).toEqual([
-      { name: 'mode_plagal_fourth', description: 'mode_theory_sign_plagal_fourth_desc' },
+  it('names under each column the modes that start there, by the 1881 Committee', () => {
+    expect(TESTIMONY_ROW.map((column) => column.modes.map((m) => m.name.replace('mode_', '')))).toEqual([
+      ['plagal_fourth'],
+      ['first', 'fourth', 'plagal_first', 'plagal_second'],
+      ['fourth'],
+      ['third', 'varys'],
+      ['second', 'fourth'],
+      ['first'],
+      ['varys'],
+      [],
     ]);
+    expect(TESTIMONY_ROW[7].contentDescription).toBe('cd_testimonial_ni_high');
   });
 
-  it('shows every mode exactly once, each under the column that draws its sign', () => {
-    const shown = TESTIMONY_ROW.flatMap((column) => column.modes.map((m) => m.description));
-    expect(new Set(shown).size).toBe(8);
-    expect(shown).toHaveLength(8);
-    for (const mode of MODES) {
-      const column = TESTIMONY_ROW.find((c) => c.modes.some((m) => m.name === `mode_${mode.key}`));
-      expect(column?.drawable, mode.key).toBe(martyriaSignDrawable(mode));
+  it('says something of its own for each, in both languages', () => {
+    const keys = TESTIMONY_ROW.flatMap((column) => column.modes.map((m) => m.description));
+    expect(keys).toHaveLength(MODES.reduce((sum, mode) => sum + mode.openings.length, 0));
+    for (const strings of [el, en] as Record<string, unknown>[]) {
+      const texts = keys.map((key) => strings[key]);
+      expect(texts.every((text) => typeof text === 'string')).toBe(true);
+      expect(new Set(texts).size).toBe(keys.length);
     }
   });
 });

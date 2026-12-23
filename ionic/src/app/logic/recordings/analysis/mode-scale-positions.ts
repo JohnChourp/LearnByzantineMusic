@@ -41,8 +41,8 @@ export function positionsForDefinition(definition: ModeScaleDefinition): number[
 
 /**
  * The φθόγγος the melody is assumed to start on unless the user picks another: the base of the mode's ison, since that
- * is what a singer who practises over the ison starts from. Until 2026-12-23 it was the mode's martyria, which names
- * another φθόγγος in Β΄, Δ΄, Πλ. Β΄ and Βαρύς (owner's decision, ClickUp 1amndjnwybn).
+ * is what a singer who practises over the ison starts from. Until 2026-12-23 it was the one martyria the mode had
+ * then, another φθόγγος in Β΄, Δ΄, Πλ. Β΄ and Βαρύς (owner's decision, ClickUp 1amndjnwybn).
  */
 export function defaultStartPhthong(mode: Mode): PhthongName {
   return isonBase(mode).name;

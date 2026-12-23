@@ -9,7 +9,7 @@ import { registerMaterialIcons } from '../../../theme/material-icons';
 
 /**
  * «Μαρτυρίες», ported from the native `TestimoniesScreen` (ClickUp 1amndjntq9b): what the martyria signs are, that they
- * are not sung, and the octave Νη → Νη΄, whose columns open a card with the sign and the modes that use it. Nothing on
+ * are not sung, and the octave Νη → Νη΄, whose columns open a card with the sign and the modes that start there. Nothing on
  * the page makes a sound, as «οι μαρτυρίες δεν ψέλνονται».
  */
 @Component({

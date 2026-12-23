@@ -58,7 +58,7 @@ test('«Μαρτυρίες»: a column opens the modes of its sign, and closes a
   await expect(lesson.getByTestId('lesson-title')).toHaveText('Μαρτυρίες');
   await expect(lesson.getByTestId('testimonies-row').locator('button')).toHaveCount(8);
 
-  // Πα: Α΄ and Β΄.
+  // Πα: four modes start there (1881 Committee; 1amndjnwyb3, 49).
   // A long press on the sign is the button's, not the WebView's own on an image.
   await expect(lesson.getByTestId('testimony-1').locator('img')).toHaveCSS('pointer-events', 'none');
   // The last tile's settle leaves nothing behind that would keep it above its column's ripple.
@@ -67,14 +67,19 @@ test('«Μαρτυρίες»: a column opens the modes of its sign, and closes a
     .toBe(0);
   await lesson.getByTestId('testimony-1').click();
   await expect(lesson.getByTestId('testimony-1')).toHaveAttribute('aria-pressed', 'true');
-  await expect(lesson.getByTestId('testimony-mode')).toHaveText([/Α’ Ήχος/, /Β’ Ήχος/]);
+  await expect(lesson.getByTestId('testimony-mode')).toHaveText([
+    /Α’ Ήχος/,
+    /Δ’ Ήχος.*στιχηραρικά/,
+    /Πλάγιος του Α’/,
+    /Πλάγιος του Β’.*δικό του σημάδι/,
+  ]);
 
-  // The opening Νη names no mode: its card says what the sign is.
-  await lesson.getByTestId('testimony-0').click();
+  // No mode starts on the Νη of the octave: its card says what the sign is.
+  await lesson.getByTestId('testimony-7').click();
   await expect(lesson.getByTestId('testimony-mode')).toHaveCount(0);
-  await expect(lesson.getByTestId('testimony-detail')).toContainText('Μαρτυρία του φθόγγου Νη.');
+  await expect(lesson.getByTestId('testimony-detail')).toContainText('Μαρτυρία του φθόγγου Νη στην επόμενη οκτάβα.');
 
-  await lesson.getByTestId('testimony-0').click();
+  await lesson.getByTestId('testimony-7').click();
   await expect(lesson.locator('.detail')).not.toHaveClass(/detail--open/);
   await expect(lesson.locator('.detail')).toHaveAttribute('aria-hidden', 'true');
 
