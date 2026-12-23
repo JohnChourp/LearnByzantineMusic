@@ -90,6 +90,18 @@ class ApichimaSequenceTest {
         Regex("""<string name="$name">(.*?)</string>""", RegexOption.DOT_MATCHES_ALL)
             .find(xml)?.groupValues?.get(1)
 
+    /**
+     * «Λέγετος», the alternative of Δ΄, stood on Νη until 2026-12-23: it had come from Πλ. Β΄ with that mode's φθόγγοι.
+     * The base is the 1881 Committee's for the heirmologic Δ΄ (§ 80, p. 54); the step up to Γα is the owner's
+     * decision (ClickUp `1amndjnwybj`), since the Committee printed no απηχήματα.
+     */
+    @Test
+    fun legetosRestsOnTheHeirmologicBaseOfTheFourthMode() {
+        val steps = ApichimaSequence.parse(stringValue(stringsXml(), "mode_apichima_alternative_syllables_fourth")!!)
+        assertEquals(listOf("Βου", "Γα", "Βου"), steps.map { it.phthongLabel })
+        assertEquals(listOf("Λέ", "γε", "τος"), steps.map { it.syllable })
+    }
+
     @Test
     fun everyModesApichimaSoundsOnItsOwnLadder() {
         val xml = stringsXml()

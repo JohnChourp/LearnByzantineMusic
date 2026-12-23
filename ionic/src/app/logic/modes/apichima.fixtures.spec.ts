@@ -15,8 +15,8 @@ describe('απηχήματα against the Kotlin fixtures', () => {
     expect(fixtureMismatches(Object.entries(APICHIMA_SPEED_MS), data.speeds)).toEqual([]);
   });
 
-  it('parses all ten teaching texts and sounds them on their mode’s ladder at three shifts', () => {
-    expect(data.modes.flatMap((m) => m.texts)).toHaveLength(10);
+  it('parses all nine teaching texts and sounds them on their mode’s ladder at three shifts', () => {
+    expect(data.modes.flatMap((m) => m.texts)).toHaveLength(9);
     const actual = data.modes.map((m) => ({
       mode: m.mode,
       texts: m.texts.map((t) => {

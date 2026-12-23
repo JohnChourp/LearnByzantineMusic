@@ -51,7 +51,7 @@ TypeScript in `src/app/logic/music/` and `src/app/logic/modes/`; 02's `src/app/a
 | — | `music/rhythm.fixtures.spec.ts` | `beatsToString` for −30 … 60 ticks, `millisAt`, `nearest` |
 | `modes/EightModeScaleDefinitionsTest` | `modes/scales.fixtures.spec.ts` | the five scales, summaries, references |
 | `modes/ModeScaleFrequenciesTest` | `modes/scales.fixtures.spec.ts` | `frequenciesTopToBottom` for all 125 ladders |
-| `modes/ApichimaSequenceTest` | `modes/apichima.fixtures.spec.ts` | all 10 απηχήματα at 3 shifts, edge cases |
+| `modes/ApichimaSequenceTest` | `modes/apichima.fixtures.spec.ts` | all 9 απηχήματα at 3 shifts, edge cases |
 | `modes/LadderPitchMirrorTest` | `modes/ladder-pitch-mirror.fixtures.spec.ts` | rung, deviation, in-tune verdict |
 | `modes/ToneVoiceTest`, `modes/ToneFadeOutTest` | `audio/tone-voice.spec.ts` | ported in 02 |
 | — | `music/rhythm.fixtures.spec.ts` | `RhythmTimeline`: 190 timelines at 60 and 110 bpm |
