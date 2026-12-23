@@ -22,6 +22,8 @@ jobs:
         with:
           # Full history and tags: the release notes list the changes since the previous tag.
           fetch-depth: 0
+          # The npm code below must not find the token that can write to the repository; nothing here pushes with git.
+          persist-credentials: false
 
       # The released app is the Ionic one (ionic/, ClickUp 1amndjntq9j); Capacitor 8 needs JDK 21.
       - name: Set up JDK 21
@@ -57,7 +59,8 @@ jobs:
             exit 1
           fi
 
-      # Before the keystore exists on the runner: the code of the npm packages never sees it.
+      # Before the keystore exists on the runner, so npm runs without it. Gradle runs with it, and with the build files of
+      # the Capacitor plugins.
       - name: Build the web app and copy it into the Android project
         working-directory: ionic
         run: |

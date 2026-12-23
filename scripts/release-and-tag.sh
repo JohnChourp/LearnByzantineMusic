@@ -410,7 +410,7 @@ repo_state() {
 }
 STATE_BEFORE_BUILD="$(repo_state)"
 (
-    # Ο κώδικας των πακέτων npm δεν βλέπει το κλειδί υπογραφής· το χρειάζεται μόνο το Gradle.
+    # Το npm τρέχει χωρίς το κλειδί υπογραφής. Το βλέπει μόνο το Gradle, μαζί με τα build.gradle των plugins του Capacitor.
     unset ANDROID_SIGNING_STORE_FILE ANDROID_SIGNING_STORE_PASSWORD ANDROID_SIGNING_KEY_ALIAS ANDROID_SIGNING_KEY_PASSWORD
     cd "$ROOT_DIR/ionic"
     npm install --prefer-offline --no-audit --no-fund
@@ -421,6 +421,7 @@ STATE_BEFORE_BUILD="$(repo_state)"
 if [[ "$(repo_state)" != "$STATE_BEFORE_BUILD" ]]; then
     echo "ERROR: Το build άλλαξε αρχεία του repo. Το release ΔΕΝ προχωράει:" >&2
     git status --short >&2
+    echo "ERROR: Γύρισέ τα όπως ήταν πριν ξανατρέξεις (git checkout -- <αρχείο>), αλλιώς θα μπουν στο release commit." >&2
     exit 1
 fi
 

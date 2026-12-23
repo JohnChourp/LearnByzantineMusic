@@ -6,7 +6,7 @@ every .so is aligned to at least 16 KB, and, in an APK, every .so stored uncompr
 16 KB offset (so it can be mapped straight from the APK; bundletool takes care of that for an AAB). FFmpegKit (4 KB) was the reason it was removed
 (ClickUp 869fhmxpt). Run this on every release build:
 
-    python3 scripts/check-16kb-pages.py app/build/outputs/apk/release/*.apk
+    python3 scripts/check-16kb-pages.py ionic/android/app/build/outputs/apk/release/*.apk
 
 Pure standard library: reads the ELF program headers straight out of the archive.
 """
