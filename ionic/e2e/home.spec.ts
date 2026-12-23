@@ -135,15 +135,17 @@ test('«Κλίμακα» has its text, a title in quotes opens its page, and bac
 }) => {
   await openHome(page);
   await page.goto('/theory/scale');
-  await expect(page.getByTestId('theory-topic-title')).toHaveText('Κλίμακα');
+  // The page on top: during a transition the one under it is still there.
+  const shown = page.locator('app-theory-topic').last();
+  await expect(shown.getByTestId('theory-topic-title')).toHaveText('Κλίμακα');
   // Until 2026-12-23 this page was a title and nothing else (1amndjnwyb3, 51).
-  const body = page.getByTestId('theory-topic-body');
+  const body = shown.getByTestId('theory-topic-body');
   await expect(body).toContainText(/Μείζων: 12 μόρια\s+Ελάσσων: 10 μόρια\s+Ελάχιστος: 8 μόρια/);
   await body.locator('[data-topic=middle_acute_grave_diapason]').click();
-  await expect(page.getByTestId('theory-topic-title')).toHaveText('Υπάτη, Μέση, Νήτη');
-  await page.getByTestId('theory-topic-back').click();
-  await expect(page.getByTestId('theory-topic-title')).toHaveText('Κλίμακα');
-  await page.getByTestId('theory-topic-back').click();
+  await expect(shown.getByTestId('theory-topic-title')).toHaveText('Υπάτη, Μέση, Νήτη');
+  await shown.getByTestId('theory-topic-back').click();
+  await expect(shown.getByTestId('theory-topic-title')).toHaveText('Κλίμακα');
+  await shown.getByTestId('theory-topic-back').click();
   await expect(page.getByTestId('home-search')).toBeVisible();
 });
 
