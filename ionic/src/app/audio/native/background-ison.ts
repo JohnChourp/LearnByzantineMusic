@@ -23,6 +23,7 @@ export interface BackgroundIsonTexts {
 
 /** What the page asks the background ison to hold: «Ίσον σε…»'s choices by pitch, and the one held. */
 export interface BackgroundIsonRequest {
+  /** The mode and its scale (`modeScaleKey`); the phone's code only carries it. */
   readonly modeKey: string;
   readonly modeName: string;
   readonly choices: readonly BackgroundIsonChoice[];
@@ -32,7 +33,7 @@ export interface BackgroundIsonRequest {
   readonly texts: BackgroundIsonTexts;
 }
 
-/** The notification opened the app: the page on [modeKey], sounding choice [index] again when [play]. */
+/** The notification opened the app: the page on [modeKey] (`modeScaleKey`), sounding choice [index] again when [play]. */
 export interface BackgroundIsonOpen {
   readonly modeKey: string;
   readonly index: number;

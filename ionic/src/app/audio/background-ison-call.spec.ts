@@ -54,11 +54,8 @@ describe('an ison as the background service takes it', () => {
             const call = JSON.parse(JSON.stringify(backgroundIsonCall(ison, 'CLEAN', (key) => key)));
             const at = `${mode.key} ${chroa} ${shift} ${choice}`;
             expect(call.choices[call.index].frequencyHz, at).toBe(heldIson(ison)!.frequencyHz);
-            const back = isonOfCall(call)!;
-            // Two ladders of one ήχος can hold every φθόγγος at the same pitch; then either name is right.
-            expect(heldIson(back)!.frequencyHz, at).toBeCloseTo(call.choices[call.index].frequencyHz, 6);
-            expect(back.baseShiftMoria, at).toBe(shift);
-            if (chroa === null) expect(sameIson(back, ison), at).toBe(true);
+            expect(sameIson(isonOfCall(call), ison), at).toBe(true);
+            expect(sameIson(isonOfCall(call), { ...ison, second: false }), at).toBe(false);
           }
         }
       }

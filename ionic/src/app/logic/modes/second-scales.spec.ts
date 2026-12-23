@@ -5,7 +5,7 @@ import { MODES, modeOf } from '../music/mode';
 import { CHROAI, chroaFits } from './chroai';
 import { allIsonChoices, heldIson, isonBase, isonChoices, requestChoices } from './ison-drone';
 import { ENHARMONIC, HARD_CHROMATIC, modeLadder, scaleOf } from './scales';
-import { modeScale, secondScaleOf } from './second-scales';
+import { modeOfScaleKey, modeScale, modeScaleKey, secondScaleOf } from './second-scales';
 
 describe('the second scales of the 1881 Committee (1amndjnwyb3, 8, 55, 56)', () => {
   /** Each φθόγγος of the middle octave, in μόρια from Νη. */
@@ -76,6 +76,20 @@ describe('the second scales of the 1881 Committee (1amndjnwyb3, 8, 55, 56)', () 
       expect(new Set(allIsonChoices(choices).map((phthong) => phthong.name)).size, mode.key).toBe(7);
       for (const chroa of CHROAI) expect(chroaFits(scale, chroa), `${mode.key} ${chroa.name}`).toBe(true);
     }
+  });
+
+  it('goes to the phone’s own code and back as one key', () => {
+    const keys = MODES.flatMap((mode) =>
+      (secondScaleOf(mode) ? [false, true] : [false]).map((s) => modeScaleKey(mode, s)),
+    );
+    expect(new Set(keys).size).toBe(11);
+    expect(modeOfScaleKey('varys:second')).toEqual({ mode: modeOf('varys'), second: true });
+    expect(modeOfScaleKey(modeScaleKey(modeOf('varys')))).toEqual({ mode: modeOf('varys'), second: false });
+    // A plain key, from the home or the daily practice, says no scale; nor does one that the mode has not.
+    for (const key of ['varys', 'varys:third']) expect(modeOfScaleKey(key)).toEqual({ mode: modeOf('varys') });
+    expect(modeOfScaleKey(modeScaleKey(modeOf('first'), true))).toEqual({ mode: modeOf('first') });
+    expect(modeOfScaleKey('first:second')).toEqual({ mode: modeOf('first') });
+    for (const key of [null, undefined, '', 'ninth', 'ninth:second']) expect(modeOfScaleKey(key)).toBeNull();
   });
 
   it('names only strings that exist, in Greek and in English', () => {

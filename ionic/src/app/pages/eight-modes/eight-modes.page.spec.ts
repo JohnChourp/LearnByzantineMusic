@@ -4,6 +4,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { Subject, of } from 'rxjs';
 
 import { BackgroundIson } from '../../audio/background-ison';
+import { backgroundIsonCall } from '../../audio/background-ison-call';
 import type { BackgroundIsonRequest } from '../../audio/native/background-ison';
 import { PageIson } from '../../audio/page-ison';
 import { PitchMirror } from '../../audio/pitch-mirror';
@@ -405,6 +406,55 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
         const request = page.backgroundRequest()!;
         expect(request.choices[request.index].frequencyHz, step.phthong.label).toBe(step.frequencyHz);
       }
+    });
+
+    /** Βαρύς on its own scale with the ison on Γα, as the lectern sends it to the service. */
+    const varysOnGa = (): BackgroundIsonRequest =>
+      backgroundIsonCall({ mode: modeOf('varys'), baseShiftMoria: 0 }, 'CLEAN', (key) => strings[key])!;
+    const onSecond = {
+      [SELECTED_MODE_KEY]: 'varys',
+      eight_modes_second_scale_varys: 'true',
+      [ISON_IN_BACKGROUND_KEY]: 'true',
+    };
+
+    it('opens over a background ison on the scale that sounds, and never moves it (review of #349)', async () => {
+      const call = varysOnGa();
+      const { page, data } = await open(onSecond, 'varys:own', { available: true, current: call });
+      TestBed.tick();
+      expect(page.onSecondScale()).toBe(false);
+      expect(page.isonState()!.held.phthong.label).toBe('Γα');
+      expect(page.backgroundRequest()!.choices[page.backgroundRequest()!.index].frequencyHz).toBe(
+        call.choices[call.index].frequencyHz,
+      );
+      expect(background.play).not.toHaveBeenCalled();
+      // For this opening only: the scale chosen here before is still the one kept.
+      expect(data['eight_modes_second_scale_varys']).toBe('true');
+      // A tap on the chip that is already on keeps it.
+      page.chooseScale(false);
+      await Promise.resolve();
+      expect(data['eight_modes_second_scale_varys']).toBe('false');
+    });
+
+    it('«Αναπαραγωγή» sounds the φθόγγος the notification named, whatever scale was chosen meanwhile', async () => {
+      const call = varysOnGa();
+      const { page } = await open(onSecond, call.modeKey, { available: true, isonAt: String(call.index) });
+      TestBed.tick();
+      expect(page.isonState()!.held.phthong.label).toBe('Γα');
+      expect(background.play.mock.lastCall![0].modeKey).toBe('varys:own');
+    });
+
+    it('follows the service to the other scale, and a plain opening keeps the scale chosen', async () => {
+      const { page } = await open(onSecond, 'varys', { available: true });
+      expect(page.onSecondScale()).toBe(true);
+      page.setDrone(true);
+      TestBed.tick();
+      expect(background.play.mock.lastCall![0].modeKey).toBe('varys:second');
+      background.play.mockClear();
+      background.playing.set(varysOnGa());
+      TestBed.tick();
+      expect(page.onSecondScale()).toBe(false);
+      expect(page.isonState()!.held.phthong.label).toBe('Γα');
+      expect(background.play).not.toHaveBeenCalled();
     });
 
     it('the απήχημα stays on the mode’s own scale', async () => {

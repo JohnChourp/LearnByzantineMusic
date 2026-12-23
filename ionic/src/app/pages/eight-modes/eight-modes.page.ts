@@ -51,7 +51,7 @@ import { isonChoices } from '../../logic/modes/ison-drone';
 import { readLadderPitch, readingInTune, readingLabel } from '../../logic/modes/ladder-pitch-mirror';
 import { SCALE_VIEW_OPTIONS, type ScaleView } from '../../logic/modes/mode-keyboard';
 import { LADDER_OCTAVES, modeLadder } from '../../logic/modes/scales';
-import { modeScale, secondScaleOf } from '../../logic/modes/second-scales';
+import { type ModeOnScale, modeOfScaleKey, modeScale, secondScaleOf } from '../../logic/modes/second-scales';
 import {
   BASE_SHIFT_DEFAULT_MORIA,
   BASE_SHIFT_MAX_MORIA,
@@ -656,14 +656,24 @@ export class EightModesPage implements OnDestroy {
 
   /** «Κλίμακα»: the mode's own scale or its [second]; the ladder, tones, ison and mirror follow. Kept for this mode. */
   chooseScale(second: boolean): void {
-    if (this.onSecondScale() === second || !this.secondScale()) return;
+    if (!this.secondScale()) return;
     const key = this.row().mode.key;
+    // Kept even when it is the one shown: an opening may have put the page on it without saving it.
+    void this.prefs.saveSecondScale(key, second);
+    if (this.onSecondScale() === second) return;
     // The held tone was the old ladder's, and the ison may have another base there.
     this.silence();
     this.stopApichima();
     this.isonChoice.set(null);
     this.secondScales.update((scales) => ({ ...scales, [key]: second }));
-    void this.prefs.saveSecondScale(key, second);
+  }
+
+  /** The scale [on] says, if it does, for this opening only: the ison that sounds, or sounds again, is on it. */
+  private showScale({ mode, second }: ModeOnScale): void {
+    if (second === undefined || (this.secondScales()[mode.key] ?? false) === second) return;
+    this.silence();
+    this.stopApichima();
+    this.secondScales.update((scales) => ({ ...scales, [mode.key]: second }));
   }
 
   /** A χρόα, or none, for the mode shown: its ladder, tones, ison and mirror follow; kept for this mode only. */
@@ -829,9 +839,11 @@ export class EightModesPage implements OnDestroy {
     this.holdChoiceOf(playing);
   }
 
-  /** The page shows the φθόγγος [playing] holds, on its own mode only. */
+  /** The page shows the φθόγγος [playing] holds, on the scale it holds it, on its own mode only. */
   private holdChoiceOf(playing: BackgroundIsonRequest): void {
-    if (playing.modeKey !== this.row().mode.key) return;
+    const on = modeOfScaleKey(playing.modeKey);
+    if (on?.mode !== this.row().mode) return;
+    this.showScale(on);
     const base = this.isonState()?.choices.base;
     const choice = base ? choiceAt(this.isonByPitch(), base, playing.index) : undefined;
     if (choice === undefined) return;
@@ -840,16 +852,18 @@ export class EightModesPage implements OnDestroy {
   }
 
   /**
-   * The notification's or the shortcut's way in: the page on [modeKey], and with [isonIndex], that φθόγγος sounding
-   * again, or the base for [ISON_AT_BASE].
+   * The notification's or the shortcut's way in: the page on [modeKey], and on the scale it says if it does, and with
+   * [isonIndex], that φθόγγος sounding again, or the base for [ISON_AT_BASE].
    */
   private applyOpening(modeKey: string | undefined, isonIndex: string | undefined): void {
-    const index = eightModesIndexOf(modeKey);
+    const on = modeOfScaleKey(modeKey);
+    const index = eightModesIndexOf(on?.mode.key);
     if (index !== null && index !== this.selected()) {
       this.stopApichima();
       this.silence();
       this.selected.set(index);
     }
+    if (on) this.showScale(on);
     if (isonIndex === undefined) return;
     const base = this.isonState()?.choices.base;
     const choice =
@@ -924,9 +938,14 @@ export class EightModesPage implements OnDestroy {
       console.error('The 8 Ήχοι preferences could not be read.', error);
     }
     // The mode this opening asked for; else the one the background ison plays; else the last one picked here.
+    const asked = modeOfScaleKey(this.mode());
     this.selected.set(
-      eightModesIndexOf(this.mode()) ?? eightModesIndexOf(over?.modeKey) ?? eightModesIndexOf(savedKey) ?? 0,
+      eightModesIndexOf(asked?.mode.key) ??
+        eightModesIndexOf(modeOfScaleKey(over?.modeKey)?.mode.key) ??
+        eightModesIndexOf(savedKey) ??
+        0,
     );
+    if (asked) this.showScale(asked);
     // Over a background ison the page shows it sounding; on another mode asked for, the ison moves there.
     this.backgroundSeen = this.background.playing();
     this.backgroundHolds = backgroundKey(over);

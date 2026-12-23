@@ -1,4 +1,4 @@
-import type { Mode, ModeName } from '../music/mode';
+import { type Mode, type ModeName, modeFromKey } from '../music/mode';
 import { Phthong } from '../music/phthong';
 
 import { DIATONIC, ModeScaleDefinition, scaleOf } from './scales';
@@ -72,4 +72,28 @@ export function secondScaleOf(mode: Mode): SecondScale | null {
 /** The mode's second scale when [second] asks for it and it has one, else its own. */
 export function modeScale(mode: Mode, second = false): ModeScaleDefinition {
   return (second ? secondScaleOf(mode)?.scale : undefined) ?? scaleOf(mode);
+}
+
+/** A mode, and which of its two scales; [second] is absent when the mode has one, or when nothing said which. */
+export interface ModeOnScale {
+  readonly mode: Mode;
+  readonly second?: boolean;
+}
+
+/**
+ * A mode and its scale as one key, for the background ison: the phone's own code carries it as it is, and hands it back
+ * with an index into «Ίσον σε…»'s choices, which are not the same on the two scales. `varys:own`, `varys:second`, and
+ * the plain key for a mode of one scale.
+ */
+export function modeScaleKey(mode: Mode, second = false): string {
+  return secondScaleOf(mode) ? `${mode.key}:${second ? 'second' : 'own'}` : mode.key;
+}
+
+/** What a [modeScaleKey] names; a plain mode key says no scale. Null when it names no mode. */
+export function modeOfScaleKey(key: string | null | undefined): ModeOnScale | null {
+  const [modeKey, scale] = (key ?? '').split(':');
+  const mode = modeFromKey(modeKey);
+  if (!mode) return null;
+  const says = secondScaleOf(mode) !== null && (scale === 'own' || scale === 'second');
+  return says ? { mode, second: scale === 'second' } : { mode };
 }
