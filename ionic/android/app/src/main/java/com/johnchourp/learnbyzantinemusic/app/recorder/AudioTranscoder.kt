@@ -46,9 +46,6 @@ object AudioTranscoder {
     private const val TIMEOUT_US = 10_000L
     private const val CHUNK_SAMPLES = 4_096
 
-    /** The most that Android 7's FLAC encoder takes at once; asked for more, it refuses to start. */
-    private const val FLAC_MAX_INPUT_BYTES = 4_608
-
     /** A run that makes no progress for this many dequeue rounds is stuck, not slow. */
     private const val MAX_IDLE_ROUNDS = 1_000
 
@@ -94,7 +91,8 @@ object AudioTranscoder {
                 try {
                     codec.configure(mediaFormat, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
                     codec.start()
-                    val frames = pump(codec, PcmSource(reader, PcmResampler(reader.sampleRate, sampleRate)), sampleRate, sink)
+                    val source = PcmSource(reader, PcmResampler(reader.sampleRate, sampleRate))
+                    val frames = pump(codec, source, sampleRate, sink, feedingWaitUs(format))
                     sink.finish(frames)
                 } finally {
                     runCatching { codec.stop() }
@@ -122,16 +120,25 @@ object AudioTranscoder {
             }
         RecordingFormatOption.MP3, RecordingFormatOption.WAV -> error("not_encodable:$format")
     }.apply {
-        setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, maxInputBytes(format))
+        setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, CHUNK_SAMPLES * 2)
     }
 
-    /** How much PCM the encoder is asked to take at once; [PcmSource] fills whatever it gives. */
-    internal fun maxInputBytes(format: RecordingFormatOption): Int =
-        if (format == RecordingFormatOption.FLAC) FLAC_MAX_INPUT_BYTES else CHUNK_SAMPLES * 2
+    /**
+     * How long to wait for the encoder's output while there is more to feed it. Android 7's FLAC encoder answers only
+     * every second input or so, and the waits in between took six seconds for each minute of sound (1amndjnxbc1).
+     */
+    private fun feedingWaitUs(format: RecordingFormatOption): Long =
+        if (format == RecordingFormatOption.FLAC && Build.VERSION.SDK_INT < Build.VERSION_CODES.O) 0L else TIMEOUT_US
 
     /** Feeds 16-bit little-endian PCM in and hands every encoded buffer to [sink], until end of stream. */
     /** Returns how many PCM frames went in. */
-    private fun pump(codec: MediaCodec, source: PcmSource, sampleRate: Int, sink: EncodedSink): Long {
+    private fun pump(
+        codec: MediaCodec,
+        source: PcmSource,
+        sampleRate: Int,
+        sink: EncodedSink,
+        feedingWaitUs: Long,
+    ): Long {
         val info = MediaCodec.BufferInfo()
         var inputDone = false
         var framesQueued = 0L
@@ -155,7 +162,7 @@ object AudioTranscoder {
                     progressed = true
                 }
             }
-            val outputIndex = codec.dequeueOutputBuffer(info, TIMEOUT_US)
+            val outputIndex = codec.dequeueOutputBuffer(info, if (inputDone) TIMEOUT_US else feedingWaitUs)
             when {
                 outputIndex == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> {
                     sink.onFormat(codec.outputFormat)
