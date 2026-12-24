@@ -50,7 +50,7 @@ native="$(notes v1.0.1)"
 first="$(notes v2.0.0)"
 [[ "$first" == *'Απαιτεί **Android 8.0** ή νεότερο.'* ]] || fail "first Ionic: minimum is not Android 8.0"
 [[ "$first" == *'minSdk 26 · targetSdk 37'* ]] || fail "first Ionic: not the Ionic minSdk and targetSdk"
-[[ "$first" == *'Η προηγούμενη έκδοση ήθελε Android 7.0. Σε παλιότερο κινητό κράτα την v1.0.1'* ]] \
+[[ "$first" == *'Η προηγούμενη έκδοση ήθελε Android 7.0. Αν το κινητό σου έχει Android παλιότερο από 8.0, κράτα την v1.0.1'* ]] \
     || fail "first Ionic: does not say that the minimum went up"
 
 second="$(notes v2.0.1)"

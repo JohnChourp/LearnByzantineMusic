@@ -343,7 +343,7 @@ render() {
     if [[ -n "$MIN_ANDROID" ]]; then
         echo "- Απαιτεί **Android ${MIN_ANDROID}** ή νεότερο."
         if [[ -n "$PREVIOUS_MIN_SDK" && "$MIN_SDK" -gt "$PREVIOUS_MIN_SDK" ]]; then
-            echo "- ⚠️ Η προηγούμενη έκδοση ήθελε Android $(android_version_for_sdk "$PREVIOUS_MIN_SDK"). Σε παλιότερο κινητό κράτα την ${PREVIOUS_TAG}: η νέα δεν εγκαθίσταται, και η παλιά δουλεύει όπως πριν."
+            echo "- ⚠️ Η προηγούμενη έκδοση ήθελε Android $(android_version_for_sdk "$PREVIOUS_MIN_SDK"). Αν το κινητό σου έχει Android παλιότερο από ${MIN_ANDROID}, κράτα την ${PREVIOUS_TAG}: η νέα δεν εγκαθίσταται, και η παλιά δουλεύει όπως πριν."
         fi
     fi
     if [[ -n "$PREVIOUS_APP_ID" && -n "$APP_ID" && "$PREVIOUS_APP_ID" != "$APP_ID" ]]; then
