@@ -78,9 +78,9 @@ object FlacStreamHeader {
     }
 
     /**
-     * A header for 16-bit mono at [sampleRate], for an encoder that gives none (Android 7, ClickUp 1amndjnxbc1). The
+     * A header for 16-bit mono at [sampleRate], for an encoder that gives none (seen on Android 7, 1amndjnxbc1). The
      * frame sizes, the length and the MD5 are 0, «unknown»; the length is written by [totalSamplesPatch] at the end.
-     * An empty padding block follows, because Android 7 plays no file whose STREAMINFO is marked as the last block.
+     * An empty padding block follows, because an older Android (7) plays no file whose STREAMINFO is marked as the last block.
      */
     fun streamInfo(blockSize: Int, sampleRate: Int): ByteArray {
         val info = ByteArray(STREAMINFO_LENGTH)

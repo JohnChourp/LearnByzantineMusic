@@ -7,8 +7,6 @@ import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
 import android.content.res.Configuration
-import android.net.Uri
-import android.os.Build
 import android.provider.Settings
 import android.text.format.DateFormat
 import android.view.ContextThemeWrapper
@@ -47,25 +45,18 @@ class PracticeReminderPlugin : Plugin() {
             call.reject("A name and a description are required.")
             return
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(CHANNEL_ID, name, NotificationManager.IMPORTANCE_DEFAULT)
-            channel.description = description
-            channel.setShowBadge(false)
-            channel.setSound(null, null)
-            channel.enableVibration(false)
-            context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
-        }
+        val channel = NotificationChannel(CHANNEL_ID, name, NotificationManager.IMPORTANCE_DEFAULT)
+        channel.description = description
+        channel.setShowBadge(false)
+        channel.setSound(null, null)
+        channel.enableVibration(false)
+        context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         call.resolve()
     }
 
     @PluginMethod
     fun openNotificationSettings(call: PluginCall) {
-        val packageName = context.packageName
-        val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
-        } else {
-            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
-        }
+        val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
         runCatching { activity.startActivity(intent) }
         call.resolve()
     }

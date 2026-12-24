@@ -208,7 +208,6 @@ class BackgroundIsonService : Service() {
         }
 
     private fun ensureChannel(texts: IsonTexts) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val words = texts.channel to texts.channelDescription
         if (words == channelWords) return
         val manager = getSystemService(NotificationManager::class.java) ?: return
@@ -233,12 +232,7 @@ class BackgroundIsonService : Service() {
     // ---- the notification ---------------------------------------------------------------------------
 
     private fun notification(call: BackgroundIsonCall, playing: Boolean): Notification {
-        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            Notification.Builder(this, CHANNEL_ID)
-        } else {
-            @Suppress("DEPRECATION")
-            Notification.Builder(this)
-        }
+        val builder = Notification.Builder(this, CHANNEL_ID)
         val texts = call.texts
         val held = call.request.held.label
         builder

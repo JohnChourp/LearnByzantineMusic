@@ -195,7 +195,7 @@ public class IsonService extends Service {
 
     private void goForeground() {
         NotificationManager manager = getSystemService(NotificationManager.class);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && manager.getNotificationChannel(CHANNEL_ID) == null) {
+        if (manager.getNotificationChannel(CHANNEL_ID) == null) {
             // The channel BackgroundIsonService also posts on: silent, as every native channel, whichever creates it.
             NotificationChannel channel = new NotificationChannel(CHANNEL_ID, "Ισοκράτημα", NotificationManager.IMPORTANCE_LOW);
             channel.setShowBadge(false);
@@ -205,10 +205,7 @@ public class IsonService extends Service {
         }
         Intent stop = new Intent(this, IsonService.class).setAction(ACTION_STOP);
         PendingIntent stopIntent = PendingIntent.getService(this, 0, stop, PendingIntent.FLAG_IMMUTABLE);
-        Notification.Builder builder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-                ? new Notification.Builder(this, CHANNEL_ID)
-                : new Notification.Builder(this);
-        Notification notification = builder
+        Notification notification = new Notification.Builder(this, CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.ic_media_play)
                 .setContentTitle("Ισοκράτημα")
                 .setContentText("PoC ήχου (02)")
@@ -227,25 +224,16 @@ public class IsonService extends Service {
     }
 
     private void requestFocus() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            focusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
-                    .setAudioAttributes(attributes())
-                    .setOnAudioFocusChangeListener(focusListener)
-                    .build();
-            IsonPlayerPlugin.emit("focus-request", granted(audioManager.requestAudioFocus(focusRequest)));
-        } else {
-            IsonPlayerPlugin.emit("focus-request", granted(
-                    audioManager.requestAudioFocus(focusListener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN)));
-        }
+        focusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                .setAudioAttributes(attributes())
+                .setOnAudioFocusChangeListener(focusListener)
+                .build();
+        IsonPlayerPlugin.emit("focus-request", granted(audioManager.requestAudioFocus(focusRequest)));
     }
 
     private void abandonFocus() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            if (focusRequest != null) {
-                audioManager.abandonAudioFocusRequest(focusRequest);
-            }
-        } else {
-            audioManager.abandonAudioFocus(focusListener);
+        if (focusRequest != null) {
+            audioManager.abandonAudioFocusRequest(focusRequest);
         }
     }
 

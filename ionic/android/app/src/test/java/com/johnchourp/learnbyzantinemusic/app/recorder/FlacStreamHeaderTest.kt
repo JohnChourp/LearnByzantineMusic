@@ -52,7 +52,7 @@ class FlacStreamHeaderTest {
     @Test
     fun aHeaderMadeForAnEncoderThatGivesNoneIsTheSameStreamInfoAndAnEmptyLastBlock() {
         val made = FlacStreamHeader.streamInfo(blockSize = 4_096, sampleRate = 44_100)
-        // Android 7 looks for exactly these eight bytes: a STREAMINFO that is not the last block.
+        // An older Android (7) looks for exactly these eight bytes: a STREAMINFO that is not the last block.
         assertArrayEquals(FlacStreamHeader.MARKER + byteArrayOf(0, 0, 0, 34), made.copyOf(8))
         assertArrayEquals(header(total = 0L).drop(8).toByteArray(), made.copyOfRange(8, 42))
         assertArrayEquals(byteArrayOf(0x81.toByte(), 0, 0, 0), made.copyOfRange(42, made.size))
