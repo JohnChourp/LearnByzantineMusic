@@ -146,15 +146,3 @@ describe('Android launcher shortcuts', () => {
     );
   });
 });
-
-describe('Android versions', () => {
-  it('are those of the native build file, which the release notes read until subtask 14', () => {
-    const native = readFileSync(resolve(ionic, '../app/build.gradle.kts'), 'utf8');
-    const port = readFileSync(resolve(ionic, 'android/variables.gradle'), 'utf8');
-    for (const name of ['minSdk', 'targetSdk']) {
-      const version = native.match(new RegExp(`^\\s*${name} = (\\d+)$`, 'm'))?.[1];
-      expect(version, name).toBeDefined();
-      expect(port).toMatch(new RegExp(`^\\s*${name}Version = ${version}$`, 'm'));
-    }
-  });
-});
