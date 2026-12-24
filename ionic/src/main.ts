@@ -9,9 +9,13 @@ import { routes } from './app/app.routes';
 import { LanguageFlow } from './app/i18n/language-flow';
 import { provideAppTransloco } from './app/i18n/transloco';
 import { LegacyMigration, MIGRATION_START_TIMEOUT_MS } from './app/prefs/legacy-migration';
+import { openReplyChannel } from './app/prefs/reply-channel';
 import { AppRecordings } from './app/recordings/app-recordings';
 import { AppFontScale } from './app/settings/app-font-scale';
 import { AppTheme } from './app/settings/app-theme';
+
+// Before anything that asks the phone for something and waits.
+openReplyChannel();
 
 bootstrapApplication(AppComponent, {
   providers: [
