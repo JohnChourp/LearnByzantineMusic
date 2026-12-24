@@ -72,9 +72,8 @@ describe('NotesSession (native NotesViewModel)', () => {
             save: (request: NoteSaveRequest) => {
               saves.push(request);
               return change(stored(), () => {
-                rows = rows.map((row) =>
-                  row.id === request.noteId ? { ...row, ...request, updatedAtEpochMs: 9 } : row,
-                );
+                const { noteId, title, body } = request;
+                rows = [note(noteId, title, body, 9), ...rows.filter((row) => row.id !== noteId)];
               });
             },
           }),
@@ -167,6 +166,52 @@ describe('NotesSession (native NotesViewModel)', () => {
     expect(said()).toEqual(['notes_status_saved', false]);
     vi.advanceTimersByTime(AUTO_SAVE_DELAY_MS);
     expect(saves).toHaveLength(1);
+  });
+
+  it('begins one note for all that is typed with none open, and saves it like any other (1amndjnxbw4)', async () => {
+    changes.next((rows = []));
+    expect(session.state().selectedNoteId).toBeNull();
+    session.editTitle('Δοξαστικ');
+    session.editTitle('Δοξαστικό');
+    session.editBody('Ήχος Δ΄');
+    const noteId = session.state().selectedNoteId!;
+    vi.advanceTimersByTime(AUTO_SAVE_DELAY_MS);
+    expect(saves).toEqual([{ noteId, title: 'Δοξαστικό', body: 'Ήχος Δ΄' }]);
+    session.editBody('Ήχος Δ΄, αργό');
+    await end();
+    expect(said()).toEqual(['notes_status_auto_saved', false]);
+    expect(session.state()).toMatchObject({ selectedNoteId: noteId, editorBody: 'Ήχος Δ΄, αργό' });
+    expect(rows).toHaveLength(1);
+    vi.advanceTimersByTime(AUTO_SAVE_DELAY_MS);
+    expect(saves[1]).toEqual({ noteId, title: 'Δοξαστικό', body: 'Ήχος Δ΄, αργό' });
+  });
+
+  it('keeps what was typed with no note open through «Νέα σημείωση», also when its save fails first (1amndjnxbw4)', async () => {
+    changes.next((rows = []));
+    session.editBody('στίχοι');
+    const noteId = session.state().selectedNoteId!;
+    const created = session.create();
+    pending.shift()!.fail();
+    await settle();
+    // The new note's list arrives without the text that was not saved: it is asked for again, and only then left.
+    await end();
+    expect(session.state().selectedNoteId).toBe('new');
+    expect(saves.map((save) => [save.noteId, save.body])).toEqual([
+      [noteId, 'στίχοι'],
+      [noteId, 'στίχοι'],
+    ]);
+    await end();
+    await created;
+    expect(rows.map(({ id }) => id)).toEqual([noteId, 'new']);
+  });
+
+  it('forgets a note typed with none open that is deleted before its first save (1amndjnxbw4)', async () => {
+    changes.next((rows = []));
+    session.editBody('στίχοι');
+    void session.delete();
+    await end();
+    vi.advanceTimersByTime(AUTO_SAVE_DELAY_MS);
+    expect([saves, session.state().selectedNoteId, session.state().editorBody]).toEqual([[], null, '']);
   });
 
   it('saves the open note before another opens, a search hides it, or the page is left', async () => {

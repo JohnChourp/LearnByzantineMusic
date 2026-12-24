@@ -226,6 +226,49 @@ test('what is typed is saved by itself exactly as typed, and on the way out', as
   await expect(notes.getByTestId('notes-body').locator(FIELD)).toHaveValue('Πρώτη γραμμή\nκαι δεύτερη');
 });
 
+test('text typed with no note open begins a note of its own, and none of it is lost (1amndjnxbw4)', async ({
+  page,
+}) => {
+  await start(page, [], '/');
+  await page.getByTestId('home-tile-notes').click();
+  const notes = page.locator('app-notes');
+  const title = notes.getByTestId('notes-title').locator(FIELD);
+  const body = notes.getByTestId('notes-body').locator(FIELD);
+  await expect(notes.getByTestId('notes-hint')).toBeVisible();
+
+  await title.pressSequentially('Δοξαστικό');
+  await expect(notes.getByTestId('notes-hint')).toBeHidden();
+  await expect(notes.getByTestId('notes-status')).toHaveText('Auto-save ολοκληρώθηκε.');
+  await expect(notes.getByTestId('notes-total')).toHaveText('1');
+  // «Νέα σημείωση» before the next autosave is due: the text typed so far stays in its own note.
+  await body.pressSequentially('Ήχος Δ΄');
+  await notes.getByTestId('notes-new').click();
+  await expect(notes.getByTestId('notes-row')).toHaveCount(2);
+  await expect(title).toHaveValue('');
+  expect((await stored(page)).map((note) => [note.title, note.body]).sort()).toEqual([
+    ['', ''],
+    ['Δοξαστικό', 'Ήχος Δ΄'],
+  ]);
+});
+
+test('text typed where a search finds nothing is a new note too, kept on the way out (1amndjnxbw4)', async ({
+  page,
+}) => {
+  await start(page, NOTES, '/');
+  await page.getByTestId('home-tile-notes').click();
+  const notes = page.locator('app-notes');
+  const body = notes.getByTestId('notes-body').locator(FIELD);
+  await notes.getByTestId('notes-search').locator(FIELD).fill('τίποτα');
+  // The hint comes with the fields: typing does not wait for a field that is still disabled.
+  await expect(notes.getByTestId('notes-hint')).toBeVisible();
+  await body.pressSequentially('Άλλη σκέψη');
+  await notes.getByTestId('lesson-back').click();
+  await expect(page.getByTestId('home-tile-notes')).toBeVisible();
+  expect((await stored(page)).map((note) => note.body).sort()).toEqual(
+    ['Άλλη σκέψη', 'Ήχος Β΄', 'Θέλει\nαργό χρόνο'].sort(),
+  );
+});
+
 test('the search ignores case and accents, and a new note clears it', async ({ page }) => {
   await start(page, NOTES);
   const notes = page.locator('app-notes');

@@ -8,6 +8,7 @@ import {
   type NoteSaveRequest,
   type NotesState,
   type NotesStep,
+  beginNote,
   onBodyEdited,
   onDeleteFailed,
   onDeleteRequested,
@@ -21,6 +22,7 @@ import {
   openNote,
   retryFailedSaves,
   saveOpenNote,
+  staysOpen,
 } from '../logic/notes/notes-editor-sync';
 import { filterNotes, indexNotes } from '../logic/notes/notes-search';
 
@@ -100,7 +102,7 @@ export class NotesSession {
       this.indexed = indexNotes(notes);
       this.loaded.set(true);
       // Only a new search, or its delete, takes the open note out of the editor; not an edit that the search misses.
-      this.showFound(notes.some(({ id }) => id === this.current().selectedNoteId));
+      this.showFound(staysOpen(this.current(), notes));
     });
     inject(DestroyRef).onDestroy(() => {
       this.stopAsking();
@@ -208,12 +210,12 @@ export class NotesSession {
   }
 
   editTitle(title: string): void {
-    this.current.update((state) => onTitleEdited(state, title));
+    this.current.update((state) => onTitleEdited(this.typedInto(state), title));
     this.scheduleAutoSave();
   }
 
   editBody(body: string): void {
-    this.current.update((state) => onBodyEdited(state, body));
+    this.current.update((state) => onBodyEdited(this.typedInto(state), body));
     this.scheduleAutoSave();
   }
 
@@ -266,6 +268,11 @@ export class NotesSession {
     clearTimeout(this.autoSave);
     const retried = this.retryFailed();
     void this.run(saveOpenNote(this.current()), retried);
+  }
+
+  /** What is typed goes into the open note, or else into a new one (ClickUp 1amndjnxbw4). */
+  private typedInto(state: NotesState): NotesState {
+    return state.selectedNoteId === null ? beginNote(state, crypto.randomUUID()) : state;
   }
 
   private scheduleAutoSave(): void {
