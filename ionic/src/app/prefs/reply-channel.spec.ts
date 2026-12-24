@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
 import { openReplyChannel } from './reply-channel';
 
 describe('openReplyChannel', () => {
@@ -18,5 +21,11 @@ describe('openReplyChannel', () => {
     const getServerBasePath = vi.fn(() => Promise.resolve({ path: '' }));
     openReplyChannel(platform, { getServerBasePath });
     expect(getServerBasePath).not.toHaveBeenCalled();
+  });
+
+  it('is the first thing `main.ts` does, before the app starts', () => {
+    const main = readFileSync(resolve('src/main.ts'), 'utf8');
+    const statements = main.split('\n').filter((line) => /^[a-z]/i.test(line) && !line.startsWith('import '));
+    expect(statements[0]).toBe('openReplyChannel();');
   });
 });
