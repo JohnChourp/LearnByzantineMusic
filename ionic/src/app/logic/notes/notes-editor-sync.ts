@@ -29,11 +29,13 @@ export interface NotesState {
   readonly editorBody: string;
   readonly searchQuery: string;
   // Not shown: what the database holds for the open note, the text of each note that it does not hold
-  // yet, a created note waiting for its list, and a note being deleted, which nothing may save again.
+  // yet, a created note waiting for its list, the open note when typing began it ([beginNote]), and a note being
+  // deleted, which nothing may save again.
   readonly storedTitle: string;
   readonly storedBody: string;
   readonly unstored: ReadonlyMap<string, UnstoredText>;
   readonly noteToOpen: string | null;
+  readonly begunNoteId: string | null;
   readonly noteBeingDeleted: string | null;
 }
 
@@ -47,6 +49,7 @@ export const EMPTY_NOTES_STATE: NotesState = {
   storedBody: '',
   unstored: new Map(),
   noteToOpen: null,
+  begunNoteId: null,
   noteBeingDeleted: null,
 };
 
@@ -64,6 +67,8 @@ export interface NotesStep {
  * - The editor is loaded from the database only when another note opens or the open note leaves the list. Any other
  *   list, the echo of the editor's own save too, leaves the editor alone.
  * - A created note opens as soon as the list with it has arrived ([onNoteCreated]).
+ * - Text typed with no note open begins one ([beginNote]), which its first save writes. Native takes the text and
+ *   stores it nowhere (ClickUp 1amndjnxbw4).
  * - A save is asked for only when the editor differs from what the database holds or is about to hold
  *   ([saveRequest]), never twice for the same text.
  * - Before the editor can lose the open note, its unsaved text is saved: a new search may hide it
@@ -103,6 +108,21 @@ export function openNote(state: NotesState, noteId: string): NotesState {
 /** «Νέα σημείωση» created [noteId]: it opens now if its list is here, else with that list ([onNotesChanged]). */
 export function onNoteCreated(state: NotesState, noteId: string): NotesState {
   return state.notes.some((note) => note.id === noteId) ? openNote(state, noteId) : { ...state, noteToOpen: noteId };
+}
+
+/** Typing with no note open begins [noteId], a new one: no list has it until its first save. */
+export function beginNote(state: NotesState, noteId: string): NotesState {
+  return { ...state, selectedNoteId: noteId, begunNoteId: noteId };
+}
+
+/**
+ * Whether the open note stays in the editor as [all], every note of the database, arrives: it is one of them, or typing
+ * began it and its first save has not landed. A note being deleted goes as soon as the list is without it.
+ */
+export function staysOpen(state: NotesState, all: readonly Note[]): boolean {
+  const noteId = state.selectedNoteId;
+  if (all.some(({ id }) => id === noteId)) return true;
+  return noteId !== null && noteId === state.begunNoteId && noteId !== state.noteBeingDeleted;
 }
 
 export function onTitleEdited(state: NotesState, editorTitle: string): NotesState {
@@ -229,6 +249,7 @@ function load(state: NotesState, note: Note | null): NotesState {
     editorBody: unstored?.request.body ?? note?.body ?? '',
     storedTitle: note?.title ?? '',
     storedBody: note?.body ?? '',
+    begunNoteId: null,
     // A delete's guard ends with the note it guarded.
     noteBeingDeleted: state.noteBeingDeleted === note?.id ? state.noteBeingDeleted : null,
   };

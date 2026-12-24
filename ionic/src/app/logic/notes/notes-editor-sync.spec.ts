@@ -1,5 +1,6 @@
 import {
   EMPTY_NOTES_STATE,
+  beginNote,
   type Note,
   type NotesState,
   noteToStore,
@@ -17,6 +18,7 @@ import {
   retryFailedSaves,
   saveOpenNote,
   saveRequest,
+  staysOpen,
 } from './notes-editor-sync';
 
 /**
@@ -133,6 +135,23 @@ describe('the notes editor against its own autosave (native NotesEditorSyncTest)
     expect(listed.selectedNoteId).toBe('a');
     const state = onNoteCreated(listed, 'new');
     expect([state.selectedNoteId, state.editorTitle, state.editorBody]).toEqual(['new', '', '']);
+  });
+
+  it('begins a note for text typed with none open, saved once there is text (1amndjnxbw4)', () => {
+    const begun = beginNote(pageWith(), 'x');
+    expect([begun.selectedNoteId, saveRequest(begun)]).toEqual(['x', null]);
+    const { state: saving, save } = saveOpenNote(onBodyEdited(begun, 'στίχοι'));
+    expect(save).toEqual({ noteId: 'x', title: '', body: 'στίχοι' });
+
+    // It stays open past a list that has not got it yet, unless it is being deleted.
+    const others = [note('a', 'Α')];
+    expect(staysOpen(saving, others)).toBe(true);
+    expect(staysOpen(onDeleteRequested(saving), others)).toBe(false);
+    // Its own list has it. Once another note has opened, it is a note like the others.
+    const saved = onSaveFinished(onNotesChanged(saving, [noteToStore(save!, null, 2), ...others]), save!);
+    expect([saved.selectedNoteId, saved.editorBody, saveRequest(saved)]).toEqual(['x', 'στίχοι', null]);
+    expect(openNote(saved, 'a').begunNoteId).toBeNull();
+    expect(staysOpen(EMPTY_NOTES_STATE, others)).toBe(false);
   });
 
   it('loads another note that is opened, and keeps what is typed when the open one is tapped', () => {
