@@ -1,8 +1,8 @@
 import {
   EMPTY_NOTES_STATE,
-  beginNote,
   type Note,
   type NotesState,
+  beginNote,
   noteToStore,
   onBodyEdited,
   onDeleteFailed,
@@ -147,11 +147,23 @@ describe('the notes editor against its own autosave (native NotesEditorSyncTest)
     const others = [note('a', 'Α')];
     expect(staysOpen(saving, others)).toBe(true);
     expect(staysOpen(onDeleteRequested(saving), others)).toBe(false);
-    // Its own list has it. Once another note has opened, it is a note like the others.
+    // Its own list has it, and once saved it is a note like the others.
     const saved = onSaveFinished(onNotesChanged(saving, [noteToStore(save!, null, 2), ...others]), save!);
     expect([saved.selectedNoteId, saved.editorBody, saveRequest(saved)]).toEqual(['x', 'στίχοι', null]);
-    expect(openNote(saved, 'a').begunNoteId).toBeNull();
+    expect(staysOpen(saved, others)).toBe(false);
     expect(staysOpen(EMPTY_NOTES_STATE, others)).toBe(false);
+  });
+
+  it('has no note open again when all that was typed is deleted before any save (1amndjnxbw4)', () => {
+    const typed = onTitleEdited(onBodyEdited(beginNote(pageWith(), 'x'), 'β'), 'τ');
+    expect(onBodyEdited(typed, '').selectedNoteId).toBe('x');
+    const emptied = onTitleEdited(onBodyEdited(typed, ''), '');
+    expect([emptied.selectedNoteId, emptied.begunNoteId]).toEqual([null, null]);
+    // A save that runs writes the note: it stays, and the next save empties it, as with any other.
+    const { state: saving, save } = saveOpenNote(onBodyEdited(typed, ''));
+    const cleared = onTitleEdited(saving, '');
+    expect([cleared.selectedNoteId, saveRequest(cleared)]).toEqual(['x', { noteId: 'x', title: '', body: '' }]);
+    expect(onTitleEdited(onSaveFinished(saving, save!), '').selectedNoteId).toBe('x');
   });
 
   it('loads another note that is opened, and keeps what is typed when the open one is tapped', () => {

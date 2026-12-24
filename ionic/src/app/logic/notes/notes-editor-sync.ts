@@ -29,8 +29,8 @@ export interface NotesState {
   readonly editorBody: string;
   readonly searchQuery: string;
   // Not shown: what the database holds for the open note, the text of each note that it does not hold
-  // yet, a created note waiting for its list, the open note when typing began it ([beginNote]), and a note being
-  // deleted, which nothing may save again.
+  // yet, a created note waiting for its list, the open note while typing began it and no save of it has landed
+  // ([beginNote]), and a note being deleted, which nothing may save again.
   readonly storedTitle: string;
   readonly storedBody: string;
   readonly unstored: ReadonlyMap<string, UnstoredText>;
@@ -126,11 +126,18 @@ export function staysOpen(state: NotesState, all: readonly Note[]): boolean {
 }
 
 export function onTitleEdited(state: NotesState, editorTitle: string): NotesState {
-  return { ...state, editorTitle };
+  return withoutEmptyBegun({ ...state, editorTitle });
 }
 
 export function onBodyEdited(state: NotesState, editorBody: string): NotesState {
-  return { ...state, editorBody };
+  return withoutEmptyBegun({ ...state, editorBody });
+}
+
+/** With all of its text deleted before any save, a note that typing began is no note: none is open again. */
+function withoutEmptyBegun(state: NotesState): NotesState {
+  const { begunNoteId, editorTitle, editorBody, unstored } = state;
+  if (begunNoteId === null || editorTitle !== '' || editorBody !== '' || unstored.has(begunNoteId)) return state;
+  return { ...state, selectedNoteId: null, begunNoteId: null };
 }
 
 /** A new search. It can hide the open note, so the open note's unsaved text is saved first. */
@@ -166,7 +173,7 @@ export function saveRequest(state: NotesState): NoteSaveRequest | null {
 export function onSaveFinished(state: NotesState, request: NoteSaveRequest): NotesState {
   const ended = endSave(state, request);
   return request.noteId === state.selectedNoteId
-    ? { ...ended, storedTitle: request.title, storedBody: request.body }
+    ? { ...ended, storedTitle: request.title, storedBody: request.body, begunNoteId: null }
     : ended;
 }
 
