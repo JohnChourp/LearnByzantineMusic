@@ -1,5 +1,6 @@
 ext {
-    minSdkVersion = 24
+    // Android 8, as every personal app (owner's decision, 2026-12-24, ClickUp 1amndjnxnkb); the native app stays at 24.
+    minSdkVersion = 26
     compileSdkVersion = 36
     targetSdkVersion = 36
     androidxActivityVersion = '1.11.0'
@@ -16,5 +17,4 @@ ext {
     // The recorder (ClickUp 1amndjntq9a), at the native app's versions; kotlinVersion is set in build.gradle.
     kotlinxCoroutinesVersion = '1.10.2'
     androidxDocumentFileVersion = '1.1.0'
-    desugarJdkLibsVersion = '2.1.5'
 }

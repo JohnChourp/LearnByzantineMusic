@@ -44,7 +44,7 @@ class DeviceVibratorPlugin : Plugin() {
     private val available: Boolean by lazy { runCatching { vibrator?.hasVibrator() == true }.getOrDefault(false) }
 
     private val amplitudeControl: Boolean by lazy {
-        Build.VERSION.SDK_INT >= 26 && runCatching { vibrator?.hasAmplitudeControl() == true }.getOrDefault(false)
+        runCatching { vibrator?.hasAmplitudeControl() == true }.getOrDefault(false)
     }
 
     private var permitted: Boolean? = null
@@ -71,10 +71,7 @@ class DeviceVibratorPlugin : Plugin() {
             return
         }
         try {
-            when (val plan = BeatVibration.choose(strength, Build.VERSION.SDK_INT, amplitudeControl)) {
-                is BeatVibration.Legacy -> legacy(vibrator, plan.millis)
-                else -> if (Build.VERSION.SDK_INT >= 26) effect(vibrator, plan)
-            }
+            effect(vibrator, BeatVibration.choose(strength, Build.VERSION.SDK_INT, amplitudeControl))
         } catch (_: SecurityException) {
             permitted = false
             hapticFallback(strength)
@@ -83,23 +80,18 @@ class DeviceVibratorPlugin : Plugin() {
         }
     }
 
-    @Suppress("DEPRECATION")
-    private fun legacy(vibrator: Vibrator, millis: Long) = vibrator.vibrate(millis)
-
-    @RequiresApi(26)
     private fun effect(vibrator: Vibrator, plan: BeatVibration) {
         val effect = when (plan) {
             is BeatVibration.Amplitude -> VibrationEffect.createOneShot(plan.millis, plan.amplitude)
             is BeatVibration.OneShot -> VibrationEffect.createOneShot(plan.millis, VibrationEffect.DEFAULT_AMPLITUDE)
             is BeatVibration.Predefined -> if (Build.VERSION.SDK_INT >= 29) VibrationEffect.createPredefined(predefined(plan.effect)) else return
-            is BeatVibration.Legacy -> return
         }
         vibrator.vibrate(effect)
     }
 
     /**
      * The effect's number, not the `VibrationEffect`: Capacitor reads the signature of every plugin method as the app
-     * opens, and Android 7, which does not have that class, then closes the app (ClickUp 1amndjnxbc1).
+     * opens, and a class that the phone's Android does not have closes the app then (ClickUp 1amndjnxbc1).
      */
     @RequiresApi(29)
     private fun predefined(effect: BeatVibration.Effect): Int = when (effect) {

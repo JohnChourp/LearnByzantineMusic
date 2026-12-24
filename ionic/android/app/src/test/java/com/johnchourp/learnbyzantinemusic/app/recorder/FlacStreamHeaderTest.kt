@@ -3,6 +3,7 @@ package com.johnchourp.learnbyzantinemusic.app.recorder
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -46,6 +47,37 @@ class FlacStreamHeaderTest {
         assertArrayEquals(full, FlacStreamHeader.assemble(listOf(full)))
         assertArrayEquals(full, FlacStreamHeader.assemble(listOf(full.copyOfRange(0, 4), full.copyOfRange(4, full.size))))
         assertArrayEquals(full, FlacStreamHeader.assemble(listOf(header(withMarker = false))))
+    }
+
+    @Test
+    fun aHeaderMadeForAnEncoderThatGivesNoneIsTheSameStreamInfoAndAnEmptyLastBlock() {
+        val made = FlacStreamHeader.streamInfo(blockSize = 4_096, sampleRate = 44_100)
+        // An older Android (7) looks for exactly these eight bytes: a STREAMINFO that is not the last block.
+        assertArrayEquals(FlacStreamHeader.MARKER + byteArrayOf(0, 0, 0, 34), made.copyOf(8))
+        assertArrayEquals(header(total = 0L).drop(8).toByteArray(), made.copyOfRange(8, 42))
+        assertArrayEquals(byteArrayOf(0x81.toByte(), 0, 0, 0), made.copyOfRange(42, made.size))
+        assertTrue(FlacStreamHeader.hasStreamInfo(made))
+    }
+
+    /** The start of a first frame: the sync code, the block size's code, 44.1 kHz, mono 16-bit, number 0, two more bytes. */
+    private fun frame(blockSizeCode: Int, fifth: Int = 0, sixth: Int = 0, second: Int = 0xF8) =
+        intArrayOf(0xFF, second, (blockSizeCode shl 4) or 9, 8, 0, fifth, sixth).map(Int::toByte).toByteArray()
+
+    @Test
+    fun theFirstFrameTellsTheBlockSize() {
+        val byCode = mapOf(1 to 192, 2 to 576, 3 to 1_152, 5 to 4_608, 8 to 256, 12 to 4_096, 15 to 32_768)
+        byCode.forEach { (code, size) -> assertEquals("code $code", size, FlacStreamHeader.firstBlockSize(frame(code))) }
+        assertEquals(4_608, FlacStreamHeader.firstBlockSize(frame(5, second = 0xF9)))
+        assertEquals(100, FlacStreamHeader.firstBlockSize(frame(6, fifth = 99)))
+        assertEquals(1_000, FlacStreamHeader.firstBlockSize(frame(7, fifth = 0x03, sixth = 0xE7)))
+    }
+
+    @Test
+    fun whatIsNotAFrameHasNoBlockSize() {
+        assertNull(FlacStreamHeader.firstBlockSize(frame(0)))
+        assertNull(FlacStreamHeader.firstBlockSize(frame(5, second = 0xE0)))
+        assertNull(FlacStreamHeader.firstBlockSize(header()))
+        assertNull(FlacStreamHeader.firstBlockSize(frame(5).copyOf(6)))
     }
 
     @Test

@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
+import com.johnchourp.learnbyzantinemusic.app.showingPhoneStorage
 
 /**
  * «Άνοιγμα φακέλου»: the recordings folder in another app, from the native `RecordingsActivity.openFolderInExternalExplorer`
@@ -19,7 +20,7 @@ internal object FolderOpener {
     fun open(activity: Activity, treeUri: Uri, title: String): Boolean {
         val folder = folderDocumentUri(treeUri)
         if (runCatching { activity.startActivity(Intent.createChooser(viewIntent(folder), title)) }.isSuccess) return true
-        return runCatching { activity.startActivity(pickerIntent(folder)) }.isSuccess
+        return runCatching { activity.startActivity(pickerIntent(folder).showingPhoneStorage()) }.isSuccess
     }
 
     /** The picked tree as the document of its own root, as natively; the tree itself when it is not one. */

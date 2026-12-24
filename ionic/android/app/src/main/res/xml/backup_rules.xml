@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?><!--
-    What Android Auto Backup keeps on Android 7-11 (API 24-30). Android 12+ reads
+    What Android Auto Backup keeps on Android 8-11 (API 26-30). Android 12+ reads
     data_extraction_rules.xml instead, which explains each exclusion; both files exclude exactly the
     same things, and BackupRulesTest fails if they drift apart (ClickUp 869f5x2a2).
 

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?><!--
     What Android 12+ (API 31+) copies to the user's Google account backup (<cloud-backup>) and to a
-    new phone in a direct device-to-device transfer (<device-transfer>). Android 7-11 read
+    new phone in a direct device-to-device transfer (<device-transfer>). Android 8-11 read
     backup_rules.xml instead. All three rule sets exclude exactly the same things, and
     BackupRulesTest fails if they drift apart (ClickUp 869f5x2a2).
 

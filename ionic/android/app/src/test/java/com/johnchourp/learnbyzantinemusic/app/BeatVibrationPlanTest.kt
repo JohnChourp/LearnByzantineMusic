@@ -14,16 +14,6 @@ class BeatVibrationPlanTest {
     private fun light(sdk: Int, amplitude: Boolean) = BeatVibration.choose(BeatStrength.LIGHT, sdk, amplitude)
 
     @Test
-    fun beforeAndroid8TheDurationCarriesTheStrength() {
-        listOf(24, 25).forEach { sdk ->
-            val s = strong(sdk, amplitude = false) as BeatVibration.Legacy
-            val l = light(sdk, amplitude = false) as BeatVibration.Legacy
-            assertTrue("API $sdk", s.millis > l.millis)
-            assertTrue(strong(sdk, amplitude = true) is BeatVibration.Legacy)
-        }
-    }
-
-    @Test
     fun withAmplitudeControlItIsTheSameBuzzAtTwoStrengths() {
         listOf(26, 29, 34).forEach { sdk ->
             assertEquals(BeatVibration.Amplitude(60, 255), strong(sdk, amplitude = true))

@@ -17,6 +17,7 @@ object FlacStreamHeader {
     /** STREAMINFO is block type 0 and holds 34 bytes, after the 4-byte marker and 4-byte block header. */
     private const val STREAMINFO_TYPE = 0
     private const val STREAMINFO_LENGTH = 34
+    private const val PADDING_TYPE = 1
     private const val MIN_SIZE = 4 + 4 + STREAMINFO_LENGTH
 
     /** The byte where the 36-bit total-samples field starts (its low nibble), counted from the file start. */
@@ -52,6 +53,48 @@ object FlacStreamHeader {
             (totalSamples ushr 8).toByte(),
             totalSamples.toByte(),
         )
+    }
+
+    /** As many bytes of a stream's first frame as [firstBlockSize] may need. */
+    const val FRAME_START_SIZE = 7
+
+    /**
+     * How many samples the stream's first frame holds, which is every frame's size but the last one's; null when
+     * [frame] does not start with a frame. The size is a code in the frame's third byte, or one or two bytes after
+     * the frame's number, a single 0 in the first frame.
+     */
+    fun firstBlockSize(frame: ByteArray): Int? {
+        if (frame.size < FRAME_START_SIZE) return null
+        fun byte(at: Int) = frame[at].toInt() and 0xFF
+        if (byte(0) != 0xFF || byte(1) and 0xFE != 0xF8) return null
+        return when (val code = byte(2) ushr 4) {
+            1 -> 192
+            in 2..5 -> 576 shl (code - 2)
+            6 -> byte(5) + 1
+            7 -> ((byte(5) shl 8) or byte(6)) + 1
+            in 8..15 -> 256 shl (code - 8)
+            else -> null
+        }
+    }
+
+    /**
+     * A header for 16-bit mono at [sampleRate], for an encoder that gives none (seen on Android 7 and 8, 1amndjnxbc1).
+     * The frame sizes, the length and the MD5 are 0, «unknown»; the length is written by [totalSamplesPatch] at the end.
+     * An empty padding block follows, because an older Android (7) plays no file whose STREAMINFO is marked as the last block.
+     */
+    fun streamInfo(blockSize: Int, sampleRate: Int): ByteArray {
+        val info = ByteArray(STREAMINFO_LENGTH)
+        for (at in intArrayOf(0, 2)) {
+            info[at] = (blockSize ushr 8).toByte()
+            info[at + 1] = blockSize.toByte()
+        }
+        // 20 bits of sample rate, 3 of channels - 1 (0), 5 of bits per sample - 1 (15), then the length's 36.
+        info[10] = (sampleRate ushr 12).toByte()
+        info[11] = (sampleRate ushr 4).toByte()
+        info[12] = ((sampleRate and 0x0F) shl 4).toByte()
+        info[13] = (15 shl 4).toByte()
+        val lastBlock = byteArrayOf((0x80 or PADDING_TYPE).toByte(), 0, 0, 0)
+        return MARKER + byteArrayOf(STREAMINFO_TYPE.toByte(), 0, 0, STREAMINFO_LENGTH.toByte()) + info + lastBlock
     }
 
     /** The total-samples field of a header, for checks and tests. */

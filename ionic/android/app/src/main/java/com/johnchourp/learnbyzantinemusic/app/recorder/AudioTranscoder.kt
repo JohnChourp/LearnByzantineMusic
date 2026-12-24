@@ -91,7 +91,8 @@ object AudioTranscoder {
                 try {
                     codec.configure(mediaFormat, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
                     codec.start()
-                    val frames = pump(codec, PcmSource(reader, PcmResampler(reader.sampleRate, sampleRate)), sampleRate, sink)
+                    val source = PcmSource(reader, PcmResampler(reader.sampleRate, sampleRate))
+                    val frames = pump(codec, source, sampleRate, sink, feedingWaitUs(format))
                     sink.finish(frames)
                 } finally {
                     runCatching { codec.stop() }
@@ -122,9 +123,23 @@ object AudioTranscoder {
         setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, CHUNK_SAMPLES * 2)
     }
 
+    /**
+     * How long to wait for the encoder's output while there is more to feed it. The FLAC encoder of the Androids before
+     * 10 answers only every second input or so, and the waits in between took six seconds for each minute of sound (seen
+     * on Android 7 and 8, 1amndjnxbc1).
+     */
+    private fun feedingWaitUs(format: RecordingFormatOption): Long =
+        if (format == RecordingFormatOption.FLAC && Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) 0L else TIMEOUT_US
+
     /** Feeds 16-bit little-endian PCM in and hands every encoded buffer to [sink], until end of stream. */
     /** Returns how many PCM frames went in. */
-    private fun pump(codec: MediaCodec, source: PcmSource, sampleRate: Int, sink: EncodedSink): Long {
+    private fun pump(
+        codec: MediaCodec,
+        source: PcmSource,
+        sampleRate: Int,
+        sink: EncodedSink,
+        feedingWaitUs: Long,
+    ): Long {
         val info = MediaCodec.BufferInfo()
         var inputDone = false
         var framesQueued = 0L
@@ -148,7 +163,7 @@ object AudioTranscoder {
                     progressed = true
                 }
             }
-            val outputIndex = codec.dequeueOutputBuffer(info, TIMEOUT_US)
+            val outputIndex = codec.dequeueOutputBuffer(info, if (inputDone) TIMEOUT_US else feedingWaitUs)
             when {
                 outputIndex == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> {
                     sink.onFormat(codec.outputFormat)
@@ -211,7 +226,7 @@ object AudioTranscoder {
                 error("ogg_needs_api_29")
             }
         RecordingFormatOption.AAC -> AdtsSink(outputFile, sampleRate)
-        RecordingFormatOption.FLAC -> FlacSink(outputFile)
+        RecordingFormatOption.FLAC -> FlacSink(outputFile, sampleRate)
         RecordingFormatOption.MP3, RecordingFormatOption.WAV -> error("not_encodable:$format")
     }
 
@@ -292,12 +307,13 @@ object AudioTranscoder {
      * sample count, which the encoder could not know up front (a 0 there means a 0:00 duration and no
      * seeking in players).
      */
-    private class FlacSink(private val file: File) : EncodedSink {
+    private class FlacSink(private val file: File, private val sampleRate: Int) : EncodedSink {
         private val buffered = BufferedOutputStream(FileOutputStream(file))
         private val frame = ByteArray(16 * 1024)
         private val configParts = mutableListOf<ByteArray>()
         private var formatCsd: ByteArray? = null
         private var header: ByteArray? = null
+        private var madeForBlocksOf: Int? = null
         private var wroteFrames = false
 
         override fun onFormat(format: MediaFormat) {
@@ -315,11 +331,23 @@ object AudioTranscoder {
             }
             if (header == null) {
                 val parts = configParts.ifEmpty { listOfNotNull(formatCsd) }
-                check(parts.isNotEmpty()) { "flac_frames_before_header" }
-                header = FlacStreamHeader.assemble(parts).also { buffered.write(it) }
+                val start = if (parts.isNotEmpty()) FlacStreamHeader.assemble(parts) else headerFor(data, info.size)
+                header = start.also { buffered.write(it) }
             }
             copy(data, info.size, buffered, frame)
             wroteFrames = true
+        }
+
+        /**
+         * An older encoder gives the frames only, so the header is made from the first of them. Nor does it give the
+         * last, unfilled block, a tenth of a second at most: [finish] counts the whole blocks (seen on Android 7).
+         */
+        private fun headerFor(data: ByteBuffer, size: Int): ByteArray {
+            val start = ByteArray(minOf(size, FlacStreamHeader.FRAME_START_SIZE)).also { data.duplicate().get(it) }
+            val blockSize = FlacStreamHeader.firstBlockSize(start)
+            checkNotNull(blockSize) { "flac_frames_before_header" }
+            madeForBlocksOf = blockSize
+            return FlacStreamHeader.streamInfo(blockSize, sampleRate)
         }
 
         /** A stream header alone is not a recording: without frames the saver must keep the WAV. */
@@ -328,8 +356,9 @@ object AudioTranscoder {
             buffered.flush()
             val written = header ?: return
             if (!FlacStreamHeader.hasStreamInfo(written)) return
+            val inFile = totalSamples - (madeForBlocksOf?.let { totalSamples % it } ?: 0)
             RandomAccessFile(file, "rw").use { raf ->
-                val patch = FlacStreamHeader.totalSamplesPatch(written[FlacStreamHeader.TOTAL_SAMPLES_OFFSET], totalSamples)
+                val patch = FlacStreamHeader.totalSamplesPatch(written[FlacStreamHeader.TOTAL_SAMPLES_OFFSET], inFile)
                 raf.seek(FlacStreamHeader.TOTAL_SAMPLES_OFFSET.toLong())
                 raf.write(patch)
             }

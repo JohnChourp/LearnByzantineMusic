@@ -4,7 +4,6 @@ import android.media.AudioAttributes;
 import android.media.AudioFormat;
 import android.media.AudioManager;
 import android.media.AudioTrack;
-import android.os.Build;
 import android.os.Process;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -147,10 +146,8 @@ public class TouchTonePlayerPlugin extends Plugin {
                         .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
                         .build())
                 .setBufferSizeInBytes(minBuffer)
-                .setTransferMode(AudioTrack.MODE_STREAM);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            builder.setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY);
-        }
+                .setTransferMode(AudioTrack.MODE_STREAM)
+                .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY);
         AudioTrack track;
         try {
             track = builder.build();
