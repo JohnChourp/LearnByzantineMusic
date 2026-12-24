@@ -46,6 +46,9 @@ object AudioTranscoder {
     private const val TIMEOUT_US = 10_000L
     private const val CHUNK_SAMPLES = 4_096
 
+    /** The most that Android 7's FLAC encoder takes at once; asked for more, it refuses to start. */
+    private const val FLAC_MAX_INPUT_BYTES = 4_608
+
     /** A run that makes no progress for this many dequeue rounds is stuck, not slow. */
     private const val MAX_IDLE_ROUNDS = 1_000
 
@@ -119,8 +122,12 @@ object AudioTranscoder {
             }
         RecordingFormatOption.MP3, RecordingFormatOption.WAV -> error("not_encodable:$format")
     }.apply {
-        setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, CHUNK_SAMPLES * 2)
+        setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, maxInputBytes(format))
     }
+
+    /** How much PCM the encoder is asked to take at once; [PcmSource] fills whatever it gives. */
+    internal fun maxInputBytes(format: RecordingFormatOption): Int =
+        if (format == RecordingFormatOption.FLAC) FLAC_MAX_INPUT_BYTES else CHUNK_SAMPLES * 2
 
     /** Feeds 16-bit little-endian PCM in and hands every encoded buffer to [sink], until end of stream. */
     /** Returns how many PCM frames went in. */
@@ -211,7 +218,7 @@ object AudioTranscoder {
                 error("ogg_needs_api_29")
             }
         RecordingFormatOption.AAC -> AdtsSink(outputFile, sampleRate)
-        RecordingFormatOption.FLAC -> FlacSink(outputFile)
+        RecordingFormatOption.FLAC -> FlacSink(outputFile, sampleRate)
         RecordingFormatOption.MP3, RecordingFormatOption.WAV -> error("not_encodable:$format")
     }
 
@@ -292,12 +299,13 @@ object AudioTranscoder {
      * sample count, which the encoder could not know up front (a 0 there means a 0:00 duration and no
      * seeking in players).
      */
-    private class FlacSink(private val file: File) : EncodedSink {
+    private class FlacSink(private val file: File, private val sampleRate: Int) : EncodedSink {
         private val buffered = BufferedOutputStream(FileOutputStream(file))
         private val frame = ByteArray(16 * 1024)
         private val configParts = mutableListOf<ByteArray>()
         private var formatCsd: ByteArray? = null
         private var header: ByteArray? = null
+        private var madeForBlocksOf: Int? = null
         private var wroteFrames = false
 
         override fun onFormat(format: MediaFormat) {
@@ -315,11 +323,23 @@ object AudioTranscoder {
             }
             if (header == null) {
                 val parts = configParts.ifEmpty { listOfNotNull(formatCsd) }
-                check(parts.isNotEmpty()) { "flac_frames_before_header" }
-                header = FlacStreamHeader.assemble(parts).also { buffered.write(it) }
+                val start = if (parts.isNotEmpty()) FlacStreamHeader.assemble(parts) else headerFor(data, info.size)
+                header = start.also { buffered.write(it) }
             }
             copy(data, info.size, buffered, frame)
             wroteFrames = true
+        }
+
+        /**
+         * Android 7's encoder gives the frames only, so the header is made from the first of them. Nor does it give
+         * the last, unfilled block, a tenth of a second at most: [finish] counts the whole blocks.
+         */
+        private fun headerFor(data: ByteBuffer, size: Int): ByteArray {
+            val start = ByteArray(minOf(size, FlacStreamHeader.FRAME_START_SIZE)).also { data.duplicate().get(it) }
+            val blockSize = FlacStreamHeader.firstBlockSize(start)
+            checkNotNull(blockSize) { "flac_frames_before_header" }
+            madeForBlocksOf = blockSize
+            return FlacStreamHeader.streamInfo(blockSize, sampleRate)
         }
 
         /** A stream header alone is not a recording: without frames the saver must keep the WAV. */
@@ -328,8 +348,9 @@ object AudioTranscoder {
             buffered.flush()
             val written = header ?: return
             if (!FlacStreamHeader.hasStreamInfo(written)) return
+            val inFile = totalSamples - (madeForBlocksOf?.let { totalSamples % it } ?: 0)
             RandomAccessFile(file, "rw").use { raf ->
-                val patch = FlacStreamHeader.totalSamplesPatch(written[FlacStreamHeader.TOTAL_SAMPLES_OFFSET], totalSamples)
+                val patch = FlacStreamHeader.totalSamplesPatch(written[FlacStreamHeader.TOTAL_SAMPLES_OFFSET], inFile)
                 raf.seek(FlacStreamHeader.TOTAL_SAMPLES_OFFSET.toLong())
                 raf.write(patch)
             }

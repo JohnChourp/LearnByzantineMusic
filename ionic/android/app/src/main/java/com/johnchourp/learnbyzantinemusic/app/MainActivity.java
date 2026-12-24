@@ -1,9 +1,14 @@
 package com.johnchourp.learnbyzantinemusic.app;
 
 import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.KeyEvent;
+import android.view.View;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.PluginHandle;
 import com.johnchourp.learnbyzantinemusic.app.analysis.RecordingDecoderPlugin;
@@ -17,6 +22,9 @@ import com.johnchourp.learnbyzantinemusic.app.settings.ExternalPagePlugin;
 import com.johnchourp.learnbyzantinemusic.app.settings.LearningDataFilesPlugin;
 
 public class MainActivity extends BridgeActivity {
+    /** The native `BaseActivity`'s `LIGHT_PAGE_DARK_SCRIM`. */
+    private static final int DARK_SCRIM = 0x801B1B1B;
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         // The app's own plugins register before the bridge starts (Capacitor's rule for local plugins).
@@ -39,6 +47,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(ExternalPagePlugin.class);
         keepNavigationBarIconsFree();
         super.onCreate(savedInstanceState);
+        shadeWhiteNavigationButtons();
         // The size of the letters is the app's own setting (AppFontScale), which replaces the device's font size
         // as the native BaseActivity does: the WebView would otherwise multiply the page by the system's scale.
         getBridge().getWebView().getSettings().setTextZoom(100);
@@ -65,5 +74,29 @@ public class MainActivity extends BridgeActivity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
             getWindow().setNavigationBarColor(Color.TRANSPARENT);
         }
+    }
+
+    /**
+     * Android 7 draws the navigation bar's buttons white only; dark ones came with Android 8. On the page's light
+     * ground they could hardly be seen, so the bar gets the scrim the native app gives it there (ClickUp
+     * 1amndjnxbc1). In the dark themes too: under the WebViews of Android 7 (119 at most) that ground stays light.
+     * Drawn over the window, because `setNavigationBarColor` shows nothing here: Capacitor's `SystemBars` takes the
+     * insets that the window needs to draw the bar's colour itself.
+     */
+    private void shadeWhiteNavigationButtons() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) return;
+        ColorDrawable shade = new ColorDrawable(DARK_SCRIM);
+        View window = getWindow().getDecorView();
+        window.getOverlay().add(shade);
+        window.addOnLayoutChangeListener((view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+            WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(view);
+            Insets bar = insets == null ? Insets.NONE : insets.getInsets(WindowInsetsCompat.Type.navigationBars());
+            int width = right - left;
+            int height = bottom - top;
+            // Under the page, or beside it when the phone is turned; nowhere while the bar is hidden.
+            if (bar.bottom > 0) shade.setBounds(0, height - bar.bottom, width, height);
+            else if (bar.right > 0) shade.setBounds(width - bar.right, 0, width, height);
+            else shade.setBounds(0, 0, bar.left, height);
+        });
     }
 }
