@@ -118,6 +118,19 @@ gradle_value() {
         | sed -nE "s/^[[:space:]]*$1[[:space:]]*=[[:space:]]*\"?([^\"[:space:]]+)\"?.*/\1/p" | head -n1
 }
 
+sdk_value() {
+    # minSdk or targetSdk of the app that ${2:-the tag} released. The Ionic app has its own, in variables.gradle; it is
+    # the released one from the first tag whose release script builds ionic/android (1amndjntq9j).
+    local tag="${2:-$TAG}" script
+    script="$(git show "${tag}:scripts/release-and-tag.sh" 2>/dev/null || true)"
+    if [[ "$script" == *'$ROOT_DIR/ionic/android'* ]]; then
+        git show "${tag}:ionic/android/variables.gradle" 2>/dev/null \
+            | sed -nE "s/^[[:space:]]*$1Version[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p" | head -n1
+    else
+        gradle_value "$1" "$tag"
+    fi
+}
+
 android_version_for_sdk() {
     case "$1" in
         21) echo "5.0" ;; 22) echo "5.1" ;; 23) echo "6.0" ;; 24) echo "7.0" ;; 25) echo "7.1" ;;
@@ -263,9 +276,13 @@ done < <(git log --first-parent --reverse --format='%H%x1f%P%x1f%s' "$RANGE")
 
 VERSION_NAME="${TAG#v}"
 VERSION_CODE="$(gradle_value versionCode)"
-MIN_SDK="$(gradle_value minSdk)"
-TARGET_SDK="$(gradle_value targetSdk)"
+MIN_SDK="$(sdk_value minSdk)"
+TARGET_SDK="$(sdk_value targetSdk)"
 MIN_ANDROID="$(android_version_for_sdk "$MIN_SDK")"
+PREVIOUS_MIN_SDK=""
+if [[ -n "$PREVIOUS_TAG" ]]; then
+    PREVIOUS_MIN_SDK="$(sdk_value minSdk "$PREVIOUS_TAG")"
+fi
 
 # Android updates an app only within one package name. When the package changed since the previous
 # release (v1.18.0: «.app» for Google Play), this release installs NEXT TO the old app, not over it.
@@ -325,6 +342,9 @@ render() {
     fi
     if [[ -n "$MIN_ANDROID" ]]; then
         echo "- Απαιτεί **Android ${MIN_ANDROID}** ή νεότερο."
+        if [[ -n "$PREVIOUS_MIN_SDK" && "$MIN_SDK" -gt "$PREVIOUS_MIN_SDK" ]]; then
+            echo "- ⚠️ Η προηγούμενη έκδοση ήθελε Android $(android_version_for_sdk "$PREVIOUS_MIN_SDK"). Αν το κινητό σου έχει Android παλιότερο από ${MIN_ANDROID}, κράτα την ${PREVIOUS_TAG}: η νέα δεν εγκαθίσταται, και η παλιά δουλεύει όπως πριν."
+        fi
     fi
     if [[ -n "$PREVIOUS_APP_ID" && -n "$APP_ID" && "$PREVIOUS_APP_ID" != "$APP_ID" ]]; then
         echo "- Αν το κινητό το ζητήσει, επίτρεψε την εγκατάσταση από αυτή την πηγή."

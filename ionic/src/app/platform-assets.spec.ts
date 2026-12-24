@@ -2,6 +2,8 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
+import { ISON_SHORTCUT, NEW_RECORDING_SHORTCUT } from './shortcuts/app-shortcuts';
+
 /** Platform files that no screen shows but the stores check (ClickUp 1amndjntq9f). */
 const ionic = process.cwd();
 const iosApp = resolve(ionic, 'ios/App/App');
@@ -80,8 +82,67 @@ describe('Android launcher icon', () => {
     }
   });
 
+  it('has no second foreground: one in a versioned folder, as Capacitor’s template has, wins over the native one', () => {
+    const foregrounds = readdirSync(port, { recursive: true, encoding: 'utf8' }).filter((file) =>
+      /ic_launcher_foreground\./.test(file),
+    );
+    expect(foregrounds).toEqual(['drawable/ic_launcher_foreground.xml']);
+  });
+
   it('uses the same icon when the launcher asks for a round one, as the native manifest does', () => {
     const manifest = readFileSync(resolve(ionic, 'android/app/src/main/AndroidManifest.xml'), 'utf8');
     expect(manifest).toContain('android:roundIcon="@mipmap/ic_launcher"');
+  });
+
+  it('is opened by the name of the native launcher activity, so an update keeps the icon on the home screen', () => {
+    const manifest = readFileSync(resolve(ionic, 'android/app/src/main/AndroidManifest.xml'), 'utf8');
+    const launchers = manifest
+      .split(/<(?=activity)/)
+      .filter((part) => part.includes('android.intent.category.LAUNCHER'));
+    expect(launchers).toHaveLength(1);
+    expect(launchers[0]).toMatch(/^activity-alias\s+android:name="com\.johnchourp\.learnbyzantinemusic\.MainActivity"/);
+  });
+});
+
+describe('Android launcher shortcuts', () => {
+  const src = resolve(ionic, 'android/app/src');
+  const read = (file: string): string => readFileSync(resolve(src, file), 'utf8');
+  const main = read('main/res/xml/shortcuts.xml');
+  const values = (xml: string, attribute: string): string[] =>
+    [...xml.matchAll(new RegExp(`android:${attribute}="([^"]+)"`, 'g'))].map((m) => m[1]);
+  const appId = 'com.johnchourp.learnbyzantinemusic.app';
+
+  it('are declared under the native ids, so one the user pinned survives the update', () => {
+    expect(values(main, 'shortcutId')).toEqual([NEW_RECORDING_SHORTCUT, ISON_SHORTCUT]);
+    expect(values(main, 'value')).toEqual([NEW_RECORDING_SHORTCUT, ISON_SHORTCUT]);
+    expect(read('main/AndroidManifest.xml')).toMatch(
+      /<activity-alias[\s\S]*android:name="android\.app\.shortcuts"\s+android:resource="@xml\/shortcuts"[\s\S]*<\/activity-alias>/,
+    );
+  });
+
+  it('have the labels of the app’s own texts, which the iPhone shows', () => {
+    for (const [folder, language] of [
+      ['values', 'el'],
+      ['values-en', 'en'],
+    ]) {
+      const texts = JSON.parse(readFileSync(resolve(ionic, `src/app/i18n/strings/${language}.json`), 'utf8'));
+      const labels = [...read(`main/res/${folder}/strings.xml`).matchAll(/name="(shortcut_\w+)">([^<]+)</g)];
+      expect(labels).toHaveLength(4);
+      for (const [, name, label] of labels) expect(label, `${language} ${name}`).toBe(texts[name]);
+    }
+  });
+
+  it('carry the extra that the plugin reads', () => {
+    const plugin = read('main/java/com/johnchourp/learnbyzantinemusic/app/AppShortcutsPlugin.kt');
+    const extra = plugin.match(/EXTRA_SHORTCUT = "([^"]+)"/)?.[1];
+    expect(values(main, 'name')).toEqual([extra, extra]);
+  });
+
+  it('open their own build: the debug copy differs only in the package', () => {
+    const body = (xml: string): string => xml.slice(xml.indexOf('<shortcuts'));
+    expect(values(main, 'targetPackage')).toEqual([appId, appId]);
+    expect(body(read('debug/res/xml/shortcuts.xml'))).toBe(
+      body(main).replaceAll(`targetPackage="${appId}"`, `targetPackage="${appId}.debug.ionic"`),
+    );
   });
 });

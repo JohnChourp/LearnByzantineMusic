@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The debug build's copy of `src/main/res/xml/shortcuts.xml`, with the debug package. See the note there -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="new_recording"
+        android:shortcutLongLabel="@string/shortcut_new_recording_long"
+        android:shortcutShortLabel="@string/shortcut_new_recording_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.johnchourp.learnbyzantinemusic.app.MainActivity"
+            android:targetPackage="com.johnchourp.learnbyzantinemusic.app.debug.ionic">
+            <extra
+                android:name="com.johnchourp.learnbyzantinemusic.app.SHORTCUT"
+                android:value="new_recording" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="ison"
+        android:shortcutLongLabel="@string/shortcut_ison_long"
+        android:shortcutShortLabel="@string/shortcut_ison_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.johnchourp.learnbyzantinemusic.app.MainActivity"
+            android:targetPackage="com.johnchourp.learnbyzantinemusic.app.debug.ionic">
+            <extra
+                android:name="com.johnchourp.learnbyzantinemusic.app.SHORTCUT"
+                android:value="ison" />
+        </intent>
+    </shortcut>
+</shortcuts>

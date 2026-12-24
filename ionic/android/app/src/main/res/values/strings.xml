@@ -5,4 +5,9 @@
     <string name="title_activity_main">Μάθετε Βυζαντινή Μουσική</string>
     <string name="package_name" translatable="false">com.johnchourp.learnbyzantinemusic.app</string>
     <string name="custom_url_scheme" translatable="false">com.johnchourp.learnbyzantinemusic.app</string>
+    <!-- The native labels of the launcher shortcuts (`xml/shortcuts.xml`, ClickUp 1amndjntq9j). -->
+    <string name="shortcut_new_recording_short">Νέα ηχογράφηση</string>
+    <string name="shortcut_new_recording_long">Νέα ηχογράφηση</string>
+    <string name="shortcut_ison_short">Ίσο</string>
+    <string name="shortcut_ison_long">Ίσο στους 8 Ήχους</string>
 </resources>

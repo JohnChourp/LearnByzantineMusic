@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The launcher icon's long-press shortcuts, under the ids of the native `shortcuts.xml`. A shortcut that the user pinned to
+     the home screen stays alive over the update only while the app declares its id here (ClickUp 1amndjntq9j). The launcher
+     does not resolve a @string in targetPackage, so the debug build has its own copy: change both together
+     (`platform-assets.spec.ts`) -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="new_recording"
+        android:shortcutLongLabel="@string/shortcut_new_recording_long"
+        android:shortcutShortLabel="@string/shortcut_new_recording_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.johnchourp.learnbyzantinemusic.app.MainActivity"
+            android:targetPackage="com.johnchourp.learnbyzantinemusic.app">
+            <extra
+                android:name="com.johnchourp.learnbyzantinemusic.app.SHORTCUT"
+                android:value="new_recording" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="ison"
+        android:shortcutLongLabel="@string/shortcut_ison_long"
+        android:shortcutShortLabel="@string/shortcut_ison_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.johnchourp.learnbyzantinemusic.app.MainActivity"
+            android:targetPackage="com.johnchourp.learnbyzantinemusic.app">
+            <extra
+                android:name="com.johnchourp.learnbyzantinemusic.app.SHORTCUT"
+                android:value="ison" />
+        </intent>
+    </shortcut>
+</shortcuts>

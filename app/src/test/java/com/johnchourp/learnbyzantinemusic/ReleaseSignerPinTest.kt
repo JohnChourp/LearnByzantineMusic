@@ -61,7 +61,7 @@ class ReleaseSignerPinTest {
             "\"\$BASH\" \"\$SIGNER_CHECK_SCRIPT\" --keystore \"\$ANDROID_SIGNING_STORE_FILE\" \"\$ANDROID_SIGNING_KEY_ALIAS\"",
         )
         val bump = single(lines, "mapfile -t bump_output < <(\"\$BUMP_SCRIPT\" \"\${BUMP_ARGS[@]}\")")
-        val build = single(lines, "./gradlew clean assembleRelease bundleRelease")
+        val build = single(lines, "(cd \"\$ROOT_DIR/ionic/android\" && ./gradlew clean assembleRelease bundleRelease)")
         val apkCheck = single(lines, "\"\$BASH\" \"\$SIGNER_CHECK_SCRIPT\" \"\$APK_PATH\"")
         val commit = single(lines, "git commit -m \"\$COMMIT_MESSAGE\"")
         val tag = single(lines, "git tag -a \"\$TAG\" -m \"Release \$TAG\"")
@@ -79,7 +79,7 @@ class ReleaseSignerPinTest {
     @Test
     fun theTagWorkflowChecksTheApkBeforeEitherPublishStep() {
         val lines = code(".github/workflows/android-release.yml")
-        val found = single(lines, "APK_PATH=\"\$(find app/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' ! -name '*-unsigned.apk' | sort | tail -n1 || true)\"")
+        val found = single(lines, "APK_PATH=\"\$(find ionic/android/app/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' ! -name '*-unsigned.apk' | sort | tail -n1 || true)\"")
         val check = single(lines, "./scripts/check-release-signer.sh \"\$APK_PATH\"")
         val publishes = find(lines, "uses: softprops/action-gh-release@", prefix = true)
 
@@ -91,7 +91,7 @@ class ReleaseSignerPinTest {
     @Test
     fun theTagWorkflowChecksTheAabBeforeItKeepsItForGooglePlay() {
         val lines = code(".github/workflows/android-release.yml")
-        val found = single(lines, "AAB_PATH=\"\$(find app/build/outputs/bundle/release -maxdepth 1 -type f -name '*.aab' | sort | tail -n1 || true)\"")
+        val found = single(lines, "AAB_PATH=\"\$(find ionic/android/app/build/outputs/bundle/release -maxdepth 1 -type f -name '*.aab' | sort | tail -n1 || true)\"")
         val signer = single(lines, "./scripts/check-release-signer.sh --bundle \"\$AAB_PATH\"")
         val pages = single(lines, "python3 scripts/check-16kb-pages.py \"\$APK_PATH\" \"\$AAB_PATH\"")
         val output = single(lines, "echo \"aab_path=\$AAB_PATH\" >> \"\$GITHUB_OUTPUT\"")

@@ -2,4 +2,8 @@
 <resources>
     <string name="app_name">Learn Byzantine Music</string>
     <string name="title_activity_main">Learn Byzantine Music</string>
+    <string name="shortcut_new_recording_short">New recording</string>
+    <string name="shortcut_new_recording_long">New recording</string>
+    <string name="shortcut_ison_short">Ison</string>
+    <string name="shortcut_ison_long">Ison in the 8 Modes</string>
 </resources>

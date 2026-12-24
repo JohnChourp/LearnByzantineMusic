@@ -1,18 +1,23 @@
 apply plugin: 'com.android.application'
 apply plugin: 'org.jetbrains.kotlin.android'
 
-// The native app's versionCode, from its app/build.gradle.kts, read as scripts/bump-version.sh reads it.
-def nativeVersionCode() {
+// The app's version is the versionCode and versionName of the native app/build.gradle.kts until subtask 14 (ClickUp
+// 1amndjntq9k) removes it: scripts/bump-version.sh writes them there, and play-upload.yml and the release notes read them.
+def nativeVersion(String name, String value) {
     def nativeBuildFile = rootProject.file('../../app/build.gradle.kts')
-    if (!nativeBuildFile.isFile()) {
-        throw new GradleException("-PlbmUpgradeTest needs the native app's ${nativeBuildFile}")
-    }
-    def match = nativeBuildFile.text =~ /(?m)^\s*versionCode\s*=\s*(\d+)/
+    def match = nativeBuildFile.text =~ /(?m)^\s*${name}\s*=\s*${value}/
     if (!match.find()) {
-        throw new GradleException("No versionCode in ${nativeBuildFile}")
+        throw new GradleException("No ${name} in ${nativeBuildFile}")
     }
-    return match.group(1) as int
+    return match.group(1)
 }
+
+// Release signing comes only from the environment, as in the native app/build.gradle.kts; without it the release is unsigned.
+def signingStoreFile = System.getenv('ANDROID_SIGNING_STORE_FILE')
+def signingStorePassword = System.getenv('ANDROID_SIGNING_STORE_PASSWORD')
+def signingKeyAlias = System.getenv('ANDROID_SIGNING_KEY_ALIAS')
+def signingKeyPassword = System.getenv('ANDROID_SIGNING_KEY_PASSWORD')
+def hasReleaseSigning = signingStoreFile && signingStorePassword && signingKeyAlias && signingKeyPassword
 
 android {
     namespace = "com.johnchourp.learnbyzantinemusic.app"
@@ -22,16 +27,35 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // `-PlbmUpgradeTest`, for the test of the update from the native app only (ClickUp 1amndjntq99): one above the
-        // native app's versionCode, as the update from Google Play will be. Subtask 13 takes the real version.
+        // native app's versionCode, as the update from Google Play will be.
         // Install it with `adb install -r` over a native debug build from the same checkout. On a lower versionCode or
         // another signing key that refuses, while `npx cap run` then uninstalls the native app, and its data with it.
-        versionCode project.hasProperty('lbmUpgradeTest') ? nativeVersionCode() + 1 : 1
-        versionName "1.0"
+        // The launcher shortcuts of that debug build open the `.debug.ionic` app (`src/debug/res/xml/shortcuts.xml`): test
+        // them with a release build.
+        versionCode((nativeVersion('versionCode', '(\\d+)') as int) + (project.hasProperty('lbmUpgradeTest') ? 1 : 0))
+        versionName nativeVersion('versionName', '"([^"]+)"')
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        release {
+            if (hasReleaseSigning) {
+                storeFile file(signingStoreFile)
+                storePassword signingStorePassword
+                keyAlias signingKeyAlias
+                keyPassword signingKeyPassword
+            }
+        }
+    }
+    // Google Play would leave out the texts of every language the phone does not use, but the language is chosen in the app:
+    // on a Greek phone set to English, the notifications would stay Greek.
+    bundle {
+        language {
+            enableSplit = false
         }
     }
     buildTypes {
@@ -46,6 +70,9 @@ android {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 }
@@ -54,16 +81,6 @@ android {
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21
-    }
-}
-
-// Release builds stay off until subtask 13 (1amndjntq9j). This project has the native app's applicationId but
-// not a versionCode above the native one, or its signing, so a release build could neither update the native
-// install nor go to Google Play. Subtask 13 takes the version from the release scripts and removes this guard.
-gradle.taskGraph.whenReady { graph ->
-    def release = graph.allTasks.find { it.project == project && it.name ==~ /(assemble|bundle|package|install)Release.*/ }
-    if (release != null) {
-        throw new GradleException("Release builds of ionic/ are off until subtask 13 (ClickUp 1amndjntq9j): ${release.path}")
     }
 }
 

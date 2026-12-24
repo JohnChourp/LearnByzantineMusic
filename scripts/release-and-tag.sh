@@ -175,7 +175,21 @@ run_launch_smoke_test() {
         exit 1
     fi
 
-    echo "[release] Smoke test OK - εγκαταστάθηκε, ξεκίνησε, ζει (pid $pid), χωρίς fatal exception."
+    # Η διαδικασία της Ionic ζει και με άδεια σελίδα: περιμένουμε τον τίτλο της αρχικής ή, σε νέα εγκατάσταση, την ερώτηση
+    # για τη γλώσσα. Αν αλλάξουν αυτά τα κείμενα, αλλάζουν και εδώ.
+    local page="" attempt
+    for attempt in 1 2 3 4 5 6; do
+        page="$(adb -s "$serial" exec-out uiautomator dump /dev/tty 2>/dev/null \
+            | grep -oE 'ΜΑΘΕΤΕ ΒΥΖΑΝΤΙΝΗ ΜΟΥΣΙΚΗ|LEARN BYZANTINE MUSIC|Επιλογή γλώσσας' | head -n1 || true)"
+        [[ -n "$page" ]] && break
+        sleep 3
+    done
+    if [[ -z "$page" ]]; then
+        echo "ERROR: Το app ζει, αλλά η αρχική του σελίδα δεν φάνηκε. Ξεκλείδωσε τη συσκευή και δες την οθόνη της." >&2
+        exit 1
+    fi
+
+    echo "[release] Smoke test OK - εγκαταστάθηκε, ξεκίνησε, ζει (pid $pid), δείχνει «${page}», χωρίς fatal exception."
     SMOKE_TEST_RESULT="verified on $serial"
 }
 
@@ -402,13 +416,34 @@ fi
 
 echo "[release] Build release artifacts για $TAG"
 ensure_release_signing_env
-./gradlew clean assembleRelease bundleRelease
+# Η εφαρμογή που βγαίνει είναι η Ionic (ClickUp 1amndjntq9j). Το tag πρέπει να έχει ακριβώς ό,τι χτίστηκε: αν το npm ή το
+# build αλλάξει αρχείο του repo (π.χ. το package-lock.json), το «git add -A» πιο κάτω θα το έβαζε στο release αθόρυβα.
+repo_state() {
+    git status --porcelain
+    git diff HEAD
+}
+STATE_BEFORE_BUILD="$(repo_state)"
+(
+    # Το npm τρέχει χωρίς το κλειδί υπογραφής. Το βλέπει μόνο το Gradle, μαζί με τα build.gradle των plugins του Capacitor.
+    unset ANDROID_SIGNING_STORE_FILE ANDROID_SIGNING_STORE_PASSWORD ANDROID_SIGNING_KEY_ALIAS ANDROID_SIGNING_KEY_PASSWORD
+    cd "$ROOT_DIR/ionic"
+    npm install --prefer-offline --no-audit --no-fund
+    npm run build
+    npx cap sync android
+)
+(cd "$ROOT_DIR/ionic/android" && ./gradlew clean assembleRelease bundleRelease)
+if [[ "$(repo_state)" != "$STATE_BEFORE_BUILD" ]]; then
+    echo "ERROR: Το build άλλαξε αρχεία του repo. Το release ΔΕΝ προχωράει:" >&2
+    git status --short >&2
+    echo "ERROR: Γύρισέ τα όπως ήταν πριν ξανατρέξεις (git checkout -- <αρχείο>), αλλιώς θα μπουν στο release commit." >&2
+    exit 1
+fi
 
 RELEASE_DIR="$ROOT_DIR/build-artifacts/release/$TAG"
 mkdir -p "$RELEASE_DIR"
 
-APK_PATH="$(find "$ROOT_DIR/app/build/outputs/apk/release" -maxdepth 1 -type f -name '*.apk' ! -name '*-unsigned.apk' | sort | tail -n1 || true)"
-UNSIGNED_APK_PATH="$(find "$ROOT_DIR/app/build/outputs/apk/release" -maxdepth 1 -type f -name '*-unsigned.apk' | sort | tail -n1 || true)"
+APK_PATH="$(find "$ROOT_DIR/ionic/android/app/build/outputs/apk/release" -maxdepth 1 -type f -name '*.apk' ! -name '*-unsigned.apk' | sort | tail -n1 || true)"
+UNSIGNED_APK_PATH="$(find "$ROOT_DIR/ionic/android/app/build/outputs/apk/release" -maxdepth 1 -type f -name '*-unsigned.apk' | sort | tail -n1 || true)"
 
 if [[ -z "$APK_PATH" ]]; then
     if [[ -n "$UNSIGNED_APK_PATH" ]]; then
@@ -422,7 +457,7 @@ fi
 "$BASH" "$SIGNER_CHECK_SCRIPT" "$APK_PATH"
 
 # Το AAB πάει στο Google Play: ίδιοι έλεγχοι με το android-release.yml, ώστε να κόβεται εδώ και όχι μετά το tag.
-AAB_PATH="$(find "$ROOT_DIR/app/build/outputs/bundle/release" -maxdepth 1 -type f -name '*.aab' | sort | tail -n1 || true)"
+AAB_PATH="$(find "$ROOT_DIR/ionic/android/app/build/outputs/bundle/release" -maxdepth 1 -type f -name '*.aab' | sort | tail -n1 || true)"
 if [[ -z "$AAB_PATH" ]]; then
     echo "ERROR: Δεν βρέθηκε AAB release artifact." >&2
     exit 1
@@ -471,7 +506,7 @@ write_release_notes "$PREVIOUS_TAG" "$TAG" "$RELEASE_NOTES_PATH" "$APK_ALIAS_PAT
     if [[ "$SMOKE_TEST_RESULT" == NOT\ VERIFIED* ]]; then
         printf -- '- ⚠️ Launch smoke test: **%s** - το APK δεν αποδείχθηκε ότι εγκαθίσταται και ανοίγει.\n' "$SMOKE_TEST_RESULT"
     else
-        printf -- '- ✅ Launch smoke test: %s (install + launcher intent + process alive + κανένα fatal exception).\n' "$SMOKE_TEST_RESULT"
+        printf -- '- ✅ Launch smoke test: %s (install + launcher intent + process alive + αρχική σελίδα + κανένα fatal exception).\n' "$SMOKE_TEST_RESULT"
     fi
 } >> "$RELEASE_NOTES_PATH"
 echo "[release] Δημιουργήθηκαν release notes: $RELEASE_NOTES_PATH"
