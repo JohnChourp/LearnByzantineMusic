@@ -4,7 +4,6 @@ import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.PlaybackParams
 import android.net.Uri
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import com.getcapacitor.JSObject
@@ -24,7 +23,7 @@ import com.getcapacitor.annotation.CapacitorPlugin
  *
  * - Speed and pitch through `PlaybackParams`, which stretches time without moving the pitch. **A non-zero speed
  *   also starts a paused player**: the controller only sets it when it means to play.
- * - Seeks are frame-accurate (`SEEK_CLOSEST`) from Android 8.
+ * - Seeks are frame-accurate (`SEEK_CLOSEST`).
  */
 @CapacitorPlugin(name = "RecordingPlayer")
 class RecordingPlayerPlugin : Plugin() {
@@ -80,11 +79,7 @@ class RecordingPlayerPlugin : Plugin() {
     @PluginMethod
     fun seekTo(call: PluginCall) = withPlayer(call) { player ->
         val position = call.getInt("positionMs") ?: 0
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            player.seekTo(position.toLong(), MediaPlayer.SEEK_CLOSEST)
-        } else {
-            player.seekTo(position)
-        }
+        player.seekTo(position.toLong(), MediaPlayer.SEEK_CLOSEST)
         call.resolve()
     }
 

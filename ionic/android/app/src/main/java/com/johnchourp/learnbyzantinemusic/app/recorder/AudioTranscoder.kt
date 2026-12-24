@@ -124,11 +124,12 @@ object AudioTranscoder {
     }
 
     /**
-     * How long to wait for the encoder's output while there is more to feed it. Android 7's FLAC encoder answers only
-     * every second input or so, and the waits in between took six seconds for each minute of sound (1amndjnxbc1).
+     * How long to wait for the encoder's output while there is more to feed it. The FLAC encoder of the Androids before
+     * 10 answers only every second input or so, and the waits in between took six seconds for each minute of sound (seen
+     * on Android 7 and 8, 1amndjnxbc1).
      */
     private fun feedingWaitUs(format: RecordingFormatOption): Long =
-        if (format == RecordingFormatOption.FLAC && Build.VERSION.SDK_INT < Build.VERSION_CODES.O) 0L else TIMEOUT_US
+        if (format == RecordingFormatOption.FLAC && Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) 0L else TIMEOUT_US
 
     /** Feeds 16-bit little-endian PCM in and hands every encoded buffer to [sink], until end of stream. */
     /** Returns how many PCM frames went in. */
@@ -338,8 +339,8 @@ object AudioTranscoder {
         }
 
         /**
-         * Android 7's encoder gives the frames only, so the header is made from the first of them. Nor does it give
-         * the last, unfilled block, a tenth of a second at most: [finish] counts the whole blocks.
+         * An older encoder gives the frames only, so the header is made from the first of them. Nor does it give the
+         * last, unfilled block, a tenth of a second at most: [finish] counts the whole blocks (seen on Android 7).
          */
         private fun headerFor(data: ByteBuffer, size: Int): ByteArray {
             val start = ByteArray(minOf(size, FlacStreamHeader.FRAME_START_SIZE)).also { data.duplicate().get(it) }

@@ -10,12 +10,13 @@ import com.getcapacitor.PluginCall
 private const val EXTRA_SHOW_ADVANCED = "android.content.extra.SHOW_ADVANCED"
 
 /**
- * This system picker with the phone's own storage in its list. Android 7 leaves it out until «Show internal storage» is
- * chosen from the picker's menu, so it could show no folder at all, and «Οι Σημειώσεις Μου», which asks again after every
- * Back, held whoever did not know (ClickUp 1amndjnxbc1). Later versions are left as they were.
+ * This system picker with the phone's own storage in its list. The older pickers leave it out until «Show internal
+ * storage» is chosen from their menu, so they could show no folder at all, and «Οι Σημειώσεις Μου», which asks again after
+ * every Back, held whoever did not know (seen on Android 7 and 8, ClickUp 1amndjnxbc1). From Android 10 it is always
+ * there.
  */
 internal fun Intent.showingPhoneStorage(): Intent = apply {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) putExtra(EXTRA_SHOW_ADVANCED, true)
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) putExtra(EXTRA_SHOW_ADVANCED, true)
 }
 
 /**

@@ -9,7 +9,7 @@ enum class BeatStrength { STRONG, LIGHT }
  * [BeatVibration.choose]; pure, so tested.
  */
 sealed interface BeatVibration {
-    /** API 26+ with amplitude control: the same short buzz at two strengths. */
+    /** With amplitude control: the same short buzz at two strengths. */
     data class Amplitude(val millis: Long, val amplitude: Int) : BeatVibration
 
     /** API 29+ without amplitude control: the platform's own heavy click and tick. */
@@ -17,9 +17,6 @@ sealed interface BeatVibration {
 
     /** API 26–28 without amplitude control: the strength is carried by the duration alone. */
     data class OneShot(val millis: Long) : BeatVibration
-
-    /** API 24–25, before `VibrationEffect`: `vibrate(ms)`, strength carried by the duration. */
-    data class Legacy(val millis: Long) : BeatVibration
 
     enum class Effect { HEAVY_CLICK, TICK }
 
@@ -37,7 +34,6 @@ sealed interface BeatVibration {
             val strong = strength == BeatStrength.STRONG
             val millis = if (strong) STRONG_MILLIS else LIGHT_MILLIS
             return when {
-                sdkInt < 26 -> Legacy(millis)
                 hasAmplitudeControl -> Amplitude(millis, if (strong) STRONG_AMPLITUDE else LIGHT_AMPLITUDE)
                 sdkInt >= 29 -> Predefined(if (strong) Effect.HEAVY_CLICK else Effect.TICK)
                 else -> OneShot(millis)

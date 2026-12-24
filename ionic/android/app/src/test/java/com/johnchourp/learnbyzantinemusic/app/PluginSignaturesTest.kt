@@ -7,13 +7,13 @@ import java.io.File
 
 /**
  * Capacitor calls `getDeclaredMethods()` on every plugin as the app opens (`Plugin.initializeActivityLaunchers`). Android
- * 7 then looks up each class named in a signature, private methods included, and closes the app if it does not have
- * one. No `SDK_INT` check helps, and lint does not see it (ClickUp 1amndjnxbc1).
+ * then looks up each class named in a signature, private methods included, and closes the app if it does not have one.
+ * No `SDK_INT` check helps, and lint does not see it (seen on Android 7, ClickUp 1amndjnxbc1).
  */
 class PluginSignaturesTest {
 
-    /** Android classes that a plugin's methods may name: each one is in Android 7.0 (API 24, the app's `minSdk`). */
-    private val inAndroid7 = setOf(
+    /** Android classes that a plugin's methods may name: each one is in Android 8.0 (API 26, the app's `minSdk`). */
+    private val inAndroid8 = setOf(
         "android.app.NotificationManager",
         "android.app.TimePickerDialog",
         "android.content.Context",
@@ -31,8 +31,8 @@ class PluginSignaturesTest {
         "android.widget.TimePicker",
     )
 
-    /** What is checked: Android's classes, and Java's file paths (Android 8), which this desugaring does not bring. */
-    private val checked = Regex("""^(android|java\.nio\.file)\.""")
+    /** What is checked: Android's classes. */
+    private val checked = Regex("""^android\.""")
 
     /** The plugins that Capacitor's `Bridge.registerAllPlugins` adds by itself. */
     private val builtIn = listOf("CapacitorCookies", "WebView", "CapacitorHttp", "SystemBars").map { "com.getcapacitor.plugin.$it" }
@@ -54,17 +54,17 @@ class PluginSignaturesTest {
     private fun file(path: String) = File(path).takeIf { it.isFile } ?: File("app/$path")
 
     @Test
-    fun noPluginMethodNamesAnAndroidClassThatAndroid7DoesNotHave() {
+    fun noPluginMethodNamesAnAndroidClassThatAndroid8DoesNotHave() {
         // Capacitor walks up to `Object`, so a parent's methods count too.
         val classes = plugins.flatMap { plugin -> generateSequence(plugin) { it.superclass }.filter { it != Any::class.java } }
         val named = classes.distinct().flatMap { plugin ->
             plugin.declaredMethods.flatMap { method ->
                 (method.parameterTypes.toList() + method.returnType)
                     .map { it.name.removePrefix("[L").removeSuffix(";") }
-                    .filter { checked.containsMatchIn(it) && it !in inAndroid7 }
+                    .filter { checked.containsMatchIn(it) && it !in inAndroid8 }
                     .map { "${plugin.simpleName}.${method.name}: $it" }
             }
         }
-        assertEquals("a class newer than Android 7, or one to add to the list", emptyList<String>(), named)
+        assertEquals("a class newer than Android 8, or one to add to the list", emptyList<String>(), named)
     }
 }
