@@ -126,7 +126,7 @@ object AudioTranscoder {
     /**
      * How long to wait for the encoder's output while there is more to feed it. The FLAC encoder of the Androids before
      * 10 answers only every second input or so, and the waits in between took six seconds for each minute of sound (seen
-     * on Android 7, 1amndjnxbc1).
+     * on Android 7 and 8, 1amndjnxbc1).
      */
     private fun feedingWaitUs(format: RecordingFormatOption): Long =
         if (format == RecordingFormatOption.FLAC && Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) 0L else TIMEOUT_US
