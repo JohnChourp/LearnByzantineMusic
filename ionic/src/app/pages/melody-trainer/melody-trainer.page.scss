@@ -11,6 +11,10 @@
   color: var(--lbm-text-secondary);
 }
 
+.aid {
+  margin-top: calc(8px - var(--lbm-trim));
+}
+
 button {
   font-family: inherit;
 }

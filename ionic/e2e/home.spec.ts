@@ -46,6 +46,15 @@ test('the home shows the tone of the week, the day’s practice and where the pa
   await expect(page.locator('.home-footer')).toHaveText(/^powered by JohnChourp v\.\d+\.\d+\.\d+$/);
 });
 
+test('the app says that it is an aid beside a teacher, not a teacher (1amndjnx8mc)', async ({ page }) => {
+  await openHome(page);
+  await expect(page.locator('.home-hero__subtitle')).toHaveText('Βοήθημα για τη θεωρία και την εξάσκηση');
+  await expect(page.getByTestId('home-learning-path')).toContainText('Δίπλα στον δάσκαλό σου, όχι στη θέση του.');
+  await expect(page.getByTestId('home-aid')).toContainText('Δεν αντικαθιστά τον δάσκαλο');
+  await page.getByTestId('home-tile-melody_trainer').click();
+  await expect(page.getByTestId('trainer-aid')).toContainText('τα ακούει ο δάσκαλος');
+});
+
 test('«Ρυθμίσεις» opens the settings page, and counts nothing done', async ({ page }) => {
   // The last tile that said «Σύντομα» (ClickUp 1amndjntq9f). The tile carries no label the native one lacks (owner's
   // decision, 2026-12-06).

@@ -202,6 +202,14 @@ ion-content {
   width: min(calc(var(--progress) + 3px), 100%);
 }
 
+// What the app is not (ClickUp 1amndjnx8mc): quiet, and always there, above the version.
+.home-aid {
+  padding: 8px 12px 0;
+  color: var(--lbm-text-secondary);
+  text-align: center;
+  text-wrap: balance;
+}
+
 // `PoweredByFooter`.
 .home-footer {
   padding: 8px 0;

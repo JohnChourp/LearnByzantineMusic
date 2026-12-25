@@ -84,6 +84,7 @@
           {{ 'learning_path_step' | transloco: { args: [path.stepNumber, path.totalSteps] } }}
         </span>
       </div>
+      <p class="lbm-body-medium home-card__subtitle">{{ 'port_aid_learning_path' | transloco }}</p>
       <p class="lbm-body-large home-card__line home-card__line--path" data-testid="home-path-next">
         {{ path.next.title | transloco }}
       </p>
@@ -170,7 +171,9 @@
       </span>
       <ion-icon name="md-chevron-right" aria-hidden="true" class="nav-tile__chevron"></ion-icon>
     </button>
-    } } @if (version(); as shown) {
+    } }
+    <p class="lbm-body-medium home-aid" data-testid="home-aid">{{ 'port_aid_message' | transloco }}</p>
+    @if (version(); as shown) {
     <p class="lbm-body-medium home-footer">{{ 'powered_by_version' | transloco: { args: [shown] } }}</p>
     }
   </div>

@@ -80,6 +80,8 @@ describe('RecordingAnalysisPage', () => {
       'Διάγραμμα',
       'Σύγκριση με τη μελωδία',
     ]);
+    // It judges the pitch, not how the voice moves (ClickUp 1amndjnx8mc).
+    expect(text(one('analysis-aid'))).toContain('τα ακούει ο δάσκαλος');
     expect(all('.lesson-chip[aria-pressed="true"]').length).toBe(3);
     expect((one('analysis-backspace') as HTMLButtonElement).disabled).toBe(true);
 
