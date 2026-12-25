@@ -63,8 +63,8 @@ android {
         applicationId = "com.johnchourp.learnbyzantinemusic.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = 101
-        versionName = "2.0.1"
+        versionCode = 102
+        versionName = "2.0.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
