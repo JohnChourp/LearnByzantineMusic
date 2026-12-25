@@ -524,6 +524,16 @@ test('«Χρόα»: Κλιτόν on Α΄ changes the ladder, is kept for the mod
   await expect(sheet.getByText('Χρόες: Ζυγός, Κλιτόν, Σπάθη')).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveAccessibleName('Χρόες: Ζυγός, Κλιτόν, Σπάθη');
   await expect(sheet.locator('svg.diagram')).toHaveCount(3);
+  // Its two captions, «Χωρίς χρόα» and «Με χρόα …», read as two (1amndjnxdtu).
+  const gaps = await sheet.locator('svg.diagram').evaluateAll((diagrams) =>
+    diagrams.map((diagram) => {
+      const [before, after] = Array.from(diagram.querySelectorAll('.diagram__caption'), (caption) =>
+        caption.getBoundingClientRect(),
+      );
+      return after.left - before.right;
+    }),
+  );
+  expect(Math.min(...gaps)).toBeGreaterThanOrEqual(12);
   await sheet.getByTestId('modes-chroa-sheet-close').click();
   await expect(sheet).toHaveCount(0);
 

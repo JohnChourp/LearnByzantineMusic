@@ -33,10 +33,11 @@
             'chroa_diagram_description' | transloco: { args: [section.chroa.label | transloco, section.moves ?? ''] }
           "
         >
-          <text class="diagram__caption" x="80" y="12" text-anchor="middle">
+          <!-- One ends and the other begins 7 px from the middle, so no language or letter brings them together. -->
+          <text class="diagram__caption" x="113" y="12" text-anchor="end">
             {{ 'chroa_diagram_before' | transloco }}
           </text>
-          <text class="diagram__caption" x="160" y="12" text-anchor="middle">
+          <text class="diagram__caption" x="127" y="12">
             {{ 'chroa_diagram_after' | transloco: { args: [section.chroa.label | transloco] } }}
           </text>
           @for (row of section.rows; track row.label) {
