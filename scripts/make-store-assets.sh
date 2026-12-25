@@ -6,9 +6,9 @@ usage() {
 Usage:
   make-store-assets.sh <raw-screenshots-dir>
 
-Builds, from the same raw device screenshots, both the website images and the Google Play listing images:
+Builds the Google Play listing images from raw device screenshots, and the website's icon and preview image.
+The website's gallery (docs/screenshots) is not made here: its pictures come from the app's web build.
 
-  docs/screenshots/NN-name-360.webp, -720.webp   website gallery (720x1440, 1:2, cropped from the top)
   docs/assets/icon-192.png                        website icon
   docs/assets/feature-graphic.png                 website preview image (same as the Play one)
   play-store/phone-screenshots/NN-name.png        Play phone screenshots, 1080x1920 (9:16), no alpha
@@ -58,23 +58,14 @@ for name in "${SHOTS[@]}"; do
     [[ -f "$RAW_DIR/$name.png" ]] || { echo "ERROR: Λείπει το $RAW_DIR/$name.png" >&2; exit 1; }
 done
 
-WEB_SHOTS="$ROOT_DIR/docs/screenshots"
 WEB_ASSETS="$ROOT_DIR/docs/assets"
 PLAY_DIR="$ROOT_DIR/play-store"
-mkdir -p "$WEB_SHOTS" "$WEB_ASSETS" "$PLAY_DIR/phone-screenshots"
+mkdir -p "$WEB_ASSETS" "$PLAY_DIR/phone-screenshots"
 
 for name in "${SHOTS[@]}"; do
     raw="$RAW_DIR/$name.png"
     # Cut the system bars, then strip every metadata chunk so nothing about the device is published.
     trimmed=(magick "$raw" -gravity North -chop "0x$CROP_TOP" -gravity South -chop "0x$CROP_BOTTOM" +repage -strip)
-
-    # Website: a fixed 1:2 frame (a phone screen without its system bars), filled from the top so the
-    # screen's title is always visible.
-    for width in 720 360; do
-        height=$((width * 2))
-        "${trimmed[@]}" -resize "${width}x${height}^" -gravity North -extent "${width}x${height}" \
-            -quality 82 "$WEB_SHOTS/$name-$width.webp"
-    done
 
     # Play: the longer side may be at most twice the shorter one, so a tall phone screen is fitted
     # inside 1080x1920 on the app's page background instead of being cropped.
@@ -99,4 +90,4 @@ magick -size 1024x500 "gradient:$HERO_START-$HERO_END" \
     -strip -alpha off "PNG24:$PLAY_DIR/feature-graphic.png"
 cp "$PLAY_DIR/feature-graphic.png" "$WEB_ASSETS/feature-graphic.png"
 
-echo "OK: εικόνες ιστοσελίδας στο docs/, εικόνες Google Play στο play-store/."
+echo "OK: εικόνες Google Play στο play-store/, εικονίδιο και εικόνα προεπισκόπησης στο docs/assets/."
