@@ -1,5 +1,6 @@
 import { type Locator, type Page, expect, test } from '@playwright/test';
 
+import { expectFingerWide } from './finger';
 import { openFromOutside } from './from-outside';
 
 // «8 Ήχοι» (ClickUp 1amndjntq9b, PRs 5 and 6a of subtask 07), against the native `EightModesScreen`.
@@ -183,17 +184,16 @@ test('the ladder and the keyboard mark the φθόγγος the ison names as the 
 });
 
 test('the «8 Ήχοι» controls are a finger wide', async ({ page }) => {
-  await seed(page);
+  // In the smallest letters, where a control as wide as its word is at its narrowest.
+  await seed(page, { app_font_step: '20' });
   await page.goto('/lessons/eight-modes');
   await expect(page.getByTestId('ladder-pill')).toHaveCount(22);
   // The pills are drawn 26 px high, as the native ones: the whole column is what a finger presses. A link inside the
   // details' text is a word of it, as the native ClickableSpan.
-  for (const control of await page
-    .locator('app-eight-modes button:not(.pill):not(.link), app-eight-modes ion-range')
-    .all()) {
-    const box = await control.boundingBox();
-    expect(box && Math.min(box.width, box.height), await control.innerText()).toBeGreaterThanOrEqual(48);
-  }
+  await expectFingerWide(
+    page.locator('app-eight-modes button:not(.pill):not(.link), app-eight-modes ion-range'),
+    '/lessons/eight-modes',
+  );
 });
 
 test('the ison, «Ίσον σε…», «Πού είμαι» and the απήχημα', async ({ page }) => {
