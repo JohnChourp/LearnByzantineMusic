@@ -1,5 +1,7 @@
 import { type Page, expect, test } from '@playwright/test';
 
+import { expectFingerWide } from './finger';
+
 // The lessons of subtask 07 (ClickUp 1amndjntq9b), against the native `PhthongsNamesScreen`, `TestimoniesScreen`,
 // `QualityScreen` (PR 2), `AscentsScreen`, `DescentsScreen` and `ClimbingCompositionsScreen` (PR 3), `TimeScreen` and
 // `DuotrioquatroScreen` (PR 4).
@@ -281,6 +283,8 @@ test('«Δίσημος, Τρίσημος, Τετράσημος»: the metronome 
 
 test('the lesson controls are a finger wide', async ({ page }) => {
   await seed(page);
+  // In the smallest letters, where a control as wide as its word is at its narrowest.
+  await page.addInitScript((prefix) => localStorage.setItem(`${prefix}app_font_step`, '20'), PREFIX);
   for (const [path, selector] of [
     ['/lessons/phthongs-names', 'app-phthongs-names button'],
     ['/lessons/testimonies', 'app-testimonies .column, app-testimonies [data-testid="lesson-back"]'],
@@ -292,12 +296,7 @@ test('the lesson controls are a finger wide', async ({ page }) => {
     ['/lessons/duotrioquatro', 'app-duotrioquatro button'],
   ] as const) {
     await page.goto(path);
-    for (const control of await page.locator(selector).all()) {
-      const box = await control.boundingBox();
-      expect(box && Math.min(box.width, box.height), `${path}: ${await control.innerText()}`).toBeGreaterThanOrEqual(
-        48,
-      );
-    }
+    await expectFingerWide(page.locator(selector), path);
   }
 });
 

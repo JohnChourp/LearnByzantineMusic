@@ -169,12 +169,14 @@ $lesson-ease: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 // `LessonChip` and the chips like it: a 48 px pill that fills brown when chosen. Compose draws the 1 px border over
-// the 16 px padding, so the text sits 16 px in, border included.
+// the 16 px padding, so the text sits 16 px in, border included. A short word, such as «-2» in small letters, leaves it
+// narrower than a finger, so it has a least width too (ClickUp 1amndjnxdpw).
 .lesson-chip {
   display: inline-flex;
   flex: none;
   align-items: center;
   justify-content: center;
+  min-width: 48px;
   min-height: 48px;
   padding: 9px 15px;
   border: 1px solid var(--lbm-outline);
