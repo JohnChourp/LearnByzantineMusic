@@ -73,12 +73,12 @@ app-pitch-diagram {
 }
 
 .analysis-text + .analysis-chips,
-.analysis-chips + .analysis-hint {
-  margin-top: 8px;
-}
-
 .analysis-hint + .analysis-chips {
   margin-top: 10px;
+}
+
+.analysis-chips + .analysis-hint {
+  margin-top: 8px;
 }
 
 // `NoteChip`.
