@@ -7,7 +7,7 @@
 
     <!-- Home screen (redesigned Compose) -->
     <string name="home_search_theory_hint">Search the theory…</string>
-    <string name="home_subtitle">Learn Byzantine music step by step</string>
+    <string name="home_subtitle">An aid for theory and practice</string>
     <string name="home_section_phthongs">Notes &amp; Names</string>
     <string name="home_section_phthongs_sub">Start with the basics</string>
     <string name="home_tile_phthongs_names_sub">The names of the notes</string>

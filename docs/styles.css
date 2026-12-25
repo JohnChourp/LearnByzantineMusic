@@ -219,6 +219,14 @@ h1 {
   max-width: 38em;
 }
 
+/* What the app is not: an aid, beside a teacher. */
+.aid {
+  margin: -12px 0 28px;
+  padding-left: 14px;
+  border-left: 3px solid var(--brown);
+  max-width: 42em;
+}
+
 .downloads {
   display: flex;
   flex-wrap: wrap;

@@ -77,6 +77,10 @@ app-pitch-diagram {
   margin-top: 10px;
 }
 
+.analysis-chips + .analysis-hint {
+  margin-top: 8px;
+}
+
 // `NoteChip`.
 .analysis-note {
   padding: calc(5px - var(--lbm-trim)) 10px;
