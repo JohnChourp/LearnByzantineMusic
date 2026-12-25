@@ -1,14 +1,12 @@
 name: Google Play Upload
 
 # Ανεβάζει το AAB ενός release στην κλειστή δοκιμή (track alpha) του Google Play (ClickUp 869fhmxpt).
-# Τρέχει μόνο του μετά από κάθε πετυχημένο «Android Tag Release», ή με το χέρι για ένα tag που έχει ήδη βγει.
+# Τρέχει μόνο με το χέρι, για ένα tag που έχει ήδη βγει στο GitHub: στη Google πάει μία έκδοση την εβδομάδα, με όσα
+# μαζεύτηκαν, ή νωρίτερα αν το πει ο ιδιοκτήτης (απόφασή του, 2026-12-25, ClickUp 1amndjnrr4f).
 # Το AAB είναι το artifact aab-<tag> που έφτιαξε, υπέγραψε και έλεγξε (κλειδί, 16 KB) εκείνο το run· εδώ δεν ξαναχτίζεται.
 # Το κλειδί του service account είναι το secret PLAY_SERVICE_ACCOUNT_JSON, με δικαίωμα μόνο για δοκιμές.
 
 on:
-  workflow_run:
-    workflows: ["Android Tag Release"]
-    types: [completed]
   workflow_dispatch:
     inputs:
       tag:
@@ -25,11 +23,6 @@ concurrency:
 
 jobs:
   upload:
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.event == 'push' &&
-       startsWith(github.event.workflow_run.head_branch, 'v'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -41,25 +34,15 @@ jobs:
         id: release
         env:
           GH_TOKEN: ${{ github.token }}
-          EVENT_NAME: ${{ github.event_name }}
-          INPUT_TAG: ${{ inputs.tag }}
-          RUN_TAG: ${{ github.event.workflow_run.head_branch }}
-          RUN_ID: ${{ github.event.workflow_run.id }}
+          TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
-          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
-            TAG="$INPUT_TAG"
-          else
-            TAG="$RUN_TAG"
-          fi
           if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "Not a release tag: '$TAG'" >&2
             exit 1
           fi
-          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
-            RUN_ID="$(gh run list -R "$GITHUB_REPOSITORY" --workflow android-release.yml --branch "$TAG" \
-              --event push --status success -L 1 --json databaseId --jq '.[0].databaseId // empty')"
-          fi
+          RUN_ID="$(gh run list -R "$GITHUB_REPOSITORY" --workflow android-release.yml --branch "$TAG" \
+            --event push --status success -L 1 --json databaseId --jq '.[0].databaseId // empty')"
           if [[ -z "$RUN_ID" ]]; then
             echo "No successful Android Tag Release run for $TAG" >&2
             exit 1
