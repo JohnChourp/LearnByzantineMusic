@@ -353,6 +353,13 @@ h2 {
   font-size: 0.95rem;
 }
 
+/* What the pictures do not show. */
+
+.more {
+  max-width: 42em;
+  margin: 32px 0 0;
+}
+
 /* Privacy */
 
 .privacy {
