@@ -416,7 +416,7 @@
 
 - GitHub Actions:
 - `.github/workflows/android-release.yml` (trigger σε tags `v*.*.*`)
-- `.github/workflows/play-upload.yml` (μετά το tag release, ανεβάζει το AAB στο closed test)
+- `.github/workflows/play-upload.yml` (μόνο με το χέρι: ανεβάζει στο closed test το AAB ενός tag που έχει ήδη βγει στο GitHub)
 - `.github/workflows/android-ci.yml` και `.github/workflows/security-guard.yml` (μόνο χειροκίνητα, `workflow_dispatch`)
 - `.github/workflows/codeql.yml` (CodeQL scan με manual Java/Kotlin build μέσω `:app:compileDebugKotlin` και JDK 17· μία φορά την εβδομάδα και χειροκίνητα)
 
