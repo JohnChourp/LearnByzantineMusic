@@ -412,7 +412,7 @@
 - `scripts/setup-release-signing.sh`
 - `.codex/AGENTS.md` (project-specific Codex safety instructions)
 
-- Τοπικός έλεγχος (`npm run verify:local` στο `ionic/`): πριν από κάθε commit, push ή merge. Τρέχει τον έλεγχο μυστικών, τα tests των scripts, και το lint, τα tests και τα builds της εφαρμογής Ionic. Για αλλαγή στην παλιά εφαρμογή (`app/`) τρέχει και το `scripts/verify-local.sh`: έλεγχος μυστικών, unit tests και unsigned `assembleRelease` (kapt, R8, lint vital). Το hosted CI δεν τρέχει πια σε push ή pull request.
+- Τοπικός έλεγχος (`npm run verify:local` στο `ionic/`): πριν από κάθε commit, push ή merge. Τρέχει τον έλεγχο μυστικών, τα tests των scripts, και το lint, τα tests και τα builds της εφαρμογής Ionic. Για αλλαγή στην παλιά εφαρμογή (`app/`) ή στα αρχεία Gradle της ρίζας τρέχει και το `scripts/verify-local.sh`: έλεγχος μυστικών, unit tests και unsigned `assembleRelease` (kapt, R8, lint vital). Το hosted CI δεν τρέχει πια σε push ή pull request.
 
 - GitHub Actions:
 - `.github/workflows/android-release.yml` (trigger σε tags `v*.*.*`)
