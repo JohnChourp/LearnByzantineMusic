@@ -56,6 +56,8 @@ function setUp({ render = false }: { render?: boolean } = {}) {
   /** Each alert's buttons by role, in the order they are drawn. */
   const alertButtons: string[][] = [];
   let alertRole = 'cancel';
+  /** An alert stays open until this resolves (`holdAlerts`). */
+  let alertAnswered: Promise<void> = Promise.resolve();
   let backHandler: ((next: () => void) => void) | undefined;
   const unsubscribe = vi.fn();
   const nav = { back: vi.fn(), navigateForward: vi.fn(async () => true) };
@@ -91,6 +93,7 @@ function setUp({ render = false }: { render?: boolean } = {}) {
           create: async ({ cssClass, buttons }: { cssClass?: string | string[]; buttons: { role: string }[] }) => ({
             present: async () => undefined,
             onDidDismiss: async () => {
+              await alertAnswered;
               alerts.push({ role: alertRole, cssClass });
               alertButtons.push(buttons.map((button) => button.role));
               return { role: alertRole };
@@ -136,6 +139,12 @@ function setUp({ render = false }: { render?: boolean } = {}) {
     alerts,
     unsubscribe,
     setAlertRole: (role: string) => (alertRole = role),
+    /** The alerts from now on stay open until the returned function is called. */
+    holdAlerts: () => {
+      let answer: () => void = () => undefined;
+      alertAnswered = new Promise((resolve) => (answer = resolve));
+      return answer;
+    },
     emit: (next: RecorderState) => stateListener?.(next),
     resolveListener: () => resolveListener(),
     resolveState: (next: RecorderState) => resolveState(next),
@@ -472,6 +481,51 @@ describe('RecordingsPage', () => {
     await rig.page.back();
     await rig.page.back();
     expect(rig.nav.back).toHaveBeenCalledOnce();
+    rig.page.ngOnDestroy();
+  });
+
+  it('asks once when back is pressed again before the answer, and one answer is enough', async () => {
+    const rig = setUp();
+    await opened(rig, state('RECORDING'));
+    rig.page.ionViewDidEnter();
+    rig.setAlertRole('save');
+    const answer = rig.holdAlerts();
+    const presses = [rig.page.back(), rig.page.back()];
+    rig.pressSystemBack();
+    answer();
+    await Promise.all(presses);
+    await vi.waitFor(() => expect(rig.nav.back).toHaveBeenCalledOnce());
+    expect(rig.alerts).toHaveLength(1);
+    expect(rig.plugin.stop).toHaveBeenCalledOnce();
+    rig.page.ngOnDestroy();
+  });
+
+  it('asks nothing more while the answer is carried out, and asks again when that failed', async () => {
+    const rig = setUp();
+    await opened(rig, state('RECORDING'));
+    rig.setAlertRole('destructive');
+    let fail: (error: Error) => void = () => undefined;
+    rig.plugin.discard.mockReturnValueOnce(new Promise((_resolve, reject) => (fail = reject)));
+    const first = rig.page.back();
+    await vi.waitFor(() => expect(rig.plugin.discard).toHaveBeenCalledOnce());
+    await rig.page.back();
+    expect(rig.alerts).toHaveLength(1);
+    fail(new Error('refused'));
+    await expect(first).rejects.toThrow('refused');
+    expect(rig.nav.back).not.toHaveBeenCalled();
+    await rig.page.back();
+    expect(rig.alerts).toHaveLength(2);
+    expect(rig.nav.back).toHaveBeenCalledOnce();
+    rig.page.ngOnDestroy();
+  });
+
+  it('asks again at the next press when the user stayed', async () => {
+    const rig = setUp();
+    await opened(rig, state('RECORDING'));
+    await rig.page.back();
+    await rig.page.back();
+    expect(rig.alerts).toHaveLength(2);
+    expect(rig.nav.back).not.toHaveBeenCalled();
     rig.page.ngOnDestroy();
   });
 
