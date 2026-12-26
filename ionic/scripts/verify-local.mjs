@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 // The local build signal of the repository (ClickUp 1amndjntq95), for ionic/ and for scripts/. Hosted CI is not a gate
-// here; run this before every commit, push or merge, and write its result in the pull request. The native app has its
-// own, scripts/verify-local.sh, until it goes.
+// here; run this before every commit, push or merge, and write its result in the pull request.
 //
 //   npm run verify:local              secrets, the tests of scripts/, lint, unit tests, web build, cap sync, Android and
 //                                     iOS builds, Android's lint

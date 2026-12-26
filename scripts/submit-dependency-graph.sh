@@ -3,19 +3,18 @@
 # Dependabot alerts και για τα πακέτα Gradle χωρίς hosted workflow (1amndjnrvr4). Κάνει τοπικά ό,τι έκανε το
 # Automatic Dependency Submission, που σβήστηκε στις 2026-11-29: από τότε το GitHub δεν ξέρει κανένα πακέτο Gradle.
 #
-# Ένα snapshot για κάθε έργο Gradle, πάντα με τον ίδιο correlator, άρα το νέο αντικαθιστά το παλιό:
-#   native         το Android app στη ρίζα (./gradlew)
-#   ionic-android  το Android της Ionic (ionic/android/gradlew)
-# Πριν από το ionic-android, το script φέρνει το ionic/ στο commit: npm install --prefer-offline (το node_modules
-# ταιριάζει με το package-lock.json), και npx cap sync android (τα αρχεία του Capacitor ταιριάζουν με το
-# node_modules). Όταν υπάρχει ήδη το www/, το npm install τρέχει με --ignore-scripts: το Gradle θέλει μόνο τα
-# αρχεία των πακέτων. Όταν λείπει, τρέχει με τα scripts του και ακολουθεί npm run build (το www/ το θέλει το cap sync).
+# Ένα snapshot, το local-gradle-ionic-android, για το Android της Ionic (ionic/android/gradlew), πάντα με τον ίδιο
+# correlator, άρα το νέο αντικαθιστά το παλιό. Πριν από αυτό, το script φέρνει το ionic/ στο commit: npm install
+# --prefer-offline (το node_modules ταιριάζει με το package-lock.json), και npx cap sync android (τα αρχεία του
+# Capacitor ταιριάζουν με το node_modules). Όταν υπάρχει ήδη το www/, το npm install τρέχει με --ignore-scripts: το
+# Gradle θέλει μόνο τα αρχεία των πακέτων. Όταν λείπει, τρέχει με τα scripts του και ακολουθεί npm run build (το www/
+# το θέλει το cap sync).
 # Τα πακέτα στέλνονται χωρίς runtime ή development, όπως τα έστελνε το Automatic Dependency Submission· μόνο το ίδιο
 # το Gradle (org.gradle:gradle-core) το σημειώνει το plugin development.
 #
 # Χρήση:
-#   submit-dependency-graph.sh           φτιάχνει τα snapshots και τυπώνει τι θα στελνόταν· καμία κλήση στο GitHub
-#   submit-dependency-graph.sh --apply   τα στέλνει: POST /repos/<repo>/dependency-graph/snapshots
+#   submit-dependency-graph.sh           φτιάχνει το snapshot και τυπώνει τι θα στελνόταν· καμία κλήση στο GitHub
+#   submit-dependency-graph.sh --apply   το στέλνει: POST /repos/<repo>/dependency-graph/snapshots
 # Το --apply τρέχει μόνο σε καθαρό checkout του master, με HEAD ίσο με το master του <repo> στο GitHub, γιατί το
 # snapshot δένεται σε αυτό το commit· και στέλνει μόνο αν το checkout έμεινε καθαρό και το master του GitHub δεν
 # μετακινήθηκε ως το τέλος. Το τρέχει το AI session μετά από κάθε merge στο master, με το «ναι» του owner (brain του
@@ -116,7 +115,6 @@ prepare_ionic() {
     fi
 }
 
-snapshot native "$ROOT"
 prepare_ionic
 snapshot ionic-android "$ROOT/ionic/android"
 
@@ -129,13 +127,13 @@ if [[ "$APPLY" -eq 0 ]]; then
     if [[ -n "$status_after" || "$(git symbolic-ref -q HEAD || true)" != "$REF" ]]; then
         echo "Dry run: δεν στάλθηκε τίποτα. Εδώ το --apply θα αρνιόταν: θέλει καθαρό master ίσο με το master του $REPO."
     else
-        echo "Dry run: δεν στάλθηκε τίποτα. Με --apply πηγαίνουν στο $REPO για το $SHA, αν είναι το master του."
+        echo "Dry run: δεν στάλθηκε τίποτα. Με --apply πηγαίνει στο $REPO για το $SHA, αν είναι το master του."
     fi
     exit 0
 fi
 
 # Η προετοιμασία δεν πρέπει να άλλαξε αρχείο του commit, και το master του GitHub δεν πρέπει να μετακινήθηκε όσο
-# έτρεχε το Gradle: αλλιώς τα snapshots δεν περιγράφουν το master, ή αντικαθιστούν νεότερα.
+# έτρεχε το Gradle: αλλιώς το snapshot δεν περιγράφει το master, ή αντικαθιστά νεότερο.
 clean_master "μετά την προετοιμασία της Ionic"
 remote_master "μετακινήθηκε όσο έτρεχε το Gradle· ξανάτρεξε από το νέο master"
 
@@ -154,4 +152,4 @@ for file in "${FILES[@]}"; do
     esac
 done
 [[ "$failed" -eq 0 ]] || exit 1
-echo "Στάλθηκαν ${#FILES[@]} snapshots για το $SHA."
+echo "Στάλθηκε το snapshot για το $SHA."

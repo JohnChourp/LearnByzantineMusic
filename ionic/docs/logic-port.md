@@ -5,22 +5,19 @@ practice, trainers. Each PR proves equivalence with **golden fixtures**: JSON th
 TypeScript specs compare against. No fixture is written by hand.
 
 Since 2026-12-26 (ClickUp 1amndjntq9k) the Ionic app keeps its own texts, colours, pictures, setting names, datasets and
-version, and the native `app/` keeps the ones it had at 2.0.2 until it is removed: such a change is made in `ionic/` only.
-The texts are `src/app/i18n/strings/{el,en}.json`, and the native tests that guard the theory in them are here too: see
+version. The native app was removed in January 2027 and stands in the tag `archive/native-kotlin-v1`, with the ones it had at
+2.0.2. A path below that starts with `app/`, and every Kotlin file or test named here, is in that tag. The texts are
+`src/app/i18n/strings/{el,en}.json`, and the native tests that guard the theory in them are here too: see
 [The texts](#the-texts-clickup-1amndjntq9k).
 
 ## Fixtures
 
-- `app/src/test/.../fixtures/GoldenFixtureExportTest.kt` writes them. It runs only when Gradle gets the property,
-  so ordinary test runs skip it:
-
-  ```bash
-  ./gradlew :app:testDebugUnitTest -Plbm.exportFixtures=$PWD/ionic/src/app/logic/fixtures --tests '*GoldenFixtureExportTest'
-  ```
-
-- They live in `ionic/src/app/logic/fixtures/`. Re-export after any change to the Kotlin logic they cover, and
-  commit the result with the change. The exporter reads the datasets and the texts of `app/`, not the ones of
-  `ionic/`.
+- `app/src/test/.../fixtures/GoldenFixtureExportTest.kt` wrote them, in the native app. The last full export, on
+  2026-12-26, gave the 45 files that are here, byte for byte.
+- They live in `ionic/src/app/logic/fixtures/`. The Kotlin logic they cover no longer changes, so they stay as they are.
+  Only new data asks for a new export: see [After new data](#after-new-data). A rule that changes on purpose here leaves the
+  comparison with its fixture and gets a test of its own, as the page «Χρόες» did (`IONIC_ONLY_TOPIC_KEYS`): the fixture is
+  not edited by hand.
 - Inputs are generated (ranges, every sign, every mode) or read from the app's own resources (the απηχήματα
   from `strings.xml`).
 - Specs compare with `fixtureMismatches` (`src/app/logic/testing/fixture-match.ts`). Everything is exact (text,
@@ -28,6 +25,32 @@ The texts are `src/app/i18n/strings/{el,en}.json`, and the native tests that gua
   JavaScript compute those with different libraries, and they may differ by at most 4 ulp (measured: ≤ 2 ulp on
   about 1 value in 10). A deviation in μόρια, a difference of two close numbers, is held to 1e-12 μόρια instead.
   The Kotlin tests themselves compare these values with deltas of 1e-12 to 1e-6.
+
+### After new data
+
+Two files describe the datasets of `src/assets/datasets/`, and their specs fail when a dataset changes:
+
+| Dataset | Fixture | Spec |
+| --- | --- | --- |
+| `calendar_celebrations_v1.json` | `calendar-asset-digest.json` | `calendar/calendar-asset.fixtures.spec.ts` |
+| `anastasimatarion_v1.json` | `anastasimatarion-catalog.json` | `anastasimatarion/anastasimatarion.fixtures.spec.ts` |
+
+The exporter of the archived native app renews them. It needs JDK 21 and the Android SDK (`ANDROID_HOME`) with
+`platforms;android-37.0`, one above what `ionic/android` builds with. From the root of the repository, with the new data in
+place:
+
+```bash
+git fetch origin tag archive/native-kotlin-v1
+git worktree add ../lbm-native archive/native-kotlin-v1
+cp ionic/src/assets/datasets/*.json ../lbm-native/app/src/main/assets/
+out="$PWD/ionic/src/app/logic/fixtures"
+(cd ../lbm-native && ./gradlew --max-workers=1 :app:testDebugUnitTest -Plbm.exportFixtures="$out" --tests '*GoldenFixtureExportTest')
+git status --short ionic/src/app/logic/fixtures   # only the file of the dataset that changed
+git worktree remove --force ../lbm-native
+```
+
+Commit the changed fixture with the data. Any other changed file is a mistake: do not commit it. Tried on 2026-12-26 with one
+added day of 2027: only `calendar-asset-digest.json` changed, and the specs that compare with it passed again.
 
 ## PR 1: music and scales
 
@@ -93,8 +116,8 @@ Notes:
 - The month grid, the tone label and the coverage notice are built in `WeeklyModeCalendarActivity`, which has no
   JVM test: their port is `src/app/calendar/calendar-screen.ts` and the calendar page (09), with specs of their own.
 - The asset is `src/assets/datasets/calendar_celebrations_v1.json`, and the app reads it in a Web Worker the first
-  time a screen asks (`src/app/calendar/calendar-dataset.ts`). `calendar-asset-digest.json` holds its hash: after new
-  data, copy the file over the one in `app/src/main/assets`, as long as `app/` exists, and re-export.
+  time a screen asks (`src/app/calendar/calendar-dataset.ts`). `calendar-asset-digest.json` holds its hash: see
+  [After new data](#after-new-data).
 - Both screens write a month's full name in the genitive beside a day («9 Δεκεμβρίου 2026», ClickUp `1amndjnuyf7`)
   and its short name as it is on its own («7 Ιούν 2026»). Native: `calendar/DayMonthYearFormat.kt`. Ionic:
   `src/app/calendar/calendar-formats.ts`.
@@ -240,9 +263,7 @@ and its fixtures are `anastasimatarion-catalog.json`, `anastasimatarion-parser.j
 Notes:
 
 - The asset is `src/assets/datasets/anastasimatarion_v1.json`, beside the εορτολόγιο. The schema and lock checks run
-  with the unit tests, so `verify:local` runs them. After a change of the hymns, copy the file over the one in
-  `app/src/main/assets`, as long as `app/` exists, and re-export: the fixtures are made from that one, and the native
-  `AnastasimatarionCodeLockTest` compares it with the same lock.
+  with the unit tests, so `verify:local` runs them. After a change of the hymns: [After new data](#after-new-data).
 - On the JVM, which writes the fixtures, `\p{Cntrl}` and `\s` are ASCII only, and Kotlin's `trim` takes Unicode spaces
   too: `sanitizeFolderName` follows both, and the fixture's Unicode spaces and C1 controls prove it. On an Android
   device the same classes take Unicode (checked on API 35); the catalog's tests keep every incipit free of the
