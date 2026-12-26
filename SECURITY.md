@@ -37,7 +37,7 @@ This repository is public. The following controls are mandatory for this project
 2. Keep sensitive values only in GitHub Actions Secrets / runtime environment variables.
 3. Run `scripts/check-no-secrets.sh` before every release.
 4. Initialize Android release signing through `scripts/setup-release-signing.sh` so credentials stay outside source control.
-5. Enforce CI security checks on every push and pull request via `.github/workflows/security-guard.yml`.
+5. Run `npm run verify:local` in `ionic/` before every commit, push and merge: its first step is the same secrets check. No hosted check runs on a push or a pull request; `.github/workflows/security-guard.yml` is started by hand.
 6. Block Android release publishing if signing secrets are missing or if only unsigned APK output exists.
 
 Required GitHub Secrets for Android release signing:
