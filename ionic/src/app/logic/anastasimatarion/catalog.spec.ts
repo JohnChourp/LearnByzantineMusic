@@ -8,7 +8,7 @@ import { GROUP_NAMES, MODE_ORDER, SERVICE_NAMES, modeName, noteLabel } from './l
 
 const repo = resolve(process.cwd(), '..');
 const catalog = parseAnastasimatarionCatalog(
-  readFileSync(resolve(repo, 'app/src/main/assets', ANASTASIMATARION_ASSET_NAME), 'utf8'),
+  readFileSync(resolve(process.cwd(), 'src/assets/datasets', ANASTASIMATARION_ASSET_NAME), 'utf8'),
 );
 
 /** `AnastasimatarionCatalogTest`: the integrity of the shipped catalog. */

@@ -4,15 +4,14 @@ import { resolve } from 'node:path';
 import { ASSET_NAME, VERSION_FROM_FILENAME, validateCalendarDataset } from './calendar-dataset-schema.testing';
 
 /**
- * The native `CalendarCelebrationsAssetSchemaTest`, on the file the Ionic build copies (ClickUp 1amndjntq9d), in two
+ * The native `CalendarCelebrationsAssetSchemaTest`, on the file the app ships (ClickUp 1amndjntq9d), in two
  * halves that are both needed:
  * 1. the shipped asset satisfies the schema, which is what users get;
  * 2. every rule of the schema rejects something. Each case below changes the real asset and names the message it
  *    expects, so no rule passes because another one caught the change.
  */
 describe('the shipped εορτολόγιο against its schema (native CalendarCelebrationsAssetSchemaTest)', () => {
-  // The asset stays with the native app until the port replaces it; `scripts/copy-datasets.mjs` copies this file.
-  const assetText = readFileSync(resolve(process.cwd(), '..', 'app/src/main/assets', ASSET_NAME), 'utf8');
+  const assetText = readFileSync(resolve(process.cwd(), 'src/assets/datasets', ASSET_NAME), 'utf8');
 
   const problemsFor = (transform: (text: string) => string) => validateCalendarDataset(transform(assetText));
 

@@ -56,11 +56,16 @@ jobs:
             exit 1
           fi
 
-          # The versionCode the tag's own build file declares: Play must read the same one from the AAB.
+          # The versionCode the tag's own build file declares: Play must read the same one from the AAB. Up to v2.0.2
+          # that is the native app/build.gradle.kts, and the Ionic build.gradle has no such line (ClickUp 1amndjntq9k).
           git fetch --depth=1 origin "refs/tags/$TAG:refs/tags/$TAG"
-          VERSION_CODE="$(git show "$TAG:app/build.gradle.kts" | sed -nE 's/^[[:space:]]*versionCode = ([0-9]+)$/\1/p')"
+          version_code_in() { git show "$TAG:$1" 2>/dev/null | sed -nE 's/^[[:space:]]*versionCode = ([0-9]+)$/\1/p' || true; }
+          VERSION_CODE="$(version_code_in ionic/android/app/build.gradle)"
+          if [[ -z "$VERSION_CODE" ]]; then
+            VERSION_CODE="$(version_code_in app/build.gradle.kts)"
+          fi
           if [[ ! "$VERSION_CODE" =~ ^[0-9]+$ ]]; then
-            echo "No versionCode in app/build.gradle.kts at $TAG" >&2
+            echo "No versionCode in the build files of $TAG" >&2
             exit 1
           fi
 

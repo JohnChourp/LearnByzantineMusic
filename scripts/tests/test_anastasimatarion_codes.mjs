@@ -19,7 +19,7 @@ import {
 } from '../generate-anastasimatarion-catalog.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const asset = JSON.parse(fs.readFileSync(path.join(ROOT, 'app/src/main/assets/anastasimatarion_v1.json'), 'utf8'));
+const asset = JSON.parse(fs.readFileSync(path.join(ROOT, 'ionic/src/assets/datasets/anastasimatarion_v1.json'), 'utf8'));
 const lockText = fs.readFileSync(path.join(ROOT, 'scripts/anastasimatarion-codes.lock.json'), 'utf8');
 const lock = JSON.parse(lockText);
 

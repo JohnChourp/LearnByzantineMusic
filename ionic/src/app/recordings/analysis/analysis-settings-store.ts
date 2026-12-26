@@ -16,7 +16,7 @@ import { AppPrefStores } from '../../prefs/pref-stores';
 const EXPECTED_SUFFIX = '|expected';
 const MODE_SUFFIX = '|mode';
 const START_SUFFIX = '|start';
-/** Ionic only (ClickUp 1amndjnu39m), registered in `AppPrefs.kt` as `AnalysisChroa`; it never leaves the phone. */
+/** Ionic only (ClickUp 1amndjnu39m), registered in `native-prefs.json` as `AnalysisChroa`; it never leaves the phone. */
 const CHROA_SUFFIX = '|chroa';
 const TRAINER_EXERCISES = 'trainer_exercises';
 

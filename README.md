@@ -119,7 +119,7 @@
 - Το touch playback καλύπτει όλο το Πα-based ή Νη-based τριπλό εύρος του επιλεγμένου ήχου.
 - Με απελευθέρωση (`UP`) ή έξοδο του δαχτύλου εκτός label (`EXIT`), ο τόνος σταματά άμεσα.
 - Για νέα έκδοση app, ο maintainer τρέχει `scripts/release-and-tag.sh` (ή το skill wrapper), γίνεται bump έκδοσης, build release artifacts, ενιαίο commit με όλες τις αλλαγές του working tree, και tag push.
-- Η εφαρμογή που χτίζεται και δημοσιεύεται είναι η Ionic (`ionic/`): `npm install`, `npm run build`, `npx cap sync android` και Gradle στο `ionic/android`. Θέλει Node 26 και JDK 21. Το `versionCode` και το `versionName` γράφονται ακόμη στο `app/build.gradle.kts` της παλιάς native εφαρμογής, και η Ionic τα διαβάζει από εκεί.
+- Η εφαρμογή που χτίζεται και δημοσιεύεται είναι η Ionic (`ionic/`): `npm install`, `npm run build`, `npx cap sync android` και Gradle στο `ionic/android`. Θέλει Node 26 και JDK 21. Το `versionCode` και το `versionName` είναι στο `ionic/android/app/build.gradle`. Ως και την v2.0.2 ήταν στο `app/build.gradle.kts` της παλιάς native εφαρμογής.
 - Τα release notes (`RELEASE_NOTES.md`) τα παράγει το `scripts/generate-release-notes.sh`, κοινό για το release script και το tag workflow: οι αλλαγές από το προηγούμενο tag ανά pull request (first-parent history), ομαδοποιημένες ανά είδος (Νέα, Διορθώσεις, Ασφάλεια, Εξαρτήσεις, Build & CI, Τεκμηρίωση), οδηγίες εγκατάστασης του `apk-release.apk` (μέγεθος, SHA-256, ελάχιστη έκδοση Android) και τεχνικά στοιχεία έκδοσης, χωρίς να επαναλαμβάνεται ο τίτλος του release.
 - Το release script δημοσιεύει άμεσα GitHub Release με μόνο custom asset το `apk-release.apk` (για εύκολο mobile install download) και χρησιμοποιεί τα generated notes ως release description.
 - Τα `Source code (zip)` και `Source code (tar.gz)` εμφανίζονται αυτόματα από το GitHub σε κάθε tag release.
@@ -723,7 +723,7 @@ source "$HOME/.android/learnbyzantine/release-signing.env"
 
 ### Πώς επηρεάζονται άλλα components;
 - `app/build.gradle.kts`: προστέθηκε conditional release signing από environment variables.
-- `scripts/bump-version.sh`: χειρίζεται `versionName/versionCode` bump και γράφει το `versionName` και στο `ionic/src/app/theme/native-app.json` της Ionic εφαρμογής, μέσω του `ionic/scripts/native-theme.mjs` (χρειάζεται `node`).
+- `scripts/bump-version.sh`: χειρίζεται `versionName/versionCode` bump στο `ionic/android/app/build.gradle` και γράφει το `versionName` και στο `ionic/src/app/theme/native-app.json`, που δείχνει η αρχική της εφαρμογής.
 - `scripts/release-and-tag.sh`: χτίζει release artifacts, απαιτεί υποχρεωτικά signing env vars, μπλοκάρει unsigned APK outputs, κάνει commit/tag/push, κάνει stage+commit όλες τις αλλαγές του working tree σε ένα release commit με σύντομο summary, παράγει το `RELEASE_NOTES.md` (previous tag → νέο tag) μέσω του `scripts/generate-release-notes.sh`, και δημιουργεί/ενημερώνει direct GitHub Release μόνο με custom asset `apk-release.apk`.
 - `scripts/generate-release-notes.sh`: γράφει την περιγραφή του GitHub Release για ένα tag — σύνοψη από το release PR, αλλαγές ανά pull request ομαδοποιημένες ανά είδος, εγκατάσταση (μέγεθος, SHA-256, ελάχιστο Android) και τεχνικά στοιχεία· το χρησιμοποιούν τόσο το release script όσο και το tag workflow.
 - `scripts/check-no-secrets.sh`: αποτρέπει commit/release όταν υπάρχουν tracked μυστικά ή υπογεγραμμένα κλειδιά μέσα στο repository.
@@ -827,7 +827,7 @@ source "$HOME/.android/learnbyzantine/release-signing.env"
 - Το script ενημερώνει μόνο τον μήνα που δήλωσες και κρατά ανέπαφους τους άλλους μήνες.
 - Για protected ημερομηνίες (`days`) ισχύει no-overwrite: αν υπάρχουν ήδη μένουν ως έχουν, αν λείπουν προστίθενται αυτόματα.
 - Το dataset γράφεται στο:
-  - `app/src/main/assets/calendar_celebrations_v1.json`
+  - `ionic/src/assets/datasets/calendar_celebrations_v1.json`
 - Για κάθε ημερήσιο ανάγνωσμα, τα `Νεοελληνικά` γεμίζουν με πολιτική provider (`Κολιτσάρα` -> `Τρεμπέλα` -> επιτρεπτός provider-3 -> generated fallback).
 - Μόνο αν αποτύχουν όλες οι επιτρεπτές επιλογές εφαρμόζεται generated απλοποίηση.
 - Καμία πληροφορία πηγής (`source/domain/url`) δεν αποθηκεύεται ή εμφανίζεται στην εφαρμογή.

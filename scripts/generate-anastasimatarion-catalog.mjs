@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Builds app/src/main/assets/anastasimatarion_v1.json — the hymn catalog behind the
+ * Builds ionic/src/assets/datasets/anastasimatarion_v1.json — the hymn catalog behind the
  * «Αναστασιματάριο» page — from the Greek liturgical texts of the Octoechos Sunday services.
  *
  * The source is NOT named here and is NOT written into the asset. This repository is public, and
@@ -56,8 +56,8 @@
  *     The run applies them, records them under "renamed" / "retired", and removes the
  *     instructions. Any other change to an incipit — even one accent — is refused the same way;
  *   - nothing is written unless every mode succeeds.
- * AnastasimatarionCodeLockTest (JVM, run by CI) fails whenever the shipped asset and the lock
- * disagree. CI runs no Node, so that test — not this script — is the gate.
+ * ionic/src/app/logic/anastasimatarion/anastasimatarion-code-lock.spec.ts fails whenever the shipped
+ * asset and the lock disagree: that test — not this script — is the gate.
  * scripts/tests/test_anastasimatarion_codes.mjs tests the locking rules (node --test).
  *
  * The lock was created once from the asset as it shipped, so no code moved when it was introduced:
@@ -101,7 +101,7 @@ const KEKRAGARION_INCIPIT = 'Κύριε ἐκέκραξα πρὸς σέ, εἰ�
 function parseArgs(argv) {
   const args = {
     cacheDir: null,
-    out: path.join(ROOT, 'app/src/main/assets/anastasimatarion_v1.json'),
+    out: path.join(ROOT, 'ionic/src/assets/datasets/anastasimatarion_v1.json'),
     lock: path.join(ROOT, 'scripts/anastasimatarion-codes.lock.json'),
     initLock: false,
   };

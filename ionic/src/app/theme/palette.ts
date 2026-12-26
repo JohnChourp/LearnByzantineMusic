@@ -1,8 +1,8 @@
 import palettes from './palettes.json';
 
 /**
- * The app's colours (ClickUp 1amndjntq98): the native `LbmPalette`'s three palettes, generated into
- * `palettes.json` by `scripts/native-theme.mjs`, so a colour is still written once, in the Kotlin.
+ * The app's colours (ClickUp 1amndjntq98): the native `LbmPalette`'s three palettes, in `palettes.json`, so a
+ * colour is written once.
  *
  * Every token becomes a CSS variable, `brownSoft` as `--lbm-brown-soft`, and Ionic's own colours come from the
  * same palette, as the native Material scheme does in `LbmTheme`: a component of either kind cannot end up on

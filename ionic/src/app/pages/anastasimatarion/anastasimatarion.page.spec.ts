@@ -19,7 +19,7 @@ import {
 import { AnastasimatarionPage } from './anastasimatarion.page';
 
 const CATALOG = parseAnastasimatarionCatalog(
-  readFileSync(resolve(process.cwd(), '..', 'app/src/main/assets', ANASTASIMATARION_ASSET_NAME), 'utf8'),
+  readFileSync(resolve(process.cwd(), 'src/assets/datasets', ANASTASIMATARION_ASSET_NAME), 'utf8'),
 );
 
 const FOLDER = 'content://tree/root';

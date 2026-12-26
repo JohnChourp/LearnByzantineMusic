@@ -1,8 +1,5 @@
 import { SQLiteConnection } from '@capacitor-community/sqlite';
 
-import notesRoom from '../../../../app/schemas/com.johnchourp.learnbyzantinemusic.notes.NotesDatabase/1.json';
-import recordingsRoom from '../../../../app/schemas/com.johnchourp.learnbyzantinemusic.recordings.index.RecordingsDatabase/1.json';
-
 import {
   AppDatabases,
   NOTES_SCHEMA,
@@ -10,8 +7,10 @@ import {
   insertOrIgnoreStatement,
   schemaVersion,
 } from './app-databases';
+import notesRoom from './room-schemas/notes-1.json';
+import recordingsRoom from './room-schemas/recordings-index-1.json';
 
-/** The SQLite schemas against the native Room ones, `app/schemas` (ClickUp 1amndjntq99). */
+/** The SQLite schemas against the ones Room wrote for the native app, `room-schemas` (ClickUp 1amndjntq99). */
 describe('the app databases', () => {
   const cases = [
     ['notes', NOTES_SCHEMA, notesRoom],

@@ -113,9 +113,17 @@ repo_slug() {
 SLUG="${GITHUB_REPOSITORY:-$(repo_slug)}"
 
 gradle_value() {
-    # First `name = value` assignment in app/build.gradle.kts at ${2:-the tag}, quotes stripped.
-    git show "${2:-$TAG}:app/build.gradle.kts" 2>/dev/null \
-        | sed -nE "s/^[[:space:]]*$1[[:space:]]*=[[:space:]]*\"?([^\"[:space:]]+)\"?.*/\1/p" | head -n1
+    # First `name = value` assignment in the app's build file at ${2:-the tag}, quotes stripped: ionic/android's own,
+    # or, for the tags up to v2.0.2, whose version was in the native app/build.gradle.kts, that one (1amndjntq9k).
+    local file value
+    for file in ionic/android/app/build.gradle app/build.gradle.kts; do
+        value="$(git show "${2:-$TAG}:$file" 2>/dev/null \
+            | sed -nE "s/^[[:space:]]*$1[[:space:]]*=[[:space:]]*\"?([^\"[:space:]]+)\"?.*/\1/p" | head -n1 || true)"
+        if [[ -n "$value" ]]; then
+            printf '%s\n' "$value"
+            return
+        fi
+    done
 }
 
 sdk_value() {

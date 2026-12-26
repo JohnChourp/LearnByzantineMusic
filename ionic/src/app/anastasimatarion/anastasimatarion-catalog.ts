@@ -11,7 +11,7 @@ import { ParsedDatasetCache } from '../logic/calendar/parsed-dataset-cache';
 /** Reads and parses the catalog at a full address. */
 export type CatalogReader = (url: string) => Promise<HymnCatalog>;
 
-/** Where `scripts/copy-datasets.mjs` puts the native asset, from the page's base address. */
+/** Where the build puts `src/assets/datasets`, from the page's base address. */
 export const ANASTASIMATARION_CATALOG_PATH = `assets/datasets/${ANASTASIMATARION_ASSET_NAME}`;
 
 const readCatalog: CatalogReader = async (url) => {

@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { ISON_SHORTCUT, NEW_RECORDING_SHORTCUT } from './shortcuts/app-shortcuts';
+import nativeApp from './theme/native-app.json';
 
 /** Platform files that no screen shows but the stores check (ClickUp 1amndjntq9f). */
 const ionic = process.cwd();
@@ -54,6 +55,22 @@ describe('iOS privacy manifest', () => {
     expect(resources.slice(0, resources.indexOf('/* End PBXResourcesBuildPhase section */'))).toContain(
       'PrivacyInfo.xcprivacy in Resources',
     );
+  });
+});
+
+describe('Android version', () => {
+  const build = readFileSync(resolve(ionic, 'android/app/build.gradle'), 'utf8');
+
+  it('is the one the home’s footer shows', () => {
+    // `scripts/bump-version.sh` writes both.
+    expect(build.match(/^ *versionName = "([^"]+)"$/m)?.[1]).toBe(nativeApp.versionName);
+  });
+
+  // Without these exact lines the release notes and `play-upload.yml` read the native `app/build.gradle.kts` instead,
+  // which stays at 2.0.2.
+  it('and the app id are written as the release scripts read them', () => {
+    expect(build).toMatch(/^ *versionCode = \d+$/m);
+    expect(build).toMatch(/^ *applicationId = "com\.johnchourp\.learnbyzantinemusic\.app"$/m);
   });
 });
 

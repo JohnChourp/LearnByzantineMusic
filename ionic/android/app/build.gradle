@@ -1,18 +1,7 @@
 apply plugin: 'com.android.application'
 apply plugin: 'org.jetbrains.kotlin.android'
 
-// The app's version is the versionCode and versionName of the native app/build.gradle.kts until subtask 14 (ClickUp
-// 1amndjntq9k) removes it: scripts/bump-version.sh writes them there, and play-upload.yml and the release notes read them.
-def nativeVersion(String name, String value) {
-    def nativeBuildFile = rootProject.file('../../app/build.gradle.kts')
-    def match = nativeBuildFile.text =~ /(?m)^\s*${name}\s*=\s*${value}/
-    if (!match.find()) {
-        throw new GradleException("No ${name} in ${nativeBuildFile}")
-    }
-    return match.group(1)
-}
-
-// Release signing comes only from the environment, as in the native app/build.gradle.kts; without it the release is unsigned.
+// Release signing comes only from the environment; without it the release is unsigned.
 def signingStoreFile = System.getenv('ANDROID_SIGNING_STORE_FILE')
 def signingStorePassword = System.getenv('ANDROID_SIGNING_STORE_PASSWORD')
 def signingKeyAlias = System.getenv('ANDROID_SIGNING_KEY_ALIAS')
@@ -23,17 +12,22 @@ android {
     namespace = "com.johnchourp.learnbyzantinemusic.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.johnchourp.learnbyzantinemusic.app"
+        // The release scripts and play-upload.yml read these three lines as `name = value`; scripts/bump-version.sh writes
+        // the version, here and in src/app/theme/native-app.json (ClickUp 1amndjntq9k).
+        applicationId = "com.johnchourp.learnbyzantinemusic.app"
+        versionCode = 102
+        versionName = "2.0.2"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        // `-PlbmUpgradeTest`, for the test of the update from the native app only (ClickUp 1amndjntq99): one above the
-        // native app's versionCode, as the update from Google Play will be.
+        // `-PlbmUpgradeTest`, for the test of the update from the native app only (ClickUp 1amndjntq99): one above this
+        // versionCode, so above the native app's too, which stays at 102.
         // Install it with `adb install -r` over a native debug build from the same checkout. On a lower versionCode or
         // another signing key that refuses, while `npx cap run` then uninstalls the native app, and its data with it.
         // The launcher shortcuts of that debug build open the `.debug.ionic` app (`src/debug/res/xml/shortcuts.xml`): test
         // them with a release build.
-        versionCode((nativeVersion('versionCode', '(\\d+)') as int) + (project.hasProperty('lbmUpgradeTest') ? 1 : 0))
-        versionName nativeVersion('versionName', '"([^"]+)"')
+        if (project.hasProperty('lbmUpgradeTest')) {
+            versionCode += 1
+        }
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

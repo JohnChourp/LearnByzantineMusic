@@ -9,7 +9,7 @@ import type { KeyValueStore } from '../settings/app-language';
 /** The native `AppPrefs` names, frozen: the move from the native app keeps them. */
 export const TRAINER_LAST_MELODY_KEY = 'trainer_last_melody';
 export const TRAINER_EXERCISES_KEY = 'trainer_exercises';
-/** Ionic only (ClickUp 1amndjnu39n), registered in `AppPrefs.kt` as `TrainerChroa`; it never leaves the phone. */
+/** Ionic only (ClickUp 1amndjnu39n), registered in `native-prefs.json` as `TrainerChroa`; it never leaves the phone. */
 export const TRAINER_CHROA_KEY = 'trainer_chroa';
 
 /**

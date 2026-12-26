@@ -48,7 +48,7 @@ export interface HymnRef {
   readonly hymn: Hymn;
 }
 
-/** The asset's file name: the Ionic build copies it from the native app's assets (`scripts/copy-datasets.mjs`). */
+/** The asset's file name, in `src/assets/datasets`; `scripts/generate-anastasimatarion-catalog.mjs` writes it. */
 export const ANASTASIMATARION_ASSET_NAME = 'anastasimatarion_v1.json';
 
 /** The mode of [catalog] with [key], or null. */

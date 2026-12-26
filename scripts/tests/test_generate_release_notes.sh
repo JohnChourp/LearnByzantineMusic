@@ -27,7 +27,7 @@ release() {
 
 notes() { (cd "$root" && GITHUB_REPOSITORY=owner/repo bash scripts/generate-release-notes.sh --tag "$1" 2>&1); }
 
-mkdir -p "$root/scripts" "$root/app" "$root/ionic/android"
+mkdir -p "$root/scripts" "$root/app" "$root/ionic/android/app"
 git init -q "$root"
 cp "$REPO/scripts/generate-release-notes.sh" "$root/scripts/"
 printf '    versionCode = 1\n    versionName = "1.0.0"\n    minSdk = 24\n    targetSdk = 36\n    applicationId = "a.b"\n' \
@@ -39,8 +39,13 @@ release v1.0.1
 # Από εδώ το release script χτίζει την Ionic, με τη γραμμή του πραγματικού script.
 grep -F '(cd "$ROOT_DIR/ionic/android" && ./gradlew' "$REPO/scripts/release-and-tag.sh" > "$root/scripts/release-and-tag.sh" \
     || fail "release-and-tag.sh no longer builds ionic/android the way the notes look for"
+# Ως το v2.0.2 η έκδοση ήταν στο app/build.gradle.kts, και το build.gradle της Ionic την έπαιρνε από εκεί.
+printf '        applicationId "a.b"\n        versionCode((nativeVersion(1) as int) + 1)\n' > "$root/ionic/android/app/build.gradle"
 release v2.0.0
 release v2.0.1
+# Από εδώ είναι στο build.gradle της Ionic, και το app/build.gradle.kts μένει όπως ήταν.
+printf '        applicationId = "a.b"\n        versionCode = 7\n        versionName = "2.0.2"\n' > "$root/ionic/android/app/build.gradle"
+release v2.0.2
 
 native="$(notes v1.0.1)"
 [[ "$native" == *'Απαιτεί **Android 7.0** ή νεότερο.'* ]] || fail "native: minimum is not Android 7.0"
@@ -56,6 +61,10 @@ first="$(notes v2.0.0)"
 second="$(notes v2.0.1)"
 [[ "$second" == *'Απαιτεί **Android 8.0** ή νεότερο.'* ]] || fail "second Ionic: minimum is not Android 8.0"
 [[ "$second" != *'Η προηγούμενη έκδοση ήθελε'* ]] || fail "second Ionic: warns again"
+[[ "$second" == *'versionCode 1'* ]] || fail "second Ionic: not the versionCode of app/build.gradle.kts"
+
+own="$(notes v2.0.2)"
+[[ "$own" == *'versionCode 7'* ]] || fail "own version: not the versionCode of the Ionic build.gradle"
 
 if ((failures > 0)); then
     echo "test_generate_release_notes: $failures failure(s)"

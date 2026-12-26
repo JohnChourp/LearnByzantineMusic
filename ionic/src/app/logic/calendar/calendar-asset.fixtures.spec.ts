@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { basename, resolve } from 'node:path';
 
 import fixture from '../fixtures/calendar-asset-digest.json';
 import { fixtureMismatches } from '../testing/fixture-match';
@@ -13,14 +13,13 @@ import {
 } from './celebrations';
 
 /**
- * The shipped εορτολόγιο (`app/src/main/assets`) read by the port: the same days, readings and month
+ * The shipped εορτολόγιο (`src/assets/datasets`) read by the port: the same days, readings and month
  * coverage as the native parser, proven by the digest `CalendarFixtures.assetDigest` exports. The
- * `CalendarMonthCoverageTest` checks of the shipped asset live here. When the calendar screen moves the
- * asset, point [ASSET] at its new place and keep this spec.
+ * `CalendarMonthCoverageTest` checks of the shipped asset live here.
  */
 describe('the shipped εορτολόγιο against the Kotlin digest', () => {
   const data = fixture.data;
-  const ASSET = resolve(process.cwd(), '..', data.asset);
+  const ASSET = resolve(process.cwd(), 'src/assets/datasets', basename(data.asset));
   const bytes = readFileSync(ASSET);
   const dataset = parseCalendarDataset(bytes.toString('utf8'));
   const sha256 = (value: string | Buffer) => createHash('sha256').update(value).digest('hex');

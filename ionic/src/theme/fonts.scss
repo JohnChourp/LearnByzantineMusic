@@ -26,8 +26,8 @@ $roboto-weights: 400, 500, 600, 700;
   }
 }
 
-// The font the native app ships, `res/font/noto_sans_byzantine_music.ttf`, copied by `scripts/native-theme.mjs`. A
-// relative URL: the build bundles the file and finds it whatever the base href.
+// The font of the native app, with its licence beside it (`OFL.txt`: SIL OFL 1.1 asks every copy of the font to carry
+// it, ClickUp 1amndjnu39r). A relative URL: the build bundles the file and finds it whatever the base href.
 @font-face {
   font-family: 'Noto Sans Byzantine Music';
   src: url('../assets/fonts/noto_sans_byzantine_music.ttf') format('truetype');

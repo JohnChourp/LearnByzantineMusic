@@ -96,9 +96,9 @@ run_launch_smoke_test() {
     local pkg serial pid
 
     # Το applicationId είναι μία πηγή αλήθειας: διαβάζεται από το gradle, δεν ξαναγράφεται εδώ.
-    pkg="$(sed -n 's/^[[:space:]]*applicationId[[:space:]]*=[[:space:]]*"\(.*\)".*/\1/p' "$ROOT_DIR/app/build.gradle.kts" | head -n1)"
+    pkg="$(sed -n 's/^[[:space:]]*applicationId[[:space:]]*=[[:space:]]*"\(.*\)".*/\1/p' "$ROOT_DIR/ionic/android/app/build.gradle" | head -n1)"
     if [[ -z "$pkg" ]]; then
-        echo "ERROR: Δεν μπόρεσα να διαβάσω το applicationId από app/build.gradle.kts." >&2
+        echo "ERROR: Δεν μπόρεσα να διαβάσω το applicationId από ionic/android/app/build.gradle." >&2
         exit 1
     fi
 
