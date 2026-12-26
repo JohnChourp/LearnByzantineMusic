@@ -1,8 +1,10 @@
 #!/usr/bin/env node
-// The local build signal of the Ionic app (ClickUp 1amndjntq95). Hosted CI is not a gate in this repository;
-// run this before every commit, push or merge that touches ionic/, and write its result in the pull request.
+// The local build signal of the repository (ClickUp 1amndjntq95), for ionic/ and for scripts/. Hosted CI is not a gate
+// here; run this before every commit, push or merge, and write its result in the pull request. The native app has its
+// own, scripts/verify-local.sh, until it goes.
 //
-//   npm run verify:local              secrets, lint, unit tests, web build, cap sync, Android and iOS builds, Android's lint
+//   npm run verify:local              secrets, the tests of scripts/, lint, unit tests, web build, cap sync, Android and
+//                                     iOS builds, Android's lint
 //   npm run verify:local -- --with-e2e   the same, plus the Playwright e2e tests
 //   npm run verify:local -- --skip-ios   on a machine without Xcode (Android and web only)
 //
@@ -39,6 +41,14 @@ process.on('exit', secrets.cleanup);
 
 const steps = [
   ['secrets (tracked and new files)', 'bash', ['./scripts/check-no-secrets.sh'], repoDir, secrets.env],
+  // The release, Play upload, calendar and hymn scripts of the repository (ClickUp 1amndjntq9k).
+  ['script tests (Python)', 'python3', ['-m', 'unittest', 'discover', '-s', 'scripts/tests', '-p', 'test_*.py'], repoDir],
+  [
+    'script tests (Node and shell)',
+    'bash',
+    ['-ec', 'node --test --test-concurrency=1 scripts/tests/*.mjs; for t in scripts/tests/test_*.sh; do bash "$t"; done'],
+    repoDir,
+  ],
   ['lint', 'npm', ['run', 'lint'], ionicDir],
   ['unit tests', 'npm', ['run', 'test:unit'], ionicDir],
   ['web build', 'npm', ['run', 'build'], ionicDir],
