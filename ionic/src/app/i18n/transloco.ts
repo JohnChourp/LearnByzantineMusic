@@ -14,9 +14,9 @@ import { androidString, pluralQuantity } from './android-format';
 import { PORT_STRINGS } from './port-strings';
 
 /**
- * The texts ship inside the app, as the native resources do: each language is its own lazily loaded chunk,
- * generated from `strings.xml` by `scripts/convert-strings.mjs`, so nothing is fetched over the network. The few
- * texts of the port itself (`port-strings.ts`) are added to them.
+ * The texts ship inside the app, as the native resources did: each language is its own lazily loaded chunk,
+ * `strings/<language>.json`, so nothing is fetched over the network. The few texts of the port itself
+ * (`port-strings.ts`) are added to them.
  */
 @Injectable({ providedIn: 'root' })
 export class BundledStringsLoader implements TranslocoLoader {

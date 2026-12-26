@@ -16,7 +16,7 @@ export const NOT_FROM_THE_BOOK = [
  * «Πηγή της θεωρίας» (ClickUp 1amndjnwycv, owner's choice 2026-12-23): the book of the 1881 Committee, what the app takes
  * from it and what is the app's own. It opens from «Ρυθμίσεις» and from the line under every page of theory
  * (`TheorySourceLineComponent`). Theory only: where the calendar's data comes from is never named in the app.
- * Ionic only, its texts are in the native `strings.xml` as all of them.
+ * Ionic only.
  */
 @Component({
   selector: 'app-theory-source',
