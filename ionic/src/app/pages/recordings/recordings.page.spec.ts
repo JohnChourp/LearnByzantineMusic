@@ -519,6 +519,23 @@ describe('RecordingsPage', () => {
     rig.page.ngOnDestroy();
   });
 
+  it('leaves at once, and only once, when back is pressed while the stopped recording is being saved', async () => {
+    const rig = setUp();
+    await opened(rig, state('RECORDING'));
+    rig.setAlertRole('save');
+    let stopped: () => void = () => undefined;
+    rig.plugin.stop.mockReturnValueOnce(new Promise((resolve) => (stopped = () => resolve({ stopping: true }))));
+    const first = rig.page.back();
+    await vi.waitFor(() => expect(rig.plugin.stop).toHaveBeenCalledOnce());
+    rig.emit(state('SAVING'));
+    await rig.page.back();
+    expect(rig.nav.back).toHaveBeenCalledOnce();
+    stopped();
+    await first;
+    expect(rig.nav.back).toHaveBeenCalledOnce();
+    rig.page.ngOnDestroy();
+  });
+
   it('asks again at the next press when the user stayed', async () => {
     const rig = setUp();
     await opened(rig, state('RECORDING'));
