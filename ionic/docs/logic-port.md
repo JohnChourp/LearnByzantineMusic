@@ -42,7 +42,7 @@ TypeScript in `src/app/logic/music/` and `src/app/logic/modes/`; 02's `src/app/a
 | `music/PhthongRenderingParityTest` | `music/phthong.fixtures.spec.ts` | same labels for every base and octave count |
 | `music/PhthongNamesAreFrozenTest` | `music/phthong.fixtures.spec.ts` | names, order and source letters |
 | `music/OnePhthongModelTest` | — | scans the Kotlin code for a second enum; TypeScript has one `PhthongName` |
-| `music/OneOctaveMarkPerDirectionTest` | — | scans Kotlin code and strings; the TypeScript renderer is the only one |
+| `music/OneOctaveMarkPerDirectionTest` | — | scans Kotlin code; the TypeScript renderer is the only one. Its scan of the texts is in [The texts](#the-texts-clickup-1amndjntq9k) |
 | `music/ModeTest` | `music/modes-and-profiles.fixtures.spec.ts` | keys, numbers, martyriai, folders, tone index |
 | `music/BaseShiftRangeTest` | `music/modes-and-profiles.fixtures.spec.ts` | clamp −60 … 60, combined shifts |
 | `music/IntonationProfileTest` | `music/modes-and-profiles.fixtures.spec.ts` | constants, wait levels, samples and frames |
@@ -113,7 +113,7 @@ themselves come with i18n (04).
 | `modes/TheoryTopicCatalogTest` | `modes/theory-topics.fixtures.spec.ts`, `modes/theory-topic-links.fixtures.spec.ts` | keys, paths (217 cases), the links in 291 texts with each linked page excluded in turn |
 | `modes/TheoryTopicFavoritesTest` | `modes/theory-topics.fixtures.spec.ts` | the order for all 32 sets of stars; storing them belongs to the preferences, with the screens |
 | — | `modes/theory-topics.fixtures.spec.ts` | the pages menu: its rows built from each language's strings with 4 sets of stars (`EightModesNavigation.buildEntries`, which `entries(context)` now calls), and its filter over 139 queries |
-| `modes/ModeTheoryCatalogTest` | `modes/eight-modes.spec.ts` | which string each field of the details card reads, from `modes-theory.json`; the texts themselves are held to the 1881 Committee's book in Kotlin |
+| `modes/ModeTheoryCatalogTest` | `modes/eight-modes.spec.ts` | which string each field of the details card reads, from `modes-theory.json`; what the texts say is held to the 1881 Committee's book in [The texts](#the-texts-clickup-1amndjntq9k) |
 
 Notes:
 
@@ -261,18 +261,20 @@ Notes:
 
 ## The texts (ClickUp 1amndjntq9k)
 
-A text changes in `src/app/i18n/strings/el.json` and `en.json`, in both. The native tests that read `strings.xml` are
-ported to read these files, so a text of theory that leaves the book of the 1881 Committee, or an English one that leaves
-the Greek, fails `npm test`.
+A text changes in `src/app/i18n/strings/el.json` and `en.json`, in the same place of both. The native tests that read
+`strings.xml` are ported to read these files. They hold the cards of the eight ήχοι and the diatonic tones to the book of
+the 1881 Committee, and the φθόγγοι and the numbers of the English theory to the Greek. The rest of the prose, as on the
+theory pages, no test reads against the book: whoever changes it does.
 
 | Kotlin test | TypeScript coverage | Notes |
 | --- | --- | --- |
-| `StringsParityTest` | `i18n/strings.spec.ts` | the same keys, the same arguments, in every plural too |
+| `StringsParityTest` | `i18n/strings.spec.ts` | the same keys, the same placeholders, in every plural too |
 | `music/OneOctaveMarkPerDirectionTest` (its texts) | `i18n/strings.spec.ts` | no foreign mark after a φθόγγος |
 | `summary_theory/ui/OneNamePerSignTest`, `OneNeumeTableTest` (its names) | `logic/theory/sign-names.spec.ts` | the 28 decided names in both languages, one string for each |
 | `trainer/TimingRulesHelpTextTest` | `logic/trainer/timing-rules-texts.spec.ts` | the three sentences type no number of their own |
 | `modes/ModeTheoryCatalogTest`, `TheoryTopicCatalogTest` (their texts) | `logic/modes/theory-texts.spec.ts` | the tables of the book, with their paragraphs; the English in the order of the Greek |
 | `modes/ApichimaSequenceTest`, `ui/ApichimaInEveryLanguageTest`, `IsonChoicesTest` (their texts) | `logic/modes/apichima-texts.spec.ts` | the απηχήματα of both languages on the ladder; the ison's δεσπόζοντες as the texts list them |
 
-Not ported: the test of `ModeTheoryCatalogTest` that every φθορά fits the box of its glyph. It measures the font with
-`java.awt`, and the font has not changed since.
+Not ported: the test of `ModeTheoryCatalogTest` that every φθορά fits the box it is drawn in. It measures the font with
+`java.awt`. The font is the same file in both apps, so today's signs are measured; a new sign, or another font, needs a
+measurement by hand.

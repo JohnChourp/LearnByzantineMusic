@@ -20,14 +20,13 @@ function sampleArgs(text: string): unknown[] {
   return Array.from(args, (arg) => arg ?? 'unused');
 }
 
-/** The arguments [text] takes, as Java's Formatter numbers them: `1:s 2:d`, `%%` left out. */
-function formatArguments(text: string): string {
+/** Every placeholder of [text], whole, with the number Java's Formatter gives its argument: `1:s`, `2:+d`; not `%%`. */
+function placeholders(text: string): string[] {
   let ordinary = 0;
-  const found = new Set<string>();
-  for (const [, index, conversion] of text.matchAll(/%(?:(\d+)\$)?[-#+ 0,(]*\d*(?:\.\d+)?([a-zA-Z%])/g)) {
-    if (conversion !== '%') found.add(`${index ?? ++ordinary}:${conversion}`);
-  }
-  return [...found].sort().join(' ');
+  return [...text.matchAll(/%(?:(\d+)\$)?([-#+ 0,(]*\d*(?:\.\d+)?[a-zA-Z%])/g)]
+    .filter(([, , what]) => !what.endsWith('%'))
+    .map(([, index, what]) => `${index ?? ++ordinary}:${what}`)
+    .sort();
 }
 
 /**
@@ -46,28 +45,33 @@ describe('the app texts', () => {
     for (const [, strings] of languages) {
       const values = Object.values(strings);
       expect(values.filter((v) => typeof v === 'string')).toHaveLength(1522);
-      expect(values.filter((v) => typeof v !== 'string')).toHaveLength(2);
+      const plurals = values.filter((v) => typeof v !== 'string');
+      expect(plurals.map((plural) => Object.keys(plural))).toEqual(Array(2).fill(['one', 'other']));
     }
     expect(Object.keys(en)).toEqual(Object.keys(el));
   });
 
   // JSON keeps the last of two equal keys and says nothing, where the native build refused the second.
-  it('has each key once in its file', () => {
+  it('has each key once in its file, a plural’s too', () => {
     for (const [lang, strings] of languages) {
       const file = readFileSync(resolve(process.cwd(), `src/app/i18n/strings/${lang}.json`), 'utf8');
       expect(
-        [...file.matchAll(/^ {2}"([^"]+)":/gm)].map(([, key]) => key),
+        [...file.matchAll(/^ +"([^"]+)":/gm)].map(([, key]) => key),
         lang,
-      ).toEqual(Object.keys(strings));
+      ).toEqual(
+        Object.entries(strings).flatMap(([key, value]) =>
+          typeof value === 'string' ? [key] : [key, ...Object.keys(value)],
+        ),
+      );
     }
   });
 
   // The native `StringsParityTest`: one that differs shows a wrong sentence, or throws, in one language only.
-  it('takes the same arguments in both languages, in every plural too', () => {
+  it('has the same placeholders in both languages, in every plural too', () => {
     const shape = (value: Strings[string]) =>
       typeof value === 'string'
-        ? formatArguments(value)
-        : Object.fromEntries(Object.entries(value).map(([quantity, text]) => [quantity, formatArguments(text)]));
+        ? placeholders(value)
+        : Object.fromEntries(Object.entries(value).map(([quantity, text]) => [quantity, placeholders(text)]));
     for (const key of Object.keys(el)) expect(shape((en as Strings)[key]), key).toEqual(shape((el as Strings)[key]));
   });
 

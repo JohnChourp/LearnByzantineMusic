@@ -19,7 +19,7 @@ const I = '[iİı]';
 
 const pattern = (source: string, topicKey: TheoryTopicKey) => ({ regex: new RegExp(source, 'giu'), topicKey });
 
-/** A page's title in quotes, exactly as the strings have it: the native test holds the two together. */
+/** A page's title in quotes, exactly as the strings have it: `theory-texts.spec.ts` holds the two together. */
 const titleInQuotes = (source: string, topicKey: TheoryTopicKey) => ({ regex: new RegExp(source, 'gu'), topicKey });
 
 type LinkPattern = { readonly regex: RegExp; readonly topicKey: TheoryTopicKey };
