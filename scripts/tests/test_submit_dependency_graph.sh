@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Tests για το scripts/submit-dependency-graph.sh με ψεύτικα gradlew, gh, npm και npx, σε αντίγραφο του repo: το dry
-# run δεν καλεί ποτέ το GitHub, το --apply στέλνει το snapshot μόνο από καθαρό master ίσο με το master του GitHub, και κάθε αποτυχία πριν από την αποστολή δίνει exit 2 χωρίς καμία αποστολή.
+# run δεν καλεί ποτέ το GitHub, το --apply στέλνει το snapshot μόνο από καθαρό master ίσο με το master του GitHub,
+# και κάθε αποτυχία πριν από την αποστολή δίνει exit 2 χωρίς καμία αποστολή.
 #
 # Τρέχει με: bash scripts/tests/test_submit_dependency_graph.sh
 set -uo pipefail
@@ -124,7 +125,7 @@ expected="local-gradle-ionic-android|$root|unset"
 [[ "$out" == *"2 πακέτα"* ]] || fail "dry run: δεν τυπώνει τα πακέτα"
 [[ "$(cat "$FAKE_LOG.npm" 2>/dev/null)" == "$root/ionic|install --prefer-offline --ignore-scripts
 $root/ionic|cap sync android" ]] || fail "dry run: κλήσεις npm $(cat "$FAKE_LOG.npm" 2>/dev/null)"
-[[ "$out" == *"Με --apply πηγαίνουν"* && "$out" != *"Προσοχή"* ]] || fail "dry run: μήνυμα τέλους ($out)"
+[[ "$out" == *"Με --apply πηγαίνει"* && "$out" != *"Προσοχή"* ]] || fail "dry run: μήνυμα τέλους ($out)"
 "$root/scripts/submit-dependency-graph.sh" --help | grep -q -- '--apply' || fail "--help: δεν δείχνει τη χρήση"
 
 # 2β. Χωρίς www/: npm install με τα scripts του, npm run build, npx cap sync android στο ionic/, μετά Gradle.

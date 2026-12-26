@@ -127,13 +127,13 @@ if [[ "$APPLY" -eq 0 ]]; then
     if [[ -n "$status_after" || "$(git symbolic-ref -q HEAD || true)" != "$REF" ]]; then
         echo "Dry run: δεν στάλθηκε τίποτα. Εδώ το --apply θα αρνιόταν: θέλει καθαρό master ίσο με το master του $REPO."
     else
-        echo "Dry run: δεν στάλθηκε τίποτα. Με --apply πηγαίνουν στο $REPO για το $SHA, αν είναι το master του."
+        echo "Dry run: δεν στάλθηκε τίποτα. Με --apply πηγαίνει στο $REPO για το $SHA, αν είναι το master του."
     fi
     exit 0
 fi
 
 # Η προετοιμασία δεν πρέπει να άλλαξε αρχείο του commit, και το master του GitHub δεν πρέπει να μετακινήθηκε όσο
-# έτρεχε το Gradle: αλλιώς τα snapshots δεν περιγράφουν το master, ή αντικαθιστούν νεότερα.
+# έτρεχε το Gradle: αλλιώς το snapshot δεν περιγράφει το master, ή αντικαθιστά νεότερο.
 clean_master "μετά την προετοιμασία της Ionic"
 remote_master "μετακινήθηκε όσο έτρεχε το Gradle· ξανάτρεξε από το νέο master"
 
@@ -152,4 +152,4 @@ for file in "${FILES[@]}"; do
     esac
 done
 [[ "$failed" -eq 0 ]] || exit 1
-echo "Στάλθηκαν ${#FILES[@]} snapshots για το $SHA."
+echo "Στάλθηκε το snapshot για το $SHA."

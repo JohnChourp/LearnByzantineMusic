@@ -8,6 +8,8 @@
 .cxx
 local.properties
 /build-artifacts/
+# What a build of the removed native app leaves behind: release-and-tag.sh commits every file that git sees
+/app/
 .env
 .env.*
 *.jks

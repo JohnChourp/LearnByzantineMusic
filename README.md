@@ -63,7 +63,8 @@ source "$HOME/.android/learnbyzantine/release-signing.env"
 - Το `versionCode` και το `versionName` είναι στο `ionic/android/app/build.gradle`. Τα αλλάζει το `scripts/bump-version.sh`,
   που γράφει το `versionName` και στο `ionic/src/app/theme/native-app.json`, για την αρχική της εφαρμογής.
 - Το script χτίζει, υπογράφει, ελέγχει την υπογραφή, κάνει commit και tag, και βγάζει GitHub Release με ένα αρχείο, το
-  `apk-release.apk`. Χωρίς κλειδί υπογραφής σταματά.
+  `apk-release.apk`. Χωρίς κλειδί υπογραφής σταματά. **Στο commit μπαίνει ό,τι υπάρχει στον φάκελο**, και τα νέα αρχεία:
+  τρέξε το σε καθαρό checkout.
 - Κάθε tag `vX.Y.Z` ξεκινά και το `android-release.yml`, που χτίζει στο GitHub το ίδιο release και το AAB του Google Play.
 - Τις σημειώσεις της έκδοσης τις γράφει το `scripts/generate-release-notes.sh`.
 - Στο Google Play ανεβαίνει μόνο με το χέρι, από το `play-upload.yml`, για tag που έχει ήδη βγει.
@@ -107,6 +108,7 @@ source "$HOME/.android/learnbyzantine/release-signing.env"
 ```bash
 git fetch origin tag archive/native-kotlin-v1
 git worktree add ../lbm-native archive/native-kotlin-v1
+git worktree remove --force ../lbm-native   # όταν τελειώσεις
 ```
 
 Χρειάζεται σε δύο περιπτώσεις: για την ανανέωση των αρχείων αναφοράς που λέει το `logic-port.md`, και για τη δοκιμή ότι μια

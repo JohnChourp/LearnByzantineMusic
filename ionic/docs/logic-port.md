@@ -15,7 +15,9 @@ version. The native app was removed in January 2027 and stands in the tag `archi
 - `app/src/test/.../fixtures/GoldenFixtureExportTest.kt` wrote them, in the native app. The last full export, on
   2026-12-26, gave the 45 files that are here, byte for byte.
 - They live in `ionic/src/app/logic/fixtures/`. The Kotlin logic they cover no longer changes, so they stay as they are.
-  Only new data asks for a new export: see [After new data](#after-new-data).
+  Only new data asks for a new export: see [After new data](#after-new-data). A rule that changes on purpose here leaves the
+  comparison with its fixture and gets a test of its own, as the page «Χρόες» did (`IONIC_ONLY_TOPIC_KEYS`): the fixture is
+  not edited by hand.
 - Inputs are generated (ranges, every sign, every mode) or read from the app's own resources (the απηχήματα
   from `strings.xml`).
 - Specs compare with `fixtureMismatches` (`src/app/logic/testing/fixture-match.ts`). Everything is exact (text,
@@ -33,8 +35,9 @@ Two files describe the datasets of `src/assets/datasets/`, and their specs fail 
 | `calendar_celebrations_v1.json` | `calendar-asset-digest.json` | `calendar/calendar-asset.fixtures.spec.ts` |
 | `anastasimatarion_v1.json` | `anastasimatarion-catalog.json` | `anastasimatarion/anastasimatarion.fixtures.spec.ts` |
 
-The exporter of the archived native app renews them. It needs JDK 21 and the Android SDK (`ANDROID_HOME`). From the root of
-the repository, with the new data in place:
+The exporter of the archived native app renews them. It needs JDK 21 and the Android SDK (`ANDROID_HOME`) with
+`platforms;android-37.0`, one above what `ionic/android` builds with. From the root of the repository, with the new data in
+place:
 
 ```bash
 git fetch origin tag archive/native-kotlin-v1
