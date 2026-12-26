@@ -17,6 +17,16 @@ function sampleArgs(text: string): unknown[] {
   return Array.from(args, (arg) => arg ?? 'unused');
 }
 
+/** The arguments [text] takes, as Java's Formatter numbers them: `1:s 2:d`, `%%` left out. */
+function formatArguments(text: string): string {
+  let ordinary = 0;
+  const found = new Set<string>();
+  for (const [, index, conversion] of text.matchAll(/%(?:(\d+)\$)?[-#+ 0,(]*\d*(?:\.\d+)?([a-zA-Z%])/g)) {
+    if (conversion !== '%') found.add(`${index ?? ++ordinary}:${conversion}`);
+  }
+  return [...found].sort().join(' ');
+}
+
 /**
  * The texts generated from `strings.xml` (`scripts/convert-strings.mjs`, checked against aapt2 in
  * ClickUp 1amndjntq98): both languages whole, alike in keys and arguments, and every one of them formats.
@@ -34,6 +44,31 @@ describe('the app texts from strings.xml', () => {
       expect(values.filter((v) => typeof v !== 'string')).toHaveLength(2);
     }
     expect(Object.keys(en)).toEqual(Object.keys(el));
+  });
+
+  // The native `StringsParityTest`: one that differs shows a wrong sentence, or throws, in one language only.
+  it('takes the same arguments in both languages, in every plural too', () => {
+    const shape = (value: Strings[string]) =>
+      typeof value === 'string'
+        ? formatArguments(value)
+        : Object.fromEntries(Object.entries(value).map(([quantity, text]) => [quantity, formatArguments(text)]));
+    for (const key of Object.keys(el)) expect(shape((en as Strings)[key]), key).toEqual(shape((el as Strings)[key]));
+  });
+
+  // The rule of the native `OneOctaveMarkPerDirectionTest` for the texts: `,` below and `΄` (U+0384) above a φθόγγος,
+  // never a mark that only looks like them, as `͵`, `′`, `ʹ`, `´` or `’`.
+  it('marks the octave of a φθόγγος with one mark only', () => {
+    const foreign =
+      /(?<!\p{L})(?:Νη|Πα|Βου|Γα|Δι|Κε|Ζω|Ni|Pa|Vou|Bou|Ga|Di|Ke|Zo)[\u0375\u2032\u02b9\u0374\u00b4\u2019]/u;
+    expect('Ni\u2032').toMatch(foreign);
+    expect('Νη\u0384, Πα, Α\u2019 Ήχος, don\u2019t').not.toMatch(foreign);
+    for (const [, strings] of languages) {
+      const texts = Object.values(strings).flatMap((value) =>
+        typeof value === 'string' ? [value] : Object.values(value),
+      );
+      expect(texts.some((text) => text.includes('\u0384'))).toBe(true);
+      expect(texts.filter((text) => foreign.test(text))).toEqual([]);
+    }
   });
 
   it('formats every text with the arguments it takes', () => {
