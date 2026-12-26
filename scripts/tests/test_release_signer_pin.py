@@ -15,8 +15,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 
-# The release certificate of `com.johnchourp.learnbyzantinemusic.app`, as `apksigner verify --print-certs` gave it for
-# the published v1.17.0 (2026-10-16), when the owner's keystore matched it. Another one strands every installed copy.
+# The release certificate of `com.johnchourp.learnbyzantinemusic.app`: changing it strands every installed copy. It is
+# the key that was wrong for v1.17.0 under the old package. The pin moved to it once, from `f14d6379…`, when the app took
+# the new package with v1.18.0, before anyone had installed it. Read with `apksigner verify --print-certs` on 2026-10-16,
+# and the owner's keystore matched it.
 RELEASE_CERT_SHA256 = "89cfbf95a5ef70b1122ccc03d7a97d8ea238819720790cc574a3d250c0b70939"
 
 

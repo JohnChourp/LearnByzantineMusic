@@ -1,6 +1,6 @@
 name: Security Guard
 
-# Manual only (1amndjnrvr4): ./scripts/verify-local.sh runs the same guard locally.
+# Manual only (1amndjnrvr4): `npm run verify:local` in ionic/ runs the same guard locally.
 on:
   workflow_dispatch:
 
