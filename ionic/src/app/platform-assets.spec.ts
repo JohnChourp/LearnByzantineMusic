@@ -59,10 +59,18 @@ describe('iOS privacy manifest', () => {
 });
 
 describe('Android version', () => {
+  const build = readFileSync(resolve(ionic, 'android/app/build.gradle'), 'utf8');
+
   it('is the one the home’s footer shows', () => {
-    const build = readFileSync(resolve(ionic, 'android/app/build.gradle'), 'utf8');
     // `scripts/bump-version.sh` writes both.
     expect(build.match(/^ *versionName = "([^"]+)"$/m)?.[1]).toBe(nativeApp.versionName);
+  });
+
+  // Without these exact lines the release notes and `play-upload.yml` read the native `app/build.gradle.kts` instead,
+  // which stays at 2.0.2.
+  it('and the app id are written as the release scripts read them', () => {
+    expect(build).toMatch(/^ *versionCode = \d+$/m);
+    expect(build).toMatch(/^ *applicationId = "com\.johnchourp\.learnbyzantinemusic\.app"$/m);
   });
 });
 

@@ -238,7 +238,9 @@ and its fixtures are `anastasimatarion-catalog.json`, `anastasimatarion-parser.j
 Notes:
 
 - The asset is `src/assets/datasets/anastasimatarion_v1.json`, beside the εορτολόγιο. The schema and lock checks run
-  with the unit tests, so `verify:local` runs them.
+  with the unit tests, so `verify:local` runs them. After a change of the hymns, copy the file over the one in
+  `app/src/main/assets`, as long as `app/` exists: the native `AnastasimatarionCodeLockTest` compares that one with the
+  same lock.
 - On the JVM, which writes the fixtures, `\p{Cntrl}` and `\s` are ASCII only, and Kotlin's `trim` takes Unicode spaces
   too: `sanitizeFolderName` follows both, and the fixture's Unicode spaces and C1 controls prove it. On an Android
   device the same classes take Unicode (checked on API 35); the catalog's tests keep every incipit free of the

@@ -56,8 +56,8 @@
  *     The run applies them, records them under "renamed" / "retired", and removes the
  *     instructions. Any other change to an incipit — even one accent — is refused the same way;
  *   - nothing is written unless every mode succeeds.
- * AnastasimatarionCodeLockTest (JVM, run by CI) fails whenever the shipped asset and the lock
- * disagree. CI runs no Node, so that test — not this script — is the gate.
+ * ionic/src/app/logic/anastasimatarion/anastasimatarion-code-lock.spec.ts fails whenever the shipped
+ * asset and the lock disagree: that test — not this script — is the gate.
  * scripts/tests/test_anastasimatarion_codes.mjs tests the locking rules (node --test).
  *
  * The lock was created once from the asset as it shipped, so no code moved when it was introduced:
