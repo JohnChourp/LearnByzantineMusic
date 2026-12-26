@@ -4,8 +4,9 @@ Subtask 12 of the migration (parent 1amndjntq93) checks that the Ionic app shows
 by screen. This file is the list of states to capture. It was read from the Kotlin/Compose code of the native app
 (the reference) and then matched against the Ionic code. Neither app was run to build it.
 
-The native app was removed in January 2027 (ClickUp 1amndjntq9k). Its files named below, and the native half of every
-pair, are in the tag `archive/native-kotlin-v1`; the line numbers are those of the day each row was written.
+The native app was removed in January 2027 (ClickUp 1amndjntq9k). Its files named below are in the tag
+`archive/native-kotlin-v1`, and a new native capture needs a build from it. The line numbers are those of the day each row
+was written.
 
 ## Coverage (owner decision, 2026-12-15)
 

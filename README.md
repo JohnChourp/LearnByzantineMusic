@@ -108,7 +108,12 @@ source "$HOME/.android/learnbyzantine/release-signing.env"
 ```bash
 git fetch origin tag archive/native-kotlin-v1
 git worktree add ../lbm-native archive/native-kotlin-v1
-git worktree remove --force ../lbm-native   # όταν τελειώσεις
+```
+
+Όταν τελειώσεις:
+
+```bash
+git worktree remove --force ../lbm-native
 ```
 
 Χρειάζεται σε δύο περιπτώσεις: για την ανανέωση των αρχείων αναφοράς που λέει το `logic-port.md`, και για τη δοκιμή ότι μια
