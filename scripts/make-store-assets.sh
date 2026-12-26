@@ -13,7 +13,9 @@ The website's gallery (docs/screenshots) is not made here: its pictures come fro
   docs/assets/feature-graphic.png                 website preview image (same as the Play one)
   play-store/phone-screenshots/NN-name.png        Play phone screenshots, 1080x1920 (9:16), no alpha
   play-store/feature-graphic.png                  Play feature graphic, 1024x500, no alpha
-  play-store/icon-512.png                         Play app icon, 512x512
+
+The app icon, play-store/icon-512.png (512x512, no alpha), is not made here: it is the original of the icon above and of
+the one on the feature graphic.
 
 The raw directory must contain exactly these PNGs, as captured on the phone:
   01-eight-modes.png 02-ison.png 03-melody-trainer.png 04-anastasimatarion.png 05-calendar.png 06-lectern.png
@@ -73,13 +75,13 @@ for name in "${SHOTS[@]}"; do
         -alpha off "PNG24:$PLAY_DIR/phone-screenshots/$name.png"
 done
 
-ICON_SRC="$ROOT_DIR/app/src/main/ic_launcher-playstore.png"
-magick "$ICON_SRC" -strip -alpha off "PNG24:$PLAY_DIR/icon-512.png"
-magick "$ICON_SRC" -strip -resize 192x192 "$WEB_ASSETS/icon-192.png"
+ICON_SRC="$PLAY_DIR/icon-512.png"
+# -alpha set: ImageMagick shrinks a picture that has no alpha with another, sharper filter.
+magick "$ICON_SRC" -alpha set -strip -resize 192x192 "$WEB_ASSETS/icon-192.png"
 
 # Feature graphic: the icon on the left, the name and the one-line pitch on the right.
 magick -size 1024x500 "gradient:$HERO_START-$HERO_END" \
-    \( "$ICON_SRC" -resize 260x260 \
+    \( "$ICON_SRC" -alpha set -resize 260x260 \
        \( -size 260x260 xc:none -fill white -draw "roundrectangle 0,0 259,259 52,52" \) \
        -alpha set -compose DstIn -composite \) \
     -gravity West -geometry +72+0 -compose Over -composite \

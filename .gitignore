@@ -27,5 +27,8 @@ app/src/main/assets/editor_symbols_local_v1.json
 *.pem
 key.properties
 
+# Written by the Python tests of scripts/
+__pycache__/
+
 # Kotlin compiler session artifacts
 .kotlin/

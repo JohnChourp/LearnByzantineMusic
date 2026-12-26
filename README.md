@@ -412,7 +412,7 @@
 - `scripts/setup-release-signing.sh`
 - `.codex/AGENTS.md` (project-specific Codex safety instructions)
 
-- Τοπικός έλεγχος (`scripts/verify-local.sh`): πριν από κάθε commit, push ή merge. Τρέχει τον έλεγχο μυστικών, τα tests των scripts, τα unit tests και το unsigned `assembleRelease` (kapt, R8, lint vital). Το hosted CI δεν τρέχει πια σε push ή pull request.
+- Τοπικός έλεγχος (`npm run verify:local` στο `ionic/`): πριν από κάθε commit, push ή merge. Τρέχει τον έλεγχο μυστικών, τα tests των scripts, και το lint, τα tests και τα builds της εφαρμογής Ionic. Για αλλαγή στην παλιά εφαρμογή (`app/`) ή στα αρχεία Gradle της ρίζας τρέχει και το `scripts/verify-local.sh`: έλεγχος μυστικών, unit tests και unsigned `assembleRelease` (kapt, R8, lint vital). Το hosted CI δεν τρέχει πια σε push ή pull request.
 
 - GitHub Actions:
 - `.github/workflows/android-release.yml` (trigger σε tags `v*.*.*`)
@@ -709,7 +709,7 @@ source "$HOME/.android/learnbyzantine/release-signing.env"
 - Βάλε τα σε `Settings -> Secrets and variables -> Actions` στο GitHub repository.
 - Για signing χρησιμοποίησε τα `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
 - Για αυτοματοποιημένη αρχική ρύθμιση keystore+secrets χρησιμοποίησε `./scripts/setup-release-signing.sh --set-github-secrets`.
-- Το `scripts/check-no-secrets.sh` (τοπικά μέσω `scripts/verify-local.sh` και στο tag release workflow) μπλοκάρει release όταν εντοπίσει committed secret files/keys.
+- Το `scripts/check-no-secrets.sh` (τοπικά μέσω `npm run verify:local` και στο tag release workflow) μπλοκάρει release όταν εντοπίσει committed secret files/keys.
 
 ### Πού βρίσκω τα signing keys και μπορώ να τα βάλω στο build.gradle.kts;
 - Τα signing keys δεν υπάρχουν έτοιμα στο project, δημιουργούνται μία φορά με `keytool`.
