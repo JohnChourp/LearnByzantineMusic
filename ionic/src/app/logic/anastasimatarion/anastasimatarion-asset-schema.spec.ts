@@ -11,11 +11,7 @@ import { ANASTASIMATARION_ASSET_NAME } from './catalog';
  * each change below is made to the real asset and names the message it expects.
  */
 describe('the shipped hymn catalog carries no provenance (native AnastasimatarionAssetSchemaTest)', () => {
-  // The asset stays with the native app; `scripts/copy-datasets.mjs` copies this file into the Ionic build.
-  const assetText = readFileSync(
-    resolve(process.cwd(), '..', 'app/src/main/assets', ANASTASIMATARION_ASSET_NAME),
-    'utf8',
-  );
+  const assetText = readFileSync(resolve(process.cwd(), 'src/assets/datasets', ANASTASIMATARION_ASSET_NAME), 'utf8');
   const validate = (text: string): string[] => provenanceProblems(text, ANASTASIMATARION_ASSET_NAME);
 
   /** A change is rejected, for the stated reason; a change that changes nothing proves nothing. */

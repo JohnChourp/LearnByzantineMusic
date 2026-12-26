@@ -17,7 +17,7 @@ import type { KeyValueStore } from '../settings/app-language';
 /** The native `AppPrefs` names, frozen: the move from the native app keeps them. */
 export const EAR_TRAINER_SCORES_KEY = 'ear_trainer_scores';
 export const EAR_TRAINER_LEVEL_KEY = 'ear_trainer_level';
-/** Ionic only (ClickUp 1amndjnu39p), registered in `AppPrefs.kt` as `EarTrainerChroaScoresJson`; it never leaves the phone. */
+/** Ionic only (ClickUp 1amndjnu39p), registered in `native-prefs.json` as `EarTrainerChroaScoresJson`; it never leaves the phone. */
 export const EAR_TRAINER_CHROA_SCORES_KEY = 'ear_trainer_chroa_scores';
 
 /**

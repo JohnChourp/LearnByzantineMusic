@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Builds app/src/main/assets/anastasimatarion_v1.json — the hymn catalog behind the
+ * Builds ionic/src/assets/datasets/anastasimatarion_v1.json — the hymn catalog behind the
  * «Αναστασιματάριο» page — from the Greek liturgical texts of the Octoechos Sunday services.
  *
  * The source is NOT named here and is NOT written into the asset. This repository is public, and
@@ -101,7 +101,7 @@ const KEKRAGARION_INCIPIT = 'Κύριε ἐκέκραξα πρὸς σέ, εἰ�
 function parseArgs(argv) {
   const args = {
     cacheDir: null,
-    out: path.join(ROOT, 'app/src/main/assets/anastasimatarion_v1.json'),
+    out: path.join(ROOT, 'ionic/src/assets/datasets/anastasimatarion_v1.json'),
     lock: path.join(ROOT, 'scripts/anastasimatarion-codes.lock.json'),
     initLock: false,
   };

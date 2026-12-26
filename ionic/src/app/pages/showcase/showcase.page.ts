@@ -148,7 +148,7 @@ export class ShowcasePage {
   readonly themeModes = THEME_MODES;
   readonly themeLabels = THEME_LABELS;
   readonly fontSteps = FONT_STEPS;
-  /** The native app this page is set beside, from its Gradle script (`scripts/native-theme.mjs`). */
+  /** The app's version, as the home's footer shows it. */
   readonly nativeVersion = nativeApp.versionName;
 
   readonly quantityInfoOpen = signal(true);

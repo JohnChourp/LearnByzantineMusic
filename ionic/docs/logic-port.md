@@ -4,6 +4,10 @@ Subtask 03 ports the app's pure logic to TypeScript in five PRs: music and scale
 practice, trainers. Each PR proves equivalence with **golden fixtures**: JSON that the Kotlin code writes and the
 TypeScript specs compare against. No fixture is written by hand.
 
+Since 2026-12-26 (ClickUp 1amndjntq9k) the Ionic app keeps its own colours, pictures, setting names, datasets and version,
+and the native `app/` keeps the ones it had at 2.0.2 until it is removed: such a change is made in `ionic/` only. The texts
+still come from the native `strings.xml` (`scripts/convert-strings.mjs`), whose native tests guard the theory in them.
+
 ## Fixtures
 
 - `app/src/test/.../fixtures/GoldenFixtureExportTest.kt` writes them. It runs only when Gradle gets the property,
@@ -14,7 +18,7 @@ TypeScript specs compare against. No fixture is written by hand.
   ```
 
 - They live in `ionic/src/app/logic/fixtures/`. Re-export after any change to the Kotlin logic they cover, and
-  commit the result with the change.
+  commit the result with the change. The exporter reads the datasets of `app/`, not the ones of `ionic/`.
 - Inputs are generated (ranges, every sign, every mode) or read from the app's own resources (the απηχήματα
   from `strings.xml`).
 - Specs compare with `fixtureMismatches` (`src/app/logic/testing/fixture-match.ts`). Everything is exact (text,
@@ -86,9 +90,9 @@ Notes:
   read as text, a duplicate key, text after the JSON). No case uses those; the build-time schema refuses them.
 - The month grid, the tone label and the coverage notice are built in `WeeklyModeCalendarActivity`, which has no
   JVM test: their port is `src/app/calendar/calendar-screen.ts` and the calendar page (09), with specs of their own.
-- The asset stays in `app/src/main/assets` until the port replaces the native app. `scripts/copy-datasets.mjs`
-  copies it into the build (`src/assets/datasets`, not in git), and the app reads it in a Web Worker the first
-  time a screen asks (`src/app/calendar/calendar-dataset.ts`).
+- The asset is `src/assets/datasets/calendar_celebrations_v1.json`, and the app reads it in a Web Worker the first
+  time a screen asks (`src/app/calendar/calendar-dataset.ts`). `calendar-asset-digest.json` holds its hash: after new
+  data, copy the file over the one in `app/src/main/assets`, as long as `app/` exists, and re-export.
 - Both screens write a month's full name in the genitive beside a day («9 Δεκεμβρίου 2026», ClickUp `1amndjnuyf7`)
   and its short name as it is on its own («7 Ιούν 2026»). Native: `calendar/DayMonthYearFormat.kt`. Ionic:
   `src/app/calendar/calendar-formats.ts`.
@@ -233,8 +237,8 @@ and its fixtures are `anastasimatarion-catalog.json`, `anastasimatarion-parser.j
 
 Notes:
 
-- The asset stays in `app/src/main/assets`; `scripts/copy-datasets.mjs` copies it into the build with the
-  εορτολόγιο. The schema and lock checks run with the unit tests, so `verify:local` runs them.
+- The asset is `src/assets/datasets/anastasimatarion_v1.json`, beside the εορτολόγιο. The schema and lock checks run
+  with the unit tests, so `verify:local` runs them.
 - On the JVM, which writes the fixtures, `\p{Cntrl}` and `\s` are ASCII only, and Kotlin's `trim` takes Unicode spaces
   too: `sanitizeFolderName` follows both, and the fixture's Unicode spaces and C1 controls prove it. On an Android
   device the same classes take Unicode (checked on API 35); the catalog's tests keep every incipit free of the

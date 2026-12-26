@@ -51,8 +51,7 @@ const steps = [
     ['--no-daemon', '--max-workers=1', 'assembleDebug', 'testDebugUnitTest', 'assembleRelease'],
     join(ionicDir, 'android'),
   ],
-  // Configuration only: the update-test build reads the native app's versionCode (ClickUp 1amndjntq99), and this
-  // fails if it cannot.
+  // Configuration only: the update-test build has its own versionCode and applicationId (ClickUp 1amndjntq99).
   [
     'android update-test configuration',
     './gradlew',

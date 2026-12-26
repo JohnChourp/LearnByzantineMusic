@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Fill one calendar month inside app/src/main/assets/calendar_celebrations_v1.json.
+Fill one calendar month inside ionic/src/assets/datasets/calendar_celebrations_v1.json.
 
 Usage:
   ./scripts/fill_calendar_month.py 2025-01
@@ -24,10 +24,10 @@ from urllib.parse import urlencode
 
 DATASET_PATH = (
     Path(__file__).resolve().parents[1]
-    / "app"
+    / "ionic"
     / "src"
-    / "main"
     / "assets"
+    / "datasets"
     / "calendar_celebrations_v1.json"
 )
 

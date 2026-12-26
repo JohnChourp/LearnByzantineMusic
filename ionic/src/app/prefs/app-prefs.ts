@@ -1,9 +1,9 @@
 import registry from './native-prefs.json';
 
 /**
- * The native preferences registry (`prefs/AppPrefs.kt`), generated into `native-prefs.json` by
- * `scripts/native-prefs.mjs` (ClickUp 1amndjntq99). **The stored names are frozen**: they are on users' phones, and
- * the move of a user's data from the native app keeps every one of them as it is.
+ * The preferences registry, `native-prefs.json`: the native `prefs/AppPrefs.kt` as it was (ClickUp 1amndjntq99), and
+ * every key added since. **The stored names are frozen**: they are on users' phones, and the move of a user's data
+ * from the native app keeps every one of them as it is.
  */
 export type NativeStoreName = (typeof registry.stores)[number]['name'];
 export type NativePrefType = 'INT' | 'LONG' | 'BOOLEAN' | 'STRING' | 'STRING_SET';

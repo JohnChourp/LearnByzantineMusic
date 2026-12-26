@@ -43,10 +43,7 @@ import {
  * its badge at four times of every day of 2020 … 2035; the opening-mode, «Δείχνει» and hymn-folder rules.
  */
 describe('the Anastasimatarion against the Kotlin fixtures', () => {
-  const assetText = readFileSync(
-    resolve(process.cwd(), '..', 'app/src/main/assets', ANASTASIMATARION_ASSET_NAME),
-    'utf8',
-  );
+  const assetText = readFileSync(resolve(process.cwd(), 'src/assets/datasets', ANASTASIMATARION_ASSET_NAME), 'utf8');
 
   const note = (text: string): [string | null, string | null] => {
     const label = noteLabel(text);

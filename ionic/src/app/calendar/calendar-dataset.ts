@@ -9,7 +9,7 @@ import { type CalendarDatasetReply, type CalendarDatasetRequest, readCalendarDat
 /** Reads and parses the dataset at a full address. */
 export type CalendarDatasetReader = (url: string) => Promise<ParsedCalendarDataset>;
 
-/** Where `scripts/copy-datasets.mjs` puts the native asset, from the page's base address. */
+/** Where the build puts `src/assets/datasets`, from the page's base address. */
 export const CALENDAR_DATASET_PATH = 'assets/datasets/calendar_celebrations_v1.json';
 
 const inWorker: CalendarDatasetReader = (url) =>

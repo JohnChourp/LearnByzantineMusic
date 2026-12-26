@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Fill the saints of the day, the Sunday name, the tone / eothinon and the fast of each day
-inside app/src/main/assets/calendar_celebrations_v1.json, one month per request.
+inside ionic/src/assets/datasets/calendar_celebrations_v1.json, one month per request.
 
 Usage:
   ./scripts/fill_calendar_saints.py 2026-12

@@ -158,7 +158,7 @@ const allHymns = (mode: Json): Json[] =>
  */
 describe('the hymn codes against their lock (native AnastasimatarionCodeLockTest)', () => {
   const repo = resolve(process.cwd(), '..');
-  const assetText = readFileSync(resolve(repo, 'app/src/main/assets', ANASTASIMATARION_ASSET_NAME), 'utf8');
+  const assetText = readFileSync(resolve(process.cwd(), 'src/assets/datasets', ANASTASIMATARION_ASSET_NAME), 'utf8');
   const lockText = readFileSync(resolve(repo, LOCK), 'utf8');
 
   /** The changed JSON, or a failure when the change touched nothing. */

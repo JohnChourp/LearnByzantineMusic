@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { CapacitorSQLite, SQLiteConnection, type SQLiteDBConnection } from '@capacitor-community/sqlite';
 
 /**
- * The app's SQLite databases, with the native Room schemas (`app/schemas/<database>/1.json`) table for table, column
+ * The app's SQLite databases, with the native Room schemas (`room-schemas/<database>-1.json`) table for table, column
  * for column and index for index (ClickUp 1amndjntq99), so a row moves from the native app unchanged.
  *
  * Each version's statements are added once and never edited: a later schema is a new version with its own
