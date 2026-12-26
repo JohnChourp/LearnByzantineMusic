@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
 import { formatAndroid } from './android-format';
 import { PORT_STRINGS } from './port-strings';
 import el from './strings/el.json';
@@ -28,22 +31,35 @@ function formatArguments(text: string): string {
 }
 
 /**
- * The texts generated from `strings.xml` (`scripts/convert-strings.mjs`, checked against aapt2 in
- * ClickUp 1amndjntq98): both languages whole, alike in keys and arguments, and every one of them formats.
+ * The app's texts, `strings/{el,en}.json`, in Android's format syntax (`%1$s`, `%2$d`, `%%`). They came from the native
+ * `strings.xml` (ClickUp 1amndjntq98) and are written here since 1amndjntq9k: both languages whole, alike in keys and
+ * arguments, and every one of them formats. A new text raises the number below; the ones of theory have tests of their
+ * own (`logic/modes/theory-texts.spec.ts`, `logic/modes/apichima-texts.spec.ts`, `logic/theory/sign-names.spec.ts`).
  */
-describe('the app texts from strings.xml', () => {
+describe('the app texts', () => {
   const languages: [string, Strings][] = [
     ['el', el],
     ['en', en],
   ];
 
-  it('has every native string and plural in both languages', () => {
+  it('has every string and plural in both languages', () => {
     for (const [, strings] of languages) {
       const values = Object.values(strings);
       expect(values.filter((v) => typeof v === 'string')).toHaveLength(1522);
       expect(values.filter((v) => typeof v !== 'string')).toHaveLength(2);
     }
     expect(Object.keys(en)).toEqual(Object.keys(el));
+  });
+
+  // JSON keeps the last of two equal keys and says nothing, where the native build refused the second.
+  it('has each key once in its file', () => {
+    for (const [lang, strings] of languages) {
+      const file = readFileSync(resolve(process.cwd(), `src/app/i18n/strings/${lang}.json`), 'utf8');
+      expect(
+        [...file.matchAll(/^ {2}"([^"]+)":/gm)].map(([, key]) => key),
+        lang,
+      ).toEqual(Object.keys(strings));
+    }
   });
 
   // The native `StringsParityTest`: one that differs shows a wrong sentence, or throws, in one language only.
@@ -81,7 +97,7 @@ describe('the app texts from strings.xml', () => {
     }
   });
 
-  it('keeps what aapt2 makes of whitespace, escapes and entities', () => {
+  it('keeps the spaces, line breaks and quotes that the native texts had', () => {
     expect(el['recordings_manage_breadcrumb_template']).toBe('%1$s %2$s');
     expect(el['weekly_mode_calendar_celebration_extra_row']).toBe('• %1$s\n %2$s');
     expect(en['duotrio_tip_body']).toContain('"1-2" for disimos');

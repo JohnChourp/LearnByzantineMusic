@@ -4,9 +4,10 @@ Subtask 03 ports the app's pure logic to TypeScript in five PRs: music and scale
 practice, trainers. Each PR proves equivalence with **golden fixtures**: JSON that the Kotlin code writes and the
 TypeScript specs compare against. No fixture is written by hand.
 
-Since 2026-12-26 (ClickUp 1amndjntq9k) the Ionic app keeps its own colours, pictures, setting names, datasets and version,
-and the native `app/` keeps the ones it had at 2.0.2 until it is removed: such a change is made in `ionic/` only. The texts
-still come from the native `strings.xml` (`scripts/convert-strings.mjs`), whose native tests guard the theory in them.
+Since 2026-12-26 (ClickUp 1amndjntq9k) the Ionic app keeps its own texts, colours, pictures, setting names, datasets and
+version, and the native `app/` keeps the ones it had at 2.0.2 until it is removed: such a change is made in `ionic/` only.
+The texts are `src/app/i18n/strings/{el,en}.json`, and the native tests that guard the theory in them are here too: see
+[The texts](#the-texts-clickup-1amndjntq9k).
 
 ## Fixtures
 
@@ -18,7 +19,8 @@ still come from the native `strings.xml` (`scripts/convert-strings.mjs`), whose 
   ```
 
 - They live in `ionic/src/app/logic/fixtures/`. Re-export after any change to the Kotlin logic they cover, and
-  commit the result with the change. The exporter reads the datasets of `app/`, not the ones of `ionic/`.
+  commit the result with the change. The exporter reads the datasets and the texts of `app/`, not the ones of
+  `ionic/`.
 - Inputs are generated (ranges, every sign, every mode) or read from the app's own resources (the απηχήματα
   from `strings.xml`).
 - Specs compare with `fixtureMismatches` (`src/app/logic/testing/fixture-match.ts`). Everything is exact (text,
@@ -256,3 +258,21 @@ Notes:
   recording's saving ends while it is shown, it scans the folder again, and counts again when the scan ends.
 - The iPhone's file system keeps an accent apart from its letter (NFD). `recordingCounts` composes each path (NFC)
   before it compares it with the Greek folder names.
+
+## The texts (ClickUp 1amndjntq9k)
+
+A text changes in `src/app/i18n/strings/el.json` and `en.json`, in both. The native tests that read `strings.xml` are
+ported to read these files, so a text of theory that leaves the book of the 1881 Committee, or an English one that leaves
+the Greek, fails `npm test`.
+
+| Kotlin test | TypeScript coverage | Notes |
+| --- | --- | --- |
+| `StringsParityTest` | `i18n/strings.spec.ts` | the same keys, the same arguments, in every plural too |
+| `music/OneOctaveMarkPerDirectionTest` (its texts) | `i18n/strings.spec.ts` | no foreign mark after a φθόγγος |
+| `summary_theory/ui/OneNamePerSignTest`, `OneNeumeTableTest` (its names) | `logic/theory/sign-names.spec.ts` | the 28 decided names in both languages, one string for each |
+| `trainer/TimingRulesHelpTextTest` | `logic/trainer/timing-rules-texts.spec.ts` | the three sentences type no number of their own |
+| `modes/ModeTheoryCatalogTest`, `TheoryTopicCatalogTest` (their texts) | `logic/modes/theory-texts.spec.ts` | the tables of the book, with their paragraphs; the English in the order of the Greek |
+| `modes/ApichimaSequenceTest`, `ui/ApichimaInEveryLanguageTest`, `IsonChoicesTest` (their texts) | `logic/modes/apichima-texts.spec.ts` | the απηχήματα of both languages on the ladder; the ison's δεσπόζοντες as the texts list them |
+
+Not ported: the test of `ModeTheoryCatalogTest` that every φθορά fits the box of its glyph. It measures the font with
+`java.awt`, and the font has not changed since.
