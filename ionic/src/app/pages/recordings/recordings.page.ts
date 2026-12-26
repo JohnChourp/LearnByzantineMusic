@@ -148,6 +148,8 @@ export class RecordingsPage implements OnInit, OnDestroy {
   private askedForFolder = false;
   /** The page is going back: a second press does nothing. */
   private leaving = false;
+  /** The exit question is open, or its answer is being carried out: a second press opens no other (ClickUp 1amndjnxbqd). */
+  private askingToLeave = false;
 
   constructor() {
     registerMaterialIcons();
@@ -508,6 +510,20 @@ export class RecordingsPage implements OnInit, OnDestroy {
       void this.nav.back();
       return;
     }
+    if (this.askingToLeave) return;
+    this.askingToLeave = true;
+    try {
+      if (!(await this.answerExitQuestion())) return;
+    } finally {
+      this.askingToLeave = false;
+    }
+    if (this.leaving) return;
+    this.leaving = true;
+    void this.nav.back();
+  }
+
+  /** The native exit dialog and what its answer asks of the recorder; false when the user stays. */
+  private async answerExitQuestion(): Promise<boolean> {
     const alert = await this.alerts.create({
       cssClass: FRAMEWORK_DIALOG,
       header: this.transloco.translate('recordings_exit_recording_title'),
@@ -526,11 +542,9 @@ export class RecordingsPage implements OnInit, OnDestroy {
     } else if (role === 'destructive') {
       await this.recordings.plugin.discard();
     } else {
-      return;
+      return false;
     }
-    if (this.leaving) return;
-    this.leaving = true;
-    void this.nav.back();
+    return true;
   }
 
   private confirm(prefix: string): Promise<boolean> {
