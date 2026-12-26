@@ -1,5 +1,5 @@
 ext {
-    // Android 8, as every personal app (owner's decision, 2026-12-24, ClickUp 1amndjnxnkb); the native app stays at 24.
+    // Android 8, as every personal app (owner's decision, 2026-12-24, ClickUp 1amndjnxnkb).
     minSdkVersion = 26
     compileSdkVersion = 36
     targetSdkVersion = 36
