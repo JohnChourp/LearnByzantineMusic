@@ -86,16 +86,20 @@ describe('theory pages and the pages menu against the Kotlin fixtures', () => {
   });
 });
 
-/** «Χρόες», the Ionic-only page (ClickUp 1amndjnu39d): last in the menu, starrable and searchable. */
-describe('the Ionic-only «Χρόες» page', () => {
-  it('comes last, after every native page', () => {
-    expect([...IONIC_ONLY_TOPIC_KEYS]).toEqual(['chroai']);
-    expect(THEORY_TOPICS.at(-1)).toEqual({ key: 'chroai' });
-    expect(topicByKey('chroai').key).toBe('chroai');
-    expect(navigationEntryKeys().at(-1)).toBe('chroai');
+/**
+ * The Ionic-only pages, «Χρόες» (ClickUp 1amndjnu39d) and «Υφέσεις και διέσεις» (1amndjnwyba): last in the menu,
+ * starrable and searchable.
+ */
+describe('the Ionic-only pages', () => {
+  it('come last, after every native page', () => {
+    const ionicOnly = ['chroai', 'yfeseis_dieseis'];
+    expect([...IONIC_ONLY_TOPIC_KEYS]).toEqual(ionicOnly);
+    expect(THEORY_TOPICS.slice(-2).map((t) => t.key)).toEqual(ionicOnly);
+    expect(ionicOnly.map((key) => topicByKey(key).key)).toEqual(ionicOnly);
+    expect(navigationEntryKeys().slice(-2)).toEqual(ionicOnly);
   });
 
-  it('is starred first like any page, and its menu row searches its title and body', () => {
+  it('are starred first like any page, and their menu row searches the title and the body', () => {
     const keys = THEORY_TOPICS.map((t) => t.key);
     expect(orderByFavorites(keys, new Set(['chroai']))[0]).toBe('chroai');
     const entries = buildNavigationEntries('8 Ήχοι', [], new Set(), {
@@ -112,7 +116,7 @@ describe('the Ionic-only «Χρόες» page', () => {
     expect(filterNavigationEntries(entries, 'κλιτον').map((e) => e.key)).toEqual(['chroai']);
   });
 
-  it('opens one level deeper from a link, as every page', () => {
+  it('open one level deeper from a link, as every page', () => {
     expect(pathForLinkedTopic(['scale'], 'chroai')).toEqual(['scale', 'chroai']);
     expect(resolveTopicPath(['chroai'], 'chroai')).toEqual(['chroai']);
   });

@@ -4,7 +4,13 @@
  * are string resources: they come with i18n (04). What lives here is the keys, the paths and the order.
  */
 export type TheoryTopicKey =
-  'octave_diapason' | 'middle_acute_grave_diapason' | 'scale' | 'testimonies' | 'pentachord_trochos' | 'chroai';
+  | 'octave_diapason'
+  | 'middle_acute_grave_diapason'
+  | 'scale'
+  | 'testimonies'
+  | 'pentachord_trochos'
+  | 'chroai'
+  | 'yfeseis_dieseis';
 
 export interface TheoryTopic {
   readonly key: TheoryTopicKey;
@@ -18,13 +24,18 @@ export const THEORY_TOPICS: readonly TheoryTopic[] = [
   { key: 'testimonies' },
   { key: 'pentachord_trochos' },
   { key: 'chroai' },
+  { key: 'yfeseis_dieseis' },
 ];
 
 /**
  * Pages only the Ionic app has, so the native fixtures leave them out: «Χρόες» (ClickUp 1amndjnu39d), as the χρόες
- * themselves exist only here. The fixture tests compare the other pages and test these on their own.
+ * themselves exist only here, and «Υφέσεις και διέσεις» (1amndjnwyba), written after the native app stopped changing.
+ * The fixture tests compare the other pages and test these on their own.
  */
-export const IONIC_ONLY_TOPIC_KEYS: ReadonlySet<TheoryTopicKey> = new Set<TheoryTopicKey>(['chroai']);
+export const IONIC_ONLY_TOPIC_KEYS: ReadonlySet<TheoryTopicKey> = new Set<TheoryTopicKey>([
+  'chroai',
+  'yfeseis_dieseis',
+]);
 
 /** The menu row of the «8 Ήχοι» page itself. */
 export const HOME_ENTRY_KEY = 'eight_modes_home';

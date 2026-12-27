@@ -342,7 +342,14 @@
         *ngTemplateOutlet="section; context: { n: 6, title: 'mode_theory_section_modulations', body: t.modulations | transloco }"
       />
       <ng-container
-        *ngTemplateOutlet="section; context: { n: 7, title: 'mode_theory_section_attractions', body: t.attractions | transloco }"
+        *ngTemplateOutlet="
+            section;
+            context: {
+              n: 7,
+              title: 'mode_theory_section_attractions',
+              body: (t.attractions | transloco) + '\n\n' + ('mode_theory_attractions_more' | transloco)
+            }
+          "
       />
       <ng-container
         *ngTemplateOutlet="section; context: { n: 8, title: 'mode_theory_section_phthores', body: 'mode_theory_phthores_rule' | transloco }"

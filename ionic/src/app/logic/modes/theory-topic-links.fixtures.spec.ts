@@ -74,3 +74,15 @@ describe('links to «Χρόες»', () => {
     ]);
   });
 });
+
+/** The title of the Ionic-only page of the accidentals, in quotes, opens it (ClickUp 1amndjnwyba). */
+describe('links to «Υφέσεις και διέσεις»', () => {
+  it('takes the title in quotes alone, not the words, nor on its own page', () => {
+    const linked = (text: string, excluded: string | null = null) =>
+      findTopicLinks(text, excluded).map((l) => [text.slice(l.start, l.endExclusive), l.topicKey]);
+    expect(linked('δες «Υφέσεις και διέσεις».')).toEqual([['«Υφέσεις και διέσεις»', 'yfeseis_dieseis']]);
+    expect(linked('see “Yfeseis and dieseis”.')).toEqual([['“Yfeseis and dieseis”', 'yfeseis_dieseis']]);
+    expect(linked('Βου: δίεση 2 μόρια. Ζω: ύφεση 6 μόρια. Υφέσεις και διέσεις.')).toEqual([]);
+    expect(linked('«Υφέσεις και διέσεις»', 'yfeseis_dieseis')).toEqual([]);
+  });
+});

@@ -2,6 +2,7 @@ import el from '../../i18n/strings/el.json';
 import en from '../../i18n/strings/en.json';
 import { MODES } from '../music/mode';
 
+import { ACCIDENTALS, LASTING_DIESIS, LASTING_YFESIS } from './accidentals';
 import { EIGHT_MODES, MODE_THEORY, eightModeScale } from './eight-modes';
 import { DIATONIC } from './scales';
 import { findTopicLinks } from './theory-topic-links';
@@ -308,7 +309,7 @@ describe('the theory pages (native TheoryTopicCatalogTest)', () => {
   const body = (key: string) => `theory_topic_${key}_body`;
 
   it('a title in quotes opens its page, in both languages', () => {
-    for (const key of ['scale', 'middle_acute_grave_diapason', 'testimonies']) {
+    for (const key of ['scale', 'middle_acute_grave_diapason', 'testimonies', 'yfeseis_dieseis']) {
       for (const quoted of [`«${greek[title(key)]}»`, `“${english[title(key)]}”`]) {
         expect(
           findTopicLinks(quoted).map((link) => link.topicKey),
@@ -346,6 +347,62 @@ describe('the theory pages (native TheoryTopicCatalogTest)', () => {
     for (const key of pages) {
       const text = inOrder(body(key), '|\\d+|\\n');
       expect(text.english, key).toEqual(text.greek);
+    }
+  });
+});
+
+describe('the υφέσεις and the διέσεις are what the 1881 Committee writes (ClickUp 1amndjnwyba)', () => {
+  const PAGE = 'theory_topic_yfeseis_dieseis_body';
+
+  it('in five sizes, each with the book’s sign', () => {
+    // § 37, p. 43: from one to five ἑκτημόρια of the major tone, which has 6 τμήματα (§ 5, p. 32), 12 μόρια.
+    expect(ACCIDENTALS.map(({ moria }) => moria)).toEqual([1, 2, 3, 4, 5].map((sixths) => (sixths * 2 * 6) / 6));
+    /** The lines across each tail, counted on the page of the book: the characters of the font, then what it lacks. */
+    const lines = { 0x1d0d4: 0, 0x1d0d5: 1, 0x1d0d6: 2, 0x1d0d7: 3, 0x1d0d0: 0, 0x1d0d1: 1, 0x1d0d2: 2, 0x1d0d3: 3 };
+    for (const sign of ['yfesis', 'diesis'] as const) {
+      const drawn = ACCIDENTALS.map((size) => size[sign]);
+      expect(
+        drawn.map(({ char, extra }) => lines[char.codePointAt(0) as keyof typeof lines] + (extra ? 1 : 0)),
+        sign,
+      ).toEqual([0, 1, 2, 3, 4]);
+    }
+    for (const [text, tail, step] of [
+      [greek[PAGE], 'ουρά χωρίς γραμμή', 'Κάθε γραμμή στην ουρά προσθέτει 2 μόρια'],
+      [english[PAGE], 'a tail with no line', 'Each line across the tail adds 2 moria'],
+    ]) {
+      expect(text).toContain(tail);
+      expect(text).toContain(step);
+      expect(text.match(/\d+(?= (?:μόρια|moria))|\d+(?= (?:ως|to))/g)).toEqual(['2', '10', '2']);
+    }
+  });
+
+  it('and two that last, on Κε for Ζω and on Γα for Βου', () => {
+    // The second § 37, p. 44.
+    expect([LASTING_YFESIS, LASTING_DIESIS].map(({ char }) => char.codePointAt(0))).toEqual([0x1d0d9, 0x1d0d8]);
+    const yfesis = inOrder('yfeseis_dieseis_lasting_yfesis', '|ύφεση', '|lowered');
+    const diesis = inOrder('yfeseis_dieseis_lasting_diesis', '|δίεση', '|raised');
+    expect(yfesis.greek).toEqual(['Ke', 'Zo', 'lowered']);
+    expect(diesis.greek).toEqual(['Ga', 'Vou', 'raised']);
+    expect([yfesis.english, diesis.english]).toEqual([yfesis.greek, diesis.greek]);
+  });
+
+  it('the cards’ line on the attractions opens the page, in both languages', () => {
+    for (const texts of [greek, english]) {
+      expect(findTopicLinks(texts['mode_theory_attractions_more']).map((link) => link.topicKey)).toEqual([
+        'yfeseis_dieseis',
+      ]);
+    }
+  });
+
+  it('and every size the attractions name has its sign', () => {
+    const sizes = new Set(ACCIDENTALS.map(({ moria }) => moria));
+    for (const { attractions } of Object.values(MODE_THEORY)) {
+      const named = (greek[attractions].match(/\d+/g) ?? []).map(Number);
+      expect(named.length).toBeGreaterThan(0);
+      expect(
+        named.filter((size) => !sizes.has(size)),
+        attractions,
+      ).toEqual([]);
     }
   });
 });
