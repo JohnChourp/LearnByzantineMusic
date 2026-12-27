@@ -366,21 +366,24 @@ describe('the υφέσεις and the διέσεις are what the 1881 Committee 
         sign,
       ).toEqual([0, 1, 2, 3, 4]);
     }
-    for (const [text, sixths, tail, step] of [
+    // The older value of the plain sign: § 36, p. 43.
+    for (const [text, sixths, tail, step, older] of [
       [
         greek[PAGE],
         'ένα ως πέντε έκτα του μείζονος τόνου, που έχει 12',
         'ουρά χωρίς γραμμή',
         'Κάθε γραμμή στην ουρά προσθέτει 2 μόρια',
+        'Στα παλιότερα βιβλία το σημάδι χωρίς γραμμή σημαίνει ημιτόνιο',
       ],
       [
         english[PAGE],
         'one to five sixths of the major tone, which has 12',
         'a tail with no line',
         'Each line across the tail adds 2 moria',
+        'In older books the sign with no line means a semitone',
       ],
     ]) {
-      for (const said of [sixths, tail, step]) expect(text).toContain(said);
+      for (const said of [sixths, tail, step, older]) expect(text).toContain(said);
       expect(text.match(/\d+(?= (?:μόρια|moria))|\d+(?= (?:ως|to))/g)).toEqual(['2', '10', '2']);
     }
   });
