@@ -1,6 +1,6 @@
+import { MAX_BPM as METRONOME_MAX, MIN_BPM as METRONOME_MIN } from '../../audio/metronome-schedule';
 import el from '../../i18n/strings/el.json';
 import en from '../../i18n/strings/en.json';
-import { MAX_BPM as METRONOME_MAX, MIN_BPM as METRONOME_MIN } from '../../audio/metronome-schedule';
 import { MAX_BPM, MIN_BPM } from '../trainer/melody-sequence';
 
 import { AGOGES, agogesAt } from './agogi';
