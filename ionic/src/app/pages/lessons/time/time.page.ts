@@ -11,6 +11,7 @@ import { LessonHeroComponent } from '../../../lessons/lesson-hero.component';
 import { NeumeStackComponent } from '../../../lessons/neume-stack.component';
 import { TheorySourceLineComponent } from '../../../lessons/theory-source-line.component';
 import { type RevealSchedule, revealSchedule } from '../../../logic/motion/fast-out-slow-in';
+import { AGOGES } from '../../../logic/music/agogi';
 import type { RhythmCue } from '../../../logic/music/rhythm-timeline';
 import { neumeNameKey } from '../../../logic/theory/neume';
 import type { NeumeForm } from '../../../logic/theory/neume-form';
@@ -50,7 +51,8 @@ interface Listening {
  * a note, the βαρεία rests, then a card for each member of the γοργόν and αργόν families, each a worked equation whose
  * «=» and reading slide in. Every example plays: «Άκου» sounds its notes with the lengths the time rules give and a
  * click on every χρόνος, lighting the sounding note and the counted χρόνος; «Αργά» plays it at half the metronome's
- * tempo. One example at a time, and nothing plays once the page leaves the screen.
+ * tempo. One example at a time, and nothing plays once the page leaves the screen. Only in this app: the two rests of
+ * half a χρόνος, and the αγωγές of the 1881 Committee at the end (ClickUp 1amndjnwyc8).
  */
 @Component({
   selector: 'app-time',
@@ -76,6 +78,7 @@ export class TimePage implements OnDestroy {
   readonly examples = TIME_EXAMPLES;
   readonly pauses = TIME_PAUSES;
   readonly cards = TIME_CARDS;
+  readonly agoges = AGOGES;
   readonly now = signal<Listening | null>(null);
 
   readonly tileWidth = timeTileWidth;

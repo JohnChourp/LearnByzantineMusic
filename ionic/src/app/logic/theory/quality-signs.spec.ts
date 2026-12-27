@@ -12,10 +12,10 @@ const allForms = (forms: readonly NeumeForm[]): Neume[] => forms.flatMap((f) => 
 
 /** The native `QualitySignsTest` and the table's own checks of `OneNeumeTableTest` (ClickUp 1amndjntq9b). */
 describe('the sign table', () => {
-  it('has the native 38 signs, each with its own glyph, ported, and a size', () => {
+  it('has the native 38 signs and the σταυρός, each with its own glyph and a size', () => {
     const signs = Object.values(NEUMES);
-    expect(signs).toHaveLength(38);
-    expect(new Set(signs.map((s) => s.drawable)).size).toBe(38);
+    expect(signs).toHaveLength(39);
+    expect(new Set(signs.map((s) => s.drawable)).size).toBe(39);
     for (const sign of signs) {
       expect(sign.drawable in drawables, sign.drawable).toBe(true);
       expect(sign.width > 0 && sign.height > 0).toBe(true);

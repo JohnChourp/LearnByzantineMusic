@@ -238,3 +238,21 @@
     animation: none;
   }
 }
+
+// The five αγωγές: the names on the left, their χτυπήματα on the right.
+.agoges {
+  width: 100%;
+  margin-top: 14px;
+  border-collapse: collapse;
+  color: var(--lbm-text-primary);
+
+  th,
+  td {
+    padding: 8px 4px;
+    text-align: start;
+  }
+
+  tbody tr {
+    border-top: 1px solid var(--lbm-outline);
+  }
+}

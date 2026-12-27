@@ -52,7 +52,7 @@ TypeScript in `src/app/logic/music/` and `src/app/logic/modes/`; 02's `src/app/a
 | `music/ModeLadderTest` | `modes/scales.fixtures.spec.ts` | 125 ladders and the shorter ones |
 | `music/NearestRungFirstTest` | `modes/ladder-pitch-mirror.fixtures.spec.ts` | 162 pitches on 16 ladders |
 | `music/TimeRulesTest` | `music/rhythm.fixtures.spec.ts` | 2,129 melodies, 1,467 with problems |
-| `music/TimeSignIdsTest` | `music/rhythm.fixtures.spec.ts` | the 18 signs, ids and shares |
+| `music/TimeSignIdsTest` | `music/rhythm.fixtures.spec.ts` | the 18 signs, ids and shares; Ionic has 2 more after them (`music/half-rests.spec.ts`) |
 | `music/ShownBeats` (helper) | — | reads the beat labels the screens show from `strings.xml`: with i18n (04) |
 | — | `music/rhythm.fixtures.spec.ts` | `beatsToString` for −30 … 60 ticks, `millisAt`, `nearest` |
 | `modes/EightModeScaleDefinitionsTest` | `modes/scales.fixtures.spec.ts` | the five scales, summaries, references |

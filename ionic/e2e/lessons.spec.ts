@@ -223,8 +223,8 @@ test('«Χαρακτήρες Χρόνου» opens from its tile; every example p
   await expect(lesson.getByTestId('lesson-title')).toHaveText('Χαρακτήρες Χρόνου');
   await expect(lesson.getByTestId('time-intro').getByTestId('time-symbol-row')).toHaveCount(4);
   await expect(lesson.getByTestId('time-pauses').getByTestId('time-symbol-row')).toHaveCount(3);
-  await expect(lesson.getByTestId('time-card')).toHaveCount(8);
-  await expect(lesson.getByTestId('time-equation')).toHaveCount(11);
+  await expect(lesson.getByTestId('time-card')).toHaveCount(10);
+  await expect(lesson.getByTestId('time-equation')).toHaveCount(13);
   await expect(lesson.getByRole('img', { name: 'Νεύμα: Κλάσμα' })).toBeVisible();
 
   // Γοργόν: ½ ½ = 1 χρόνο. «Άκου» turns into «Σταμάτα», lights the sounding note, and ends on its own.
@@ -246,6 +246,25 @@ test('«Χαρακτήρες Χρόνου» opens from its tile; every example p
   await expect(klasma).toHaveAttribute('aria-label', 'Σταμάτα');
   await klasma.click();
   await expect(klasma).toHaveAttribute('aria-label', /^Άκου: /);
+
+  // Σταυρός, the last example: the note keeps half its χρόνος, the sign lights up while the other half is silent.
+  const stavros = lesson.getByTestId('time-card').last();
+  await expect(stavros.getByRole('heading')).toHaveText('Σταυρός');
+  await expect(stavros.locator('.chip')).toHaveText(['½', '½ παύση', '1 χρόνο']);
+  await stavros.getByTestId('time-listen-slow').click();
+  await expect(stavros.getByTestId('time-term').nth(0)).toHaveClass(/tile--lit/);
+  await expect(stavros.getByTestId('time-term').nth(1)).toHaveClass(/tile--lit/, { timeout: 5000 });
+  await expect(stavros.locator('.tile--lit')).toHaveCount(0, { timeout: 5000 });
+
+  // The five αγωγές of the Committee, with the numbers of § 10.
+  await expect(lesson.getByRole('table', { name: 'Αγωγή' })).toBeVisible();
+  await expect(lesson.getByTestId('time-agogi').locator('tbody tr')).toHaveText([
+    /Βραδεία\s*56 ως 80/,
+    /Μέση\s*80 ως 100/,
+    /Μετρία\s*100 ως 168/,
+    /Ταχεία\s*168 ως 208/,
+    /Χύμα\s*208 ως το διπλάσιο της ταχείας/,
+  ]);
 });
 
 test('«Δίσημος, Τρίσημος, Τετράσημος»: the metronome counts the chosen grouping and keeps its switches', async ({
@@ -265,6 +284,7 @@ test('«Δίσημος, Τρίσημος, Τετράσημος»: the metronome 
   await expect(lesson.getByTestId('beat-cell')).toHaveCount(3);
   await expect(lesson.getByTestId('beat-counter')).toHaveText('Χρόνος 1 από 3');
   await expect(lesson.getByTestId('beat-tempo')).toHaveText('Ταχύτητα: 80 χτύποι/λεπτό');
+  await expect(lesson.getByTestId('agogi-line')).toHaveText('Αγωγή: βραδεία ή μέση');
 
   // Playing, it counts on; a tap on a cell stops it on that χρόνος.
   await lesson.getByTestId('beat-play').click();

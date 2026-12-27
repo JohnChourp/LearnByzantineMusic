@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { IonRange } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 
+import { AgogiLineComponent } from '../../lessons/agogi-line.component';
 import { MAX_BPM, MIN_BPM, clampBpm } from '../../logic/trainer/melody-sequence';
 import { RangeValueTextDirective } from '../eight-modes/range-value-text.directive';
 
@@ -12,7 +13,7 @@ import { RangeValueTextDirective } from '../eight-modes/range-value-text.directi
 @Component({
   selector: 'app-trainer-tempo-card',
   standalone: true,
-  imports: [IonRange, TranslocoPipe, RangeValueTextDirective],
+  imports: [AgogiLineComponent, IonRange, TranslocoPipe, RangeValueTextDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './trainer-tempo-card.component.html',
   styleUrl: './trainer-tempo-card.component.scss',
