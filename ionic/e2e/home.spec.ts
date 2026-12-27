@@ -97,7 +97,7 @@ test('the theory search finds a page, opens it lit, stars it and follows its lin
     document.documentElement.style.removeProperty('--ion-safe-area-top');
     document.documentElement.style.removeProperty('--ion-safe-area-bottom');
   });
-  await expect(page.locator('.pages-menu__row')).toHaveCount(7);
+  await expect(page.locator('.pages-menu__row')).toHaveCount(8);
 
   await search.fill('ζζζ');
   await expect(page.getByTestId('pages-menu-empty')).toHaveText('Δεν βρέθηκε σελίδα');
@@ -173,6 +173,59 @@ test('«Χρόες» is a page of the menu, found by its words, and links to the
   await expect(shown.getByTestId('theory-topic-breadcrumb')).toHaveText('8 Ήχοι -> Χρόες: Ζυγός, Κλιτόν, Σπάθη');
   await expect(shown.getByTestId('theory-topic-body')).toContainText('Νη 12 Πα 14 Βου 12 Γα 4 Δι');
   await expect(shown.getByTestId('theory-topic-body').locator('[data-topic]')).toHaveText(['πεντάχορδο', 'πεντάχορδο']);
+});
+
+test('«Υφέσεις και διέσεις» is a page of the menu, with its twelve signs whole inside their boxes (1amndjnwyba)', async ({
+  page,
+}) => {
+  await openHome(page);
+  await page.getByTestId('home-search').click();
+  const search = page.getByTestId('pages-menu-search');
+  await search.click();
+  await search.fill('ουρα χωρις γραμμη');
+  await expect(page.locator('.pages-menu__row')).toHaveText(['Υφέσεις και διέσεις']);
+  await page.getByTestId('pages-menu-row-yfeseis_dieseis').click();
+  const shown = page.locator('app-theory-topic').last();
+  await expect(shown.getByTestId('theory-topic-title')).toHaveText('Υφέσεις και διέσεις');
+  await expect(shown.getByTestId('theory-topic-body').locator('[data-topic]')).toHaveText(['«Κλίμακα»']);
+  await expect(shown.getByTestId('accidentals-table').locator('tbody th')).toHaveText([
+    '2 μόρια',
+    '4 μόρια',
+    '6 μόρια',
+    '8 μόρια',
+    '10 μόρια',
+  ]);
+  await expect(shown.getByTestId('accidentals-lasting')).toHaveCount(2);
+
+  // The ink of each sign, as the font draws it, with what it lacks: nothing is cut by the edge of the box.
+  await page.evaluate(() => document.fonts.ready);
+  const outside = await shown.locator('app-accidentals svg').evaluateAll((signs) =>
+    signs.flatMap((svg) => {
+      const [x, y, width, height] = svg.getAttribute('viewBox')!.split(' ').map(Number);
+      const context = document.createElement('canvas').getContext('2d')!;
+      context.font = "1000px 'Noto Sans Byzantine Music'";
+      const text = svg.querySelector('text')!.textContent!;
+      const ink = context.measureText(text);
+      const boxes = [
+        [
+          -ink.actualBoundingBoxLeft,
+          -ink.actualBoundingBoxAscent,
+          ink.actualBoundingBoxRight,
+          ink.actualBoundingBoxDescent,
+        ],
+        ...[...svg.querySelectorAll('path')].map((path) => {
+          const box = path.getBBox();
+          return [box.x, box.y, box.x + box.width, box.y + box.height];
+        }),
+      ];
+      const inside = boxes.every(
+        ([left, top, right, bottom]) => left >= x && top >= y && right <= x + width && bottom <= y + height,
+      );
+      return inside ? [] : [{ text, boxes }];
+    }),
+  );
+  expect(outside).toEqual([]);
+  await expect(shown.locator('app-accidentals svg')).toHaveCount(12);
 });
 
 test('a double tap on the search opens one menu', async ({ page }) => {

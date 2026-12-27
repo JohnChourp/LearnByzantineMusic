@@ -275,11 +275,14 @@ A-SET-16..23 are not used: the voice range dialog that Settings opens is listed 
 - A-MODES-24 and A-SET-14 could not be forced from data I could find; the evidence is code only.
 - The Ionic background-ison switch only exists on a native build (`background-ison.ts:28`), so test A-MODES-14 on a device.
 - Ionic-only: the page «Πηγή της θεωρίας» (`/theory-source`, ClickUp 1amndjnwycv), with the card in Settings and the line at
-  the end of the 15 pages of theory (`lessons/theory-source-line.component.ts`) that open it. The string of that line is
+  the end of the 16 pages of theory (`lessons/theory-source-line.component.ts`) that open it. The string of that line is
   `mode_theory_source_note`, which natively only the unreachable `ModeTheoryActivity` shows.
 - Ionic-only: «Κλίμακα» in the 8 Ήχοι page (ClickUp 1amndjnwyb3, points 8, 55 and 56), under the mode's picker in Πλ. Α΄,
   Πλ. Β΄ and Βαρύς, with the second scale that the 1881 Committee gives each (`logic/modes/second-scales.ts`).
-- Ionic-only: the theory page «Χρόες: Ζυγός, Κλιτόν, Σπάθη» (`chroai`, ClickUp 1amndjnu39d), last in the pages menu, so the menu has 7 rows and A-TOPIC-09 has 6 topics in Ionic. The names Ζυγός, Κλιτόν, Σπάθη (Zygos, Kliton, Spathi) link to it when they start with a capital, with or without accents, after every native pattern (`IONIC_ONLY_LINK_PATTERNS`). The χρόες exist only in Ionic, so native has neither; the fixture tests compare the native pages and links and test these apart (`IONIC_ONLY_TOPIC_KEYS`).
+- Ionic-only: the theory page «Χρόες: Ζυγός, Κλιτόν, Σπάθη» (`chroai`, ClickUp 1amndjnu39d), after every native page of the menu. The names Ζυγός, Κλιτόν, Σπάθη (Zygos, Kliton, Spathi) link to it when they start with a capital, with or without accents, after every native pattern (`IONIC_ONLY_LINK_PATTERNS`). The χρόες exist only in Ionic, so native has neither; the fixture tests compare the native pages and links and test these apart (`IONIC_ONLY_TOPIC_KEYS`).
+- Ionic-only: the theory page «Υφέσεις και διέσεις» (`yfeseis_dieseis`, ClickUp 1amndjnwyba), last in the pages menu, so the
+  menu has 8 rows and A-TOPIC-09 has 7 topics in Ionic. Under its text, a card with the signs (`logic/modes/accidentals.ts`).
+  The last line of the «Έλξεις» of every ήχος opens it, by its title in quotes.
 
 ## Melody Trainer → `/melody-trainer`
 Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/trainer/MelodyTrainerActivity.kt`, `trainer/ui/MelodyTrainerScreen.kt`, `trainer/ui/MelodyTrainerUiState.kt`, `trainer/ui/SingAlongCard.kt`, `trainer/ui/WaitModeCard.kt`, `trainer/ui/TrainerExercisesCard.kt`, `trainer/ui/TrainerScaleCard.kt` · Ionic sources: `ionic/src/app/pages/melody-trainer/melody-trainer.page.html`, `melody-trainer.page.ts`, `trainer-*.component.html`, `ionic/src/app/trainer/trainer-mic.ts`

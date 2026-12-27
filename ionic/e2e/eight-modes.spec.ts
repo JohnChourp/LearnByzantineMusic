@@ -119,6 +119,10 @@ test('«8 Ήχοι» opens from its tile; the legend, the picker, the ladder to 
   await expect(modes.getByTestId('modes-details-section').nth(6)).toContainText(
     /Γα: δίεση 4 μόρια προς τον Δι, στην ανάβαση\.\s+Στην κατάβαση προς τον Βου επιστρέφει στη θέση του\./,
   );
+  // After them, for every ήχος, the way to the page of the accidentals (1amndjnwyba).
+  await expect(modes.getByTestId('modes-details-section').nth(6).locator('[data-topic]')).toHaveText([
+    '«Υφέσεις και διέσεις»',
+  ]);
   // The φθορές, each beside its sign, which is drawn large enough to read (1amndjnwyb3, 14).
   const phthores = modes.getByTestId('modes-phthora');
   await expect(phthores).toHaveText([
