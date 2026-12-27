@@ -29,11 +29,12 @@ const FRACTIONS: Readonly<Record<string, number>> = {
   '¾': beatsOf(3, 4),
 };
 
-/** The length a label shows, in ticks: a fraction sign, or the whole χρόνοι its first number says. */
+/** The length a label shows, in ticks: a fraction sign, alone or before «παύση», or the whole χρόνοι its first number says. */
 function shown(language: string, key: string): number {
   const text = LANGUAGES[language][key];
   if (text === undefined) throw new Error(`${language}: no string ${key}`);
-  if (text in FRACTIONS) return FRACTIONS[text];
+  const fraction = text.split(' ')[0];
+  if (fraction in FRACTIONS) return FRACTIONS[fraction];
   const whole = /\d+/.exec(text);
   if (!whole) throw new Error(`${language}: the label «${text}» shows no length`);
   return wholeBeats(Number(whole[0]));
@@ -48,7 +49,7 @@ describe('Χαρακτήρες Χρόνου follow the time rules (native TimeCh
   const equations = Object.entries(TIME_EQUATIONS);
 
   it('covers every equation of the page, and every card shows one', () => {
-    expect(equations.length).toBe(11);
+    expect(equations.length).toBe(13);
     const onCards = TIME_CARDS.flatMap((card) => card.equations);
     expect(new Set(onCards)).toEqual(new Set(Object.values(TIME_EQUATIONS)));
   });
@@ -83,7 +84,7 @@ describe('Χαρακτήρες Χρόνου follow the time rules (native TimeCh
         checked++;
       }
     }
-    expect(checked).toBe(2 * 11);
+    expect(checked).toBe(2 * 13);
   });
 
   it('reads the αργόν family as the γοργόν and the dots it is drawn with', () => {
@@ -137,7 +138,11 @@ describe('what «Άκου» plays (native TimeExamplesPlayTheRulesTest)', () => 
     argo: [half, half, wholeBeats(2)],
     diargo: [half, half, wholeBeats(3)],
     triargo: [half, half, wholeBeats(4)],
+    vareiaGorgon: [half, half],
+    stavros: [half, half],
   };
+  /** The examples whose second note is a rest. */
+  const halfRests = ['vareiaGorgon', 'stavros'];
   const rowLengths: readonly number[] = [2, 2, 3, 4, 1, 2, 3].map(wholeBeats);
   const rows = [...TIME_EXAMPLES, ...TIME_PAUSES];
 
@@ -146,13 +151,41 @@ describe('what «Άκου» plays (native TimeExamplesPlayTheRulesTest)', () => 
     expect(rows.length).toBe(7);
   });
 
-  it('plays every character with the lengths the rules give, every note sounding', () => {
+  it('plays every character with the lengths the rules give, every note sounding but the rests of half a χρόνος', () => {
     for (const [name, lengths] of Object.entries(expected)) {
       const equation = TIME_EQUATIONS[name];
       expect(rhythmDurations(equation.rhythm), name).toEqual(lengths);
       const sounded = equationCues(equation, 80).flatMap((cue) => (cue.type === 'sound' ? [cue.note] : []));
-      expect(sounded, name).toEqual(lengths.map((_, i) => i));
+      expect(sounded, name).toEqual(halfRests.includes(name) ? [0] : lengths.map((_, i) => i));
     }
+  });
+
+  it('cuts the note before a rest of half a χρόνος at its middle, and says so under the sign (§ 26–27, p. 41)', () => {
+    for (const name of halfRests) {
+      const equation = TIME_EQUATIONS[name];
+      // At 60 a χρόνος is a second: Πα sounds for its first half, silence for the second, one click, the end.
+      expect(equationCues(equation, 60), name).toEqual([
+        {
+          type: 'sound',
+          atMillis: 0,
+          note: 0,
+          frequencyHz: modeLadder(DIATONIC, 0).stepFor(new Phthong('PA'))!.frequencyHz,
+        },
+        { type: 'click', atMillis: 0, beat: 0, accented: true },
+        { type: 'silence', atMillis: 500, note: 1 },
+        { type: 'end', atMillis: 1000 },
+      ]);
+      expect(noteTermIndices(equation), name).toEqual([0, 1]);
+      expect(el[equation.terms[1].label as 'time_half_rest'], name).toBe('½ παύση');
+    }
+  });
+
+  it('tints in each new example the sign it teaches, and draws the γοργόν over the βαρεία', () => {
+    const drawn = (name: string) => TIME_EQUATIONS[name].terms[1].form!.glyphs.map((g) => g.neume);
+    expect(drawn('vareiaGorgon')).toEqual(['VAREIA_APLI', 'GORGON']);
+    expect(drawn('stavros')).toEqual(['STAVROS']);
+    expect([...TIME_EQUATIONS['vareiaGorgon'].highlight]).toEqual(['GORGON']);
+    expect([...TIME_EQUATIONS['stavros'].highlight]).toEqual(['STAVROS']);
   });
 
   it('holds one note in each κλάσμα and dots row, and the rests are silent, with a click on every χρόνος', () => {

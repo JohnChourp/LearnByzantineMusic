@@ -1,9 +1,12 @@
 import { beatsOf } from './beats';
 
 /**
- * The time signs, ported from the native `music/TimeSign.kt` (ClickUp 1amndjntq97), in the same order
- * (the order breaks ties). `shares` are in ticks; `firstShareOffset` is where the shared group starts
- * relative to the note that carries the sign.
+ * The time signs: the 18 of the native `music/TimeSign.kt` (ClickUp 1amndjntq97), in the same order (the order breaks
+ * ties), then the two rests of half a χρόνος that only this app has (ClickUp 1amndjnwycb). `shares` are in ticks;
+ * `firstShareOffset` is where the shared group starts relative to the note that carries the sign.
+ *
+ * Those two rests share a χρόνος with the note before, as the 1881 Committee has them: the βαρεία with απλή and a
+ * γοργόν above (§ 26, p. 41) and the σταυρός (§ 27, p. 41) take the άρσις of the note before and keep it silent.
  */
 export interface TimeSign {
   readonly name: TimeSignName;
@@ -37,12 +40,14 @@ export type TimeSignName =
   | 'TRIARGON'
   | 'VAREIA_APLI'
   | 'VAREIA_DIPLI'
-  | 'VAREIA_TRIPLI';
+  | 'VAREIA_TRIPLI'
+  | 'VAREIA_GORGON'
+  | 'STAVROS';
 
 type Spec = [
   TimeSignName,
   string,
-  { addsBeats?: number; shares?: number[]; firstShareOffset?: number; restBeats?: number },
+  { addsBeats?: number; shares?: number[]; firstShareOffset?: number; restBeats?: number; silent?: true },
 ];
 
 const half = beatsOf(1, 2);
@@ -69,6 +74,8 @@ const SPECS: Spec[] = [
   ['VAREIA_APLI', 'vareia_apli', { restBeats: 1 }],
   ['VAREIA_DIPLI', 'vareia_dipli', { restBeats: 2 }],
   ['VAREIA_TRIPLI', 'vareia_tripli', { restBeats: 3 }],
+  ['VAREIA_GORGON', 'vareia_gorgon', { shares: [half, half], firstShareOffset: -1, silent: true }],
+  ['STAVROS', 'stavros', { shares: [half, half], firstShareOffset: -1, silent: true }],
 ];
 
 export const TIME_SIGNS: readonly TimeSign[] = SPECS.map(([name, id, spec], ordinal) => {
@@ -85,7 +92,7 @@ export const TIME_SIGNS: readonly TimeSign[] = SPECS.map(([name, id, spec], ordi
     firstShareOffset,
     restBeats,
     isDivider,
-    isRest: restBeats > 0,
+    isRest: restBeats > 0 || spec.silent === true,
     notesBefore: isDivider ? -firstShareOffset : 0,
     notesAfter: isDivider ? Math.max(0, firstShareOffset + shares.length - 1) : 0,
   };

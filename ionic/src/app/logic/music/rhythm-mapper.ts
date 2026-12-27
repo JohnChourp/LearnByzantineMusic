@@ -35,20 +35,23 @@ const byOrdinal = (a: TimeSign, b: TimeSign): number => a.ordinal - b.ordinal;
 /**
  * The time rules, ported from the native `ByzantineRhythmMapper` (ClickUp 1amndjntq97): each note's
  * length after its signs, a divider sharing whole χρόνοι out of its neighbours, and every problem
- * that stops a melody from being timed.
+ * that stops a melody from being timed. A rest of half a χρόνος (σταυρός, βαρεία with γοργόν) is a divider
+ * too: it takes the last half χρόνος of the note before and keeps it silent (ClickUp 1amndjnwycb).
  */
 export function rhythmTiming(notes: readonly RhythmNote[]): { durations: number[]; problems: RhythmProblem[] } {
   const found: RhythmProblem[] = [];
-  const rest = notes.map(isRestNote);
+  // The one sign that makes a note a rest: the first, when it was given more.
+  const restSigns = notes.map((note) => [...note.signs].filter((s) => s.isRest).sort(byOrdinal)[0]);
+  const rest = restSigns.map((sign) => sign !== undefined);
   const length = notes.map((note, i) => {
     if (rest[i]) {
       // A rest lasts what its sign says, whatever else the note carries.
-      const sign = [...note.signs].filter((s) => s.isRest).sort(byOrdinal)[0];
+      const sign = restSigns[i];
       [...note.signs]
         .filter((s) => s !== sign)
         .sort(byOrdinal)
         .forEach((s) => found.push({ noteIndex: i, sign: s, reason: 'SIGN_ON_A_REST' }));
-      return wholeBeats(sign.restBeats);
+      return sign.isDivider ? sign.shares[-sign.firstShareOffset] : wholeBeats(sign.restBeats);
     }
     return [...note.signs].reduce((sum, sign) => sum + wholeBeats(sign.addsBeats), note.base);
   });
@@ -67,10 +70,9 @@ export function rhythmTiming(notes: readonly RhythmNote[]): { durations: number[
   };
   const lastIndex = notes.length - 1;
   notes.forEach((note, i) => {
-    if (rest[i]) {
-      return; // its other signs are already reported
-    }
-    const dividers = [...note.signs].filter((s) => s.isDivider).sort(byOrdinal);
+    // A rest is timed by its own sign alone: its other signs are already reported.
+    const own = rest[i] ? [restSigns[i]] : [...note.signs];
+    const dividers = own.filter((s) => s.isDivider).sort(byOrdinal);
     if (dividers.length > 1) {
       dividers.forEach((s) => found.push({ noteIndex: i, sign: s, reason: 'TWO_DIVIDERS' }));
       return;
@@ -87,13 +89,13 @@ export function rhythmTiming(notes: readonly RhythmNote[]): { durations: number[
     }
     const first = i + sign.firstShareOffset;
     const group = sign.shares.map((_, k) => first + k);
-    if (group.some((j) => rest[j])) {
+    if (group.some((j) => j !== i && rest[j])) {
       found.push({ noteIndex: i, sign, reason: 'REST_IN_GROUP' });
       return;
     }
     // A γοργόν after a note with no whole χρόνος left to give takes nothing from it: the run of
-    // halves goes on.
-    const givers = sign === timeSign('GORGON') && !lastFree[i - 1] ? [i] : group;
+    // halves goes on. A rest has no χρόνος of its own to give.
+    const givers = sign === timeSign('GORGON') && !lastFree[i - 1] ? [i] : group.filter((j) => !rest[j]);
     if (!givers.every((j) => (j < i ? lastFree[j] : firstFree[j]))) {
       found.push({ noteIndex: i, sign, reason: 'NO_BEAT_TO_SHARE' });
       return;

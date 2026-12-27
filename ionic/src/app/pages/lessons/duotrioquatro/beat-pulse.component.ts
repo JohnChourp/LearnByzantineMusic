@@ -26,6 +26,7 @@ import {
 } from '../../../audio/metronome-beats';
 import { MetronomePrefs } from '../../../audio/metronome-prefs';
 import { DEFAULT_BPM, MAX_BPM, MIN_BPM, clampBpm } from '../../../audio/metronome-schedule';
+import { AgogiLineComponent } from '../../../lessons/agogi-line.component';
 
 /** The hand's drawing: a 56 px box, its circle 8 px inside the edge. */
 const HAND_SIZE = 56;
@@ -43,7 +44,7 @@ const HAND_RADIUS = HAND_SIZE / 2 - 8;
 @Component({
   selector: 'app-beat-pulse',
   standalone: true,
-  imports: [IonIcon, IonRange, IonToggle, TranslocoPipe],
+  imports: [AgogiLineComponent, IonIcon, IonRange, IonToggle, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './beat-pulse.component.html',
   styleUrl: './beat-pulse.component.scss',

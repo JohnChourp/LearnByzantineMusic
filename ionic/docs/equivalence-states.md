@@ -234,6 +234,9 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/summary_th
 | A-TIME-04 | Equation "Slow" playing (half tempo) | Tap Slow | `summary_theory/ui/TimeScreen.kt:526` | yes `time.page.html:89` | phone |
 | A-TIME-05 | Starting another example stops the previous one | Play row A, then row B | `summary_theory/ui/TimeScreen.kt:466` | yes `time.page.ts:174` | phone |
 | A-TIME-06 | Playback stops on background | Play, press Home, return | `summary_theory/ui/TimeScreen.kt:99` | yes `time.page.ts:80` | phone |
+- Ionic-only (ClickUp 1amndjnwyc8): two more equation cards at the end, «Βαρεία με γοργόν» and «Σταυρός» (the rests of
+  half a χρόνος, `logic/music/time-sign.ts`), then the card «Αγωγή» (`logic/music/agogi.ts`). The name of the αγωγή also
+  stands under the tempo of the metronome and of the Melody Trainer (`lessons/agogi-line.component.ts`).
 
 ## Testimonies (Testimonies) → `/lessons/testimonies`
 Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/summary_theory/Testimonies.kt`, `summary_theory/ui/TestimoniesScreen.kt`, `summary_theory/ui/TestimoniesModel.kt` · Ionic sources: `ionic/src/app/pages/lessons/testimonies/testimonies.page.html`, `testimonies.page.ts`

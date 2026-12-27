@@ -257,6 +257,12 @@
     "width": 159,
     "height": 37
   },
+  "stavros": {
+    "file": "assets/drawables/stavros.png",
+    "density": "mdpi",
+    "width": 45,
+    "height": 50
+  },
   "tetrasimos": {
     "file": "assets/drawables/tetrasimos.png",
     "density": "nodpi",

@@ -7,7 +7,8 @@ import { type NeumeForm, form, glyph } from './neume-form';
 /**
  * «Χαρακτήρες Χρόνου», ported from the native `TimeCharacters.kt` (ClickUp 1amndjntq9b): the κλάσμα and κουκίδες that
  * lengthen a note, the βαρεία rests, and the γοργόν / δίγοργον / τρίγοργον / αργόν family that splits a χρόνο. Every
- * size and offset is the native one: the place of an upper glyph means something in the notation.
+ * size and offset is the native one: the place of an upper glyph means something in the notation. The two rests of half
+ * a χρόνος are this app's own (ClickUp 1amndjnwycb), after § 26 and § 27 (p. 41) of the 1881 Committee.
  *
  * The beat values under the notes are written by hand, but every equation also carries its [TimeEquation.rhythm], and
  * the unit tests fail when a label disagrees with what the time rules make of it.
@@ -223,6 +224,21 @@ export const TRIARGO = argoFamily(
   'time_4',
 );
 
+/** Βαρεία with απλή, the γοργόν over the dot as § 26 prints it. */
+const vareiaGorgon = () => form(54, glyph('VAREIA_APLI', 36, 54), glyph('GORGON', 18, 9, 'TOP_CENTER', 14, 4));
+const stavros = () => form(54, glyph('STAVROS', 18, 20));
+
+const halfRest = (written: NeumeForm, crimson: Neume, sign: TimeSignName): TimeEquation => ({
+  terms: [term(isonTile(), 'time_1_by_2'), term(written, 'time_half_rest'), EQUALS, term(isonTile(), 'time_1')],
+  highlight: new Set([crimson]),
+  rhythm: [note(), note(sign)],
+});
+
+/** Βαρεία with γοργόν: the note before keeps its θέσις, its άρσις is silent (§ 26, p. 41). */
+export const VAREIA_GORGON = halfRest(vareiaGorgon(), 'GORGON', 'VAREIA_GORGON');
+/** Σταυρός: a rest of one άρσις, taken from the note before (§ 27, p. 41). */
+export const STAVROS = halfRest(stavros(), 'STAVROS', 'STAVROS');
+
 /** Every worked equation of the page, by the native name (`presentedGorgo[1]` …), for the tests and the cards. */
 export const TIME_EQUATIONS: Readonly<Record<string, TimeEquation>> = {
   gorgo: GORGO,
@@ -236,9 +252,14 @@ export const TIME_EQUATIONS: Readonly<Record<string, TimeEquation>> = {
   argo: ARGO,
   diargo: DIARGO,
   triargo: TRIARGO,
+  vareiaGorgon: VAREIA_GORGON,
+  stavros: STAVROS,
 };
 
-/** The page's equation cards in order: the title key, the body keys and the equations, as `TimeScreen`. */
+/**
+ * The page's equation cards in order: the title key, the body keys and the equations, as `TimeScreen`; then the two
+ * rests of half a χρόνος.
+ */
 export const TIME_CARDS: readonly { title: string; body: readonly string[]; equations: readonly TimeEquation[] }[] = [
   { title: 'gorgo', body: ['gorgo_definition_1', 'gorgo_definition_2'], equations: [GORGO] },
   { title: 'presented_gorgo', body: ['presented_gorgo_definition'], equations: PRESENTED_GORGO },
@@ -248,6 +269,12 @@ export const TIME_CARDS: readonly { title: string; body: readonly string[]; equa
   { title: 'argo', body: [], equations: [ARGO] },
   { title: 'diargo', body: [], equations: [DIARGO] },
   { title: 'triargo', body: [], equations: [TRIARGO] },
+  {
+    title: 'vareia_gorgon',
+    body: ['time_thesis_arsis_definition', 'vareia_gorgon_definition'],
+    equations: [VAREIA_GORGON],
+  },
+  { title: 'stavros', body: ['stavros_definition'], equations: [STAVROS] },
 ];
 
 /** The width of an equation tile: the widest glyph span + 22, kept within 56 … 150, as `EquationTermTile`. */

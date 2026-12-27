@@ -36,6 +36,7 @@
 <p class="lbm-body-medium lesson-text tempo" data-testid="beat-tempo">
   {{ 'duotrio_tempo_label' | transloco: { args: [bpm()] } }}
 </p>
+<app-agogi-line [bpm]="bpm()" />
 <ion-range
   class="lbm-slider slider"
   data-testid="beat-slider"

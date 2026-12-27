@@ -278,6 +278,7 @@ test('plays the melody with all else off, until «Διακοπή» or its end; t
   await page.reload();
   const value = page.getByTestId('trainer-tempo-value');
   await expect(value).toHaveText('61 χρόνοι/λεπτό');
+  await expect(page.getByTestId('agogi-line')).toHaveText('Αγωγή: βραδεία');
   const knob = page.getByTestId('trainer-tempo-slider').getByRole('slider');
   await expect(knob).toHaveAccessibleName('Ταχύτητα');
   await knob.focus();

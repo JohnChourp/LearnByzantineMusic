@@ -44,6 +44,7 @@ const DECIDED: Readonly<Partial<Record<Neume, readonly [greek: string, english: 
   ARGON: ['Αργόν', 'Argon'],
   DIARGON: ['Δίαργον', 'Diargon'],
   TRIARGON: ['Τρίαργον', 'Triargon'],
+  STAVROS: ['Σταυρός', 'Stavros'],
   VAREIA: ['Βαρεία', 'Vareia'],
   YFEN: ['Υφέν', 'Yfen'],
   SYNECHES_ELAFRON: ['Συνεχές ελαφρόν', 'Syneches Elafron'],
@@ -56,7 +57,7 @@ const DECIDED: Readonly<Partial<Record<Neume, readonly [greek: string, english: 
 
 describe('the names of the signs', () => {
   it('are the ones decided, a different one for each sign', () => {
-    expect(named).toHaveLength(28);
+    expect(named).toHaveLength(29);
     expect(named.map(({ sign }) => sign).sort()).toEqual(Object.keys(DECIDED).sort());
     for (const [index, [language, strings]] of Object.entries(languages).entries()) {
       for (const { sign, name } of named) expect(strings[name], `${language} ${sign}`).toBe(DECIDED[sign]![index]);

@@ -1,6 +1,7 @@
 @let tempoText = 'melody_trainer_tempo_value' | transloco: { args: [bpm()] };
 <h2 class="lbm-title-medium lesson-card__title">{{ 'melody_trainer_tempo_title' | transloco }}</h2>
 <span class="lbm-label-large trim value" data-testid="trainer-tempo-value">{{ tempoText }}</span>
+<app-agogi-line class="agogi" [bpm]="bpm()" />
 <ion-range
   class="lbm-slider slider"
   data-testid="trainer-tempo-slider"

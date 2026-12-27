@@ -99,6 +99,31 @@
     </section>
     }
 
+    <section
+      class="lesson-card lesson-appear"
+      data-testid="time-agogi"
+      [style.--appear-delay]="180 + cards.length * 60 + 'ms'"
+    >
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'agogi_title' | transloco }}</h2>
+      <p class="lbm-body-medium lesson-text">{{ 'agogi_definition' | transloco }}</p>
+      <table class="lbm-body-medium agoges">
+        <thead>
+          <tr>
+            <th scope="col">{{ 'agogi_title' | transloco }}</th>
+            <th scope="col">{{ 'agogi_beats' | transloco }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (agogi of agoges; track agogi.name) {
+          <tr>
+            <th scope="row">{{ agogi.name | transloco }}</th>
+            <td>{{ ($last ? 'agogi_chyma_range' : 'agogi_range') | transloco: { args: [agogi.from, agogi.to] } }}</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+
     <app-theory-source-line />
   </div>
 </ion-content>

@@ -89,6 +89,8 @@ export const NEUMES = {
   VAREIA_APLI: time('heavy_simple_dot', null, 36, 54, 'VAREIA_APLI'),
   VAREIA_DIPLI: time('heavy_double_dots', null, 50, 54, 'VAREIA_DIPLI'),
   VAREIA_TRIPLI: time('heavy_triple_dots', null, 66, 54, 'VAREIA_TRIPLI'),
+  /** Σταυρός, only in this app (ClickUp 1amndjnwycb): the plain cross of § 20 (p. 38); the font's has another shape. */
+  STAVROS: time('stavros', 'stavros', 18, 20, 'STAVROS'),
 
   // Ποιότητος — they change how a note is sung.
   VAREIA: quality('heavy', 'heavy', 36, 54),

@@ -16,9 +16,11 @@ describe('time rules against the Kotlin fixtures', () => {
       ),
     );
 
-  it('keeps every time sign, its id, shares and offsets', () => {
+  it('keeps every native time sign, its id, shares and offsets, and puts its own two after them', () => {
     expect(TICKS_PER_BEAT).toBe(data.ticksPerBeat);
-    expect(TIME_SIGNS.map(({ ordinal: _ordinal, ...sign }) => sign)).toEqual(data.signs);
+    const signs = TIME_SIGNS.map(({ ordinal: _ordinal, ...sign }) => sign);
+    expect(signs.slice(0, data.signs.length)).toEqual(data.signs);
+    expect(signs.slice(data.signs.length).map(({ name }) => name)).toEqual(['VAREIA_GORGON', 'STAVROS']);
   });
 
   it('prints, times and rounds χρόνοι the same way', () => {

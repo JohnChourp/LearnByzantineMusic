@@ -14,6 +14,11 @@
   font-weight: 700;
 }
 
+// The name of the αγωγή, a line under the chip.
+.agogi {
+  margin-top: 6px;
+}
+
 // The native `Slider` with the outline as its inactive colour; «Αργά» and «Γρήγορα» under its ends.
 .slider {
   --bar-background: var(--lbm-outline);
