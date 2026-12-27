@@ -366,12 +366,21 @@ describe('the υφέσεις and the διέσεις are what the 1881 Committee 
         sign,
       ).toEqual([0, 1, 2, 3, 4]);
     }
-    for (const [text, tail, step] of [
-      [greek[PAGE], 'ουρά χωρίς γραμμή', 'Κάθε γραμμή στην ουρά προσθέτει 2 μόρια'],
-      [english[PAGE], 'a tail with no line', 'Each line across the tail adds 2 moria'],
+    for (const [text, sixths, tail, step] of [
+      [
+        greek[PAGE],
+        'ένα ως πέντε έκτα του μείζονος τόνου, που έχει 12',
+        'ουρά χωρίς γραμμή',
+        'Κάθε γραμμή στην ουρά προσθέτει 2 μόρια',
+      ],
+      [
+        english[PAGE],
+        'one to five sixths of the major tone, which has 12',
+        'a tail with no line',
+        'Each line across the tail adds 2 moria',
+      ],
     ]) {
-      expect(text).toContain(tail);
-      expect(text).toContain(step);
+      for (const said of [sixths, tail, step]) expect(text).toContain(said);
       expect(text.match(/\d+(?= (?:μόρια|moria))|\d+(?= (?:ως|to))/g)).toEqual(['2', '10', '2']);
     }
   });
@@ -384,6 +393,8 @@ describe('the υφέσεις and the διέσεις are what the 1881 Committee 
     expect(yfesis.greek).toEqual(['Ke', 'Zo', 'lowered']);
     expect(diesis.greek).toEqual(['Ga', 'Vou', 'raised']);
     expect([yfesis.english, diesis.english]).toEqual([yfesis.greek, diesis.greek]);
+    // The text above the signs names the two too: the search of the menu reads a page's text alone.
+    expect(inOrder(PAGE).greek).toEqual(['Ke', 'Ga']);
   });
 
   it('the cards’ line on the attractions opens the page, in both languages', () => {

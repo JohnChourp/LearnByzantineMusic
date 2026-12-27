@@ -37,6 +37,16 @@ describe('AccidentalsComponent (ClickUp 1amndjnwyba)', () => {
     });
   });
 
+  it('heads each part and each column with its own name, and names the table without an id', async () => {
+    const page = await root();
+    const texts = (selector: string) => [...page.querySelectorAll(selector)].map((element) => element.textContent);
+    expect(texts('h2')).toEqual(['Τα σημάδια', 'Κρατούν ώσπου να λυθούν']);
+    expect(texts('thead th')).toEqual(['Μέγεθος', 'Ύφεση', 'Δίεση']);
+    expect(page.querySelector('table')!.getAttribute('aria-label')).toBe('Τα σημάδια');
+    // Ionic keeps the pages under this one, which may be this page too: no id may be there twice.
+    expect(texts('[id]')).toEqual([]);
+  });
+
   it('puts the two lasting signs, unread, beside what they do', async () => {
     const lasting = [...(await root()).querySelectorAll('[data-testid=accidentals-lasting]')];
     expect(lasting.map((line) => drawn(line.querySelector('svg[aria-hidden=true]')!))).toEqual(

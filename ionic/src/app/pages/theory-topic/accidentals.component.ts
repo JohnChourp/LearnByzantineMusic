@@ -15,8 +15,12 @@ import { ACCIDENTALS, LASTING_DIESIS, LASTING_YFESIS } from '../../logic/modes/a
   imports: [NgTemplateOutlet, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <h2 class="accidentals__title" id="accidentals-signs">{{ 'yfeseis_dieseis_signs_title' | transloco }}</h2>
-    <table class="accidentals__table" aria-labelledby="accidentals-signs" data-testid="accidentals-table">
+    <h2 class="accidentals__title">{{ 'yfeseis_dieseis_signs_title' | transloco }}</h2>
+    <table
+      class="accidentals__table"
+      [attr.aria-label]="'yfeseis_dieseis_signs_title' | transloco"
+      data-testid="accidentals-table"
+    >
       <thead>
         <tr>
           <th scope="col">{{ 'yfeseis_dieseis_size' | transloco }}</th>
