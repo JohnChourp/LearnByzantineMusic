@@ -255,9 +255,4 @@
   tbody tr {
     border-top: 1px solid var(--lbm-outline);
   }
-
-  // The names are written small, as inside «Αγωγή: μέση».
-  tbody th::first-letter {
-    text-transform: uppercase;
-  }
 }

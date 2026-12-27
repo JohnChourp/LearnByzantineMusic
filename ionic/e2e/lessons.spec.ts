@@ -257,12 +257,13 @@ test('«Χαρακτήρες Χρόνου» opens from its tile; every example p
   await expect(stavros.locator('.tile--lit')).toHaveCount(0, { timeout: 5000 });
 
   // The five αγωγές of the Committee, with the numbers of § 10.
+  await expect(lesson.getByRole('table', { name: 'Αγωγή' })).toBeVisible();
   await expect(lesson.getByTestId('time-agogi').locator('tbody tr')).toHaveText([
-    /βραδεία\s*56 ως 80/,
-    /μέση\s*80 ως 100/,
-    /μετρία\s*100 ως 168/,
-    /ταχεία\s*168 ως 208/,
-    /χύμα\s*208 ως το διπλάσιο της ταχείας/,
+    /Βραδεία\s*56 ως 80/,
+    /Μέση\s*80 ως 100/,
+    /Μετρία\s*100 ως 168/,
+    /Ταχεία\s*168 ως 208/,
+    /Χύμα\s*208 ως το διπλάσιο της ταχείας/,
   ]);
 });
 

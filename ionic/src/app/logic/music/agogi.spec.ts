@@ -1,3 +1,5 @@
+import el from '../../i18n/strings/el.json';
+import en from '../../i18n/strings/en.json';
 import { MAX_BPM as METRONOME_MAX, MIN_BPM as METRONOME_MIN } from '../../audio/metronome-schedule';
 import { MAX_BPM, MIN_BPM } from '../trainer/melody-sequence';
 
@@ -6,6 +8,15 @@ import { AGOGES, agogesAt } from './agogi';
 const names = (bpm: number) => agogesAt(bpm).map(({ name }) => name.replace('agogi_', ''));
 
 describe('the αγωγές of the 1881 Committee (§ 10, p. 34)', () => {
+  it('have in every language the same name in a line and on their own', () => {
+    for (const strings of [el, en] as unknown as Readonly<Record<string, string>>[]) {
+      for (const { name, title } of AGOGES) {
+        // In English what it means follows in brackets, in the table alone: the line stays short beside a slider.
+        expect(strings[title].split(' (')[0].toLowerCase(), title).toBe(strings[name]);
+      }
+    }
+  });
+
   it('are five, with the numbers as printed, the χύμα up to twice the ταχεία', () => {
     expect(AGOGES.map(({ name, from, to }) => [name, from, to])).toEqual([
       ['agogi_vradeia', 56, 80],

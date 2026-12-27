@@ -1,6 +1,7 @@
 import codecFixture from '../fixtures/trainer-codec.json';
 import exercisesFixture from '../fixtures/trainer-exercises.json';
 import { parseTypedJson } from '../json/typed-json';
+import { TIME_SIGNS } from '../music/time-sign';
 import { fixtureMismatches } from '../testing/fixture-match';
 
 import {
@@ -68,6 +69,22 @@ describe('the stored exercises beyond the fixtures', () => {
 });
 
 /** `TrainerMelodyCodecTest`, `TrainerSyllablesStorageTest`, `ExerciseBookTest`: the stored melody and exercises. */
+describe('a stored melody with a rest', () => {
+  const stored = (sign: string): string =>
+    JSON.stringify({
+      schemaVersion: MELODY_SCHEMA_VERSION,
+      bpm: 80,
+      notes: [{ phthong: 'NI', octave: 0, length: 1, signs: [sign] }],
+    });
+
+  it('is refused whole, for the two rests of half a χρόνος too: the Trainer has none to sing', () => {
+    const rests = TIME_SIGNS.filter((sign) => sign.isRest).map((sign) => sign.id);
+    expect(rests).toEqual(['vareia_apli', 'vareia_dipli', 'vareia_tripli', 'vareia_gorgon', 'stavros']);
+    for (const id of rests) expect(decodeMelodyString(stored(id)), id).toBeNull();
+    expect(decodeMelodyString(stored('fraction'))?.notes).toHaveLength(1);
+  });
+});
+
 describe('the stored melody and exercises against the Kotlin fixtures', () => {
   it('reads every stored melody as the native codec does', () => {
     expect(MELODY_SCHEMA_VERSION).toBe(codecFixture.data.schemaVersion);

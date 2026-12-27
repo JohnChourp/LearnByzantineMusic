@@ -39,8 +39,8 @@ describe('AgogiLineComponent (ClickUp 1amndjnwycd)', () => {
   it('says it in English with the Greek name', async () => {
     expect(await lines('en', [40, 80, 160])).toEqual([
       'Agogi: slower than the vradeia',
-      'Agogi: vradeia (slow) or mesi (medium)',
-      'Agogi: metria (moderate)',
+      'Agogi: vradeia or mesi',
+      'Agogi: metria',
     ]);
   });
 });
