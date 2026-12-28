@@ -17,8 +17,8 @@
       <p class="lbm-body-medium lesson-text">{{ 'matching_testimonials_definition' | transloco }}</p>
       <p class="lbm-body-medium lesson-text caption">{{ 'testimonies_table_caption' | transloco }}</p>
 
-      @for (group of groups; track group.position; let g = $index) { @let position = group.name | transloco; @let open =
-      isOpen(group);
+      @for (group of groups; track group.position; let g = $index) { @let position = group.name | transloco; @let opened
+      = open()[group.position];
       <h3 class="lbm-title-small group__title">{{ position }}</h3>
       <div
         class="lesson-scroll-row columns"
@@ -31,7 +31,7 @@
           type="button"
           class="column lesson-appear ion-activatable"
           [style.--appear-delay.ms]="240 + g * 60 + i * 60"
-          [attr.aria-pressed]="selected() === item"
+          [attr.aria-pressed]="opened === item"
           [attr.data-testid]="'testimony-' + group.position + '-' + item.phthong"
           (click)="toggle(group, item)"
         >
@@ -44,11 +44,11 @@
         }
       </div>
 
-      <div class="detail" [class.detail--open]="open" [attr.aria-hidden]="!open">
+      <div class="detail" [class.detail--open]="!!opened" [attr.aria-hidden]="!opened">
         <div class="detail__clip">
           @if (shown()[group.position]; as item) { @let sign = 'cd_testimonial' | transloco: { args: [item.name |
           transloco, position] };
-          <div class="detail__card" [attr.data-testid]="open ? 'testimony-detail' : null">
+          <div class="detail__card" [attr.data-testid]="'testimony-detail-' + group.position">
             <span class="tile tile--large"><img [src]="src(item)" [alt]="sign" /></span>
             <div class="detail__text">
               <h4 class="lbm-title-large">{{ item.name | transloco }} · {{ position }}</h4>

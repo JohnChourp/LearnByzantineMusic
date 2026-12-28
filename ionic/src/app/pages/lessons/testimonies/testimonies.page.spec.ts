@@ -8,25 +8,23 @@ describe('TestimoniesPage (ClickUp 1amndjnwyc3)', () => {
   const [ypati, mesi, niti] = TESTIMONY_GROUPS;
   const of = (group: typeof mesi, phthong: Martyria['phthong']) => group.row.find((item) => item.phthong === phthong)!;
   const page = () => TestBed.runInInjectionContext(() => new TestimoniesPage());
-  const open = (p: TestimoniesPage) => TESTIMONY_GROUPS.filter((group) => p.isOpen(group)).map((g) => g.position);
 
-  it('opens the card of a testimony under its own row, and tells apart the same φθόγγος of two positions', () => {
+  it('opens the card of a testimony under its own row, and leaves the cards of the others as they are', () => {
     const p = page();
-    expect(open(p)).toEqual([]);
+    expect(p.open()).toEqual({});
     p.toggle(mesi, of(mesi, 'DI'));
-    expect(open(p)).toEqual(['mesi']);
     p.toggle(ypati, of(ypati, 'DI'));
-    expect(open(p)).toEqual(['ypati']);
-    expect(p.selected()).toBe(of(ypati, 'DI'));
+    expect(p.open()).toEqual({ mesi: of(mesi, 'DI'), ypati: of(ypati, 'DI') });
+    p.toggle(mesi, of(mesi, 'PA'));
+    expect(p.open()).toEqual({ mesi: of(mesi, 'PA'), ypati: of(ypati, 'DI') });
   });
 
-  it('closes the open one on a second tap, and keeps what each row showed while its card closes', () => {
+  it('closes the open one on a second tap, and keeps what the row showed while its card closes', () => {
     const p = page();
-    p.toggle(mesi, of(mesi, 'PA'));
     p.toggle(niti, of(niti, 'PA'));
     p.toggle(niti, of(niti, 'PA'));
-    expect(open(p)).toEqual([]);
-    expect(p.shown()).toEqual({ mesi: of(mesi, 'PA'), niti: of(niti, 'PA') });
+    expect(p.open().niti).toBeUndefined();
+    expect(p.shown()).toEqual({ niti: of(niti, 'PA') });
   });
 
   it('has the file of every picture', () => {

@@ -53,7 +53,7 @@ test('«Ονόματα Φθόγγων» opens from its tile, counts as done, and
   await expect(page.getByTestId('home-search')).toBeVisible();
 });
 
-test('«Μαρτυρίες»: the fifteen signs in three rows; one opens the modes of its sign under its row, and closes again', async ({
+test('«Μαρτυρίες»: the fifteen signs in three rows; each row opens and closes its own card, and the page stays still', async ({
   page,
 }) => {
   await seed(page);
@@ -75,7 +75,7 @@ test('«Μαρτυρίες»: the fifteen signs in three rows; one opens the mod
   // Πα: four modes start there (1881 Committee; 1amndjnwyb3, 49).
   // A long press on the sign is the button's, not the WebView's own on an image.
   const pa = lesson.getByTestId('testimony-mesi-PA');
-  const detail = lesson.getByTestId('testimony-detail');
+  const detail = lesson.getByTestId('testimony-detail-mesi');
   await expect(pa.locator('img')).toHaveCSS('pointer-events', 'none');
   await pa.click();
   await expect(pa).toHaveAttribute('aria-pressed', 'true');
@@ -87,15 +87,21 @@ test('«Μαρτυρίες»: the fifteen signs in three rows; one opens the mod
     /Πλάγιος του Β’.*δικό του σημάδι/,
   ]);
 
-  // No mode starts on the Πα of the Νήτη: its card, under its own row, says what the sign is, and the other one closes.
+  // No mode starts on the Πα of the Νήτη: its card, under its own row, says what the sign is. The card of the Μέση stays
+  // open, so the tapped sign does not move under the finger.
   const high = lesson.getByTestId('testimony-niti-PA');
+  await high.scrollIntoViewIfNeeded();
+  const place = (await high.boundingBox())!.y;
   await high.click();
-  await expect(pa).toHaveAttribute('aria-pressed', 'false');
-  await expect(detail).toHaveCount(1);
-  await expect(detail.getByTestId('testimony-mode')).toHaveCount(0);
-  await expect(detail).toContainText('Μαρτυρία του φθόγγου Πα, στη θέση Νήτη.');
+  const highDetail = lesson.getByTestId('testimony-detail-niti');
+  await expect(highDetail).toContainText('Μαρτυρία του φθόγγου Πα, στη θέση Νήτη.');
+  await expect(highDetail.getByTestId('testimony-mode')).toHaveCount(0);
+  await expect(lesson.locator('.detail--open')).toHaveCount(2);
+  await expect(pa).toHaveAttribute('aria-pressed', 'true');
+  expect((await high.boundingBox())!.y).toBe(place);
 
   await high.click();
+  await pa.click();
   await expect(lesson.locator('.detail--open')).toHaveCount(0);
   await expect(lesson.locator('.detail[aria-hidden="true"]')).toHaveCount(3);
 

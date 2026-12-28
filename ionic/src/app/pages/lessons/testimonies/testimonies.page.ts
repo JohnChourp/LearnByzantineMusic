@@ -11,8 +11,9 @@ import { registerMaterialIcons } from '../../../theme/material-icons';
 /**
  * «Μαρτυρίες», ported from the native `TestimoniesScreen` (ClickUp 1amndjntq9b): what the martyria signs are, that they
  * are not sung, and all fifteen of the 1881 Committee in their three positions (1amndjnwyc3; the native page has eight).
- * A testimony opens a card under its own row, with the sign and the modes that start there. Nothing on the page makes a
- * sound, as «οι μαρτυρίες δεν ψέλνονται».
+ * A testimony opens a card under its own row, with the sign and the modes that start there. Each row keeps its own card,
+ * so that the page does not move under the finger and the same φθόγγος can be compared in two positions. Nothing on the
+ * page makes a sound, as «οι μαρτυρίες δεν ψέλνονται».
  */
 @Component({
   selector: 'app-testimonies',
@@ -24,7 +25,8 @@ import { registerMaterialIcons } from '../../../theme/material-icons';
 })
 export class TestimoniesPage {
   readonly groups = TESTIMONY_GROUPS;
-  readonly selected = signal<Martyria | null>(null);
+  /** The open testimony of each row, if any. */
+  readonly open = signal<Partial<Record<MartyriaGroup['position'], Martyria>>>({});
   /** The last testimony each row showed, kept while its card closes. */
   readonly shown = signal<Partial<Record<MartyriaGroup['position'], Martyria>>>({});
 
@@ -36,18 +38,10 @@ export class TestimoniesPage {
     return (drawables as Record<string, { file: string }>)[item.drawable].file;
   }
 
-  isOpen(group: MartyriaGroup): boolean {
-    const selected = this.selected();
-    return selected !== null && group.row.includes(selected);
-  }
-
-  /** A testimony opens its card and closes the one before; the open one closes its own. */
-  toggle(group: MartyriaGroup, item: Martyria): void {
-    if (this.selected() === item) {
-      this.selected.set(null);
-      return;
-    }
-    this.selected.set(item);
-    this.shown.update((shown) => ({ ...shown, [group.position]: item }));
+  /** A testimony takes the card of its row; the open one closes it. */
+  toggle({ position }: MartyriaGroup, item: Martyria): void {
+    const closes = this.open()[position] === item;
+    this.open.update((open) => ({ ...open, [position]: closes ? undefined : item }));
+    if (!closes) this.shown.update((shown) => ({ ...shown, [position]: item }));
   }
 }

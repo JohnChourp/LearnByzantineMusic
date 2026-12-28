@@ -244,11 +244,11 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/summary_th
 | ID | State | How to reach it | Native evidence | Ionic | Device |
 |---|---|---|---|---|---|
 | A-TEST-01 | Default: no column selected, detail hidden | Open tile | `summary_theory/ui/TestimoniesScreen.kt:182` | yes `testimonies.page.html:20` | any |
-| A-TEST-02 | Column selected → detail card expands with modes | Tap a column | `summary_theory/ui/TestimoniesScreen.kt:208` | yes `testimonies.page.html:40` | any |
-| A-TEST-03 | Detail for a martyria with no modes | Tap a column whose modes list is empty | `summary_theory/ui/TestimoniesScreen.kt:319` | yes `testimonies.page.html:45` | any |
-| A-TEST-04 | Same column tapped again → collapses | Tap selected column | `summary_theory/ui/TestimoniesScreen.kt:201` | yes `testimonies.page.html:28` | any |
+| A-TEST-02 | Column selected → detail card expands with modes | Tap a column | `summary_theory/ui/TestimoniesScreen.kt:208` | yes `testimonies.page.html:61` | any |
+| A-TEST-03 | Detail for a martyria with no modes | Tap a column whose modes list is empty | `summary_theory/ui/TestimoniesScreen.kt:319` | yes `testimonies.page.html:55` | any |
+| A-TEST-04 | Same column tapped again → collapses | Tap selected column | `summary_theory/ui/TestimoniesScreen.kt:201` | yes `testimonies.page.html:36` | any |
 - Ionic-only (ClickUp 1amndjnwyc3): the page has the fifteen testimonies of the 1881 Committee in three rows (Υπάτη, Μέση,
-  Νήτη; `logic/theory/testimonies.ts`), where native has one row of eight. The card opens under the row of its testimony,
+  Νήτη; `logic/theory/testimonies.ts`), where native has one row of eight. Each row opens its own card under it,
   the diatonic Βαρύς stands on the Ζω of the Μέση, and the note at the end says how the three positions differ.
 
 ## Settings (SettingsActivity) → `/settings`
