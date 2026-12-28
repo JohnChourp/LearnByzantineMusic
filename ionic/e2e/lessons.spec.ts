@@ -109,6 +109,30 @@ test('«Μαρτυρίες»: the fifteen signs in three rows; each row opens an
   await expect(lesson.locator('.detail--open')).toHaveCount(0);
   await expect(lesson.locator('.detail[aria-hidden="true"]')).toHaveCount(3);
 
+  // The signs at the start of a hymn (1881 Committee, §§ 57 to 112): fourteen, four of them the page's own pictures.
+  const openings = lesson.getByTestId('openings');
+  await expect(openings.getByRole('heading', { level: 3 })).toHaveCount(8);
+  await expect(openings.getByTestId('opening')).toHaveCount(14);
+  await expect(openings.locator('img')).toHaveCount(4);
+  await expect(openings.getByRole('img', { name: 'Αρκτική μαρτυρία: Βαρύς.' })).toHaveCount(3);
+  await expect(openings.getByTestId('openings-varys').locator('figcaption')).toHaveText([
+    'Από τον Γα',
+    'Από τον Ζω',
+    'Διατονικός, από τον Ζω',
+  ]);
+  await expect(openings.locator('.openings__music').first()).toHaveCSS('font-family', /Noto Sans Byzantine Music/);
+  // A phone draws the names of the φθόγγοι in its own letters: wider ones are not cut, and stay in their tile.
+  await page.evaluate(() => document.documentElement.style.setProperty('--ion-font-family', 'Verdana'));
+  const names = openings.locator('.openings__tile text:not(.openings__music)');
+  await expect(names).toHaveText(['Πα', 'Κε', 'Πα', 'Πα', 'Γα', 'Νη']);
+  const room = await names.evaluateAll((texts) =>
+    texts.map((text) => ({
+      drawing: getComputedStyle(text.closest('svg')!).overflow,
+      inside: text.getBoundingClientRect().right < text.closest('.openings__tile')!.getBoundingClientRect().right,
+    })),
+  );
+  expect(room).toEqual(Array(6).fill({ drawing: 'visible', inside: true }));
+
   // Opened first, back goes to the home.
   await lesson.getByTestId('lesson-back').click();
   await expect(page.getByTestId('home-search')).toBeVisible();
