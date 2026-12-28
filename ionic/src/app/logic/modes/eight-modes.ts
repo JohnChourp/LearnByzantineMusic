@@ -289,9 +289,11 @@ const SECOND: Notes = [notes('second_sticheraric')[0], notes('second_sticheraric
 /**
  * What the details card shows of each ήχος, by its key (the native `ModeTheoryCatalog`, its fields this page reads). The
  * systems, the dominants, the ranges and the cadences are what the 1881 Committee writes, with the paragraphs beside each
- * ήχος (owner's decisions, 2026-12-23 and, for the ranges, 2026-12-28; ClickUp 1amndjnwybd). The book often says only «up
- * to Βου»: the ΄ of the high one, and «low» for one under the base, are the card's. So are the modulations, the attractions in μόρια, and the φθορές
- * with their signs; their paragraphs are in the native catalog.
+ * ήχος (owner's decisions, 2026-12-23 and, for the ranges, 2026-12-28; ClickUp 1amndjnwybd). So are the modulations, the
+ * attractions in μόρια, and the φθορές with their signs; their paragraphs are in the native catalog.
+ *
+ * In the ranges the book often says only «up to Βου» or «down to Κε»: the ΄ of a high φθόγγος, and the word for a low one,
+ * are the card's.
  */
 export const MODE_THEORY: Readonly<Record<string, ModeTheory>> = {
   // § 55, p. 49 (the system); § 58, p. 50; § 61 (the range: none for the papadic) and § 62, p. 51.
