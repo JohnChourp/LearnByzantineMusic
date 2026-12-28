@@ -80,6 +80,24 @@ describe('the quality signs', () => {
     }
   });
 
+  // § 31 and § 33, p. 42 (ClickUp 1amndjnwyc4).
+  it('show the ομαλόν on the book’s own example first, and the σύνδεσμος on what the book joins', () => {
+    const [book] = signOf('OMALON').examples;
+    expect(book.combined.map((f) => f.glyphs.map((g) => g.neume))).toEqual([
+      ['ISON'],
+      ['ISON', 'GORGON', 'OMALON'],
+      ['ISON'],
+    ]);
+    const joined = signOf('SYNDESMOS').examples.map((e) => allForms(e.combined));
+    expect(joined).toEqual([
+      ['OLIGON', 'APOSTROPHOS', 'SYNDESMOS'],
+      ['OLIGON', 'ISON', 'SYNDESMOS'],
+      ['OLIGON', 'TRIPLI', 'SYNDESMOS'],
+    ]);
+    expect(strings['all_right_definition']).toContain('αγγίζει πολύ γρήγορα τον αμέσως ψηλότερο φθόγγο');
+    expect(strings['link_definition']).not.toContain('ίσον με ίσον');
+  });
+
   it('give only the συνεχές ελαφρόν a «watch out» picture', () => {
     expect(QUALITY_SIGNS.filter((s) => s.counter).map((s) => s.neume)).toEqual(['SYNECHES_ELAFRON']);
     const counter = signOf('SYNECHES_ELAFRON').counter;

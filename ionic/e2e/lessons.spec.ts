@@ -150,6 +150,9 @@ test('«Ποιότητος» has the eight signs, their highlighted glyphs, and 
   // The six of the 1881 Committee first, and the note on the one it does not have (1amndjnwyb3, 32).
   await expect(lesson.getByTestId('quality-taxonomy').locator('li').nth(7)).toContainText('Υφέν');
   await expect(lesson.getByTestId('quality-sign-YFEN')).toContainText('Η Επιτροπή του 1881 δεν το έχει στα έξι');
+  // The book's own example of the ομαλόν, and what the σύνδεσμος joins (§ 31 and § 33; 1amndjnwyc4).
+  await expect(lesson.getByTestId('quality-sign-OMALON')).toContainText('Παράδειγμα της Επιτροπής του 1881');
+  await expect(lesson.getByTestId('quality-sign-SYNDESMOS')).toContainText('Κάτω από ολίγον με τρεις απλές');
 
   // The υφέν: its glyph named for a screen reader and tinted, an «=» and a replay.
   const yfen = lesson.getByTestId('quality-sign-YFEN');

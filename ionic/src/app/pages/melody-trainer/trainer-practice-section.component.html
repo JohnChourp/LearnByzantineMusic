@@ -1,6 +1,7 @@
 <div class="heading">
   <h2 class="lbm-title-large trim title">{{ 'melody_trainer_practice_title' | transloco }}</h2>
   <p class="lbm-body-medium trim secondary">{{ 'melody_trainer_practice_intro' | transloco }}</p>
+  <p class="lbm-body-small secondary" data-testid="trainer-attractions">{{ 'attractions_not_counted' | transloco }}</p>
 </div>
 @for (card of cards(); track card.mode) {
   @let look = looks[card.mode];

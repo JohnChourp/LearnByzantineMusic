@@ -16,7 +16,7 @@ import {
   climbingTileWidth,
 } from './climbing-compositions';
 import { NEUMES, type Neume } from './neume';
-import { form, glyph } from './neume-form';
+import { type NeumeForm, form, glyph } from './neume-form';
 
 const drawn = (c: Composition): Neume[] => [...c.combined, ...c.parts].flatMap((f) => f.glyphs.map((g) => g.neume));
 const LANGUAGES = { el, en } as Record<string, Record<string, unknown>>;
@@ -48,6 +48,28 @@ describe('the climbing compositions', () => {
       [0, 1],
       [-1, -1],
     ]);
+  });
+
+  it('leave the ολίγον out of the breakdown exactly where it carries an ίσον or an απόστροφος (§ 19, p. 38)', () => {
+    const names = (forms: readonly NeumeForm[]) => forms.flatMap((f) => f.glyphs.map((g) => g.neume));
+    const written = ALL_COMPOSITIONS.flatMap((c) => c.combined.map((f) => ({ c, on: names([f]) })));
+    const withOligon = written.filter(({ on }) => on.includes('OLIGON'));
+    expect(withOligon).toHaveLength(9);
+    for (const { c, on } of withOligon) {
+      expect(names(c.parts).includes('OLIGON'), c.reading).toBe(!on.includes('ISON') && !on.includes('APOSTROPHOS'));
+    }
+  });
+
+  it('say so in the reading of the simple ones', () => {
+    const silent = SIMPLE_COMPOSITIONS.filter((c) => {
+      const [written, read] = [c.combined, c.parts].map((forms) => forms.flatMap((f) => f.glyphs.map((g) => g.neume)));
+      return written.includes('OLIGON') && !read.includes('OLIGON');
+    });
+    expect(silent.map((c) => c.reading)).toEqual(['climbing_reading_simple_3', 'climbing_reading_simple_4']);
+    for (const c of SIMPLE_COMPOSITIONS) {
+      expect(String(el[c.reading as keyof typeof el]).includes('δεν μετρά'), c.reading).toBe(silent.includes(c));
+      expect(String(en[c.reading as keyof typeof en]).includes('does not count'), c.reading).toBe(silent.includes(c));
+    }
   });
 
   it('give each a written character, parts with glyphs and sizes, and a reading of its own', () => {

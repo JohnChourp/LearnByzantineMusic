@@ -93,10 +93,30 @@ describe('the leaps', () => {
     expect(dx(leap(LEAPING_ASCENTS, 4))).not.toBe(dx(leap(LEAPING_ASCENTS, 5)));
   });
 
-  it('write the falls with the four descending signs only, −5 as a χαμηλή over an απόστροφος', () => {
+  it('write the falls with the four descending signs only, −5 as a χαμηλή and an απόστροφος', () => {
     const allowed = new Set<Neume>(['APOSTROPHOS', 'ELAFRON', 'ELAFRON_APOSTROPHOS', 'CHAMILI']);
     expect(LEAPING_DESCENTS.every((l) => neumes(l).every((n) => allowed.has(n)))).toBe(true);
     expect(neumes(leap(LEAPING_DESCENTS, 5))).toEqual(['CHAMILI', 'APOSTROPHOS']);
+  });
+
+  // Held to the table of § 19, p. 37, of the 1881 Committee, read enlarged (ClickUp 1amndjnwyc0 and 1amndjnwyc1).
+  it('write +14 with a κέντημα before the second of three level υψηλές, on both bases', () => {
+    for (const { glyphs } of leap(LEAPING_ASCENTS, 14).forms) {
+      const high = glyphs.filter((g) => g.neume === 'YPSILI');
+      const [kentima] = glyphs.filter((g) => g.neume === 'KENTIMA');
+      expect(high).toHaveLength(3);
+      expect(new Set(high.map((g) => `${g.align} ${g.h} ${g.dy}`)).size).toBe(1);
+      expect(high.map((g) => g.dx)).toEqual([...high.map((g) => g.dx)].sort((a, b) => a - b));
+      expect(kentima.dx).toBeGreaterThan(high[0].dx);
+      expect(kentima.dx).toBeLessThan(high[1].dx);
+    }
+  });
+
+  it('write −5 with the απόστροφος to the right of the χαμηλή, and −9 with it under them', () => {
+    const [chamili, apostrophos] = leap(LEAPING_DESCENTS, 5).forms[0].glyphs;
+    expect([chamili.align, apostrophos.align]).toEqual(['CENTER', 'CENTER']);
+    expect(apostrophos.dx - apostrophos.w / 2).toBeGreaterThanOrEqual(chamili.dx + chamili.w / 2 - 12);
+    expect(leap(LEAPING_DESCENTS, 9).forms[0].glyphs.at(-1)).toMatchObject({ neume: 'APOSTROPHOS', dx: 0 });
   });
 
   it('stack two χαμηλή or more for −8 … −12, set apart by their place', () => {

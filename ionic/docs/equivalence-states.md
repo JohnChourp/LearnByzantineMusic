@@ -129,8 +129,8 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/modes/Eigh
 
 | ID | State | How to reach it | Native evidence | Ionic | Device |
 |---|---|---|---|---|---|
-| A-MODES-01 | First visit: voice-test offer dialog (then the dialog states B-VOICE-01, 02, 04..12) | Clear data, open 8 Modes tile | `modes/ui/EightModesScreen.kt:438` | yes `eight-modes.page.html:315` | any |
-| A-MODES-02 | Tour step 1 of 4 (Mode), panel at bottom, card outlined | Dismiss the offer ("Not now") | `modes/ui/EightModesScreen.kt:423`, `:292` | yes `eight-modes.page.html:303` | any |
+| A-MODES-01 | First visit: voice-test offer dialog (then the dialog states B-VOICE-01, 02, 04..12) | Clear data, open 8 Modes tile | `modes/ui/EightModesScreen.kt:438` | yes `eight-modes.page.html:318` | any |
+| A-MODES-02 | Tour step 1 of 4 (Mode), panel at bottom, card outlined | Dismiss the offer ("Not now") | `modes/ui/EightModesScreen.kt:423`, `:292` | yes `eight-modes.page.html:306` | any |
 | A-MODES-03 | Tour last step (Mirror): button "Finish" | Tap Next 3 times | `modes/ui/EightModesScreen.kt:508` | yes `tour-panel.component.ts:25` | any |
 | A-MODES-04 | Tour skipped/finished, never shown again | Tap Skip, reopen page | `modes/EightModesActivity.kt:277` | yes `eight-modes.page.ts:786` | any |
 | A-MODES-05 | Opened busy (ison shortcut / over background ison): no offer, no tour | Launcher shortcut "Ison" on a fresh install | `modes/EightModesFirstRun.kt:26` | yes `eight-modes.page.ts:784` | phone |
@@ -150,7 +150,7 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/modes/Eigh
 | A-MODES-19 | Speaker-ison hint under mirror | Ison on + mirror on, no headphones | `modes/ui/EightModesScreen.kt:1019` | yes `eight-modes.page.html:163` | phone |
 | A-MODES-20 | Timbre chip selected (Clean/Soft/Crystal) | Tap each chip | `modes/ui/EightModesScreen.kt:386` | yes `eight-modes.page.html:175` | any |
 | A-MODES-21 | Base shift "default" vs "+N moria" | Drag slider right | `modes/ui/EightModesScreen.kt:1070` | yes `eight-modes.page.html:190` | any |
-| A-MODES-22 | Global voice-shift note under base shift | Apply a voice-test result (B-VOICE-10) | `modes/ui/EightModesScreen.kt:1137` | yes `eight-modes.page.html:225` | any |
+| A-MODES-22 | Global voice-shift note under base shift | Apply a voice-test result (B-VOICE-10) | `modes/ui/EightModesScreen.kt:1137` | yes `eight-modes.page.html:228` | any |
 | A-MODES-23 | Apichima playing: Stop button, syllable lit | Details card → Play short | `modes/ui/EightModesScreen.kt:1392` | yes `apichima-player.component.html:9` | phone |
 | A-MODES-24 | Apichima buttons disabled (no tones) | Mode whose apichima has no playable steps (if any) | `modes/ui/EightModesScreen.kt:1393` | yes `apichima-player.component.html:9` | any |
 | A-MODES-25 | Pages menu opened from hero menu button | Tap hero menu icon | `modes/EightModesActivity.kt:219` | yes `eight-modes.page.html:7` | any |
@@ -295,6 +295,9 @@ A-SET-16..23 are not used: the voice range dialog that Settings opens is listed 
   The last line of the «Έλξεις» of every ήχος opens it, by its title in quotes.
 - Ionic-only: under the text of «Πεντάχορδο ή τροχός» (ClickUp 1amndjnwybb), a card with the διαπασών and the τροχός side by
   side (`logic/modes/systems.ts`) and an «Άκου» for each. Only this page draws or plays the τροχός.
+- Ionic-only: the corrections of the lessons to the 1881 Committee of 2026-12-28 (ClickUp 1amndjnwycz). +14 and −5 are drawn as
+  in its table, the texts of the ομαλόν, the σύνδεσμος and the compositions follow it, «Μάντεψε τον ήχο» says «Οι 4 πρώτοι»,
+  and «Πού είμαι», the Trainer and the analysis say that they do not count the attractions (`attractions_not_counted`).
 
 ## Melody Trainer → `/melody-trainer`
 Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/trainer/MelodyTrainerActivity.kt`, `trainer/ui/MelodyTrainerScreen.kt`, `trainer/ui/MelodyTrainerUiState.kt`, `trainer/ui/SingAlongCard.kt`, `trainer/ui/WaitModeCard.kt`, `trainer/ui/TrainerExercisesCard.kt`, `trainer/ui/TrainerScaleCard.kt` · Ionic sources: `ionic/src/app/pages/melody-trainer/melody-trainer.page.html`, `melody-trainer.page.ts`, `trainer-*.component.html`, `ionic/src/app/trainer/trainer-mic.ts`
@@ -336,13 +339,13 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/trainer/Me
 | B-MELODY-33 | Mic permission prompt (first mic use) | Fresh install, notes → start wait / voice / rhythm / combo | `trainer/MelodyTrainerActivity.kt:617` | yes `trainer/trainer-mic.ts` | phone |
 | B-MELODY-34 | Mic denied: «χρειάζεται άδεια μικροφώνου» status (wait card and each practice card) | Deny the prompt from B-MELODY-33 | `trainer/MelodyTrainerActivity.kt:648`, `:815`, `:921` | yes `melody-trainer.page.ts:921` | phone |
 | B-MELODY-35 | Mic unavailable / capture error status | Start a mic mode while another app holds the mic | `trainer/MelodyTrainerActivity.kt:672`, `:853` | yes `melody-trainer.page.ts:909` | phone |
-| B-MELODY-36 | Wait mode running: target, guidance (higher/lower/hold/silence), hold bar, voice trace, Skip | Grant mic → start wait mode → sing off/on pitch | `trainer/ui/WaitModeCard.kt:87`, `:102`, `trainer/MelodyTrainerActivity.kt:762` | yes `trainer-wait-card.component.html:16`, `:35` | phone |
-| B-MELODY-37 | Wait mode result: stars + summary + next tolerance (next / same / top level; all skipped) | Finish a run; or Skip every note | `trainer/ui/WaitModeCard.kt:133`, `trainer/MelodyTrainerActivity.kt:716` | yes `trainer-wait-card.component.html:67` | phone |
-| B-MELODY-38 | Wait ison switch on | Toggle «Ισοκράτημα» in wait card | `trainer/ui/WaitModeCard.kt:161` | yes `trainer-wait-card.component.html:89` | any |
-| B-MELODY-39 | Voice check running: card checked, «Ψάλλε X» status, correct-so-far chip, green rows; other modes disabled | Notes → voice check switch on → sing | `trainer/ui/MelodyTrainerScreen.kt:995`, `:1022`, `trainer/MelodyTrainerActivity.kt:898` | yes `trainer-practice-section.component.html:20`, `:35` | phone |
+| B-MELODY-36 | Wait mode running: target, guidance (higher/lower/hold/silence), hold bar, voice trace, Skip | Grant mic → start wait mode → sing off/on pitch | `trainer/ui/WaitModeCard.kt:87`, `:102`, `trainer/MelodyTrainerActivity.kt:762` | yes `trainer-wait-card.component.html:19`, `:38` | phone |
+| B-MELODY-37 | Wait mode result: stars + summary + next tolerance (next / same / top level; all skipped) | Finish a run; or Skip every note | `trainer/ui/WaitModeCard.kt:133`, `trainer/MelodyTrainerActivity.kt:716` | yes `trainer-wait-card.component.html:70` | phone |
+| B-MELODY-38 | Wait ison switch on | Toggle «Ισοκράτημα» in wait card | `trainer/ui/WaitModeCard.kt:161` | yes `trainer-wait-card.component.html:92` | any |
+| B-MELODY-39 | Voice check running: card checked, «Ψάλλε X» status, correct-so-far chip, green rows; other modes disabled | Notes → voice check switch on → sing | `trainer/ui/MelodyTrainerScreen.kt:995`, `:1022`, `trainer/MelodyTrainerActivity.kt:898` | yes `trainer-practice-section.component.html:21`, `:36` | phone |
 | B-MELODY-40 | Voice check done (X/Y result) | Sing all notes through | `trainer/MelodyTrainerActivity.kt:875` | yes `melody-trainer.page.ts:801` | phone |
 | B-MELODY-41 | Rhythm / combo countdown 5…1 then «Πάμε» | Notes → rhythm (or combo) switch on | `trainer/MelodyTrainerActivity.kt:942`, `:947` | yes `melody-trainer.page.ts:814` | phone |
-| B-MELODY-42 | Rhythm / combo running (active note status, progress chip) | Sing after «Πάμε» | `trainer/MelodyTrainerActivity.kt:999` | yes `trainer-practice-section.component.html:35` | phone |
+| B-MELODY-42 | Rhythm / combo running (active note status, progress chip) | Sing after «Πάμε» | `trainer/MelodyTrainerActivity.kt:999` | yes `trainer-practice-section.component.html:36` | phone |
 | B-MELODY-43 | Rhythm / combo done (X/Y) | Let the melody time run out | `trainer/MelodyTrainerActivity.kt:1029` | yes `melody-trainer.page.ts:857` | phone |
 | B-MELODY-44 | Mode stopped by leaving screen (status back to hint, greens kept) | Start any mode → Home button → return | `trainer/MelodyTrainerActivity.kt:1193` | yes `melody-trainer.page.ts:448` | phone |
 | B-MELODY-45 | TalkBack: note row state «σωστό» / «τώρα» | Screen reader on, during B-MELODY-39 | `trainer/ui/MelodyTrainerScreen.kt:645` | yes: with TalkBack on the phone during playback (2026-12-19) the row is read whole, «Φθόγγος 1: Πα, 4 χρόνοι, Τώρα» (`trainer-sequence-card.component.html:33-43`); natively a touch lands on the name alone. «Σωστό» is from the code | phone |
@@ -709,8 +712,8 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/recordings
 | D-ANA-07 | Ready: sung card (summary, green/orange chips), pitch diagram + legend | Record a sung scale → Analyze | `recordings/analysis/ui/RecordingAnalysisScreen.kt:126-152,256-284` | yes `recording-analysis.page.html:66-90` | phone |
 | D-ANA-08 | Mode / start-phthong chips change and persist | Tap another mode and start; reopen | `recordings/analysis/ui/RecordingAnalysisScreen.kt:172-218`, `recordings/analysis/RecordingAnalysisActivity.kt:185-197` | yes `recording-analysis.page.html:17-46` | any |
 | D-ANA-09 | Compare empty: hint, backspace disabled | Ready state, no expected notes | `recordings/analysis/ui/RecordingAnalysisScreen.kt:308,314-315` | yes `recording-analysis.page.html:104-116` | phone |
-| D-ANA-10 | Compare filled: expected chips, score (green ≥80% / orange), steps match/sub/missing/extra, extras line | Tap expected phthongs | `recordings/analysis/ui/RecordingAnalysisScreen.kt:316-390` | yes `recording-analysis.page.html:117-140` | phone |
-| D-ANA-11 | Exercise picker with list | «From my exercises» with saved Melody Trainer exercises | `recordings/analysis/ui/RecordingAnalysisScreen.kt:421-437` | yes, fixed in the menus PR: dialog with the list `recording-analysis.page.html:146-187`, `recording-analysis.page.ts:197-205` | any |
+| D-ANA-10 | Compare filled: expected chips, score (green ≥80% / orange), steps match/sub/missing/extra, extras line | Tap expected phthongs | `recordings/analysis/ui/RecordingAnalysisScreen.kt:316-390` | yes `recording-analysis.page.html:117-143` | phone |
+| D-ANA-11 | Exercise picker with list | «From my exercises» with saved Melody Trainer exercises | `recordings/analysis/ui/RecordingAnalysisScreen.kt:421-437` | yes, fixed in the menus PR: dialog with the list `recording-analysis.page.html:149-190`, `recording-analysis.page.ts:197-205` | any |
 | D-ANA-12 | Exercise picker: none saved / newer format | «From my exercises» with no exercises | `recordings/analysis/ui/RecordingAnalysisScreen.kt:425-427` | yes `recording-analysis.page.ts:193-199` | any |
 | D-ANA-13 | Replace-melody confirm | Expected notes entered → pick an exercise | `recordings/analysis/ui/RecordingAnalysisScreen.kt:408-419` | yes `recording-analysis.page.ts:219-229` | any |
 
