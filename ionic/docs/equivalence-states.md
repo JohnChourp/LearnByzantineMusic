@@ -229,7 +229,7 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/summary_th
 | ID | State | How to reach it | Native evidence | Ionic | Device |
 |---|---|---|---|---|---|
 | A-TIME-01 | Default: all equations, nothing playing | Open tile | `summary_theory/ui/TimeScreen.kt:93` | yes `time.page.html:5` | any |
-| A-TIME-02 | Symbol row playing: Stop icon, glyph lit, beat dots | Tap Play on an intro row | `summary_theory/ui/TimeScreen.kt:257`, `:263` | yes `time.page.html:142`, `:162` | phone |
+| A-TIME-02 | Symbol row playing: Stop icon, glyph lit, beat dots | Tap Play on an intro row | `summary_theory/ui/TimeScreen.kt:257`, `:263` | yes `time.page.html:142`, `:163` | phone |
 | A-TIME-03 | Equation "Listen" playing: "Stop", dot advances | Tap Listen under an equation | `summary_theory/ui/TimeScreen.kt:509` | yes `time.page.html:85` | phone |
 | A-TIME-04 | Equation "Slow" playing (half tempo) | Tap Slow | `summary_theory/ui/TimeScreen.kt:526` | yes `time.page.html:94` | phone |
 | A-TIME-05 | Starting another example stops the previous one | Play row A, then row B | `summary_theory/ui/TimeScreen.kt:466` | yes `time.page.ts:174` | phone |

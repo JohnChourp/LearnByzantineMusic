@@ -421,6 +421,7 @@ function wordsPastTheirCard(): string[] {
   const cards = document.querySelectorAll(
     '.ion-page:not(.ion-page-hidden) :is(.lesson-card, .detail--open .detail__card)',
   );
+  if (cards.length === 0) return ['no card on the page'];
   for (const card of cards) {
     const style = getComputedStyle(card);
     const box = card.getBoundingClientRect();
@@ -473,6 +474,7 @@ for (const language of ['el', 'en']) {
       expect(await page.evaluate(wordsPastTheirCard), name).toEqual([]);
     }
     // Every testimony that opens its card, one position after the other.
+    await expect(page.locator('app-testimonies .columns')).toHaveCount(3);
     for (const row of await page.locator('app-testimonies .columns').all()) {
       for (const column of await row.locator('.column').all()) {
         await column.click();
