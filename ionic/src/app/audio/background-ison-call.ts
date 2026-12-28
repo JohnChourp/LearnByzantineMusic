@@ -78,14 +78,15 @@ export function isonOfCall(call: BackgroundIsonRequest | null): IsonRequest | nu
   const sounds = ({ byPitch: steps }: ReturnType<typeof read>): boolean =>
     steps.length === call.choices.length &&
     steps.every((step, i) => Math.abs(moriaBetween(step.frequencyHz, call.choices[i].frequencyHz)) < 0.1);
-  let found = read({});
-  for (const changed of sounds(found) ? [] : ON_THE_LADDER) {
+  // One at a time: the plain ladder, the first, is nearly always the one.
+  let found: ReturnType<typeof read> | undefined;
+  for (const changed of ON_THE_LADDER) {
     const each = read(changed);
     if (!sounds(each)) continue;
     found = each;
     break;
   }
-  const { ison, byPitch } = found;
+  const { ison, byPitch } = found ?? read({});
   const choice = choiceAt(byPitch, isonBase(mode, second), call.index);
   return choice === undefined ? null : { ...ison, choice };
 }

@@ -323,7 +323,7 @@ export class EightModesPage implements OnDestroy {
   /** The scale every view, tone, ison and mirror of the page uses: the one chosen, with its χρόα or its φθορά. */
   readonly scale = computed(() => this.chroaScale().scale);
   readonly accent = computed(() => genusAccent(this.scale().genus));
-  /** The γένος of the ήχος itself: a φθορά can bring another one to the ladder. */
+  /** The γένος of the scale chosen for the mode: a φθορά can bring another one to the ladder. */
   readonly modeAccent = computed(() => genusAccent(this.plainScale().genus));
   readonly ownShift = computed(() => this.shifts()[this.row().mode.key] ?? BASE_SHIFT_DEFAULT_MORIA);
   private readonly combinedShift = computed(() => combinedBaseShift(this.ownShift(), this.globalShift()));
@@ -366,7 +366,7 @@ export class EightModesPage implements OnDestroy {
     return { key: 'chroa_summary_none', args: [] };
   });
 
-  /** «Διατονική του Νη στον Γα: Κε −2, Ζω −4 μόρια», or no φθορά. */
+  /** «Διατονική φθορά (Νη) στον Γα: Κε −2, Ζω −4 μόρια», or no φθορά. */
   readonly phthoraSummary = computed((): ChroaSummary => {
     this.language();
     const placement = this.phthora();
