@@ -10,6 +10,11 @@
 
 .secondary {
   color: var(--lbm-text-secondary);
+
+  // The note on the attractions is a text of its own, not the end of the hint.
+  + .secondary {
+    margin-top: 4px;
+  }
 }
 
 // Material 3's buttons merge `labelLarge` into the theme's default `bodyLarge`, whose 0.5 sp letter spacing the native

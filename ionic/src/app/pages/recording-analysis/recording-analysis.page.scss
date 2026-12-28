@@ -77,7 +77,8 @@ app-pitch-diagram {
   margin-top: 10px;
 }
 
-.analysis-chips + .analysis-hint {
+.analysis-chips + .analysis-hint,
+.analysis-hint + .analysis-hint {
   margin-top: 8px;
 }
 
