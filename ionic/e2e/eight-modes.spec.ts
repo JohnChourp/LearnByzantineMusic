@@ -569,14 +569,19 @@ test('«Φθορά»: Νη on Γα on Πλ. Δ΄ changes the ladder and its name
     (await modes.locator('app-scale-ladder .cell').allInnerTexts()).map((text) => text.trim()).join(',');
   await expect(card.getByTestId('modes-phthora-none')).toHaveAttribute('aria-checked', 'true');
   await expect(card.getByTestId('modes-phthora-on-GA')).toHaveCount(0);
+  // Top → bottom, one octave from Πα΄, three times over. Νη on Γα gives the same scale from another φθόγγος, so only the
+  // whole row tells the two apart.
+  const octaves = (moria: string): string => Array(3).fill(moria).join(',');
+  await expect.poll(cells).toBe(octaves('12,8,10,12,12,8,10'));
 
   // Two taps: the φθορά, then its φθόγγος.
   await card.getByTestId('modes-phthora-DIATONIC_NI').click();
   await expect(summary).toHaveText('Διατονική φθορά (Νη) στον Νη: δεν μετακινείται κανένας φθόγγος.');
+  await expect(modes.getByTestId('modes-chroa-summary')).toHaveText('Χωρίς χρόα: πάνω στη σκάλα είναι φθορά.');
+  expect(await cells()).toBe(octaves('12,8,10,12,12,8,10'));
   await card.getByTestId('modes-phthora-on-GA').click();
   await expect(summary).toHaveText('Διατονική φθορά (Νη) στον Γα: Κε −2, Ζω −4 μόρια');
-  // Top → bottom from Γα΄: 8 10 12 | 12 8 10 12, the scale of Νη on Γα.
-  await expect.poll(cells).toContain('12,8,10,12,12,8,10');
+  await expect.poll(cells).toBe(octaves('12,12,8,10,12,8,10'));
   await expect(pill('Γα ως Νη')).toHaveCount(1);
   await expect(pill('Κε ως Βου')).toContainText('−2');
   await expect(modes.locator('app-scale-ladder app-phthora-sign')).toHaveCount(3);
