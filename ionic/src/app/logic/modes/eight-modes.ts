@@ -5,6 +5,7 @@ import { modeNameKey } from '../music/mode-resources';
 import type { PhthongName } from '../music/phthong';
 
 import { isonBase } from './ison-drone';
+import { type PhthoraSignName, phthoraSign } from './phthorai';
 import { type Genus, type ModeScaleDefinition, scaleOf } from './scales';
 
 /**
@@ -201,23 +202,6 @@ export interface ModeTheory {
   readonly phthoraSigns: readonly string[];
 }
 
-/** The signs of the φθορές, as the 1881 Committee prints them (§ 119, p. 62): the native `PhthoraSign`, by its names. */
-const PHTHORA_SIGNS = {
-  DIATONIC_PA: 0x1d0ba,
-  DIATONIC_VOU: 0x1d0b6,
-  DIATONIC_DI: 0x1d0bd,
-  DIATONIC_KE: 0x1d0bf,
-  DIATONIC_ZO: 0x1d0c0,
-  DIATONIC_NI: 0x1d0c1,
-  DIATONIC_HIGH_NI: 0x1d0c2,
-  SECOND_DI: 0x1d0c3,
-  SECOND_NI: 0x1d0c4,
-  PLAGAL_SECOND_PA: 0x1d0c5,
-  PLAGAL_SECOND_DI: 0x1d0c7,
-  ENHARMONIC: 0x1d0cb,
-  THIRD: 0x1d0bb,
-} as const;
-
 const NOT_STATED = 'mode_theory_not_stated_by_committee';
 
 /** The dominants, the cadences and the final cadences of a style. */
@@ -278,17 +262,13 @@ function rows(
   ];
 }
 
-function theory(
-  key: string,
-  styleRows: ModeTheoryStyleRow[],
-  ...phthoraSigns: (keyof typeof PHTHORA_SIGNS)[]
-): ModeTheory {
+function theory(key: string, styleRows: ModeTheoryStyleRow[], ...phthoraSigns: PhthoraSignName[]): ModeTheory {
   return {
     styleRows,
     modulations: `mode_theory_modulations_${key}`,
     attractions: `mode_theory_attractions_${key}`,
     phthores: `mode_theory_phthores_${key}`,
-    phthoraSigns: phthoraSigns.map((name) => String.fromCodePoint(PHTHORA_SIGNS[name])),
+    phthoraSigns: phthoraSigns.map(phthoraSign),
   };
 }
 

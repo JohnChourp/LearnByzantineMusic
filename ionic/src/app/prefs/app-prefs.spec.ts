@@ -25,7 +25,7 @@ describe('the native preferences registry', () => {
       'learn_byzantine_music_lectern_pages',
       'learn_byzantine_music_device',
     ]);
-    expect(NATIVE_PREF_KEYS).toHaveLength(41);
+    expect(NATIVE_PREF_KEYS).toHaveLength(42);
     expect(NATIVE_PREF_KEYS.find((k) => k.id === 'FontStep')).toEqual({
       id: 'FontStep',
       name: 'app_font_step',
@@ -62,6 +62,7 @@ describe('the native preferences registry', () => {
       'EIGHT_MODES selected_tone_timbre STRING YES',
       'EIGHT_MODES mode_base_shift_moria_<modeKey> INT YES',
       'EIGHT_MODES eight_modes_chroa_<modeKey> STRING NO',
+      'EIGHT_MODES eight_modes_phthora_<modeKey> STRING NO',
       'EIGHT_MODES eight_modes_second_scale_<modeKey> BOOLEAN NO',
       'EIGHT_MODES ison_in_background BOOLEAN YES',
       'EIGHT_MODES voice_range_offered BOOLEAN NO',

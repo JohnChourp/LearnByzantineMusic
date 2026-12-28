@@ -77,8 +77,10 @@ export const IONIC_ONLY_LINK_PATTERNS: readonly LinkPattern[] = [
     `K${letter('l')}${letter('i')}${letter('t')}${letter('o')}${letter('n')}`,
     `S${letter('p')}${letter('a')}${letter('t')}${letter('h')}${letter('i')}`,
   ].map((source) => ({ regex: new RegExp(word(source), 'gu'), topicKey: 'chroai' as const })),
-  // The Ionic-only page of the accidentals (ClickUp 1amndjnwyba), by its title, as the cards' attractions name it.
+  // The Ionic-only pages of the accidentals (ClickUp 1amndjnwyba) and of the φθορές (1amndjnwyan), by their titles, as the
+  // cards' attractions and φθορές name them.
   titleInQuotes('«Υφέσεις και διέσεις»|“Yfeseis and dieseis”', 'yfeseis_dieseis'),
+  titleInQuotes('«Φθορές»|“Phthores”', 'phthores'),
 ];
 
 const ALL_LINK_PATTERNS: readonly LinkPattern[] = [...LINK_PATTERNS, ...IONIC_ONLY_LINK_PATTERNS];

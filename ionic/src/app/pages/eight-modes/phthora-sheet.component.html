@@ -1,0 +1,57 @@
+<ion-content class="sheet">
+  <div class="sheet__head">
+    <h2 class="lbm-title-large sheet__title" id="phthora-sheet-title">
+      {{ 'theory_topic_phthores_title' | transloco }}
+    </h2>
+    <button
+      type="button"
+      class="close ion-activatable"
+      data-testid="modes-phthora-sheet-close"
+      [attr.aria-label]="'chroa_sheet_close' | transloco"
+      (click)="closed.emit()"
+    >
+      <ion-ripple-effect></ion-ripple-effect>
+      <ion-icon name="md-close" aria-hidden="true"></ion-icon>
+    </button>
+  </div>
+  <p class="lbm-body-medium lesson-text">{{ 'mode_theory_phthores_rule' | transloco }}</p>
+
+  @if (chosen(); as phthora) {
+    @let name = phthora.name | transloco: { args: phthora.args };
+    <section class="chroa" data-testid="modes-phthora-sheet-chosen">
+      <h3 class="chroa__head">
+        <app-phthora-sign class="chroa__phthora" [sign]="phthora.sign" />
+        <span class="lbm-title-medium">{{ 'phthora_placed' | transloco: { args: [name, phthora.on] } }}</span>
+      </h3>
+      <app-scale-diagram
+        [rows]="phthora.rows"
+        [before]="'phthora_diagram_before' | transloco"
+        [after]="'phthora_diagram_after' | transloco"
+        [description]="
+          (phthora.moves ? 'phthora_diagram_description' : 'phthora_diagram_description_same')
+            | transloco: { args: [name, phthora.on, phthora.moves] }
+        "
+      />
+      <button
+        type="button"
+        class="lbm-label-large lesson-chip listen ion-activatable"
+        data-testid="modes-phthora-listen"
+        (click)="listen.emit()"
+      >
+        <ion-ripple-effect></ion-ripple-effect>
+        <ion-icon name="md-play-arrow" aria-hidden="true"></ion-icon>
+        {{ 'chroa_listen' | transloco }}
+      </button>
+      <p class="lbm-body-small lesson-text">{{ 'phthora_listen_hint' | transloco }}</p>
+    </section>
+  } @else {
+    <p class="lbm-body-medium lesson-text" data-testid="modes-phthora-sheet-none">
+      {{ 'phthora_sheet_none' | transloco }}
+    </p>
+  }
+
+  <section class="chroa">
+    <h3 class="lbm-title-medium">{{ 'phthores_signs_title' | transloco }}</h3>
+    <app-phthores class="lbm-body-medium" [text]="'phthores_signs' | transloco" [signs]="signs" [linked]="false" />
+  </section>
+</ion-content>

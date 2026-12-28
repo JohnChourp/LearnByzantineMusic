@@ -87,16 +87,16 @@ describe('theory pages and the pages menu against the Kotlin fixtures', () => {
 });
 
 /**
- * The Ionic-only pages, «Χρόες» (ClickUp 1amndjnu39d) and «Υφέσεις και διέσεις» (1amndjnwyba): last in the menu,
- * starrable and searchable.
+ * The Ionic-only pages, «Χρόες» (ClickUp 1amndjnu39d), «Υφέσεις και διέσεις» (1amndjnwyba) and «Φθορές» (1amndjnwyan):
+ * last in the menu, starrable and searchable.
  */
 describe('the Ionic-only pages', () => {
   it('come last, after every native page', () => {
-    const ionicOnly = ['chroai', 'yfeseis_dieseis'];
+    const ionicOnly = ['chroai', 'yfeseis_dieseis', 'phthores'];
     expect([...IONIC_ONLY_TOPIC_KEYS]).toEqual(ionicOnly);
-    expect(THEORY_TOPICS.slice(-2).map((t) => t.key)).toEqual(ionicOnly);
+    expect(THEORY_TOPICS.slice(-3).map((t) => t.key)).toEqual(ionicOnly);
     expect(ionicOnly.map((key) => topicByKey(key).key)).toEqual(ionicOnly);
-    expect(navigationEntryKeys().slice(-2)).toEqual(ionicOnly);
+    expect(navigationEntryKeys().slice(-3)).toEqual(ionicOnly);
   });
 
   it('are starred first like any page, and their menu row searches the title and the body', () => {

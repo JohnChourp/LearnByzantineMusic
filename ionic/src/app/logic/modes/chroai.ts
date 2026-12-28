@@ -2,7 +2,7 @@ import type { Mode } from '../music/mode';
 import type { ModeLadder } from '../music/mode-ladder';
 import { PHTHONG_NAMES, Phthong, type PhthongName } from '../music/phthong';
 
-import { LADDER_OCTAVES, ModeScaleDefinition, scaleOf } from './scales';
+import { type Genus, LADDER_OCTAVES, ModeScaleDefinition, scaleOf } from './scales';
 
 /**
  * The three χρόες of the «8 Ήχοι» page, Ζυγός, Κλιτόν and Σπάθη (ClickUp 1amndjnu38p), as the 1881 Committee has them
@@ -82,7 +82,7 @@ export function decodeModeChroa(stored: string | null | undefined, modeKey: stri
   return chroaByName(stored.slice(colon + 1))?.name ?? null;
 }
 
-/** One φθόγγος a χρόα moved, with how far: up is positive. */
+/** One φθόγγος a χρόα, or a φθορά, moved, with how far: up is positive. */
 export interface ChroaMove {
   readonly phthong: PhthongName;
   readonly moria: number;
@@ -93,12 +93,12 @@ export function signedMoria(moria: number): string {
   return `${moria > 0 ? '+' : '−'}${Math.abs(moria)}`;
 }
 
-/** [scale] with [chroa] on it. */
+/** A scale with a χρόα, or a φθορά (`phthorai.ts`), on it. */
 export interface ChroaScale {
   readonly scale: ModeScaleDefinition;
   /**
-   * How far the χρόα moved Νη, in μόρια. Every ladder measures from Νη, so a ladder of [scale] is built that much
-   * higher ([chroaLadder]) and the centre, and every φθόγγος the χρόα does not move, keeps its pitch.
+   * How far it moved Νη, in μόρια. Every ladder measures from Νη, so a ladder of [scale] is built that much higher
+   * ([chroaLadder]) and the centre, and every φθόγγος that did not move, keeps its pitch.
    */
   readonly niMoria: number;
   /** The φθόγγοι it moved, in the order of the scale from its base; one it left in place is not here. */
@@ -120,6 +120,20 @@ export function applyChroa(scale: ModeScaleDefinition, chroa: ChroaDefinition | 
     // The same φθόγγος in whichever octave lies nearest its place, whatever the scale's base.
     after.set(name, target + OCTAVE_MORIA * Math.round((before.get(name)! - target) / OCTAVE_MORIA));
   }
+  return movedScale(scale, before, after);
+}
+
+/**
+ * [scale] with its φθόγγοι moved from [before] to [after], both μόρια over its base before the move, in one octave up
+ * from it; of [genus] from then on. Null when one would cross another.
+ */
+export function movedScale(
+  scale: ModeScaleDefinition,
+  before: ReadonlyMap<PhthongName, number>,
+  after: ReadonlyMap<PhthongName, number>,
+  genus: Genus = scale.genus,
+): ChroaScale | null {
+  const names = [...before.keys()];
   const intervals = names.map((name, i) => {
     const next = i + 1 < names.length ? after.get(names[i + 1])! : after.get(names[0])! + OCTAVE_MORIA;
     return next - after.get(name)!;
@@ -129,7 +143,7 @@ export function applyChroa(scale: ModeScaleDefinition, chroa: ChroaDefinition | 
     .map((phthong) => ({ phthong, moria: after.get(phthong)! - before.get(phthong)! }))
     .filter((move) => move.moria !== 0);
   return {
-    scale: new ModeScaleDefinition(scale.genus, scale.base, intervals, scale.niOffset),
+    scale: new ModeScaleDefinition(genus, scale.base, intervals, scale.niOffset),
     niMoria: after.get('NI')! - before.get('NI')!,
     moves,
   };
@@ -155,13 +169,13 @@ export function chroaLadder(chroaScale: ChroaScale, baseShiftMoria: number): Mod
 }
 
 /** The scale's seven φθόγγοι, one octave up from its base. */
-function octaveFrom(base: PhthongName): PhthongName[] {
+export function octaveFrom(base: PhthongName): PhthongName[] {
   const start = PHTHONG_NAMES.indexOf(base);
   return [...PHTHONG_NAMES.slice(start), ...PHTHONG_NAMES.slice(0, start)];
 }
 
 /** Each φθόγγος's place in μόρια above the base, one octave. */
-function positions(names: readonly PhthongName[], intervals: readonly number[]): Map<PhthongName, number> {
+export function positions(names: readonly PhthongName[], intervals: readonly number[]): Map<PhthongName, number> {
   let moria = 0;
   return new Map(names.map((name, i) => [name, i === 0 ? 0 : (moria += intervals[i - 1])]));
 }

@@ -11,13 +11,15 @@ import {
   segmentHeights,
 } from '../../logic/modes/eight-modes';
 
-/** What the ladder marks of a χρόα: the intervals it changed, its centre's rungs and sign, and each rung's move. */
+import { PhthoraSignComponent } from './phthora-sign.component';
+
+/** What the ladder marks of a χρόα or a φθορά: the intervals it changed, its centre's rungs and sign, and each rung's move. */
 export interface LadderChroaMarks {
   readonly changed: ReadonlySet<number>;
   readonly centres: ReadonlySet<number>;
   readonly sign: string;
-  /** The χρόα's name, which places its sign (`.lbm-chroa-sign`). */
-  readonly name: string;
+  /** The χρόα's name, which places its sign (`.lbm-chroa-sign`); null for a φθορά, whose sign has its own drawing. */
+  readonly name: string | null;
   /** μόρια each rung moved, up positive; 0 for one it left. */
   readonly moved: readonly number[];
 }
@@ -32,7 +34,7 @@ export interface LadderChroaMarks {
 @Component({
   selector: 'app-scale-ladder',
   standalone: true,
-  imports: [TranslocoPipe],
+  imports: [PhthoraSignComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './scale-ladder.component.html',
   styleUrls: ['./scale-ladder.component.scss', './scale-ladder-chroa.scss'],
@@ -44,7 +46,7 @@ export class ScaleLadderComponent {
   readonly tonics = input.required<ReadonlySet<number>>();
   readonly accent = input.required<GenusAccent>();
   readonly activeIndex = input(-1);
-  /** The χρόα's marks (ClickUp 1amndjnu38p, 04.2), all top → bottom: none without a χρόα. */
+  /** The marks of a χρόα (ClickUp 1amndjnu38p, 04.2) or a φθορά (1amndjnwyan), all top → bottom: none without one. */
   readonly chroa = input<LadderChroaMarks | null>(null);
 
   readonly active = output<number>();

@@ -2,7 +2,8 @@ import type { Mode, ModeName } from '../music/mode';
 import type { LadderStep, ModeLadder } from '../music/mode-ladder';
 import { PHTHONG_NAMES, Phthong, type PhthongName } from '../music/phthong';
 
-import { type ChroaName, applyChroa, chroaByName, chroaLadder } from './chroai';
+import { type ChroaName, type ChroaScale, applyChroa, chroaByName, chroaLadder } from './chroai';
+import { type PhthoraPlacement, applyPhthora } from './phthorai';
 import { modeLadder } from './scales';
 import { modeScale, secondScaleOf } from './second-scales';
 
@@ -75,8 +76,8 @@ export function usualDominants(mode: Mode): readonly Phthong[] {
  * The chips of the ison picker on [ladder]: the base, its dominants that are on the ladder, then each
  * other φθόγγος at its rung nearest the base (the lower one on a tie), lowest first. Null when the base
  * itself is not on the ladder. With a χρόα, [ladder] is still the mode's own: the χρόα moves their pitches, never which
- * φθόγγοι are offered, so the one held cannot drop off the list (ClickUp 1amndjnu38p). With [second], [ladder] is the one
- * of the mode's second scale.
+ * φθόγγοι are offered, so the one held cannot drop off the list (ClickUp 1amndjnu38p); so with a φθορά. With [second],
+ * [ladder] is the one of the mode's second scale.
  */
 export function isonChoices(mode: Mode, ladder: ModeLadder, second = false): IsonChoices | null {
   const base = isonBase(mode, second);
@@ -113,25 +114,28 @@ export function isonChoices(mode: Mode, ladder: ModeLadder, second = false): Iso
 }
 
 /**
- * What the ison should hold: a mode, its shift, the chosen φθόγγος (null: the base), and the χρόα on its ladder and
- * whether that is the one of the mode's second scale, which only the 8 Ήχοι page sets (ClickUp 1amndjnu38p, 1amndjnwyb3).
+ * What the ison should hold: a mode, its shift, the chosen φθόγγος (null: the base), and the χρόα or the φθορά on its
+ * ladder, never both, and whether that is the one of the mode's second scale, which only the 8 Ήχοι page sets (ClickUp
+ * 1amndjnu38p, 1amndjnwyan, 1amndjnwyb3).
  */
 export interface IsonRequest {
   readonly mode: Mode;
   readonly baseShiftMoria: number;
   readonly choice?: Phthong | null;
   readonly chroa?: ChroaName | null;
+  readonly phthora?: PhthoraPlacement | null;
   readonly second?: boolean;
 }
 
-/** The ladder [request] sounds on: its mode's, on the scale it asks for, with its χρόα if it has one that fits. */
+/** The ladder [request] sounds on: its mode's, on the scale it asks for, with its φθορά, or its χρόα if one that fits. */
 export function isonLadder(request: IsonRequest): ModeLadder {
   const scale = modeScale(request.mode, request.second);
-  const applied = request.chroa ? applyChroa(scale, chroaByName(request.chroa)) : null;
+  const chroa = (): ChroaScale | null => (request.chroa ? applyChroa(scale, chroaByName(request.chroa)) : null);
+  const applied = request.phthora ? applyPhthora(scale, request.phthora) : chroa();
   return applied ? chroaLadder(applied, request.baseShiftMoria) : modeLadder(scale, request.baseShiftMoria);
 }
 
-/** «Ίσον σε…»'s choices for [request]: on its scale without the χρόα, as [isonChoices] wants them. */
+/** «Ίσον σε…»'s choices for [request]: on its scale without the χρόα or the φθορά, as [isonChoices] wants them. */
 export function requestChoices(request: IsonRequest): IsonChoices | null {
   const ladder = modeLadder(modeScale(request.mode, request.second), request.baseShiftMoria);
   return isonChoices(request.mode, ladder, request.second);

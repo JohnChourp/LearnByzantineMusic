@@ -86,3 +86,15 @@ describe('links to «Υφέσεις και διέσεις»', () => {
     expect(linked('«Υφέσεις και διέσεις»', 'yfeseis_dieseis')).toEqual([]);
   });
 });
+
+/** So does the one of the φθορές (ClickUp 1amndjnwyan). */
+describe('links to «Φθορές»', () => {
+  it('takes the title in quotes alone, not the word, nor the name of its card, nor on its own page', () => {
+    const linked = (text: string, excluded: string | null = null) =>
+      findTopicLinks(text, excluded).map((l) => [text.slice(l.start, l.endExclusive), l.topicKey]);
+    expect(linked('Όλα τα σημάδια: «Φθορές».')).toEqual([['«Φθορές»', 'phthores']]);
+    expect(linked('All the signs: “Phthores”.')).toEqual([['“Phthores”', 'phthores']]);
+    expect(linked('Οι φθορές, μια φθορά, Φθορές. Η κάρτα «Φθορά». Phthores, «Phthora».')).toEqual([]);
+    expect(linked('«Φθορές»', 'phthores')).toEqual([]);
+  });
+});

@@ -1,0 +1,46 @@
+// The «Φθορά» card's own parts; the rest is the «Χρόα» card's (`chroa-card.component.scss`).
+
+// The pairs of Β΄ and of Πλ. Β΄ share a row where the letters leave them room.
+.groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 8px 0 4px;
+}
+
+.group {
+  flex: 1 1 8em;
+  min-width: 0;
+}
+
+.group--none,
+.group--diatonic {
+  flex-basis: 100%;
+}
+
+.group__name {
+  margin-bottom: 4px;
+  color: var(--lbm-text-secondary);
+}
+
+.group__chips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.group--diatonic .group__chips {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.chip--none {
+  width: 100%;
+}
+
+.chip__phthora {
+  font-size: 26px;
+}
+
+.on {
+  margin-top: 12px;
+}

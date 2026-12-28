@@ -15,6 +15,7 @@ import {
   onKeys,
 } from '../../logic/modes/mode-keyboard';
 
+import { PhthoraSignComponent } from './phthora-sign.component';
 import type { LadderChroaMarks } from './scale-ladder.component';
 
 /** The octave buttons, top → bottom like the ladder's three octaves. */
@@ -34,7 +35,7 @@ const OCTAVE_LABELS = [
 @Component({
   selector: 'app-mode-keyboard',
   standalone: true,
-  imports: [IonRippleEffect, TranslocoPipe],
+  imports: [IonRippleEffect, PhthoraSignComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './mode-keyboard.component.html',
   styleUrls: ['./mode-keyboard.component.scss', './mode-keyboard-chroa.scss'],
@@ -49,7 +50,7 @@ export class ModeKeyboardComponent {
   readonly octaveEnds = input.required<ReadonlySet<number>>();
   readonly accent = input.required<GenusAccent>();
   readonly activeIndex = input(-1);
-  /** The χρόα's marks, as on the ladder (ClickUp 1amndjnu38p); none without a χρόα. */
+  /** The marks of a χρόα (ClickUp 1amndjnu38p) or a φθορά (1amndjnwyan), as on the ladder; none without one. */
   readonly chroa = input<LadderChroaMarks | null>(null);
 
   readonly active = output<number>();

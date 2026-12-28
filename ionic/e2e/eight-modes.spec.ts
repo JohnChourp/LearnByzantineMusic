@@ -556,6 +556,117 @@ test('«Χρόα»: Κλιτόν on Α΄ changes the ladder, is kept for the mod
   expect(await stored(page, 'eight_modes_chroa_first')).toBe('');
 });
 
+test('«Φθορά»: Νη on Γα on Πλ. Δ΄ changes the ladder and its names, is kept, and gives way to a χρόα (1amndjnwyan)', async ({
+  page,
+}) => {
+  await seed(page, { selected_mode_key: 'plagal_fourth' });
+  await page.goto('/lessons/eight-modes');
+  const modes = page.locator('app-eight-modes');
+  const card = modes.getByTestId('modes-phthora-card');
+  const summary = card.getByTestId('modes-phthora-summary');
+  const pill = (name: string): Locator => modes.getByTestId('ladder-pill').filter({ hasText: name });
+  const cells = async (): Promise<string> =>
+    (await modes.locator('app-scale-ladder .cell').allInnerTexts()).map((text) => text.trim()).join(',');
+  await expect(card.getByTestId('modes-phthora-none')).toHaveAttribute('aria-checked', 'true');
+  await expect(card.getByTestId('modes-phthora-on-GA')).toHaveCount(0);
+  // Top → bottom, one octave from Πα΄, three times over. Νη on Γα gives the same scale from another φθόγγος, so only the
+  // whole row tells the two apart.
+  const octaves = (moria: string): string => Array(3).fill(moria).join(',');
+  await expect.poll(cells).toBe(octaves('12,8,10,12,12,8,10'));
+
+  // Two taps: the φθορά, then its φθόγγος.
+  await card.getByTestId('modes-phthora-DIATONIC_NI').click();
+  await expect(summary).toHaveText('Διατονική φθορά (Νη) στον Νη: δεν μετακινείται κανένας φθόγγος.');
+  await expect(modes.getByTestId('modes-chroa-summary')).toHaveText('Χωρίς χρόα: πάνω στη σκάλα είναι φθορά.');
+  expect(await cells()).toBe(octaves('12,8,10,12,12,8,10'));
+  await card.getByTestId('modes-phthora-on-GA').click();
+  await expect(summary).toHaveText('Διατονική φθορά (Νη) στον Γα: Κε −2, Ζω −4 μόρια');
+  await expect.poll(cells).toBe(octaves('12,12,8,10,12,8,10'));
+  await expect(pill('Γα ως Νη')).toHaveCount(1);
+  await expect(pill('Κε ως Βου')).toContainText('−2');
+  await expect(modes.locator('app-scale-ladder app-phthora-sign')).toHaveCount(3);
+  expect(await stored(page, 'eight_modes_phthora_plagal_fourth')).toBe('DIATONIC_NI:GA');
+  await expectFingerWide(card.getByRole('radio'), '«Φθορά»');
+
+  // «Τι είναι;»: the one chosen, before and after, and every sign.
+  await card.getByTestId('modes-phthora-info').click();
+  const sheet = page.locator('app-phthora-sheet');
+  await expect(page.getByRole('dialog')).toHaveAccessibleName('Φθορές');
+  await expect(sheet.locator('svg.diagram')).toHaveAccessibleName(
+    /Διατονική φθορά \(Νη\) στον Γα\. Μετακινούνται: Κε −2, Ζω −4\./,
+  );
+  await expect(sheet.getByTestId('modes-phthora')).toHaveCount(13);
+  await sheet.getByTestId('modes-phthora-sheet-close').click();
+  await expect(sheet).toHaveCount(0);
+
+  await page.reload();
+  await expect(modes.getByTestId('modes-phthora-DIATONIC_NI')).toHaveAttribute('aria-checked', 'true');
+  await expect(modes.getByTestId('modes-phthora-on-GA')).toHaveAttribute('aria-checked', 'true');
+
+  // The keys show it too.
+  await modes.getByTestId('modes-view-keyboard').click();
+  await expect(
+    modes.getByTestId('keyboard-key').filter({ hasText: 'Γα ως Νη' }).locator('app-phthora-sign'),
+  ).toBeVisible();
+
+  // One at a time.
+  await modes.getByTestId('modes-chroa-KLITON').click();
+  await expect(modes.getByTestId('modes-phthora-none')).toHaveAttribute('aria-checked', 'true');
+  expect(await stored(page, 'eight_modes_phthora_plagal_fourth')).toBe('');
+  await modes.getByTestId('modes-phthora-ENHARMONIC').click();
+  await expect(modes.getByTestId('modes-chroa-none')).toHaveAttribute('aria-checked', 'true');
+  await modes.getByTestId('modes-shift-reset').click();
+  await expect(modes.getByTestId('modes-phthora-none')).toHaveAttribute('aria-checked', 'true');
+
+  // The mode's card opens the page of all the signs.
+  await modes.locator('[data-topic="phthores"]').click();
+  await expect(page.locator('app-theory-topic').getByTestId('theory-topic-title')).toHaveText('Φθορές');
+});
+
+for (const language of ['el', 'en']) {
+  test(`«Φθορά» on the narrowest phone with the largest letters: no word past its card or on another (${language}, 1amndjnwyan)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await seed(page, {
+      selected_mode_key: 'first',
+      app_font_step: '100',
+      app_language_code: language,
+      eight_modes_phthora_first: 'PLAGAL_SECOND_PA:VOU',
+    });
+    await page.goto('/lessons/eight-modes');
+    const modes = page.locator('app-eight-modes');
+    const card = modes.getByTestId('modes-phthora-card');
+    await expect(card.getByTestId('modes-phthora-on-VOU')).toHaveAttribute('aria-checked', 'true');
+    await page.evaluate(() => document.fonts.ready);
+    expect(await card.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+    // Each chip and rung holds its words, and its sign and its move stand clear of them.
+    const wrong = await modes
+      .locator('app-phthora-card [role="radio"], app-scale-ladder .pill, app-mode-keyboard .key')
+      .evaluateAll((controls) =>
+        controls.flatMap((control) => {
+          const box = control.getBoundingClientRect();
+          const words = [...control.childNodes].filter(
+            (node) => node.nodeType === Node.TEXT_NODE && node.textContent!.trim(),
+          );
+          const range = document.createRange();
+          range.selectNodeContents(words[0]);
+          const name = range.getBoundingClientRect();
+          const beside = [...control.querySelectorAll('app-phthora-sign, .pill__delta')].map((e) =>
+            e.getBoundingClientRect(),
+          );
+          const meet = beside.some(
+            (r) =>
+              Math.min(r.right, name.right) - Math.max(r.left, name.left) > 1 &&
+              Math.min(r.bottom, name.bottom) - Math.max(r.top, name.top) > 1,
+          );
+          return !meet && name.left >= box.left && name.right <= box.right ? [] : [control.textContent!.trim()];
+        }),
+      );
+    expect(wrong).toEqual([]);
+  });
+}
+
 test('«Κλίμακα»: Πλ. Β΄ on its mixed scale, kept for the mode, and «Επαναφορά» brings its own back (1amndjnwyb3)', async ({
   page,
 }) => {

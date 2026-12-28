@@ -97,7 +97,7 @@ test('the theory search finds a page, opens it lit, stars it and follows its lin
     document.documentElement.style.removeProperty('--ion-safe-area-top');
     document.documentElement.style.removeProperty('--ion-safe-area-bottom');
   });
-  await expect(page.locator('.pages-menu__row')).toHaveCount(8);
+  await expect(page.locator('.pages-menu__row')).toHaveCount(9);
 
   await search.fill('ζζζ');
   await expect(page.getByTestId('pages-menu-empty')).toHaveText('Δεν βρέθηκε σελίδα');
@@ -166,13 +166,18 @@ test('«Χρόες» is a page of the menu, found by its words, and links to the
   const search = page.getByTestId('pages-menu-search');
   await search.click();
   await search.fill('κλιτον');
-  await expect(page.locator('.pages-menu__row')).toHaveText(['Χρόες: Ζυγός, Κλιτόν, Σπάθη']);
+  // «Φθορές» names the three χρόες too.
+  await expect(page.locator('.pages-menu__row')).toHaveText(['Χρόες: Ζυγός, Κλιτόν, Σπάθη', 'Φθορές']);
   await page.getByTestId('pages-menu-row-chroai').click();
   const shown = page.locator('app-theory-topic').last();
   await expect(shown.getByTestId('theory-topic-title')).toHaveText('Χρόες: Ζυγός, Κλιτόν, Σπάθη');
   await expect(shown.getByTestId('theory-topic-breadcrumb')).toHaveText('8 Ήχοι -> Χρόες: Ζυγός, Κλιτόν, Σπάθη');
   await expect(shown.getByTestId('theory-topic-body')).toContainText('Νη 12 Πα 14 Βου 12 Γα 4 Δι');
-  await expect(shown.getByTestId('theory-topic-body').locator('[data-topic]')).toHaveText(['πεντάχορδο', 'πεντάχορδο']);
+  await expect(shown.getByTestId('theory-topic-body').locator('[data-topic]')).toHaveText([
+    '«Φθορές»',
+    'πεντάχορδο',
+    'πεντάχορδο',
+  ]);
 });
 
 test('«Υφέσεις και διέσεις» is a page of the menu, with its twelve signs whole inside their boxes (1amndjnwyba)', async ({
@@ -226,6 +231,46 @@ test('«Υφέσεις και διέσεις» is a page of the menu, with its t
   );
   expect(outside).toEqual([]);
   await expect(shown.locator('app-accidentals svg')).toHaveCount(12);
+});
+
+test('«Φθορές» is a page of the menu, with its thirteen signs whole and as wide as their ink (1amndjnwyan)', async ({
+  page,
+}) => {
+  await openHome(page);
+  await page.getByTestId('home-search').click();
+  const search = page.getByTestId('pages-menu-search');
+  await search.click();
+  await search.fill('εναρμονια φθορα');
+  await expect(page.locator('.pages-menu__row')).toHaveText(['Φθορές']);
+  await page.getByTestId('pages-menu-row-phthores').click();
+  const shown = page.locator('app-theory-topic').last();
+  await expect(shown.getByTestId('theory-topic-title')).toHaveText('Φθορές');
+  await expect(shown.getByTestId('theory-topic-body').locator('[data-topic]')).toHaveText(['Ζυγός', 'Κλιτόν', 'Σπάθη']);
+  await expect(shown.locator('app-phthora-sign svg')).toHaveCount(13);
+
+  await page.evaluate(() => document.fonts.ready);
+  const off = await shown.locator('app-phthora-sign svg').evaluateAll((signs) =>
+    signs.flatMap((svg) => {
+      const [x, y, width, height] = svg.getAttribute('viewBox')!.split(' ').map(Number);
+      const context = document.createElement('canvas').getContext('2d')!;
+      context.font = "1000px 'Noto Sans Byzantine Music'";
+      const ink = context.measureText(svg.querySelector('text')!.textContent!);
+      const [left, right] = [-ink.actualBoundingBoxLeft - x, x + width - ink.actualBoundingBoxRight];
+      const whole = -ink.actualBoundingBoxAscent >= y && ink.actualBoundingBoxDescent <= y + height;
+      // The same air on both sides, so that a sign over a name stands in its middle.
+      return whole && left > 0 && Math.abs(left - right) <= 2
+        ? []
+        : [{ box: svg.getAttribute('viewBox'), left, right }];
+    }),
+  );
+  expect(off).toEqual([]);
+
+  // Back from «Χρόες», which it opens and which opens it.
+  await shown.locator('[data-topic="chroai"]').first().click();
+  const chroai = page.locator('app-theory-topic').last();
+  await expect(chroai.getByTestId('theory-topic-title')).toHaveText('Χρόες: Ζυγός, Κλιτόν, Σπάθη');
+  await chroai.locator('[data-topic="phthores"]').click();
+  await expect(page.locator('app-theory-topic').last().getByTestId('theory-topic-title')).toHaveText('Φθορές');
 });
 
 test('«Πεντάχορδο ή τροχός» draws the two systems side by side and plays each, until the page is left (1amndjnwybb)', async ({

@@ -1,11 +1,12 @@
 import { sameIson } from '../logic/lectern/background-sync';
 import { CHROAI, chroaFits } from '../logic/modes/chroai';
-import { allIsonChoices, heldIson, isonChoices } from '../logic/modes/ison-drone';
+import { allIsonChoices, heldIson, isonBase, isonChoices } from '../logic/modes/ison-drone';
+import { PHTHORAI } from '../logic/modes/phthorai';
 import { modeLadder, scaleOf } from '../logic/modes/scales';
 import { modeScale, secondScaleOf } from '../logic/modes/second-scales';
 import { BASE_SHIFT_MAX_MORIA, BASE_SHIFT_MIN_MORIA } from '../logic/music/base-shift';
 import { MODES, modeOf } from '../logic/music/mode';
-import { Phthong } from '../logic/music/phthong';
+import { PHTHONG_NAMES, Phthong } from '../logic/music/phthong';
 
 import { backgroundIsonCall, isonOfCall } from './background-ison-call';
 
@@ -60,6 +61,28 @@ describe('an ison as the background service takes it', () => {
         }
       }
     }
+  });
+
+  it('comes back sounding as it was sent, with its φθορά or another of the same ladder (1amndjnwyan)', () => {
+    const pitches = (call: { choices: readonly { frequencyHz: number }[] }) => call.choices.map((c) => c.frequencyHz);
+    for (const mode of MODES) {
+      for (const { name } of PHTHORAI) {
+        for (const on of PHTHONG_NAMES) {
+          const ison = { mode, baseShiftMoria: 6, phthora: { phthora: name, on }, choice: isonBase(mode) };
+          const call = JSON.parse(JSON.stringify(backgroundIsonCall(ison, 'CLEAN', (key) => key)));
+          const at = `${mode.key} ${name} ${on}`;
+          expect(call.choices[call.index].frequencyHz, at).toBe(heldIson(ison)!.frequencyHz);
+          const back = isonOfCall(call)!;
+          expect((back.choice ?? isonBase(mode)).equals(ison.choice), at).toBe(true);
+          const again = pitches(backgroundIsonCall(back, 'CLEAN', (key) => key)!);
+          pitches(call).forEach((hz, i) => expect(again[i], at).toBeCloseTo(hz, 6));
+        }
+      }
+    }
+    const placed = { mode: modeOf('first'), baseShiftMoria: 0, phthora: { phthora: 'DIATONIC_NI', on: 'GA' } } as const;
+    const back = isonOfCall(backgroundIsonCall(placed, 'CLEAN', (key) => key));
+    expect(sameIson(back, placed)).toBe(true);
+    expect(sameIson(back, { ...placed, phthora: null })).toBe(false);
   });
 
   it('is none off the ladder, and none from a call that is not one', () => {

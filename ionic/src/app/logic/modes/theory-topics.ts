@@ -10,7 +10,8 @@ export type TheoryTopicKey =
   | 'testimonies'
   | 'pentachord_trochos'
   | 'chroai'
-  | 'yfeseis_dieseis';
+  | 'yfeseis_dieseis'
+  | 'phthores';
 
 export interface TheoryTopic {
   readonly key: TheoryTopicKey;
@@ -25,16 +26,19 @@ export const THEORY_TOPICS: readonly TheoryTopic[] = [
   { key: 'pentachord_trochos' },
   { key: 'chroai' },
   { key: 'yfeseis_dieseis' },
+  { key: 'phthores' },
 ];
 
 /**
  * Pages only the Ionic app has, so the native fixtures leave them out: «Χρόες» (ClickUp 1amndjnu39d), as the χρόες
- * themselves exist only here, and «Υφέσεις και διέσεις» (1amndjnwyba), written after the native app stopped changing.
+ * themselves exist only here, and «Υφέσεις και διέσεις» (1amndjnwyba) and «Φθορές» (1amndjnwyan), written after the native
+ * app stopped changing.
  * The fixture tests compare the other pages and test these on their own.
  */
 export const IONIC_ONLY_TOPIC_KEYS: ReadonlySet<TheoryTopicKey> = new Set<TheoryTopicKey>([
   'chroai',
   'yfeseis_dieseis',
+  'phthores',
 ]);
 
 /** The menu row of the «8 Ήχοι» page itself. */

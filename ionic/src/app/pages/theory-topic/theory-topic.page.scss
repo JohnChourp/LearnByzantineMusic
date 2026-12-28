@@ -91,6 +91,19 @@ ion-content {
   white-space: pre-line;
 }
 
+// The signs of the φθορές under the text of their page.
+.theory-topic__signs-title {
+  margin: 0 0 8px;
+  color: var(--lbm-text-primary);
+  font-size: var(--lbm-sp-18, 1.125rem);
+  font-weight: 700;
+}
+
+.theory-topic__signs {
+  color: var(--lbm-text-primary);
+  font-size: var(--lbm-sp-16, 1rem);
+}
+
 // `TheoryTopicLinks`: bold, in the accent, on the callout's colour, with no underline.
 .theory-topic__link {
   display: inline;
