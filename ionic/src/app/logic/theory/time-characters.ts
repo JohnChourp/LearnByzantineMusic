@@ -77,7 +77,7 @@ const isonRaised = () => form(18, ison(-4));
 const isonGorgo = () => form(36, ison(), glyph('GORGON', 18, 9, 'CENTER', 5, -5));
 const isonPresentedGorgo = () => form(54, ison(), glyph('GORGON_DOT_LEFT', 21, 10, 'TOP_CENTER', 2, 12));
 const isonGorgoPresented = () => form(54, ison(), glyph('GORGON_DOT_RIGHT', 21, 10, 'TOP_CENTER', 2, 12));
-const isonDigorgo = () => form(54, ison(), glyph('DIGORGON', 22, 15, 'TOP_CENTER', 8, 9));
+const isonDigorgo = () => form(54, ison(), glyph('DIGORGON', 19, 22, 'TOP_CENTER', 8, 2));
 const isonPresentedDigorgo = (neume: Neume, w: number) => form(54, ison(), glyph(neume, w, 18, 'TOP_CENTER', 8, 6));
 const isonTrigorgo = () => form(54, ison(), glyph('TRIGORGON', 36, 18, 'TOP_CENTER', 12, 4));
 
@@ -263,7 +263,7 @@ export const TIME_EQUATIONS: Readonly<Record<string, TimeEquation>> = {
 export const TIME_CARDS: readonly { title: string; body: readonly string[]; equations: readonly TimeEquation[] }[] = [
   { title: 'gorgo', body: ['gorgo_definition_1', 'gorgo_definition_2'], equations: [GORGO] },
   { title: 'presented_gorgo', body: ['presented_gorgo_definition'], equations: PRESENTED_GORGO },
-  { title: 'digorgo', body: [], equations: [DIGORGO] },
+  { title: 'digorgo', body: ['digorgo_definition'], equations: [DIGORGO] },
   { title: 'presented_digorgo', body: [], equations: PRESENTED_DIGORGO },
   { title: 'trigorgo', body: [], equations: [TRIGORGO] },
   { title: 'argo', body: [], equations: [ARGO] },

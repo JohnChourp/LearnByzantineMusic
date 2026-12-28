@@ -1,5 +1,6 @@
 import el from '../../i18n/strings/el.json';
 import en from '../../i18n/strings/en.json';
+import drawables from '../../theme/drawables.json';
 import { modeLadder, DIATONIC } from '../modes/scales';
 import { beatsOf, TICKS_PER_BEAT, wholeBeats } from '../music/beats';
 import { Phthong } from '../music/phthong';
@@ -214,6 +215,34 @@ describe('what «Άκου» plays (native TimeExamplesPlayTheRulesTest)', () => 
         );
       }
     }
+  });
+});
+
+describe('the words of the 1881 Committee', () => {
+  const texts = (language: string, has: RegExp): string[] =>
+    Object.entries(LANGUAGES[language])
+      .filter(([key, text]) => /^(duotrio|time|vareia|stavros|digorgo)/.test(key) && has.test(text))
+      .map(([key]) => key)
+      .sort();
+
+  it('are θέση and άρση for the halves of a χρόνος alone (§ 9, p. 34): the metronome says «πρώτος χρόνος»', () => {
+    const halves = ['stavros_definition', 'time_thesis_arsis_definition', 'vareia_gorgon_definition'];
+    expect(texts('el', /(^|[^\p{L}])(θέσ|άρσ)/iu)).toEqual(halves);
+    expect(texts('en', /thes[ie]s|arsis/i)).toEqual(halves);
+    for (const key of ['duotrio_vibration_hint', 'duotrio_foot_hint', 'duotrio_hand_cd']) {
+      expect(LANGUAGES['el'][key], key).toMatch(/πρώτος? χρόνος?/i);
+      expect(LANGUAGES['en'][key], key).toMatch(/first beat/i);
+    }
+  });
+
+  it('put a 3 under the δίγοργον of three equal parts (§ 23, p. 39), and the card says what it means', () => {
+    // The picture holds the sign and the 3 under it: taller than wide, and drawn in its own proportions.
+    const { width, height } = drawables.digorgo;
+    expect(NEUMES.DIGORGON.drawable).toBe('digorgo');
+    expect(height).toBeGreaterThan(width);
+    expect(NEUMES.DIGORGON.width / NEUMES.DIGORGON.height).toBeCloseTo(width / height, 1);
+    expect(TIME_CARDS.find((card) => card.title === 'digorgo')?.body).toEqual(['digorgo_definition']);
+    for (const language of Object.keys(LANGUAGES)) expect(LANGUAGES[language]['digorgo_definition']).toContain('3');
   });
 });
 

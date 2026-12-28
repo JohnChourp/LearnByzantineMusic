@@ -77,7 +77,8 @@ export const NEUMES = {
   GORGON_DOT_LEFT: time('presented_gorgo', null, 21, 10, 'GORGON_DOT_LEFT'),
   /** Παρεστιγμένο γοργόν, στιγμή δεξιά. */
   GORGON_DOT_RIGHT: time('gorgo_presented', null, 21, 10, 'GORGON_DOT_RIGHT'),
-  DIGORGON: time('digorgo', 'digorgo', 22, 15, 'DIGORGON'),
+  /** Δίγοργον with the 3 that § 23 (p. 39) of the 1881 Committee prints under it: three equal parts (1amndjnwyca). */
+  DIGORGON: time('digorgo', 'digorgo', 22, 26, 'DIGORGON'),
   DIGORGON_DOT_BOTTOM: time('presented_bottom_digorgo', null, 35, 18, 'DIGORGON_DOT_BOTTOM'),
   DIGORGON_DOT_MIDDLE: time('presented_middle_digorgo', null, 27, 18, 'DIGORGON_DOT_MIDDLE'),
   DIGORGON_DOT_TOP: time('presented_top_digorgo', null, 35, 18, 'DIGORGON_DOT_TOP'),

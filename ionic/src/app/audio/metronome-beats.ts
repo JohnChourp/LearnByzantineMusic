@@ -83,7 +83,10 @@ export interface BeatEvent {
   readonly at: number;
   /** 1-based χρόνος inside the grouping, for the highlight. */
   readonly beatInGrouping: number;
-  /** True on the θέση, the grouping's first χρόνος. */
+  /**
+   * True on the θέση: in this code, as in the native one, the grouping's first χρόνος, and the άρσεις are the others. The
+   * page never says so: for the 1881 Committee they are the two halves of every χρόνος (§ 9, p. 34; ClickUp 1amndjnwycc).
+   */
   readonly thesis: boolean;
   readonly click: boolean;
   /** Null when this beat does not vibrate. */
