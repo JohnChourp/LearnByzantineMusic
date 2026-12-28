@@ -7,7 +7,7 @@
     (menuClick)="openMenu()"
   />
 
-  @if (selected() !== null) { @let current = row(); @let genus = accent();
+  @if (selected() !== null) { @let current = row(); @let genus = accent(); @let modeGenus = modeAccent();
   <div class="lesson-column">
     <section class="lesson-card lesson-appear" style="--appear-delay: 60ms" data-testid="modes-genus-legend">
       <h2 class="lbm-title-medium lesson-card__title">{{ 'eight_modes_genus_legend_title' | transloco }}</h2>
@@ -39,7 +39,7 @@
         type="button"
         class="picker"
         data-testid="modes-picker"
-        [class]="'accent-' + genus.accent"
+        [class]="'accent-' + modeGenus.accent"
         [attr.aria-label]="(current.selectorName | transloco) + ', ' + ('eight_modes_open_selector' | transloco)"
         (click)="openPicker($event)"
       >
@@ -129,7 +129,7 @@
       <app-mode-keyboard
         class="ladder"
         [(octave)]="keyboardOctave"
-        [labels]="ladder().labels"
+        [labels]="labels()"
         [intervals]="intervals()"
         [tonics]="tonics()"
         [octaveEnds]="octaveEnds()"
@@ -142,7 +142,7 @@
       } @else {
       <app-scale-ladder
         class="ladder"
-        [labels]="ladder().labels"
+        [labels]="labels()"
         [intervals]="intervals()"
         [tonics]="tonics()"
         [accent]="genus.accent"
@@ -167,6 +167,16 @@
         [summary]="chroaSummary()"
         (chosen)="chooseChroa($event)"
         (info)="chroaSheetOpen.set(true)"
+      />
+    </section>
+
+    <section class="lesson-card lesson-appear" style="--appear-delay: 200ms" data-testid="modes-phthora-card">
+      <app-phthora-card
+        [placement]="phthora()"
+        [summary]="phthoraSummary()"
+        (chosen)="choosePhthora($event)"
+        (placed)="placePhthora($event)"
+        (info)="phthoraSheetOpen.set(true)"
       />
     </section>
 
@@ -291,8 +301,8 @@
         <span class="lbm-title-large details__name" data-testid="modes-details-name"
           >{{ modeName(current) | transloco }}</span
         >
-        <span class="lbm-label-large genus-chip genus-chip--badge" [class]="'accent-' + genus.accent"
-          >{{ genus.name | transloco }}</span
+        <span class="lbm-label-large genus-chip genus-chip--badge" [class]="'accent-' + modeGenus.accent"
+          >{{ modeGenus.name | transloco }}</span
         >
       </div>
 
@@ -355,7 +365,7 @@
           "
       />
       <ng-container
-        *ngTemplateOutlet="section; context: { n: 8, title: 'mode_theory_section_phthores', body: 'mode_theory_phthores_rule' | transloco }"
+        *ngTemplateOutlet="section; context: { n: 8, title: 'mode_theory_section_phthores', body: ('mode_theory_phthores_rule' | transloco) + '\n\n' + ('mode_theory_phthores_more' | transloco) }"
       />
       <app-phthores class="lbm-body-medium section__body" [text]="t.phthores | transloco" [signs]="t.phthoraSigns" />
     </section>
@@ -385,6 +395,24 @@
   >
     <ng-template>
       <app-chroa-sheet [plain]="plainScale()" (listen)="playChroaDemo($event)" (closed)="closeChroaSheet()" />
+    </ng-template>
+  </ion-modal>
+  <ion-modal
+    class="lbm-chroa-sheet"
+    [attr.aria-label]="'theory_topic_phthores_title' | transloco"
+    [isOpen]="phthoraSheetOpen()"
+    [initialBreakpoint]="1"
+    [breakpoints]="[0, 1]"
+    [handle]="false"
+    (willDismiss)="closePhthoraSheet()"
+  >
+    <ng-template>
+      <app-phthora-sheet
+        [plain]="plainScale()"
+        [placement]="phthora()"
+        (listen)="playPhthoraDemo()"
+        (closed)="closePhthoraSheet()"
+      />
     </ng-template>
   </ion-modal>
   <ion-modal

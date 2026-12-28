@@ -275,6 +275,5 @@ theory pages, no test reads against the book: whoever changes it does.
 | `modes/ModeTheoryCatalogTest`, `TheoryTopicCatalogTest` (their texts) | `logic/modes/theory-texts.spec.ts` | the tables of the book, with their paragraphs; the English in the order of the Greek |
 | `modes/ApichimaSequenceTest`, `ui/ApichimaInEveryLanguageTest`, `IsonChoicesTest` (their texts) | `logic/modes/apichima-texts.spec.ts` | the απηχήματα of both languages on the ladder; the ison's δεσπόζοντες as the texts list them |
 
-Not ported: the test of `ModeTheoryCatalogTest` that every φθορά fits the box it is drawn in. It measures the font with
-`java.awt`. The font is the same file in both apps, so today's signs are measured; a new sign, or another font, needs a
-measurement by hand.
+The test of `ModeTheoryCatalogTest` that every φθορά fits the box it is drawn in measures the font with `java.awt`. Here
+`e2e/home.spec.ts` does it, in the browser, on the page «Φθορές», which has all thirteen (ClickUp 1amndjnwyan).

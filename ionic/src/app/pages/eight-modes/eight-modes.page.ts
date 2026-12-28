@@ -32,7 +32,13 @@ import { LessonHeroComponent } from '../../lessons/lesson-hero.component';
 import { TheorySourceLineComponent } from '../../lessons/theory-source-line.component';
 import { APICHIMA_SPEED_MS, apichimaFrequencies, playableApichima } from '../../logic/modes/apichima';
 import { choiceAt, isonChoicesByPitch } from '../../logic/modes/background-ison';
-import { chroaDiagram, chroaMovesText } from '../../logic/modes/chroa-diagram';
+import {
+  type ChroaDiagram,
+  chroaDiagram,
+  chroaMovesText,
+  phthoraDiagram,
+  phthoraMovesText,
+} from '../../logic/modes/chroa-diagram';
 import { CHROAI, type ChroaName, applyChroa, chroaByName, chroaFits, chroaLadder } from '../../logic/modes/chroai';
 import {
   EIGHT_MODES,
@@ -51,6 +57,16 @@ import { TOUR_STOPS, type TourStopKey, nextFirstRun } from '../../logic/modes/ei
 import { isonChoices } from '../../logic/modes/ison-drone';
 import { readLadderPitch, readingInTune, readingLabel } from '../../logic/modes/ladder-pitch-mirror';
 import { SCALE_VIEW_OPTIONS, type ScaleView } from '../../logic/modes/mode-keyboard';
+import {
+  type PhthoraName,
+  type PhthoraPlacement,
+  applyPhthora,
+  phthoraByName,
+  phthoraNameArgs,
+  phthoraSign,
+  samePhthora,
+  takenAs,
+} from '../../logic/modes/phthorai';
 import { LADDER_OCTAVES, modeLadder } from '../../logic/modes/scales';
 import { type ModeOnScale, modeOfScaleKey, modeScale, secondScaleOf } from '../../logic/modes/second-scales';
 import {
@@ -60,7 +76,7 @@ import {
   clampBaseShift,
   combinedBaseShift,
 } from '../../logic/music/base-shift';
-import { PHTHONG_DISPLAY, type Phthong } from '../../logic/music/phthong';
+import { PHTHONG_DISPLAY, type Phthong, type PhthongName } from '../../logic/music/phthong';
 import { EightModesPrefs } from '../../modes/eight-modes-prefs';
 import { LinkedTheoryTextComponent } from '../../modes/linked-theory-text.component';
 import { TheoryNavigation } from '../../modes/theory-navigation';
@@ -75,6 +91,8 @@ import { ChroaSheetComponent } from './chroa-sheet.component';
 import { IsonCardComponent } from './ison-card.component';
 import type { IsonState } from './ison-selector.component';
 import { ModeKeyboardComponent } from './mode-keyboard.component';
+import { PhthoraCardComponent } from './phthora-card.component';
+import { PhthoraSheetComponent } from './phthora-sheet.component';
 import { PhthoresComponent } from './phthores.component';
 import { RangeValueTextDirective } from './range-value-text.directive';
 import { ScaleChoiceComponent } from './scale-choice.component';
@@ -135,6 +153,8 @@ const TOUR_PANEL_MARGIN_PX = 12;
     TranslocoPipe,
     LessonHeroComponent,
     LinkedTheoryTextComponent,
+    PhthoraCardComponent,
+    PhthoraSheetComponent,
     PhthoresComponent,
     ApichimaPlayerComponent,
     ChroaCardComponent,
@@ -266,6 +286,14 @@ export class EightModesPage implements OnDestroy {
   /** The theory sheet of the «Χρόα» card is open. */
   readonly chroaSheetOpen = signal(false);
 
+  /**
+   * Each mode's φθορά and where it sits (ClickUp 1amndjnwyan), kept per mode as the χρόα is. A mode has one or the other,
+   * as the book does not say what the two do together: choosing one takes the other off (owner's decision, 2026-12-28).
+   */
+  readonly phthoras = signal<Record<string, PhthoraPlacement | null>>({});
+  /** The theory sheet of the «Φθορά» card is open. */
+  readonly phthoraSheetOpen = signal(false);
+
   /** The modes shown on their second scale (ClickUp 1amndjnwyb3, 8, 55, 56), kept per mode as the χρόα is. */
   private readonly secondScales = signal<Record<string, boolean>>({});
 
@@ -280,28 +308,45 @@ export class EightModesPage implements OnDestroy {
   readonly pickerGenus = computed(
     () => (this.onSecondScale() ? this.secondScale()?.selectorGenus : undefined) ?? this.row().selectorGenus,
   );
-  /** The scale chosen for the mode, its own or its second, without its χρόα. */
+  /** The scale chosen for the mode, its own or its second, without its χρόα or its φθορά. */
   readonly plainScale = computed(() => modeScale(this.row().mode, this.onSecondScale()));
-  /** The χρόα shown, if it fits the mode's scale; a stored one that does not reads as none. */
+  readonly phthora = computed(() => this.phthoras()[this.row().mode.key] ?? null);
+  /** The χρόα shown, if it fits the mode's scale; a stored one that does not reads as none, and so under a φθορά. */
   readonly chroa = computed(() => {
     const chroa = chroaByName(this.chroas()[this.row().mode.key]);
-    return chroa && chroaFits(this.plainScale(), chroa) ? chroa : null;
+    return chroa && !this.phthora() && chroaFits(this.plainScale(), chroa) ? chroa : null;
   });
-  private readonly chroaScale = computed(() => applyChroa(this.plainScale(), this.chroa())!);
-  /** The scale every view, tone, ison and mirror of the page uses: the one chosen, with its χρόα. */
+  private readonly chroaScale = computed(() => {
+    const phthora = this.phthora();
+    return phthora ? applyPhthora(this.plainScale(), phthora) : applyChroa(this.plainScale(), this.chroa())!;
+  });
+  /** The scale every view, tone, ison and mirror of the page uses: the one chosen, with its χρόα or its φθορά. */
   readonly scale = computed(() => this.chroaScale().scale);
   readonly accent = computed(() => genusAccent(this.scale().genus));
+  /** The γένος of the ήχος itself: a φθορά can bring another one to the ladder. */
+  readonly modeAccent = computed(() => genusAccent(this.plainScale().genus));
   readonly ownShift = computed(() => this.shifts()[this.row().mode.key] ?? BASE_SHIFT_DEFAULT_MORIA);
   private readonly combinedShift = computed(() => combinedBaseShift(this.ownShift(), this.globalShift()));
   readonly ladder = computed(() => chroaLadder(this.chroaScale(), this.combinedShift()));
-  /** The ladder of the scale chosen, without its χρόα. */
+  /** The ladder of the scale chosen, without its χρόα or its φθορά. */
   private readonly plainLadder = computed(() => modeLadder(this.plainScale(), this.combinedShift()));
   readonly intervals = computed(() => this.scale().repeatedIntervals(LADDER_OCTAVES).reverse());
   /** The rungs marked as the base: the φθόγγος of the ison. */
   readonly tonics = computed(() => baseIndices(this.row().mode, this.ladder(), this.onSecondScale()));
   /** The rungs the keyboard's octaves run between: the φθόγγος the scale is built from. */
   readonly octaveEnds = computed(() => rungsOf(this.ladder(), this.scale().base));
-  readonly nowPlaying = computed(() => this.ladder().labels[this.activeIndex()] ?? null);
+  /** The rungs' names; under a φθορά with what each is taken as, «Γα ως Νη», unless it changes no name. */
+  readonly labels = computed((): readonly string[] => {
+    this.language();
+    const { labels, steps } = this.ladder();
+    const phthora = this.phthora();
+    if (!phthora || takenAs(phthora, phthora.on) === phthora.on) return labels;
+    return steps.map(({ phthong }) => {
+      const as = PHTHONG_DISPLAY[takenAs(phthora, phthong.name)].displayName;
+      return this.transloco.translate<string>('phthora_taken_as', { args: [phthong.label, as] });
+    });
+  });
+  readonly nowPlaying = computed(() => this.labels()[this.activeIndex()] ?? null);
   readonly theory = computed(() => MODE_THEORY[this.row().mode.key]);
 
   /** The «Χρόα» card's chips: a χρόα that does not fit the scale is offered disabled. */
@@ -321,19 +366,35 @@ export class EightModesPage implements OnDestroy {
     return { key: 'chroa_summary_none', args: [] };
   });
 
-  /** What the ladder marks of the χρόα: the rungs and intervals that differ from the mode's own ladder. */
+  /** «Διατονική του Νη στον Γα: Κε −2, Ζω −4 μόρια», or no φθορά. */
+  readonly phthoraSummary = computed((): ChroaSummary => {
+    this.language();
+    const placement = this.phthora();
+    const phthora = phthoraByName(placement?.phthora);
+    if (!placement || !phthora) return { key: 'phthora_summary_none', args: [] };
+    const name = this.transloco.translate<string>(`phthora_name_${phthora.group}`, { args: phthoraNameArgs(phthora) });
+    const on = PHTHONG_DISPLAY[placement.on].displayName;
+    const moves = phthoraMovesText(this.plainScale(), placement);
+    return moves
+      ? { key: 'phthora_summary', args: [name, on, moves] }
+      : { key: 'phthora_summary_same', args: [name, on] };
+  });
+
+  /** What the ladder marks of the χρόα or the φθορά: the rungs and intervals that differ from the mode's own ladder. */
   readonly chroaMarks = computed((): LadderChroaMarks | null => {
     const chroa = this.chroa();
-    if (!chroa) return null;
+    const phthora = this.phthora();
+    const centre = phthora?.on ?? chroa?.centre;
+    if (!centre) return null;
     const plain = this.plainLadder();
     const plainIntervals = this.plainScale().repeatedIntervals(LADDER_OCTAVES).reverse();
     const intervals = this.intervals();
     const steps = this.ladder().steps;
     return {
       changed: new Set(intervals.flatMap((moria, i) => (moria === plainIntervals[i] ? [] : [i]))),
-      centres: new Set(steps.flatMap((step, i) => (step.phthong.name === chroa.centre ? [i] : []))),
-      sign: chroa.sign,
-      name: chroa.name,
+      centres: new Set(steps.flatMap((step, i) => (step.phthong.name === centre ? [i] : []))),
+      sign: phthora ? phthoraSign(phthora.phthora) : chroa!.sign,
+      name: chroa?.name ?? null,
       moved: steps.map((step, i) => step.moriaFromNi - plain.steps[i].moriaFromNi),
     };
   });
@@ -365,6 +426,7 @@ export class EightModesPage implements OnDestroy {
       baseShiftMoria: combinedBaseShift(this.ownShift(), this.globalShift()),
       choice: this.isonChoice(),
       chroa: this.chroa()?.name ?? null,
+      phthora: this.phthora(),
       second: this.onSecondScale(),
     };
     return backgroundIsonCall(ison, this.timbre(), (key) => this.transloco.translate<string>(key));
@@ -381,7 +443,9 @@ export class EightModesPage implements OnDestroy {
     if (!this.listening()) return { key: 'eight_modes_mirror_hint' };
     const reading = this.mirrorReading();
     if (!reading) return { key: 'eight_modes_mirror_listening' };
-    const label = readingLabel(reading);
+    // As the ladder names it: «Γα ως Νη» under a φθορά.
+    const rung = this.ladder().labels.indexOf(readingLabel(reading));
+    const label = this.labels()[rung];
     if (readingInTune(reading)) return { key: 'eight_modes_mirror_on_pitch', args: [label], inTune: true };
     return reading.deviationMoria > 0
       ? { key: 'eight_modes_mirror_sharp', args: [label, Math.round(reading.deviationMoria)] }
@@ -400,7 +464,7 @@ export class EightModesPage implements OnDestroy {
   });
 
   /**
-   * On the mode's own ladder, whatever its χρόα and its scale: the απήχημα intones the ήχος. Null when a φθόγγος of it
+   * On the mode's own ladder, whatever its χρόα, its φθορά and its scale: the απήχημα intones the ήχος. Null when a φθόγγος of it
    * is not on the ladder: better silent than a wrong pitch.
    */
   readonly apichimaTones = computed(() =>
@@ -651,10 +715,11 @@ export class EightModesPage implements OnDestroy {
     void this.prefs.saveBaseShift(key, moria);
   }
 
-  /** «Επαναφορά»: the mode's own shift back to 0, no χρόα (decision 02.4), and its own scale. */
+  /** «Επαναφορά»: the mode's own shift back to 0, no χρόα (decision 02.4) and no φθορά, and its own scale. */
   resetShift(): void {
     this.moveShift(BASE_SHIFT_DEFAULT_MORIA);
     this.chooseChroa(null);
+    this.setPhthora(null);
     this.chooseScale(false);
   }
 
@@ -691,14 +756,52 @@ export class EightModesPage implements OnDestroy {
     // The held tone was the old ladder's, and the απήχημα sounds on the same voice.
     this.silence();
     this.stopApichima();
+    if (name) this.setPhthora(null);
     this.chroas.update((chroas) => ({ ...chroas, [key]: name }));
     void this.prefs.saveChroa(key, name);
   }
 
-  /** «Άκου τη διαφορά»: the χρόα's φθόγγοι from the top down, without it, a pause, then with it. */
+  /** A φθορά, or none, for the mode shown: on its own φθόγγος until another is chosen ([placePhthora]). */
+  choosePhthora(name: PhthoraName | null): void {
+    if ((this.phthora()?.phthora ?? null) === name) return;
+    const phthora = phthoraByName(name);
+    this.setPhthora(phthora && { phthora: phthora.name, on: phthora.becomes });
+  }
+
+  /** The φθόγγος the φθορά sits on. */
+  placePhthora(on: PhthongName): void {
+    const phthora = this.phthora();
+    if (phthora) this.setPhthora({ ...phthora, on });
+  }
+
+  /** The ladder, tones, ison and mirror follow, as with a χρόα, which it takes off; kept for this mode only. */
+  private setPhthora(placement: PhthoraPlacement | null): void {
+    const key = this.row().mode.key;
+    if (samePhthora(this.phthora(), placement)) return;
+    this.silence();
+    this.stopApichima();
+    if (placement && this.chroas()[key]) {
+      this.chroas.update((chroas) => ({ ...chroas, [key]: null }));
+      void this.prefs.saveChroa(key, null);
+    }
+    this.phthoras.update((phthoras) => ({ ...phthoras, [key]: placement }));
+    void this.prefs.savePhthora(key, placement);
+  }
+
+  /** «Άκου τη διαφορά» of a χρόα: its φθόγγοι from the top down. */
   playChroaDemo(name: ChroaName): void {
     const chroa = chroaByName(name);
-    const diagram = chroa ? chroaDiagram(this.plainScale(), chroa, this.combinedShift()) : null;
+    this.playDemo(chroa && chroaDiagram(this.plainScale(), chroa, this.combinedShift()));
+  }
+
+  /** «Άκου τη διαφορά» of the φθορά shown: an octave from its φθόγγος. */
+  playPhthoraDemo(): void {
+    const phthora = this.phthora();
+    this.playDemo(phthora && phthoraDiagram(this.plainScale(), phthora, this.combinedShift()));
+  }
+
+  /** The φθόγγοι of [diagram] without the change, a pause, then with it. */
+  private playDemo(diagram: ChroaDiagram | null): void {
     if (!diagram) return;
     this.silence();
     this.stopApichima();
@@ -723,6 +826,12 @@ export class EightModesPage implements OnDestroy {
   closeChroaSheet(): void {
     this.stopChroaDemo();
     this.chroaSheetOpen.set(false);
+  }
+
+  /** So does the sheet of the «Φθορά» card. */
+  closePhthoraSheet(): void {
+    this.stopChroaDemo();
+    this.phthoraSheetOpen.set(false);
   }
 
   private stopChroaDemo(): void {
@@ -770,6 +879,7 @@ export class EightModesPage implements OnDestroy {
 
   private leave(): void {
     this.closeChroaSheet();
+    this.closePhthoraSheet();
     clearTimeout(this.pulseTimer);
     this.stopApichima();
     this.activeIndex.set(-1);
@@ -914,13 +1024,14 @@ export class EightModesPage implements OnDestroy {
     let tour = false;
     let over: BackgroundIsonRequest | null = null;
     try {
-      const [key, timbre, globalShift, shifts, chroas, seconds, offered, tourShown, inBackground, sounding] =
+      const [key, timbre, globalShift, shifts, chroas, phthoras, seconds, offered, tourShown, inBackground, sounding] =
         await Promise.all([
           this.prefs.savedModeKey(),
           this.prefs.savedTimbre(),
           this.prefs.globalShift(),
           Promise.all(EIGHT_MODES.map((row) => this.prefs.savedBaseShift(row.mode.key))),
           Promise.all(EIGHT_MODES.map((row) => this.prefs.savedChroa(row.mode.key))),
+          Promise.all(EIGHT_MODES.map((row) => this.prefs.savedPhthora(row.mode.key))),
           Promise.all(EIGHT_MODES.map((row) => this.prefs.onSecondScale(row.mode.key))),
           this.prefs.voiceTestOffered(),
           this.prefs.tourShown(),
@@ -942,6 +1053,7 @@ export class EightModesPage implements OnDestroy {
       this.globalShift.set(globalShift);
       this.shifts.set(Object.fromEntries(EIGHT_MODES.map((row, i) => [row.mode.key, shifts[i]])));
       this.chroas.set(Object.fromEntries(EIGHT_MODES.map((row, i) => [row.mode.key, chroas[i]])));
+      this.phthoras.set(Object.fromEntries(EIGHT_MODES.map((row, i) => [row.mode.key, phthoras[i]])));
       this.secondScales.set(Object.fromEntries(EIGHT_MODES.map((row, i) => [row.mode.key, seconds[i]])));
     } catch (error) {
       // Unreadable preferences: the page still opens, on its defaults.

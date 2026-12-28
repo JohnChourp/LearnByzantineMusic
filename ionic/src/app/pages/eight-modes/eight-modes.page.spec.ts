@@ -9,6 +9,7 @@ import type { BackgroundIsonRequest } from '../../audio/native/background-ison';
 import { PageIson } from '../../audio/page-ison';
 import { PitchMirror } from '../../audio/pitch-mirror';
 import { TouchTones } from '../../audio/touch-tones';
+import { formatAndroid } from '../../i18n/android-format';
 import greek from '../../i18n/strings/el.json';
 import { ISON_AT_BASE } from '../../learning/lesson-screens';
 import { choiceAt } from '../../logic/modes/background-ison';
@@ -17,6 +18,7 @@ import { isonBase } from '../../logic/modes/ison-drone';
 import { misfitOnPlagalSecond } from '../../logic/modes/misfit-scale.testing';
 import { modeLadder, scaleOf } from '../../logic/modes/scales';
 import { modeOf } from '../../logic/music/mode';
+import { Phthong } from '../../logic/music/phthong';
 import {
   EightModesPrefs,
   GLOBAL_BASE_SHIFT_KEY,
@@ -55,7 +57,8 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
   };
   const strings = greek as unknown as Record<string, string>;
   const transloco = {
-    translate: (key: string) => strings[key] ?? key,
+    translate: (key: string, params?: { args?: readonly unknown[] }) =>
+      params?.args ? formatAndroid(strings[key], params.args) : (strings[key] ?? key),
     getActiveLang: () => 'el',
     langChanges$: of('el'),
     load: () => of(strings),
@@ -203,6 +206,152 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
     page.chooseView('ladder');
     page.chooseView('keyboard');
     expect(page.keyboardOctave()).toBe(2);
+  });
+
+  describe('«Φθορά» (1amndjnwyan)', () => {
+    const labelled = (page: EightModesPage, label: string): number => page.ladder().labels.indexOf(label);
+
+    it('Νη on Γα on Α΄ lowers Κε 2 and Ζω 4, names every rung by what it is taken as, and is kept', async () => {
+      const { page, data } = await open({ [SELECTED_MODE_KEY]: 'first' });
+      expect(page.phthora()).toBeNull();
+      expect(page.phthoraSummary().key).toBe('phthora_summary_none');
+
+      // On its own φθόγγος first: Νη is Νη already, so nothing moves and no rung has a second name.
+      page.choosePhthora('DIATONIC_NI');
+      expect(page.phthora()).toEqual({ phthora: 'DIATONIC_NI', on: 'NI' });
+      expect(page.phthoraSummary()).toEqual({ key: 'phthora_summary_same', args: ['Διατονική φθορά (Νη)', 'Νη'] });
+      expect(page.labels()).toEqual(page.ladder().labels);
+
+      page.placePhthora('GA');
+      await Promise.resolve();
+      expect(data['eight_modes_phthora_first']).toBe('DIATONIC_NI:GA');
+      expect(page.phthoraSummary()).toEqual({
+        key: 'phthora_summary',
+        args: ['Διατονική φθορά (Νη)', 'Γα', 'Κε −2, Ζω −4'],
+      });
+      expect(page.labels()[labelled(page, 'Γα')]).toBe('Γα ως Νη');
+      expect(page.labels()[labelled(page, 'Πα΄')]).toBe('Πα΄ ως Κε');
+      const marks = page.chroaMarks()!;
+      expect([...marks.centres].map((i) => page.ladder().labels[i])).toEqual(['Γα΄', 'Γα', 'Γα,']);
+      expect(marks.name).toBeNull();
+      expect(marks.sign.codePointAt(0)).toBe(0x1d0c1);
+      expect(marks.moved[labelled(page, 'Ζω')]).toBe(-4);
+      expect(marks.moved[labelled(page, 'Γα')]).toBe(0);
+      page.touch(labelled(page, 'Γα'));
+      expect(page.nowPlaying()).toBe('Γα ως Νη');
+    });
+
+    it('a φθορά takes the χρόα off and a χρόα the φθορά, in what is kept too', async () => {
+      const { page, data } = await open({ [SELECTED_MODE_KEY]: 'first', eight_modes_chroa_first: 'KLITON' });
+      expect(page.chroa()?.name).toBe('KLITON');
+      page.choosePhthora('ENHARMONIC');
+      await Promise.resolve();
+      expect([page.chroa(), page.phthora()?.phthora]).toEqual([null, 'ENHARMONIC']);
+      expect([data['eight_modes_chroa_first'], data['eight_modes_phthora_first']]).toEqual(['', 'ENHARMONIC:GA']);
+      // «Καμία» of the other card is what it already shows: it takes nothing off.
+      page.chooseChroa(null);
+      expect(page.phthora()?.phthora).toBe('ENHARMONIC');
+
+      page.chooseChroa('ZYGOS');
+      await Promise.resolve();
+      expect([page.chroa()?.name, page.phthora()]).toEqual(['ZYGOS', null]);
+      expect([data['eight_modes_chroa_first'], data['eight_modes_phthora_first']]).toEqual(['ZYGOS', '']);
+      page.choosePhthora(null);
+      expect(page.chroa()?.name).toBe('ZYGOS');
+    });
+
+    it('is kept per mode, opens as it was left, and «Επαναφορά» clears it', async () => {
+      const { page, data } = await open({
+        [SELECTED_MODE_KEY]: 'first',
+        eight_modes_phthora_fourth: 'PLAGAL_SECOND_PA:PA',
+        // Both only by a file from elsewhere: the φθορά is the one shown.
+        eight_modes_chroa_fourth: 'KLITON',
+      });
+      expect(page.phthora()).toBeNull();
+      page.pick(EIGHT_MODES.findIndex((row) => row.mode.key === 'fourth'));
+      expect(page.phthora()).toEqual({ phthora: 'PLAGAL_SECOND_PA', on: 'PA' });
+      expect(page.chroa()).toBeNull();
+      // The ladder is of the φθορά's γένος, the mode still of its own.
+      expect(page.scale().genus).toBe('HARD_CHROMATIC');
+      expect(page.accent().name).not.toBe(page.modeAccent().name);
+      page.resetShift();
+      await Promise.resolve();
+      expect(page.phthora()).toBeNull();
+      expect(data['eight_modes_phthora_fourth']).toBe('');
+      expect(page.accent()).toEqual(page.modeAccent());
+    });
+
+    it('cuts a held tone; the ison keeps its φθόγγος and follows its pitch, in the background too', async () => {
+      const { page } = await open(
+        { [SELECTED_MODE_KEY]: 'plagal_fourth', [ISON_IN_BACKGROUND_KEY]: 'true' },
+        undefined,
+        { available: true },
+      );
+      const offered = page.isonByPitch().map((step) => step.phthong.label);
+      // The Ζω that «Ίσον σε…» offers: the one just under the base, Νη.
+      page.chooseIson(new Phthong('ZO', -1));
+      page.setDrone(true);
+      const before = page.isonState()!.held.frequencyHz;
+      page.touch(3);
+      page.choosePhthora('DIATONIC_NI');
+      expect(page.activeIndex()).toBe(-1);
+      page.placePhthora('GA');
+      expect(1200 * Math.log2(page.isonState()!.held.frequencyHz / before)).toBeCloseTo(-66.67, 1);
+      expect(page.isonByPitch().map((step) => step.phthong.label)).toEqual(offered);
+      const request = page.backgroundRequest()!;
+      expect(request.choices[request.index].label).toBe('Ζω,');
+      expect(request.choices[request.index].frequencyHz).toBe(page.isonState()!.held.frequencyHz);
+    });
+
+    it('«Πού είμαι» names the φθόγγος as the ladder does, and the απήχημα stays the mode’s own', async () => {
+      const { page } = await open({ [SELECTED_MODE_KEY]: 'first' });
+      await vi.waitFor(() => expect(page.apichimaTones()).not.toBeNull());
+      const plain = page.apichimaTones();
+      page.choosePhthora('DIATONIC_NI');
+      page.placePhthora('GA');
+      expect(page.apichimaTones()).toEqual(plain);
+      page.setListening(true);
+      mirror.heard.set(page.ladder().frequencies[labelled(page, 'Γα')]);
+      expect(page.mirrorMessage()).toEqual({ key: 'eight_modes_mirror_on_pitch', args: ['Γα ως Νη'], inTune: true });
+      mirror.heard.set(null);
+    });
+
+    it('«Άκου τη διαφορά» goes an octave from its φθόγγος, up from a base and down from a top', async () => {
+      vi.useFakeTimers();
+      try {
+        const { page } = await open({ [SELECTED_MODE_KEY]: 'first' });
+        const plain = page.ladder().frequencies;
+        const from = (label: string, way: 1 | -1): number[] =>
+          Array.from({ length: 8 }, (_, i) => plain[page.ladder().labels.indexOf(label) - way * i]);
+        for (const [name, on, expected] of [
+          ['DIATONIC_NI', 'GA', from('Γα', 1)],
+          ['PLAGAL_SECOND_DI', 'DI', from('Δι', -1)],
+          // No octave under the middle Νη on this ladder: from the one above.
+          ['SECOND_NI', 'NI', from('Νη΄', -1)],
+        ] as const) {
+          page.choosePhthora(name);
+          page.placePhthora(on);
+          tones.start.mockClear();
+          page.playPhthoraDemo();
+          await vi.runAllTimersAsync();
+          const played = tones.start.mock.calls.map(([hz]) => hz as number);
+          expect(played, name).toHaveLength(16);
+          expected.forEach((hz, i) => expect(played[i], `${name} ${i}`).toBeCloseTo(hz, 9));
+          expect(played[8], name).toBeCloseTo(played[0], 9);
+          expect(played.slice(8), name).not.toEqual(played.slice(0, 8));
+        }
+        // Closing the sheet cuts it.
+        tones.start.mockClear();
+        page.phthoraSheetOpen.set(true);
+        page.playPhthoraDemo();
+        page.closePhthoraSheet();
+        await vi.runAllTimersAsync();
+        expect(page.phthoraSheetOpen()).toBe(false);
+        expect(tones.start).toHaveBeenCalledTimes(1);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
   });
 
   describe('«Χρόα» (1amndjnu38p)', () => {

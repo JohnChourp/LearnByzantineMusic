@@ -2,26 +2,27 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 
 import { LinkedTheoryTextComponent } from '../../modes/linked-theory-text.component';
 
+import { PhthoraSignComponent } from './phthora-sign.component';
+
 /**
  * The φθορές of an ήχος, a line of [text] for each after its sign, ported from the native `PhthoresSection` (ClickUp
- * 1amndjnwyb3, point 14). [text] is already translated.
- *
- * The font's φθορές fill only a small part of their em, so as text they would be specks: each is drawn large, all at one
- * scale, in the box of the em that holds the ink of every one (the native `PHTHORA_BOX`, in thousandths). A screen
- * reader reads the line beside it.
+ * 1amndjnwyb3, point 14); and all of them, on the page «Φθορές» and the sheet of its card (1amndjnwyan). [text] is already
+ * translated.
  */
 @Component({
   selector: 'app-phthores',
   standalone: true,
-  imports: [LinkedTheoryTextComponent],
+  imports: [LinkedTheoryTextComponent, PhthoraSignComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @for (line of lines(); track $index) {
       <div class="phthora" data-testid="modes-phthora">
-        <svg class="phthora__sign" viewBox="90 -740 440 310" aria-hidden="true">
-          <text font-size="1000">{{ line.sign }}</text>
-        </svg>
-        <app-linked-theory-text class="phthora__text" [text]="line.text" />
+        <app-phthora-sign class="phthora__sign" [sign]="line.sign" />
+        @if (linked()) {
+          <app-linked-theory-text class="phthora__text" [text]="line.text" />
+        } @else {
+          <span class="phthora__text">{{ line.text }}</span>
+        }
       </div>
     }
   `,
@@ -33,11 +34,9 @@ import { LinkedTheoryTextComponent } from '../../modes/linked-theory-text.compon
     }
 
     .phthora__sign {
-      flex: none;
       width: 2.8em;
       height: calc(2.8em * 310 / 440);
-      fill: var(--lbm-brown);
-      font-family: 'Noto Sans Byzantine Music', sans-serif;
+      color: var(--lbm-brown);
     }
 
     /* Down to the middle of the sign, which is taller than a line of text. */
@@ -52,6 +51,8 @@ export class PhthoresComponent {
   readonly text = input.required<string>();
   /** The sign of each line. */
   readonly signs = input.required<readonly string[]>();
+  /** Its words open the other pages of theory; not over a sheet, which would stay open on the next page. */
+  readonly linked = input(true);
 
   readonly lines = computed(() => {
     const lines = this.text().split('\n');

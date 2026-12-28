@@ -1,0 +1,82 @@
+@let current = placement();
+<div class="head">
+  <h2 class="lbm-title-medium lesson-card__title">{{ 'phthora_card_title' | transloco }}</h2>
+  <button
+    type="button"
+    class="lbm-label-large info ion-activatable"
+    data-testid="modes-phthora-info"
+    (click)="info.emit()"
+  >
+    <ion-ripple-effect></ion-ripple-effect>
+    <ion-icon name="md-info" aria-hidden="true"></ion-icon>
+    {{ 'chroa_info' | transloco }}
+  </button>
+</div>
+<p class="lbm-body-small lesson-text">{{ 'phthora_card_hint' | transloco }}</p>
+<div class="groups" role="radiogroup" [attr.aria-label]="'phthora_group_label' | transloco">
+  <div class="group group--none">
+    <button
+      type="button"
+      role="radio"
+      class="lbm-label-large lesson-chip chip chip--none ion-activatable"
+      data-testid="modes-phthora-none"
+      [attr.aria-checked]="current === null"
+      [tabindex]="current === null ? 0 : -1"
+      (click)="chosen.emit(null)"
+      (keydown)="step($event, null)"
+    >
+      <ion-ripple-effect></ion-ripple-effect>
+      {{ 'chroa_none' | transloco }}
+    </button>
+  </div>
+  @for (group of groups; track group.group) {
+    <div class="group" [class]="'group--' + group.group">
+      <p class="lbm-label-medium group__name" aria-hidden="true">
+        {{ 'phthora_group_' + group.group | transloco }}
+      </p>
+      <div class="group__chips">
+        @for (option of group.options; track option.name) {
+          <button
+            type="button"
+            role="radio"
+            class="lbm-label-large lesson-chip chip ion-activatable"
+            [attr.data-testid]="'modes-phthora-' + option.name"
+            [attr.aria-label]="'phthora_name_' + group.group | transloco: { args: option.args }"
+            [attr.aria-checked]="current?.phthora === option.name"
+            [tabindex]="current?.phthora === option.name ? 0 : -1"
+            (click)="chosen.emit(option.name)"
+            (keydown)="step($event, option.name)"
+          >
+            <ion-ripple-effect></ion-ripple-effect>
+            <app-phthora-sign class="chip__phthora" [sign]="option.sign" />
+            {{ option.args[0] }}
+          </button>
+        }
+      </div>
+    </div>
+  }
+</div>
+@if (current) {
+  <h3 class="lbm-title-small on" id="phthora-on-title">{{ 'phthora_on_title' | transloco }}</h3>
+  <div class="chips" role="radiogroup" aria-labelledby="phthora-on-title">
+    @for (phthong of phthongs; track phthong.name) {
+      <button
+        type="button"
+        role="radio"
+        class="lbm-label-large lesson-chip chip ion-activatable"
+        [attr.data-testid]="'modes-phthora-on-' + phthong.name"
+        [attr.aria-checked]="current.on === phthong.name"
+        [tabindex]="current.on === phthong.name ? 0 : -1"
+        (click)="placed.emit(phthong.name)"
+        (keydown)="stepPhthong($event, phthong.name)"
+      >
+        <ion-ripple-effect></ion-ripple-effect>
+        {{ phthong.label }}
+      </button>
+    }
+  </div>
+}
+@let line = summary();
+<p class="lbm-body-medium summary" data-testid="modes-phthora-summary" aria-live="polite" [class.summary--on]="current">
+  {{ line.key | transloco: { args: line.args } }}
+</p>

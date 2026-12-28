@@ -11,6 +11,7 @@ export const NOT_FROM_THE_BOOK = [
   'theory_source_ours_names',
   'theory_source_ours_scales',
   'theory_source_ours_chroai',
+  'theory_source_ours_phthores',
   'theory_source_ours_pitch',
   'theory_source_ours_judging',
   'theory_source_ours_exercises',

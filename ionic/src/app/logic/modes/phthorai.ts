@@ -1,4 +1,4 @@
-import { PHTHONG_NAMES, type PhthongName } from '../music/phthong';
+import { PHTHONG_NAMES, Phthong, type PhthongName } from '../music/phthong';
 
 import { type ChroaScale, movedScale, octaveFrom, positions } from './chroai';
 import { DIATONIC, ENHARMONIC, HARD_CHROMATIC, type ModeScaleDefinition, SOFT_CHROMATIC } from './scales';
@@ -84,6 +84,17 @@ export function phthoraByName(name: string | null | undefined): PhthoraDefinitio
 
 export function phthoraSign(name: PhthoraSignName): string {
   return String.fromCodePoint(PHTHORA_SIGNS[name]);
+}
+
+/** Every sign, in the order of the texts `phthores_signs`: the twelve, then Γ΄'s own. */
+export const ALL_PHTHORA_SIGNS: readonly string[] = [
+  ...PHTHORAI.map(({ name }) => phthoraSign(name)),
+  phthoraSign(UNEXPLAINED_PHTHORA),
+];
+
+/** What the string `phthora_name_<group>` takes: the φθόγγος of its sign, «Νη΄» for the one of the Νήτη. */
+export function phthoraNameArgs({ name, becomes }: PhthoraDefinition): [string] {
+  return [new Phthong(becomes, name === 'DIATONIC_HIGH_NI' ? 1 : 0).label];
 }
 
 /** A φθορά as it is stored, `<PHTHORA>:<PHTHONG>`; empty for none. */

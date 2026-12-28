@@ -6,6 +6,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 
 import { injectPageBack } from '../../lessons/page-back';
 import { TheorySourceLineComponent } from '../../lessons/theory-source-line.component';
+import { ALL_PHTHORA_SIGNS } from '../../logic/modes/phthorai';
 import { theoryTextPieces } from '../../logic/modes/theory-text-segments';
 import { findTopicLinks } from '../../logic/modes/theory-topic-links';
 import { pathForLinkedTopic, resolveTopicPath, topicByKey } from '../../logic/modes/theory-topics';
@@ -13,6 +14,7 @@ import { theoryMatchRanges } from '../../logic/search/theory-search';
 import { TheoryFavorites } from '../../modes/theory-favorites';
 import { TheoryNavigation } from '../../modes/theory-navigation';
 import { AppTheme, xmlScreenVariables } from '../../settings/app-theme';
+import { PhthoresComponent } from '../eight-modes/phthores.component';
 
 import { AccidentalsComponent } from './accidentals.component';
 import { SystemsComponent } from './systems.component';
@@ -21,8 +23,8 @@ import { SystemsComponent } from './systems.component';
  * One theory page under «8 Ήχοι», ported from the native `TheoryTopicActivity` (ClickUp 1amndjntq9b): the menu, back
  * and the star, the breadcrumb and the title, and the body with its links to other pages. A page with no body yet is
  * a hub and shows no body card. The search that led here (`q`) is lit in the title and the body, by the same rule the
- * menu found the page with; a link keeps working under it. «Υφέσεις και διέσεις» has its signs in a card of their own
- * under the text, and «Πεντάχορδο ή τροχός» the two systems side by side, to see and to hear.
+ * menu found the page with; a link keeps working under it. «Υφέσεις και διέσεις» and «Φθορές» have their signs in a card
+ * of their own under the text, and «Πεντάχορδο ή τροχός» the two systems side by side, to see and to hear.
  *
  * `key` names the page (an unknown one is the first page), `path` is the trail that led here, comma-separated.
  * Natively a View screen on XML colours: under high contrast it keeps the dark palette (`xmlScreenVariables`).
@@ -35,6 +37,7 @@ import { SystemsComponent } from './systems.component';
     AccidentalsComponent,
     IonContent,
     NgTemplateOutlet,
+    PhthoresComponent,
     SystemsComponent,
     TranslocoPipe,
     TheorySourceLineComponent,
@@ -53,6 +56,7 @@ export class TheoryTopicPage {
   readonly path = input<string>();
   readonly q = input<string>();
 
+  readonly phthoraSigns = ALL_PHTHORA_SIGNS;
   readonly topic = computed(() => topicByKey(this.key()));
   readonly trail = computed(() => resolveTopicPath((this.path() ?? '').split(',').filter(Boolean), this.topic().key));
   readonly xmlColours = computed(() => xmlScreenVariables(this.theme.mode()));

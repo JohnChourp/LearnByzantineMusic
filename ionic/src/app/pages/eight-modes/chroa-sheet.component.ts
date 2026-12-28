@@ -3,14 +3,10 @@ import { IonContent, IonIcon, IonRippleEffect } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { chroaDiagram, chroaMovesText } from '../../logic/modes/chroa-diagram';
-import { CHROAI, type ChroaName, signedMoria } from '../../logic/modes/chroai';
+import { CHROAI, type ChroaName } from '../../logic/modes/chroai';
 import type { ModeScaleDefinition } from '../../logic/modes/scales';
 
-/** px per μόριο of the diagram: one octave is 216 px. */
-const PX = 3;
-const TOP = 28;
-/** Under the octave: room for a Νη that a χρόα lowers, 8 μόρια at most (Ζυγός and Κλιτόν on Πλ. Β΄), and its name. */
-const BOTTOM = 36;
+import { ScaleDiagramComponent } from './scale-diagram.component';
 
 /**
  * «Τι είναι;» of the «Χρόα» card (ClickUp 1amndjnu38p, 04.3 and 05.1): what a χρόα is, then each of the three with its
@@ -21,7 +17,7 @@ const BOTTOM = 36;
 @Component({
   selector: 'app-chroa-sheet',
   standalone: true,
-  imports: [IonContent, IonIcon, IonRippleEffect, TranslocoPipe],
+  imports: [IonContent, IonIcon, IonRippleEffect, ScaleDiagramComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './chroa-sheet.component.html',
   styleUrl: './chroa-sheet.component.scss',
@@ -34,7 +30,6 @@ export class ChroaSheetComponent {
   readonly listen = output<ChroaName>();
   readonly closed = output<void>();
 
-  readonly height = 72 * PX + TOP + BOTTOM;
   readonly sections = computed(() =>
     CHROAI.map((chroa) => {
       const diagram = chroaDiagram(this.plain(), chroa);
@@ -42,20 +37,9 @@ export class ChroaSheetComponent {
         chroa,
         theory: `chroa_theory_${chroa.name.toLowerCase()}`,
         moves: chroaMovesText(this.plain(), chroa),
-        rows: (diagram?.rows ?? []).map((row) => ({
-          ...row,
-          yBefore: this.y(row.before),
-          yAfter: this.y(row.after),
-          delta: row.after - row.before,
-        })),
+        rows: diagram?.rows ?? [],
         fits: diagram !== null,
       };
     }),
   );
-
-  readonly signed = signedMoria;
-
-  private y(moria: number): number {
-    return TOP + (72 - moria) * PX;
-  }
 }

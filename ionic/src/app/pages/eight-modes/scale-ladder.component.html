@@ -24,6 +24,7 @@
     </div>
     <div
       class="pills"
+      [class.pills--phthora]="chroa()?.name === null"
       data-testid="ladder-pills"
       (pointerdown)="down($event)"
       (pointermove)="move($event)"
@@ -52,9 +53,13 @@
           (click)="activate($event, i)"
         >
           @if (chroa()?.centres?.has(i)) {
-            <span class="pill__sign lbm-chroa-sign" aria-hidden="true" [attr.data-chroa]="chroa()!.name">{{
-              chroa()!.sign
-            }}</span>
+            @if (chroa()!.name; as name) {
+              <span class="pill__sign lbm-chroa-sign" aria-hidden="true" [attr.data-chroa]="name">{{
+                chroa()!.sign
+              }}</span>
+            } @else {
+              <app-phthora-sign class="pill__phthora" [sign]="chroa()!.sign" />
+            }
           }
           {{ label }}
           @if (deltas()[i]) {

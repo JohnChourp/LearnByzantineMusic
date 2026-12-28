@@ -49,6 +49,16 @@
 
     @if (topic().key === 'yfeseis_dieseis') {
     <app-accidentals class="lbm-card theory-topic__card" />
+    } @if (topic().key === 'phthores') {
+    <div class="lbm-card theory-topic__card">
+      <h2 class="theory-topic__signs-title">{{ 'phthores_signs_title' | transloco }}</h2>
+      <app-phthores
+        class="theory-topic__signs"
+        [text]="'phthores_signs' | transloco"
+        [signs]="phthoraSigns"
+        data-testid="theory-topic-phthores"
+      />
+    </div>
     } @if (topic().key === 'pentachord_trochos') {
     <app-systems class="lbm-card theory-topic__card" />
     }

@@ -2,12 +2,13 @@ import { frequencyHz } from '../../audio/tuning';
 import el from '../../i18n/strings/el.json';
 import en from '../../i18n/strings/en.json';
 import { MODES, modeOf } from '../music/mode';
-import { Phthong } from '../music/phthong';
+import { PHTHONG_DISPLAY, PHTHONG_NAMES, Phthong } from '../music/phthong';
 
 import { ACCIDENTALS, LASTING_DIESIS, LASTING_YFESIS } from './accidentals';
 import { EIGHT_MODES, MODE_THEORY, eightModeScale } from './eight-modes';
 import { isonBase } from './ison-drone';
 import { readLadderPitch, readingInTune, readingLabel } from './ladder-pitch-mirror';
+import { ALL_PHTHORA_SIGNS, PHTHORAI, applyPhthora, phthoraNameArgs, takenAs } from './phthorai';
 import { DIATONIC, modeLadder } from './scales';
 import { SYSTEM_SPANS, SYSTEMS_ROWS } from './systems';
 import { findTopicLinks } from './theory-topic-links';
@@ -411,7 +412,7 @@ describe('the theory pages (native TheoryTopicCatalogTest)', () => {
   const body = (key: string) => `theory_topic_${key}_body`;
 
   it('a title in quotes opens its page, in both languages', () => {
-    for (const key of ['scale', 'middle_acute_grave_diapason', 'testimonies', 'yfeseis_dieseis']) {
+    for (const key of ['scale', 'middle_acute_grave_diapason', 'testimonies', 'yfeseis_dieseis', 'phthores']) {
       for (const quoted of [`«${greek[title(key)]}»`, `“${english[title(key)]}”`]) {
         expect(
           findTopicLinks(quoted).map((link) => link.topicKey),
@@ -553,6 +554,82 @@ describe('the υφέσεις and the διέσεις are what the 1881 Committee 
         named.filter((size) => !sizes.has(size)),
         attractions,
       ).toEqual([]);
+    }
+  });
+});
+
+describe('the φθορές are what the 1881 Committee writes (ClickUp 1amndjnwyan)', () => {
+  const PAGE = 'theory_topic_phthores_body';
+  const lines = greek['phthores_signs'].split('\n');
+
+  it('a line for each sign, which says what its φθόγγος becomes, and Γ΄’s own last with no effect', () => {
+    expect(ALL_PHTHORA_SIGNS).toHaveLength(13);
+    for (const texts of [greek, english]) expect(texts['phthores_signs'].split('\n')).toHaveLength(13);
+    PHTHORAI.forEach((phthora, i) => {
+      const [name] = phthoraNameArgs(phthora);
+      const becomes =
+        phthora.name === 'DIATONIC_HIGH_NI'
+          ? 'γίνεται ο υψηλός Νη' // § 117, p. 61: «τὸν Νη τῆς Νήτης»
+          : phthora.name === 'ENHARMONIC'
+            ? 'Η εφαρμογή τον γράφει Γα' // § 79, pp. 53–54, names three
+            : phthora.name === 'DIATONIC_ZO'
+              ? 'γίνεται διατονικός Ζω' // § 110, p. 60
+              : `γίνεται ${name}`;
+      expect(lines[i], phthora.name).toContain(becomes);
+      // The top of its tetrachord or pentachord, or the base: as «Άκου τη διαφορά» plays it.
+      if (phthora.name !== 'ENHARMONIC')
+        expect(/κορυφή|υψηλός/.test(lines[i]), phthora.name).toBe(phthora.top ?? false);
+    });
+    expect(lines[12]).toContain('δεν γράφει τι κάνει');
+    // The same signs beside the same names on the card of each ήχος.
+    const onTheCards = Object.values(MODE_THEORY).flatMap((theory) => theory.phthoraSigns);
+    expect([...new Set(onTheCards)].sort()).toEqual([...ALL_PHTHORA_SIGNS].sort());
+  });
+
+  it('with the μόρια of the scales the app plays', () => {
+    const over = (index: number): number[] => (lines[index].match(/\d+/g) ?? []).map(Number);
+    const up = (phthora: (typeof PHTHORAI)[number]): readonly number[] => {
+      const from = PHTHONG_NAMES.indexOf(phthora.becomes) - PHTHONG_NAMES.indexOf(phthora.scale.base) + 7;
+      return Array.from({ length: 7 }, (_, i) => phthora.scale.intervals[(from + i) % 7]);
+    };
+    const index = (name: string): number => PHTHORAI.findIndex((phthora) => phthora.name === name);
+    for (const name of ['SECOND_DI', 'PLAGAL_SECOND_PA']) {
+      expect(over(index(name)), name).toEqual(up(PHTHORAI[index(name)]).slice(0, 3));
+    }
+    const enharmonic = up(PHTHORAI[index('ENHARMONIC')]);
+    const down = [...enharmonic].reverse().slice(0, 3);
+    // The last number is the Committee's year.
+    expect(over(index('ENHARMONIC'))).toEqual([...enharmonic.slice(0, 3), ...down, 1881]);
+  });
+
+  it('the page’s example is what the ladder does with Νη on Γα (§ 111, p. 60)', () => {
+    const placement = { phthora: 'DIATONIC_NI', on: 'GA' } as const;
+    const text = greek[PAGE];
+    for (const name of ['GA', 'DI', 'KE', 'ZO'] as const) {
+      const [from, to] = [name, takenAs(placement, name)].map((each) => PHTHONG_DISPLAY[each].displayName);
+      expect(text).toContain(`${from} γίνεται ${to}`);
+    }
+    expect(applyPhthora(DIATONIC, placement).moves).toEqual([
+      { phthong: 'KE', moria: -2 },
+      { phthong: 'ZO', moria: -4 },
+    ]);
+    expect(text).toContain('Ο Κε κατεβαίνει 2 μόρια και ο Ζω κατεβαίνει 4.');
+  });
+
+  it('the English has the same φθόγγοι and numbers in the same order', () => {
+    const { greek: el, english: en } = inOrder('phthores_signs', '|\\d+|\\n');
+    expect(en).toEqual(el);
+  });
+
+  it('the cards of the ήχοι and the page «Χρόες» open the page, which opens «Χρόες»', () => {
+    for (const texts of [greek, english]) {
+      for (const key of ['mode_theory_phthores_more', 'theory_topic_chroai_body']) {
+        expect(
+          findTopicLinks(texts[key]).map((link) => link.topicKey),
+          key,
+        ).toContain('phthores');
+      }
+      expect(findTopicLinks(texts[PAGE], 'phthores').map((link) => link.topicKey)).toContain('chroai');
     }
   });
 });

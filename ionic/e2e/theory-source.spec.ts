@@ -22,6 +22,7 @@ const THEORY_PAGES = [
   ['/theory/pentachord_trochos', 'app-theory-topic'],
   ['/theory/chroai', 'app-theory-topic'],
   ['/theory/yfeseis_dieseis', 'app-theory-topic'],
+  ['/theory/phthores', 'app-theory-topic'],
 ] as const;
 
 async function seed(page: Page, saved: Record<string, string> = {}): Promise<void> {

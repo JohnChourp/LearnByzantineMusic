@@ -20,7 +20,6 @@ import {
   DIATONIC,
   ENHARMONIC,
   ENHARMONIC_VARYS,
-  HARD_CHROMATIC,
   type ModeScaleDefinition,
   SOFT_CHROMATIC,
   modeLadder,
