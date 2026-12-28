@@ -153,19 +153,19 @@ const OPENINGS: Readonly<Record<string, readonly Opening[]>> = {
     {
       phthong: 'GA',
       drawing: {
-        box: [-25, -135, 870, 420],
+        box: [-25, -135, 885, 420],
         pieces: [...VARYS_SIGN, letters('Γα', 615, 10), music(TRIFONIA, 500, 353, 870)],
       },
       caption: from('ga'),
     },
     {
       phthong: 'ZO',
-      drawing: { box: [-25, -135, 870, 420], pieces: [...VARYS_SIGN, ...ZO_OF_VARYS] },
+      drawing: { box: [-25, -135, 885, 420], pieces: [...VARYS_SIGN, ...ZO_OF_VARYS] },
       caption: from('zo'),
     },
     {
       phthong: 'ZO',
-      drawing: { box: [-30, -135, 875, 420], pieces: [...SECOND_SIGN, ...ZO_OF_VARYS] },
+      drawing: { box: [-30, -135, 890, 420], pieces: [...SECOND_SIGN, ...ZO_OF_VARYS] },
       caption: { text: 'openings_diatonic_from', name: 'phthong_zo' },
     },
   ],

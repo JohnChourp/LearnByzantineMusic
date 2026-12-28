@@ -5,7 +5,7 @@ import { modeNameKey } from '../../../logic/music/mode-resources';
 import { OPENING_TESTIMONIES } from '../../../logic/theory/opening-testimonies';
 import drawables from '../../../theme/drawables.json';
 
-/** CSS pixels for a thousandth of the em: the widest sign, 870, and its tile fit twice in the card of a phone. */
+/** CSS pixels for a thousandth of the em: the widest sign, 890, fits twice in the card of a phone of 360. */
 const SCALE = 0.14;
 
 /**
