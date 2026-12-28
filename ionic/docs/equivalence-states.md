@@ -250,6 +250,7 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/summary_th
 - Ionic-only (ClickUp 1amndjnwyc3): the page has the fifteen testimonies of the 1881 Committee in three rows (Υπάτη, Μέση,
   Νήτη; `logic/theory/testimonies.ts`), where native has one row of eight. Each row opens its own card under it,
   the diatonic Βαρύς stands on the Ζω of the Μέση, and the note at the end says how the three positions differ.
+  Under them a card has the sign at the start of a hymn for each ήχος (`logic/theory/opening-testimonies.ts`).
 
 ## Settings (SettingsActivity) → `/settings`
 Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/SettingsActivity.kt`, `settings/ui/SettingsScreen.kt`, `settings/LearningDataFile.kt`, `voice/ui/VoiceRangeDialog.kt` · Ionic sources: `ionic/src/app/pages/settings/settings.page.html`, `settings.page.ts`, `learning-data-card.component.ts`, `ionic/src/app/voice/voice-range-dialog.component.ts`, `ionic/src/app/i18n/language-flow.ts`

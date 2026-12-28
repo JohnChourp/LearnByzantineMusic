@@ -109,6 +109,19 @@ test('«Μαρτυρίες»: the fifteen signs in three rows; each row opens an
   await expect(lesson.locator('.detail--open')).toHaveCount(0);
   await expect(lesson.locator('.detail[aria-hidden="true"]')).toHaveCount(3);
 
+  // The signs at the start of a hymn (1881 Committee, §§ 57 to 112): fourteen, four of them the page's own pictures.
+  const openings = lesson.getByTestId('openings');
+  await expect(openings.getByRole('heading', { level: 3 })).toHaveCount(8);
+  await expect(openings.getByTestId('opening')).toHaveCount(14);
+  await expect(openings.locator('img')).toHaveCount(4);
+  await expect(openings.getByRole('img', { name: 'Αρκτική μαρτυρία: Βαρύς.' })).toHaveCount(3);
+  await expect(openings.getByTestId('openings-varys').locator('figcaption')).toHaveText([
+    'Από τον Γα',
+    'Από τον Ζω',
+    'Διατονικός, από τον Ζω',
+  ]);
+  await expect(openings.locator('.openings__music').first()).toHaveCSS('font-family', /Noto Sans Byzantine Music/);
+
   // Opened first, back goes to the home.
   await lesson.getByTestId('lesson-back').click();
   await expect(page.getByTestId('home-search')).toBeVisible();
