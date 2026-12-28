@@ -78,7 +78,14 @@
       </p>
     </section>
 
-    <section class="lesson-card lesson-appear" style="--appear-delay: 240ms" data-testid="openings">
+    <section class="lesson-card lesson-appear" style="--appear-delay: 240ms" data-testid="genera">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'testimonies_genera_title' | transloco }}</h2>
+      <p class="lbm-body-medium lesson-text">{{ 'testimonies_genera_intro' | transloco }}</p>
+      <app-genus-testimonies />
+      <p class="lbm-body-medium lesson-text genera__gap">{{ 'testimonies_genera_gap' | transloco }}</p>
+    </section>
+
+    <section class="lesson-card lesson-appear" style="--appear-delay: 300ms" data-testid="openings">
       <h2 class="lbm-title-medium lesson-card__title">{{ 'openings_title' | transloco }}</h2>
       <p class="lbm-body-medium lesson-text">{{ 'openings_intro' | transloco }}</p>
       <app-opening-testimonies />

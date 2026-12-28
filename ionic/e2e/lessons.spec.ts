@@ -109,6 +109,29 @@ test('«Μαρτυρίες»: the fifteen signs in three rows; each row opens an
   await expect(lesson.locator('.detail--open')).toHaveCount(0);
   await expect(lesson.locator('.detail[aria-hidden="true"]')).toHaveCount(3);
 
+  // The testimonies of the other genera (§§ 46 to 48): eleven, two of them the page's own pictures, each in its tile.
+  const genera = lesson.getByTestId('genera');
+  await expect(genera.getByTestId('genus-second').locator('figcaption')).toHaveText(['Νη', 'Γα', 'Δι', 'Νη΄']);
+  await expect(genera.getByTestId('genus-plagal_second').locator('figcaption')).toHaveText(['Πα', 'Δι']);
+  await expect(genera.getByTestId('genus-enharmonic').locator('figcaption')).toHaveText([
+    'Ζω',
+    'Νη',
+    'Βου',
+    'Γα',
+    'Ζω΄',
+  ]);
+  await expect(genera.locator('img')).toHaveCount(2);
+  await expect(genera.getByRole('img', { name: 'Μαρτυρία του φθόγγου Ζω΄. Εναρμόνιο.' })).toHaveCount(1);
+  const uncut = await genera.locator('.signs__tile').evaluateAll((tiles) =>
+    tiles.map((tile) => {
+      const [around, sign] = [tile, tile.querySelector('svg, img')!].map((element) => element.getBoundingClientRect());
+      return (
+        sign.left >= around.left && sign.right <= around.right && sign.top >= around.top && sign.bottom <= around.bottom
+      );
+    }),
+  );
+  expect(uncut).toEqual(Array(11).fill(true));
+
   // The signs at the start of a hymn (1881 Committee, §§ 57 to 112): fourteen, four of them the page's own pictures.
   const openings = lesson.getByTestId('openings');
   await expect(openings.getByRole('heading', { level: 3 })).toHaveCount(8);
@@ -120,15 +143,15 @@ test('«Μαρτυρίες»: the fifteen signs in three rows; each row opens an
     'Από τον Ζω',
     'Διατονικός, από τον Ζω',
   ]);
-  await expect(openings.locator('.openings__music').first()).toHaveCSS('font-family', /Noto Sans Byzantine Music/);
+  await expect(openings.locator('.sign__music').first()).toHaveCSS('font-family', /Noto Sans Byzantine Music/);
   // A phone draws the names of the φθόγγοι in its own letters: wider ones are not cut, and stay in their tile.
   await page.evaluate(() => document.documentElement.style.setProperty('--ion-font-family', 'Verdana'));
-  const names = openings.locator('.openings__tile text:not(.openings__music)');
+  const names = openings.locator('.signs__tile text:not(.sign__music)');
   await expect(names).toHaveText(['Πα', 'Κε', 'Πα', 'Πα', 'Γα', 'Νη']);
   const room = await names.evaluateAll((texts) =>
     texts.map((text) => ({
       drawing: getComputedStyle(text.closest('svg')!).overflow,
-      inside: text.getBoundingClientRect().right < text.closest('.openings__tile')!.getBoundingClientRect().right,
+      inside: text.getBoundingClientRect().right < text.closest('.signs__tile')!.getBoundingClientRect().right,
     })),
   );
   expect(room).toEqual(Array(6).fill({ drawing: 'visible', inside: true }));
