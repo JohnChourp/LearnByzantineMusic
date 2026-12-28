@@ -621,15 +621,17 @@ describe('the φθορές are what the 1881 Committee writes (ClickUp 1amndjnwy
     expect(en).toEqual(el);
   });
 
-  it('the cards of the ήχοι and the page «Χρόες» open the page, which opens «Χρόες»', () => {
+  // § 54, p. 49: a testimony shows the ήχος at the start of the μέλος, a φθορά in the middle, whenever it changes.
+  it('the cards of the ήχοι, «Χρόες» and the testimonies open the page, which opens the last two', () => {
     for (const texts of [greek, english]) {
-      for (const key of ['mode_theory_phthores_more', 'theory_topic_chroai_body']) {
+      for (const key of ['mode_theory_phthores_more', 'theory_topic_chroai_body', 'theory_topic_testimonies_body']) {
         expect(
           findTopicLinks(texts[key]).map((link) => link.topicKey),
           key,
         ).toContain('phthores');
       }
-      expect(findTopicLinks(texts[PAGE], 'phthores').map((link) => link.topicKey)).toContain('chroai');
+      const opened = findTopicLinks(texts[PAGE], 'phthores').map((link) => link.topicKey);
+      expect(new Set(opened)).toEqual(new Set(['testimonies', 'chroai']));
     }
   });
 });

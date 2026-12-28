@@ -302,8 +302,8 @@ A-SET-16..23 are not used: the voice range dialog that Settings opens is listed 
   follow, and each rung says what it is taken as («Γα ως Νη»). A mode has a φθορά or a χρόα, never both. The choice is kept
   per mode (`eight_modes_phthora_<modeKey>`) and «Επαναφορά» clears it.
 - Ionic-only: the theory page «Φθορές» (`phthores`, same task), last in the pages menu, so the menu has 9 rows and A-TOPIC-09
-  has 8 topics in Ionic. Under its text, a card with the thirteen signs. The «Φθορές» of every ήχος and the page «Χρόες» open
-  it, by its title in quotes.
+  has 8 topics in Ionic. Under its text, a card with the thirteen signs. The «Φθορές» of every ήχος and the pages «Χρόες» and
+  «Μαρτυρίες των φθόγγων» open it, by its title in quotes, and it opens those two.
 - Ionic-only: under the text of «Πεντάχορδο ή τροχός» (ClickUp 1amndjnwybb), a card with the διαπασών and the τροχός side by
   side (`logic/modes/systems.ts`) and an «Άκου» for each. Only this page draws or plays the τροχός.
 - Ionic-only: the corrections of the lessons to the 1881 Committee of 2026-12-28 (ClickUp 1amndjnwycz). +14 and −5 are drawn as
