@@ -8,7 +8,8 @@ import { type NeumeAlign, type NeumeForm, type NeumeGlyph, form, glyph } from '.
  * «Συνθέσεις ανάβασης», ported from the native `ClimbingCompositions` (`lessons/ui/ClimbingComposition.kt`, ClickUp
  * 1amndjntq9b): how one written character is read as simpler neumes, and how the γοργόν and δίγοργον change its speed.
  * As in the leaps, where a glyph sits is part of what it means (κεντήματα above or below the Ολίγον are two
- * characters), so sizes, anchors and offsets are kept exactly as `climbing_compositions.xml`.
+ * characters), so sizes, anchors and offsets are kept exactly as `climbing_compositions.xml`. Only the δίγοργον has its
+ * own: its picture is taller here, with the 3 of the 1881 Committee under the sign (§ 23, p. 39; ClickUp 1amndjnwyca).
  */
 export type Emphasis = 'NONE' | 'GORGON' | 'DIGORGON';
 

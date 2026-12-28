@@ -7,8 +7,9 @@ import { type NeumeForm, form, glyph } from './neume-form';
 /**
  * «Χαρακτήρες Χρόνου», ported from the native `TimeCharacters.kt` (ClickUp 1amndjntq9b): the κλάσμα and κουκίδες that
  * lengthen a note, the βαρεία rests, and the γοργόν / δίγοργον / τρίγοργον / αργόν family that splits a χρόνο. Every
- * size and offset is the native one: the place of an upper glyph means something in the notation. The two rests of half
- * a χρόνος are this app's own (ClickUp 1amndjnwycb), after § 26 and § 27 (p. 41) of the 1881 Committee.
+ * size and offset is the native one: the place of an upper glyph means something in the notation. This app's own, after
+ * the 1881 Committee: the two rests of half a χρόνος (§ 26 and § 27, p. 41; ClickUp 1amndjnwycb), and the δίγοργον, whose
+ * picture is taller here, with a 3 under the sign (§ 23, p. 39; 1amndjnwyca).
  *
  * The beat values under the notes are written by hand, but every equation also carries its [TimeEquation.rhythm], and
  * the unit tests fail when a label disagrees with what the time rules make of it.

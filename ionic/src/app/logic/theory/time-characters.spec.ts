@@ -7,6 +7,7 @@ import { Phthong } from '../music/phthong';
 import { rhythmDurations, rhythmNote, rhythmProblems, rhythmTotal } from '../music/rhythm-mapper';
 import { timeSign } from '../music/time-sign';
 
+import { ALL_COMPOSITIONS } from './climbing-compositions';
 import { NEUMES } from './neume';
 import {
   TIME_CARDS,
@@ -240,7 +241,14 @@ describe('the words of the 1881 Committee', () => {
     const { width, height } = drawables.digorgo;
     expect(NEUMES.DIGORGON.drawable).toBe('digorgo');
     expect(height).toBeGreaterThan(width);
-    expect(NEUMES.DIGORGON.width / NEUMES.DIGORGON.height).toBeCloseTo(width / height, 1);
+    const drawn = [
+      ...TIME_CARDS.flatMap((card) => card.equations.flatMap((eq) => eq.terms.flatMap((term) => term.form ?? []))),
+      ...ALL_COMPOSITIONS.flatMap((c) => [...c.combined, ...c.parts]),
+    ].flatMap((f) => f.glyphs.filter((g) => g.neume === 'DIGORGON').map((g) => g.w / g.h));
+    expect(drawn).toHaveLength(3);
+    for (const proportions of [NEUMES.DIGORGON.width / NEUMES.DIGORGON.height, ...drawn]) {
+      expect(proportions).toBeCloseTo(width / height, 1);
+    }
     expect(TIME_CARDS.find((card) => card.title === 'digorgo')?.body).toEqual(['digorgo_definition']);
     for (const language of Object.keys(LANGUAGES)) expect(LANGUAGES[language]['digorgo_definition']).toContain('3');
   });
