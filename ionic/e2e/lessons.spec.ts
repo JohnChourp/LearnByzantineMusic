@@ -90,6 +90,10 @@ test('«Μαρτυρίες»: the fifteen signs in three rows; each row opens an
   // No mode starts on the Πα of the Νήτη: its card, under its own row, says what the sign is. The card of the Μέση stays
   // open, so the tapped sign does not move under the finger.
   const high = lesson.getByTestId('testimony-niti-PA');
+  // Fully open first: until then it still pushes the rows under it down.
+  await expect
+    .poll(() => lesson.locator('.detail--open').evaluate((card) => card.getAnimations().length), { timeout: 5000 })
+    .toBe(0);
   await high.scrollIntoViewIfNeeded();
   const place = (await high.boundingBox())!.y;
   await high.click();
