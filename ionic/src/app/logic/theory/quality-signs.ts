@@ -88,6 +88,7 @@ export const QUALITY_LEGEND: readonly QualityLegendItem[] = [
   { neume: 'ELAFRON', meaning: 'q_legend_slight' },
   { neume: 'PETASTI', meaning: 'q_legend_flyer' },
   { neume: 'YPORROI', meaning: 'q_legend_underflow' },
+  { neume: 'APLI', meaning: 'q_legend_simple_dot' },
   { neume: 'DIPLI', meaning: 'q_legend_double_dots' },
   { neume: 'TRIPLI', meaning: 'q_legend_triple_dots' },
 ];

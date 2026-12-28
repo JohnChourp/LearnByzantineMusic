@@ -137,6 +137,18 @@
       }
     </section>
 
+    @if (lesson.stepwise.length > 0) {
+    <section class="lesson-card lesson-appear" style="--appear-delay: 340ms" data-testid="interval-stepwise">
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'descents_stepwise_title' | transloco }}</h2>
+      <p class="lbm-body-medium lesson-text">{{ 'descents_stepwise_intro' | transloco }}</p>
+      <div class="rows">
+        @for (c of lesson.stepwise; track c.reading) {
+        <app-climbing-row [composition]="c" />
+        }
+      </div>
+    </section>
+    }
+
     <section class="lesson-card lesson-appear" style="--appear-delay: 380ms">
       <h2 class="lbm-title-medium lesson-card__title">{{ p + '_tip_title' | transloco }}</h2>
       <p class="tip">

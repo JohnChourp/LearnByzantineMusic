@@ -7,10 +7,10 @@ import { revealSchedule } from '../../../logic/motion/fast-out-slow-in';
 import { type Composition, climbingTileWidth } from '../../../logic/theory/climbing-compositions';
 
 /**
- * One composition of «Συνθέσεις ανάβασης», as the native `DecompositionRow` (ClickUp 1amndjntq9b): the written
- * character(s), an animated «=», then the simpler neumes it is read as, sliding in one by one, and the reading below.
- * The reveal runs when it appears, when it is tapped and on its section's «replay». The diagram is hidden from screen
- * readers: the reading says it all.
+ * One composition of «Συνθέσεις ανάβασης», and one fall of «Συνεχείς καταβάσεις» on «Κατιόντες», as the native
+ * `DecompositionRow` (ClickUp 1amndjntq9b): the written character(s), an animated «=», then the simpler neumes it is read
+ * as, sliding in one by one, and the reading below. The reveal runs when it appears, when it is tapped and on its
+ * section's «replay». The diagram is hidden from screen readers: the reading says it all.
  */
 @Component({
   selector: 'app-climbing-row',

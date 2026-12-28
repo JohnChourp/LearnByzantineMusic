@@ -18,6 +18,7 @@ import { NEUMES, NEUME_KIND_DESCRIPTION, type Neume, neumeNameKey } from '../../
 import type { NeumeForm } from '../../../logic/theory/neume-form';
 import drawables from '../../../theme/drawables.json';
 import { registerMaterialIcons } from '../../../theme/material-icons';
+import { ClimbingRowComponent } from '../climbing/climbing-row.component';
 
 /** A rung of the ladder, 44 px, as the native `RUNG_HEIGHT`. */
 export const RUNG_PX = 44;
@@ -26,7 +27,7 @@ export const RUNG_PX = 44;
  * «Ανιόντες» and «Κατιόντες», ported from the native `AscentsScreen` and `DescentsScreen` (ClickUp 1amndjntq9b), one
  * page as the two mirror each other: what the characters are, a ladder the voice climbs or drops by the picked
  * character's φωνές, the simple characters, the leaps and how each is written, and a tip. The route's `direction` picks
- * which.
+ * which. «Κατιόντες» also have «Συνεχείς καταβάσεις», only in this app (ClickUp 1amndjnwyc1).
  */
 @Component({
   selector: 'app-intervals',
@@ -38,6 +39,7 @@ export const RUNG_PX = 44;
     TranslocoPipe,
     LessonHeroComponent,
     NeumeStackComponent,
+    ClimbingRowComponent,
     TheorySourceLineComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
