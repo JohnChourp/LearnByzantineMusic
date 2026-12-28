@@ -106,6 +106,11 @@ const SCALE = 0.14;
         display: block;
         height: 56px;
       }
+
+      /* The letters are the phone's own on Android: wider ones go on into the tile's padding, uncut. */
+      svg {
+        overflow: visible;
+      }
     }
 
     .openings__music {

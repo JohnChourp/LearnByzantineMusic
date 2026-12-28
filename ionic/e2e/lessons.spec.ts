@@ -121,6 +121,16 @@ test('«Μαρτυρίες»: the fifteen signs in three rows; each row opens an
     'Διατονικός, από τον Ζω',
   ]);
   await expect(openings.locator('.openings__music').first()).toHaveCSS('font-family', /Noto Sans Byzantine Music/);
+  // A phone draws the names of the φθόγγοι in its own letters: wider ones are not cut, and stay in their tile.
+  await page.evaluate(() => document.documentElement.style.setProperty('--ion-font-family', 'Verdana'));
+  for (const tile of await openings.locator('.openings__tile:has(svg)').all()) {
+    await expect(tile.locator('svg')).toHaveCSS('overflow', 'visible');
+    const { right } = await tile.evaluate((element) => element.getBoundingClientRect());
+    const ends = await tile
+      .locator('text')
+      .evaluateAll((texts) => texts.map((text) => text.getBoundingClientRect().right));
+    expect(Math.max(...ends)).toBeLessThan(right);
+  }
 
   // Opened first, back goes to the home.
   await lesson.getByTestId('lesson-back').click();
