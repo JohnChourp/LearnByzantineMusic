@@ -4,6 +4,8 @@ import { TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 
 import { MORIA_PER_OCTAVE, NI_BASE_HZ } from '../../audio/tuning';
+import el from '../../i18n/strings/el.json';
+import en from '../../i18n/strings/en.json';
 import { provideAppTransloco } from '../../i18n/transloco';
 import { TheorySourceLineComponent } from '../../lessons/theory-source-line.component';
 import { TheorySourceCardComponent } from '../settings/theory-source-card.component';
@@ -46,6 +48,11 @@ describe('the source of the theory', () => {
       expect(own).toContain(` ${MORIA_PER_OCTAVE / 2} `);
       expect(own).toContain(` ${MORIA_PER_OCTAVE} `);
       expect(own).toContain(` ${NI_BASE_HZ} Hz`);
+      // The two chromatic scales by the names that the 8 Ήχοι page gives them: «μαλακό» … «σκληρό» χρωματικό.
+      const strings = lang === 'el' ? el : en;
+      const [soft, chromatic] = strings.eight_modes_genus_soft_chromatic.toLowerCase().split(' ');
+      const [hard] = strings.eight_modes_genus_hard_chromatic.toLowerCase().split(' ');
+      expect(own).toMatch(new RegExp(`«${soft}» \\S+ «${hard}» ${chromatic}`));
       expect((fixture.nativeElement as HTMLElement).querySelectorAll('li')).toHaveLength(NOT_FROM_THE_BOOK.length);
     });
 
