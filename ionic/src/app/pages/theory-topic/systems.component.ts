@@ -20,8 +20,8 @@ const y = (moria: number): number => TOP + (Math.max(HIGHEST.diapason, HIGHEST.t
 /**
  * The drawing under the text of «Πεντάχορδο ή τροχός» (ClickUp 1amndjnwybb): the διαπασών and the τροχός side by side,
  * from the low Δι up to Βου΄, a φθόγγος that stands elsewhere in the τροχός joined to its place by a coloured line. The
- * name stands on the left, and on the right as which φθόγγος the τροχός takes it. «Άκου» plays one of the two from the lowest φθόγγος up and marks
- * the one that sounds; one at a time, and nothing plays once the page leaves the screen.
+ * name stands on the left, and on the right as which φθόγγος the τροχός takes it. «Άκου» plays one of the two from the
+ * lowest φθόγγος up and marks the one that sounds; one at a time, and nothing plays once the page leaves the screen.
  */
 @Component({
   selector: 'app-systems',
