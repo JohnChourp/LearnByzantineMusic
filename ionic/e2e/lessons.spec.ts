@@ -410,3 +410,94 @@ for (const [path, ids] of [
     }
   });
 }
+
+/**
+ * The words and the buttons of the page on screen that pass the inside of their own card by more than 6 px, each with how
+ * far. A row that scrolls sideways is meant to, a drawing's letters have empty room around them, and the picked step of
+ * the staircase stands out by 4.
+ */
+function wordsPastTheirCard(): string[] {
+  const past: string[] = [];
+  const cards = document.querySelectorAll(
+    '.ion-page:not(.ion-page-hidden) :is(.lesson-card, .detail--open .detail__card)',
+  );
+  if (cards.length === 0) return ['no card on the page'];
+  for (const card of cards) {
+    const style = getComputedStyle(card);
+    const box = card.getBoundingClientRect();
+    const left = box.left + parseFloat(style.paddingLeft);
+    const right = box.right - parseFloat(style.paddingRight);
+    for (const element of card.querySelectorAll('*')) {
+      const button = element.matches('button');
+      const words = [...element.childNodes].some(
+        (node) => node.nodeType === Node.TEXT_NODE && node.textContent!.trim(),
+      );
+      if ((!button && !words) || element.closest('svg, .lesson-scroll-row, .detail:not(.detail--open)')) continue;
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      const at = (button ? element : range).getBoundingClientRect();
+      const by = Math.round(Math.max(at.right - right, left - at.left));
+      if (at.width > 0 && by > 6) past.push(`${element.textContent!.trim() || element.ariaLabel} +${by}`);
+    }
+  }
+  return past;
+}
+
+// The four places that passed it: the «Άκου» of «Χαρακτήρες Χρόνου», by 49 px, the card of a testimony, by 59 in English,
+// «Τετράσημος», and «Composition» on the quality page (ClickUp 1amndjnwyc3).
+for (const language of ['el', 'en']) {
+  test(`on the narrowest phone with the largest letters every word stays in its card (${language})`, async ({
+    page,
+  }) => {
+    await seed(page);
+    await page.addInitScript(
+      ([prefix, code]) => {
+        localStorage.setItem(`${prefix}app_font_step`, '100');
+        localStorage.setItem(`${prefix}app_language_code`, code);
+      },
+      [PREFIX, language],
+    );
+    await page.setViewportSize({ width: 320, height: 700 });
+    for (const [name, host] of [
+      ['phthongs-names', 'app-phthongs-names'],
+      ['quality', 'app-quality'],
+      ['ascents', 'app-intervals'],
+      ['descents', 'app-intervals'],
+      ['climbing-compositions', 'app-climbing'],
+      ['time', 'app-time'],
+      ['duotrioquatro', 'app-duotrioquatro'],
+      ['testimonies', 'app-testimonies'],
+    ]) {
+      await page.goto(`/lessons/${name}`);
+      await expect(page.locator(host).getByTestId('theory-source-line')).toBeAttached();
+      await page.evaluate(() => document.fonts.ready);
+      expect(await page.evaluate(wordsPastTheirCard), name).toEqual([]);
+    }
+    // Every testimony that opens its card, one position after the other.
+    await expect(page.locator('app-testimonies .columns')).toHaveCount(3);
+    for (const row of await page.locator('app-testimonies .columns').all()) {
+      for (const column of await row.locator('.column').all()) {
+        await column.click();
+        await expect(column).toHaveAttribute('aria-pressed', 'true');
+        expect(await page.evaluate(wordsPastTheirCard), (await column.textContent())!.trim()).toEqual([]);
+      }
+    }
+  });
+}
+
+// The sign is drawn in a dark red that no theme changes: on a dark paper it was hardly there (ClickUp 1amndjnwyc3).
+for (const theme of ['light', 'dark', 'high_contrast']) {
+  test(`the picked testimony stands on a light paper in the ${theme} theme`, async ({ page }) => {
+    await seed(page);
+    await page.addInitScript(
+      ([prefix, mode]) => localStorage.setItem(`${prefix}app_theme_mode`, mode),
+      [PREFIX, theme],
+    );
+    await page.goto('/lessons/testimonies');
+    const pa = page.locator('app-testimonies').getByTestId('testimony-mesi-PA');
+    await expect(pa.locator('.tile')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    await pa.click();
+    await expect(pa).toHaveAttribute('aria-pressed', 'true');
+    await expect(pa.locator('.tile')).toHaveCSS('background-color', 'rgb(247, 232, 211)');
+  });
+}

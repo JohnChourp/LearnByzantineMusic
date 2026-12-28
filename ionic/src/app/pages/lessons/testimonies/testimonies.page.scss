@@ -85,9 +85,11 @@
   }
 }
 
+// The sign's ink is a dark red in every theme, so the picked tile keeps a light paper in every theme: the light theme's
+// own container. On the dark ones the red was hardly there (ClickUp 1amndjnwyc3).
 [aria-pressed='true'] .tile {
   border: 2px solid var(--lbm-brown);
-  background: var(--lbm-primary-container);
+  background: #f7e8d3;
 }
 
 .tile--large {
@@ -122,6 +124,8 @@
 
 .detail__card {
   display: flex;
+  // On a narrow screen with large letters the text goes under the sign.
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: 16px;
   margin-top: 14px;
@@ -135,8 +139,9 @@
 
 .detail__text {
   display: flex;
-  flex: 1;
+  flex: 1 1 9rem;
   flex-direction: column;
+  min-width: 0;
   gap: 10px;
   color: var(--lbm-text-primary);
 
@@ -166,7 +171,6 @@
   background: var(--lbm-primary-container);
   color: var(--lbm-brown);
   font-weight: 700;
-  white-space: nowrap;
 }
 
 .position-note {
