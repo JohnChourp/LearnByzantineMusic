@@ -270,6 +270,11 @@ test('«Χαρακτήρες Χρόνου» opens from its tile; every example p
   const lesson = page.locator('app-time');
   await expect(lesson.getByTestId('lesson-title')).toHaveText('Χαρακτήρες Χρόνου');
   await expect(lesson.getByTestId('time-intro').getByTestId('time-symbol-row')).toHaveCount(4);
+  // Where the two signs go (1881 Committee, § 21).
+  await expect(lesson.getByTestId('time-intro').getByTestId('time-placement').locator('p')).toHaveText([
+    /^Η απλή μπαίνει κάτω από όλους τους χαρακτήρες ποσότητος, εκτός από τα κεντήματα\./,
+    /^Το κλάσμα μπαίνει σε όλους τους χαρακτήρες ποσότητος, εκτός από την υπορροή και τα κεντήματα\.$/,
+  ]);
   await expect(lesson.getByTestId('time-pauses').getByTestId('time-symbol-row')).toHaveCount(3);
   await expect(lesson.getByTestId('time-card')).toHaveCount(10);
   await expect(lesson.getByTestId('time-equation')).toHaveCount(13);

@@ -8,7 +8,9 @@ import { rhythmDurations, rhythmNote, rhythmProblems, rhythmTotal } from '../mus
 import { timeSign } from '../music/time-sign';
 
 import { ALL_COMPOSITIONS } from './climbing-compositions';
-import { NEUMES } from './neume';
+import { NEUMES, type Neume } from './neume';
+import type { NeumeForm } from './neume-form';
+import { QUALITY_SIGNS } from './quality-signs';
 import {
   TIME_CARDS,
   TIME_EQUATIONS,
@@ -124,6 +126,44 @@ describe('Χαρακτήρες Χρόνου follow the time rules (native TimeCh
         ]);
       }
     }
+  });
+});
+
+describe('where the κλάσμα and the απλή go (1881 Committee, § 21, p. 39; ClickUp 1amndjnwyc9)', () => {
+  const drawn: Readonly<Record<string, readonly NeumeForm[]>> = {
+    'Χαρακτήρες Χρόνου': Object.values(TIME_EQUATIONS).flatMap((equation) =>
+      equation.terms.flatMap((term) => (term.form ? [term.form] : [])),
+    ),
+    'Συνθέσεις ανάβασης': ALL_COMPOSITIONS.flatMap((composition) => [...composition.combined, ...composition.parts]),
+    Ποιότητος: QUALITY_SIGNS.flatMap((sign) =>
+      sign.examples.flatMap((example) => [...example.combined, ...example.parts]),
+    ),
+  };
+  /** The quantity signs that a drawing puts one of [signs] on. */
+  const carriers = (forms: readonly NeumeForm[], ...signs: readonly Neume[]) =>
+    forms
+      .map((f) => f.glyphs.map((g) => g.neume))
+      .filter((neumes) => neumes.some((neume) => signs.includes(neume)))
+      .map((neumes) => neumes.filter((neume) => NEUMES[neume].kind === 'QUANTITY'));
+
+  it('is kept by every drawing of the lessons', () => {
+    for (const [lesson, forms] of Object.entries(drawn)) {
+      const dotted = carriers(forms, 'APLI', 'DIPLI', 'TRIPLI');
+      const withKlasma = carriers(forms, 'KLASMA');
+      expect(dotted.length + withKlasma.length, lesson).toBeGreaterThan(0);
+      for (const signs of [...dotted, ...withKlasma]) expect(signs, lesson).not.toEqual(['KENTIMATA']);
+      for (const signs of withKlasma) expect(signs, lesson).not.toContain('YPORROI');
+    }
+  });
+
+  it('is what the lesson says', () => {
+    expect(LANGUAGES['el']['time_placement_apli']).toBe(
+      'Η απλή μπαίνει κάτω από όλους τους χαρακτήρες ποσότητος, εκτός από τα κεντήματα. ' +
+        'Κάτω από την υπορροή μεγαλώνει τον δεύτερο φθόγγο της.',
+    );
+    expect(LANGUAGES['el']['time_placement_klasma']).toBe(
+      'Το κλάσμα μπαίνει σε όλους τους χαρακτήρες ποσότητος, εκτός από την υπορροή και τα κεντήματα.',
+    );
   });
 });
 
