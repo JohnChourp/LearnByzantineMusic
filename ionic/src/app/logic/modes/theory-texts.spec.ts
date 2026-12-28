@@ -2,9 +2,11 @@ import { frequencyHz } from '../../audio/tuning';
 import el from '../../i18n/strings/el.json';
 import en from '../../i18n/strings/en.json';
 import { MODES, modeOf } from '../music/mode';
+import { Phthong } from '../music/phthong';
 
 import { ACCIDENTALS, LASTING_DIESIS, LASTING_YFESIS } from './accidentals';
 import { EIGHT_MODES, MODE_THEORY, eightModeScale } from './eight-modes';
+import { isonBase } from './ison-drone';
 import { readLadderPitch, readingInTune, readingLabel } from './ladder-pitch-mirror';
 import { DIATONIC, modeLadder } from './scales';
 import { SYSTEM_SPANS, SYSTEMS_ROWS } from './systems';
@@ -114,6 +116,46 @@ describe('the theory of each ήχος is what the 1881 Committee writes (native 
         [row.dominants, row.cadences, row.finalCadences].map((key) => greek[key]),
       );
       expect(shown, mode).toEqual(styles);
+    }
+  });
+
+  it('its base, for each style', () => {
+    const bases: Readonly<Record<string, readonly [string, string, string]>> = {
+      // § 55, p. 49.
+      first: ['Πα· σε πολλά μέλη ο Κε (ως Πα)', 'Πα· σε πολλά μέλη ο Κε (ως Πα)', 'Πα· σε πολλά μέλη ο Κε (ως Πα)'],
+      // § 64, pp. 51–52. The heirmologic is a Πλ. Β΄ (note of p. 52) and ends on Πα (§ 70).
+      second: [
+        'Πα, όπως στον πλ. Β΄ ήχο',
+        'Δι· μερικές φορές ο Βου και πολύ σπάνια ο Νη',
+        'Δι· μερικές φορές ο Βου και πολύ σπάνια ο Νη',
+      ],
+      third: ['Γα', 'Γα', 'Γα (ως Νη)'], // § 72 and its note, p. 53
+      fourth: ['Βου', 'Πα', 'Δι'], // § 80, p. 54
+      plagal_first: ['Κε (ως Πα)', 'Πα', 'Πα'], // § 87, pp. 55–56, and § 91
+      plagal_second: ['Δι, όπως στον Β΄ ήχο', 'Πα, και Δι (νενανώ)', 'Πα, και Δι (νενανώ)'], // § 95 and § 98, p. 57
+      varys: ['Γα', 'Γα', 'Ζω (διατονικός Βαρύς)'], // § 103, pp. 58–59
+      // § 111, p. 60.
+      plagal_fourth: [
+        'Νη· σε μερικά μέλη ο Γα (ως Νη)',
+        'Νη· σε μερικά μέλη ο Γα (ως Νη)',
+        'Νη· σε μερικά μέλη ο Γα (ως Νη)',
+      ],
+    };
+    expect(Object.keys(bases).sort()).toEqual(modeKeys);
+    for (const [mode, inTheBook] of Object.entries(bases)) {
+      expect(
+        MODE_THEORY[mode].styleRows.map((row) => greek[row.base]),
+        mode,
+      ).toEqual(inTheBook);
+    }
+  });
+
+  it('the ison is held on a base that the card gives one of the styles, on both scales of an ήχος', () => {
+    for (const mode of MODES) {
+      const bases = MODE_THEORY[mode.key].styleRows.map((row) => greek[row.base].split(/[ ·,]/)[0]);
+      for (const second of [false, true]) {
+        expect(bases, `${mode.key} ${second}`).toContain(new Phthong(isonBase(mode, second).name).label);
+      }
     }
   });
 
@@ -349,7 +391,7 @@ describe('the theory of each ήχος is what the 1881 Committee writes (native 
   it('the English names the same φθόγγοι, numbers and directions in the same order', () => {
     const theories = Object.values(MODE_THEORY);
     const phthongi = theories.flatMap(({ styleRows }) =>
-      styleRows.flatMap((row) => [row.system, row.dominants, row.range, row.cadences, row.finalCadences]),
+      styleRows.flatMap((row) => [row.base, row.system, row.dominants, row.range, row.cadences, row.finalCadences]),
     );
     for (const key of new Set(phthongi)) {
       const text = inOrder(key);

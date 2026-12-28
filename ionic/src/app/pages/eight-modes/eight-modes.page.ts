@@ -190,6 +190,7 @@ export class EightModesPage implements OnDestroy {
   readonly modeName = eightModeName;
   /** A style's rows, each with its label. */
   readonly styleFields = [
+    { label: 'mode_theory_field_base', value: 'base' },
     { label: 'mode_theory_field_system', value: 'system' },
     { label: 'mode_theory_field_dominant_phthongs', value: 'dominants' },
     { label: 'mode_theory_field_range', value: 'range' },
