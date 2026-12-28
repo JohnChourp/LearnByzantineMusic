@@ -268,11 +268,12 @@ test('«Πεντάχορδο ή τροχός» draws the two systems side by sid
 
   const trochos = card.getByTestId('systems-listen-trochos');
   const diapason = card.getByTestId('systems-listen-diapason');
+  await trochos.scrollIntoViewIfNeeded();
   const place = await trochos.boundingBox();
   await trochos.click();
   await expect(trochos).toHaveText('Σταμάτα');
   // The button stays under the finger, so a second tap stops what the first began.
-  expect((await trochos.boundingBox())!.width).toBeCloseTo(place!.width, 0);
+  expect(await trochos.boundingBox()).toEqual(place);
   await expect(card.getByTestId('systems-sounding')).toHaveCount(1);
   await diapason.click();
   await expect(trochos).toHaveText('Άκου τον τροχό');

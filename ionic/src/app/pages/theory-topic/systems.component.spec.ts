@@ -39,26 +39,26 @@ describe('SystemsComponent (ClickUp 1amndjnwybb)', () => {
     await fixture.whenStable();
   };
 
-  it('names each φθόγγος, as which one it is taken and how far it moved, in both languages', async () => {
+  it('says as which φθόγγος the τροχός takes each one and how far it moved, in both languages', async () => {
     await open('el');
     expect(texts('[data-testid=systems-trochos-label]')).toEqual([
-      'Δι, ως Πα',
-      'Κε, ως Βου −2',
-      'Ζω, ως Γα −4',
-      'Νη ως Δι',
-      'Πα ως Κε',
+      'ως Πα',
+      'ως Βου −2',
+      'ως Γα −4',
+      'ως Δι',
+      'ως Κε',
       'Βου',
       'Γα',
       'Δι',
-      'Κε ως Πα',
-      'Ζω ως Βου',
-      'Νη΄ ως Γα',
-      'Πα΄ ως Δι',
-      'Βου΄ ως Κε +2',
+      'ως Πα',
+      'ως Βου',
+      'ως Γα',
+      'ως Δι',
+      'ως Κε +2',
     ]);
     TestBed.resetTestingModule();
     await open('en');
-    expect(texts('[data-testid=systems-trochos-label]').slice(-2)).toEqual(['Pa΄ as Di', 'Vou΄ as Ke +2']);
+    expect(texts('[data-testid=systems-trochos-label]').slice(-2)).toEqual(['as Di', 'as Ke +2']);
   });
 
   it('plays one of the two at a time, marks the φθόγγος that sounds, and a second press stops it', async () => {

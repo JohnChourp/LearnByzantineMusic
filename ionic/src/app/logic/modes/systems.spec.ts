@@ -11,9 +11,7 @@ describe('the διαπασών and the τροχός of the 1881 Committee (Click
   it('three similar pentachords, Πα–Κε, one above it and one under it', () => {
     // § 49, note, pp. 47–48: Πα Βου Γα Δι Κε; § 56, pp. 49–50: 5, 4, 6 and 6 τμήματα, doubled.
     expect(PENTACHORD).toEqual([5, 4, 6, 6].map((tmimata) => 2 * tmimata));
-    expect(labels).toEqual(
-      ['Δι,', 'Κε,', 'Ζω,', 'Νη', 'Πα', 'Βου', 'Γα', 'Δι', 'Κε', 'Ζω', 'Νη΄', 'Πα΄', 'Βου΄'], // prettier-ignore
-    );
+    expect(labels).toEqual(['Δι,', 'Κε,', 'Ζω,', 'Νη', 'Πα', 'Βου', 'Γα', 'Δι', 'Κε', 'Ζω', 'Νη΄', 'Πα΄', 'Βου΄']);
     const steps = SYSTEMS_ROWS.slice(1).map((next, i) => next.trochos - SYSTEMS_ROWS[i].trochos);
     expect(steps).toEqual([...PENTACHORD, ...PENTACHORD, ...PENTACHORD]);
     // The pentachord in the middle is the scale's own.

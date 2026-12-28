@@ -19,8 +19,8 @@ const y = (moria: number): number => TOP + (Math.max(HIGHEST.diapason, HIGHEST.t
 
 /**
  * The drawing under the text of «Πεντάχορδο ή τροχός» (ClickUp 1amndjnwybb): the διαπασών and the τροχός side by side,
- * from the low Δι up to Βου΄, a φθόγγος that stands elsewhere in the τροχός joined to its place by a coloured line. Each
- * φθόγγος of the τροχός says as which one it is taken. «Άκου» plays one of the two from the lowest φθόγγος up and marks
+ * from the low Δι up to Βου΄, a φθόγγος that stands elsewhere in the τροχός joined to its place by a coloured line. The
+ * name stands on the left, and on the right as which φθόγγος the τροχός takes it. «Άκου» plays one of the two from the lowest φθόγγος up and marks
  * the one that sounds; one at a time, and nothing plays once the page leaves the screen.
  */
 @Component({
@@ -35,7 +35,7 @@ const y = (moria: number): number => TOP + (Math.max(HIGHEST.diapason, HIGHEST.t
       class="systems__drawing"
       role="img"
       data-testid="systems-drawing"
-      [attr.viewBox]="'0 0 270 ' + height"
+      [attr.viewBox]="'0 0 240 ' + height"
       [attr.aria-label]="'systems_description' | transloco"
     >
       @for (column of columns; track column.system) {
@@ -88,9 +88,9 @@ const y = (moria: number): number => TOP + (Math.max(HIGHEST.diapason, HIGHEST.t
           [attr.y]="row.trochos + 4"
         >
           @if (row.takenAs) {
-            {{ 'systems_taken_as' | transloco: { args: [(row.name | transloco) + row.mark, row.takenAs | transloco] } }}
+            {{ 'systems_taken_as' | transloco: { args: [row.takenAs | transloco] } }}
           } @else {
-            {{ row.name | transloco }}{{ row.mark }}
+            {{ row.name | transloco }}
           }
           @if (row.moved !== 0) {
             {{ signed(row.moved) }}

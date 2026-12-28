@@ -410,8 +410,10 @@ describe('the theory pages (native TheoryTopicCatalogTest)', () => {
     expect(moved).toHaveLength(3);
     const said = greek['systems_moved'].replace(' είναι ', ' ');
     for (const each of moved) expect(said).toContain(each);
-    const spans = Object.values(SYSTEM_SPANS).map((ends) => ends.map((row) => SYSTEMS_ROWS[row].phthong.label));
-    for (const [from, to] of spans) expect(greek['systems_repeated']).toContain(`από τον ${from} ως τον ${to}`);
+    const ends = Object.values(SYSTEM_SPANS).map((span) => span.map((row) => SYSTEMS_ROWS[row].phthong.label));
+    expect(ends.map(([from]) => from)).toEqual(['Πα', 'Πα']);
+    expect(greek['systems_repeated']).toContain('αρχίζουν εδώ από τον Πα,');
+    expect(greek['systems_repeated']).toContain(`στη διαπασών ως τον ${ends[0][1]}, στον τροχό ως τον ${ends[1][1]}.`);
     for (const key of ['systems_moved', 'systems_repeated']) {
       const text = inOrder(key, '|\\d+');
       expect(text.english, key).toEqual(text.greek);
