@@ -267,6 +267,13 @@
   text-align: center;
 }
 
+// As on «Συνθέσεις ανάβασης», whose rows these are.
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 .tip {
   display: flex;
   align-items: flex-start;

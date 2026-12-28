@@ -22,9 +22,9 @@ import { ClimbingRowComponent } from './climbing-row.component';
 
 /**
  * «Συνθέσεις ανάβασης», ported from the native `ClimbingCompositionsScreen` (ClickUp 1amndjntq9b): what a composition is,
- * a legend of every sign, then the base compositions, the γοργόν and the δίγοργον, each written character opening into
- * the simpler neumes it is read as, the δίγοργον's timing strip, and a tip. The native «Stairs» icon has no ionicon;
- * the rising bars stand in for it.
+ * a legend of every sign, then the base compositions, the rest of the table of § 19 of the 1881 Committee, the γοργόν and
+ * the δίγοργον, each written character opening into the simpler neumes it is read as, the δίγοργον's timing strip, and a
+ * tip. The native «Stairs» icon has no ionicon; the rising bars stand in for it.
  */
 @Component({
   selector: 'app-climbing',

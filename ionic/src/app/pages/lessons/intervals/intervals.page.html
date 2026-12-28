@@ -141,9 +141,11 @@
     <section class="lesson-card lesson-appear" style="--appear-delay: 340ms" data-testid="interval-stepwise">
       <h2 class="lbm-title-medium lesson-card__title">{{ 'descents_stepwise_title' | transloco }}</h2>
       <p class="lbm-body-medium lesson-text">{{ 'descents_stepwise_intro' | transloco }}</p>
-      @for (c of lesson.stepwise; track c.reading) {
-      <app-climbing-row [composition]="c" />
-      }
+      <div class="rows">
+        @for (c of lesson.stepwise; track c.reading) {
+        <app-climbing-row [composition]="c" />
+        }
+      </div>
     </section>
     }
 
