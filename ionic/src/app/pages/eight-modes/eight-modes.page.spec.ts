@@ -957,6 +957,28 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
       expect(background.stop).not.toHaveBeenCalled();
     });
 
+    it('gives the service the new pitches when only the φθόγγος held keeps its own (review of #392)', async () => {
+      const { page } = await open({ ison_in_background: 'true' }, 'plagal_fourth', onPhone);
+      page.setDrone(true);
+      TestBed.tick();
+      const plain = background.play.mock.lastCall![0];
+      const pitchOf = (request: BackgroundIsonRequest, label: string): number =>
+        request.choices.find((choice) => choice.label.startsWith(label))!.frequencyHz;
+
+      // Νη on Γα moves Κε and Ζω, not Νη, the base; Κλιτόν moves Βου and Γα.
+      page.choosePhthora('DIATONIC_NI');
+      page.placePhthora('GA');
+      TestBed.tick();
+      const changed = background.play.mock.lastCall![0];
+      expect(changed.choices[changed.index].frequencyHz).toBeCloseTo(plain.choices[plain.index].frequencyHz, 6);
+      expect(72 * Math.log2(pitchOf(changed, 'Κε') / pitchOf(plain, 'Κε'))).toBeCloseTo(-2, 6);
+
+      page.chooseChroa('KLITON');
+      TestBed.tick();
+      const kliton = background.play.mock.lastCall![0];
+      expect(72 * Math.log2(pitchOf(kliton, 'Γα') / pitchOf(plain, 'Γα'))).toBeCloseTo(8, 6);
+    });
+
     it('plays the ison itself when the platform refuses the service', async () => {
       const { page } = await open({ ison_in_background: 'true' }, undefined, onPhone);
       page.setDrone(true);

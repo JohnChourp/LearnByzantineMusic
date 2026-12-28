@@ -1097,12 +1097,13 @@ export class EightModesPage implements OnDestroy {
 }
 
 /**
- * What tells two background requests apart: the mode, the φθόγγος held, its pitch, the timbre, and the words of the
- * notification, so a new language reaches it too.
+ * What tells two background requests apart: the mode, the φθόγγος held, the pitch of every choice, the timbre, and the
+ * words of the notification, so a new language reaches it too. Every choice, as a χρόα or a φθορά can move the ones that
+ * −/+ goes to and leave the one held.
  */
 function backgroundKey(request: BackgroundIsonRequest | null): string {
   if (!request) return 'off';
-  const held = request.choices[request.index];
+  const pitches = request.choices.map((choice) => choice.frequencyHz.toFixed(3)).join(' ');
   const words = `${request.modeName}|${request.texts.playing}`;
-  return `${request.modeKey}|${request.index}|${held?.frequencyHz.toFixed(3) ?? ''}|${request.timbre}|${words}`;
+  return `${request.modeKey}|${request.index}|${pitches}|${request.timbre}|${words}`;
 }
