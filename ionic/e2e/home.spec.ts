@@ -245,7 +245,12 @@ test('«Φθορές» is a page of the menu, with its thirteen signs whole and 
   await page.getByTestId('pages-menu-row-phthores').click();
   const shown = page.locator('app-theory-topic').last();
   await expect(shown.getByTestId('theory-topic-title')).toHaveText('Φθορές');
-  await expect(shown.getByTestId('theory-topic-body').locator('[data-topic]')).toHaveText(['Ζυγός', 'Κλιτόν', 'Σπάθη']);
+  await expect(shown.getByTestId('theory-topic-body').locator('[data-topic]')).toHaveText([
+    '«Μαρτυρίες των φθόγγων»',
+    'Ζυγός',
+    'Κλιτόν',
+    'Σπάθη',
+  ]);
   await expect(shown.locator('app-phthora-sign svg')).toHaveCount(13);
 
   await page.evaluate(() => document.fonts.ready);
@@ -270,6 +275,13 @@ test('«Φθορές» is a page of the menu, with its thirteen signs whole and 
   const chroai = page.locator('app-theory-topic').last();
   await expect(chroai.getByTestId('theory-topic-title')).toHaveText('Χρόες: Ζυγός, Κλιτόν, Σπάθη');
   await chroai.locator('[data-topic="phthores"]').click();
+  await expect(page.locator('app-theory-topic').last().getByTestId('theory-topic-title')).toHaveText('Φθορές');
+
+  // And from the testimonies, the same way (07.4).
+  await page.locator('app-theory-topic').last().locator('[data-topic="testimonies"]').click();
+  const testimonies = page.locator('app-theory-topic').last();
+  await expect(testimonies.getByTestId('theory-topic-title')).toHaveText('Μαρτυρίες των φθόγγων');
+  await testimonies.locator('[data-topic="phthores"]').click();
   await expect(page.locator('app-theory-topic').last().getByTestId('theory-topic-title')).toHaveText('Φθορές');
 });
 
