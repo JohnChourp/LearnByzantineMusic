@@ -247,6 +247,7 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
       page.choosePhthora('ENHARMONIC');
       await Promise.resolve();
       expect([page.chroa(), page.phthora()?.phthora]).toEqual([null, 'ENHARMONIC']);
+      expect(page.chroaSummary().key).toBe('chroa_summary_none_phthora');
       expect([data['eight_modes_chroa_first'], data['eight_modes_phthora_first']]).toEqual(['', 'ENHARMONIC:GA']);
       // «Καμία» of the other card is what it already shows: it takes nothing off.
       page.chooseChroa(null);
@@ -255,6 +256,7 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
       page.chooseChroa('ZYGOS');
       await Promise.resolve();
       expect([page.chroa()?.name, page.phthora()]).toEqual(['ZYGOS', null]);
+      expect(page.phthoraSummary().key).toBe('phthora_summary_none_chroa');
       expect([data['eight_modes_chroa_first'], data['eight_modes_phthora_first']]).toEqual(['ZYGOS', '']);
       page.choosePhthora(null);
       expect(page.chroa()?.name).toBe('ZYGOS');
@@ -276,8 +278,8 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
       expect(page.accent().name).not.toBe(page.modeAccent().name);
       page.resetShift();
       await Promise.resolve();
-      expect(page.phthora()).toBeNull();
-      expect(data['eight_modes_phthora_fourth']).toBe('');
+      expect([page.phthora(), page.chroa()]).toEqual([null, null]);
+      expect([data['eight_modes_phthora_fourth'], data['eight_modes_chroa_fourth']]).toEqual(['', '']);
       expect(page.accent()).toEqual(page.modeAccent());
     });
 

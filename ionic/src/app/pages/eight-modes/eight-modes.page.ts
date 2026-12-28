@@ -363,7 +363,7 @@ export class EightModesPage implements OnDestroy {
       const centre = PHTHONG_DISPLAY[chroa.centre].displayName;
       return { key: 'chroa_summary', args: [name, centre, chroaMovesText(this.plainScale(), chroa) ?? ''] };
     }
-    return { key: 'chroa_summary_none', args: [] };
+    return { key: this.phthora() ? 'chroa_summary_none_phthora' : 'chroa_summary_none', args: [] };
   });
 
   /** «Διατονική φθορά (Νη) στον Γα: Κε −2, Ζω −4 μόρια», or no φθορά. */
@@ -371,7 +371,9 @@ export class EightModesPage implements OnDestroy {
     this.language();
     const placement = this.phthora();
     const phthora = phthoraByName(placement?.phthora);
-    if (!placement || !phthora) return { key: 'phthora_summary_none', args: [] };
+    if (!placement || !phthora) {
+      return { key: this.chroa() ? 'phthora_summary_none_chroa' : 'phthora_summary_none', args: [] };
+    }
     const name = this.transloco.translate<string>(`phthora_name_${phthora.group}`, { args: phthoraNameArgs(phthora) });
     const on = PHTHONG_DISPLAY[placement.on].displayName;
     const moves = phthoraMovesText(this.plainScale(), placement);
@@ -718,8 +720,9 @@ export class EightModesPage implements OnDestroy {
   /** «Επαναφορά»: the mode's own shift back to 0, no χρόα (decision 02.4) and no φθορά, and its own scale. */
   resetShift(): void {
     this.moveShift(BASE_SHIFT_DEFAULT_MORIA);
-    this.chooseChroa(null);
+    // The φθορά first: it hides a χρόα that was stored with it, which would come back.
     this.setPhthora(null);
+    this.chooseChroa(null);
     this.chooseScale(false);
   }
 

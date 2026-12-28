@@ -97,7 +97,7 @@ test('the theory search finds a page, opens it lit, stars it and follows its lin
     document.documentElement.style.removeProperty('--ion-safe-area-top');
     document.documentElement.style.removeProperty('--ion-safe-area-bottom');
   });
-  await expect(page.locator('.pages-menu__row')).toHaveCount(8);
+  await expect(page.locator('.pages-menu__row')).toHaveCount(9);
 
   await search.fill('ζζζ');
   await expect(page.getByTestId('pages-menu-empty')).toHaveText('Δεν βρέθηκε σελίδα');
@@ -166,13 +166,18 @@ test('«Χρόες» is a page of the menu, found by its words, and links to the
   const search = page.getByTestId('pages-menu-search');
   await search.click();
   await search.fill('κλιτον');
-  await expect(page.locator('.pages-menu__row')).toHaveText(['Χρόες: Ζυγός, Κλιτόν, Σπάθη']);
+  // «Φθορές» names the three χρόες too.
+  await expect(page.locator('.pages-menu__row')).toHaveText(['Χρόες: Ζυγός, Κλιτόν, Σπάθη', 'Φθορές']);
   await page.getByTestId('pages-menu-row-chroai').click();
   const shown = page.locator('app-theory-topic').last();
   await expect(shown.getByTestId('theory-topic-title')).toHaveText('Χρόες: Ζυγός, Κλιτόν, Σπάθη');
   await expect(shown.getByTestId('theory-topic-breadcrumb')).toHaveText('8 Ήχοι -> Χρόες: Ζυγός, Κλιτόν, Σπάθη');
   await expect(shown.getByTestId('theory-topic-body')).toContainText('Νη 12 Πα 14 Βου 12 Γα 4 Δι');
-  await expect(shown.getByTestId('theory-topic-body').locator('[data-topic]')).toHaveText(['πεντάχορδο', 'πεντάχορδο']);
+  await expect(shown.getByTestId('theory-topic-body').locator('[data-topic]')).toHaveText([
+    '«Φθορές»',
+    'πεντάχορδο',
+    'πεντάχορδο',
+  ]);
 });
 
 test('«Υφέσεις και διέσεις» is a page of the menu, with its twelve signs whole inside their boxes (1amndjnwyba)', async ({
@@ -235,7 +240,7 @@ test('«Φθορές» is a page of the menu, with its thirteen signs whole and 
   await page.getByTestId('home-search').click();
   const search = page.getByTestId('pages-menu-search');
   await search.click();
-  await search.fill('παραχορδη');
+  await search.fill('εναρμονια φθορα');
   await expect(page.locator('.pages-menu__row')).toHaveText(['Φθορές']);
   await page.getByTestId('pages-menu-row-phthores').click();
   const shown = page.locator('app-theory-topic').last();
