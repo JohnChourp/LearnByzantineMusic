@@ -176,16 +176,24 @@ export const LEAPING_ASCENTS: readonly Leap[] = [
   },
   {
     voices: 14,
+    // The κέντημα stands before the second υψηλή, and the three υψηλές are level (§ 19, p. 37; ClickUp 1amndjnwyc0).
     forms: [
       form(
         90,
         oligon(),
-        high({ dx: -20, dy: 3 }),
-        high({ h: 23, dy: 3 }),
-        embroidery({ h: 15, dy: -12 }),
-        high({ dx: 25, dy: 3 }),
+        high({ dx: -28, dy: 3 }),
+        embroidery({ w: 12, h: 14, dx: -13, dy: -12 }),
+        high({ dx: 7, dy: 3 }),
+        high({ dx: 29, dy: 3 }),
       ),
-      form(90, flyer(2), high({ dx: -20 }), high({ h: 23 }), embroidery({ h: 15, dy: -12 }), high({ dx: 25 })),
+      form(
+        90,
+        flyer(2),
+        high({ dx: -28 }),
+        embroidery({ w: 12, h: 14, dx: -13, dy: -14 }),
+        high({ dx: 7 }),
+        high({ dx: 29 }),
+      ),
     ],
   },
 ];
@@ -205,7 +213,11 @@ export const LEAPING_DESCENTS: readonly Leap[] = [
   { voices: 2, forms: [form(18, slight())] },
   { voices: 3, forms: [form(22, slightApostrophe())] },
   { voices: 4, forms: [form(36, low())] },
-  { voices: 5, forms: [form(90, low('TOP_CENTER', 5), apostrophe())] },
+  // The απόστροφος stands to the right of the χαμηλή, not under it as in −9 (§ 19, p. 37; ClickUp 1amndjnwyc1).
+  {
+    voices: 5,
+    forms: [form(36, glyph('CHAMILI', 58, 36, 'CENTER', -16), glyph('APOSTROPHOS', 30, 18, 'CENTER', 32, 9))],
+  },
   { voices: 6, forms: [form(90, slight(2), low('TOP_CENTER', 5))] },
   { voices: 7, forms: [form(90, slightApostrophe(2), low('TOP_CENTER', 5))] },
   { voices: 8, forms: [form(90, ...lowPair())] },

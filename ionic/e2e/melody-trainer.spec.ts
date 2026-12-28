@@ -474,6 +474,9 @@ test('«Σωστός φθόγγος» hears the voice through the microphone and
   await page.getByTestId('trainer-add-PA').click();
   const status = page.getByTestId('trainer-practice-status-voice');
   await expect(status).toHaveText(/Μόνο φθόγγος/);
+  // Both cards that judge the voice say what they leave out (1amndjnwycf).
+  await expect(page.getByTestId('trainer-attractions')).toHaveText(/^Οι έλξεις δεν υπολογίζονται/);
+  await expect(page.getByTestId('trainer-wait-attractions')).toHaveText(/^Οι έλξεις δεν υπολογίζονται/);
 
   await page.getByTestId('trainer-practice-switch-voice').click();
   await expect(page.getByTestId('trainer-practice-switch-voice')).toHaveAttribute('aria-checked', 'true');

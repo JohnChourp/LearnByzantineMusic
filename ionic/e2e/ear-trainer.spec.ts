@@ -31,6 +31,8 @@ test('opens from its tile; the phrase is heard before an answer, which is counte
   await page.getByTestId('home-tile-ear_trainer').click();
   await expect(page.getByTestId('lesson-title')).toHaveText('Μάντεψε τον ήχο');
   await expect(page.getByTestId('ear-level-kyrioi')).toHaveAttribute('aria-pressed', 'true');
+  // All eight ήχοι are «κύριοι» for the 1881 Committee (§ 40, p. 44; 1amndjnwycf).
+  await expect(page.getByTestId('ear-level-kyrioi')).toHaveText('Οι 4 πρώτοι, με ίσο');
 
   const answers = page.locator('button[data-testid^="ear-answer-"]');
   await expect(answers).toHaveText(['Α’ Ήχος', 'Β’ Ήχος', 'Γ’ Ήχος', 'Δ’ Ήχος']);

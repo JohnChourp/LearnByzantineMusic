@@ -1,10 +1,12 @@
+import { frequencyHz } from '../../audio/tuning';
 import el from '../../i18n/strings/el.json';
 import en from '../../i18n/strings/en.json';
-import { MODES } from '../music/mode';
+import { MODES, modeOf } from '../music/mode';
 
 import { ACCIDENTALS, LASTING_DIESIS, LASTING_YFESIS } from './accidentals';
 import { EIGHT_MODES, MODE_THEORY, eightModeScale } from './eight-modes';
-import { DIATONIC } from './scales';
+import { readLadderPitch, readingInTune, readingLabel } from './ladder-pitch-mirror';
+import { DIATONIC, modeLadder } from './scales';
 import { SYSTEM_SPANS, SYSTEMS_ROWS } from './systems';
 import { findTopicLinks } from './theory-topic-links';
 import { IONIC_ONLY_TOPIC_KEYS, THEORY_TOPICS } from './theory-topics';
@@ -425,6 +427,21 @@ describe('the theory pages (native TheoryTopicCatalogTest)', () => {
       const text = inOrder(body(key), '|\\d+|\\n');
       expect(text.english, key).toEqual(text.greek);
     }
+  });
+});
+
+describe('the listening tools say that they do not count the attractions (ClickUp 1amndjnwycf)', () => {
+  it('for a φθόγγος sung with one does read as off, and as the one beside it', () => {
+    // Α΄, heirmologic, § 59 (p. 50): Γα 4 τμήματα towards Δι, and Ζω 3 τμήματα down, where the melody does not pass it.
+    const ladder = modeLadder(modeOf('first'), 0);
+    const heard = (name: 'GA' | 'ZO', moria: number) => {
+      const step = ladder.steps.find((each) => each.phthong.name === name && each.phthong.octave === 0)!;
+      const reading = readLadderPitch(ladder, frequencyHz(step.moriaFromNi + moria))!;
+      return [readingLabel(reading), Math.round(reading.deviationMoria), readingInTune(reading)];
+    };
+    expect(heard('GA', 2 * 4)).toEqual(['Δι', -4, false]);
+    expect(heard('ZO', -2 * 3)).toEqual(['Κε', 4, false]);
+    expect(greek['attractions_not_counted']).toContain('μπορεί να φανεί έξω, ή σαν τον διπλανό του');
   });
 });
 

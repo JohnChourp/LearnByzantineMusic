@@ -234,6 +234,10 @@ test('the ison, «Ίσον σε…», «Πού είμαι» and the απήχημ
   await expect(modes.getByTestId('modes-mirror-message')).toHaveText(
     'Άνοιξε το μικρόφωνο και ψάλε: σου λέει σε ποιον φθόγγο είσαι και πόσα μόρια μακριά.',
   );
+  // It judges on the scale alone, and says so (1amndjnwycf).
+  await expect(modes.getByTestId('modes-mirror-attractions')).toHaveText(
+    'Οι έλξεις δεν υπολογίζονται: ένας φθόγγος με έλξη μπορεί να φανεί έξω, ή σαν τον διπλανό του.',
+  );
 
   // «Άκου το απήχημα» lights its syllables in turn, and the same button stops it.
   const play = modes.getByTestId('modes-apichima-play');

@@ -1,6 +1,9 @@
 @let s = state();
 <h2 class="lbm-title-medium lesson-card__title">{{ 'melody_trainer_wait_title' | transloco }}</h2>
 <p class="lbm-body-small secondary">{{ 'melody_trainer_wait_hint' | transloco }}</p>
+<p class="lbm-body-small secondary" data-testid="trainer-wait-attractions">
+  {{ 'attractions_not_counted' | transloco }}
+</p>
 <div class="buttons">
   <button
     type="button"

@@ -142,6 +142,11 @@ export const QUALITY_SIGNS: readonly QualitySign[] = [
     highlight: new Set<Neume>(['OMALON']),
     definitions: ['all_right_definition'],
     examples: [
+      // The one the 1881 Committee gives: three isons, the ομαλόν under the second (§ 31, p. 42; ClickUp 1amndjnwyc4).
+      example(
+        [isonF(), f(50, ison(60, 18, 'TOP_CENTER', 0, 9), gorgo(), under('OMALON')), isonF()],
+        'q_read_omalon_book',
+      ),
       example([f(50, oligon(64, 'TOP_CENTER'), ison(34, 18, 'TOP_END', 0, 2), under('OMALON'))], 'q_read_omalon_1', {
         parts: [oligonF(), embPresentedGorgoF(), apostropheF()],
       }),
@@ -186,13 +191,18 @@ export const QUALITY_SIGNS: readonly QualitySign[] = [
     definitions: ['link_definition', 'link_pronounced'],
     examples: [
       example(
-        [f(44, ison(38, 18, 'TOP_CENTER', -16), ison(38, 18, 'TOP_CENTER', 16), under('SYNDESMOS', 58))],
+        [f(50, oligon(40, 'TOP_CENTER', -16), apostrophe('TOP_CENTER', 22, 2), under('SYNDESMOS', 64))],
         'q_read_link_1',
         { tone: 'DO' },
       ),
       example(
         [f(50, oligon(40, 'TOP_CENTER', -14), ison(36, 18, 'TOP_CENTER', 18), under('SYNDESMOS', 60))],
         'q_read_link_3',
+      ),
+      // Under a note with many dots it holds their χρόνοι together (§ 33, p. 42; ClickUp 1amndjnwyc4).
+      example(
+        [f(56, oligon(64, 'TOP_CENTER'), glyph('TRIPLI', 34, 9, 'TOP_CENTER', 0, 22), under('SYNDESMOS', 60))],
+        'q_read_link_dots',
       ),
     ],
   },

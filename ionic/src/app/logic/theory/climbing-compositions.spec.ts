@@ -50,6 +50,18 @@ describe('the climbing compositions', () => {
     ]);
   });
 
+  it('say that the ολίγον does not count exactly where it carries an ίσον or an απόστροφος (§ 19, p. 38)', () => {
+    const silent = SIMPLE_COMPOSITIONS.filter((c) => {
+      const [written, read] = [c.combined, c.parts].map((forms) => forms.flatMap((f) => f.glyphs.map((g) => g.neume)));
+      return written.includes('OLIGON') && !read.includes('OLIGON');
+    });
+    expect(silent.map((c) => c.reading)).toEqual(['climbing_reading_simple_3', 'climbing_reading_simple_4']);
+    for (const c of SIMPLE_COMPOSITIONS) {
+      expect(String(el[c.reading as keyof typeof el]).includes('δεν μετρά'), c.reading).toBe(silent.includes(c));
+      expect(String(en[c.reading as keyof typeof en]).includes('does not count'), c.reading).toBe(silent.includes(c));
+    }
+  });
+
   it('give each a written character, parts with glyphs and sizes, and a reading of its own', () => {
     for (const c of ALL_COMPOSITIONS) {
       expect(c.combined.length).toBeGreaterThan(0);
