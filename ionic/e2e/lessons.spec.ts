@@ -121,7 +121,7 @@ test('«Μαρτυρίες»: the fifteen signs in three rows; each row opens an
     'Ζω΄',
   ]);
   await expect(genera.locator('img')).toHaveCount(2);
-  await expect(genera.getByRole('img', { name: 'Μαρτυρία του φθόγγου Ζω΄. Εναρμόνιο.' })).toHaveCount(1);
+  await expect(genera.getByRole('img', { name: 'Μαρτυρία του φθόγγου Ζω, στη θέση Νήτη. Εναρμόνιο.' })).toHaveCount(1);
   const uncut = await genera.locator('.signs__tile').evaluateAll((tiles) =>
     tiles.map((tile) => {
       const [around, sign] = [tile, tile.querySelector('svg, img')!].map((element) => element.getBoundingClientRect());
