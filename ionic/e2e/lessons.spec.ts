@@ -443,7 +443,7 @@ function wordsPastTheirCard(): string[] {
   return past;
 }
 
-// The five places that passed it: the «Άκου» of «Χαρακτήρες Χρόνου», by 49 px, the card of a testimony, by 59 in English,
+// The four places that passed it: the «Άκου» of «Χαρακτήρες Χρόνου», by 49 px, the card of a testimony, by 59 in English,
 // «Τετράσημος», and «Composition» on the quality page (ClickUp 1amndjnwyc3).
 for (const language of ['el', 'en']) {
   test(`on the narrowest phone with the largest letters every word stays in its card (${language})`, async ({
