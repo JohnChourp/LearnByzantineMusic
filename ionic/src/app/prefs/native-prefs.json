@@ -205,6 +205,13 @@
       "export": "NO"
     },
     {
+      "id": "EightModesPhthora",
+      "name": "eight_modes_phthora_<modeKey>",
+      "store": "EIGHT_MODES",
+      "type": "STRING",
+      "export": "NO"
+    },
+    {
       "id": "EightModesSecondScale",
       "name": "eight_modes_second_scale_<modeKey>",
       "store": "EIGHT_MODES",

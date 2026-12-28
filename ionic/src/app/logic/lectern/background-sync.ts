@@ -1,8 +1,9 @@
 import { type IsonRequest, isonBase } from '../modes/ison-drone';
+import { samePhthora } from '../modes/phthorai';
 
 import type { PageAssignment } from './page-assignments';
 
-/** The same ison: the same ήχος, scale, shift, χρόα and φθόγγος, the base named or not. Null is silence. */
+/** The same ison: the same ήχος, scale, shift, χρόα, φθορά and φθόγγος, the base named or not. Null is silence. */
 export function sameIson(a: IsonRequest | null, b: IsonRequest | null): boolean {
   if (a === null || b === null) return a === b;
   return (
@@ -10,6 +11,7 @@ export function sameIson(a: IsonRequest | null, b: IsonRequest | null): boolean 
     (a.second ?? false) === (b.second ?? false) &&
     a.baseShiftMoria === b.baseShiftMoria &&
     (a.chroa ?? null) === (b.chroa ?? null) &&
+    samePhthora(a.phthora, b.phthora) &&
     (a.choice ?? isonBase(a.mode, a.second)).equals(b.choice ?? isonBase(b.mode, b.second))
   );
 }

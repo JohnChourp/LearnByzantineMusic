@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 
 import type { ToneTimbreName } from '../audio/tone-voice';
 import { type ChroaName, chroaByName } from '../logic/modes/chroai';
+import { type PhthoraPlacement, decodePhthora, encodePhthora } from '../logic/modes/phthorai';
 import { BASE_SHIFT_DEFAULT_MORIA, clampBaseShift } from '../logic/music/base-shift';
 import { AppPrefStores } from '../prefs/pref-stores';
 import type { KeyValueStore } from '../settings/app-language';
@@ -24,6 +25,11 @@ export function chroaKey(modeKey: string): string {
   return `eight_modes_chroa_${modeKey}`;
 }
 
+/** `eight_modes_phthora_<modeKey>`: the φθορά each mode shows, and where (ClickUp 1amndjnwyan). */
+export function phthoraKey(modeKey: string): string {
+  return `eight_modes_phthora_${modeKey}`;
+}
+
 /** `eight_modes_second_scale_<modeKey>`: the page shows the mode on its second scale (ClickUp 1amndjnwyb3, 8, 55, 56). */
 export function secondScaleKey(modeKey: string): string {
   return `eight_modes_second_scale_${modeKey}`;
@@ -33,8 +39,8 @@ const TIMBRES: readonly ToneTimbreName[] = ['CLEAN', 'SOFT', 'CRYSTAL'];
 
 /**
  * What the «8 Ήχοι» page keeps, ported from the native `EightModesActivity` (ClickUp 1amndjntq9b): the mode last
- * picked here, the timbre, each mode's own «Μεταφορά βάσης», χρόα and scale, and the voice's global shift it adds to them
- * all. Shifts are clamped on read as well as on write, so a value an older build stored cannot push the slider out of range.
+ * picked here, the timbre, each mode's own «Μεταφορά βάσης», χρόα or φθορά, and scale, and the voice's global shift it adds
+ * to them all. Shifts are clamped on read as well as on write, so a value an older build stored cannot push the slider out of range.
  */
 @Injectable({ providedIn: 'root' })
 export class EightModesPrefs {
@@ -87,6 +93,15 @@ export class EightModesPrefs {
   /** None is stored as an empty value, which reads as none. */
   async saveChroa(modeKey: string, chroa: ChroaName | null): Promise<void> {
     await this.store.set({ key: chroaKey(modeKey), value: chroa ?? '' });
+  }
+
+  /** The mode's φθορά, or null for none; a value no φθορά has reads as none. */
+  async savedPhthora(modeKey: string): Promise<PhthoraPlacement | null> {
+    return decodePhthora((await this.store.get({ key: phthoraKey(modeKey) })).value);
+  }
+
+  async savePhthora(modeKey: string, phthora: PhthoraPlacement | null): Promise<void> {
+    await this.store.set({ key: phthoraKey(modeKey), value: encodePhthora(phthora) });
   }
 
   /** The mode is shown on its second scale; its own until that is chosen. */

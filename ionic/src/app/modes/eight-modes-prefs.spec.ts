@@ -13,6 +13,7 @@ import {
   VOICE_RANGE_OFFERED_KEY,
   baseShiftKey,
   chroaKey,
+  phthoraKey,
   secondScaleKey,
 } from './eight-modes-prefs';
 
@@ -46,6 +47,19 @@ describe('EightModesPrefs (native EightModesActivity)', () => {
     expect(names).toContain(ISON_IN_BACKGROUND_KEY);
     expect(names).toContain('mode_base_shift_moria_<modeKey>');
     expect(baseShiftKey('plagal_second')).toBe('mode_base_shift_moria_plagal_second');
+  });
+
+  it('keeps a φθορά with its φθόγγος per mode, and reads an empty or broken one as none (1amndjnwyan, 04.5)', async () => {
+    expect(NATIVE_PREF_KEYS.map((key) => key.name)).toContain('eight_modes_phthora_<modeKey>');
+    const { prefs: p, data } = prefs({ [phthoraKey('third')]: 'THIRD:GA' });
+    expect(await p.savedPhthora('first')).toBeNull();
+    expect(await p.savedPhthora('third')).toBeNull();
+    await p.savePhthora('first', { phthora: 'DIATONIC_NI', on: 'GA' });
+    expect(data['eight_modes_phthora_first']).toBe('DIATONIC_NI:GA');
+    expect(await p.savedPhthora('first')).toEqual({ phthora: 'DIATONIC_NI', on: 'GA' });
+    expect(await p.savedPhthora('fourth')).toBeNull();
+    await p.savePhthora('first', null);
+    expect(await p.savedPhthora('first')).toBeNull();
   });
 
   it('keeps a χρόα per mode, and reads an empty or unknown one as none (1amndjnu38p, 02.4)', async () => {
