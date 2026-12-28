@@ -8,7 +8,8 @@ import { type NeumeAlign, type NeumeForm, type NeumeGlyph, form, glyph } from '.
  * «Συνθέσεις ανάβασης», ported from the native `ClimbingCompositions` (`lessons/ui/ClimbingComposition.kt`, ClickUp
  * 1amndjntq9b): how one written character is read as simpler neumes, and how the γοργόν and δίγοργον change its speed.
  * As in the leaps, where a glyph sits is part of what it means (κεντήματα above or below the Ολίγον are two
- * characters), so sizes, anchors and offsets are kept exactly as `climbing_compositions.xml`.
+ * characters), so sizes, anchors and offsets are kept exactly as `climbing_compositions.xml`. Only the δίγοργον has its
+ * own: its picture is taller here, with the 3 of the 1881 Committee under the sign (§ 23, p. 39; ClickUp 1amndjnwyca).
  */
 export type Emphasis = 'NONE' | 'GORGON' | 'DIGORGON';
 
@@ -36,7 +37,7 @@ const apostrophe = (o: At = {}): NeumeGlyph => at('APOSTROPHOS', 30, 18, 'CENTER
 const embroideries = (o: At & { w?: number } = {}): NeumeGlyph => at('KENTIMATA', o.w ?? 30, 18, 'CENTER', o);
 const underflow = (o: At = {}): NeumeGlyph => at('YPORROI', 19, 18, 'CENTER', o);
 const gorgo = (o: At = {}): NeumeGlyph => at('GORGON', 18, 9, 'TOP_CENTER', o);
-const digorgo = (o: At = {}): NeumeGlyph => at('DIGORGON', 22, 15, 'TOP_CENTER', o);
+const digorgo = (o: At = {}): NeumeGlyph => at('DIGORGON', 19, 22, 'TOP_CENTER', o);
 const dot = (o: At = {}): NeumeGlyph => at('APLI', 9, 6, 'BOTTOM_CENTER', o);
 const fraction = (o: At = {}): NeumeGlyph => at('KLASMA', 23, 18, 'TOP_CENTER', o);
 
@@ -165,9 +166,9 @@ export const DIGORGO_COMPOSITIONS: readonly Composition[] = [
   composition(
     [
       form(18, ison({ dy: -4 })),
-      form(54, oligon(), embroideries({ w: 25, align: 'TOP_END', dx: -4, dy: 28 }), digorgo({ dx: 12, dy: 4 })),
+      form(54, oligon(), embroideries({ w: 25, align: 'TOP_END', dx: -4, dy: 28 }), digorgo({ dx: 12, dy: -3 })),
     ],
-    [form(18, ison({ dy: -4 })), form(54, embroideries(), digorgo({ dx: 2, dy: 4 })), form(18, oligon())],
+    [form(18, ison({ dy: -4 })), form(54, embroideries(), digorgo({ dx: 2, dy: -6 })), form(18, oligon())],
     'climbing_reading_digorgo_1',
     'DIGORGON',
   ),
