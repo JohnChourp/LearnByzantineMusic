@@ -104,8 +104,10 @@ test('«8 Ήχοι» opens from its tile; the legend, the picker, the ladder to 
   await expect(modes.locator('.genus-chip--current')).toHaveText('Μαλακό χρωματικό');
   await expect(modes.getByTestId('modes-details-name')).toHaveText('Β’ Ήχος');
   await expect(modes.getByTestId('modes-details-section')).toHaveCount(8);
-  // The στιχηραρικά: the system, then the dominants, the range, the cadences and the final cadences, each with its own text.
+  // The στιχηραρικά: the base and the system, then the dominants, the range, the cadences and the final cadences, each with
+  // its own text.
   await expect(modes.getByTestId('modes-details-section').nth(3).locator('.field__value')).toHaveText([
+    'Δι· μερικές φορές ο Βου και πολύ σπάνια ο Νη',
     'Διαπασών',
     'Βου, Δι· σπανίως: κάτω Νη, υψηλός Ζω',
     'Από τον Νη ως τον Νη΄· μερικές φορές ως τον Βου΄',

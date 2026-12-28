@@ -100,6 +100,7 @@ export class ModeScaleDefinition {
   }
 }
 
+/** Α΄: Πα–Βου 5, Βου–Γα 4, Γα–Δι 6, Δι–Κε 6, … τμήματα of the 1881 Committee (§ 56, pp. 49–50; diagram, p. 33), doubled. */
 export const DIATONIC = new ModeScaleDefinition('DIATONIC', 'PA', [10, 8, 12, 12, 10, 8, 12]);
 /** Β΄: Νη–Πα 4, Πα–Βου 7, Βου–Γα 4, Γα–Δι 6, … τμήματα of the 1881 Committee (§ 65, p. 52), doubled. */
 export const SOFT_CHROMATIC = new ModeScaleDefinition('SOFT_CHROMATIC', 'NI', [8, 14, 8, 12, 8, 14, 8]);
