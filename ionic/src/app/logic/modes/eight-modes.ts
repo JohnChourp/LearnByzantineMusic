@@ -337,7 +337,8 @@ export const MODE_THEORY: Readonly<Record<string, ModeTheory>> = {
     'DIATONIC_VOU',
     'DIATONIC_DI',
   ),
-  // § 91, p. 56 (the system: Κε taken as Πα, which § 55 calls τροχός); § 90 and § 92 (the range), p. 56; § 93, pp. 56–57.
+  // § 91–92, p. 56 (the system: from Κε «as from Πα», up to Βου΄ «as Κε» and down to Γα «as Ζω», which the τροχός would
+  // leave Γα; the book does not name it, so § 48–49 do); § 90 and § 92 (the range), p. 56; § 93, pp. 56–57.
   plagal_first: theory(
     'plagal_first',
     rows(

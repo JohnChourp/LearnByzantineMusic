@@ -228,6 +228,71 @@ test('«Υφέσεις και διέσεις» is a page of the menu, with its t
   await expect(shown.locator('app-accidentals svg')).toHaveCount(12);
 });
 
+test('«Πεντάχορδο ή τροχός» draws the two systems side by side and plays each, until the page is left (1amndjnwybb)', async ({
+  page,
+}) => {
+  // What the app tells its tone worklet, in order.
+  await page.addInitScript(() => {
+    const sent: string[] = [];
+    Object.assign(window, { sentTones: sent });
+    const post = MessagePort.prototype.postMessage;
+    MessagePort.prototype.postMessage = function (this: MessagePort, message: { type?: string }, ...rest: unknown[]) {
+      if (message?.type === 'start' || message?.type === 'stop') sent.push(message.type);
+      return post.call(this, message, ...(rest as []));
+    };
+  });
+  const tones = () => page.evaluate(() => [...(window as unknown as { sentTones: string[] }).sentTones]);
+  await page.setViewportSize({ width: 320, height: 700 });
+  await openHome(page, { app_font_step: '100' });
+  await page.goto('/theory/pentachord_trochos');
+  const shown = page.locator('app-theory-topic').first();
+  const card = shown.locator('app-systems');
+  await expect(card.getByTestId('systems-trochos-label')).toHaveCount(13);
+  await page.evaluate(() => document.fonts.ready);
+  // On the narrowest phone with the largest letters: every word inside the drawing, no two on each other, no overflow.
+  const drawing = await card.getByTestId('systems-drawing').evaluate((svg) => {
+    const box = svg.getBoundingClientRect();
+    const words = [...svg.querySelectorAll('text')].map((text) => text.getBoundingClientRect());
+    const inside = (r: DOMRect) =>
+      r.left >= box.left - 1 && r.right <= box.right + 1 && r.top >= box.top - 1 && r.bottom <= box.bottom + 1;
+    const meet = (a: DOMRect, b: DOMRect) =>
+      Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
+      Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+    return {
+      outside: words.filter((r) => !inside(r)).length,
+      meeting: words.flatMap((a, i) => words.slice(i + 1).filter((b) => meet(a, b))).length,
+    };
+  });
+  expect(drawing).toEqual({ outside: 0, meeting: 0 });
+  expect(await card.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+
+  const trochos = card.getByTestId('systems-listen-trochos');
+  const diapason = card.getByTestId('systems-listen-diapason');
+  const place = await trochos.boundingBox();
+  await trochos.click();
+  await expect(trochos).toHaveText('Σταμάτα');
+  // The button stays under the finger, so a second tap stops what the first began.
+  expect((await trochos.boundingBox())!.width).toBeCloseTo(place!.width, 0);
+  await expect(card.getByTestId('systems-sounding')).toHaveCount(1);
+  await diapason.click();
+  await expect(trochos).toHaveText('Άκου τον τροχό');
+  await expect(diapason).toHaveText('Σταμάτα');
+  await expect(card.getByTestId('systems-sounding')).toHaveCount(1);
+
+  // A link opens the next page over this one, which stays alive under it: nothing more sounds, and it is at rest on return.
+  await shown.getByTestId('theory-topic-body').locator('[data-topic=octave_diapason]').first().click();
+  const next = page.locator('app-theory-topic').last();
+  await expect(next.getByTestId('theory-topic-title')).toHaveText('Σύστημα διαπασών');
+  await expect(shown).toHaveClass(/ion-page-hidden/);
+  const heard = await tones();
+  expect(heard).toContain('start');
+  await page.waitForTimeout(1000);
+  expect(await tones()).toEqual(heard);
+  await next.getByTestId('theory-topic-back').click();
+  await expect(diapason).toHaveText('Άκου τη διαπασών');
+  await expect(card.getByTestId('systems-sounding')).toHaveCount(0);
+});
+
 test('a double tap on the search opens one menu', async ({ page }) => {
   await openHome(page);
   await page.getByTestId('home-search').dblclick();

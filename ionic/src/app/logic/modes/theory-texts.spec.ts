@@ -5,6 +5,7 @@ import { MODES } from '../music/mode';
 import { ACCIDENTALS, LASTING_DIESIS, LASTING_YFESIS } from './accidentals';
 import { EIGHT_MODES, MODE_THEORY, eightModeScale } from './eight-modes';
 import { DIATONIC } from './scales';
+import { SYSTEM_SPANS, SYSTEMS_ROWS } from './systems';
 import { findTopicLinks } from './theory-topic-links';
 import { IONIC_ONLY_TOPIC_KEYS, THEORY_TOPICS } from './theory-topics';
 
@@ -180,8 +181,8 @@ describe('the theory of each ήχος is what the 1881 Committee writes (native 
       fourth: Array(3).fill(
         'Διαπασών· σε μερικά μέλη, κυρίως στιχηραρικά και παπαδικά, πεντάχορδο ή τροχός, με τον υψηλό Πα ως Δι',
       ),
-      // § 91, p. 56, with § 55.
-      plagal_first: ['Πεντάχορδο ή τροχός, με τον Κε ως Πα', 'Διαπασών', 'Διαπασών'],
+      // § 91–92, p. 56, name none; from Κε it goes as from Πα, down to Γα «as Ζω» (`systems.spec.ts`), so § 48–49 hold.
+      plagal_first: ['Διαπασών, με τον Κε ως Πα', 'Διαπασών', 'Διαπασών'],
     };
     for (const mode of modeKeys) {
       // § 48–49, pp. 47–48, for the ήχοι that the book gives no other system.
@@ -398,6 +399,23 @@ describe('the theory pages (native TheoryTopicCatalogTest)', () => {
     expect(greek[body('pentachord_trochos')]).toContain(
       `${pentachord.slice(0, 3).join(', ')} και ${pentachord[3]} μόρια`,
     );
+  });
+
+  it('the text beside the two systems says which φθόγγοι move, and by how much', () => {
+    const moved = SYSTEMS_ROWS.filter((row) => row.trochos !== row.diapason).map(({ phthong, trochos, diapason }) => {
+      const name = `ο ${phthong.octave < 0 ? 'χαμηλός ' : ''}${phthong.label.replace(',', '')}`;
+      const moria = `${Math.abs(trochos - diapason)} μόρια`;
+      return [name, moria, trochos > diapason ? 'ψηλότερα' : 'χαμηλότερα'].join(' ');
+    });
+    expect(moved).toHaveLength(3);
+    const said = greek['systems_moved'].replace(' είναι ', ' ');
+    for (const each of moved) expect(said).toContain(each);
+    const spans = Object.values(SYSTEM_SPANS).map((ends) => ends.map((row) => SYSTEMS_ROWS[row].phthong.label));
+    for (const [from, to] of spans) expect(greek['systems_repeated']).toContain(`από τον ${from} ως τον ${to}`);
+    for (const key of ['systems_moved', 'systems_repeated']) {
+      const text = inOrder(key, '|\\d+');
+      expect(text.english, key).toEqual(text.greek);
+    }
   });
 
   it('the English pages have the Greek φθόγγοι and numbers in the same order', () => {

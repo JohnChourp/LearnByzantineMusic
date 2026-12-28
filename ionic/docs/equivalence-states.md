@@ -116,11 +116,11 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/modes/Theo
 | ID | State | How to reach it | Native evidence | Ionic | Device |
 |---|---|---|---|---|---|
 | A-TOPIC-01 | Page with body card (cross-links shown) | Menu → "Octave/diapason" | `modes/TheoryTopicActivity.kt:130` | yes `theory-topic.page.html:38` | any |
-| A-TOPIC-03 | Search term highlighted in title and body | Search "τροχ" → "Pentachord or trochos" | `modes/TheoryTopicActivity.kt:90` | yes `theory-topic.page.html:58` | any |
+| A-TOPIC-03 | Search term highlighted in title and body | Search "τροχ" → "Pentachord or trochos" | `modes/TheoryTopicActivity.kt:90` | yes `theory-topic.page.html:63` | any |
 | A-TOPIC-04 | Breadcrumb grows when following a cross-link | Octave page → tap a linked term | `modes/TheoryTopicActivity.kt:123`, `modes/TheoryTopicLinks.kt:141` | yes `theory-topic.page.html:42` | any |
 | A-TOPIC-05 | Star off (☆) | Open an unstarred page | `modes/TheoryTopicActivity.kt:112` | yes `theory-topic.page.html:25` | any |
 | A-TOPIC-06 | Star on (★) after tap | Tap the star | `modes/TheoryTopicActivity.kt:71` | yes `theory-topic.page.html:23` | any |
-| A-TOPIC-07 | Unknown key falls back to first topic | Ionic: `/theory/xyz`; native: intent with bad key | `modes/TheoryTopicCatalog.kt:58` | yes `theory-topic.page.ts:45` | any |
+| A-TOPIC-07 | Unknown key falls back to first topic | Ionic: `/theory/xyz`; native: intent with bad key | `modes/TheoryTopicCatalog.kt:58` | yes `theory-topic.page.ts:56` | any |
 | A-TOPIC-08 | Pages menu opened on this page | Tap menu button | `modes/TheoryTopicActivity.kt:73` | yes `theory-topic.page.html:9` | any |
 | A-TOPIC-09 | Each topic opens (5 topics) | Menu → each row | `modes/TheoryTopicCatalog.kt:23` | yes `app.routes.ts:12` | any |
 
@@ -293,6 +293,8 @@ A-SET-16..23 are not used: the voice range dialog that Settings opens is listed 
 - Ionic-only: the theory page «Υφέσεις και διέσεις» (`yfeseis_dieseis`, ClickUp 1amndjnwyba), last in the pages menu, so the
   menu has 8 rows and A-TOPIC-09 has 7 topics in Ionic. Under its text, a card with the signs (`logic/modes/accidentals.ts`).
   The last line of the «Έλξεις» of every ήχος opens it, by its title in quotes.
+- Ionic-only: under the text of «Πεντάχορδο ή τροχός» (ClickUp 1amndjnwybb), a card with the διαπασών and the τροχός side by
+  side (`logic/modes/systems.ts`) and an «Άκου» for each. Only this page draws or plays the τροχός.
 
 ## Melody Trainer → `/melody-trainer`
 Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/trainer/MelodyTrainerActivity.kt`, `trainer/ui/MelodyTrainerScreen.kt`, `trainer/ui/MelodyTrainerUiState.kt`, `trainer/ui/SingAlongCard.kt`, `trainer/ui/WaitModeCard.kt`, `trainer/ui/TrainerExercisesCard.kt`, `trainer/ui/TrainerScaleCard.kt` · Ionic sources: `ionic/src/app/pages/melody-trainer/melody-trainer.page.html`, `melody-trainer.page.ts`, `trainer-*.component.html`, `ionic/src/app/trainer/trainer-mic.ts`

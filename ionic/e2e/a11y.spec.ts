@@ -159,7 +159,7 @@ test('every control is at least 48 × 48 px to touch, at the smallest letters to
 
   await page.goto('/theory/pentachord_trochos');
   await expect(page.getByTestId('theory-topic-title')).toBeVisible();
-  await expectTouchTargets(page.locator('.theory-topic__actions button'));
+  await expectTouchTargets(page.locator('.theory-topic__actions button, app-systems button'));
 
   // The Melody Trainer's icon buttons are drawn at 40 and 44 px. Only a control that is on takes a press
   // (`controls.scss`): with an exercise kept and its melody on a ήχος whose base is moved, all of them are.
