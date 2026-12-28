@@ -15,6 +15,11 @@
         <ng-container *ngTemplateOutlet="symbolRow; context: { $implicit: row }" />
         }
       </div>
+      <div class="placement" data-testid="time-placement">
+        <h2 class="lbm-title-small placement__title">{{ 'time_placement_title' | transloco }}</h2>
+        <p class="lbm-body-medium lesson-text">{{ 'time_placement_apli' | transloco }}</p>
+        <p class="lbm-body-medium lesson-text placement__next">{{ 'time_placement_klasma' | transloco }}</p>
+      </div>
     </section>
 
     <section class="lesson-card lesson-appear" style="--appear-delay: 120ms" data-testid="time-pauses">

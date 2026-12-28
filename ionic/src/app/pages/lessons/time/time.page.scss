@@ -47,6 +47,21 @@
   margin-top: 14px;
 }
 
+// Where the κλάσμα and the απλή go, under the table of what they add.
+.placement {
+  margin-top: 18px;
+}
+
+.placement__title {
+  margin: 0 0 6px;
+  color: var(--lbm-text-primary);
+  font-weight: 700;
+}
+
+.placement__next {
+  margin-top: 6px;
+}
+
 .symbol {
   display: flex;
   align-items: center;
