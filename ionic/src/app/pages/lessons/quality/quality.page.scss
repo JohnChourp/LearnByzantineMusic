@@ -34,7 +34,8 @@
 }
 
 .taxonomy__name {
-  flex: none;
+  // A long name breaks in two where its tag needs the room.
+  flex: 0 1 auto;
   min-width: 116px;
   // Keeps the longest name off its tag.
   padding-inline-end: 8px;

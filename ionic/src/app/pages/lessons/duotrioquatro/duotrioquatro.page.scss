@@ -14,6 +14,7 @@
 
 .legend {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   margin-top: 16px;
 }
@@ -23,7 +24,8 @@
   flex: 1;
   flex-direction: column;
   align-items: center;
-  min-width: 0;
+  // Never narrower than its own name: the last one goes under the others instead.
+  min-width: min-content;
   padding: 14px 6px;
   border-radius: 14px;
   background: var(--lbm-primary-container);

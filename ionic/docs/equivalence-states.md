@@ -301,6 +301,9 @@ A-SET-16..23 are not used: the voice range dialog that Settings opens is listed 
 - Ionic-only: the rest of the table of § 19 of the 1881 Committee (ClickUp 1amndjnwyc2, 2026-12-28). +15 in «Ανιόντες», −13 to
   −15 and the card «Συνεχείς καταβάσεις» in «Κατιόντες», and two cards in «Συνθέσεις ανάβασης»: a leap and then κεντήματα, and
   an ίσον or a fall over the ολίγον or the πεταστή (`LEAP_COMPOSITIONS`, `CARRIED_COMPOSITIONS`, `STEPWISE_DESCENTS`).
+- Ionic-only: the picked testimony keeps the light theme's container under it in every theme, where the native page takes the
+  theme's own and the red ink is lost on the dark ones. And where large letters leave a row of the lessons no room, it goes on
+  under itself: the «Άκου» of «Χαρακτήρες Χρόνου», the card of a testimony, «Τετράσημος» (ClickUp 1amndjnwyc3, 2026-12-28).
 
 ## Melody Trainer → `/melody-trainer`
 Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/trainer/MelodyTrainerActivity.kt`, `trainer/ui/MelodyTrainerScreen.kt`, `trainer/ui/MelodyTrainerUiState.kt`, `trainer/ui/SingAlongCard.kt`, `trainer/ui/WaitModeCard.kt`, `trainer/ui/TrainerExercisesCard.kt`, `trainer/ui/TrainerScaleCard.kt` · Ionic sources: `ionic/src/app/pages/melody-trainer/melody-trainer.page.html`, `melody-trainer.page.ts`, `trainer-*.component.html`, `ionic/src/app/trainer/trainer-mic.ts`

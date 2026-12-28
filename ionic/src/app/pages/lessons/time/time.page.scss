@@ -64,7 +64,16 @@
 
 .symbol {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+}
+
+// What the sign means and its «Άκου», which go under it together where the letters leave them no room.
+.symbol__rest {
+  display: flex;
+  flex: 1 1 6.5rem;
+  align-items: center;
+  min-width: 0;
 }
 
 .symbol__name {
@@ -90,6 +99,7 @@
 
 .tile--symbol {
   width: 92px;
+  margin-inline-end: 12px;
 }
 
 .tile--lit {
@@ -101,7 +111,7 @@
   flex: 1;
   flex-direction: column;
   gap: 6px;
-  margin-left: 12px;
+  min-width: 0;
 }
 
 .icon-button {

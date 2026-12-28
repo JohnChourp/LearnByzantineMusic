@@ -145,22 +145,24 @@
         [label]="row.names ? ('cd_neume' | transloco: { args: [name(row) | transloco] }) : meaning"
       />
     </span>
-    <span class="symbol__text">
-      <span class="lbm-body-medium lesson-text">{{ meaning }}</span>
-      @if (now) {
-      <ng-container *ngTemplateOutlet="beatDots; context: { $implicit: row, active: now.beat }" />
-      }
+    <span class="symbol__rest">
+      <span class="symbol__text">
+        <span class="lbm-body-medium lesson-text">{{ meaning }}</span>
+        @if (now) {
+        <ng-container *ngTemplateOutlet="beatDots; context: { $implicit: row, active: now.beat }" />
+        }
+      </span>
+      <button
+        type="button"
+        class="icon-button ion-activatable"
+        data-testid="time-row-listen"
+        [attr.aria-label]="now ? ('time_listen_stop' | transloco) : ('time_listen_cd' | transloco: { args: [meaning] })"
+        (click)="toggleRow(row)"
+      >
+        <ion-ripple-effect></ion-ripple-effect>
+        <ion-icon [name]="now ? 'stop' : 'play'" aria-hidden="true"></ion-icon>
+      </button>
     </span>
-    <button
-      type="button"
-      class="icon-button ion-activatable"
-      data-testid="time-row-listen"
-      [attr.aria-label]="now ? ('time_listen_stop' | transloco) : ('time_listen_cd' | transloco: { args: [meaning] })"
-      (click)="toggleRow(row)"
-    >
-      <ion-ripple-effect></ion-ripple-effect>
-      <ion-icon [name]="now ? 'stop' : 'play'" aria-hidden="true"></ion-icon>
-    </button>
   </div>
 </ng-template>
 
