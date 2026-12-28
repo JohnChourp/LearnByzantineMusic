@@ -23,11 +23,35 @@
     "width": 37,
     "height": 41
   },
+  "diatonic_filamentous_testimonial_bou": {
+    "file": "assets/drawables/diatonic_filamentous_testimonial_bou.png",
+    "density": "mdpi",
+    "width": 53,
+    "height": 111
+  },
+  "diatonic_filamentous_testimonial_di": {
+    "file": "assets/drawables/diatonic_filamentous_testimonial_di.png",
+    "density": "mdpi",
+    "width": 56,
+    "height": 118
+  },
+  "diatonic_filamentous_testimonial_ga": {
+    "file": "assets/drawables/diatonic_filamentous_testimonial_ga.png",
+    "density": "mdpi",
+    "width": 64,
+    "height": 109
+  },
   "diatonic_filamentous_testimonial_ni": {
     "file": "assets/drawables/diatonic_filamentous_testimonial_ni.png",
     "density": "mdpi",
     "width": 61,
     "height": 107
+  },
+  "diatonic_filamentous_testimonial_pa": {
+    "file": "assets/drawables/diatonic_filamentous_testimonial_pa.png",
+    "density": "mdpi",
+    "width": 50,
+    "height": 109
   },
   "diatonic_filamentous_testimonial_zo": {
     "file": "assets/drawables/diatonic_filamentous_testimonial_zo.png",
@@ -70,6 +94,24 @@
     "density": "mdpi",
     "width": 35,
     "height": 95
+  },
+  "diatonic_intermediates_testimonial_zo": {
+    "file": "assets/drawables/diatonic_intermediates_testimonial_zo.png",
+    "density": "mdpi",
+    "width": 72,
+    "height": 74
+  },
+  "diatonic_lowest_testimonial_di": {
+    "file": "assets/drawables/diatonic_lowest_testimonial_di.png",
+    "density": "mdpi",
+    "width": 53,
+    "height": 99
+  },
+  "diatonic_lowest_testimonial_ke": {
+    "file": "assets/drawables/diatonic_lowest_testimonial_ke.png",
+    "density": "mdpi",
+    "width": 35,
+    "height": 92
   },
   "digital": {
     "file": "assets/drawables/digital.png",

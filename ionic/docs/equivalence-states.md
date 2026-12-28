@@ -247,6 +247,9 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/summary_th
 | A-TEST-02 | Column selected → detail card expands with modes | Tap a column | `summary_theory/ui/TestimoniesScreen.kt:208` | yes `testimonies.page.html:40` | any |
 | A-TEST-03 | Detail for a martyria with no modes | Tap a column whose modes list is empty | `summary_theory/ui/TestimoniesScreen.kt:319` | yes `testimonies.page.html:45` | any |
 | A-TEST-04 | Same column tapped again → collapses | Tap selected column | `summary_theory/ui/TestimoniesScreen.kt:201` | yes `testimonies.page.html:28` | any |
+- Ionic-only (ClickUp 1amndjnwyc3): the page has the fifteen testimonies of the 1881 Committee in three rows (Υπάτη, Μέση,
+  Νήτη; `logic/theory/testimonies.ts`), where native has one row of eight. The card opens under the row of its testimony,
+  the diatonic Βαρύς stands on the Ζω of the Μέση, and the note at the end says how the three positions differ.
 
 ## Settings (SettingsActivity) → `/settings`
 Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/SettingsActivity.kt`, `settings/ui/SettingsScreen.kt`, `settings/LearningDataFile.kt`, `voice/ui/VoiceRangeDialog.kt` · Ionic sources: `ionic/src/app/pages/settings/settings.page.html`, `settings.page.ts`, `learning-data-card.component.ts`, `ionic/src/app/voice/voice-range-dialog.component.ts`, `ionic/src/app/i18n/language-flow.ts`
