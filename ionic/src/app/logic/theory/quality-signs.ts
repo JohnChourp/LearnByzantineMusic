@@ -135,7 +135,7 @@ export const QUALITY_SIGNS: readonly QualitySign[] = [
     ],
   },
 
-  // 3 — Ομαλόν: a smooth wave of the voice up to the high note.
+  // 3 — Ομαλόν: a smooth wave of the voice that touches very quickly the φθόγγος just above.
   {
     neume: 'OMALON',
     tag: 'q_tag_all_right',
