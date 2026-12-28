@@ -177,8 +177,8 @@ export function moriaFromNearestBaseBelow(
 export interface ModeTheoryStyleRow {
   readonly styleName: string;
   /**
-   * Where the style has its base (βάση). The ison and the ladder have one base for the whole ήχος, while the book gives
-   * some ήχοι another one for each style. Only Ionic has it (ClickUp 1amndjnwybe).
+   * Where the style has its base (βάση). The ison and the ladder have one base for each scale of an ήχος, whatever the
+   * style, while the book gives some ήχοι another one for each style. Only Ionic has it (ClickUp 1amndjnwybe).
    */
   readonly base: string;
   readonly system: string;
