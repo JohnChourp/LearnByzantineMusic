@@ -123,14 +123,15 @@ test('«Μαρτυρίες»: the fifteen signs in three rows; each row opens an
   await expect(openings.locator('.openings__music').first()).toHaveCSS('font-family', /Noto Sans Byzantine Music/);
   // A phone draws the names of the φθόγγοι in its own letters: wider ones are not cut, and stay in their tile.
   await page.evaluate(() => document.documentElement.style.setProperty('--ion-font-family', 'Verdana'));
-  for (const tile of await openings.locator('.openings__tile:has(svg)').all()) {
-    await expect(tile.locator('svg')).toHaveCSS('overflow', 'visible');
-    const { right } = await tile.evaluate((element) => element.getBoundingClientRect());
-    const ends = await tile
-      .locator('text')
-      .evaluateAll((texts) => texts.map((text) => text.getBoundingClientRect().right));
-    expect(Math.max(...ends)).toBeLessThan(right);
-  }
+  const names = openings.locator('.openings__tile text:not(.openings__music)');
+  await expect(names).toHaveText(['Πα', 'Κε', 'Πα', 'Πα', 'Γα', 'Νη']);
+  const room = await names.evaluateAll((texts) =>
+    texts.map((text) => ({
+      drawing: getComputedStyle(text.closest('svg')!).overflow,
+      inside: text.getBoundingClientRect().right < text.closest('.openings__tile')!.getBoundingClientRect().right,
+    })),
+  );
+  expect(room).toEqual(Array(6).fill({ drawing: 'visible', inside: true }));
 
   // Opened first, back goes to the home.
   await lesson.getByTestId('lesson-back').click();
