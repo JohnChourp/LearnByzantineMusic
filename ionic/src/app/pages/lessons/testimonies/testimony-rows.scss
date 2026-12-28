@@ -1,0 +1,45 @@
+// The rows of signs under the fifteen testimonies of the «Μαρτυρίες» page: the other genera and the start of a hymn.
+
+.signs__mode {
+  margin: 16px 0 0;
+  color: var(--lbm-text-primary);
+  font-weight: 700;
+}
+
+.signs__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.signs__item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+}
+
+// As the testimonies above: dark red on white, in every theme.
+.signs__tile {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  align-self: flex-start;
+  min-width: 60px;
+  height: 74px;
+  padding: 8px;
+  border: 1px solid var(--lbm-outline);
+  border-radius: 12px;
+  background: #fff;
+
+  img {
+    display: block;
+    height: 56px;
+  }
+}
+
+.signs__caption {
+  color: var(--lbm-text-secondary);
+}

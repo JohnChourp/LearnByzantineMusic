@@ -44,7 +44,7 @@ describe('the app texts', () => {
   it('has every string and plural in both languages', () => {
     for (const [, strings] of languages) {
       const values = Object.values(strings);
-      expect(values.filter((v) => typeof v === 'string')).toHaveLength(1640);
+      expect(values.filter((v) => typeof v === 'string')).toHaveLength(1646);
       const plurals = values.filter((v) => typeof v !== 'string');
       expect(plurals.map((plural) => Object.keys(plural))).toEqual(Array(2).fill(['one', 'other']));
     }

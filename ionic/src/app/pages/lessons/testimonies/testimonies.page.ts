@@ -8,6 +8,7 @@ import { type Martyria, type MartyriaGroup, TESTIMONY_GROUPS } from '../../../lo
 import drawables from '../../../theme/drawables.json';
 import { registerMaterialIcons } from '../../../theme/material-icons';
 
+import { GenusTestimoniesComponent } from './genus-testimonies.component';
 import { OpeningTestimoniesComponent } from './opening-testimonies.component';
 
 /**
@@ -15,7 +16,7 @@ import { OpeningTestimoniesComponent } from './opening-testimonies.component';
  * are not sung, and all fifteen of the 1881 Committee in their three positions (1amndjnwyc3; the native page has eight).
  * A testimony opens a card under its own row, with the sign and the modes that start there. Each row keeps its own card,
  * so that the page does not move under the finger and the same φθόγγος can be compared in two positions. Under them are
- * the signs at the start of a hymn, one ήχος after the other. Nothing on the page makes a sound, as «οι μαρτυρίες δεν
+ * the ones of the chromatic and the enharmonic genus, and then the signs at the start of a hymn, one ήχος after the other. Nothing on the page makes a sound, as «οι μαρτυρίες δεν
  * ψέλνονται».
  */
 @Component({
@@ -26,6 +27,7 @@ import { OpeningTestimoniesComponent } from './opening-testimonies.component';
     IonIcon,
     IonRippleEffect,
     TranslocoPipe,
+    GenusTestimoniesComponent,
     LessonHeroComponent,
     OpeningTestimoniesComponent,
     TheorySourceLineComponent,
