@@ -178,6 +178,8 @@ export interface ModeTheoryStyleRow {
   readonly styleName: string;
   readonly system: string;
   readonly dominants: string;
+  /** How high and how low the melody goes (έκταση). Only Ionic has it (ClickUp 1amndjnwybd). */
+  readonly range: string;
   /** Where a phrase rests: the imperfect cadences (ατελείς), then the perfect ones (εντελείς). */
   readonly cadences: string;
   /** Where the hymn ends (τελικές). */
@@ -222,30 +224,48 @@ const notes = (key: string): Notes => [
   `mode_theory_final_cadences_${key}`,
 ];
 
-const styleRow = (style: string, system: string, [dominants, cadences, finalCadences]: Notes): ModeTheoryStyleRow => ({
+const styleRow = (
+  style: string,
+  system: string,
+  range: string,
+  [dominants, cadences, finalCadences]: Notes,
+): ModeTheoryStyleRow => ({
   styleName: `mode_theory_style_${style}`,
   system,
   dominants,
+  range,
   cadences,
   finalCadences,
 });
 
 const system = (key: string) => `mode_theory_system_${key}`;
+const range = (key: string) => `mode_theory_range_${key}`;
 
 /** The 1881 Committee's διαπασών, from its general rule (§ 48–49, pp. 47–48), where the ήχος's own paragraphs name none. */
 const DIAPASON = system('diapason');
 
-/** The three styles, each with the notes given for it and its system. */
+/** Heirmologic, sticheraric, papadic. */
+type OfEachStyle = readonly [eirmologic: string, sticheraric: string, papadic: string];
+const ofAll = (key: string): OfEachStyle => [key, key, key];
+/** The range of the heirmologic, and the one that the sticheraric and the papadic share. */
+const ranges = (key: string): OfEachStyle => [
+  range(`${key}_eirmologic`),
+  range(`${key}_sticheraric`),
+  range(`${key}_sticheraric`),
+];
+
+/** The three styles, each with its range, the notes given for it and its system. */
 function rows(
+  [ofEirmologic, ofSticheraric, ofPapadic]: OfEachStyle,
   eirmologic: Notes,
   sticheraric: Notes,
   papadic: Notes,
-  [ofEirmologic, ofSticheraric, ofPapadic]: readonly string[] = [DIAPASON, DIAPASON, DIAPASON],
+  systems: OfEachStyle = ofAll(DIAPASON),
 ): ModeTheoryStyleRow[] {
   return [
-    styleRow('eirmologic', ofEirmologic, eirmologic),
-    styleRow('sticheraric', ofSticheraric, sticheraric),
-    styleRow('papadic', ofPapadic, papadic),
+    styleRow('eirmologic', systems[0], ofEirmologic, eirmologic),
+    styleRow('sticheraric', systems[1], ofSticheraric, sticheraric),
+    styleRow('papadic', systems[2], ofPapadic, papadic),
   ];
 }
 
@@ -268,64 +288,99 @@ const SECOND: Notes = [notes('second_sticheraric')[0], notes('second_sticheraric
 
 /**
  * What the details card shows of each ήχος, by its key (the native `ModeTheoryCatalog`, its fields this page reads). The
- * systems, the dominants and the cadences are what the 1881 Committee writes, with the paragraphs beside each ήχος
- * (owner's decisions, 2026-12-23, ClickUp 1amndjnwybd). So are the modulations, the attractions in μόρια, and the φθορές
+ * systems, the dominants, the ranges and the cadences are what the 1881 Committee writes, with the paragraphs beside each
+ * ήχος (owner's decisions, 2026-12-23 and, for the ranges, 2026-12-28; ClickUp 1amndjnwybd). The book often says only «up
+ * to Βου»: the ΄ of the high one, and «low» for one under the base, are the card's. So are the modulations, the attractions in μόρια, and the φθορές
  * with their signs; their paragraphs are in the native catalog.
  */
 export const MODE_THEORY: Readonly<Record<string, ModeTheory>> = {
-  // § 55, p. 49 (the system); § 58, p. 50; § 62, p. 51.
+  // § 55, p. 49 (the system); § 58, p. 50; § 61 (the range: none for the papadic) and § 62, p. 51.
   first: theory(
     'first',
-    rows(notes('first_eirmologic'), notes('first_sticheraric'), notes('first_papadic'), Array(3).fill(system('first'))),
+    rows(
+      [range('first_eirmologic'), range('first_sticheraric'), NOT_STATED],
+      notes('first_eirmologic'),
+      notes('first_sticheraric'),
+      notes('first_papadic'),
+      ofAll(system('first')),
+    ),
     'DIATONIC_PA',
     'DIATONIC_KE',
   ),
-  // § 67 and § 70, p. 52; the first list of each is given for every style but the heirmologic.
-  second: theory('second', rows(notes('second_eirmologic'), SECOND, SECOND), 'SECOND_DI', 'SECOND_NI'),
-  // § 75 and § 78, p. 53; § 75 names the heirmologic and the sticheraric only.
+  // § 67 and § 70, p. 52; the first list of each is given for every style but the heirmologic. § 69 (the range), of the ήχος.
+  second: theory(
+    'second',
+    rows(ofAll(range('second')), notes('second_eirmologic'), SECOND, SECOND),
+    'SECOND_DI',
+    'SECOND_NI',
+  ),
+  // § 75, § 77 (the range, of the ήχος) and § 78, p. 53; § 75 names the heirmologic and the sticheraric only.
   third: theory(
     'third',
-    rows(notes('third'), notes('third'), [NOT_STATED, notes('third')[1], notes('third')[2]]),
+    rows(ofAll(range('third')), notes('third'), notes('third'), [NOT_STATED, notes('third')[1], notes('third')[2]]),
     'ENHARMONIC',
     'THIRD',
   ),
-  // § 80 and its note, p. 54 (the system); § 82, p. 54; § 85, p. 55.
+  // § 80 and its note, p. 54 (the system); § 82, p. 54; § 84 (the range) and § 85, p. 55.
   fourth: theory(
     'fourth',
     rows(
+      [range('fourth_eirmologic'), range('fourth_sticheraric'), range('fourth_papadic')],
       notes('fourth_eirmologic'),
       notes('fourth_sticheraric'),
       notes('fourth_papadic'),
-      Array(3).fill(system('fourth')),
+      ofAll(system('fourth')),
     ),
     'DIATONIC_PA',
     'DIATONIC_VOU',
     'DIATONIC_DI',
   ),
-  // § 91, p. 56 (the system: Κε taken as Πα, which § 55 calls τροχός); § 90, p. 56; § 93, pp. 56–57.
+  // § 91, p. 56 (the system: Κε taken as Πα, which § 55 calls τροχός); § 90 and § 92 (the range), p. 56; § 93, pp. 56–57.
   plagal_first: theory(
     'plagal_first',
-    rows(notes('plagal_first_eirmologic'), notes('plagal_first_sticheraric'), notes('plagal_first_sticheraric'), [
-      system('plagal_first_eirmologic'),
-      DIAPASON,
-      DIAPASON,
-    ]),
+    rows(
+      ranges('plagal_first'),
+      notes('plagal_first_eirmologic'),
+      notes('plagal_first_sticheraric'),
+      notes('plagal_first_sticheraric'),
+      [system('plagal_first_eirmologic'), DIAPASON, DIAPASON],
+    ),
     'DIATONIC_KE',
     'ENHARMONIC',
   ),
-  // § 98, p. 57; § 101, p. 58.
+  // § 98, p. 57; § 100 (the range) and § 101, p. 58.
   plagal_second: theory(
     'plagal_second',
-    rows(notes('plagal_second_eirmologic'), notes('plagal_second_sticheraric'), notes('plagal_second_sticheraric')),
+    rows(
+      ranges('plagal_second'),
+      notes('plagal_second_eirmologic'),
+      notes('plagal_second_sticheraric'),
+      notes('plagal_second_sticheraric'),
+    ),
     'PLAGAL_SECOND_PA',
     'PLAGAL_SECOND_DI',
   ),
-  // § 106, p. 59; § 109, p. 60; the papadic is the diatonic Βαρύς.
-  varys: theory('varys', rows(notes('varys'), notes('varys'), notes('varys_papadic')), 'ENHARMONIC', 'DIATONIC_ZO'),
-  // § 113 and § 116, p. 61, the same for every style.
+  // § 106, p. 59; § 108 (the range), pp. 59–60; § 109, p. 60; the papadic is the diatonic Βαρύς.
+  varys: theory(
+    'varys',
+    rows(
+      [range('varys_eirmologic'), range('varys_sticheraric'), range('varys_papadic')],
+      notes('varys'),
+      notes('varys'),
+      notes('varys_papadic'),
+    ),
+    'ENHARMONIC',
+    'DIATONIC_ZO',
+  ),
+  // § 113 and § 116, p. 61, the same for every style; § 115 (the range), p. 61.
   plagal_fourth: theory(
     'plagal_fourth',
-    rows(notes('plagal_fourth'), notes('plagal_fourth'), notes('plagal_fourth')),
+    rows(
+      [range('plagal_fourth_eirmologic'), range('plagal_fourth_sticheraric'), range('plagal_fourth_papadic')],
+      notes('plagal_fourth'),
+      notes('plagal_fourth'),
+      notes('plagal_fourth'),
+    ),
     'DIATONIC_NI',
     'DIATONIC_HIGH_NI',
   ),

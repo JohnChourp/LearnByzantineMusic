@@ -192,6 +192,7 @@ export class EightModesPage implements OnDestroy {
   readonly styleFields = [
     { label: 'mode_theory_field_system', value: 'system' },
     { label: 'mode_theory_field_dominant_phthongs', value: 'dominants' },
+    { label: 'mode_theory_field_range', value: 'range' },
     { label: 'mode_theory_field_cadences', value: 'cadences' },
     { label: 'mode_theory_field_final_cadences', value: 'finalCadences' },
   ] as const;

@@ -286,6 +286,8 @@ A-SET-16..23 are not used: the voice range dialog that Settings opens is listed 
   `mode_theory_source_note`, which natively only the unreachable `ModeTheoryActivity` shows.
 - Ionic-only: «Κλίμακα» in the 8 Ήχοι page (ClickUp 1amndjnwyb3, points 8, 55 and 56), under the mode's picker in Πλ. Α΄,
   Πλ. Β΄ and Βαρύς, with the second scale that the 1881 Committee gives each (`logic/modes/second-scales.ts`).
+- Ionic-only: «Έκταση» in the details card of the 8 Ήχοι page (ClickUp 1amndjnwybd), after the dominants of each style: how
+  high and how low the melody goes, by the 1881 Committee (`mode_theory_range_…`).
 - Ionic-only: the theory page «Χρόες: Ζυγός, Κλιτόν, Σπάθη» (`chroai`, ClickUp 1amndjnu39d), after every native page of the menu. The names Ζυγός, Κλιτόν, Σπάθη (Zygos, Kliton, Spathi) link to it when they start with a capital, with or without accents, after every native pattern (`IONIC_ONLY_LINK_PATTERNS`). The χρόες exist only in Ionic, so native has neither; the fixture tests compare the native pages and links and test these apart (`IONIC_ONLY_TOPIC_KEYS`).
 - Ionic-only: the theory page «Υφέσεις και διέσεις» (`yfeseis_dieseis`, ClickUp 1amndjnwyba), last in the pages menu, so the
   menu has 8 rows and A-TOPIC-09 has 7 topics in Ionic. Under its text, a card with the signs (`logic/modes/accidentals.ts`).
