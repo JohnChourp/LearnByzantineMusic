@@ -75,7 +75,7 @@ describe('the «8 Ήχοι» catalogue (native EightModeUiModels, ModeTheoryCata
     expect(Object.keys(MODE_THEORY).sort()).toEqual(EIGHT_MODES.map((row) => row.mode.key).sort());
   });
 
-  it('reads for every field of every ήχος the string the native table reads', () => {
+  it('reads for every field of every ήχος the string the native table reads, but the range, which native has not', () => {
     const read = Object.entries(MODE_THEORY).map(([mode, theory]) => ({
       mode,
       styles: theory.styleRows.map((row) => [

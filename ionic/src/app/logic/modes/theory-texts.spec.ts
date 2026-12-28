@@ -114,6 +114,63 @@ describe('the theory of each ήχος is what the 1881 Committee writes (native 
     }
   });
 
+  it('its range', () => {
+    const quick = 'Σύντομα μέλη: πάνω ως τον Νη΄, κάτω ως τον Νη, τρεις φθόγγους κάτω από τη βάση\n';
+    const ranges: Readonly<Record<string, readonly [string, string, string]>> = {
+      // § 61, p. 51.
+      first: [
+        'Αργά μέλη: πάνω ως την οκτάβα της βάσης, κάτω ως την τετάρτη\nΣύντομα μέλη: δεν την ορίζει η Επιτροπή του 1881',
+        'Σύντομα μέλη: πάνω ως τον Κε, κάτω ως τον Ζω· πέρα από εκεί μπαίνει φθορά\n' +
+          'Αργά μέλη: δύο όμοια πεντάχορδα, με τον Κε ως Πα',
+        GAP,
+      ],
+      second: Array(3).fill('Από τον Νη ως τον Νη΄· μερικές φορές ως τον Βου΄') as [string, string, string], // § 69, p. 52
+      // § 77, p. 53.
+      third: Array(3).fill('Από τον κάτω Νη ως τον Πα΄· μερικές φορές κατεβαίνει ως τον Ζω, εναρμόνια') as [
+        string,
+        string,
+        string,
+      ],
+      // § 84, p. 55: the low Δι is printed as the testimony of the Υπάτη.
+      fourth: [
+        'Πάνω ως τον Νη΄, κάτω ως τον Νη',
+        'Πάνω ως τον Πα΄, κάτω ως τον χαμηλό Δι',
+        'Από τη βάση, το ίδιο προς τα πάνω και προς τα κάτω',
+      ],
+      // § 92, p. 56.
+      plagal_first: [
+        'Διατονικά: πάνω ως τον Βου΄ (ως Κε), κάτω ως τον Γα (ως Ζω)\nΕναρμόνια: πάνω ως τον Πα΄, κάτω ως τον χαμηλό Πα',
+        'Πάνω ως την οκτάβα της βάσης, κάτω ως τον χαμηλό Κε',
+        'Πάνω ως την οκτάβα της βάσης, κάτω ως τον χαμηλό Κε',
+      ],
+      // § 100, p. 58.
+      plagal_second: [
+        'Πάνω ως τον Νη΄, κάτω ως τον Βου· σπανίως ως τον χαμηλό Νη',
+        'Πάνω ως τον Βου΄ (ως Κε), κάτω ως τον χαμηλό Δι (ως Πα)',
+        'Πάνω ως τον Βου΄ (ως Κε), κάτω ως τον χαμηλό Δι (ως Πα)',
+      ],
+      // § 108, pp. 59–60.
+      varys: [
+        `${quick}Αργά μέλη: δεν την ορίζει η Επιτροπή του 1881`,
+        `${quick}Αργά μέλη: πάνω ως τον Βου΄ (ως Κε), σπανίως ως τον Δι΄ (ως Νη)· κάτω ως τον χαμηλό εναρμόνιο Ζω`,
+        'Πάνω ως τον Βου΄, κάτω ως τον χαμηλό Δι',
+      ],
+      // § 115, p. 61.
+      plagal_fourth: [
+        'Πάνω ως τον Βου΄, κάτω ως τον χαμηλό Δι\nΜε βάση τον Γα (ως Νη): πάνω ως τον Πα΄ (ως Κε), κάτω ως τον Νη',
+        'Πάνω ως τον Βου΄, κάτω ως τον χαμηλό Δι',
+        'Πάνω ως τον Γα΄, κάτω ως τον χαμηλό Δι',
+      ],
+    };
+    expect(Object.keys(ranges).sort()).toEqual(modeKeys);
+    for (const [mode, inTheBook] of Object.entries(ranges)) {
+      expect(
+        MODE_THEORY[mode].styleRows.map((row) => greek[row.range]),
+        mode,
+      ).toEqual(inTheBook);
+    }
+  });
+
   it('its systems', () => {
     const diapason = Array(3).fill('Διαπασών');
     const systems: Readonly<Record<string, readonly string[]>> = {
@@ -289,7 +346,7 @@ describe('the theory of each ήχος is what the 1881 Committee writes (native 
   it('the English names the same φθόγγοι, numbers and directions in the same order', () => {
     const theories = Object.values(MODE_THEORY);
     const phthongi = theories.flatMap(({ styleRows }) =>
-      styleRows.flatMap((row) => [row.system, row.dominants, row.cadences, row.finalCadences]),
+      styleRows.flatMap((row) => [row.system, row.dominants, row.range, row.cadences, row.finalCadences]),
     );
     for (const key of new Set(phthongi)) {
       const text = inOrder(key);
