@@ -13,7 +13,7 @@ import {
   maxVoices,
   voicesLabelKey,
 } from './intervals';
-import type { Neume } from './neume';
+import { NEUMES, type Neume } from './neume';
 
 const neumes = (leap: Leap, form = 0): Neume[] => leap.forms[form].glyphs.map((g) => g.neume);
 const leap = (leaps: readonly Leap[], voices: number): Leap => leaps.find((l) => l.voices === voices)!;
@@ -58,15 +58,17 @@ describe('the simple characters', () => {
 
 /** The native `LeapingAscentTest` and `LeapingDescentTest`. */
 describe('the leaps', () => {
-  it('go +2 … +14 and −2 … −12, in order', () => {
-    expect(LEAPING_ASCENTS.map((l) => l.voices)).toEqual([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
-    expect(LEAPING_DESCENTS.map((l) => l.voices)).toEqual([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+  it('go +2 … +15 and −2 … −15, in order, as the table of § 19 (1881 Committee, p. 37)', () => {
+    expect(LEAPING_ASCENTS.map((l) => l.voices)).toEqual([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
+    expect(LEAPING_DESCENTS.map((l) => l.voices)).toEqual([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
+    expect(INTERVAL_LESSONS.UP.leapMax).toBe(15);
+    expect(INTERVAL_LESSONS.DOWN.leapMax).toBe(15);
   });
 
   it('keep every authored form: three for +2, two for every other rise, one for every fall', () => {
     expect(leap(LEAPING_ASCENTS, 2).forms).toHaveLength(3);
     expect(LEAPING_ASCENTS.filter((l) => l.voices !== 2).every((l) => l.forms.length === 2)).toBe(true);
-    expect(LEAPING_ASCENTS.reduce((n, l) => n + l.forms.length, 0)).toBe(27);
+    expect(LEAPING_ASCENTS.reduce((n, l) => n + l.forms.length, 0)).toBe(29);
     expect(LEAPING_DESCENTS.every((l) => l.forms.length === 1)).toBe(true);
   });
 
@@ -119,7 +121,41 @@ describe('the leaps', () => {
     expect(leap(LEAPING_DESCENTS, 9).forms[0].glyphs.at(-1)).toMatchObject({ neume: 'APOSTROPHOS', dx: 0 });
   });
 
-  it('stack two χαμηλή or more for −8 … −12, set apart by their place', () => {
+  it('write +15 as the +13 with a κέντημα at its end, and as the +14 with an ολίγον over the πεταστή', () => {
+    const [onOligon, onPetasti] = leap(LEAPING_ASCENTS, 15).forms;
+    const at = (glyphs: typeof onOligon.glyphs) => glyphs.map((g) => `${g.neume} ${g.dx}`);
+    expect(at(onOligon.glyphs.slice(0, -1))).toEqual(at(leap(LEAPING_ASCENTS, 13).forms[0].glyphs));
+    const end = onOligon.glyphs.at(-1)!;
+    expect(end.neume).toBe('KENTIMA');
+    expect(end.dx).toBeGreaterThan(35);
+    expect(neumes(leap(LEAPING_ASCENTS, 15), 1)).toEqual(['PETASTI', ...neumes(leap(LEAPING_ASCENTS, 14))]);
+    const [flyer, oligon] = onPetasti.glyphs;
+    expect(flyer.dy).toBeGreaterThan(oligon.dy);
+  });
+
+  it('fall by what their signs give together, all but the last one a χαμηλή from −9 on', () => {
+    const falls = (n: Neume) => -(NEUMES[n] as { voices: number }).voices;
+    for (const l of LEAPING_DESCENTS) {
+      expect(
+        neumes(l).reduce((sum, n) => sum + falls(n), 0),
+        String(l.voices),
+      ).toBe(l.voices);
+    }
+    for (const [voices, last] of [
+      [13, 'APOSTROPHOS'],
+      [14, 'ELAFRON'],
+      [15, 'ELAFRON_APOSTROPHOS'],
+    ] as const) {
+      const { frameHeight, glyphs } = leap(LEAPING_DESCENTS, voices).forms[0];
+      expect(glyphs.map((g) => g.neume)).toEqual(['CHAMILI', 'CHAMILI', 'CHAMILI', last]);
+      // Under the three χαμηλές, and whole inside the frame.
+      const sign = glyphs[3];
+      expect(frameHeight / 2 + sign.dy - sign.h / 2).toBeGreaterThan(glyphs[2].dy + 18);
+      expect(frameHeight / 2 + sign.dy + sign.h / 2).toBeLessThanOrEqual(frameHeight);
+    }
+  });
+
+  it('stack two χαμηλή or more for −8 … −15, set apart by their place', () => {
     for (const l of LEAPING_DESCENTS.filter((x) => x.voices >= 8)) {
       expect(neumes(l).filter((n) => n === 'CHAMILI').length).toBeGreaterThanOrEqual(2);
     }
@@ -129,22 +165,23 @@ describe('the leaps', () => {
 });
 
 describe('the φωνές labels', () => {
-  it('name 0 … +14 and −1 … −12 with keys both languages have', () => {
+  it('name 0 … +15 and −1 … −15 with keys both languages have', () => {
     expect(voicesLabelKey('UP', 0)).toBe('zero_voice');
-    expect(voicesLabelKey('UP', 14)).toBe('add_fourteen_voice');
-    expect(voicesLabelKey('DOWN', 12)).toBe('minus_twelve_voice');
+    expect(voicesLabelKey('UP', 15)).toBe('add_fifteen_voice');
+    expect(voicesLabelKey('DOWN', 15)).toBe('minus_fifteen_voice');
     const keys = [
-      ...Array.from({ length: 15 }, (_, v) => voicesLabelKey('UP', v)),
-      ...Array.from({ length: 12 }, (_, v) => voicesLabelKey('DOWN', v + 1)),
+      ...Array.from({ length: 16 }, (_, v) => voicesLabelKey('UP', v)),
+      ...Array.from({ length: 15 }, (_, v) => voicesLabelKey('DOWN', v + 1)),
     ];
     for (const strings of [el, en] as Record<string, unknown>[]) {
       expect(keys.filter((k) => typeof strings[k] !== 'string')).toEqual([]);
     }
   });
 
-  it('have none for a fall of 0 or past −12', () => {
+  it('have none for a fall of 0 or past fifteen', () => {
     expect(() => voicesLabelKey('DOWN', 0)).toThrow();
-    expect(() => voicesLabelKey('DOWN', 13)).toThrow();
+    expect(() => voicesLabelKey('DOWN', 16)).toThrow();
+    expect(() => voicesLabelKey('UP', 16)).toThrow();
   });
 });
 

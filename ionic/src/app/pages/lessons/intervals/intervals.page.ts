@@ -18,6 +18,7 @@ import { NEUMES, NEUME_KIND_DESCRIPTION, type Neume, neumeNameKey } from '../../
 import type { NeumeForm } from '../../../logic/theory/neume-form';
 import drawables from '../../../theme/drawables.json';
 import { registerMaterialIcons } from '../../../theme/material-icons';
+import { ClimbingRowComponent } from '../climbing/climbing-row.component';
 
 /** A rung of the ladder, 44 px, as the native `RUNG_HEIGHT`. */
 export const RUNG_PX = 44;
@@ -38,6 +39,7 @@ export const RUNG_PX = 44;
     TranslocoPipe,
     LessonHeroComponent,
     NeumeStackComponent,
+    ClimbingRowComponent,
     TheorySourceLineComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,

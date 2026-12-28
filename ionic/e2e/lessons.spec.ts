@@ -210,13 +210,13 @@ test('«Ανιόντες» opens from its tile; the ladder climbs by the picked 
 
   // +2 has three forms, the others two, each named for a screen reader.
   const leaps = lesson.getByTestId('interval-leaps').locator('button');
-  await expect(leaps).toHaveCount(13);
+  await expect(leaps).toHaveCount(14);
   await expect(lesson.getByTestId('interval-leap-form')).toHaveCount(3);
-  await leaps.nth(12).click();
-  await expect(lesson.getByTestId('interval-leap-value')).toHaveText('+14 φωνές');
+  await leaps.nth(13).click();
+  await expect(lesson.getByTestId('interval-leap-value')).toHaveText('+15 φωνές');
   await expect(lesson.getByTestId('interval-leap-form')).toHaveCount(2);
   await expect(lesson.locator('.leaps__base')).toHaveText(['με Ολίγον', 'με Πεταστή']);
-  await expect(lesson.getByRole('img', { name: 'Νεύματα για ανάβαση +14 φωνές' })).toHaveCount(2);
+  await expect(lesson.getByRole('img', { name: 'Νεύματα για ανάβαση +15 φωνές' })).toHaveCount(2);
 });
 
 test('«Κατιόντες» drops from the start, and each fall has one form', async ({ page }) => {
@@ -233,23 +233,32 @@ test('«Κατιόντες» drops from the start, and each fall has one form', 
   await expect(lesson.locator('.simple__badge')).toHaveText(['-1', '-2', '-2', '-4']);
 
   const leaps = lesson.getByTestId('interval-leaps').locator('button');
-  await expect(leaps).toHaveCount(11);
-  await leaps.nth(10).click();
-  await expect(lesson.getByTestId('interval-leap-value')).toHaveText('-12 φωνές');
+  await expect(leaps).toHaveCount(14);
+  await leaps.nth(13).click();
+  await expect(lesson.getByTestId('interval-leap-value')).toHaveText('-15 φωνές');
   await expect(lesson.getByTestId('interval-leap-form')).toHaveCount(1);
-  await expect(lesson.getByRole('img', { name: 'Νεύματα για κατάβαση -12 φωνές' })).toBeVisible();
+  await expect(lesson.getByRole('img', { name: 'Νεύματα για κατάβαση -15 φωνές' })).toBeVisible();
+
+  // The falls of one φωνή after the other, each opening into its απόστροφοι (§ 19, p. 37; 1amndjnwyc1).
+  const stepwise = lesson.getByTestId('interval-stepwise');
+  await expect(stepwise.getByTestId('climbing-row')).toHaveCount(5);
+  await expect(stepwise.getByTestId('climbing-row').nth(4)).toContainText('Δύο υπορροές: τέσσερις φωνές κάτω');
 });
 
-test('«Συνθέσεις ανάβασης»: the legend, eleven compositions that open into their neumes, and the δίγοργον in thirds', async ({
+test('«Συνθέσεις ανάβασης»: the legend, the compositions that open into their neumes, and the δίγοργον in thirds', async ({
   page,
 }) => {
   await seed(page);
   await page.goto('/lessons/climbing-compositions');
   const lesson = page.locator('app-climbing');
   await expect(lesson.getByTestId('lesson-title')).toHaveText('Συνθέσεις ανάβασης');
-  await expect(lesson.getByTestId('climbing-legend').locator('li')).toHaveCount(9);
+  await expect(lesson.getByTestId('climbing-legend').locator('li')).toHaveCount(13);
   await expect(lesson.getByRole('img', { name: 'Νεύμα: Δίγοργον' })).toBeVisible();
   await expect(lesson.getByTestId('climbing-simple').getByTestId('climbing-row')).toHaveCount(5);
+  // The rest of the table of § 19 of the 1881 Committee (1amndjnwyc2).
+  await expect(lesson.getByTestId('climbing-leaps').getByTestId('climbing-row')).toHaveCount(4);
+  await expect(lesson.getByTestId('climbing-over').getByTestId('climbing-row')).toHaveCount(7);
+  await expect(lesson.getByTestId('climbing-over')).toContainText('Η πεταστή κρατά όμως την ποιότητά της.');
   await expect(lesson.getByTestId('climbing-gorgo').getByTestId('climbing-row')).toHaveCount(5);
   await expect(lesson.getByTestId('climbing-digorgo').getByTestId('climbing-row')).toHaveCount(1);
   await expect(lesson.getByTestId('climbing-timing').locator('.timing__chip')).toHaveText(['⅓', '⅔', '⅓', '⅓', '⅓']);

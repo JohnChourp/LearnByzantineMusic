@@ -197,7 +197,7 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/summary_th
 |---|---|---|---|---|---|
 | A-INT-01 | Default: first character selected, ladder at its level | Open "Ascents" (or "Descents") | `summary_theory/ui/AscentsScreen.kt:154`, `summary_theory/ui/DescentsScreen.kt:148` | yes `intervals.page.html:13` | any |
 | A-INT-02 | Character chip selected → ladder animates, caption updates | Tap another chip | `summary_theory/ui/AscentsScreen.kt:171`, `summary_theory/ui/DescentsScreen.kt:165` | yes `intervals.page.html:19` | any |
-| A-INT-03 | Ascents caption for 0-voice character ("zero" wording) | Ascents → tap a 0-voice sign (e.g. Ison) | `summary_theory/ui/AscentsScreen.kt:187` | yes `intervals.page.ts:128` | any |
+| A-INT-03 | Ascents caption for 0-voice character ("zero" wording) | Ascents → tap a 0-voice sign (e.g. Ison) | `summary_theory/ui/AscentsScreen.kt:187` | yes `intervals.page.ts:130` | any |
 | A-INT-04 | Replay re-runs the ladder | Tap Replay | `summary_theory/ui/AscentsScreen.kt:205`, `summary_theory/ui/DescentsScreen.kt:196` | yes `intervals.page.html:50` | any |
 | A-INT-05 | Leaping chip selected → meter animates, forms change | Tap a leap chip | `summary_theory/ui/AscentsScreen.kt:439`, `summary_theory/ui/DescentsScreen.kt:432` | yes `intervals.page.html:96` | any |
 | A-INT-06 | Each topic opens (2 pages share this layout) | Home tiles Ascents, Descents | `summary_theory/ui/AscentsScreen.kt:103`, `summary_theory/ui/DescentsScreen.kt:97` | yes `app.routes.ts:29` | any |
@@ -209,7 +209,7 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/lessons/Cl
 |---|---|---|---|---|---|
 | A-CLMB-01 | Default: rows reveal on appear | Open tile | `lessons/ui/ClimbingCompositionsScreen.kt:290` | yes `climbing-row.component.ts:12` | any |
 | A-CLMB-02 | One row tapped → its decomposition replays | Tap a row | `lessons/ui/ClimbingCompositionsScreen.kt:311` | yes `climbing-row.component.ts:27` | any |
-| A-CLMB-03 | Gorgo / Digorgo section Replay → all rows and badge replay | Tap Replay under each card | `lessons/ui/ClimbingCompositionsScreen.kt:211`, `:229` | yes `climbing.page.html:57`, `:97` | any |
+| A-CLMB-03 | Gorgo / Digorgo section Replay → all rows and badge replay | Tap Replay under each card | `lessons/ui/ClimbingCompositionsScreen.kt:211`, `:229` | yes `climbing.page.html:73`, `:113` | any |
 
 ## Quality characters (Quality) → `/lessons/quality`
 Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/summary_theory/Quality.kt`, `summary_theory/ui/QualityScreen.kt`, `summary_theory/ui/QualitySigns.kt` · Ionic sources: `ionic/src/app/pages/lessons/quality/quality.page.html`, `quality-example.component.ts`
@@ -298,6 +298,9 @@ A-SET-16..23 are not used: the voice range dialog that Settings opens is listed 
 - Ionic-only: the corrections of the lessons to the 1881 Committee of 2026-12-28 (ClickUp 1amndjnwycz). +14 and −5 are drawn as
   in its table, the texts of the ομαλόν, the σύνδεσμος and the compositions follow it, «Μάντεψε τον ήχο» says «Οι 4 πρώτοι»,
   and «Πού είμαι», the Trainer and the analysis say that they do not count the attractions (`attractions_not_counted`).
+- Ionic-only: the rest of the table of § 19 of the 1881 Committee (ClickUp 1amndjnwyc2, 2026-12-28). +15 in «Ανιόντες», −13 to
+  −15 and the card «Συνεχείς καταβάσεις» in «Κατιόντες», and two cards in «Συνθέσεις ανάβασης»: a leap and then κεντήματα, and
+  an ίσον or a fall over the ολίγον or the πεταστή (`LEAP_COMPOSITIONS`, `CARRIED_COMPOSITIONS`, `STEPWISE_DESCENTS`).
 
 ## Melody Trainer → `/melody-trainer`
 Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/trainer/MelodyTrainerActivity.kt`, `trainer/ui/MelodyTrainerScreen.kt`, `trainer/ui/MelodyTrainerUiState.kt`, `trainer/ui/SingAlongCard.kt`, `trainer/ui/WaitModeCard.kt`, `trainer/ui/TrainerExercisesCard.kt`, `trainer/ui/TrainerScaleCard.kt` · Ionic sources: `ionic/src/app/pages/melody-trainer/melody-trainer.page.html`, `melody-trainer.page.ts`, `trainer-*.component.html`, `ionic/src/app/trainer/trainer-mic.ts`

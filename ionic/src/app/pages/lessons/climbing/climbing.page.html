@@ -37,6 +37,22 @@
       </div>
     </section>
 
+    @for (group of table; track group.id) {
+    <section
+      class="lesson-card lesson-appear"
+      style="--appear-delay: 260ms"
+      [attr.data-testid]="'climbing-' + group.id"
+    >
+      <h2 class="lbm-title-medium lesson-card__title">{{ 'climbing_' + group.id + '_title' | transloco }}</h2>
+      <p class="lbm-body-medium lesson-text">{{ 'climbing_' + group.id + '_intro' | transloco }}</p>
+      <div class="rows">
+        @for (c of group.compositions; track c.reading) {
+        <app-climbing-row [composition]="c" />
+        }
+      </div>
+    </section>
+    }
+
     <section class="lesson-card lesson-appear" style="--appear-delay: 300ms" data-testid="climbing-gorgo">
       <h2 class="lbm-title-medium lesson-card__title">{{ 'gorgo_in_climbing_compositions' | transloco }}</h2>
       <div class="intro">

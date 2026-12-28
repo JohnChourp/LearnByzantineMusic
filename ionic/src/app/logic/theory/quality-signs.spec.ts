@@ -107,6 +107,8 @@ describe('the quality signs', () => {
   it('have a legend of distinct, named base neumes', () => {
     const neumes = QUALITY_LEGEND.map((i) => i.neume);
     expect(new Set(neumes).size).toBe(neumes.length);
+    // One, two and three dots, in this order: each is under a note in some example (ClickUp 1amndjnwyc4).
+    expect(neumes.slice(-3)).toEqual(['APLI', 'DIPLI', 'TRIPLI']);
     for (const item of QUALITY_LEGEND) {
       expect(neumeNameKey(item.neume) in strings).toBe(true);
       expect(item.meaning in strings).toBe(true);

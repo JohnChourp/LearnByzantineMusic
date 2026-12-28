@@ -1,3 +1,4 @@
+import { type Composition, STEPWISE_DESCENTS } from './climbing-compositions';
 import { NEUMES, type Neume } from './neume';
 import { type NeumeAlign, type NeumeForm, type NeumeGlyph, form, glyph } from './neume-form';
 
@@ -62,7 +63,7 @@ const embroideries = (o: { dx?: number; dy?: number } = {}): NeumeGlyph =>
 const high = (o: { h?: number; dx?: number; dy?: number } = {}): NeumeGlyph =>
   glyph('YPSILI', 42, o.h ?? 36, 'TOP_CENTER', o.dx ?? 0, o.dy ?? 0);
 
-/** +2 … +14, each with its authored forms. */
+/** +2 … +15, each with its authored forms. */
 export const LEAPING_ASCENTS: readonly Leap[] = [
   {
     voices: 2,
@@ -196,6 +197,31 @@ export const LEAPING_ASCENTS: readonly Leap[] = [
       ),
     ],
   },
+  {
+    voices: 15,
+    // Over the ολίγον, the +13 with a κέντημα at its end; over the πεταστή, the +14 with an ολίγον between, which counts
+    // there (§ 19, p. 37; ClickUp 1amndjnwyc0). Only in this app.
+    forms: [
+      form(
+        90,
+        oligon(),
+        high({ dx: -20, dy: 3 }),
+        high({ h: 23, dy: 3 }),
+        embroideries({ dy: 25 }),
+        high({ dx: 25, dy: 3 }),
+        embroidery({ dx: 45, dy: 2 }),
+      ),
+      form(
+        90,
+        flyer(17),
+        oligon(),
+        high({ dx: -28, dy: 3 }),
+        embroidery({ w: 12, h: 14, dx: -13, dy: -12 }),
+        high({ dx: 7, dy: 3 }),
+        high({ dx: 29, dy: 3 }),
+      ),
+    ],
+  },
 ];
 
 /* ---- Leaping descents (`layout_descents.xml`): one form each ---- */
@@ -207,8 +233,9 @@ const low = (align: NeumeAlign = 'CENTER', dy = 0): NeumeGlyph => glyph('CHAMILI
 /** The smaller χαμηλή (44 × 27) the deep descents stack two or three of. */
 const lowSmall = (align: NeumeAlign = 'CENTER', dy = 0): NeumeGlyph => glyph('CHAMILI', 44, 27, align, 0, dy);
 const lowPair = (): NeumeGlyph[] => [lowSmall('TOP_CENTER', 10), lowSmall()];
+const lowThree = (): NeumeGlyph[] => [10, 31, 52].map((dy) => lowSmall('TOP_CENTER', dy));
 
-/** −2 … −12. */
+/** −2 … −15; the last three only in this app (§ 19, p. 37; ClickUp 1amndjnwyc1). */
 export const LEAPING_DESCENTS: readonly Leap[] = [
   { voices: 2, forms: [form(18, slight())] },
   { voices: 3, forms: [form(22, slightApostrophe())] },
@@ -225,6 +252,9 @@ export const LEAPING_DESCENTS: readonly Leap[] = [
   { voices: 10, forms: [form(90, ...lowPair(), slight(0, 20))] },
   { voices: 11, forms: [form(90, ...lowPair(), slightApostrophe(0, 20))] },
   { voices: 12, forms: [form(90, ...lowPair(), lowSmall('CENTER', 21))] },
+  { voices: 13, forms: [form(108, ...lowThree(), apostrophe(32))] },
+  { voices: 14, forms: [form(108, ...lowThree(), slight(0, 32))] },
+  { voices: 15, forms: [form(108, ...lowThree(), slightApostrophe(0, 33))] },
 ];
 
 const NUMBER_WORDS = [
@@ -242,13 +272,14 @@ const NUMBER_WORDS = [
   'twelve',
   'thirteen',
   'fourteen',
+  'fifteen',
 ] as const;
 
 /** The string key of «+N φωνές» (0 «0 φωνή») or «-N φωνές», as the native `voicesLabelRes` / `minusVoicesLabelRes`. */
 export function voicesLabelKey(direction: Direction, voices: number): string {
   if (direction === 'UP' && voices === 0) return 'zero_voice';
   const word = NUMBER_WORDS[voices - 1];
-  if (!word || (direction === 'DOWN' && voices > 12)) throw new Error(`No label for ${direction} ${voices}`);
+  if (!word) throw new Error(`No label for ${direction} ${voices}`);
   return `${direction === 'UP' ? 'add' : 'minus'}_${word}_voice`;
 }
 
@@ -270,6 +301,8 @@ export interface IntervalLesson {
   readonly leaps: readonly Leap[];
   /** The leap the meter is full at. */
   readonly leapMax: number;
+  /** «Συνεχείς καταβάσεις»: the falls of one φωνή after the other. Empty going up. */
+  readonly stepwise: readonly Composition[];
 }
 
 export const INTERVAL_LESSONS: Readonly<Record<Direction, IntervalLesson>> = {
@@ -282,7 +315,8 @@ export const INTERVAL_LESSONS: Readonly<Record<Direction, IntervalLesson>> = {
     characters: ASCENT_CHARACTERS,
     firstPicked: 'OLIGON',
     leaps: LEAPING_ASCENTS,
-    leapMax: 14,
+    leapMax: 15,
+    stepwise: [],
   },
   DOWN: {
     direction: 'DOWN',
@@ -293,7 +327,8 @@ export const INTERVAL_LESSONS: Readonly<Record<Direction, IntervalLesson>> = {
     characters: DESCENT_CHARACTERS,
     firstPicked: 'APOSTROPHOS',
     leaps: LEAPING_DESCENTS,
-    leapMax: 12,
+    leapMax: 15,
+    stepwise: STEPWISE_DESCENTS,
   },
 };
 
