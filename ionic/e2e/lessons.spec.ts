@@ -53,37 +53,61 @@ test('«Ονόματα Φθόγγων» opens from its tile, counts as done, and
   await expect(page.getByTestId('home-search')).toBeVisible();
 });
 
-test('«Μαρτυρίες»: a column opens the modes of its sign, and closes again', async ({ page }) => {
+test('«Μαρτυρίες»: the fifteen signs in three rows; each row opens and closes its own card, and the page stays still', async ({
+  page,
+}) => {
   await seed(page);
   await page.goto('/lessons/testimonies');
   const lesson = page.locator('app-testimonies');
   await expect(lesson.getByTestId('lesson-title')).toHaveText('Μαρτυρίες');
-  await expect(lesson.getByTestId('testimonies-row').locator('button')).toHaveCount(8);
+  for (const [position, name, signs] of [
+    ['ypati', 'Υπάτη', 2],
+    ['mesi', 'Μέση', 7],
+    ['niti', 'Νήτη', 6],
+  ] as const) {
+    await expect(lesson.getByRole('group', { name, exact: true })).toHaveAttribute(
+      'data-testid',
+      `testimonies-${position}`,
+    );
+    await expect(lesson.getByTestId(`testimonies-${position}`).locator('button')).toHaveCount(signs);
+  }
 
   // Πα: four modes start there (1881 Committee; 1amndjnwyb3, 49).
   // A long press on the sign is the button's, not the WebView's own on an image.
-  await expect(lesson.getByTestId('testimony-1').locator('img')).toHaveCSS('pointer-events', 'none');
-  // The last tile's settle leaves nothing behind that would keep it above its column's ripple.
-  await expect
-    .poll(() => lesson.locator('.tile--settle').evaluate((tile) => tile.getAnimations().length), { timeout: 5000 })
-    .toBe(0);
-  await lesson.getByTestId('testimony-1').click();
-  await expect(lesson.getByTestId('testimony-1')).toHaveAttribute('aria-pressed', 'true');
-  await expect(lesson.getByTestId('testimony-mode')).toHaveText([
+  const pa = lesson.getByTestId('testimony-mesi-PA');
+  const detail = lesson.getByTestId('testimony-detail-mesi');
+  await expect(pa.locator('img')).toHaveCSS('pointer-events', 'none');
+  await pa.click();
+  await expect(pa).toHaveAttribute('aria-pressed', 'true');
+  await expect(detail.getByRole('heading')).toHaveText('Πα · Μέση');
+  await expect(detail.getByTestId('testimony-mode')).toHaveText([
     /Α’ Ήχος/,
     /Δ’ Ήχος.*στιχηραρικά/,
     /Πλάγιος του Α’/,
     /Πλάγιος του Β’.*δικό του σημάδι/,
   ]);
 
-  // No mode starts on the Νη of the octave: its card says what the sign is.
-  await lesson.getByTestId('testimony-7').click();
-  await expect(lesson.getByTestId('testimony-mode')).toHaveCount(0);
-  await expect(lesson.getByTestId('testimony-detail')).toContainText('Μαρτυρία του φθόγγου Νη στην επόμενη οκτάβα.');
+  // No mode starts on the Πα of the Νήτη: its card, under its own row, says what the sign is. The card of the Μέση stays
+  // open, so the tapped sign does not move under the finger.
+  const high = lesson.getByTestId('testimony-niti-PA');
+  // Fully open first: until then it still pushes the rows under it down.
+  await expect
+    .poll(() => lesson.locator('.detail--open').evaluate((card) => card.getAnimations().length), { timeout: 5000 })
+    .toBe(0);
+  await high.scrollIntoViewIfNeeded();
+  const place = (await high.boundingBox())!.y;
+  await high.click();
+  const highDetail = lesson.getByTestId('testimony-detail-niti');
+  await expect(highDetail).toContainText('Μαρτυρία του φθόγγου Πα, στη θέση Νήτη.');
+  await expect(highDetail.getByTestId('testimony-mode')).toHaveCount(0);
+  await expect(lesson.locator('.detail--open')).toHaveCount(2);
+  await expect(pa).toHaveAttribute('aria-pressed', 'true');
+  expect((await high.boundingBox())!.y).toBe(place);
 
-  await lesson.getByTestId('testimony-7').click();
-  await expect(lesson.locator('.detail')).not.toHaveClass(/detail--open/);
-  await expect(lesson.locator('.detail')).toHaveAttribute('aria-hidden', 'true');
+  await high.click();
+  await pa.click();
+  await expect(lesson.locator('.detail--open')).toHaveCount(0);
+  await expect(lesson.locator('.detail[aria-hidden="true"]')).toHaveCount(3);
 
   // Opened first, back goes to the home.
   await lesson.getByTestId('lesson-back').click();
@@ -322,7 +346,7 @@ test('the lesson controls are a finger wide', async ({ page }) => {
 
 // The short shade of a pressed control, as natively (ClickUp 1amndjntq9h).
 for (const [path, ids] of [
-  ['testimonies', ['testimony-1']],
+  ['testimonies', ['testimony-mesi-PA']],
   ['time', ['time-row-listen', 'time-listen', 'time-listen-slow']],
 ] as const) {
   test(`the pressed controls of /lessons/${path} show a ripple`, async ({ page }) => {

@@ -17,34 +17,43 @@
       <p class="lbm-body-medium lesson-text">{{ 'matching_testimonials_definition' | transloco }}</p>
       <p class="lbm-body-medium lesson-text caption">{{ 'testimonies_table_caption' | transloco }}</p>
 
-      <div class="lesson-scroll-row columns" data-testid="testimonies-row">
-        @for (item of row; track item.phthong; let i = $index, last = $last) {
+      @for (group of groups; track group.position; let g = $index) { @let position = group.name | transloco; @let opened
+      = open()[group.position];
+      <h3 class="lbm-title-small group__title">{{ position }}</h3>
+      <div
+        class="lesson-scroll-row columns"
+        role="group"
+        [attr.aria-label]="position"
+        [attr.data-testid]="'testimonies-' + group.position"
+      >
+        @for (item of group.row; track item.phthong; let i = $index) {
         <button
           type="button"
           class="column lesson-appear ion-activatable"
-          [style.--appear-delay.ms]="240 + i * 60"
-          [attr.aria-pressed]="selected() === i"
-          [attr.data-testid]="'testimony-' + i"
-          (click)="toggle(i)"
+          [style.--appear-delay.ms]="240 + g * 60 + i * 60"
+          [attr.aria-pressed]="opened === item"
+          [attr.data-testid]="'testimony-' + group.position + '-' + item.phthong"
+          (click)="toggle(group, item)"
         >
           <ion-ripple-effect></ion-ripple-effect>
-          <span class="lbm-title-medium">{{ item.phthong | transloco }}</span>
-          <span class="tile" [class.tile--settle]="last">
-            <img [src]="src(item)" [alt]="item.contentDescription | transloco" />
+          <span class="lbm-title-medium">{{ item.name | transloco }}</span>
+          <span class="tile">
+            <img [src]="src(item)" [alt]="'cd_testimonial' | transloco: { args: [item.name | transloco, position] }" />
           </span>
         </button>
         }
       </div>
 
-      <div class="detail" [class.detail--open]="selected() >= 0" [attr.aria-hidden]="selected() < 0">
+      <div class="detail" [class.detail--open]="!!opened" [attr.aria-hidden]="!opened">
         <div class="detail__clip">
-          @if (shown(); as item) {
-          <div class="detail__card" data-testid="testimony-detail">
-            <span class="tile tile--large"><img [src]="src(item)" [alt]="item.contentDescription | transloco" /></span>
+          @if (shown()[group.position]; as item) { @let sign = 'cd_testimonial' | transloco: { args: [item.name |
+          transloco, position] };
+          <div class="detail__card" [attr.data-testid]="'testimony-detail-' + group.position">
+            <span class="tile tile--large"><img [src]="src(item)" [alt]="sign" /></span>
             <div class="detail__text">
-              <h3 class="lbm-title-large">{{ item.phthong | transloco }}</h3>
+              <h4 class="lbm-title-large">{{ item.name | transloco }} · {{ position }}</h4>
               @if (item.modes.length === 0) {
-              <p class="lbm-body-medium lesson-text">{{ item.contentDescription | transloco }}</p>
+              <p class="lbm-body-medium lesson-text">{{ sign }}</p>
               } @else {
               <p class="lbm-title-small detail__label">{{ 'testimonies_modes_label' | transloco }}</p>
               <ul>
@@ -61,10 +70,11 @@
           }
         </div>
       </div>
+      }
 
-      <p class="octave-note">
+      <p class="position-note" data-testid="testimonies-note">
         <ion-icon name="md-place" aria-hidden="true"></ion-icon>
-        <span class="lbm-body-medium">{{ 'testimonies_octave_note' | transloco }}</span>
+        <span class="lbm-body-medium">{{ 'testimonies_position_note' | transloco }}</span>
       </p>
     </section>
 

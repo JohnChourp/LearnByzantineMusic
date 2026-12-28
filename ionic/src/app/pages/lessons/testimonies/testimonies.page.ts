@@ -4,14 +4,16 @@ import { TranslocoPipe } from '@jsverse/transloco';
 
 import { LessonHeroComponent } from '../../../lessons/lesson-hero.component';
 import { TheorySourceLineComponent } from '../../../lessons/theory-source-line.component';
-import { type Martyria, TESTIMONY_ROW } from '../../../logic/theory/testimonies';
+import { type Martyria, type MartyriaGroup, TESTIMONY_GROUPS } from '../../../logic/theory/testimonies';
 import drawables from '../../../theme/drawables.json';
 import { registerMaterialIcons } from '../../../theme/material-icons';
 
 /**
  * «Μαρτυρίες», ported from the native `TestimoniesScreen` (ClickUp 1amndjntq9b): what the martyria signs are, that they
- * are not sung, and the octave Νη → Νη΄, whose columns open a card with the sign and the modes that start there. Nothing on
- * the page makes a sound, as «οι μαρτυρίες δεν ψέλνονται».
+ * are not sung, and all fifteen of the 1881 Committee in their three positions (1amndjnwyc3; the native page has eight).
+ * A testimony opens a card under its own row, with the sign and the modes that start there. Each row keeps its own card,
+ * so that the page does not move under the finger and the same φθόγγος can be compared in two positions. Nothing on the
+ * page makes a sound, as «οι μαρτυρίες δεν ψέλνονται».
  */
 @Component({
   selector: 'app-testimonies',
@@ -22,10 +24,11 @@ import { registerMaterialIcons } from '../../../theme/material-icons';
   styleUrl: './testimonies.page.scss',
 })
 export class TestimoniesPage {
-  readonly row = TESTIMONY_ROW;
-  readonly selected = signal(-1);
-  /** The last column shown, kept while its card closes. */
-  readonly shown = signal<Martyria | null>(null);
+  readonly groups = TESTIMONY_GROUPS;
+  /** The open testimony of each row, if any. */
+  readonly open = signal<Partial<Record<MartyriaGroup['position'], Martyria>>>({});
+  /** The last testimony each row showed, kept while its card closes. */
+  readonly shown = signal<Partial<Record<MartyriaGroup['position'], Martyria>>>({});
 
   constructor() {
     registerMaterialIcons();
@@ -35,10 +38,10 @@ export class TestimoniesPage {
     return (drawables as Record<string, { file: string }>)[item.drawable].file;
   }
 
-  /** A column opens its card; the open one closes it. */
-  toggle(index: number): void {
-    const next = this.selected() === index ? -1 : index;
-    this.selected.set(next);
-    if (next >= 0) this.shown.set(this.row[next]);
+  /** A testimony takes the card of its row; the open one closes it. */
+  toggle({ position }: MartyriaGroup, item: Martyria): void {
+    const closes = this.open()[position] === item;
+    this.open.update((open) => ({ ...open, [position]: closes ? undefined : item }));
+    if (!closes) this.shown.update((shown) => ({ ...shown, [position]: item }));
   }
 }
