@@ -45,6 +45,7 @@ const FIXED_WHITES: Record<string, number> = {
   'app/pages/lessons/quality/quality-example.component.scss': 1,
   'app/pages/lessons/quality/quality.page.scss': 2,
   'app/pages/lessons/testimonies/testimonies.page.scss': 1,
+  'app/pages/lessons/testimonies/testimony-rows.scss': 1,
   'app/pages/lessons/time/time.page.scss': 1,
   'app/pages/showcase/showcase.page.scss': 1,
   'theme/controls.scss': 1,
