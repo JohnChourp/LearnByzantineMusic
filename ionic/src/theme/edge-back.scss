@@ -1,0 +1,43 @@
+// The arrow that comes out of the left edge while the iPhone's swipe back is under way (ClickUp 1amndjnuznb,
+// `lessons/edge-back.ts`): the card's colours at first, the brown of the buttons once lifting the finger goes back.
+.edge-back {
+  position: fixed;
+  left: 0;
+  // Over the pages, under Ionic's dialogs.
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  // At the height of the finger.
+  margin-top: -24px;
+  border: 1px solid var(--lbm-outline);
+  border-radius: 50%;
+  background: var(--lbm-surface);
+  color: var(--lbm-brown);
+  font-size: 24px;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 30%);
+  pointer-events: none;
+  // Wholly outside, its shadow too, until it is pulled; then 12 px in from the edge.
+  transform: translateX(calc(-60px + var(--pull, 0) * 72px));
+  // It fades as it goes back in, rather than turn light at once.
+  transition: 150ms ease-out;
+  transition-property: transform, border-color, background-color, color;
+}
+
+// Under the finger it goes with it, at once.
+.edge-back--pulled {
+  transition: none;
+}
+
+.edge-back--ready {
+  border-color: var(--lbm-brown);
+  background: var(--lbm-brown);
+  color: var(--lbm-on-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edge-back {
+    transition: none;
+  }
+}

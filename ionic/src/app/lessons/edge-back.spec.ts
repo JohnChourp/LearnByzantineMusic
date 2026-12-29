@@ -2,13 +2,28 @@ import { listenForEdgeBack } from './edge-back';
 
 describe('listenForEdgeBack', () => {
   const back = vi.fn();
+  const canLeave = vi.fn(() => true);
+  let arrow: HTMLElement;
+  /** What is on the page beside the arrow, which stays for as long as the app does. */
+  const content = document.createElement('main');
 
   beforeAll(() => {
-    listenForEdgeBack(document);
+    listenForEdgeBack(document, canLeave);
+    arrow = document.querySelector<HTMLElement>('.edge-back')!;
+    document.body.append(content);
     document.addEventListener('backbutton', back);
   });
   beforeEach(() => back.mockClear());
-  afterEach(() => document.body.replaceChildren());
+  afterEach(() => {
+    touch('touchcancel', [{ x: 0, y: 0 }], document.body, 0);
+    content.replaceChildren();
+  });
+
+  /** How far the arrow has come out, of 1, and whether it says that lifting the finger goes back. */
+  const shown = (): [string, boolean] => [
+    arrow.style.getPropertyValue('--pull'),
+    arrow.classList.contains('edge-back--ready'),
+  ];
 
   function touch(type: string, at: { x: number; y: number }[], target: Element, fingers = at.length): void {
     const points = at.map(({ x, y }) => ({ clientX: x, clientY: y }));
@@ -23,8 +38,8 @@ describe('listenForEdgeBack', () => {
   }
 
   function add(html: string): Element {
-    document.body.innerHTML = html;
-    return document.body.querySelector('.finger')!;
+    content.innerHTML = html;
+    return content.querySelector('.finger')!;
   }
 
   it('goes back on a swipe from the left edge to the right', () => {
@@ -90,8 +105,75 @@ describe('listenForEdgeBack', () => {
   it('does not answer a dialog that comes up under the moving finger', () => {
     const page = add('<p class="finger"></p>');
     touch('touchstart', [{ x: 8, y: 400 }], page);
-    document.body.append(document.createElement('ion-modal'));
+    content.append(document.createElement('ion-modal'));
     touch('touchend', [{ x: 200, y: 400 }], page, 0);
+    expect(back).not.toHaveBeenCalled();
+  });
+
+  it('shows an arrow that comes out with the finger, and is filled once lifting it goes back', () => {
+    touch('touchstart', [{ x: 8, y: 400 }], document.body);
+    expect(shown()).toEqual(['', false]);
+    touch('touchmove', [{ x: 48, y: 405 }], document.body);
+    expect(shown()).toEqual(['0.5', false]);
+    expect(arrow.style.top).toBe('400px');
+    touch('touchmove', [{ x: 88, y: 405 }], document.body);
+    expect(shown()).toEqual(['1', true]);
+    touch('touchmove', [{ x: 300, y: 405 }], document.body);
+    expect(shown()).toEqual(['1', true]);
+    // Back towards the edge: lifted here, the finger goes nowhere.
+    touch('touchmove', [{ x: 48, y: 405 }], document.body);
+    expect(shown()).toEqual(['0.5', false]);
+    touch('touchend', [{ x: 48, y: 405 }], document.body, 0);
+    expect(shown()).toEqual(['', false]);
+    expect(back).not.toHaveBeenCalled();
+  });
+
+  it('takes the arrow back as the finger is lifted, lost to the phone, joined by a second one or scrolling', () => {
+    const pull = (): void => {
+      touch('touchstart', [{ x: 8, y: 400 }], document.body);
+      touch('touchmove', [{ x: 200, y: 400 }], document.body);
+      expect(shown()).toEqual(['1', true]);
+    };
+    pull();
+    touch('touchend', [{ x: 200, y: 400 }], document.body, 0);
+    expect(shown()).toEqual(['', false]);
+    pull();
+    touch('touchcancel', [{ x: 200, y: 400 }], document.body, 0);
+    expect(shown()).toEqual(['', false]);
+    pull();
+    touch(
+      'touchstart',
+      [
+        { x: 200, y: 400 },
+        { x: 300, y: 400 },
+      ],
+      document.body,
+    );
+    expect(shown()).toEqual(['', false]);
+    pull();
+    touch('touchmove', [{ x: 200, y: 700 }], document.body);
+    expect(shown()).toEqual(['', false]);
+  });
+
+  it('shows no arrow where the finger is left to something else, or under a dialog', () => {
+    const slider = add('<ion-range class="finger"></ion-range>');
+    touch('touchstart', [{ x: 8, y: 400 }], slider);
+    touch('touchmove', [{ x: 200, y: 400 }], slider);
+    expect(shown()).toEqual(['', false]);
+    const page = add('<p class="finger"></p>');
+    touch('touchstart', [{ x: 8, y: 400 }], page);
+    touch('touchmove', [{ x: 200, y: 400 }], page);
+    content.append(document.createElement('ion-modal'));
+    touch('touchmove', [{ x: 210, y: 400 }], page);
+    expect(shown()).toEqual(['', false]);
+  });
+
+  it('shows no arrow and goes nowhere from a page with nowhere to go', () => {
+    canLeave.mockReturnValueOnce(false);
+    touch('touchstart', [{ x: 8, y: 400 }], document.body);
+    touch('touchmove', [{ x: 200, y: 400 }], document.body);
+    expect(shown()).toEqual(['', false]);
+    touch('touchend', [{ x: 200, y: 400 }], document.body, 0);
     expect(back).not.toHaveBeenCalled();
   });
 });
