@@ -22,12 +22,15 @@ export function sanitizeName(rawName: string): string {
 }
 
 /**
- * A name or a path in the form the app keeps it: an accented letter as one character (NFC), as a keyboard types it.
- * The iPhone's folder hands back the names it makes with the accent apart from its letter (NFD): the same on screen,
- * another text to a comparison (ClickUp 1amndjnuzj0). An address (uri) is never put through this.
+ * [name], a name or a path in the folder at [uri], in the form the app keeps it (ClickUp 1amndjnuzj0). An address is
+ * never put through this.
+ *
+ * The iPhone's folder, a `file:` address, hands back the names it makes with an accent apart from its letter (NFD),
+ * where a keyboard types one character (NFC): the same on screen, another text to a comparison. They are composed.
+ * Android's folder hands a name back as it was given, and can hold two that differ only in this: they stay as listed.
  */
-export function composedName(name: string): string {
-  return name.normalize('NFC');
+export function keptName(name: string, uri: string): string {
+  return uri.startsWith('file:') ? name.normalize('NFC') : name;
 }
 
 /** A date and time of day with no zone, as `java.time.LocalDateTime` holds one. */

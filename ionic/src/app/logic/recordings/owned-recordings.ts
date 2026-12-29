@@ -1,5 +1,5 @@
 import { optString } from './recording-files';
-import { composedName } from './recording-names';
+import { keptName } from './recording-names';
 
 /**
  * The «πρόσφατες» list, ported from the native `OwnedRecordingsStore` (ClickUp 1amndjntq9a): the recordings this app
@@ -30,19 +30,20 @@ function wholeNumber(value: unknown): number {
 
 /**
  * One stored entry, or null when it lacks what the native store requires (as `toOwnedRecordingEntry`). Its name and
- * paths are read composed ([composedName]), as the index keeps them, so the list follows a folder by its path.
+ * paths are read as the index keeps them ([keptName]), so the list follows a folder by its path.
  */
 export function entryOf(raw: unknown): OwnedRecordingEntry | null {
   if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const item = raw as Record<string, unknown>;
+  const rootUri = optString(item['rootUri']);
   const entry: OwnedRecordingEntry = {
-    rootUri: optString(item['rootUri']),
+    rootUri,
     uri: optString(item['uri']),
-    name: composedName(optString(item['name'])),
+    name: keptName(optString(item['name']), rootUri),
     mimeType: optString(item['mimeType']).trim() === '' ? null : optString(item['mimeType']),
     parentUri: optString(item['parentUri']),
-    relativePath: composedName(optString(item['relativePath'])),
-    parentRelativePath: composedName(optString(item['parentRelativePath'])),
+    relativePath: keptName(optString(item['relativePath']), rootUri),
+    parentRelativePath: keptName(optString(item['parentRelativePath']), rootUri),
     createdTs: wholeNumber(item['createdTs']),
     updatedTs: wholeNumber(item['updatedTs']),
   };

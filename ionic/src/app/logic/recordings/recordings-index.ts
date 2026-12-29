@@ -2,12 +2,13 @@ import { normalizeSearchText } from '../search/search-normalizer';
 
 import { checkMove, type ManagerEntryType } from './move-guards';
 import { supportsFileName } from './recording-format';
-import { composedName, creationTimeOfName, parseFileName, sanitizeName } from './recording-names';
+import { creationTimeOfName, keptName, parseFileName, sanitizeName } from './recording-names';
 
 /**
  * The manager's index (ClickUp 1amndjntq9a, PR 3), from the native `RecordingsIndexer`, `RecordingIndexDao` and
  * `RecordingsManagerViewModel`. The rows go into the `recordings_index` table of `app-databases.ts`, the Room v1
- * schema column for column, so the rows moved from the native app in 05 read the same as the ones written here.
+ * schema column for column, so the rows moved from the native app in 05 read the same as the ones written here. Only
+ * `nameNormalized` follows another rule, `normalizeSearchText`, from the first scan on (ClickUp 1amndjnuzj0).
  */
 
 /** A document of the folder as the native scan lists it (`RecordingFiles.scan`). */
@@ -41,26 +42,21 @@ export interface IndexRow {
  * The rows of a scan, as `RecordingsIndexer.reindex` builds them: folders and the audio files the app knows,
  * nothing else; a file's creation time from its `recording_yyyyMMdd_HHmmss` name, else its last change.
  *
- * Names and paths are kept composed ([composedName]), and are searched and sorted by the app's one search rule, so
- * accents and case never hide a name (ClickUp 1amndjnuzj0; the native index only lower-cased it). When two paths
- * differ only in how their accents are stored, which Android allows, one stays as listed: the table takes a path once.
+ * Names are searched and sorted by the app's one search rule, so accents and case never hide one (ClickUp 1amndjnuzj0;
+ * the native index only lower-cased it). Names and paths are kept as [keptName] has them.
  */
 export function indexRowsOf(rootUri: string, entries: readonly ScannedEntry[]): IndexRow[] {
   const rows: IndexRow[] = [];
-  const paths = new Set(entries.map((entry) => entry.relativePath));
   for (const entry of entries) {
     const isAudio = !entry.isDirectory && supportsFileName(entry.name);
     if (!entry.isDirectory && !isAudio) continue;
     const updatedTs = entry.lastModified;
-    const composedPath = composedName(entry.relativePath);
-    const relativePath = paths.has(composedPath) ? entry.relativePath : composedPath;
-    paths.add(relativePath);
     rows.push({
       docUri: entry.uri,
       rootUri,
       parentUri: entry.parentUri,
-      relativePath,
-      name: composedName(entry.name),
+      relativePath: keptName(entry.relativePath, rootUri),
+      name: keptName(entry.name, rootUri),
       nameNormalized: normalizeSearchText(entry.name),
       isDirectory: entry.isDirectory ? 1 : 0,
       isAudio: isAudio ? 1 : 0,
@@ -286,12 +282,12 @@ export function renameStartText(item: ManagerListItem): string {
 }
 
 /**
- * The name typed into the rename box as the new full name (`showRenameEntryDialog`): sanitized and composed, with a
- * recording's own extension put back; null when blank. The same name as now is returned as it is: the caller does
- * nothing.
+ * The name typed into the rename box as the new full name (`showRenameEntryDialog`): sanitized, as [keptName] has it,
+ * with a recording's own extension put back; null when blank. The same name as now is returned as it is: the caller
+ * does nothing.
  */
 export function renameTarget(item: ManagerListItem, typed: string): string | null {
-  const base = composedName(sanitizeName(typed));
+  const base = keptName(sanitizeName(typed), item.uri);
   if (base === '') return null;
   const extension = item.type === 'AUDIO_FILE' ? parseFileName(item.name).extension : null;
   return extension === null ? base : `${base}.${extension}`;

@@ -19,6 +19,7 @@ import {
 
 const ROOT = 'content://tree/root';
 const ROOT_DOC = 'content://tree/root/document/root';
+const IPHONE_ROOT = 'file:///Files/Recordings/';
 
 function scanned(relativePath: string, isDirectory: boolean, lastModified = 1000): ScannedEntry {
   const slash = relativePath.lastIndexOf('/');
@@ -86,9 +87,9 @@ describe('the recordings index', () => {
     expect(rows[2].nameNormalized).toBe('take one.m4a');
   });
 
-  // ClickUp 1amndjnuzj0: the iPhone hands back a name with its accents apart from their letters (NFD).
-  it('keeps a name in one form, however the folder stores its accents, and leaves its address alone', () => {
-    const [folder, file] = indexRowsOf(ROOT, [
+  // ClickUp 1amndjnuzj0: the iPhone's folder hands back a name with its accents apart from their letters (NFD).
+  it("keeps the iPhone's names composed, and leaves their addresses alone", () => {
+    const [folder, file] = indexRowsOf(IPHONE_ROOT, [
       scanned('Ήχος Α΄'.normalize('NFD'), true),
       scanned('Ήχος Α΄/Κύριε.m4a'.normalize('NFD'), false),
     ]);
@@ -97,16 +98,15 @@ describe('the recordings index', () => {
     expect(file.docUri).toBe(`${ROOT_DOC}/${'Ήχος Α΄/Κύριε.m4a'.normalize('NFD')}`);
   });
 
-  it('lists both of two names that differ only in how their accents are stored, in either order', () => {
-    const forms = ['Ύμνος.m4a'.normalize('NFC'), 'Ύμνος.m4a'.normalize('NFD')];
-    for (const names of [forms, [...forms].reverse()]) {
-      const rows = indexRowsOf(
-        ROOT,
-        names.map((name) => scanned(name, false)),
-      );
-      expect(rows.map((row) => row.relativePath)).toEqual(names);
-      expect(rows.map((row) => row.docUri)).toEqual(names.map((name) => `${ROOT_DOC}/${name}`));
-    }
+  it("keeps Android's paths as listed, so two folders that differ only in how their accents are stored stay apart", () => {
+    const [own, copied] = ['Ήχος'.normalize('NFC'), 'Ήχος'.normalize('NFD')];
+    const paths = [own, copied, `${copied}/Α`, `${copied}/Κύριε.m4a`.normalize('NFD')];
+    const rows = indexRowsOf(
+      ROOT,
+      paths.map((path) => scanned(path, !path.endsWith('.m4a'))),
+    );
+    expect(rows.map((row) => row.relativePath)).toEqual(paths);
+    expect(new Set(rows.slice(0, 2).map((row) => row.nameNormalized))).toEqual(new Set(['ηχοσ']));
   });
 
   it('searches every name when blank, else the names that contain the text', () => {
@@ -232,8 +232,10 @@ describe('the recordings index', () => {
     const folder = item('FOLDER', 'My.Folder');
     expect(renameStartText(folder)).toBe('My.Folder');
     expect(renameTarget(folder, 'Other.Name')).toBe('Other.Name');
-    // One form, whatever was pasted: the lists compare it with the index.
-    expect(renameTarget(folder, 'Πάσχα'.normalize('NFD'))).toBe('Πάσχα'.normalize('NFC'));
+    // As the index will have it: composed on the iPhone, as it was typed or pasted on Android.
+    const pasted = 'Πάσχα'.normalize('NFD');
+    expect(renameTarget({ ...folder, uri: `${IPHONE_ROOT}My.Folder/` }, pasted)).toBe('Πάσχα'.normalize('NFC'));
+    expect(renameTarget(folder, pasted)).toBe(pasted);
   });
 });
 

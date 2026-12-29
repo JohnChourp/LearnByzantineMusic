@@ -403,12 +403,13 @@ describe('the recordings index service', () => {
 
   // ClickUp 1amndjnuzj0: the iPhone's folder lists a name with its accents apart from their letters (NFD).
   it('keeps a recording in my recordings through renames to accented names, as the iPhone lists them', async () => {
+    const root = 'file:///Files/Recordings';
     const onIphone = (relativePath: string, isDirectory: boolean): FolderScan['entries'][number] => {
       const path = relativePath.normalize('NFD');
       const slash = path.lastIndexOf('/');
       return {
-        uri: `${ROOT_DOC}/${path}`,
-        parentUri: slash < 0 ? ROOT_DOC : `${ROOT_DOC}/${path.slice(0, slash)}`,
+        uri: `${root}/${path}`,
+        parentUri: slash < 0 ? root : `${root}/${path.slice(0, slash)}`,
         relativePath: path,
         name: path.slice(slash + 1),
         isDirectory,
@@ -416,7 +417,7 @@ describe('the recordings index service', () => {
         lastModified: 9,
       };
     };
-    const inA = { ...owned('x.flac'), uri: `${ROOT_DOC}/A/x.flac`, relativePath: 'A/x.flac', parentRelativePath: '/A' };
+    const inA = { ...owned('x.flac'), rootUri: root, uri: `${root}/A/x.flac`, relativePath: 'A/x.flac' };
     const store = memoryStore({ [OWNED_RECORDINGS_KEY]: encodeOwnedRecordings([inA]) });
     const { index, files, scans, writes, table } = setUp(store);
     // `audioUnderPathQuery` over the rows of the last scan.
@@ -427,7 +428,7 @@ describe('the recordings index service', () => {
     const renameTo = async (item: ManagerListItem, name: string, listed: FolderScan['entries']) => {
       const entry = listed[listed.length - 1];
       files.rename.mockResolvedValueOnce({ outcome: 'SUCCESS', uri: entry.uri, mimeType: null, lastModified: 9 });
-      const renamed = index.rename(ROOT, item, name);
+      const renamed = index.rename(root, item, name);
       await settle();
       scans[scans.length - 1].finish(readable(listed));
       expect(await renamed).toBe('SUCCESS');
@@ -435,7 +436,7 @@ describe('the recordings index service', () => {
     };
 
     const file = [onIphone('A', true), onIphone('A/Κύριε.flac', false)];
-    const recording = { ...audio('x.flac', `${ROOT_DOC}/A`, 'A/x.flac'), uri: inA.uri };
+    const recording = { ...audio('x.flac', `${root}/A`, 'A/x.flac'), uri: inA.uri };
     expect(await renameTo(recording, 'Κύριε.flac', file)).toEqual([file[1].uri]);
 
     const folder = [onIphone('Πάσχα', true), onIphone('Πάσχα/Κύριε.flac', false)];

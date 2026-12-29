@@ -49,13 +49,16 @@ describe('the list of my recordings', () => {
   });
 
   // ClickUp 1amndjnuzj0: a list stored before, or a save on the iPhone, may hold the accents apart (NFD).
-  it('reads a name in one form, and leaves its address as stored', () => {
+  it("reads the iPhone's names composed and their addresses as stored, and Android's names as they are", () => {
     const path = 'Ήχος Α΄/Κύριε.m4a';
-    const stored = {
-      ...entry('Κύριε.m4a'.normalize('NFD'), 10),
+    const storedIn = (rootUri: string): OwnedRecordingEntry => ({
+      ...entry('Κύριε.m4a'.normalize('NFD'), 10, rootUri),
       relativePath: path.normalize('NFD'),
       parentRelativePath: '/Ήχος Α΄'.normalize('NFD'),
-    };
+    });
+    const android = storedIn('content://tree/root');
+    expect(decodeOwnedRecordings(encodeOwnedRecordings([android]))).toEqual([android]);
+    const stored = storedIn('file:///Files/Recordings/');
     const [read] = decodeOwnedRecordings(encodeOwnedRecordings([stored]));
     expect([read.name, read.relativePath, read.parentRelativePath]).toEqual(
       ['Κύριε.m4a', path, '/Ήχος Α΄'].map((text) => text.normalize('NFC')),
