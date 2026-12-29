@@ -41,6 +41,7 @@ function setUp(folderUri: string | null, usable: boolean, render = false) {
     suspend: vi.fn(async () => undefined),
   };
   const resume = new Subject<void>();
+  const subscribeWithPriority = vi.fn((_priority: number, _back: () => void) => ({ unsubscribe: () => undefined }));
   TestBed.configureTestingModule({
     providers: [
       { provide: AppRecordings, useValue: recordings },
@@ -53,7 +54,7 @@ function setUp(folderUri: string | null, usable: boolean, render = false) {
       { provide: IonRouterOutlet, useValue: { canGoBack: () => true, stackWillChange: NEVER } },
       {
         provide: Platform,
-        useValue: { resume, backButton: { subscribeWithPriority: () => ({ unsubscribe: () => undefined }) } },
+        useValue: { resume, backButton: { subscribeWithPriority } },
       },
     ],
   });
@@ -65,7 +66,7 @@ function setUp(folderUri: string | null, usable: boolean, render = false) {
   }
   const fixture = render ? TestBed.createComponent(RecordingsManagerPage) : null;
   const page = fixture?.componentInstance ?? TestBed.runInInjectionContext(() => new RecordingsManagerPage());
-  return { page, fixture, index, dialogs, nav, player, resume };
+  return { page, fixture, index, dialogs, nav, player, resume, subscribeWithPriority };
 }
 
 describe('RecordingsManagerPage', () => {
@@ -120,6 +121,21 @@ describe('RecordingsManagerPage', () => {
     await rig.page.back();
     await rig.page.back();
     expect(rig.nav.back).toHaveBeenCalledOnce();
+    rig.page.ngOnDestroy();
+  });
+
+  it('goes up a folder first on Android’s back and the iPhone’s swipe too (1amndjnuznb)', async () => {
+    const rig = setUp('content://tree/root', true);
+    await rig.page.ngOnInit();
+    rig.page.rootDocUri.set('content://doc/root');
+    rig.page.currentPath.set('Ήχος Α');
+    rig.page.ionViewDidEnter();
+    const [, back] = rig.subscribeWithPriority.mock.calls[0];
+    back();
+    await vi.waitFor(() => expect(rig.page.currentPath()).toBe(''));
+    expect(rig.nav.back).not.toHaveBeenCalled();
+    back();
+    await vi.waitFor(() => expect(rig.nav.back).toHaveBeenCalledOnce());
     rig.page.ngOnDestroy();
   });
 
