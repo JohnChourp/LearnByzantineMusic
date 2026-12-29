@@ -74,7 +74,8 @@ function addArrow(doc: Document): { pull(part: number, y: number): void; hide():
   const icon = doc.createElement('ion-icon');
   icon.setAttribute('name', 'arrow-back');
   element.append(icon);
-  doc.body.append(element);
+  // Among the dialogs, which are over it by their own numbers: beside `ion-app` it would be over them all.
+  (doc.querySelector('ion-app') ?? doc.body).append(element);
   return {
     /** [part] of the way that goes back, 1 and more is enough; [y] is where the finger went down. */
     pull(part, y) {

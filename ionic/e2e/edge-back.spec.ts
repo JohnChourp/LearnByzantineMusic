@@ -64,6 +64,8 @@ test('a swipe from the left edge goes back one page', async ({ page }) => {
 
 test('an arrow comes out of the edge with the finger, and changes once lifting it goes back', async ({ page }) => {
   await open(page, '/lessons/time', 'app-time');
+  // Inside, where the dialogs are: they come over it.
+  await expect(page.locator('ion-app > .edge-back')).toHaveCount(1);
   expect((await arrow(page)).right).toBeLessThanOrEqual(0);
   let first = '';
   await swipe(page, 8, 48, 450, async () => {

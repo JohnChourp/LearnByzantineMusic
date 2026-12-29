@@ -9,7 +9,7 @@
   place-items: center;
   width: 48px;
   height: 48px;
-  // On the height of the finger.
+  // At the height of the finger.
   margin-top: -24px;
   border: 1px solid var(--lbm-outline);
   border-radius: 50%;
@@ -20,7 +20,9 @@
   pointer-events: none;
   // Wholly outside, its shadow too, until it is pulled; then 12 px in from the edge.
   transform: translateX(calc(-60px + var(--pull, 0) * 72px));
-  transition: transform 150ms ease-out;
+  // It fades as it goes back in, rather than turn light at once.
+  transition: 150ms ease-out;
+  transition-property: transform, border-color, background-color, color;
 }
 
 // Under the finger it goes with it, at once.
