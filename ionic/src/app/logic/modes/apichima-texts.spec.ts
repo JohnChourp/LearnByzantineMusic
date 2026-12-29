@@ -85,6 +85,15 @@ describe('the απηχήματα in every language', () => {
       }
     }
   });
+
+  it('the one of Δ΄ is «Άγια», as its syllables sound', () => {
+    // It was «Νεάγια» over «Ά - γι - α» until ClickUp 1amndjnxxya. «Νάνα» of Γ΄, over «Νά - να - να», stays: both are the
+    // owner's decisions, since the 1881 Committee printed no απηχήματα.
+    const spelled = parseApichima(greek['mode_apichima_syllables_fourth']).map((step) => step.syllable);
+    expect(spelled.join('')).toBe('Άγια');
+    expect(greek['mode_apichima_fourth']).toBe('Άγια');
+    expect(languages['en']['mode_apichima_fourth']).toBe('Agia');
+  });
 });
 
 describe('the ison against the texts (native IsonChoicesTest)', () => {
