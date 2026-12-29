@@ -6,6 +6,7 @@ import { IonApp, IonRouterOutlet, NavController, Platform } from '@ionic/angular
 import { BackgroundIson } from './audio/background-ison';
 import { LanguageFlow } from './i18n/language-flow';
 import { EIGHT_MODES_ROUTE } from './learning/lesson-screens';
+import { listenForEdgeBack } from './lessons/edge-back';
 import { PracticeReminders } from './practice/practice-reminders';
 import { AppShortcuts } from './shortcuts/app-shortcuts';
 import { OPEN_OVERLAYS, closeOverlays } from './theme/open-overlays';
@@ -58,5 +59,7 @@ export class AppComponent implements OnInit {
         if (shouldLeaveApp(this.outlet().canGoBack(), document)) void App.minimizeApp();
       });
     }
+    // The iPhone has no back of its own to press.
+    if (Capacitor.getPlatform() === 'ios') listenForEdgeBack(document);
   }
 }
