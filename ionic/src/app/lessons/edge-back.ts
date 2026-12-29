@@ -21,7 +21,7 @@ export function listenForEdgeBack(doc: Document): void {
     ({ touches, target }) => {
       const { clientX: x, clientY: y } = touches[0];
       // A second finger is no swipe.
-      start = touches.length === 1 && x <= EDGE && isFree(target as Element, doc) ? { x, y } : null;
+      start = touches.length === 1 && x <= EDGE && !dialogUp(doc) && isFree(target as Element) ? { x, y } : null;
     },
     options,
   );
@@ -32,16 +32,22 @@ export function listenForEdgeBack(doc: Document): void {
       if (start === null) return;
       const [right, down] = [changedTouches[0].clientX - start.x, changedTouches[0].clientY - start.y];
       start = null;
-      // Ionic hands this event to its back handlers, as it does the one Capacitor sends on Android.
-      if (right >= FAR_ENOUGH && right > 2 * Math.abs(down)) doc.dispatchEvent(new Event('backbutton'));
+      if (right < FAR_ENOUGH || right <= 2 * Math.abs(down)) return;
+      // Ionic hands this event to its back handlers, as it does the one Capacitor sends on Android. A dialog that came up
+      // under the moving finger would be the first of them.
+      if (!dialogUp(doc)) doc.dispatchEvent(new Event('backbutton'));
     },
     options,
   );
 }
 
-/** No dialog is up, and the finger is not on something that it moves itself. */
-function isFree(target: Element, doc: Document): boolean {
-  if (doc.querySelector(OPEN_OVERLAYS) !== null || target.closest(OWN_FINGER) !== null) return false;
+function dialogUp(doc: Document): boolean {
+  return doc.querySelector(OPEN_OVERLAYS) !== null;
+}
+
+/** The finger is not on something that it moves itself. */
+function isFree(target: Element): boolean {
+  if (target.closest(OWN_FINGER) !== null) return false;
   // A row that scrolls sideways goes back to its start first.
   for (let at: Element | null = target; at !== null; at = at.parentElement) if (at.scrollLeft > 0) return false;
   return true;

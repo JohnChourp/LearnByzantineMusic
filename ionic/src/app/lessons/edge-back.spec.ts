@@ -86,4 +86,12 @@ describe('listenForEdgeBack', () => {
     swipe([8, 400], [200, 400], page);
     expect(back).toHaveBeenCalledOnce();
   });
+
+  it('does not answer a dialog that comes up under the moving finger', () => {
+    const page = add('<p class="finger"></p>');
+    touch('touchstart', [{ x: 8, y: 400 }], page);
+    document.body.append(document.createElement('ion-modal'));
+    touch('touchend', [{ x: 200, y: 400 }], page, 0);
+    expect(back).not.toHaveBeenCalled();
+  });
 });

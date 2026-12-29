@@ -47,7 +47,19 @@ test('a swipe from the left edge goes back one page', async ({ page }) => {
   await swipe(page, 8, 300);
   await expect(page.locator('app-recordings')).toHaveCount(0);
   await swipe(page, 8, 300);
+  await page.waitForTimeout(600);
+  await expect(page).toHaveURL('/');
   await expect(page.getByTestId('home-search')).toBeVisible();
+});
+
+test('a page loaded again with none below it goes to the home, as its arrow does', async ({ page }) => {
+  await open(page, '/lessons/time', 'app-time');
+  await page.reload();
+  await expect(page.locator('app-time.ion-page:not(.ion-page-invisible)')).toBeVisible();
+  await swipe(page, 8, 300);
+  await expect(page).toHaveURL('/');
+  await expect(page.getByTestId('home-search')).toBeVisible();
+  await expect(page.locator('app-time')).toHaveCount(0);
 });
 
 test('a swipe on a page that records asks first, as its arrow does', async ({ page }) => {
@@ -78,9 +90,10 @@ test('a slider dragged from its start moves, and the page stays', async ({ page 
   expect(await slider.evaluate((range: HTMLIonRangeElement) => Number(range.value) > range.min)).toBe(true);
 });
 
-test('Android and the browser keep their own back', async ({ page }) => {
-  await open(page, '/lessons/time', 'app-time', 'web');
-  await swipe(page, 8, 300);
-  await page.waitForTimeout(600);
-  await expect(page).toHaveURL(/\/lessons\/time$/);
-});
+for (const platform of ['android', 'web'])
+  test(`${platform} keeps its own back`, async ({ page }) => {
+    await open(page, '/lessons/time', 'app-time', platform);
+    await swipe(page, 8, 300);
+    await page.waitForTimeout(600);
+    await expect(page).toHaveURL(/\/lessons\/time$/);
+  });
