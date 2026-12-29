@@ -62,7 +62,8 @@ export class AppComponent implements OnInit {
       });
     }
     // The iPhone has no back to press: a swipe from the left edge is one (ClickUp 1amndjnuznb). A page that the phone
-    // loaded again by itself has none below it, and goes to the home, as its own arrow does.
+    // loaded again by itself has none below it, and goes to the home, as most arrows do («Ανάλυση φθόγγων»'s goes to
+    // «Ηχογραφήσεις»).
     if (Capacitor.getPlatform() === 'ios') {
       listenForEdgeBack(document);
       this.platform.backButton.subscribeWithPriority(LEAVE_APP_PRIORITY, () => {
