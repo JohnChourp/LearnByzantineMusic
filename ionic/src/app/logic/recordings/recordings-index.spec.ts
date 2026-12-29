@@ -11,7 +11,6 @@ import {
   itemsQuery,
   moveCandidates,
   moveTargetsOf,
-  normalizeForSearch,
   parentPathOf,
   renameStartText,
   renameTarget,
@@ -20,6 +19,7 @@ import {
 
 const ROOT = 'content://tree/root';
 const ROOT_DOC = 'content://tree/root/document/root';
+const IPHONE_ROOT = 'file:///Files/Recordings/';
 
 function scanned(relativePath: string, isDirectory: boolean, lastModified = 1000): ScannedEntry {
   const slash = relativePath.lastIndexOf('/');
@@ -82,18 +82,57 @@ describe('the recordings index', () => {
     expect(rows[1].updatedTs).toBe(9000);
     expect(rows[1].fileExtension).toBe('flac');
     expect(rows[1].isAudio).toBe(1);
-    // Any other name falls back to its last change, and the search name is trimmed and lower-cased.
+    // Any other name falls back to its last change, and the search name follows the app's one search rule.
     expect(rows[2].createdTs).toBe(7000);
     expect(rows[2].nameNormalized).toBe('take one.m4a');
   });
 
+  // ClickUp 1amndjnuzj0: the iPhone's folder hands back a name with its accents apart from their letters (NFD).
+  it("keeps the iPhone's names composed, and leaves their addresses alone", () => {
+    const [folder, file] = indexRowsOf(IPHONE_ROOT, [
+      scanned('Ήχος Α΄'.normalize('NFD'), true),
+      scanned('Ήχος Α΄/Κύριε.m4a'.normalize('NFD'), false),
+    ]);
+    expect([folder.name, folder.relativePath]).toEqual(['Ήχος Α΄', 'Ήχος Α΄'].map((text) => text.normalize('NFC')));
+    expect(file.relativePath).toBe('Ήχος Α΄/Κύριε.m4a'.normalize('NFC'));
+    expect(file.docUri).toBe(`${ROOT_DOC}/${'Ήχος Α΄/Κύριε.m4a'.normalize('NFD')}`);
+  });
+
+  it("keeps Android's paths as listed, so two folders that differ only in how their accents are stored stay apart", () => {
+    const [own, copied] = ['Ήχος'.normalize('NFC'), 'Ήχος'.normalize('NFD')];
+    const paths = [own, copied, `${copied}/Α`, `${copied}/Κύριε.m4a`.normalize('NFD')];
+    const rows = indexRowsOf(
+      ROOT,
+      paths.map((path) => scanned(path, !path.endsWith('.m4a'))),
+    );
+    expect(rows.map((row) => row.relativePath)).toEqual(paths);
+    expect(new Set(rows.slice(0, 2).map((row) => row.nameNormalized))).toEqual(new Set(['ηχοσ']));
+  });
+
   it('searches every name when blank, else the names that contain the text', () => {
     expect(searchPattern('   ')).toBe('%');
-    expect(searchPattern(' ΉΧΟΣ ')).toBe('%ήχος%');
-    expect(normalizeForSearch(' AbC ')).toBe('abc');
+    expect(searchPattern(' AbC ')).toBe('%abc%');
     // LIKE's wildcards and its escape match only themselves.
     expect(searchPattern('_take%')).toBe('%\\_take\\%%');
     expect(searchPattern('a\\b')).toBe('%a\\\\b%');
+  });
+
+  it('finds a name with or without its accents, in either case and in either form', () => {
+    for (const form of ['NFC', 'NFD'] as const) {
+      const [row] = indexRowsOf(ROOT, [scanned('Μεγάλος Ύμνος'.normalize(form), true)]);
+      for (const typed of ['Μεγάλος', 'μεγάλος', 'μεγαλοσ', 'ΜΕΓΑΛΟΣ ΥΜΝΟΣ', 'ύμνος'.normalize('NFD')])
+        expect(row.nameNormalized, `${typed} in ${form}`).toContain(searchPattern(typed).slice(1, -1));
+    }
+  });
+
+  it('orders accented names among the rest', () => {
+    const names = ['Ωδές', 'Ήχος', 'Αναστασιματάριο', 'Όρθρος', 'Άγιος', 'Κύριε'];
+    const rows = indexRowsOf(
+      ROOT,
+      names.map((name) => scanned(name, true)),
+    );
+    const byName = [...rows].sort((one, other) => (one.nameNormalized < other.nameNormalized ? -1 : 1));
+    expect(byName.map((row) => row.name)).toEqual(['Άγιος', 'Αναστασιματάριο', 'Ήχος', 'Κύριε', 'Όρθρος', 'Ωδές']);
   });
 
   it('finds every recording of a folder', () => {
@@ -164,6 +203,20 @@ describe('the recordings index', () => {
     expect(moveCandidates(targets, take, ' a/ ').map((target) => target.displayPath)).toEqual(['/A/B']);
   });
 
+  it('offers accented folders in their place, and finds them with or without the accents', () => {
+    const targets = moveTargetsOf(
+      ROOT_DOC,
+      ['Ήχος', 'Αναστασιματάριο', 'Αναστασιματάριο/Άλλα', 'Πάσχα'].map((path) => ({
+        docUri: `${ROOT_DOC}/${path}`,
+        relativePath: path,
+      })),
+    );
+    const take = item('AUDIO_FILE', 'take.flac');
+    const found = (search: string) => moveCandidates(targets, take, search).map((target) => target.displayPath);
+    expect(found('')).toEqual(['/Αναστασιματάριο', '/Αναστασιματάριο/Άλλα', '/Ήχος', '/Πάσχα']);
+    for (const typed of ['Πάσχα', 'πασχα', 'ΠΑΣΧΑ', 'πάσχα'.normalize('NFD')]) expect(found(typed)).toEqual(['/Πάσχα']);
+  });
+
   it('shows paths and goes up as the native manager does', () => {
     expect(displayPath('')).toBe('/');
     expect(displayPath('A/B')).toBe('/A/B');
@@ -179,6 +232,10 @@ describe('the recordings index', () => {
     const folder = item('FOLDER', 'My.Folder');
     expect(renameStartText(folder)).toBe('My.Folder');
     expect(renameTarget(folder, 'Other.Name')).toBe('Other.Name');
+    // As the index will have it: composed on the iPhone, as it was typed or pasted on Android.
+    const pasted = 'Πάσχα'.normalize('NFD');
+    expect(renameTarget({ ...folder, uri: `${IPHONE_ROOT}My.Folder/` }, pasted)).toBe('Πάσχα'.normalize('NFC'));
+    expect(renameTarget(folder, pasted)).toBe(pasted);
   });
 });
 

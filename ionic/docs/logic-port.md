@@ -259,6 +259,13 @@ Notes:
 - The iPhone's file system keeps an accent apart from its letter (NFD). `recordingCounts` composes each path (NFC)
   before it compares it with the Greek folder names.
 
+## The recordings manager (ClickUp 1amndjnuzj0)
+
+- «Διαχείριση ηχογραφήσεων» searches and sorts names with `normalizeSearchText`, so without accents, and so does the
+  search of its move dialog. The native manager only lower-cases, and finds «Πάσχα» only when the accent is typed.
+- On the iPhone the recordings index (`indexRowsOf`) and the list of my recordings (`entryOf`) keep names and paths
+  composed (`keptName`), since its folder gives each accent apart from its letter. On Android they stay as listed.
+
 ## The texts (ClickUp 1amndjntq9k)
 
 A text changes in `src/app/i18n/strings/el.json` and `en.json`, in the same place of both. The native tests that read
