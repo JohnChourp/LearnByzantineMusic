@@ -398,24 +398,24 @@ final class MicrophoneCapture: CaptureHandle {
 
     func setPaused(_ paused: Bool) throws {
         if paused {
-            let gone = locked { () -> Bool in
+            let gone = flags.withLock { () -> Bool in
                 self.paused = true
                 return engineGone
             }
             if !gone { engine.pause() }
         } else {
-            guard !locked({ engineGone }) else { throw CocoaError(.featureUnsupported) }
+            guard !flags.withLock({ engineGone }) else { throw CocoaError(.featureUnsupported) }
             try Self.activateSession()
             // The input may have changed while paused (a route change): the tap follows its format now.
             engine.stop()
             try installTap()
             try engine.start()
-            locked { self.paused = false }
+            flags.withLock { self.paused = false }
         }
     }
 
     func halt() {
-        let gone = locked { () -> Bool in
+        let gone = flags.withLock { () -> Bool in
             paused = true
             return engineGone
         }
@@ -436,7 +436,7 @@ final class MicrophoneCapture: CaptureHandle {
         guard inputFormat.sampleRate > 0, inputFormat.channelCount > 0,
               let converter = AVAudioConverter(from: inputFormat, to: outputFormat)
         else { throw CocoaError(.featureUnsupported) }
-        locked { self.converter = converter }
+        flags.withLock { self.converter = converter }
         input.installTap(onBus: 0, bufferSize: 4096, format: inputFormat) { [weak self] buffer, _ in
             self?.write(buffer)
         }
@@ -453,7 +453,7 @@ final class MicrophoneCapture: CaptureHandle {
     }
 
     private func write(_ buffer: AVAudioPCMBuffer) {
-        guard let converter = locked({ paused || failed ? nil : self.converter }) else { return }
+        guard let converter = flags.withLock({ paused || failed ? nil : self.converter }) else { return }
         let ratio = outputFormat.sampleRate / buffer.format.sampleRate
         let capacity = AVAudioFrameCount(Double(buffer.frameLength) * ratio) + 64
         guard let out = AVAudioPCMBuffer(pcmFormat: outputFormat, frameCapacity: capacity) else { return }
@@ -473,21 +473,14 @@ final class MicrophoneCapture: CaptureHandle {
         if !writer.append(data) { fail() }
     }
 
-    /// `NSLock.withLock` is iOS 16; the app supports 15.
-    private func locked<T>(_ body: () -> T) -> T {
-        flags.lock()
-        defer { flags.unlock() }
-        return body()
-    }
-
     private func engineWasReset() {
-        locked { engineGone = true }
+        flags.withLock { engineGone = true }
         fail()
     }
 
     /// Once: from the audio thread (storage refused) or the main thread (audio system reset).
     private func fail() {
-        let first = locked { () -> Bool in
+        let first = flags.withLock { () -> Bool in
             guard !failed else { return false }
             failed = true
             return true
