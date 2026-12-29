@@ -258,6 +258,9 @@ Notes:
   recording's saving ends while it is shown, it scans the folder again, and counts again when the scan ends.
 - The iPhone's file system keeps an accent apart from its letter (NFD). `recordingCounts` composes each path (NFC)
   before it compares it with the Greek folder names.
+- The recordings index (`indexRowsOf`) and the list of my recordings (`entryOf`) keep every name and path composed
+  (ClickUp 1amndjnuzj0). «Διαχείριση ηχογραφήσεων» searches and sorts them with `normalizeSearchText`, so without
+  accents; the native manager only lower-cases, and finds «Πάσχα» only when the accent is typed.
 
 ## The texts (ClickUp 1amndjntq9k)
 

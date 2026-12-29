@@ -400,4 +400,51 @@ describe('the recordings index service', () => {
     list = decodeOwnedRecordings(store.values[OWNED_RECORDINGS_KEY]);
     expect(list.map((entry) => entry.relativePath)).toEqual(['top.flac']);
   });
+
+  // ClickUp 1amndjnuzj0: the iPhone's folder lists a name with its accents apart from their letters (NFD).
+  it('keeps a recording in my recordings through renames to accented names, as the iPhone lists them', async () => {
+    const onIphone = (relativePath: string, isDirectory: boolean): FolderScan['entries'][number] => {
+      const path = relativePath.normalize('NFD');
+      const slash = path.lastIndexOf('/');
+      return {
+        uri: `${ROOT_DOC}/${path}`,
+        parentUri: slash < 0 ? ROOT_DOC : `${ROOT_DOC}/${path.slice(0, slash)}`,
+        relativePath: path,
+        name: path.slice(slash + 1),
+        isDirectory,
+        mimeType: isDirectory ? null : 'audio/flac',
+        lastModified: 9,
+      };
+    };
+    const inA = { ...owned('x.flac'), uri: `${ROOT_DOC}/A/x.flac`, relativePath: 'A/x.flac', parentRelativePath: '/A' };
+    const store = memoryStore({ [OWNED_RECORDINGS_KEY]: encodeOwnedRecordings([inA]) });
+    const { index, files, scans, writes, table } = setUp(store);
+    // `audioUnderPathQuery` over the rows of the last scan.
+    table.query = async ({ values }) =>
+      writes[writes.length - 1].rows
+        .filter((row) => row.isAudio === 1 && row.relativePath.startsWith(String(values[2])))
+        .map((row) => ({ ...row }));
+    const renameTo = async (item: ManagerListItem, name: string, listed: FolderScan['entries']) => {
+      const entry = listed[listed.length - 1];
+      files.rename.mockResolvedValueOnce({ outcome: 'SUCCESS', uri: entry.uri, mimeType: null, lastModified: 9 });
+      const renamed = index.rename(ROOT, item, name);
+      await settle();
+      scans[scans.length - 1].finish(readable(listed));
+      expect(await renamed).toBe('SUCCESS');
+      return decodeOwnedRecordings(store.values[OWNED_RECORDINGS_KEY]).map((it) => it.uri);
+    };
+
+    const file = [onIphone('A', true), onIphone('A/Κύριε.flac', false)];
+    const recording = { ...audio('x.flac', `${ROOT_DOC}/A`, 'A/x.flac'), uri: inA.uri };
+    expect(await renameTo(recording, 'Κύριε.flac', file)).toEqual([file[1].uri]);
+
+    const folder = [onIphone('Πάσχα', true), onIphone('Πάσχα/Κύριε.flac', false)];
+    const folderA: ManagerListItem = { ...audio('A'), type: 'FOLDER', relativePath: 'A' };
+    expect(await renameTo(folderA, 'Πάσχα', folder)).toEqual([folder[1].uri]);
+
+    const again = [onIphone('Μεγάλη Εβδομάδα', true), onIphone('Μεγάλη Εβδομάδα/Κύριε.flac', false)];
+    const [row] = writes[writes.length - 1].rows;
+    const folderB: ManagerListItem = { ...folderA, name: row.name, uri: row.docUri, relativePath: row.relativePath };
+    expect(await renameTo(folderB, 'Μεγάλη Εβδομάδα', again)).toEqual([again[1].uri]);
+  });
 });

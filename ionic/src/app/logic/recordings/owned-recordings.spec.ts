@@ -48,6 +48,21 @@ describe('the list of my recordings', () => {
     expect(decodeOwnedRecordings('{}')).toEqual([]);
   });
 
+  // ClickUp 1amndjnuzj0: a list stored before, or a save on the iPhone, may hold the accents apart (NFD).
+  it('reads a name in one form, and leaves its address as stored', () => {
+    const path = 'Ήχος Α΄/Κύριε.m4a';
+    const stored = {
+      ...entry('Κύριε.m4a'.normalize('NFD'), 10),
+      relativePath: path.normalize('NFD'),
+      parentRelativePath: '/Ήχος Α΄'.normalize('NFD'),
+    };
+    const [read] = decodeOwnedRecordings(encodeOwnedRecordings([stored]));
+    expect([read.name, read.relativePath, read.parentRelativePath]).toEqual(
+      ['Κύριε.m4a', path, '/Ήχος Α΄'].map((text) => text.normalize('NFC')),
+    );
+    expect([read.uri, read.parentUri]).toEqual([stored.uri, stored.parentUri]);
+  });
+
   it('writes the native keys and leaves out a missing type, as org.json does', () => {
     const written = JSON.parse(encodeOwnedRecordings([{ ...entry('a.flac', 1), mimeType: null }])) as object[];
     expect(Object.keys(written[0])).toEqual([

@@ -21,6 +21,15 @@ export function sanitizeName(rawName: string): string {
   return rawName.trim().replace(/\//g, '_');
 }
 
+/**
+ * A name or a path in the form the app keeps it: an accented letter as one character (NFC), as a keyboard types it.
+ * The iPhone's folder hands back the names it makes with the accent apart from its letter (NFD): the same on screen,
+ * another text to a comparison (ClickUp 1amndjnuzj0). An address (uri) is never put through this.
+ */
+export function composedName(name: string): string {
+  return name.normalize('NFC');
+}
+
 /** A date and time of day with no zone, as `java.time.LocalDateTime` holds one. */
 export interface LocalDateTimeParts {
   readonly year: number;
