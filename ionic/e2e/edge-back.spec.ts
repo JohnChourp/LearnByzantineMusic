@@ -26,7 +26,8 @@ interface NavLike {
   navigateForward(url: string): Promise<boolean>;
 }
 
-async function swipe(page: Page, from: number, to: number, y = 450): Promise<void> {
+/** From [from] to [to], and lifted there; [meanwhile] is asked with the finger still down. */
+async function swipe(page: Page, from: number, to: number, y = 450, meanwhile?: () => Promise<void>): Promise<void> {
   const touch = await page.context().newCDPSession(page);
   await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: from, y }] });
   for (let i = 1; i <= 10; i++) {
@@ -34,7 +35,16 @@ async function swipe(page: Page, from: number, to: number, y = 450): Promise<voi
     await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y }] });
     await page.waitForTimeout(16);
   }
+  await meanwhile?.();
   await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+}
+
+/** Where the arrow of the edge is, in CSS pixels, and its ground: out of sight, it ends at 0 or less. */
+async function arrow(page: Page): Promise<{ left: number; right: number; middle: number; ground: string }> {
+  return page.locator('.edge-back').evaluate((element) => {
+    const { left, right, top, bottom } = element.getBoundingClientRect();
+    return { left, right, middle: (top + bottom) / 2, ground: getComputedStyle(element).backgroundColor };
+  });
 }
 
 test('a swipe from the left edge goes back one page', async ({ page }) => {
@@ -50,6 +60,30 @@ test('a swipe from the left edge goes back one page', async ({ page }) => {
   await page.waitForTimeout(600);
   await expect(page).toHaveURL('/');
   await expect(page.getByTestId('home-search')).toBeVisible();
+});
+
+test('an arrow comes out of the edge with the finger, and changes once lifting it goes back', async ({ page }) => {
+  await open(page, '/lessons/time', 'app-time');
+  expect((await arrow(page)).right).toBeLessThanOrEqual(0);
+  let first = '';
+  await swipe(page, 8, 48, 450, async () => {
+    const { left, right, middle, ground } = await arrow(page);
+    expect([left < 0, right > 0, Math.round(middle)]).toEqual([true, true, 450]);
+    first = ground;
+  });
+  // Lifted too soon: the page stays and the arrow goes back in.
+  await expect.poll(async () => (await arrow(page)).right).toBeLessThanOrEqual(0);
+  await expect(page).toHaveURL(/\/lessons\/time$/);
+  await swipe(page, 8, 300, 450, async () => {
+    const { left, ground } = await arrow(page);
+    expect(Math.round(left)).toBe(12);
+    expect(ground).not.toBe(first);
+  });
+  await expect(page).toHaveURL('/');
+  await expect.poll(async () => (await arrow(page)).right).toBeLessThanOrEqual(0);
+  // The home has nowhere to go back to, and says nothing.
+  await expect(page.locator('app-time')).toHaveCount(0);
+  await swipe(page, 8, 300, 450, async () => expect((await arrow(page)).right).toBeLessThanOrEqual(0));
 });
 
 test('a page loaded again with none below it goes to the home, as its arrow does', async ({ page }) => {
@@ -96,4 +130,5 @@ for (const platform of ['android', 'web'])
     await swipe(page, 8, 300);
     await page.waitForTimeout(600);
     await expect(page).toHaveURL(/\/lessons\/time$/);
+    await expect(page.locator('.edge-back')).toHaveCount(0);
   });

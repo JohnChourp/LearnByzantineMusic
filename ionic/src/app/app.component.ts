@@ -65,9 +65,10 @@ export class AppComponent implements OnInit {
     // loaded again by itself has none below it, and goes to the home, as most arrows do («Ανάλυση φθόγγων»'s goes to
     // «Ηχογραφήσεις»).
     if (Capacitor.getPlatform() === 'ios') {
-      listenForEdgeBack(document);
+      const onHome = (): boolean => this.router.url === '/';
+      listenForEdgeBack(document, () => !onHome());
       this.platform.backButton.subscribeWithPriority(LEAVE_APP_PRIORITY, () => {
-        if (this.router.url === '/' || !shouldLeaveApp(this.outlet().canGoBack(), document)) return;
+        if (onHome() || !shouldLeaveApp(this.outlet().canGoBack(), document)) return;
         void this.nav.navigateRoot('/', { animationDirection: 'back' });
       });
     }
