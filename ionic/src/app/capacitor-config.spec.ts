@@ -25,7 +25,7 @@ describe('capacitor.config', () => {
     const [minimum] = targets;
     expect(new Set(targets)).toEqual(new Set([minimum]));
 
-    const browsers = read('.browserslistrc').split('\n');
+    const browsers = read('.browserslistrc').split(/\r?\n/);
     expect(browsers).toContain(`iOS >=${minimum}`);
     expect(browsers).toContain(`Safari >=${minimum}`);
     // `cap sync` writes it, from the major number of the project's.
