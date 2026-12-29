@@ -37,15 +37,7 @@ class MainViewController: CAPBridgeViewController {
     var turnsToLandscape = false {
         didSet {
             guard turnsToLandscape != oldValue else { return }
-            if #available(iOS 16.0, *) {
-                setNeedsUpdateOfSupportedInterfaceOrientations()
-            } else {
-                // It follows the way the phone is held, so a phone still on its side has to be told upright first.
-                if !turnsToLandscape {
-                    UIDevice.current.setValue(UIInterfaceOrientation.portrait.rawValue, forKey: "orientation")
-                }
-                UIViewController.attemptRotationToDeviceOrientation()
-            }
+            setNeedsUpdateOfSupportedInterfaceOrientations()
         }
     }
 

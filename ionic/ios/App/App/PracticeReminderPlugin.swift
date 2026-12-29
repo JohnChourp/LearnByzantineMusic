@@ -17,16 +17,10 @@ public class PracticeReminderPlugin: CAPPlugin, CAPBridgedPlugin {
         call.resolve()
     }
 
-    /// The app's notification settings; before iOS 16, its page in Settings.
+    /// The app's notification settings.
     @objc func openNotificationSettings(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
-            let address: String
-            if #available(iOS 16.0, *) {
-                address = UIApplication.openNotificationSettingsURLString
-            } else {
-                address = UIApplication.openSettingsURLString
-            }
-            if let url = URL(string: address) {
+            if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
                 UIApplication.shared.open(url)
             }
             call.resolve()
