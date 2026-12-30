@@ -22,7 +22,8 @@ export default defineConfig({
   ],
   webServer: {
     // Not watching the files: one saved during the run would load the open pages again, in the middle of a test
-    // (ClickUp 1amndjnxbwf). The run tests the app as it was when it started.
+    // (ClickUp 1amndjnxbwf). The app's code stays as it was when the run started. The files of `src/assets` and the
+    // tests themselves are still read from the disk during the run.
     command: `npm start -- --port ${port} --no-watch`,
     url: baseURL,
     // Never a server found running: it may be another app, or another copy of this one (ClickUp 1amndjnuzj2). With
