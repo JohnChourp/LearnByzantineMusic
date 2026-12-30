@@ -91,7 +91,21 @@
       <ion-progress-bar type="indeterminate"></ion-progress-bar>
       } @case ('ANALYZING') {
       <p class="lbm-body-medium analysis-text">{{ 'analysis_status_analyzing' | transloco }}</p>
-      <ion-progress-bar [value]="s.progress"></ion-progress-bar>
+      <!-- Material 3's `LinearProgressIndicator`, from `theme/controls.scss`. Named as the page: the text above is read out
+      with it, and would be heard twice. -->
+      <div
+        class="lbm-progress"
+        role="progressbar"
+        data-testid="analysis-progress"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        [attr.aria-valuenow]="percent(s.progress)"
+        [attr.aria-label]="'analysis_title' | transloco"
+        [class.lbm-progress--started]="s.progress > 0"
+        [style.--progress]="s.progress * 100 + '%'"
+      >
+        <span class="lbm-progress__fill"></span>
+      </div>
       } @case ('FAILED') {
       <p class="lbm-body-medium analysis-text analysis-failed">{{ 'analysis_status_failed' | transloco }}</p>
       <button

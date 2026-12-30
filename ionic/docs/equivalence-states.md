@@ -53,9 +53,9 @@ it looks the same.
 - `B-MELODY-45` became `yes` with TalkBack on the phone (2026-12-19), `A-MODES-14` on the phone, and `B-HIST-08` by the owner's choice «as native» (2026-12-17).
 - Ionic-only states with no native counterpart (blank screen until saved data loads on three practice pages, Notes
   and Lectern error banners) are listed in each part's Notes; they need no capture pair, only a look.
-- Recordings, Recordings Manager and Recording Analysis have no Playwright spec of their own: `csp.spec.ts`
-  only opens them. Hymn (`anastasimatarion.spec.ts`), Reading text (`calendar.spec.ts`) and Settings
-  (`learning-data.spec.ts`) have specs.
+- Recordings and Recordings Manager have no Playwright spec of their own: `csp.spec.ts` only opens them. Recording
+  Analysis has one for its progress bar only (`recording-analysis.spec.ts`). Hymn (`anastasimatarion.spec.ts`),
+  Reading text (`calendar.spec.ts`) and Settings (`learning-data.spec.ts`) have specs.
 
 ### Sample for the other axes
 
