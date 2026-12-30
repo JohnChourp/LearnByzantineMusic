@@ -48,6 +48,86 @@ describe('RecordingDialogs', () => {
     expect(created.map((options) => options.cssClass)).toEqual([[FRAMEWORK_DIALOG, FRAMEWORK_TEXT_DIALOG]]);
   });
 
+  describe('with a question open (1amndjnxrr0)', () => {
+    /** Alerts that stay until [answer] is called; while [failing], none can be shown. */
+    function hold() {
+      const open: { element: { isConnected: boolean }; answer: (role: string) => void }[] = [];
+      const failing = { on: false };
+      TestBed.configureTestingModule({
+        providers: [
+          { provide: AppRecordingsIndex, useValue: {} },
+          { provide: ToastController, useValue: {} },
+          { provide: TranslocoService, useValue: { translate: (key: string) => key } },
+          {
+            provide: AlertController,
+            useValue: {
+              create: async () => {
+                let answer: (role: string) => void = () => undefined;
+                const answered = new Promise((resolve) => {
+                  answer = (role) => resolve({ role, data: { values: { name: 'Νέος' } } });
+                });
+                const element = {
+                  isConnected: true,
+                  present: async () => {
+                    if (failing.on) throw new Error('not shown');
+                  },
+                  onDidDismiss: () => answered,
+                };
+                open.push({ element, answer });
+                return element;
+              },
+            },
+          },
+        ],
+      });
+      return { dialogs: TestBed.inject(RecordingDialogs), open, failing };
+    }
+
+    it('opens no other for a second press, at once or later: that one counts as cancelled', async () => {
+      const { dialogs, open } = hold();
+      const first = dialogs.ask('Διαγραφή', 'Να διαγραφεί;', 'Διαγραφή');
+      const atOnce = dialogs.ask('Διαγραφή', 'Να διαγραφεί;', 'Διαγραφή');
+      await vi.waitFor(() => expect(open.length).toBeGreaterThan(0));
+      const later = dialogs.askText('Νέος φάκελος', null, '', 'Όνομα φακέλου', 'Δημιουργία');
+      await new Promise((resolve) => setTimeout(resolve));
+      expect(open).toHaveLength(1);
+      await expect(atOnce).resolves.toBe(false);
+      await expect(later).resolves.toBeNull();
+      open[0].answer('confirm');
+      await expect(first).resolves.toBe(true);
+    });
+
+    it('asks again after the answer, and after a question that could not be shown', async () => {
+      const { dialogs, open, failing } = hold();
+      failing.on = true;
+      await expect(dialogs.ask('Διαγραφή', 'Να διαγραφεί;', 'Διαγραφή')).rejects.toThrow('not shown');
+      failing.on = false;
+      for (const count of [2, 3]) {
+        const asked = dialogs.askText('Νέος φάκελος', null, '', 'Όνομα φακέλου', 'Δημιουργία');
+        await vi.waitFor(() => expect(open).toHaveLength(count));
+        open[count - 1].answer('confirm');
+        await expect(asked).resolves.toBe('Νέος');
+      }
+    });
+
+    it('is not held up by a question that left the screen without a word', async () => {
+      const { dialogs, open } = hold();
+      void dialogs.ask('Διαγραφή', 'Να διαγραφεί;', 'Διαγραφή');
+      await vi.waitFor(() => expect(open).toHaveLength(1));
+      open[0].element.isConnected = false;
+      const second = dialogs.ask('Διαγραφή', 'Να διαγραφεί;', 'Διαγραφή');
+      await vi.waitFor(() => expect(open).toHaveLength(2));
+      // The late answer of the first lets no third in beside the second.
+      open[0].answer('cancel');
+      await new Promise((resolve) => setTimeout(resolve));
+      void dialogs.ask('Διαγραφή', 'Να διαγραφεί;', 'Διαγραφή');
+      await new Promise((resolve) => setTimeout(resolve));
+      expect(open).toHaveLength(2);
+      open[1].answer('confirm');
+      await expect(second).resolves.toBe(true);
+    });
+  });
+
   it("says a recording removed outside the app in the words of the page that asked, the manager's by default", async () => {
     const toasts: string[] = [];
     TestBed.configureTestingModule({

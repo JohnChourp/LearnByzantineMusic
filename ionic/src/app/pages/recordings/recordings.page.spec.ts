@@ -1,10 +1,10 @@
-import { signal } from '@angular/core';
+import { ElementRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { AlertController, NavController, Platform } from '@ionic/angular';
+import { AlertController, IonRouterOutlet, NavController, Platform } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
-import { firstValueFrom } from 'rxjs';
+import { Subject, firstValueFrom } from 'rxjs';
 
-import type { RecorderState } from '../../audio/native/recorder';
+import type { PendingRecording, RecorderState } from '../../audio/native/recorder';
 import { provideAppTransloco } from '../../i18n/transloco';
 import { EMPTY_PLAYER_STATE } from '../../logic/recordings/player-controller';
 import { AppRecordings } from '../../recordings/app-recordings';
@@ -40,6 +40,7 @@ function setUp({ render = false }: { render?: boolean } = {}) {
       usable: false,
     })),
     savePending: vi.fn(async () => undefined),
+    deletePending: vi.fn(async () => undefined),
   };
   const recordings = {
     available: true,
@@ -61,6 +62,8 @@ function setUp({ render = false }: { render?: boolean } = {}) {
   let backHandler: ((next: () => void) => void) | undefined;
   const unsubscribe = vi.fn();
   const nav = { back: vi.fn(), navigateForward: vi.fn(async () => true) };
+  const host = document.createElement('app-recordings');
+  const stackWillChange = new Subject<{ enteringView: { element: HTMLElement } }>();
   const player = {
     state: signal(EMPTY_PLAYER_STATE),
     start: vi.fn(async () => undefined),
@@ -85,7 +88,8 @@ function setUp({ render = false }: { render?: boolean } = {}) {
     providers: [
       { provide: AppRecordings, useValue: recordings },
       { provide: RecordingPlayerSession, useValue: player },
-      { provide: RecordingDialogs, useValue: dialogs },
+      // Its questions are the real ones, over the alerts below.
+      { provide: RecordingDialogs, useFactory: () => Object.assign(new RecordingDialogs(), dialogs) },
       { provide: AppRecordingsIndex, useValue: index },
       {
         provide: AlertController,
@@ -103,6 +107,8 @@ function setUp({ render = false }: { render?: boolean } = {}) {
       },
       render ? provideAppTransloco() : { provide: TranslocoService, useValue: { translate: (key: string) => key } },
       { provide: NavController, useValue: nav },
+      { provide: IonRouterOutlet, useValue: { canGoBack: () => true, stackWillChange } },
+      { provide: ElementRef, useValue: new ElementRef(host) },
       {
         provide: Platform,
         useValue: {
@@ -139,6 +145,9 @@ function setUp({ render = false }: { render?: boolean } = {}) {
     alerts,
     unsubscribe,
     setAlertRole: (role: string) => (alertRole = role),
+    /** The outlet shows another page over this one, and then this one again. */
+    cover: () => stackWillChange.next({ enteringView: { element: document.createElement('app-over') } }),
+    uncover: () => stackWillChange.next({ enteringView: { element: host } }),
     /** The alerts from now on stay open until the returned function is called. */
     holdAlerts: () => {
       let answer: () => void = () => undefined;
@@ -533,6 +542,74 @@ describe('RecordingsPage', () => {
     stopped();
     await first;
     expect(rig.nav.back).toHaveBeenCalledOnce();
+    rig.page.ngOnDestroy();
+  });
+
+  it('has an arrow that works again on a page shown again after its exit (1amndjnxrqv)', async () => {
+    const rig = setUp();
+    await opened(rig, state('IDLE'));
+    await rig.page.back();
+    rig.cover();
+    rig.uncover();
+    await rig.page.back();
+    expect(rig.nav.back).toHaveBeenCalledTimes(2);
+    rig.page.ngOnDestroy();
+  });
+
+  it('leaves alone a page opened over it while the answer is carried out, and asks nothing there (1amndjnxrqv)', async () => {
+    const rig = setUp();
+    await opened(rig, state('RECORDING'));
+    rig.setAlertRole('save');
+    let stopped: () => void = () => undefined;
+    rig.plugin.stop.mockReturnValueOnce(new Promise((resolve) => (stopped = () => resolve({ stopping: true }))));
+    const first = rig.page.back();
+    await vi.waitFor(() => expect(rig.plugin.stop).toHaveBeenCalledOnce());
+    rig.cover();
+    stopped();
+    await first;
+    await rig.page.back();
+    expect(rig.alerts).toHaveLength(1);
+    expect(rig.nav.back).not.toHaveBeenCalled();
+    rig.emit(state('IDLE'));
+    rig.uncover();
+    await rig.page.back();
+    expect(rig.nav.back).toHaveBeenCalledOnce();
+    rig.page.ngOnDestroy();
+  });
+
+  it('asks nothing more after the answer, while the page leaves and the recorder still says that it records', async () => {
+    const rig = setUp();
+    await opened(rig, state('RECORDING'));
+    rig.setAlertRole('save');
+    await rig.page.back();
+    await rig.page.back();
+    expect(rig.alerts).toHaveLength(1);
+    expect(rig.nav.back).toHaveBeenCalledOnce();
+    rig.page.ngOnDestroy();
+  });
+
+  it('asks once before the picker and before a delete, however quickly the button is pressed (1amndjnxrr0)', async () => {
+    const rig = setUp();
+    await opened(rig, state('IDLE'));
+    rig.setAlertRole('confirm');
+    let answer = rig.holdAlerts();
+    const folder = [rig.page.chooseFolder(), rig.page.chooseFolder()];
+    answer();
+    await Promise.all(folder);
+    expect(rig.plugin.pickFolder).toHaveBeenCalledOnce();
+    expect(rig.alerts).toHaveLength(1);
+
+    answer = rig.holdAlerts();
+    const kept = { id: 'p1', baseName: 'kept', durationMs: 1000, label: null, busy: false } as PendingRecording;
+    const deleted = [rig.page.deletePending(kept), rig.page.deletePending(kept)];
+    answer();
+    await Promise.all(deleted);
+    expect(rig.plugin.deletePending).toHaveBeenCalledOnce();
+    expect(rig.alerts).toHaveLength(2);
+    expect(rig.alertButtons).toEqual([
+      ['cancel', 'confirm'],
+      ['cancel', 'confirm'],
+    ]);
     rig.page.ngOnDestroy();
   });
 
