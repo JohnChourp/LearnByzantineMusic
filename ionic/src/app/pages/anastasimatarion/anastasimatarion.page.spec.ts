@@ -15,6 +15,7 @@ import {
   type HymnMode,
   parseAnastasimatarionCatalog,
 } from '../../logic/anastasimatarion/catalog';
+import { stubTickingDate } from '../../logic/testing/ticking-date';
 
 import { AnastasimatarionPage } from './anastasimatarion.page';
 
@@ -438,6 +439,22 @@ describe('AnastasimatarionPage (native AnastasimatarionActivity, Anastasimatario
 
     fixture.destroy();
     expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('does not lose a vespers hour that falls while it reads the clock', async () => {
+    await open();
+    await loaded();
+    vi.useRealTimers();
+    stubTickingDate(new Date(2026, 8, 26, 11, 59, 59, 999));
+    try {
+      page.ionViewWillEnter();
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(text('anastasimatarion-week-mode')).toBe('Από τον εσπερινό απόψε: Πλάγιος του Δ’');
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('waits under another page: the app coming back scans nothing until the page is shown again', async () => {

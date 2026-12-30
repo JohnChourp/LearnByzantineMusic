@@ -59,8 +59,8 @@ const NO_COUNTS: ReadonlyMap<string, number> = new Map();
  * of tonight's vespers, and the first mode in the weeks with no tone. The calendar names the selected week's mode in
  * `?mode=` (the native `EXTRA_OPEN_MODE_KEY`); the badge still names the current mode, and a line says which mode is
  * shown when the two differ. Coming back to the page or to the app counts the recordings again and moves the badge with
- * the clock, which also moves at the vespers hour and at midnight while the page is open (ClickUp 1amndjnx99e); the mode
- * on screen stays.
+ * the clock; the mode on screen stays. On a page left open, the badge alone moves, at the vespers hour and at midnight
+ * (ClickUp 1amndjnx99e).
  */
 @Component({
   selector: 'app-anastasimatarion',

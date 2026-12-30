@@ -5,6 +5,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { provideAppTransloco } from '../../i18n/transloco';
 import { LearningProgress } from '../../learning/learning-progress';
+import { stubTickingDate } from '../../logic/testing/ticking-date';
 import { TheoryNavigation } from '../../modes/theory-navigation';
 import { PRACTICE_LOG_KEY, PracticeLogStore } from '../../practice/practice-log-store';
 
@@ -74,5 +75,19 @@ describe('HomePage', () => {
 
     fixture.destroy();
     expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('does not lose a vespers hour that falls while it reads the clock', async () => {
+    vi.useRealTimers();
+    stubTickingDate(new Date(2026, 11, 26, 11, 59, 59, 999));
+    try {
+      fixture.componentInstance.ionViewWillEnter();
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(text('home-weekly-tone')).toContain('Από τον εσπερινό απόψε: Πλάγιος του Α’');
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

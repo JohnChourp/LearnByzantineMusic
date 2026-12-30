@@ -4,6 +4,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 
 import { provideAppTransloco } from '../../i18n/transloco';
+import { stubTickingDate } from '../../logic/testing/ticking-date';
 import { PRACTICE_LOG_KEY, PracticeLogStore } from '../../practice/practice-log-store';
 import { PracticeReminders, REMINDER_ENABLED_KEY, REMINDER_MINUTE_KEY } from '../../practice/practice-reminders';
 import type { KeyValueStore } from '../../settings/app-language';
@@ -238,6 +239,21 @@ describe('PracticeHistoryPage (native PracticeHistoryActivity, PracticeHistorySc
 
     fixture.destroy();
     expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('does not lose a midnight that falls while it reads the clock', async () => {
+    await open(log([['2026-12-09', 1, 5]]));
+    vi.useRealTimers();
+    stubTickingDate(new Date(2026, 11, 9, 23, 59, 59, 999));
+    try {
+      page.ionViewWillEnter();
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(text('history-today')).toBe('Σήμερα: όχι ακόμη');
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('keeps the figures shown when a later read fails', async () => {
