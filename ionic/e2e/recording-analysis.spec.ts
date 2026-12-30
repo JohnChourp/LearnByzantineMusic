@@ -16,7 +16,7 @@ test('the analysis bar has the round cap, the gap and the stop dot of Material 3
       component.state.update((state) => ({ ...state, status: 'ANALYZING', progress: value }));
       ng.applyChanges(component);
     }, progress);
-  const bar = analysis.getByRole('progressbar', { name: 'Ανάλυση του ύψους της φωνής…' });
+  const bar = analysis.getByRole('progressbar', { name: 'Ανάλυση φθόγγων' });
   const drawn = () =>
     bar.evaluate((element) => {
       const track = getComputedStyle(element, '::before');
@@ -33,6 +33,12 @@ test('the analysis bar has the round cap, the gap and the stop dot of Material 3
 
   await analysing(0);
   expect(await drawn()).toMatchObject({ height: 4, fill: 0, track: 0, dot: ['4px', '4px', '0px'] });
+
+  // The first percent: the track starts at twice the progress, less its own round cap, so there is no gap yet.
+  await analysing(0.01);
+  const first = await drawn();
+  expect(first.fill).toBeCloseTo(first.width * 0.01 + 2, 1);
+  expect(first.track).toBeCloseTo(first.width * 0.02 - 2, 1);
 
   await analysing(0.45);
   await expect(bar).toHaveAttribute('aria-valuenow', '45');

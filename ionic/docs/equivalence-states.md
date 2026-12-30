@@ -54,8 +54,8 @@ it looks the same.
 - Ionic-only states with no native counterpart (blank screen until saved data loads on three practice pages, Notes
   and Lectern error banners) are listed in each part's Notes; they need no capture pair, only a look.
 - Recordings and Recordings Manager have no Playwright spec of their own: `csp.spec.ts` only opens them. Recording
-  Analysis has one for its progress bar only (`recording-analysis.spec.ts`). Hymn (`anastasimatarion.spec.ts`), Reading text (`calendar.spec.ts`) and Settings
-  (`learning-data.spec.ts`) have specs.
+  Analysis has one for its progress bar only (`recording-analysis.spec.ts`). Hymn (`anastasimatarion.spec.ts`),
+  Reading text (`calendar.spec.ts`) and Settings (`learning-data.spec.ts`) have specs.
 
 ### Sample for the other axes
 

@@ -124,7 +124,7 @@ describe('RecordingAnalysisPage', () => {
     // The texts come in a file of their own, after the page.
     await vi.waitFor(() => {
       fixture.detectChanges();
-      expect(bar()!.getAttribute('aria-label')).toBe('Ανάλυση του ύψους της φωνής…');
+      expect(bar()!.getAttribute('aria-label')).toBe('Ανάλυση φθόγγων');
     });
 
     analysing(Math.fround(0.45));

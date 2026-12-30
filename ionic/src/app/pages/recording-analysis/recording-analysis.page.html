@@ -91,7 +91,8 @@
       <ion-progress-bar type="indeterminate"></ion-progress-bar>
       } @case ('ANALYZING') {
       <p class="lbm-body-medium analysis-text">{{ 'analysis_status_analyzing' | transloco }}</p>
-      <!-- Material 3's `LinearProgressIndicator`, from `theme/controls.scss`. -->
+      <!-- Material 3's `LinearProgressIndicator`, from `theme/controls.scss`. Named as the page: the text above is read out
+      with it, and would be heard twice. -->
       <div
         class="lbm-progress"
         role="progressbar"
@@ -99,7 +100,7 @@
         aria-valuemin="0"
         aria-valuemax="100"
         [attr.aria-valuenow]="percent(s.progress)"
-        [attr.aria-label]="'analysis_status_analyzing' | transloco"
+        [attr.aria-label]="'analysis_title' | transloco"
         [class.lbm-progress--started]="s.progress > 0"
         [style.--progress]="s.progress * 100 + '%'"
       >
