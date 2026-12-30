@@ -7,7 +7,11 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { ANASTASIMATARION_ROUTE } from '../../anastasimatarion/anastasimatarion-route';
 import { LearningProgress } from '../../learning/learning-progress';
 import { EIGHT_MODES_ROUTE } from '../../learning/lesson-screens';
-import { type ToneAnnouncement, toneAnnouncementNow } from '../../logic/calendar/tone-announcement';
+import {
+  type ToneAnnouncement,
+  millisUntilToneChange,
+  toneAnnouncementNow,
+} from '../../logic/calendar/tone-announcement';
 import { isLearningPathStep } from '../../logic/learning/learning-path';
 import type { PracticeSummary } from '../../logic/practice/practice-summary';
 import { TheoryNavigation } from '../../modes/theory-navigation';
@@ -24,8 +28,9 @@ import { HOME_SECTIONS, type HomeTile } from './home-sections';
  * The home, ported from the native `MainActivity` and `HomeScreen` (ClickUp 1amndjntq9b): the tone of the week, the
  * day's five minutes, the «Από το μηδέν» card, the search over the theory, the six sections in teaching order and the
  * footer. Opening a lesson counts it as done before it opens. What it shows is read again each time it is shown and
- * when the app comes back to the front, as `onResume`: a lesson just finished, a session just done, and the tone,
- * which moves at the vespers hour and at midnight.
+ * when the app comes back to the front, as `onResume`: a lesson just finished, a session just done, and the tone. The
+ * tone moves at the vespers hour and at midnight, and the day's practice at midnight, so it is read again then too, for
+ * a home left open (ClickUp 1amndjnx99e).
  */
 @Component({
   selector: 'app-home',
@@ -62,6 +67,7 @@ export class HomePage implements OnDestroy {
   });
 
   private resume: Promise<PluginListenerHandle> | null = null;
+  private toneChange: ReturnType<typeof setTimeout> | undefined;
   /** How many steps were marked done: a read of the steps started before one is out of date. */
   private marks = 0;
 
@@ -82,20 +88,25 @@ export class HomePage implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    clearTimeout(this.toneChange);
     void this.resume?.then((handle) => handle?.remove());
   }
 
   async refresh(): Promise<void> {
+    // One reading of the clock for all: with more, an hour that passes in between would leave the old tone on screen.
+    const now = new Date();
+    clearTimeout(this.toneChange);
+    this.toneChange = setTimeout(() => void this.refresh(), millisUntilToneChange(now));
     const marksBefore = this.marks;
     try {
-      this.tone.set(toneAnnouncementNow());
+      this.tone.set(toneAnnouncementNow(now));
     } catch (error) {
       console.error('The tone of the week could not be resolved.', error);
       this.tone.set(null);
     }
     const [completed, practice] = await Promise.all([
       this.progress.completedSteps().catch(() => new Set<string>()),
-      this.practiceLog.summary().catch((error: unknown) => {
+      this.practiceLog.summary(now.getTime()).catch((error: unknown) => {
         console.error('The practice history could not be read.', error);
         return null;
       }),

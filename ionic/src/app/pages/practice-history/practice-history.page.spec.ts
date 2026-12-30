@@ -4,6 +4,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 
 import { provideAppTransloco } from '../../i18n/transloco';
+import { stubTickingDate } from '../../logic/testing/ticking-date';
 import { PRACTICE_LOG_KEY, PracticeLogStore } from '../../practice/practice-log-store';
 import { PracticeReminders, REMINDER_ENABLED_KEY, REMINDER_MINUTE_KEY } from '../../practice/practice-reminders';
 import type { KeyValueStore } from '../../settings/app-language';
@@ -212,6 +213,47 @@ describe('PracticeHistoryPage (native PracticeHistoryActivity, PracticeHistorySc
     document.dispatchEvent(new Event('visibilitychange'));
     await new Promise((resolve) => setTimeout(resolve));
     expect(reads.mock.calls.length).toBe(before);
+  });
+
+  it('moves to the new day at midnight while it is on screen, until it closes', async () => {
+    await open(
+      log([
+        ['2026-12-08', 1, 5],
+        ['2026-12-09', 1, 5],
+      ]),
+    );
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+    vi.setSystemTime(new Date(2026, 11, 9, 23, 59));
+    page.ionViewWillEnter();
+
+    await vi.advanceTimersByTimeAsync(59_999);
+    fixture.detectChanges();
+    expect(text('history-today')).toBe('Σήμερα: ολοκληρώθηκε');
+    expect(bars().at(-1)?.label).toBe('Τετ');
+
+    await vi.advanceTimersByTimeAsync(1);
+    fixture.detectChanges();
+    expect(text('history-today')).toBe('Σήμερα: όχι ακόμη');
+    expect(text('history-streak-days')).toBe('Συνέχεια ημερών: 2');
+    expect(bars().at(-1)?.label).toBe('Πέμ');
+
+    fixture.destroy();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('does not lose a midnight that falls while it reads the clock', async () => {
+    await open(log([['2026-12-09', 1, 5]]));
+    vi.useRealTimers();
+    stubTickingDate(new Date(2026, 11, 9, 23, 59, 59, 999));
+    try {
+      page.ionViewWillEnter();
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(text('history-today')).toBe('Σήμερα: όχι ακόμη');
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('keeps the figures shown when a later read fails', async () => {

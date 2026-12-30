@@ -374,3 +374,18 @@ test('a theory page’s breadcrumb and title are as tall as the native TextViews
     expect(box?.height).toBeCloseTo(size * 1.4, 0);
   }
 });
+
+test('left open over Saturday noon and midnight, the home moves to the new tone', async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 11, 26, 11, 30) });
+  await openHome(page);
+  const tone = page.getByTestId('home-weekly-tone');
+  await expect(tone).toContainText('Αυτή την εβδομάδα: Δ’ Ήχος');
+  await expect(tone).not.toContainText('Από τον εσπερινό απόψε');
+
+  await page.clock.runFor('00:31:00');
+  await expect(tone).toContainText('Από τον εσπερινό απόψε: Πλάγιος του Α’');
+
+  await page.clock.runFor('12:00:00');
+  await expect(tone).toContainText('Αυτή την εβδομάδα: Πλάγιος του Α’');
+  await expect(tone).not.toContainText('Από τον εσπερινό απόψε');
+});

@@ -230,3 +230,21 @@ test('switching on and picking a time are stored, written as the language does, 
   await expect(page.getByTestId('history-reminder-switch')).toHaveJSProperty('checked', true);
   await expect(page.getByTestId('history-reminder-input')).toHaveValue('06:30');
 });
+
+test('left open past midnight, the week moves to the new day', async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 11, 9, 23, 30) });
+  await page.addInitScript(
+    ([prefix, value]) => {
+      localStorage.setItem(`${prefix}app_language_onboarding_completed`, 'true');
+      localStorage.setItem(`${prefix}practice_log`, value);
+    },
+    [PREFIX, JSON.stringify({ schemaVersion: 1, days: [{ date: '2026-12-09', sessions: 1, minutes: 5 }] })] as const,
+  );
+  await page.goto('/practice-history');
+  await expect(page.getByTestId('history-today')).toHaveText('Σήμερα: ολοκληρώθηκε');
+  await expect(page.getByTestId('history-bar').last()).toContainText('Τετ');
+
+  await page.clock.runFor('00:31:00');
+  await expect(page.getByTestId('history-today')).toHaveText('Σήμερα: όχι ακόμη');
+  await expect(page.getByTestId('history-bar').last()).toContainText('Πέμ');
+});

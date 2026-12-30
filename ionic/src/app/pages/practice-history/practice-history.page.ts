@@ -16,6 +16,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 
 import { LessonHeroComponent } from '../../lessons/lesson-hero.component';
 import type { LocalDate } from '../../logic/calendar/local-date';
+import { millisUntilNextDay } from '../../logic/calendar/next-day';
 import type { ReminderTime } from '../../logic/practice/practice-reminder-policy';
 import { type PracticeSummary, weekDaysPractised, weekTotalMinutes } from '../../logic/practice/practice-summary';
 import { PracticeLogStore } from '../../practice/practice-log-store';
@@ -49,7 +50,7 @@ export interface ReminderCard {
  * time picker, as the native `TimePickerDialog`.
  *
  * Read again on every entry and every return to the app, as the native `onResume`: a session completed elsewhere has
- * to show.
+ * to show. The figures are read again at midnight too, for a page left open (ClickUp 1amndjnx99e).
  */
 @Component({
   selector: 'app-practice-history',
@@ -66,6 +67,7 @@ export class PracticeHistoryPage implements OnDestroy {
   private readonly transloco = inject(TranslocoService);
   private readonly language = toSignal(this.transloco.langChanges$, { initialValue: this.transloco.getActiveLang() });
   private readonly resume: Promise<PluginListenerHandle | null>;
+  private midnight: ReturnType<typeof setTimeout> | undefined;
 
   /** Null until the first read; a read that fails keeps what is shown. */
   readonly summary = signal<PracticeSummary | null>(null);
@@ -111,6 +113,7 @@ export class PracticeHistoryPage implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    clearTimeout(this.midnight);
     void this.resume.then((handle) => handle?.remove());
   }
 
@@ -190,8 +193,12 @@ export class PracticeHistoryPage implements OnDestroy {
   }
 
   private async refreshSummary(): Promise<void> {
+    // One reading of the clock for both: with two, a midnight in between would leave the old day on screen for a day.
+    const now = new Date();
+    clearTimeout(this.midnight);
+    this.midnight = setTimeout(() => void this.refreshSummary(), millisUntilNextDay(now));
     try {
-      this.summary.set(await this.store.summary());
+      this.summary.set(await this.store.summary(now.getTime()));
     } catch (error) {
       console.error('The practice history could not be read.', error);
     }

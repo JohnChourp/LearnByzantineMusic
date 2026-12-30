@@ -179,3 +179,17 @@ test('the modes, the hymns and back are at least 48 px to touch', async ({ page 
     });
   }
 });
+
+test('left open over Saturday noon, the badge moves to tonight’s mode and the mode on screen stays', async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date(2026, 11, 26, 11, 30) });
+  await page.addInitScript((key) => localStorage.setItem(key, 'true'), `${PREFIX}app_language_onboarding_completed`);
+  await page.goto('/anastasimatarion');
+  const badge = page.getByTestId('anastasimatarion-week-mode');
+  await expect(badge).toHaveText('Ήχος της εβδομάδας: Δ’ Ήχος');
+
+  await page.clock.runFor('00:31:00');
+  await expect(badge).toHaveText('Από τον εσπερινό απόψε: Πλάγιος του Α’');
+  await expect(page.getByTestId('anastasimatarion-shown-mode')).toHaveText('Δείχνει: Δ’ Ήχος');
+});
