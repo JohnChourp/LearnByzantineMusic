@@ -21,7 +21,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `npm start -- --port ${port}`,
+    // Not watching the files: one saved during the run would load the open pages again, in the middle of a test
+    // (ClickUp 1amndjnxbwf). The run tests the app as it was when it started.
+    command: `npm start -- --port ${port} --no-watch`,
     url: baseURL,
     // Never a server found running: it may be another app, or another copy of this one (ClickUp 1amndjnuzj2). With
     // the port taken, the run stops at once and says so. A run that was killed can leave its own server there:
