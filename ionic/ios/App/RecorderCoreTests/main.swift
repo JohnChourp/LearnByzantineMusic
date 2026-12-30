@@ -230,16 +230,18 @@ do {
     check(rig.session.pendingRecordings.isEmpty && rig.files(in: rig.pending.dir).isEmpty, "deleted, audio and sidecar")
 }
 
-// Its folder is deleted in Files while it saves (ClickUp 1amndjnwkda): Files moves the folder to `.Trash`.
+// The folder is deleted in Files while a recording is being saved (ClickUp 1amndjnwkda): Files moves it to `.Trash`.
 for segments in [[], ["Ύμνοι", "01 Νέος"]] {
     let rig = Rig()
     rig.format = .FLAC
+    let folder = rig.folder
     let trash = rig.root.appendingPathComponent(".Trash", isDirectory: true)
     try! FileManager.default.createDirectory(at: trash, withIntermediateDirectories: true)
     let deleted = trash.appendingPathComponent("Picked", isDirectory: true)
-    rig.afterTranscode = { try! FileManager.default.moveItem(at: rig.folder, to: deleted) }
+    rig.afterTranscode = { try! FileManager.default.moveItem(at: folder, to: deleted) }
     rig.record(ms: 500, target: RecordingTarget(folderSegments: segments))
-    check(rig.session.pendingRecordings.count == 1 && rig.finished.isEmpty, "the recording is kept in the app")
+    check(!rig.accessOpen && rig.filesWhenClosed == [0], "the save had the folder open: \(segments)")
+    check(rig.session.pendingRecordings.count == 1 && rig.finished.isEmpty, "the recording is kept in the app: \(segments)")
     let inTrash = (try? FileManager.default.subpathsOfDirectory(atPath: deleted.path)) ?? []
     check(!inTrash.contains { $0.hasSuffix(".flac") || $0.hasSuffix(".wav") }, "and none goes to the trash: \(inTrash)")
 }
