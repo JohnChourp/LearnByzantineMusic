@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { AlertController, ToastController } from '@ionic/angular';
+import { AlertController, type AlertOptions, ToastController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 
 import type { DeleteOutcome, RenameOutcome } from '../audio/native/recording-files';
@@ -27,6 +27,8 @@ export class RecordingDialogs {
   private readonly alerts = inject(AlertController);
   private readonly toasts = inject(ToastController);
   private readonly transloco = inject(TranslocoService);
+  /** The question being asked, its alert once there is one. */
+  private asked: { alert?: HTMLIonAlertElement } | null = null;
 
   text(key: string, ...args: unknown[]): string {
     return this.transloco.translate(key, { args });
@@ -37,18 +39,22 @@ export class RecordingDialogs {
     await toast.present();
   }
 
-  async ask(header: string, message: string, ok: string): Promise<boolean> {
-    const alert = await this.alerts.create({
+  async ask(
+    header: string,
+    message: string,
+    ok: string,
+    cancel = this.text('recordings_delete_cancel_button'),
+  ): Promise<boolean> {
+    const { role } = await this.answer({
       cssClass: FRAMEWORK_DIALOG,
       header,
       message,
       buttons: [
-        { text: this.text('recordings_delete_cancel_button'), role: 'cancel' },
+        { text: cancel, role: 'cancel' },
         { text: ok, role: 'confirm' },
       ],
     });
-    await alert.present();
-    return (await alert.onDidDismiss()).role === 'confirm';
+    return role === 'confirm';
   }
 
   /** A text box in an Ionic alert; null when cancelled. */
@@ -59,7 +65,7 @@ export class RecordingDialogs {
     placeholder: string,
     ok: string,
   ): Promise<string | null> {
-    const alert = await this.alerts.create({
+    const { role, data } = await this.answer<{ values: { name?: string } }>({
       cssClass: [FRAMEWORK_DIALOG, FRAMEWORK_TEXT_DIALOG],
       header,
       ...(message === null ? {} : { message }),
@@ -69,9 +75,25 @@ export class RecordingDialogs {
         { text: ok, role: 'confirm' },
       ],
     });
-    await alert.present();
-    const { role, data } = await alert.onDidDismiss<{ values: { name?: string } }>();
     return role === 'confirm' ? (data?.values.name ?? '') : null;
+  }
+
+  /**
+   * One question at a time: a button pressed again before its question came up would open a second one over it, and both
+   * answers would count (ClickUp 1amndjnxrr0). The later press gets no answer. A question no longer on the screen
+   * stops none, even if it never said how it closed.
+   */
+  private async answer<T>(options: AlertOptions): Promise<{ role?: string; data?: T }> {
+    if (this.asked !== null && this.asked.alert?.isConnected !== false) return {};
+    const question: { alert?: HTMLIonAlertElement } = {};
+    this.asked = question;
+    try {
+      question.alert = await this.alerts.create(options);
+      await question.alert.present();
+      return await question.alert.onDidDismiss<T>();
+    } finally {
+      if (this.asked === question) this.asked = null;
+    }
   }
 
   /**

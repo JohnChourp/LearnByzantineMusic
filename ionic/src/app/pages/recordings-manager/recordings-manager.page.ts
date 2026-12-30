@@ -150,6 +150,8 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
   private systemBack: Subscription | undefined;
   private appResume: Subscription | undefined;
   private destroyed = false;
+  /** No folder, but another page was over this one when it was to close: it looks again once it is shown again. */
+  private stillToClose = false;
 
   constructor() {
     registerMaterialIcons();
@@ -173,13 +175,17 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
   async ngOnInit(): Promise<void> {
     if (!this.available) return;
     void this.player.start();
+    await this.openRoot();
+  }
+
+  private async openRoot(): Promise<void> {
     const root = await this.recordings.folderUri();
     // No folder, or one no longer usable: say so and close, as natively (`RecordingsManagerActivity.onCreate`).
     if (root === null || !(await this.recordings.plugin.folderStatus()).usable) {
       if (this.destroyed) return;
       await this.dialogs.toast('recordings_select_folder_first');
       // Left while the toast came up: going back again would close the page under it too.
-      if (!this.destroyed) this.leave();
+      if (!this.destroyed) this.stillToClose = !this.leave();
       return;
     }
     this.rootUri.set(root);
@@ -193,6 +199,10 @@ export class RecordingsManagerPage implements OnInit, OnDestroy {
   }
 
   ionViewDidEnter(): void {
+    if (this.stillToClose) {
+      this.stillToClose = false;
+      void this.openRoot();
+    }
     this.systemBack ??= this.platform.backButton.subscribeWithPriority(MANAGER_BACK_BUTTON_PRIORITY, () => {
       void this.back();
     });

@@ -51,9 +51,10 @@ describe('injectPageBack', () => {
   });
 
   it('counts only the first press, also once the page below comes in', () => {
-    const { nav, page, hero, show } = setUp(true);
+    const { nav, page, hero, fixture, show } = setUp(true);
     for (const back of [page.back, hero.back]) {
       nav.back.mockClear();
+      show(fixture.nativeElement as HTMLElement);
       back();
       show(document.createElement('app-page-below'));
       back();
@@ -69,6 +70,21 @@ describe('injectPageBack', () => {
       show(fixture.nativeElement as HTMLElement);
       back();
       expect(nav.back).toHaveBeenCalledTimes(2);
+    }
+  });
+
+  it('leaves alone a page opened over it, and works once shown again (1amndjnxbqn)', () => {
+    const { nav, page, hero, fixture, show } = setUp(true);
+    for (const back of [page.back, hero.back]) {
+      nav.back.mockClear();
+      show(document.createElement('app-page-over'));
+      expect(back()).toBe(false);
+      expect(nav.back).not.toHaveBeenCalled();
+      show(fixture.nativeElement as HTMLElement);
+      expect(back()).toBe(true);
+      // On its way out already: a second press says so, and does nothing more.
+      expect(back()).toBe(true);
+      expect(nav.back).toHaveBeenCalledOnce();
     }
   });
 

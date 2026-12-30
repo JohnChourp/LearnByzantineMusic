@@ -14,6 +14,7 @@ import type { Subscription } from 'rxjs';
 
 import type { FolderInfo, PendingRecording, RecorderState } from '../../audio/native/recorder';
 import { LessonHeroComponent } from '../../lessons/lesson-hero.component';
+import { injectPageExit } from '../../lessons/page-back';
 import type { OwnedRecordingEntry } from '../../logic/recordings/owned-recordings';
 import { recordableFormats, recordingFormat, type RecordingFormatName } from '../../logic/recordings/recording-format';
 import type { ManagerListItem } from '../../logic/recordings/recordings-index';
@@ -146,8 +147,11 @@ export class RecordingsPage implements OnInit, OnDestroy {
   private systemBack: Subscription | undefined;
   /** The picker opens by itself once per visit, as natively (`hasAttemptedInitialFolderRequest`). */
   private askedForFolder = false;
-  /** The page is going back: a second press does nothing. */
-  private leaving = false;
+  /**
+   * Lets the page go back once, and only while it is shown. Not `injectPageBack`: loaded again by the iPhone, the page
+   * still goes back to where it was opened from (1amndjny1w0).
+   */
+  private readonly exit = injectPageExit();
   /** The exit question is open, or its answer is being carried out: a second press opens no other (ClickUp 1amndjnxbqd). */
   private askingToLeave = false;
 
@@ -427,11 +431,10 @@ export class RecordingsPage implements OnInit, OnDestroy {
   }
 
   async deletePending(recording: PendingRecording): Promise<void> {
-    const confirmed = await this.ask(
+    const confirmed = await this.dialogs.ask(
       this.transloco.translate('recordings_delete_confirm_title'),
       this.transloco.translate('recordings_pending_delete_confirm_message', { args: [recording.baseName] }),
       this.transloco.translate('recordings_delete_confirm_button'),
-      this.transloco.translate('recordings_delete_cancel_button'),
     );
     if (confirmed) void this.recordings.plugin.deletePending({ id: recording.id });
   }
@@ -502,24 +505,18 @@ export class RecordingsPage implements OnInit, OnDestroy {
 
   /** Back: with a recording running, stop and save, discard, or stay (the native exit dialog). */
   async back(): Promise<void> {
-    // Only the first press counts, as every page's own back (`injectPageBack`): a second one, while this page
-    // leaves, would also leave the page below.
-    if (this.leaving) return;
-    if (!this.capturing()) {
-      this.leaving = true;
-      void this.nav.back();
-      return;
+    // While the page leaves, or another one is over it, nothing is asked: the recorder may still say that it records.
+    if (!this.exit.canLeave()) return;
+    if (this.capturing()) {
+      if (this.askingToLeave) return;
+      this.askingToLeave = true;
+      try {
+        if (!(await this.answerExitQuestion())) return;
+      } finally {
+        this.askingToLeave = false;
+      }
     }
-    if (this.askingToLeave) return;
-    this.askingToLeave = true;
-    try {
-      if (!(await this.answerExitQuestion())) return;
-    } finally {
-      this.askingToLeave = false;
-    }
-    if (this.leaving) return;
-    this.leaving = true;
-    void this.nav.back();
+    this.exit.leave(() => this.nav.back());
   }
 
   /** The native exit dialog and what its answer asks of the recorder; false when the user stays. */
@@ -548,26 +545,12 @@ export class RecordingsPage implements OnInit, OnDestroy {
   }
 
   private confirm(prefix: string): Promise<boolean> {
-    return this.ask(
+    return this.dialogs.ask(
       this.transloco.translate(`${prefix}_title`),
       this.transloco.translate(`${prefix}_message`),
       this.transloco.translate('recordings_change_folder_continue'),
       this.transloco.translate('recordings_change_folder_cancel'),
     );
-  }
-
-  private async ask(header: string, message: string, ok: string, cancel: string): Promise<boolean> {
-    const alert = await this.alerts.create({
-      cssClass: FRAMEWORK_DIALOG,
-      header,
-      message,
-      buttons: [
-        { text: cancel, role: 'cancel' },
-        { text: ok, role: 'confirm' },
-      ],
-    });
-    await alert.present();
-    return (await alert.onDidDismiss()).role === 'confirm';
   }
 }
 
