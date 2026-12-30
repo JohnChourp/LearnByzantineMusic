@@ -214,6 +214,32 @@ describe('PracticeHistoryPage (native PracticeHistoryActivity, PracticeHistorySc
     expect(reads.mock.calls.length).toBe(before);
   });
 
+  it('moves to the new day at midnight while it is on screen, until it closes', async () => {
+    await open(
+      log([
+        ['2026-12-08', 1, 5],
+        ['2026-12-09', 1, 5],
+      ]),
+    );
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+    vi.setSystemTime(new Date(2026, 11, 9, 23, 59));
+    page.ionViewWillEnter();
+
+    await vi.advanceTimersByTimeAsync(59_999);
+    fixture.detectChanges();
+    expect(text('history-today')).toBe('Σήμερα: ολοκληρώθηκε');
+    expect(bars().at(-1)?.label).toBe('Τετ');
+
+    await vi.advanceTimersByTimeAsync(1);
+    fixture.detectChanges();
+    expect(text('history-today')).toBe('Σήμερα: όχι ακόμη');
+    expect(text('history-streak-days')).toBe('Συνέχεια ημερών: 2');
+    expect(bars().at(-1)?.label).toBe('Πέμ');
+
+    fixture.destroy();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it('keeps the figures shown when a later read fails', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     let fail = false;
