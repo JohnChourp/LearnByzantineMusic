@@ -80,13 +80,15 @@ describe('Android tablets', () => {
   it('keep the portrait lock until the pages have layouts for them', () => {
     // Android 16 ignores the lock on screens 600dp and wider without the property, and honours the property only for
     // targetSdk 36: before 37 the large screens need layouts of their own (ClickUp 1amndjnx8v5).
-    const application = read('app/src/main/AndroidManifest.xml')
+    const [application, ...activities] = read('app/src/main/AndroidManifest.xml')
       .replace(/<!--[\s\S]*?-->/g, '')
       .split(/<(?=activity\b)/);
-    expect(application[0]).toMatch(
+    expect(application).toMatch(
       /<property\s+android:name="android\.window\.PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY"\s+android:value="true"\s*\/>/,
     );
-    expect(application[1]).toContain('android:screenOrientation="portrait"');
+    const main = activities.filter((part) => part.includes('android:name=".MainActivity"'));
+    expect(main).toHaveLength(1);
+    expect(main[0]).toContain('android:screenOrientation="portrait"');
     expect(read('variables.gradle')).toMatch(/^ *targetSdkVersion = 36$/m);
   });
 });
