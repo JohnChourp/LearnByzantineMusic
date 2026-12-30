@@ -1,5 +1,5 @@
 // The native app's Material 3 controls (Compose `material3` 1.4, ClickUp 1amndjntq9b), 1 dp as 1 CSS px: the pressed
-// ripple, the switch, the slider and the status bar's ground.
+// ripple, the switch, the slider, the progress bar and the status bar's ground.
 
 @use 'slider-dots';
 
@@ -236,6 +236,52 @@ ion-range.lbm-slider--moria {
 
 ion-range.lbm-slider--font {
   --dots: #{slider-dots.dots(4)};
+}
+
+// `LinearProgressIndicator` of Material 3 (1.4), 6 dp under its text: 4 px tall, the brown up to `--progress`, a 4 px
+// gap, the rest of the track on `secondaryContainer`, and the 4 px stop dot at its end. With nothing done, the track is
+// whole. Its round cap reaches half its height, 2 px, past the progress, and the gap starts there, as in the trainer's
+// hold bar (`trainer-wait-card.component.scss`); in the first 8 px the gap grows with the progress, as native's does.
+// Here and not in the analysis page's own styles, which it would take past their 4 kB budget (ClickUp 1amndjnx54v).
+.lbm-progress {
+  position: relative;
+  height: 4px;
+  margin-top: 6px;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 2px;
+    background: var(--lbm-m3-secondary-container);
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--lbm-brown);
+  }
+}
+
+.lbm-progress--started::before {
+  left: calc(var(--progress) + min(var(--progress), 8px) - 2px);
+}
+
+.lbm-progress__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  border-radius: 2px;
+  background: var(--lbm-brown);
+}
+
+.lbm-progress--started .lbm-progress__fill {
+  width: min(calc(var(--progress) + 2px), 100%);
 }
 
 // Material 3's `DropdownMenu` (the mode picker, «Ίσον σε…»): as wide as its items, 112–280 px, on

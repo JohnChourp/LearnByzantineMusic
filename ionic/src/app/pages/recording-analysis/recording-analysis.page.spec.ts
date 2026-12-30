@@ -100,6 +100,40 @@ describe('RecordingAnalysisPage', () => {
     vi.restoreAllMocks();
   });
 
+  it('shows how much of the voice is analysed on a named bar, whole while nothing is', async () => {
+    let analysing: (fraction: number) => void = () => undefined;
+    const { fixture, analyzer } = setUp({
+      render: true,
+      track: (...args: unknown[]) => {
+        analysing = args[1] as (fraction: number) => void;
+        return new Promise(() => undefined);
+      },
+    });
+    const bar = () =>
+      (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[data-testid="analysis-progress"]');
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(analyzer.track).toHaveBeenCalled());
+    // Still opening the file: only the moving bar, which has no value.
+    expect(bar()).toBeNull();
+
+    analysing(0);
+    fixture.detectChanges();
+    expect(bar()!.getAttribute('role')).toBe('progressbar');
+    expect(bar()!.getAttribute('aria-valuenow')).toBe('0');
+    expect(bar()!.classList).not.toContain('lbm-progress--started');
+    // The texts come in a file of their own, after the page.
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(bar()!.getAttribute('aria-label')).toBe('Ανάλυση φθόγγων');
+    });
+
+    analysing(Math.fround(0.45));
+    fixture.detectChanges();
+    expect(bar()!.getAttribute('aria-valuenow')).toBe('45');
+    expect(bar()!.classList).toContain('lbm-progress--started');
+    expect(parseFloat(bar()!.style.getPropertyValue('--progress'))).toBeCloseTo(45, 3);
+  });
+
   it('goes back only once when back is pressed twice while the page leaves', () => {
     const { page, back } = setUp();
     page.backAction();
