@@ -71,6 +71,8 @@ final class Rig {
     var format: RecordingFormat = .WAV
     var folderUsable = true
     var transcodeWorks = true
+    /// Runs when the conversion ends, before the file is copied into the folder.
+    var afterTranscode: (() -> Void)?
     var now = 0
     var captures: [FakeCapture] = []
     /// The folder's grant: open from `openSink` until the session closes the sink.
@@ -81,7 +83,8 @@ final class Rig {
     lazy var session: RecorderSession = {
         let saver = RecordingSaver(
             transcode: { [unowned self] source, output, format in
-                transcodeWorks && AudioTranscoder.transcode(source, output, format)
+                defer { afterTranscode?() }
+                return transcodeWorks && AudioTranscoder.transcode(source, output, format)
             },
             pending: pending, workDir: root.appendingPathComponent("work"))
         let session = RecorderSession(
@@ -225,6 +228,22 @@ do {
     check(rig.session.deletePending(id), "delete accepted")
     rig.session.drain()
     check(rig.session.pendingRecordings.isEmpty && rig.files(in: rig.pending.dir).isEmpty, "deleted, audio and sidecar")
+}
+
+// The folder is deleted in Files while a recording is being saved (ClickUp 1amndjnwkda): Files moves it to `.Trash`.
+for segments in [[], ["Ύμνοι", "01 Νέος"]] {
+    let rig = Rig()
+    rig.format = .FLAC
+    let folder = rig.folder
+    let trash = rig.root.appendingPathComponent(".Trash", isDirectory: true)
+    try! FileManager.default.createDirectory(at: trash, withIntermediateDirectories: true)
+    let deleted = trash.appendingPathComponent("Picked", isDirectory: true)
+    rig.afterTranscode = { try! FileManager.default.moveItem(at: folder, to: deleted) }
+    rig.record(ms: 500, target: RecordingTarget(folderSegments: segments))
+    check(!rig.accessOpen && rig.filesWhenClosed == [0], "the save had the folder open: \(segments)")
+    check(rig.session.pendingRecordings.count == 1 && rig.finished.isEmpty, "the recording is kept in the app: \(segments)")
+    let inTrash = (try? FileManager.default.subpathsOfDirectory(atPath: deleted.path)) ?? []
+    check(!inTrash.contains { $0.hasSuffix(".flac") || $0.hasSuffix(".wav") }, "and none goes to the trash: \(inTrash)")
 }
 
 // MARK: Pause, resume, discard, failures
