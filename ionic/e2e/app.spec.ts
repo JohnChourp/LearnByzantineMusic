@@ -107,20 +107,10 @@ for (const [path, tag, below] of [
     const back = page.locator(tag).getByTestId('lesson-back');
     await expect(back).toBeVisible();
     // Pressed as soon as the other page is there, still on its way in, and once more when it covers this one.
-    const pressed = back.evaluate(
-      (button: HTMLElement) =>
-        new Promise<void>((resolve) => {
-          const press = () => {
-            if (document.querySelector('app-time') === null) return;
-            opening.disconnect();
-            button.click();
-            resolve();
-          };
-          const opening = new MutationObserver(press);
-          opening.observe(document.querySelector('ion-router-outlet')!, { childList: true });
-          press();
-        }),
-    );
+    const pressed = back.evaluate(async (button: HTMLElement) => {
+      while (document.querySelector('app-time') === null) await new Promise((resolve) => setTimeout(resolve));
+      button.click();
+    });
     await openPage(page, '/lessons/time');
     await pressed;
     await expect(back).toBeHidden();

@@ -147,7 +147,10 @@ export class RecordingsPage implements OnInit, OnDestroy {
   private systemBack: Subscription | undefined;
   /** The picker opens by itself once per visit, as natively (`hasAttemptedInitialFolderRequest`). */
   private askedForFolder = false;
-  /** Not `injectPageBack`: loaded again by the iPhone, the page still goes back to where it was opened from (1amndjny1w0). */
+  /**
+   * Lets the page go back once, and only while it is shown. Not `injectPageBack`: loaded again by the iPhone, the page
+   * still goes back to where it was opened from (1amndjny1w0).
+   */
   private readonly exit = injectPageExit();
   /** The exit question is open, or its answer is being carried out: a second press opens no other (ClickUp 1amndjnxbqd). */
   private askingToLeave = false;
