@@ -15,8 +15,8 @@ android {
         // The release scripts and play-upload.yml read these three lines as `name = value`; scripts/bump-version.sh writes
         // the version, here and in src/app/theme/native-app.json (ClickUp 1amndjntq9k).
         applicationId = "com.johnchourp.learnbyzantinemusic.app"
-        versionCode = 104
-        versionName = "2.0.4"
+        versionCode = 105
+        versionName = "2.0.5"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // `-PlbmUpgradeTest`, for the test of the update from the native app only (ClickUp 1amndjntq99): one above this
