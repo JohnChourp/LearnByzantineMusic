@@ -21,7 +21,7 @@ export const TOUCH_VOICES = ['touch-a', 'touch-b'] as const;
 export class TouchTones {
   private readonly engine = inject(AudioPocEngine);
   private native: TouchTonePlayerPlugin | null = Capacitor.isNativePlatform() ? TouchTonePlayer : null;
-  /** Each start and stop moves it, so a browser start still waiting for its context is dropped by a later stop. */
+  /** Each start and stop moves it, so a start in the worklet still waiting for its context is dropped by a later stop. */
   private session = 0;
   /** The worklet's voice that sounds, and whose turn is next. */
   private voice: (typeof TOUCH_VOICES)[number] | null = null;
@@ -32,14 +32,17 @@ export class TouchTones {
     this.native = player;
   }
 
-  /** [overPageIson]: the page's own ison sounds, and this tone is to sound with it. */
-  start(frequency: number, timbre: ToneTimbreName, overPageIson = false): void {
-    if (!isPlayable(frequency)) return;
+  /**
+   * [overPageIson]: the page's own ison sounds, and this tone is to sound with it. Returns in how many ms it is heard,
+   * as far as the worklet's output says; 0 from the native player, which answers at once.
+   */
+  start(frequency: number, timbre: ToneTimbreName, overPageIson = false): number {
+    if (!isPlayable(frequency)) return 0;
     const token = ++this.session;
     if (this.native && !overPageIson) {
       this.release();
       void this.native.start({ frequency, timbre }).catch(() => undefined);
-      return;
+      return 0;
     }
     void this.engine.ensureStarted().then(
       () => {
@@ -54,6 +57,7 @@ export class TouchTones {
       },
       () => undefined,
     );
+    return this.engine.heardInMs();
   }
 
   stop(): void {

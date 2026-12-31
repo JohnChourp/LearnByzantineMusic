@@ -12,6 +12,7 @@ describe('TouchTones', () => {
       ensureStarted: ReturnType<typeof vi.fn>;
       startTone: ReturnType<typeof vi.fn>;
       stopTone: ReturnType<typeof vi.fn>;
+      heardInMs: ReturnType<typeof vi.fn>;
       ctx: unknown;
     };
     native: TouchTonePlayerPlugin & {
@@ -24,6 +25,7 @@ describe('TouchTones', () => {
       ensureStarted: vi.fn(() => Promise.resolve({})),
       startTone: vi.fn(),
       stopTone: vi.fn(),
+      heardInMs: vi.fn(() => 370),
       ctx: {},
     };
     TestBed.configureTestingModule({ providers: [{ provide: AudioPocEngine, useValue: engine }] });
@@ -65,7 +67,8 @@ describe('TouchTones', () => {
   it("plays over the page's own ison in the worklet in the app too, each tone fading out under the next", async () => {
     const { tones, engine, native } = setUp();
     tones.useNative(native);
-    tones.start(247, 'SOFT', true);
+    // It says how late it is heard, which the native player does not.
+    expect(tones.start(247, 'SOFT', true)).toBe(370);
     await vi.waitFor(() => expect(engine.startTone).toHaveBeenLastCalledWith(TOUCH_VOICES[0], 247, 'SOFT'));
     expect(engine.stopTone).not.toHaveBeenCalled();
     tones.start(277, 'SOFT', true);
@@ -79,7 +82,7 @@ describe('TouchTones', () => {
   it('leaves no tone behind when the ison comes on or goes off in the middle of the απήχημα', async () => {
     const { tones, engine, native } = setUp();
     tones.useNative(native);
-    tones.start(247, 'CLEAN');
+    expect(tones.start(247, 'CLEAN')).toBe(0);
     expect(native.stop).not.toHaveBeenCalled();
     tones.start(277, 'CLEAN', true);
     await vi.waitFor(() => expect(engine.startTone).toHaveBeenCalledTimes(1));

@@ -456,7 +456,8 @@
   <app-apichima-player
     [steps]="apichimaSteps()"
     [playable]="apichimaTones() !== null"
-    [index]="apichimaIndex()"
+    [playing]="apichima.playing()"
+    [index]="apichima.index()"
     (toggled)="toggleApichima()"
     (slow)="playApichima('SLOW')"
   />

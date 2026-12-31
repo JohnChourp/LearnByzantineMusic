@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
 import { Subject, firstValueFrom } from 'rxjs';
 
+import { ApichimaRun } from '../audio/apichima-run';
 import { BackgroundIson } from '../audio/background-ison';
 import { backgroundIsonCall, isonOfCall } from '../audio/background-ison-call';
 import { PageIson } from '../audio/page-ison';
@@ -69,8 +70,8 @@ export class LecternIson implements OnDestroy {
   readonly moved = signal<IsonRequest | null>(null);
   /** The voice's global shift, added to the page's own. */
   readonly globalShift = signal(BASE_SHIFT_DEFAULT_MORIA);
-  /** The απήχημα's sounding step, or -1. */
-  readonly apichimaIndex = signal(-1);
+  /** «Απήχημα»: whether it plays, and the syllable that is heard. */
+  readonly apichima = new ApichimaRun(this.tones);
   /** The Greek strings are loaded: the απήχημα's φθόγγοι are read from them whatever the language shown. */
   private readonly greekLoaded = signal(false);
 
@@ -112,7 +113,6 @@ export class LecternIson implements OnDestroy {
   private timbre: ToneTimbreName = 'CLEAN';
   /** Each ήχος's shift on the 8 Ήχοι page, which it starts with when it is first set on a page. */
   private modeShifts: readonly number[] = [];
-  private apichimaTimer?: ReturnType<typeof setTimeout>;
 
   private readonly visibilityChanged = (): void => {
     if (document.visibilityState === 'hidden') this.stop();
@@ -215,27 +215,20 @@ export class LecternIson implements OnDestroy {
   /** «Απήχημα» of the ήχος that sounds, at its shift; a stop while it sounds. */
   toggleApichima(): void {
     const tones = this.apichimaTones();
-    if (this.apichimaIndex() >= 0 || !tones) {
+    if (this.apichima.playing() || !tones) {
       this.stopApichima();
       return;
     }
-    const step = (index: number): void => {
-      if (index >= tones.length) {
-        this.stopApichima();
-        return;
-      }
-      this.apichimaIndex.set(index);
-      this.tones.start(tones[index], this.timbre, this.drone.sounds);
-      this.apichimaTimer = setTimeout(() => step(index + 1), APICHIMA_SPEED_MS.SHORT);
-    };
-    step(0);
+    this.apichima.play(
+      tones,
+      APICHIMA_SPEED_MS.SHORT,
+      () => this.timbre,
+      () => this.drone.sounds,
+    );
   }
 
   private stopApichima(): void {
-    if (this.apichimaIndex() < 0) return;
-    clearTimeout(this.apichimaTimer);
-    this.apichimaIndex.set(-1);
-    this.tones.stop();
+    this.apichima.stop();
   }
 
   private edit(change: (assignments: PageAssignments, page: number) => PageAssignments): void {

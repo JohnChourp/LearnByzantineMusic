@@ -61,8 +61,8 @@
       (click)="bar.toggleApichima()"
     >
       <ion-ripple-effect></ion-ripple-effect>
-      <ion-icon [name]="bar.apichimaIndex() >= 0 ? 'md-stop' : 'md-play-arrow'" aria-hidden="true"></ion-icon>
-      {{ bar.apichimaSteps()[bar.apichimaIndex()]?.syllable ?? ('lectern_apichima' | transloco) }}
+      <ion-icon [name]="bar.apichima.playing() ? 'md-stop' : 'md-play-arrow'" aria-hidden="true"></ion-icon>
+      {{ bar.apichimaSteps()[bar.apichima.index()]?.syllable ?? ('lectern_apichima' | transloco) }}
     </button>
   }
 </div>

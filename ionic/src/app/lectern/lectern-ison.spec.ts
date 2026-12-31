@@ -187,14 +187,14 @@ describe('LecternIson (native LecternReaderViewModel)', () => {
     const { bar } = await open(map([0, 'first']));
     vi.useFakeTimers();
     bar.toggleApichima();
-    expect(bar.apichimaIndex()).toBe(0);
+    expect(bar.apichima.index()).toBe(0);
     vi.advanceTimersByTime(520);
-    expect(bar.apichimaIndex()).toBe(1);
+    expect(bar.apichima.index()).toBe(1);
     expect(tones.start.mock.calls.map(([tone]) => tone)).toEqual(bar.apichimaTones()!.slice(0, 2));
     // With the reader's own ison, which it plays itself.
     expect(tones.start.mock.calls.every(([, , overPageIson]) => overPageIson === true)).toBe(true);
     bar.turnedTo(1);
-    expect([bar.apichimaIndex(), tones.stop.mock.calls.length]).toEqual([-1, 1]);
+    expect([bar.apichima.index(), tones.stop.mock.calls.length]).toEqual([-1, 1]);
     vi.advanceTimersByTime(5000);
     expect(tones.start).toHaveBeenCalledTimes(2);
   });

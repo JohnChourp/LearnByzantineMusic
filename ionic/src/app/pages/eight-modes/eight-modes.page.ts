@@ -19,6 +19,7 @@ import { IonContent, IonIcon, IonModal, IonPopover, IonRange, IonRippleEffect, I
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 
+import { ApichimaRun } from '../../audio/apichima-run';
 import { BackgroundIson } from '../../audio/background-ison';
 import { backgroundIsonCall } from '../../audio/background-ison-call';
 import { AudioRoute } from '../../audio/native/audio-route';
@@ -271,8 +272,8 @@ export class EightModesPage implements OnDestroy {
   private backgroundSeen: BackgroundIsonRequest | null | undefined;
   /** The page's saved state is read: an opening from the notification can be applied. */
   private loaded = false;
-  /** The απήχημα's sounding step, or -1. */
-  readonly apichimaIndex = signal(-1);
+  /** «Άκου το απήχημα»: whether it plays, and the syllable that is heard. */
+  readonly apichima = new ApichimaRun(this.tones);
   readonly touring = signal(false);
   readonly tourStep = signal(0);
   readonly tourStops = TOUR_STOPS;
@@ -475,7 +476,6 @@ export class EightModesPage implements OnDestroy {
 
   private pulseTimer?: ReturnType<typeof setTimeout>;
   private chroaDemoTimer?: ReturnType<typeof setTimeout>;
-  private apichimaTimer?: ReturnType<typeof setTimeout>;
   private routeListener?: Promise<PluginListenerHandle>;
 
   private readonly visibilityChanged = (): void => {
@@ -659,35 +659,21 @@ export class EightModesPage implements OnDestroy {
     return true;
   }
 
-  /** «Άκου το απήχημα» (or «Αργά»): its φθόγγοι one by one on the touch tones, each syllable lit as it sounds. */
+  /** «Άκου το απήχημα» (or «Αργά»), on the touch tones. */
   playApichima(speed: keyof typeof APICHIMA_SPEED_MS): void {
     const tones = this.apichimaTones();
     if (!tones) return;
-    clearTimeout(this.apichimaTimer);
-    const step = (index: number): void => {
-      if (index >= tones.length) {
-        this.stopApichima();
-        return;
-      }
-      this.apichimaIndex.set(index);
-      this.tones.start(tones[index], this.timbre(), this.pageIson.sounds);
-      this.apichimaTimer = setTimeout(() => step(index + 1), APICHIMA_SPEED_MS[speed]);
-    };
-    step(0);
+    this.apichima.play(tones, APICHIMA_SPEED_MS[speed], this.timbre, () => this.pageIson.sounds);
   }
 
   /** The play button: a stop while the απήχημα sounds. */
   toggleApichima(): void {
-    if (this.apichimaIndex() >= 0) this.stopApichima();
+    if (this.apichima.playing()) this.stopApichima();
     else this.playApichima('SHORT');
   }
 
   stopApichima(): void {
-    const sounding = this.apichimaIndex() >= 0;
-    clearTimeout(this.apichimaTimer);
-    this.apichimaTimer = undefined;
-    this.apichimaIndex.set(-1);
-    if (sounding) this.tones.stop();
+    this.apichima.stop();
   }
 
   tourNext(): void {

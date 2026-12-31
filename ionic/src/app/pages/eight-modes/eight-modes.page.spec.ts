@@ -770,28 +770,28 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
     vi.useFakeTimers();
     try {
       page.toggleApichima();
-      expect(page.apichimaIndex()).toBe(0);
+      expect(page.apichima.index()).toBe(0);
       expect(tones.start).toHaveBeenLastCalledWith(tonesOf[0], 'CLEAN', false);
       // The page's own ison comes on: the next syllable sounds with it.
       ison.sounds = true;
       vi.advanceTimersByTime(520);
-      expect(page.apichimaIndex()).toBe(1);
+      expect(page.apichima.index()).toBe(1);
       expect(tones.start).toHaveBeenLastCalledWith(tonesOf[1], 'CLEAN', true);
       vi.advanceTimersByTime(520 * tonesOf.length);
-      expect(page.apichimaIndex()).toBe(-1);
+      expect(page.apichima.index()).toBe(-1);
       expect(tones.stop).toHaveBeenCalled();
 
       page.playApichima('SLOW');
       vi.advanceTimersByTime(1_099);
-      expect(page.apichimaIndex()).toBe(0);
+      expect(page.apichima.index()).toBe(0);
       page.pick(4);
-      expect(page.apichimaIndex()).toBe(-1);
+      expect(page.apichima.index()).toBe(-1);
 
       // A new «Μεταφορά βάσης» stops it rather than sound the old base's pitches.
       page.toggleApichima();
-      expect(page.apichimaIndex()).toBe(0);
+      expect(page.apichima.index()).toBe(0);
       page.moveShift(page.ownShift() + 4);
-      expect(page.apichimaIndex()).toBe(-1);
+      expect(page.apichima.index()).toBe(-1);
     } finally {
       vi.useRealTimers();
     }

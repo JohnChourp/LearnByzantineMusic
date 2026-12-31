@@ -23,7 +23,8 @@ export class ApichimaPlayerComponent {
   readonly steps = input.required<readonly ApichimaStep[]>();
   /** False when a φθόγγος of it is not on the ladder: better silent than a wrong pitch. */
   readonly playable = input.required<boolean>();
-  /** The sounding step, or -1. */
+  readonly playing = input.required<boolean>();
+  /** The step that is heard, or -1. */
   readonly index = input.required<number>();
   readonly toggled = output<void>();
   readonly slow = output<void>();
