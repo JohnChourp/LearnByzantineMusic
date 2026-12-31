@@ -14,6 +14,8 @@ import { detectPitch } from './yin';
 export class AudioPocEngine {
   /** Seconds with nothing to play or hear before the context pauses: more than any silence of a normal use. */
   static readonly REST_AFTER_S = 10;
+  /** The longest output delay believed: past it the browser's answer is a mistake. */
+  static readonly LONGEST_LAG_MS = 1_000;
 
   private readonly zone = inject(NgZone);
   private context?: AudioContext;
@@ -217,6 +219,15 @@ export class AudioPocEngine {
       return Number.NaN;
     }
     return stamp.performanceTime + (contextTime - stamp.contextTime) * 1000;
+  }
+
+  /**
+   * How long from now a tone asked for now is heard, in ms: the worklet writes it at the context's present time, and the
+   * output plays that later. 0 where the browser does not say, or says what cannot be.
+   */
+  heardInMs(): number {
+    const ms = this.context ? this.toPerformanceMs(this.context.currentTime) - performance.now() : Number.NaN;
+    return ms > 0 && ms <= AudioPocEngine.LONGEST_LAG_MS ? ms : 0;
   }
 
   /** baseLatency + outputLatency in ms, as the browser reports them (0 where it reports nothing). */

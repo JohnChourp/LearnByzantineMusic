@@ -9,8 +9,8 @@
         [disabled]="!playable()"
         (click)="toggled.emit()"
       >
-        <ion-icon [name]="index() >= 0 ? 'stop' : 'play'" aria-hidden="true"></ion-icon>
-        {{ (index() >= 0 ? 'eight_modes_apichima_stop' : 'eight_modes_apichima_play_short') | transloco }}
+        <ion-icon [name]="playing() ? 'stop' : 'play'" aria-hidden="true"></ion-icon>
+        {{ (playing() ? 'eight_modes_apichima_stop' : 'eight_modes_apichima_play_short') | transloco }}
       </button>
       <button
         type="button"

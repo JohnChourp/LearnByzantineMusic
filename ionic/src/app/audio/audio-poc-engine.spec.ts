@@ -30,6 +30,30 @@ describe('toPitchEvent', () => {
   });
 });
 
+describe('AudioPocEngine.heardInMs', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('says how long the output takes to play what is written now, and 0 where nothing is known', () => {
+    const engine = TestBed.inject(AudioPocEngine);
+    expect(engine.heardInMs()).toBe(0);
+    const now = performance.now();
+    const clock = vi.spyOn(performance, 'now').mockReturnValue(now);
+    // The output played second 9.6 of the context 30 ms ago, and the worklet is at second 10.
+    const stamp = { contextTime: 9.6, performanceTime: now - 30 };
+    const context = { currentTime: 10, getOutputTimestamp: () => stamp };
+    Object.assign(engine, { context });
+    expect(engine.heardInMs()).toBeCloseTo(370, 6);
+    // Before the first sound the stamp is all zeros, and a wrong one is not believed.
+    context.getOutputTimestamp = () => ({ contextTime: 0, performanceTime: 0 });
+    expect(engine.heardInMs()).toBe(0);
+    context.getOutputTimestamp = () => ({ contextTime: 1, performanceTime: now });
+    expect(engine.heardInMs()).toBe(0);
+    context.getOutputTimestamp = () => ({ contextTime: 10, performanceTime: now - 50 });
+    expect(engine.heardInMs()).toBe(0);
+    clock.mockRestore();
+  });
+});
+
 describe('AudioPocEngine.startMic', () => {
   afterEach(() => {
     vi.unstubAllGlobals();

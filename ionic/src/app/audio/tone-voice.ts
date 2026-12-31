@@ -1,7 +1,7 @@
 /**
- * One sustained tone as samples, ported from the native `ToneTimbre` / `ToneVoice` / `ToneFadeOut`
+ * One sustained tone as samples, ported from the native `ToneTimbre` / `ToneVoice`
  * (`modes/PhthongTonePlayer.kt`) so the web build sounds the same: the same harmonics, the same 12 ms
- * attack, the same 50 ms glide on a retune and the same five-step fade-out.
+ * attack and the same 50 ms glide on a retune. [ToneMixer] fades it out.
  *
  * It has no Web Audio dependency, so the AudioWorklet runs it and the unit tests check it directly.
  * Samples are floats in -1 … 1 (the native writes 16-bit shorts; the shape is identical).
@@ -60,6 +60,8 @@ export const TONE_TIMBRES: Readonly<Record<ToneTimbreName, TimbreSpec>> = {
 export const TONE_AMPLITUDE = 0.18;
 export const GLIDE_MS = 50;
 export const ATTACK_MS = 12;
+/** The fade-out of a stopped tone: as long as the native one, without its five steps. */
+export const RELEASE_MS = 40;
 
 export function isPlayable(frequency: number): boolean {
   return Number.isFinite(frequency) && frequency > 0;
@@ -115,6 +117,12 @@ export class ToneVoice {
 
   retune(frequency: number): void {
     this.requestedHz = frequency;
+  }
+
+  /** Goes on from where [other]'s wave is, so that two tones at one pitch add up and never cancel each other. */
+  follow(other: ToneVoice): void {
+    this.voicePhases.fill(other.voicePhases[0]);
+    this.vibratoPhase = other.vibratoPhase;
   }
 
   /** Writes the next `out.length` samples, scaled to `amplitude` (0 … 1 of full scale). */
@@ -174,13 +182,4 @@ export class ToneVoice {
     }
     return mixed / (this.harmonicGainSum * this.voicePhases.length);
   }
-}
-
-/** The fade a stopping tone steps through: from its own level down, never above it. */
-export const FADE_STEPS = 5;
-export const FADE_STEP_MS = 8;
-
-export function fadeLevels(from: number): number[] {
-  const level = Math.max(0, Math.min(1, from));
-  return Array.from({ length: FADE_STEPS }, (_, step) => (level * (FADE_STEPS - step)) / FADE_STEPS);
 }
