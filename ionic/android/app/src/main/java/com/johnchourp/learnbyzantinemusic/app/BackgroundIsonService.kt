@@ -75,6 +75,7 @@ class BackgroundIsonService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        live = stream
         ContextCompat.registerReceiver(
             this,
             becomingNoisy,
@@ -103,6 +104,7 @@ class BackgroundIsonService : Service() {
     override fun onDestroy() {
         handler.removeCallbacks(timeUpCheck)
         runCatching { unregisterReceiver(becomingNoisy) }
+        if (live === stream) live = null
         stream.stop()
         publish(null)
         // Not while a play the page sent is still on its way: it starts the next instance, which must stay stoppable.
@@ -334,6 +336,17 @@ class BackgroundIsonService : Service() {
         private var active = false
 
         private val starts = IsonStarts()
+
+        /** The stream of the service that lives now, for the tones over its ison. */
+        @Volatile
+        private var live: IsonStream? = null
+
+        /** A tone over the ison, in its own stream; null when no ison sounds ([IsonStream.tone]). */
+        fun tone(frequencyHz: Double): Double? = live?.tone(frequencyHz)
+
+        fun endTone() {
+            live?.endTone()
+        }
 
         private fun publish(call: BackgroundIsonCall?) {
             playing = call

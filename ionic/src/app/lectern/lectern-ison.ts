@@ -71,7 +71,7 @@ export class LecternIson implements OnDestroy {
   /** The voice's global shift, added to the page's own. */
   readonly globalShift = signal(BASE_SHIFT_DEFAULT_MORIA);
   /** «Απήχημα»: whether it plays, and the syllable that is heard. */
-  readonly apichima = new ApichimaRun(this.tones);
+  readonly apichima = new ApichimaRun(this.tones, this.drone, this.background);
   /** The Greek strings are loaded: the απήχημα's φθόγγοι are read from them whatever the language shown. */
   private readonly greekLoaded = signal(false);
 
@@ -219,12 +219,7 @@ export class LecternIson implements OnDestroy {
       this.stopApichima();
       return;
     }
-    this.apichima.play(
-      tones,
-      APICHIMA_SPEED_MS.SHORT,
-      () => this.timbre,
-      () => this.drone.sounds,
-    );
+    this.apichima.play(tones, APICHIMA_SPEED_MS.SHORT, () => this.timbre);
   }
 
   private stopApichima(): void {

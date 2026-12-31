@@ -46,7 +46,7 @@ function memoryStore(initial: Record<string, string>): KeyValueStore & { data: R
 }
 
 describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
-  const tones = { start: vi.fn(), stop: vi.fn(), close: vi.fn() };
+  const tones = { start: vi.fn((..._asked: unknown[]) => 0), stop: vi.fn(), close: vi.fn() };
   const navigation = { showMenu: vi.fn(() => Promise.resolve()) };
   const ison = { hold: vi.fn(), sounds: false };
   const mirror = {
@@ -771,12 +771,12 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
     try {
       page.toggleApichima();
       expect(page.apichima.index()).toBe(0);
-      expect(tones.start).toHaveBeenLastCalledWith(tonesOf[0], 'CLEAN', false);
+      expect(tones.start).toHaveBeenLastCalledWith(tonesOf[0], 'CLEAN', null);
       // The page's own ison comes on: the next syllable sounds with it.
       ison.sounds = true;
       vi.advanceTimersByTime(520);
       expect(page.apichima.index()).toBe(1);
-      expect(tones.start).toHaveBeenLastCalledWith(tonesOf[1], 'CLEAN', true);
+      expect(tones.start).toHaveBeenLastCalledWith(tonesOf[1], 'CLEAN', 'page');
       vi.advanceTimersByTime(520 * tonesOf.length);
       expect(page.apichima.index()).toBe(-1);
       expect(tones.stop).toHaveBeenCalled();
@@ -1047,6 +1047,25 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
       expect(sent.index).toBe(sounding.index);
       expect(sent.modeName).toBe(shown.modeName);
       expect(sent.texts.playing).toBe(shown.texts.playing);
+    });
+
+    it('sounds the απήχημα where the ison sounds: in the service, or here once it is turned off (1amndjnxxwj)', async () => {
+      const { page } = await open({ ison_in_background: 'true' }, undefined, onPhone);
+      await vi.waitFor(() => expect(page.apichimaTones()).not.toBeNull());
+      page.setDrone(true);
+      TestBed.tick();
+      background.playing.set(background.play.mock.lastCall![0]);
+      TestBed.tick();
+      page.playApichima('SHORT');
+      expect(tones.start).toHaveBeenLastCalledWith(page.isonState()!.held.frequencyHz, 'CLEAN', 'background');
+      page.stopApichima();
+      page.setInBackground(false);
+      background.playing.set(null);
+      ison.sounds = true;
+      TestBed.tick();
+      page.playApichima('SHORT');
+      expect(tones.start).toHaveBeenLastCalledWith(page.isonState()!.held.frequencyHz, 'CLEAN', 'page');
+      page.stopApichima();
     });
 
     it('turned off, forgets the service and plays the ison here', async () => {

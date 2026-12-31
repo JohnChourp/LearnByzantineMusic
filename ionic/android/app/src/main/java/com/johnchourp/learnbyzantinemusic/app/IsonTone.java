@@ -65,6 +65,20 @@ final class IsonTone {
         requestedHz = frequencyHz;
     }
 
+    /** The pitch of the last sample; exactly the requested one once a glide ends. */
+    double frequencyHz() {
+        return currentHz;
+    }
+
+    /**
+     * Goes on from where {@code other}'s wave is, so that two tones at one pitch add up and never cancel each other. Both
+     * are read by one thread at a time ({@link IsonWithTones}).
+     */
+    void follow(IsonTone other) {
+        phase = other.phase;
+        vibratoPhase = other.vibratoPhase;
+    }
+
     /** Writes the next {@code out.length} 16-bit samples at {@code level} (0 … 1) of the ison amplitude. */
     void render(short[] out, double level) {
         double amplitude = Short.MAX_VALUE * level;

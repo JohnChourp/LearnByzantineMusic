@@ -4,7 +4,7 @@ import PDFKit
 
 // The iPhone recorder's core (`App/RecorderCore.swift`), run on the Mac (ClickUp 1amndjntq9a, PR 2b):
 //   swiftc -o <out> ios/App/App/RecorderCore.swift ios/App/RecorderCoreTests/main.swift && <out>
-// `scripts/verify-local.mjs` runs it; the Android recorder's JVM tests cover the same rules there.
+// `scripts/verify-local.mjs` runs it, with the other code that needs no iPhone; Android's JVM tests cover the same rules.
 
 var failures = 0
 var passed = 0
@@ -592,6 +592,53 @@ do {
     check([0x4B, 0x50, 0x52].map(turn) == [-1, -1, -1], "Page Up, the left and the up arrow go back")
     check(LecternKeys.turn(usage: 0x2C, shift: true) == -1, "Shift+space goes back")
     check([0x04, 0x28, 0x29, 0x2B, 0x4A, 0x4D, 0x80, 0x81].map(turn).allSatisfy { $0 == nil }, "every other key is the system's")
+}
+
+// The απήχημα over the background ison (`App/IsonTone.swift`, ClickUp 1amndjnxxwj): the rules of Android's `IsonWithTonesTest`.
+do {
+    let rate = 48_000.0, pa = 220 * pow(2, 12.0 / 72), vou = 220 * pow(2, 22.0 / 72)
+    let sound = { (timbre: String) in
+        IsonWithTones(ison: IsonTone(frequencyHz: pa, timbre: timbre, sampleRate: rate), timbre: timbre, sampleRate: rate)
+    }
+    func play(_ sound: IsonWithTones, _ count: Int) -> [Float] {
+        var out = [Float](repeating: 0, count: count)
+        out.withUnsafeMutableBufferPointer { sound.render(into: $0.baseAddress!, count: count) }
+        return out
+    }
+    let rms = { (samples: [Float]) in sqrt(samples.reduce(0) { $0 + Double($1) * Double($1) } / Double(samples.count)) }
+    let largestStep = { (samples: [Float]) in zip(samples, samples.dropFirst()).map { abs($1 - $0) }.max()! }
+
+    for timbre in ["CLEAN", "SOFT", "CRYSTAL"] {
+        // Every start a little further along the ison's wave, of 194 samples: 20 of them go all around it.
+        let doubled = (0..<20).allSatisfy { after in
+            let alone = sound(timbre), both = sound(timbre)
+            _ = play(alone, 4_096 + after * 10)
+            _ = play(both, 4_096 + after * 10)
+            both.start(frequencyHz: pa)
+            _ = play(alone, 1_024)
+            _ = play(both, 1_024)
+            return abs(rms(play(both, 8_192)) / rms(play(alone, 8_192)) - 2) < 0.001
+        }
+        check(doubled, "\(timbre): a syllable on the ison's φθόγγος doubles it, whenever it starts")
+
+        let alone = sound(timbre), faded = sound(timbre)
+        _ = play(alone, 20_000)
+        _ = play(faded, 4_096)
+        faded.start(frequencyHz: vou)
+        let steepest = largestStep(play(faded, 20_000 - 4_096))
+        faded.release()
+        let fade = Int(rate * IsonWithTones.releaseMs / 1000) + 1
+        check(largestStep(play(faded, fade)) <= steepest * 1.02, "\(timbre): it fades without a jump")
+        _ = play(alone, fade)
+        check(play(faded, 4_096) == play(alone, 4_096), "\(timbre): and leaves the ison as it was")
+
+        faded.start(frequencyHz: vou)
+        let whole = Int(rate * (IsonWithTones.longestMs + IsonWithTones.releaseMs) / 1000) + 1
+        _ = play(alone, whole)
+        check(rms(Array(play(faded, whole).prefix(Int(rate * 1.1)).suffix(4_096))) > 1.3 * rms(play(sound(timbre), 4_096)),
+              "\(timbre): the longest syllable sounds whole")
+        check(play(faded, 4_096) == play(alone, 4_096), "\(timbre): one that nobody ends, ends by itself")
+    }
 }
 
 print("RecorderCore: \(passed) passed, \(failures) failed")

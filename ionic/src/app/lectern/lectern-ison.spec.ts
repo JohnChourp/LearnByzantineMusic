@@ -26,7 +26,7 @@ const SHA = 'a'.repeat(64);
 
 describe('LecternIson (native LecternReaderViewModel)', () => {
   const drone = { hold: vi.fn(), sounds: true };
-  const tones = { start: vi.fn(), stop: vi.fn(), close: vi.fn() };
+  const tones = { start: vi.fn((..._asked: unknown[]) => 0), stop: vi.fn(), close: vi.fn() };
   const strings = greek as unknown as Record<string, string>;
   const background = {
     available: true,
@@ -192,7 +192,7 @@ describe('LecternIson (native LecternReaderViewModel)', () => {
     expect(bar.apichima.index()).toBe(1);
     expect(tones.start.mock.calls.map(([tone]) => tone)).toEqual(bar.apichimaTones()!.slice(0, 2));
     // With the reader's own ison, which it plays itself.
-    expect(tones.start.mock.calls.every(([, , overPageIson]) => overPageIson === true)).toBe(true);
+    expect(tones.start.mock.calls.every(([, , under]) => under === 'page')).toBe(true);
     bar.turnedTo(1);
     expect([bar.apichima.index(), tones.stop.mock.calls.length]).toEqual([-1, 1]);
     vi.advanceTimersByTime(5000);

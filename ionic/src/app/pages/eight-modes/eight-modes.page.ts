@@ -273,7 +273,7 @@ export class EightModesPage implements OnDestroy {
   /** The page's saved state is read: an opening from the notification can be applied. */
   private loaded = false;
   /** «Άκου το απήχημα»: whether it plays, and the syllable that is heard. */
-  readonly apichima = new ApichimaRun(this.tones);
+  readonly apichima = new ApichimaRun(this.tones, this.pageIson, this.background);
   readonly touring = signal(false);
   readonly tourStep = signal(0);
   readonly tourStops = TOUR_STOPS;
@@ -663,7 +663,7 @@ export class EightModesPage implements OnDestroy {
   playApichima(speed: keyof typeof APICHIMA_SPEED_MS): void {
     const tones = this.apichimaTones();
     if (!tones) return;
-    this.apichima.play(tones, APICHIMA_SPEED_MS[speed], this.timbre, () => this.pageIson.sounds);
+    this.apichima.play(tones, APICHIMA_SPEED_MS[speed], this.timbre);
   }
 
   /** The play button: a stop while the απήχημα sounds. */
