@@ -39,6 +39,9 @@ final class IsonTone {
     private var glideToHz: Double
     private var glideSample: Int
 
+    /// The pitch of the last sample; exactly the requested one once a glide ends.
+    var frequencyHz: Double { currentHz }
+
     init(frequencyHz: Double, timbre: String, sampleRate: Double) {
         self.sampleRate = sampleRate
         var vibratoHz = 0.0
@@ -64,6 +67,13 @@ final class IsonTone {
         glideToHz = frequencyHz
         glideSample = glideSamples
         increment = 2 * Double.pi * frequencyHz / sampleRate
+    }
+
+    /// Goes on from where `other`'s wave is, so that two tones at one pitch add up and never cancel each other.
+    /// Both are read by one thread at a time (`IsonWithTones`).
+    func follow(_ other: IsonTone) {
+        phase = other.phase
+        vibratoPhase = other.vibratoPhase
     }
 
     /// Writes `count` float samples at `level` (0 … 1) of the ison amplitude.
@@ -102,5 +112,80 @@ final class IsonTone {
         vibratoPhase += vibratoIncrement
         if vibratoPhase >= twoPi { vibratoPhase -= twoPi }
         return mixed / harmonicGainSum * IsonTone.amplitude * attack
+    }
+}
+
+/// The background ison and the tone over it, as one signal (ClickUp 1amndjnxxwj), the twin of Android's
+/// `IsonWithTones`: the απήχημα over an ison that this phone plays, not the page. From two players, a syllable on
+/// the ison's φθόγγος came out twice as strong, or the two waves cancelled each other, by the moment it started.
+/// Here it goes on from where the ison's wave is. One tone at a time: the one before fades out under the next.
+///
+/// The main queue starts and releases the tones while the audio thread renders: under `lock`.
+final class IsonWithTones {
+    /// The fade-out of a released tone, as the touch tones'.
+    static let releaseMs = 40.0
+
+    private final class Over {
+        let tone: IsonTone
+        var gain = 1.0
+        var step = 0.0
+
+        init(_ tone: IsonTone) {
+            self.tone = tone
+        }
+    }
+
+    let ison: IsonTone
+    private let timbre: String
+    private let sampleRate: Double
+    private var lock = os_unfair_lock()
+    private var current: Over?
+    /// Every released tone fades to its end: dropping one mid-fade would click.
+    private var fading: [Over] = []
+
+    init(ison: IsonTone, timbre: String, sampleRate: Double) {
+        self.ison = ison
+        self.timbre = timbre
+        self.sampleRate = sampleRate
+    }
+
+    /// Starts a tone over the ison, in the ison's own timbre.
+    func start(frequencyHz: Double) {
+        let next = Over(IsonTone(frequencyHz: frequencyHz, timbre: timbre, sampleRate: sampleRate))
+        os_unfair_lock_lock(&lock)
+        defer { os_unfair_lock_unlock(&lock) }
+        releaseHeld()
+        if next.tone.frequencyHz == ison.frequencyHz { next.tone.follow(ison) }
+        current = next
+    }
+
+    /// The tone fades out, and the ison goes on alone.
+    func release() {
+        os_unfair_lock_lock(&lock)
+        defer { os_unfair_lock_unlock(&lock) }
+        releaseHeld()
+    }
+
+    /// Under the lock.
+    private func releaseHeld() {
+        guard let held = current else { return }
+        current = nil
+        held.step = held.gain / max(1, sampleRate * IsonWithTones.releaseMs / 1000)
+        fading.append(held)
+    }
+
+    /// Writes the next `count` float samples.
+    func render(into out: UnsafeMutablePointer<Float>, count: Int) {
+        os_unfair_lock_lock(&lock)
+        defer { os_unfair_lock_unlock(&lock) }
+        for i in 0..<count {
+            var value = ison.next() + (current?.tone.next() ?? 0)
+            for voice in fading {
+                voice.gain -= voice.step
+                if voice.gain > 0 { value += voice.tone.next() * voice.gain }
+            }
+            if fading.contains(where: { $0.gain <= 0 }) { fading.removeAll { $0.gain <= 0 } }
+            out[i] = Float(max(-1, min(1, value)))
+        }
     }
 }

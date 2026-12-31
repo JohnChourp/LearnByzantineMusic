@@ -50,6 +50,13 @@ export interface BackgroundIsonPlugin {
   play(request: BackgroundIsonRequest): Promise<{ started: boolean }>;
   stop(): Promise<void>;
   forget(): Promise<void>;
+  /**
+   * A tone of the απήχημα over the sounding ison, from the ison's own player and in step with it, so that the two never
+   * cancel each other (ClickUp 1amndjnxxwj): in how many ms it is heard, or null when no ison sounds.
+   */
+  tone(options: { frequency: number }): Promise<{ heardInMs: number | null }>;
+  /** That tone fades out; the ison plays on. */
+  endTone(): Promise<void>;
   current(): Promise<{ playing: BackgroundIsonRequest | null }>;
   askNotifications(): Promise<{ granted: boolean }>;
   addListener(

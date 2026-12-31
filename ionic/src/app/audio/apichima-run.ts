@@ -1,12 +1,12 @@
 import { signal } from '@angular/core';
 
 import type { ToneTimbreName } from './tone-voice';
-import type { TouchTones } from './touch-tones';
+import type { IsonUnder, TouchTones } from './touch-tones';
 
 /**
  * An απήχημα as it plays, for the «8 Ήχοι» page and the lectern's bar: its φθόγγοι one by one on the touch tones, and
- * the syllable that is heard. Over the page's own ison a tone leaves the phone well after it is asked for (0.37 s on
- * the owner's phone, ClickUp 1amndjnxxwj), so its syllable lights when it is heard, not when it is asked for.
+ * the syllable that is heard. Over an ison a tone leaves the phone well after it is asked for (0.37 s over the page's
+ * own on the owner's phone, ClickUp 1amndjnxxwj), so its syllable lights when it is heard, not when it is asked for.
  */
 export class ApichimaRun {
   /** From the press until its last syllable is no longer heard. */
@@ -15,21 +15,24 @@ export class ApichimaRun {
   readonly index = signal(-1);
 
   private readonly timers = new Set<ReturnType<typeof setTimeout>>();
+  /** Each play and end moves it, so an answer of the background service that comes later lights nothing. */
+  private session = 0;
 
-  constructor(private readonly tones: Pick<TouchTones, 'start' | 'stop'>) {}
+  /** [pageIson]: the ison that the page itself sounds; [background]: the one that the phone's service sounds. */
+  constructor(
+    private readonly tones: Pick<TouchTones, 'start' | 'stop'>,
+    private readonly pageIson: { readonly sounds: boolean },
+    private readonly background: { readonly playing: () => unknown },
+  ) {}
 
   /**
-   * Plays [frequencies], [stepMs] each; one that plays gives way to it. [timbre] and [overPageIson], whether the page's
-   * own ison sounds, are asked at each step, as both can change on the way.
+   * Plays [frequencies], [stepMs] each; one that plays gives way to it. The [timbre], and who sounds the ison, are asked
+   * at each step, as both can change on the way.
    */
-  play(
-    frequencies: readonly number[],
-    stepMs: number,
-    timbre: () => ToneTimbreName,
-    overPageIson: () => boolean,
-  ): void {
+  play(frequencies: readonly number[], stepMs: number, timbre: () => ToneTimbreName): void {
     this.clearTimers();
     this.playing.set(true);
+    const session = ++this.session;
     let lag = 0;
     let lit = -1;
     // A slow output's light must not come after the next one's: the ison may go off, and the phone's player is quick.
@@ -38,14 +41,19 @@ export class ApichimaRun {
       lit = index;
       this.index.set(index);
     };
+    const lightIn = (ms: number, index: number): void => {
+      lag = ms;
+      this.after(ms, () => light(index));
+    };
     const step = (index: number): void => {
       if (index >= frequencies.length) {
         this.tones.stop();
         this.after(lag, () => this.end());
         return;
       }
-      lag = this.tones.start(frequencies[index], timbre(), overPageIson());
-      this.after(lag, () => light(index));
+      const heardIn = this.tones.start(frequencies[index], timbre(), this.under());
+      if (typeof heardIn === 'number') lightIn(heardIn, index);
+      else void heardIn.then((ms) => session === this.session && lightIn(ms, index));
       this.after(stepMs, () => step(index + 1));
     };
     step(0);
@@ -58,7 +66,13 @@ export class ApichimaRun {
     this.end();
   }
 
+  private under(): IsonUnder {
+    if (this.pageIson.sounds) return 'page';
+    return this.background.playing() ? 'background' : null;
+  }
+
   private end(): void {
+    this.session++;
     this.clearTimers();
     this.playing.set(false);
     this.index.set(-1);

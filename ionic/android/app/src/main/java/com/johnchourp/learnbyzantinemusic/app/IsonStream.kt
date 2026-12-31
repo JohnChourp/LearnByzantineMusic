@@ -2,22 +2,39 @@ package com.johnchourp.learnbyzantinemusic.app
 
 import android.media.AudioAttributes
 import android.media.AudioFormat
+import android.media.AudioTimestamp
 import android.media.AudioTrack
 import android.util.Log
 
 /**
  * One ison stream for the background service (ClickUp 1amndjntq9b, PR 6b), as the native `PhthongTonePlayer`:
  * an `AudioTrack` fed by [IsonTone] on a thread of its own. A sounding ison is moved with a glide inside the same
- * stream ([retune]), so it never clicks. It asks for no audio focus: the ison may sound under a recording or another
- * app, as the native one does. Called from the service's main thread only.
+ * stream ([retune]), so it never clicks. The απήχημα's tones over it sound in the same stream too ([tone]). It asks for no audio focus: the ison may sound under a recording or another
+ * app, as the native one does. Called from the service's main thread only, but for [tone] and [endTone].
  */
 internal class IsonStream {
-    private class Run(val track: AudioTrack, val tone: IsonTone) {
+    private class Run(val track: AudioTrack, val sound: IsonWithTones) {
         @Volatile
         var running = true
         var thread: Thread? = null
+
+        /** Samples mixed so far: a tone asked for now begins at this one. */
+        @Volatile
+        var mixed = 0L
+
+        /** In how many ms the next sample mixed is heard, as the platform says where the track has got to. */
+        fun heardInMs(): Double = runCatching {
+            val stamp = AudioTimestamp()
+            val played = if (track.getTimestamp(stamp)) {
+                stamp.framePosition + (System.nanoTime() - stamp.nanoTime) * SAMPLE_RATE / 1e9
+            } else {
+                (track.playbackHeadPosition.toLong() and 0xFFFFFFFFL).toDouble()
+            }
+            ((mixed - played) * 1000 / SAMPLE_RATE).coerceAtLeast(0.0)
+        }.getOrDefault(0.0)
     }
 
+    @Volatile
     private var run: Run? = null
 
     /** False when the platform would not give it a track: nothing sounds, and the caller hands the ison back. */
@@ -52,14 +69,15 @@ internal class IsonStream {
             .setBufferSizeInBytes(maxOf(minBuffer, 4096))
             .setTransferMode(AudioTrack.MODE_STREAM)
             .build()
-        val next = Run(track, IsonTone(frequencyHz, timbre, SAMPLE_RATE))
+        val next = Run(track, IsonWithTones(IsonTone(frequencyHz, timbre, SAMPLE_RATE), timbre, SAMPLE_RATE))
         run = next
         // A track that will not play is released by [stop], which [start] calls on the failure.
         track.play()
         next.thread = Thread({
             val buffer = ShortArray(1024)
             while (next.running) {
-                next.tone.render(buffer, 1.0)
+                next.sound.render(buffer)
+                next.mixed += buffer.size
                 if (next.track.write(buffer, 0, buffer.size) < 0) {
                     if (next.running) Log.w(TAG, "the ison's AudioTrack refused a write")
                     break
@@ -77,8 +95,23 @@ internal class IsonStream {
     /** False when nothing sounds, its track dead included: the caller starts it instead. */
     fun retune(frequencyHz: Double): Boolean {
         val current = run?.takeIf { it.running } ?: return false
-        current.tone.retune(frequencyHz)
+        current.sound.retune(frequencyHz)
         return true
+    }
+
+    /**
+     * Sounds a tone over the ison, in step with it on its φθόγγος; the one before fades out under it. In how many ms it
+     * is heard, or null when no ison sounds: the caller then plays it elsewhere. From any thread.
+     */
+    fun tone(frequencyHz: Double): Double? {
+        val current = run?.takeIf { it.running } ?: return null
+        current.sound.start(frequencyHz)
+        return current.heardInMs()
+    }
+
+    /** The tone over the ison fades out. From any thread. */
+    fun endTone() {
+        run?.sound?.release()
     }
 
     /**

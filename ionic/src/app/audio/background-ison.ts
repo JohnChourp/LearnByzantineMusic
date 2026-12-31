@@ -83,6 +83,20 @@ export class BackgroundIson {
     void this.native.stop().catch(() => undefined);
   }
 
+  /** A tone over the sounding ison, in its own player; in how many ms it is heard, or null when no ison sounds there. */
+  async tone(frequency: number): Promise<number | null> {
+    try {
+      return (await this.native.tone({ frequency })).heardInMs;
+    } catch {
+      return null;
+    }
+  }
+
+  /** That tone fades out; the ison plays on. */
+  endTone(): void {
+    void this.native.endTone().catch(() => undefined);
+  }
+
   /** The option turned off: silent, and even a stopped notification goes. */
   forget(): void {
     void this.native.forget().catch(() => undefined);

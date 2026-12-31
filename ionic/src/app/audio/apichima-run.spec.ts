@@ -9,18 +9,14 @@ describe('ApichimaRun', () => {
   function setUp(lagMs = 0): {
     run: ApichimaRun;
     tones: { start: ReturnType<typeof vi.fn>; stop: ReturnType<typeof vi.fn> };
+    /** Who sounds the ison: the page when it lags, and nobody else, until a test says so. */
+    ison: { sounds: boolean; inService: boolean };
     play: () => void;
   } {
-    const tones = { start: vi.fn(() => lagMs), stop: vi.fn() };
-    const run = new ApichimaRun(tones);
-    const play = (): void =>
-      run.play(
-        ANANES,
-        STEP_MS,
-        () => 'SOFT',
-        () => lagMs > 0,
-      );
-    return { run, tones, play };
+    const tones = { start: vi.fn((): number | Promise<number> => lagMs), stop: vi.fn() };
+    const ison = { sounds: lagMs > 0, inService: false };
+    const run = new ApichimaRun(tones, ison, { playing: () => (ison.inService ? {} : null) });
+    return { run, tones, ison, play: () => run.play(ANANES, STEP_MS, () => 'SOFT') };
   }
 
   beforeEach(() => vi.useFakeTimers());
@@ -34,7 +30,7 @@ describe('ApichimaRun', () => {
     expect(run.index()).toBe(1);
     vi.advanceTimersByTime(STEP_MS);
     expect(run.index()).toBe(2);
-    expect(tones.start.mock.calls).toEqual(ANANES.map((hz) => [hz, 'SOFT', false]));
+    expect(tones.start.mock.calls).toEqual(ANANES.map((hz) => [hz, 'SOFT', null]));
     vi.advanceTimersByTime(STEP_MS);
     expect([run.playing(), run.index(), tones.stop.mock.calls.length]).toEqual([false, -1, 1]);
   });
@@ -90,25 +86,45 @@ describe('ApichimaRun', () => {
     expect(tones.stop).not.toHaveBeenCalled();
   });
 
-  it('gives way to a new one, and asks the timbre and the ison at each syllable', () => {
-    const { run, tones, play } = setUp();
+  it('gives way to a new one, and asks the timbre and who sounds the ison at each syllable', () => {
+    const { run, tones, ison, play } = setUp();
     play();
     let timbre: ToneTimbreName = 'CLEAN';
-    let ison = false;
-    run.play(
-      ANANES,
-      1_100,
-      () => timbre,
-      () => ison,
-    );
+    run.play(ANANES, 1_100, () => timbre);
     timbre = 'CRYSTAL';
-    ison = true;
+    ison.inService = true;
+    vi.advanceTimersByTime(1_100);
+    expect(run.index()).toBe(1);
+    // The page's own ison goes first: the two never sound together for long.
+    ison.sounds = true;
     vi.advanceTimersByTime(1_100);
     expect(tones.start.mock.calls).toEqual([
-      [247, 'SOFT', false],
-      [247, 'CLEAN', false],
-      [272, 'CRYSTAL', true],
+      [247, 'SOFT', null],
+      [247, 'CLEAN', null],
+      [272, 'CRYSTAL', 'background'],
+      [247, 'CRYSTAL', 'page'],
     ]);
-    expect(run.index()).toBe(1);
+  });
+
+  it('waits for the background player to say when a syllable is heard, and lights none after a stop', async () => {
+    const { run, tones, ison, play } = setUp();
+    ison.inService = true;
+    tones.start.mockImplementation(() => Promise.resolve(90));
+    play();
+    expect([run.playing(), run.index()]).toEqual([true, -1]);
+    await vi.advanceTimersByTimeAsync(89);
+    expect(run.index()).toBe(-1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(run.index()).toBe(0);
+    await vi.advanceTimersByTimeAsync(3 * STEP_MS - 90);
+    // Its end is heard as late as its start.
+    expect([tones.stop.mock.calls.length, run.playing(), run.index()]).toEqual([1, true, 2]);
+    await vi.advanceTimersByTimeAsync(90);
+    expect([run.playing(), run.index()]).toEqual([false, -1]);
+
+    play();
+    run.stop();
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect([run.playing(), run.index()]).toEqual([false, -1]);
   });
 });

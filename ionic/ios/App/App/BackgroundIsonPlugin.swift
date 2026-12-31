@@ -75,6 +75,8 @@ public class BackgroundIsonPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "play", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "stop", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "forget", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "tone", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "endTone", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "current", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "askNotifications", returnType: CAPPluginReturnPromise),
     ]
@@ -93,7 +95,8 @@ public class BackgroundIsonPlugin: CAPPlugin, CAPBridgedPlugin {
 
     private let engine = AVAudioEngine()
     private var source: AVAudioSourceNode?
-    private var tone: IsonTone?
+    /// The ison, and the απήχημα's tone over it.
+    private var voices: IsonWithTones?
     /// What sounds, or nil.
     private var request: IsonRequest?
     /// The last request sounded, which play on the lock screen sounds again after a stop.
@@ -145,6 +148,31 @@ public class BackgroundIsonPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
+    /// A tone of the απήχημα over the sounding ison, in its own engine, so that the two never cancel each other
+    /// (ClickUp 1amndjnxxwj). `heardInMs` is null when no ison sounds, and the page then plays it elsewhere.
+    @objc func tone(_ call: CAPPluginCall) {
+        guard let frequency = call.getDouble("frequency"), frequency > 0, frequency.isFinite else {
+            call.reject("frequency must be a positive number")
+            return
+        }
+        DispatchQueue.main.async {
+            guard let voices = self.voices, self.engine.isRunning else {
+                call.resolve(["heardInMs": NSNull()])
+                return
+            }
+            voices.start(frequencyHz: frequency)
+            let session = AVAudioSession.sharedInstance()
+            call.resolve(["heardInMs": (session.outputLatency + session.ioBufferDuration) * 1000])
+        }
+    }
+
+    @objc func endTone(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            self.voices?.release()
+            call.resolve()
+        }
+    }
+
     @objc func current(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
             call.resolve(["playing": self.request?.asData ?? NSNull()])
@@ -161,7 +189,7 @@ public class BackgroundIsonPlugin: CAPPlugin, CAPBridgedPlugin {
     /// Starts, moves or restarts the ison; false when the engine would not start.
     private func sound(_ next: IsonRequest) -> Bool {
         let before = request
-        let fresh = before == nil || before?.timbre != next.timbre || tone == nil || !engine.isRunning
+        let fresh = before == nil || before?.timbre != next.timbre || voices == nil || !engine.isRunning
         request = next
         last = next
         if fresh {
@@ -179,7 +207,7 @@ public class BackgroundIsonPlugin: CAPPlugin, CAPBridgedPlugin {
             }
             if before == nil { scheduleTimeUp() }
         } else if before?.held.frequencyHz != next.held.frequencyHz {
-            tone?.requestedHz = next.held.frequencyHz
+            voices?.ison.requestedHz = next.held.frequencyHz
         }
         showOnLockScreen(next, playing: true)
         publish()
@@ -196,19 +224,20 @@ public class BackgroundIsonPlugin: CAPPlugin, CAPBridgedPlugin {
         stopEngine()
         let format = engine.outputNode.inputFormat(forBus: 0)
         let rate = format.sampleRate > 0 ? format.sampleRate : 48_000
-        let tone = IsonTone(frequencyHz: next.held.frequencyHz, timbre: next.timbre, sampleRate: rate)
+        let ison = IsonTone(frequencyHz: next.held.frequencyHz, timbre: next.timbre, sampleRate: rate)
+        let voices = IsonWithTones(ison: ison, timbre: next.timbre, sampleRate: rate)
         let mono = AVAudioFormat(standardFormatWithSampleRate: rate, channels: 1)!
         let node = AVAudioSourceNode(format: mono) { _, _, frameCount, bufferList in
             let buffers = UnsafeMutableAudioBufferListPointer(bufferList)
             if let data = buffers.first?.mData?.assumingMemoryBound(to: Float.self) {
-                tone.render(into: data, count: Int(frameCount), level: 1)
+                voices.render(into: data, count: Int(frameCount))
             }
             return noErr
         }
         engine.attach(node)
         engine.connect(node, to: engine.mainMixerNode, format: mono)
         source = node
-        self.tone = tone
+        self.voices = voices
         try engine.start()
         startedOffPhone = Self.isOffPhone(session.currentRoute)
         Self.setSounding(true)
@@ -250,7 +279,7 @@ public class BackgroundIsonPlugin: CAPPlugin, CAPBridgedPlugin {
         if engine.isRunning { engine.stop() }
         if let source { engine.detach(source) }
         source = nil
-        tone = nil
+        voices = nil
         Self.setSounding(false)
     }
 

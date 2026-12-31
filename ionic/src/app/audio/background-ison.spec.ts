@@ -17,6 +17,8 @@ describe('BackgroundIson', () => {
       play: vi.fn(() => Promise.resolve({ started: true })),
       stop: vi.fn(() => Promise.resolve()),
       forget: vi.fn(() => Promise.resolve()),
+      tone: vi.fn((): Promise<{ heardInMs: number | null }> => Promise.resolve({ heardInMs: 90 })),
+      endTone: vi.fn(() => Promise.resolve()),
       current: vi.fn(() => Promise.resolve({ playing: null })),
       askNotifications: vi.fn(() => Promise.resolve({ granted: true })),
       addListener: vi.fn((event: string, listener: (value: unknown) => void) => {
@@ -44,6 +46,18 @@ describe('BackgroundIson', () => {
   }
 
   afterEach(() => TestBed.resetTestingModule());
+
+  it('asks the service for a tone over its ison, and says null when it sounds none', async () => {
+    const { service, native } = setUp();
+    expect(await service.tone(247)).toBe(90);
+    expect(native.tone).toHaveBeenCalledWith({ frequency: 247 });
+    native.tone.mockResolvedValueOnce({ heardInMs: null });
+    expect(await service.tone(247)).toBeNull();
+    native.tone.mockRejectedValueOnce(new Error('no service'));
+    expect(await service.tone(247)).toBeNull();
+    service.endTone();
+    expect(native.endTone).toHaveBeenCalledTimes(1);
+  });
 
   it('follows what the service sounds, its refusals and its ways into the app', () => {
     const { service, emit } = setUp();

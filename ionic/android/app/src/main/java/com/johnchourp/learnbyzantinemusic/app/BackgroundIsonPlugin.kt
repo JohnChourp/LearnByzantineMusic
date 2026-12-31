@@ -66,6 +66,26 @@ class BackgroundIsonPlugin : Plugin(), BackgroundIsonService.Listener {
         call.resolve()
     }
 
+    /**
+     * A tone of the απήχημα over the sounding ison, in its own stream, so that the two never cancel each other (ClickUp
+     * 1amndjnxxwj). `heardInMs` is null when no ison sounds, and the page then plays it elsewhere.
+     */
+    @PluginMethod
+    fun tone(call: PluginCall) {
+        val frequency = call.getDouble("frequency")
+        if (frequency == null || !frequency.isFinite() || frequency <= 0) {
+            call.reject("frequency must be a positive number")
+            return
+        }
+        call.resolve(JSObject().put("heardInMs", BackgroundIsonService.tone(frequency) ?: JSONObject.NULL))
+    }
+
+    @PluginMethod
+    fun endTone(call: PluginCall) {
+        BackgroundIsonService.endTone()
+        call.resolve()
+    }
+
     @PluginMethod
     fun current(call: PluginCall) {
         call.resolve(JSObject().put("playing", toJs(BackgroundIsonService.playing)))
