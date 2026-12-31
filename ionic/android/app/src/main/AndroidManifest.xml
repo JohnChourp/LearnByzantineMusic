@@ -39,6 +39,14 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
 
+        <!-- Android 16 ignores the portrait lock below on screens 600dp and wider for apps targeting 36. The pages are
+             made for a portrait screen, so until tablets have layouts of their own (ClickUp 1amndjnx8v5) this keeps
+             them upright, as in the native app (ClickUp 1amndjnx8j3).
+             Honoured at targetSdk 36 only: targetSdk 37 must bring those layouts. -->
+        <property
+            android:name="android.window.PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY"
+            android:value="true" />
+
         <activity
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density"
             android:name=".MainActivity"

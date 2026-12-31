@@ -1,5 +1,6 @@
 import { type WeeklyToneResult, resolveTone } from './liturgical-tone';
 import { type LocalDate, localDate, plusDays } from './local-date';
+import { millisUntilNextDay } from './next-day';
 
 /**
  * «Which tone now?» for the home card and the Anastasimatarion, ported from the native
@@ -49,4 +50,14 @@ export function toneAnnouncementNow(now: Date = new Date()): ToneAnnouncement {
   const date = localDate(now.getFullYear(), now.getMonth() + 1, now.getDate());
   const secondOfDay = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds() + now.getMilliseconds() / 1000;
   return toneAnnouncementAt(date, secondOfDay);
+}
+
+/**
+ * Milliseconds from [now] until the announcement can next change, on the device's own clock: the vespers hour, then
+ * midnight. A page left open waits this long and asks again (ClickUp 1amndjnx99e).
+ */
+export function millisUntilToneChange(now: Date): number {
+  const vespers = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, VESPERS_SECOND_OF_DAY);
+  const wait = vespers.getTime() - now.getTime();
+  return wait > 0 ? wait : millisUntilNextDay(now);
 }

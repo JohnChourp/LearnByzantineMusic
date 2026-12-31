@@ -92,20 +92,34 @@ for (const [name, tag] of [
     await expect(page).toHaveURL(/\/recordings$/);
   });
 
-// A shortcut or a reminder opens a page over the manager in the moment it leaves: the exit takes that page away instead.
-test('back still works on a page shown again after its exit', async ({ page }) => {
-  await page.addInitScript((key) => localStorage.setItem(key, 'true'), ONBOARDING_DONE);
-  await page.goto('/');
-  await page.getByTestId('home-tile-recordings').click();
-  await expect(page.locator('app-recordings').getByTestId('lesson-title')).toBeVisible();
-  await openPage(page, '/recordings/manage');
-  const back = page.locator('app-recordings-manager').getByTestId('lesson-back');
-  await expect(back).toBeVisible();
-  await openPage(page, '/lessons/time');
-  await expect(back).toBeHidden();
-  await back.evaluate((button: HTMLElement) => button.click());
-  await expect(back).toBeVisible();
-  await expect(page).toHaveURL(/\/recordings\/manage$/);
-  await back.click();
-  await expect(page).toHaveURL(/\/recordings$/);
-});
+// A shortcut or a reminder opens a page over one that is about to leave: the late exit leaves that page alone, and back
+// works on the page below once it is shown again (ClickUp 1amndjnxbqn, 1amndjnxrqv).
+for (const [path, tag, below] of [
+  ['/recordings/manage', 'app-recordings-manager', /\/recordings$/],
+  ['/recordings', 'app-recordings', /:\d+\/$/],
+] as const)
+  test(`a late back of ${tag} leaves alone the page opened over it`, async ({ page }) => {
+    await page.addInitScript((key) => localStorage.setItem(key, 'true'), ONBOARDING_DONE);
+    await page.goto('/');
+    await page.getByTestId('home-tile-recordings').click();
+    await expect(page.locator('app-recordings').getByTestId('lesson-title')).toBeVisible();
+    if (path !== '/recordings') await openPage(page, path);
+    const back = page.locator(tag).getByTestId('lesson-back');
+    await expect(back).toBeVisible();
+    // Pressed as soon as the other page is there, still on its way in, and once more when it covers this one.
+    const pressed = back.evaluate(async (button: HTMLElement) => {
+      while (document.querySelector('app-time') === null) await new Promise((resolve) => setTimeout(resolve));
+      button.click();
+    });
+    await openPage(page, '/lessons/time');
+    await pressed;
+    await expect(back).toBeHidden();
+    await back.evaluate((button: HTMLElement) => button.click());
+    const over = page.locator('app-time').getByTestId('lesson-back');
+    await expect(over).toBeVisible();
+    await expect(page).toHaveURL(/\/lessons\/time$/);
+    await over.click();
+    await expect(back).toBeVisible();
+    await back.click();
+    await expect(page).toHaveURL(below);
+  });

@@ -100,6 +100,9 @@ test('«8 Ήχοι» opens from its tile; the legend, the picker, the ladder to 
   await modes.getByTestId('modes-picker').click();
   await expect(page.getByTestId('modes-option')).toHaveCount(8);
   await page.getByTestId('modes-option').nth(6).click();
+  // The menu closes a moment later and gives the focus back to the picker, which scrolls the page up to it. Not waited
+  // for, that could come between measuring the slider below and the tap on it (1amndjnxbwf).
+  await expect(modes.getByTestId('modes-picker')).toBeFocused();
   await expect(modes.getByTestId('modes-picker')).toContainText('Β’ Ήχος');
   await expect(modes.locator('.genus-chip--current')).toHaveText('Μαλακό χρωματικό');
   await expect(modes.getByTestId('modes-details-name')).toHaveText('Β’ Ήχος');

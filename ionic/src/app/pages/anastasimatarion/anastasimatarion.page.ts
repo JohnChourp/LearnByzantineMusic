@@ -30,12 +30,13 @@ import {
   openingModeKey,
   showsOtherMode,
 } from '../../logic/anastasimatarion/week-mode';
+import { millisUntilToneChange } from '../../logic/calendar/tone-announcement';
 import { registerMaterialIcons } from '../../theme/material-icons';
 
 /** The mode now, or none when the cycle cannot say (the native `runCatching`). */
-function currentWeekMode(): CurrentMode | null {
+function currentWeekMode(now?: Date): CurrentMode | null {
   try {
-    return currentModeNow();
+    return currentModeNow(now);
   } catch {
     return null;
   }
@@ -58,7 +59,8 @@ const NO_COUNTS: ReadonlyMap<string, number> = new Map();
  * of tonight's vespers, and the first mode in the weeks with no tone. The calendar names the selected week's mode in
  * `?mode=` (the native `EXTRA_OPEN_MODE_KEY`); the badge still names the current mode, and a line says which mode is
  * shown when the two differ. Coming back to the page or to the app counts the recordings again and moves the badge with
- * the clock; the mode on screen stays.
+ * the clock; the mode on screen stays. On a page left open, the badge alone moves, at the vespers hour and at midnight
+ * (ClickUp 1amndjnx99e).
  */
 @Component({
   selector: 'app-anastasimatarion',
@@ -76,6 +78,7 @@ export class AnastasimatarionPage implements OnInit, OnDestroy {
   private readonly nav = inject(NavController);
   private readonly injector = inject(Injector);
   private readonly resume: Promise<PluginListenerHandle | null>;
+  private toneChange: ReturnType<typeof setTimeout> | undefined;
   private readonly modeRow = viewChild<ElementRef<HTMLElement>>('modeRow');
 
   /** The query's `?mode=`: the mode the calendar asks for. */
@@ -150,6 +153,7 @@ export class AnastasimatarionPage implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    clearTimeout(this.toneChange);
     void this.resume.then((handle) => handle?.remove());
   }
 
@@ -173,8 +177,17 @@ export class AnastasimatarionPage implements OnInit, OnDestroy {
 
   /** The native `onResume`: the recordings may have changed, and the clock may have passed the vespers hour. */
   private refresh(): void {
-    this.weekMode.set(currentWeekMode());
+    this.followClock();
     void this.folderWatch.look();
+  }
+
+  /** The badge as the clock is now, and again at the next hour that can move it. */
+  private followClock(): void {
+    // One reading of the clock for both: with two, an hour that passes in between would leave the old badge.
+    const now = new Date();
+    this.weekMode.set(currentWeekMode(now));
+    clearTimeout(this.toneChange);
+    this.toneChange = setTimeout(() => this.followClock(), millisUntilToneChange(now));
   }
 
   private async readCounts(mode: HymnMode | null, folder: string | null | undefined): Promise<void> {

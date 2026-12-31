@@ -1,11 +1,14 @@
+import { normalizeSearchText } from '../search/search-normalizer';
+
 import { checkMove, type ManagerEntryType } from './move-guards';
 import { supportsFileName } from './recording-format';
-import { creationTimeOfName, parseFileName, sanitizeName } from './recording-names';
+import { creationTimeOfName, keptName, parseFileName, sanitizeName } from './recording-names';
 
 /**
  * The manager's index (ClickUp 1amndjntq9a, PR 3), from the native `RecordingsIndexer`, `RecordingIndexDao` and
  * `RecordingsManagerViewModel`. The rows go into the `recordings_index` table of `app-databases.ts`, the Room v1
- * schema column for column, so the rows moved from the native app in 05 read the same as the ones written here.
+ * schema column for column, so the rows moved from the native app in 05 read the same as the ones written here. Only
+ * `nameNormalized` follows another rule, `normalizeSearchText`, from the first scan on (ClickUp 1amndjnuzj0).
  */
 
 /** A document of the folder as the native scan lists it (`RecordingFiles.scan`). */
@@ -35,14 +38,12 @@ export interface IndexRow {
   fileExtension: string | null;
 }
 
-/** As the native `normalizeForSearch`; Kotlin's `trim` and `lowercase(Locale.ROOT)`. */
-export function normalizeForSearch(raw: string): string {
-  return raw.trim().toLowerCase();
-}
-
 /**
  * The rows of a scan, as `RecordingsIndexer.reindex` builds them: folders and the audio files the app knows,
  * nothing else; a file's creation time from its `recording_yyyyMMdd_HHmmss` name, else its last change.
+ *
+ * Names are searched and sorted by the app's one search rule, so accents and case never hide one (ClickUp 1amndjnuzj0;
+ * the native index only lower-cased it). Names and paths are kept as [keptName] has them.
  */
 export function indexRowsOf(rootUri: string, entries: readonly ScannedEntry[]): IndexRow[] {
   const rows: IndexRow[] = [];
@@ -54,9 +55,9 @@ export function indexRowsOf(rootUri: string, entries: readonly ScannedEntry[]): 
       docUri: entry.uri,
       rootUri,
       parentUri: entry.parentUri,
-      relativePath: entry.relativePath,
-      name: entry.name,
-      nameNormalized: normalizeForSearch(entry.name),
+      relativePath: keptName(entry.relativePath, rootUri),
+      name: keptName(entry.name, rootUri),
+      nameNormalized: normalizeSearchText(entry.name),
       isDirectory: entry.isDirectory ? 1 : 0,
       isAudio: isAudio ? 1 : 0,
       mimeType: entry.mimeType,
@@ -94,7 +95,7 @@ export const MANAGER_FILTERS: readonly { value: ManagerFilter; key: string }[] =
  * escaped (with `ESCAPE` in the query), so they match only themselves; the native pattern let them match any text.
  */
 export function searchPattern(query: string): string {
-  const normalized = normalizeForSearch(query);
+  const normalized = normalizeSearchText(query);
   return normalized === '' ? '%' : `%${normalized.replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
 }
 
@@ -239,14 +240,19 @@ export function displayPath(relativePath: string): string {
   return relativePath.trim() === '' ? '/' : `/${relativePath}`;
 }
 
-/** The root first, then every folder of the index (`observeMoveTargets`). */
+/** The root first, then every folder of the index (`observeMoveTargets`), in the order of the manager's own list. */
 export function moveTargetsOf(
   rootDocUri: string,
   rows: readonly { docUri: string; relativePath: string }[],
 ): MoveTargetFolder[] {
   const folders = rows
     .filter((row) => row.relativePath.trim() !== '')
-    .map((row) => ({ uri: row.docUri, relativePath: row.relativePath, displayPath: displayPath(row.relativePath) }));
+    .map(({ docUri, relativePath }) => ({
+      key: normalizeSearchText(relativePath),
+      target: { uri: docUri, relativePath, displayPath: displayPath(relativePath) },
+    }))
+    .sort((one, other) => (one.key < other.key ? -1 : one.key > other.key ? 1 : 0))
+    .map(({ target }) => target);
   return [{ uri: rootDocUri, relativePath: '', displayPath: '/' }, ...folders];
 }
 
@@ -256,10 +262,10 @@ export function moveCandidates(
   item: ManagerListItem,
   search: string,
 ): MoveTargetFolder[] {
-  const query = normalizeForSearch(search);
+  const query = normalizeSearchText(search);
   return targets.filter(
     (target) =>
-      (query === '' || target.displayPath.toLowerCase().includes(query)) &&
+      (query === '' || normalizeSearchText(target.displayPath).includes(query)) &&
       checkMove({ type: item.type, parentUri: item.parentUri, relativePath: item.relativePath }, target) === 'ALLOWED',
   );
 }
@@ -276,11 +282,12 @@ export function renameStartText(item: ManagerListItem): string {
 }
 
 /**
- * The name typed into the rename box as the new full name (`showRenameEntryDialog`): sanitized, with a recording's
- * own extension put back; null when blank. The same name as now is returned as it is: the caller does nothing.
+ * The name typed into the rename box as the new full name (`showRenameEntryDialog`): sanitized, as [keptName] has it,
+ * with a recording's own extension put back; null when blank. The same name as now is returned as it is: the caller
+ * does nothing.
  */
 export function renameTarget(item: ManagerListItem, typed: string): string | null {
-  const base = sanitizeName(typed);
+  const base = keptName(sanitizeName(typed), item.uri);
   if (base === '') return null;
   const extension = item.type === 'AUDIO_FILE' ? parseFileName(item.name).extension : null;
   return extension === null ? base : `${base}.${extension}`;

@@ -1,10 +1,10 @@
-import { signal } from '@angular/core';
+import { ElementRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActionSheetController, IonRouterOutlet, NavController, Platform } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { NEVER, Subject } from 'rxjs';
+import { Subject } from 'rxjs';
 
 import { provideAppTransloco } from '../../i18n/transloco';
 import { EMPTY_PLAYER_STATE } from '../../logic/recordings/player-controller';
@@ -34,6 +34,8 @@ function setUp(folderUri: string | null, usable: boolean, render = false) {
   };
   const dialogs = { toast: vi.fn(async () => undefined) };
   const nav = { back: vi.fn() };
+  const host = document.createElement('app-recordings-manager');
+  const stackWillChange = new Subject<{ enteringView: { element: HTMLElement } }>();
   const player = {
     state: signal(EMPTY_PLAYER_STATE),
     start: vi.fn(async () => undefined),
@@ -41,6 +43,7 @@ function setUp(folderUri: string | null, usable: boolean, render = false) {
     suspend: vi.fn(async () => undefined),
   };
   const resume = new Subject<void>();
+  const subscribeWithPriority = vi.fn((_priority: number, _back: () => void) => ({ unsubscribe: () => undefined }));
   TestBed.configureTestingModule({
     providers: [
       { provide: AppRecordings, useValue: recordings },
@@ -50,10 +53,11 @@ function setUp(folderUri: string | null, usable: boolean, render = false) {
       { provide: ActionSheetController, useValue: {} },
       render ? provideAppTransloco() : { provide: TranslocoService, useValue: { translate: (key: string) => key } },
       { provide: NavController, useValue: nav },
-      { provide: IonRouterOutlet, useValue: { canGoBack: () => true, stackWillChange: NEVER } },
+      { provide: IonRouterOutlet, useValue: { canGoBack: () => true, stackWillChange } },
+      { provide: ElementRef, useValue: new ElementRef(host) },
       {
         provide: Platform,
-        useValue: { resume, backButton: { subscribeWithPriority: () => ({ unsubscribe: () => undefined }) } },
+        useValue: { resume, backButton: { subscribeWithPriority } },
       },
     ],
   });
@@ -65,7 +69,13 @@ function setUp(folderUri: string | null, usable: boolean, render = false) {
   }
   const fixture = render ? TestBed.createComponent(RecordingsManagerPage) : null;
   const page = fixture?.componentInstance ?? TestBed.runInInjectionContext(() => new RecordingsManagerPage());
-  return { page, fixture, index, dialogs, nav, player, resume };
+  /** The outlet shows another page over this one, and then this one again. */
+  const cover = () => stackWillChange.next({ enteringView: { element: document.createElement('app-over') } });
+  const uncover = () => {
+    stackWillChange.next({ enteringView: { element: host } });
+    page.ionViewDidEnter();
+  };
+  return { page, fixture, recordings, index, dialogs, nav, player, resume, subscribeWithPriority, cover, uncover };
 }
 
 describe('RecordingsManagerPage', () => {
@@ -109,6 +119,47 @@ describe('RecordingsManagerPage', () => {
     rig.page.ngOnDestroy();
   });
 
+  it('leaves alone a page opened over it while it looked for the folder, and closes once shown again (1amndjnxbqn)', async () => {
+    const rig = setUp('content://tree/root', false);
+    rig.dialogs.toast.mockImplementationOnce(async () => {
+      rig.page.ionViewDidEnter();
+      rig.cover();
+      return undefined;
+    });
+    await rig.page.ngOnInit();
+    expect(rig.nav.back).not.toHaveBeenCalled();
+    rig.uncover();
+    await vi.waitFor(() => expect(rig.nav.back).toHaveBeenCalledOnce());
+    expect(rig.dialogs.toast).toHaveBeenCalledTimes(2);
+    expect(rig.index.reindex).not.toHaveBeenCalled();
+    rig.page.ngOnDestroy();
+  });
+
+  it('opens the folder instead when it is back by the time the page is shown again (1amndjnxbqn)', async () => {
+    const rig = setUp('content://tree/root', false);
+    rig.dialogs.toast.mockImplementationOnce(async () => {
+      rig.cover();
+      return undefined;
+    });
+    await rig.page.ngOnInit();
+    rig.recordings.plugin.folderStatus.mockResolvedValue({ uri: 'content://tree/root', usable: true });
+    rig.uncover();
+    await vi.waitFor(() => expect(rig.index.reindex).toHaveBeenCalledWith('content://tree/root', true));
+    expect(rig.nav.back).not.toHaveBeenCalled();
+    expect(rig.dialogs.toast).toHaveBeenCalledOnce();
+    rig.page.ngOnDestroy();
+  });
+
+  it('says once that a folder is needed when the page comes in after it has asked to close', async () => {
+    const rig = setUp(null, false);
+    await rig.page.ngOnInit();
+    rig.page.ionViewDidEnter();
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(rig.dialogs.toast).toHaveBeenCalledOnce();
+    expect(rig.nav.back).toHaveBeenCalledOnce();
+    rig.page.ngOnDestroy();
+  });
+
   it('goes up a folder first, then leaves only once when back is pressed twice while the page leaves', async () => {
     const rig = setUp('content://tree/root', true);
     await rig.page.ngOnInit();
@@ -120,6 +171,21 @@ describe('RecordingsManagerPage', () => {
     await rig.page.back();
     await rig.page.back();
     expect(rig.nav.back).toHaveBeenCalledOnce();
+    rig.page.ngOnDestroy();
+  });
+
+  it('goes up a folder first on Android’s back and the iPhone’s swipe too (1amndjnuznb)', async () => {
+    const rig = setUp('content://tree/root', true);
+    await rig.page.ngOnInit();
+    rig.page.rootDocUri.set('content://doc/root');
+    rig.page.currentPath.set('Ήχος Α');
+    rig.page.ionViewDidEnter();
+    const [, back] = rig.subscribeWithPriority.mock.calls[0];
+    back();
+    await vi.waitFor(() => expect(rig.page.currentPath()).toBe(''));
+    expect(rig.nav.back).not.toHaveBeenCalled();
+    back();
+    await vi.waitFor(() => expect(rig.nav.back).toHaveBeenCalledOnce());
     rig.page.ngOnDestroy();
   });
 

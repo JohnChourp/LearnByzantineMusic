@@ -15,6 +15,7 @@ import {
   type HymnMode,
   parseAnastasimatarionCatalog,
 } from '../../logic/anastasimatarion/catalog';
+import { stubTickingDate } from '../../logic/testing/ticking-date';
 
 import { AnastasimatarionPage } from './anastasimatarion.page';
 
@@ -411,6 +412,49 @@ describe('AnastasimatarionPage (native AnastasimatarionActivity, Anastasimatario
     document.dispatchEvent(new Event('visibilitychange'));
     await new Promise((done) => setTimeout(done));
     expect(recordings.folder).toHaveBeenCalledTimes(2);
+  });
+
+  it('moves the badge at the vespers hour and at midnight while the page is open, until it closes', async () => {
+    await open({ mode: 'first' });
+    await loaded();
+    const scans = recordings.scan.mock.calls.length;
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+    vi.setSystemTime(new Date(2026, 8, 26, 11, 59));
+    page.ionViewWillEnter();
+
+    await vi.advanceTimersByTimeAsync(59_999);
+    fixture.detectChanges();
+    expect(text('anastasimatarion-week-mode')).toBe('Ήχος της εβδομάδας: Βαρύς');
+
+    await vi.advanceTimersByTimeAsync(1);
+    fixture.detectChanges();
+    expect(text('anastasimatarion-week-mode')).toBe('Από τον εσπερινό απόψε: Πλάγιος του Δ’');
+
+    await vi.advanceTimersByTimeAsync(12 * 60 * 60_000);
+    fixture.detectChanges();
+    expect(text('anastasimatarion-week-mode')).toBe('Ήχος της εβδομάδας: Πλάγιος του Δ’');
+    expect(pressedModes()).toEqual(['first']);
+    // The clock moves the badge alone: only the entry has scanned the folder again.
+    expect(recordings.scan).toHaveBeenCalledTimes(scans + 1);
+
+    fixture.destroy();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('does not lose a vespers hour that falls while it reads the clock', async () => {
+    await open();
+    await loaded();
+    vi.useRealTimers();
+    stubTickingDate(new Date(2026, 8, 26, 11, 59, 59, 999));
+    try {
+      page.ionViewWillEnter();
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(text('anastasimatarion-week-mode')).toBe('Από τον εσπερινό απόψε: Πλάγιος του Δ’');
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('waits under another page: the app coming back scans nothing until the page is shown again', async () => {

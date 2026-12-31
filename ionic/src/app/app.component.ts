@@ -1,4 +1,5 @@
 import { Component, type OnInit, inject, viewChild } from '@angular/core';
+import { Router } from '@angular/router';
 import { App } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { IonApp, IonRouterOutlet, NavController, Platform } from '@ionic/angular';
@@ -6,6 +7,7 @@ import { IonApp, IonRouterOutlet, NavController, Platform } from '@ionic/angular
 import { BackgroundIson } from './audio/background-ison';
 import { LanguageFlow } from './i18n/language-flow';
 import { EIGHT_MODES_ROUTE } from './learning/lesson-screens';
+import { listenForEdgeBack } from './lessons/edge-back';
 import { PracticeReminders } from './practice/practice-reminders';
 import { AppShortcuts } from './shortcuts/app-shortcuts';
 import { OPEN_OVERLAYS, closeOverlays } from './theme/open-overlays';
@@ -31,6 +33,7 @@ export class AppComponent implements OnInit {
   private readonly platform = inject(Platform);
   private readonly backgroundIson = inject(BackgroundIson);
   private readonly nav = inject(NavController);
+  private readonly router = inject(Router);
   private readonly shortcuts = inject(AppShortcuts);
   private readonly reminders = inject(PracticeReminders);
   private readonly outlet = viewChild.required(IonRouterOutlet);
@@ -56,6 +59,17 @@ export class AppComponent implements OnInit {
     if (Capacitor.getPlatform() === 'android') {
       this.platform.backButton.subscribeWithPriority(LEAVE_APP_PRIORITY, () => {
         if (shouldLeaveApp(this.outlet().canGoBack(), document)) void App.minimizeApp();
+      });
+    }
+    // The iPhone has no back to press: a swipe from the left edge is one (ClickUp 1amndjnuznb). A page that the phone
+    // loaded again by itself has none below it, and goes to the home, as most arrows do («Ανάλυση φθόγγων»'s goes to
+    // «Ηχογραφήσεις»).
+    if (Capacitor.getPlatform() === 'ios') {
+      const onHome = (): boolean => this.router.url === '/';
+      listenForEdgeBack(document, () => !onHome());
+      this.platform.backButton.subscribeWithPriority(LEAVE_APP_PRIORITY, () => {
+        if (onHome() || !shouldLeaveApp(this.outlet().canGoBack(), document)) return;
+        void this.nav.navigateRoot('/', { animationDirection: 'back' });
       });
     }
   }
