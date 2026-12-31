@@ -120,18 +120,25 @@ final class IsonTone {
 /// the ison's φθόγγος came out twice as strong, or the two waves cancelled each other, by the moment it started.
 /// Here it goes on from where the ison's wave is. One tone at a time: the one before fades out under the next.
 ///
+/// A tone ends by itself after `longestMs`: the page that should end it may be gone, and the ison plays on for an hour.
+///
 /// The main queue starts and releases the tones while the audio thread renders: under `lock`.
 final class IsonWithTones {
     /// The fade-out of a released tone, as the touch tones'.
     static let releaseMs = 40.0
+    /// The longest a tone sounds: more than the longest syllable, 1.1 s in «Αργά».
+    static let longestMs = 2_000.0
 
     private final class Over {
         let tone: IsonTone
+        /// The samples it may still sound.
+        var left: Int
         var gain = 1.0
         var step = 0.0
 
-        init(_ tone: IsonTone) {
+        init(_ tone: IsonTone, left: Int) {
             self.tone = tone
+            self.left = left
         }
     }
 
@@ -151,7 +158,8 @@ final class IsonWithTones {
 
     /// Starts a tone over the ison, in the ison's own timbre.
     func start(frequencyHz: Double) {
-        let next = Over(IsonTone(frequencyHz: frequencyHz, timbre: timbre, sampleRate: sampleRate))
+        let next = Over(IsonTone(frequencyHz: frequencyHz, timbre: timbre, sampleRate: sampleRate),
+                        left: Int(sampleRate * IsonWithTones.longestMs / 1000))
         os_unfair_lock_lock(&lock)
         defer { os_unfair_lock_unlock(&lock) }
         releaseHeld()
@@ -179,6 +187,10 @@ final class IsonWithTones {
         os_unfair_lock_lock(&lock)
         defer { os_unfair_lock_unlock(&lock) }
         for i in 0..<count {
+            if let held = current {
+                if held.left == 0 { releaseHeld() }
+                held.left -= 1
+            }
             var value = ison.next() + (current?.tone.next() ?? 0)
             for voice in fading {
                 voice.gain -= voice.step

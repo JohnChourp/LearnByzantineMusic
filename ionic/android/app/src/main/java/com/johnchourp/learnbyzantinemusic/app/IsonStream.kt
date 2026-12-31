@@ -9,8 +9,9 @@ import android.util.Log
 /**
  * One ison stream for the background service (ClickUp 1amndjntq9b, PR 6b), as the native `PhthongTonePlayer`:
  * an `AudioTrack` fed by [IsonTone] on a thread of its own. A sounding ison is moved with a glide inside the same
- * stream ([retune]), so it never clicks. The απήχημα's tones over it sound in the same stream too ([tone]). It asks for no audio focus: the ison may sound under a recording or another
- * app, as the native one does. Called from the service's main thread only, but for [tone] and [endTone].
+ * stream ([retune]), so it never clicks. The απήχημα's tones over it sound in the same stream too ([tone]). It asks for
+ * no audio focus: the ison may sound under a recording or another app, as the native one does. Called from the service's
+ * main thread only, but for [tone] and [endTone].
  */
 internal class IsonStream {
     private class Run(val track: AudioTrack, val sound: IsonWithTones) {

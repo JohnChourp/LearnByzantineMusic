@@ -4,6 +4,7 @@ import { Subject } from 'rxjs';
 
 import { AppPrefStores } from '../prefs/pref-stores';
 
+import { AudioPocEngine } from './audio-poc-engine';
 import {
   type BackgroundIsonOpen,
   type BackgroundIsonPlugin,
@@ -86,7 +87,9 @@ export class BackgroundIson {
   /** A tone over the sounding ison, in its own player; in how many ms it is heard, or null when no ison sounds there. */
   async tone(frequency: number): Promise<number | null> {
     try {
-      return (await this.native.tone({ frequency })).heardInMs;
+      const { heardInMs } = await this.native.tone({ frequency });
+      // As the page's own output: a delay past the limit is a mistake of the phone's, and counts as none.
+      return heardInMs !== null && heardInMs > AudioPocEngine.LONGEST_LAG_MS ? 0 : heardInMs;
     } catch {
       return null;
     }

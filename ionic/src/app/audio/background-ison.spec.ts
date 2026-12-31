@@ -53,6 +53,8 @@ describe('BackgroundIson', () => {
     expect(native.tone).toHaveBeenCalledWith({ frequency: 247 });
     native.tone.mockResolvedValueOnce({ heardInMs: null });
     expect(await service.tone(247)).toBeNull();
+    native.tone.mockResolvedValueOnce({ heardInMs: 5_000 });
+    expect(await service.tone(247)).toBe(0);
     native.tone.mockRejectedValueOnce(new Error('no service'));
     expect(await service.tone(247)).toBeNull();
     service.endTone();

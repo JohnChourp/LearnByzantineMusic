@@ -92,6 +92,20 @@ class IsonWithTonesTest {
         }
     }
 
+    @Test
+    fun aSyllableThatNobodyEndsEndsByItself() {
+        val alone = sound("CLEAN")
+        val sound = sound("CLEAN")
+        sound.start(VOU)
+        // The longest syllable, «Αργά», still sounds whole.
+        val slow = RATE * 11 / 10
+        assertTrue(rms(sound.play(slow).takeLast(4_096).toShortArray()) > 1.3 * rms(alone.play(slow).takeLast(4_096).toShortArray()))
+        val rest = RATE * (IsonWithTones.LONGEST_MS + IsonWithTones.RELEASE_MS) / 1000 + 1 - slow
+        alone.play(rest)
+        assertTrue(largestStep(sound.play(rest)) < 2.1 * IsonTone.AMPLITUDE * 32_767 * 2 * PI * VOU / RATE)
+        assertEquals(alone.play(4_096).toList(), sound.play(4_096).toList())
+    }
+
     private companion object {
         /** [IsonStream]'s. */
         const val RATE = 44_100

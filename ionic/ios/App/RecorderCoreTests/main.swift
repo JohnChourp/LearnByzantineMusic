@@ -631,6 +631,13 @@ do {
         check(largestStep(play(faded, fade)) <= steepest * 1.02, "\(timbre): it fades without a jump")
         _ = play(alone, fade)
         check(play(faded, 4_096) == play(alone, 4_096), "\(timbre): and leaves the ison as it was")
+
+        faded.start(frequencyHz: vou)
+        let whole = Int(rate * (IsonWithTones.longestMs + IsonWithTones.releaseMs) / 1000) + 1
+        _ = play(alone, whole)
+        check(rms(Array(play(faded, whole).prefix(Int(rate * 1.1)).suffix(4_096))) > 1.3 * rms(play(sound(timbre), 4_096)),
+              "\(timbre): the longest syllable sounds whole")
+        check(play(faded, 4_096) == play(alone, 4_096), "\(timbre): one that nobody ends, ends by itself")
     }
 }
 
