@@ -1,6 +1,6 @@
-import { fadeLevels, FADE_STEPS, isPlayable, TONE_AMPLITUDE, ToneVoice, type ToneTimbreName } from './tone-voice';
+import { isPlayable, TONE_AMPLITUDE, ToneVoice, type ToneTimbreName } from './tone-voice';
 
-/** The same checks as the native `ToneVoiceTest` / `ToneFadeOutTest`, in float samples. */
+/** The same checks as the native `ToneVoiceTest`, in float samples. */
 const SAMPLE_RATE = 44_100;
 const AMP = TONE_AMPLITUDE;
 
@@ -100,24 +100,5 @@ describe('ToneVoice', () => {
     for (const bad of [0, -1, Number.NaN, Number.POSITIVE_INFINITY]) {
       expect(isPlayable(bad)).toBe(false);
     }
-  });
-});
-
-describe('fadeLevels', () => {
-  it('starts where the tone is, never above it, always falling', () => {
-    for (const level of [1, 0.5, 0.3]) {
-      const steps = fadeLevels(level);
-      expect(steps.length).toBe(FADE_STEPS);
-      expect(steps[0]).toBe(level);
-      expect(steps.every((s) => s <= level)).toBe(true);
-      expect(steps.slice(1).every((s, i) => s < steps[i])).toBe(true);
-    }
-  });
-
-  it('fades from full in fifths and clamps out-of-range levels', () => {
-    expect(fadeLevels(1)).toEqual([1, 0.8, 0.6, 0.4, 0.2]);
-    expect(fadeLevels(3)).toEqual(fadeLevels(1));
-    expect(fadeLevels(0).every((s) => s === 0)).toBe(true);
-    expect(fadeLevels(-1).every((s) => s === 0)).toBe(true);
   });
 });

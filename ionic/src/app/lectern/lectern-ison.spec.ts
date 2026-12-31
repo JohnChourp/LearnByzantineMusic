@@ -25,7 +25,7 @@ import { LecternPages, lecternPagesKey } from './lectern-pages';
 const SHA = 'a'.repeat(64);
 
 describe('LecternIson (native LecternReaderViewModel)', () => {
-  const drone = { hold: vi.fn() };
+  const drone = { hold: vi.fn(), sounds: true };
   const tones = { start: vi.fn(), stop: vi.fn(), close: vi.fn() };
   const strings = greek as unknown as Record<string, string>;
   const background = {
@@ -191,6 +191,8 @@ describe('LecternIson (native LecternReaderViewModel)', () => {
     vi.advanceTimersByTime(520);
     expect(bar.apichimaIndex()).toBe(1);
     expect(tones.start.mock.calls.map(([tone]) => tone)).toEqual(bar.apichimaTones()!.slice(0, 2));
+    // With the reader's own ison, which it plays itself.
+    expect(tones.start.mock.calls.every(([, , overPageIson]) => overPageIson === true)).toBe(true);
     bar.turnedTo(1);
     expect([bar.apichimaIndex(), tones.stop.mock.calls.length]).toEqual([-1, 1]);
     vi.advanceTimersByTime(5000);

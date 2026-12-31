@@ -670,7 +670,7 @@ export class EightModesPage implements OnDestroy {
         return;
       }
       this.apichimaIndex.set(index);
-      this.tones.start(tones[index], this.timbre());
+      this.tones.start(tones[index], this.timbre(), this.pageIson.sounds);
       this.apichimaTimer = setTimeout(() => step(index + 1), APICHIMA_SPEED_MS[speed]);
     };
     step(0);

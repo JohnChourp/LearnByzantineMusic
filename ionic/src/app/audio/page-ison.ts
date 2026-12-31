@@ -22,6 +22,11 @@ export class PageIson {
   /** Each change moves it, so a start still waiting for its context is dropped by a later change. */
   private session = 0;
 
+  /** Whether this page's ison sounds in the worklet now. */
+  get sounds(): boolean {
+    return this.sounding !== null;
+  }
+
   /** Holds [frequency] in [timbre], or silences the ison with null. */
   hold(frequency: number | null, timbre: ToneTimbreName): void {
     const token = ++this.session;

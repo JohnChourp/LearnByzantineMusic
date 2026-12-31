@@ -7,14 +7,15 @@ If this gate fails, the stack decision reopens before more code is written.
 
 | Part | Where | What it is |
 | --- | --- | --- |
-| Tuning, tone, fade | `src/app/audio/tuning.ts`, `tone-voice.ts` | Ports of the native `ByzantineTuning`, `ToneTimbre`/`ToneVoice`/`ToneFadeOut` (`f = 220·2^(m/72)`, 12 ms attack, 50 ms glide, 5×8 ms fade). |
+| Tuning, tone | `src/app/audio/tuning.ts`, `tone-voice.ts` | Ports of the native `ByzantineTuning`, `ToneTimbre`/`ToneVoice` (`f = 220·2^(m/72)`, 12 ms attack, 50 ms glide). |
+| Several tones at once | `src/app/audio/tone-mixer.ts` | The voices of the tone worklet: a tone that starts at the pitch of one that sounds goes on from where its wave is, so the two never cancel each other (ClickUp `1amndjnxxwj`), and a stopped one fades evenly in 40 ms, not in the native 5×8 ms steps. |
 | Metronome timing | `src/app/audio/metronome-schedule.ts` | Port of `MetronomeSchedule`: absolute beat times, now on `AudioContext.currentTime`. |
 | YIN | `src/app/audio/yin.ts` | Port of `YinPitchDetector` (threshold 0.15, 70–1200 Hz). |
 | Worklets | `worklets/tone-processor.ts`, `worklets/pitch-processor.ts` | Synthesis and microphone reading on the audio thread: onsets timed to the sample, and a window per hop that the app runs YIN on in the main thread (YIN would not fit in one render quantum). Bundled by `scripts/build-worklets.mjs` into `src/assets/worklets` (generated, ignored). |
 | PoC page | `src/app/pages/audio-poc/` | `/poc/audio`, one card per gate point; results persist and export as JSON. Debug builds only: production swaps `poc.routes.ts` for an empty `poc.routes.prod.ts`. |
 | Native ison | `android/.../IsonPlayerPlugin.java`, `IsonService.java`, `IsonTone.java`; `ios/App/App/IsonPlayerPlugin.swift`, `IsonTone.swift`, `MainViewController.swift` | The `IsonPlayer` plugin (`src/app/audio/native/ison-player.ts`): Android foreground service (mediaPlayback) with `AudioTrack`, iOS `AVAudioEngine` with `UIBackgroundModes: audio` and session category playback. Reports interruptions to the page. |
 
-The unit tests repeat the native tests' cases (`ToneVoiceTest`, `ToneFadeOutTest`, `MetronomeScheduleTest`, `YinPitchDetectorTest`).
+The unit tests repeat the native tests' cases (`ToneVoiceTest`, `MetronomeScheduleTest`, `YinPitchDetectorTest`).
 
 ## Running it on a device
 
@@ -65,7 +66,7 @@ motorola notes (Android 15, WebView, 48 kHz, 2026-12-03, driven over adb and Dev
 - The focus loss (6) came from Poweramp taking audio focus. No real call was placed. Bluetooth was off, with no
   paired device.
 - To fix whichever way the decision goes: pause the native ison on focus loss and resume it on gain; ramp the release
-  per sample instead of in 5 steps; widen the metronome's look-ahead so no beat is queued late.
+  per sample instead of in 5 steps (done, ClickUp `1amndjnxxwj`); widen the metronome's look-ahead so no beat is queued late.
 - The ~370 ms touch latency points to native touch tones; the ison, metronome and microphone hold up in Web Audio.
 
 ### Already checked on the emulator and simulator (not gate numbers)

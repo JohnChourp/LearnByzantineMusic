@@ -24,7 +24,9 @@ describe('PageIson', () => {
   it('starts a silent ison, glides a sounding one, and restarts it on a new timbre', async () => {
     const { ison, engine } = setUp();
     ison.hold(220, 'CLEAN');
+    expect(ison.sounds).toBe(false);
     await vi.waitFor(() => expect(engine.startTone).toHaveBeenCalledWith(ISON_VOICE, 220, 'CLEAN'));
+    expect(ison.sounds).toBe(true);
     ison.hold(247.5, 'CLEAN');
     expect(engine.retuneTone).toHaveBeenCalledWith(ISON_VOICE, 247.5);
     expect(engine.startTone).toHaveBeenCalledTimes(1);
@@ -32,6 +34,7 @@ describe('PageIson', () => {
     await vi.waitFor(() => expect(engine.startTone).toHaveBeenLastCalledWith(ISON_VOICE, 247.5, 'SOFT'));
     ison.hold(null, 'SOFT');
     expect(engine.stopTone).toHaveBeenCalledWith(ISON_VOICE);
+    expect(ison.sounds).toBe(false);
   });
 
   it('drops a start still waiting for its context when it is silenced', async () => {

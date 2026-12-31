@@ -48,7 +48,7 @@ function memoryStore(initial: Record<string, string>): KeyValueStore & { data: R
 describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
   const tones = { start: vi.fn(), stop: vi.fn(), close: vi.fn() };
   const navigation = { showMenu: vi.fn(() => Promise.resolve()) };
-  const ison = { hold: vi.fn() };
+  const ison = { hold: vi.fn(), sounds: false };
   const mirror = {
     heard: signal<number | null>(null),
     denied: signal(false),
@@ -93,6 +93,7 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
   }> {
     opened?.ngOnDestroy();
     vi.clearAllMocks();
+    ison.sounds = false;
     TestBed.resetTestingModule();
     mirror.heard.set(null);
     mirror.denied.set(false);
@@ -770,10 +771,12 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
     try {
       page.toggleApichima();
       expect(page.apichimaIndex()).toBe(0);
-      expect(tones.start).toHaveBeenLastCalledWith(tonesOf[0], 'CLEAN');
+      expect(tones.start).toHaveBeenLastCalledWith(tonesOf[0], 'CLEAN', false);
+      // The page's own ison comes on: the next syllable sounds with it.
+      ison.sounds = true;
       vi.advanceTimersByTime(520);
       expect(page.apichimaIndex()).toBe(1);
-      expect(tones.start).toHaveBeenLastCalledWith(tonesOf[1], 'CLEAN');
+      expect(tones.start).toHaveBeenLastCalledWith(tonesOf[1], 'CLEAN', true);
       vi.advanceTimersByTime(520 * tonesOf.length);
       expect(page.apichimaIndex()).toBe(-1);
       expect(tones.stop).toHaveBeenCalled();
@@ -791,6 +794,20 @@ describe('EightModesPage (native EightModesActivity, EightModesScreen)', () => {
       expect(page.apichimaIndex()).toBe(-1);
     } finally {
       vi.useRealTimers();
+    }
+  });
+
+  it('gives the απήχημα exactly the pitch of the ison where they meet, so that the two sound in step', async () => {
+    const { page } = await open();
+    await vi.waitFor(() => expect(page.apichimaSteps().length).toBeGreaterThan(0));
+    for (const shift of [0, 7]) {
+      const together = EIGHT_MODES.map((_, index) => {
+        page.pick(index);
+        page.moveShift(shift);
+        return page.apichimaTones()!.filter((hz) => hz === page.isonState()!.held.frequencyHz).length;
+      });
+      // Βαρύς alone holds a φθόγγος that is not in its απήχημα.
+      expect(together, `shift ${shift}`).toEqual([2, 2, 3, 3, 2, 0, 2, 3]);
     }
   });
 

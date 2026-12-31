@@ -225,7 +225,7 @@ export class LecternIson implements OnDestroy {
         return;
       }
       this.apichimaIndex.set(index);
-      this.tones.start(tones[index], this.timbre);
+      this.tones.start(tones[index], this.timbre, this.drone.sounds);
       this.apichimaTimer = setTimeout(() => step(index + 1), APICHIMA_SPEED_MS.SHORT);
     };
     step(0);
