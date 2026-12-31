@@ -47,7 +47,9 @@ describe('AudioPocEngine.heardInMs', () => {
     context.getOutputTimestamp = () => ({ contextTime: 0, performanceTime: 0 });
     expect(engine.heardInMs()).toBe(0);
     context.getOutputTimestamp = () => ({ contextTime: 1, performanceTime: now });
-    expect(engine.heardInMs()).toBe(AudioPocEngine.LONGEST_LAG_MS);
+    expect(engine.heardInMs()).toBe(0);
+    context.getOutputTimestamp = () => ({ contextTime: 10, performanceTime: now - 50 });
+    expect(engine.heardInMs()).toBe(0);
     clock.mockRestore();
   });
 });

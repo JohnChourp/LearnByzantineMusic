@@ -73,6 +73,17 @@ describe('ApichimaRun', () => {
     }
   });
 
+  it('never goes back to a syllable, when a slow output gives way to a quick one', () => {
+    const { run, tones, play } = setUp(700);
+    play();
+    // The ison goes off: the next syllable is heard at once, before the first one's light.
+    tones.start.mockReturnValue(0);
+    vi.advanceTimersByTime(STEP_MS);
+    expect(run.index()).toBe(1);
+    vi.advanceTimersByTime(700 - STEP_MS);
+    expect(run.index()).toBe(1);
+  });
+
   it('leaves the tones alone when it does not play', () => {
     const { run, tones } = setUp();
     run.stop();

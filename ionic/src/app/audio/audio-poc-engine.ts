@@ -223,11 +223,11 @@ export class AudioPocEngine {
 
   /**
    * How long from now a tone asked for now is heard, in ms: the worklet writes it at the context's present time, and the
-   * output plays that later. 0 where the browser does not say.
+   * output plays that later. 0 where the browser does not say, or says what cannot be.
    */
   heardInMs(): number {
     const ms = this.context ? this.toPerformanceMs(this.context.currentTime) - performance.now() : Number.NaN;
-    return Number.isFinite(ms) ? Math.max(0, Math.min(AudioPocEngine.LONGEST_LAG_MS, ms)) : 0;
+    return ms > 0 && ms <= AudioPocEngine.LONGEST_LAG_MS ? ms : 0;
   }
 
   /** baseLatency + outputLatency in ms, as the browser reports them (0 where it reports nothing). */

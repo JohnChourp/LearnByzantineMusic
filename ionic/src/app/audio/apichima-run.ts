@@ -31,6 +31,13 @@ export class ApichimaRun {
     this.clearTimers();
     this.playing.set(true);
     let lag = 0;
+    let lit = -1;
+    // A slow output's light must not come after the next one's: the ison may go off, and the phone's player is quick.
+    const light = (index: number): void => {
+      if (index <= lit) return;
+      lit = index;
+      this.index.set(index);
+    };
     const step = (index: number): void => {
       if (index >= frequencies.length) {
         this.tones.stop();
@@ -38,7 +45,7 @@ export class ApichimaRun {
         return;
       }
       lag = this.tones.start(frequencies[index], timbre(), overPageIson());
-      this.after(lag, () => this.index.set(index));
+      this.after(lag, () => light(index));
       this.after(stepMs, () => step(index + 1));
     };
     step(0);
