@@ -1,4 +1,4 @@
-import { Component, DestroyRef, type ElementRef, effect, inject, input, viewChild } from '@angular/core';
+import { Component, DestroyRef, type ElementRef, effect, inject, input, untracked, viewChild } from '@angular/core';
 
 import { MORIA_PER_OCTAVE } from '../../audio/tuning';
 import { phthongAt, smoothedMoria, type SungNote } from '../../logic/recordings/analysis/phthong-segmenter';
@@ -113,6 +113,11 @@ export class PitchDiagramComponent {
 
   constructor() {
     effect(() => this.build());
+    // Another note chosen is only another line: the scene stays as it was worked out.
+    effect(() => {
+      this.chosen();
+      untracked(() => this.drawPlot());
+    });
     const resized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => this.scrolled());
     effect(() => resized?.observe(this.scroller().nativeElement));
     inject(DestroyRef).onDestroy(() => {
@@ -128,7 +133,8 @@ export class PitchDiagramComponent {
   }
 
   /**
-   * Brings [note] to the middle of the plot, unless the whole of it shows already, and moves the focus here, so that a
+   * Brings [note] with its outline to the middle of the plot, unless the whole of it shows already, or to the left edge
+   * when it is longer than the plot: the comparison gives the moment it starts. Then moves the focus here, so that a
    * screen reader says what is outlined. The page itself is the caller's to scroll.
    */
   reveal(note: SungNote): void {
@@ -136,10 +142,11 @@ export class PitchDiagramComponent {
     if (scene === null) return;
     const scroller = this.scroller().nativeElement;
     const pxPerMs = this.widthOf(scene) / Math.max(1, scene.track.durationMs);
-    const start = note.startMs * pxPerMs;
-    const end = Math.max(start + BAR, note.endMs * pxPerMs);
+    // The outline's line is 2 px wide, one of them outside its middle.
+    const start = note.startMs * pxPerMs - OUTLINE_GAP - 1;
+    const end = Math.max(note.startMs * pxPerMs + BAR, note.endMs * pxPerMs) + OUTLINE_GAP + 1;
     if (start < scroller.scrollLeft || end > scroller.scrollLeft + scroller.clientWidth) {
-      scroller.scrollLeft = (start + end - scroller.clientWidth) / 2;
+      scroller.scrollLeft = Math.min((start + end - scroller.clientWidth) / 2, start);
     }
     this.diagram().nativeElement.focus({ preventScroll: true });
   }
@@ -153,7 +160,7 @@ export class PitchDiagramComponent {
     const top = degreeMoria(high, positions) + 3;
     this.scene = { track, notes, positions, moria: smoothedMoria(track.frames, this.niHz()), low, high, bottom, top };
     this.drawLabels(this.scene);
-    this.drawPlot();
+    untracked(() => this.drawPlot());
   }
 
   private yOf(scene: DiagramScene, value: number): number {

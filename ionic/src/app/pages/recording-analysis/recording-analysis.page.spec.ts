@@ -338,14 +338,21 @@ describe('RecordingAnalysisPage', () => {
 
       buttons()[0].click();
       await fixture.whenStable();
-      expect(scrolled).toEqual([['analysis-diagram', { behavior: 'auto', block: 'nearest' }]]);
+      expect(scrolled).toEqual([['analysis-diagram', { behavior: 'auto', block: 'start' }]]);
       expect(root.querySelector('.diagram')!.getAttribute('aria-label')).toBe(
-        'Διάγραμμα του ύψους στον χρόνο με 1 φθόγγους. Με περίγραμμα: ✓ Πα · 0:00',
+        'Διάγραμμα του ύψους στον χρόνο. Με περίγραμμα: ✓ Πα · 0:00',
       );
 
       back()!.click();
       expect(scrolled[1]).toEqual(['✓ Πα · 0:00', { behavior: 'auto', block: 'center' }]);
       expect(document.activeElement).toBe(buttons()[0]);
+
+      // Another melody: no step is chosen in it, and the way back leads to the card.
+      page.removeLastExpected();
+      await fixture.whenStable();
+      expect(page.chosenStep()).toBeNull();
+      back()!.click();
+      expect(scrolled[2]).toEqual(['analysis-compare', { behavior: 'auto', block: 'start' }]);
     } finally {
       // jsdom has none of its own.
       delete (HTMLElement.prototype as Partial<HTMLElement>).scrollIntoView;

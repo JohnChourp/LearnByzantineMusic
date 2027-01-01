@@ -66,8 +66,9 @@ app-pitch-diagram {
   margin-bottom: 8px;
 }
 
-// A step of the comparison brings it up to here, under the status bar.
-.analysis-diagram {
+// A step of the comparison, and the way back to it, bring them up to here, under the status bar.
+.analysis-diagram,
+.analysis-compare {
   scroll-margin-top: var(--ion-safe-area-top, 0px);
 }
 
@@ -92,38 +93,6 @@ app-pitch-diagram {
   padding: calc(5px - var(--lbm-trim)) 10px;
   border-radius: 10px;
   font-weight: 600;
-}
-
-// A step with a note: the chip in its 48 px of touch, which are also the space between its rows. Chosen, it has the line
-// that its note has on the diagram.
-.analysis-chips.analysis-steps {
-  align-items: center;
-  row-gap: 0;
-  margin-top: 0;
-}
-
-.analysis-steps-hint {
-  margin-top: 8px;
-}
-
-.analysis-step {
-  display: grid;
-  place-items: center;
-  min-width: 48px;
-  min-height: 48px;
-  padding: 0;
-  border: 0;
-  background: none;
-  font-family: inherit;
-
-  .analysis-note {
-    position: relative;
-    overflow: hidden;
-  }
-
-  &[aria-pressed='true'] .analysis-note {
-    box-shadow: 0 0 0 2px var(--lbm-text-primary);
-  }
 }
 
 // A `TextButton` and, in its 48 px of touch, an `OutlinedButton` 40 px tall: `labelLarge` over `bodyLarge`, whose 0.5 sp
@@ -191,6 +160,43 @@ app-pitch-diagram {
 
   ~ .analysis-chips {
     margin-top: 8px;
+  }
+}
+
+// A step with a note: the chip in its 48 px of touch, which are also the space between its rows. Chosen, it has the line
+// that its note has on the diagram. One that was not sung is only the chip, with the same space around it.
+.analysis-steps-hint {
+  margin-top: 8px;
+}
+
+.analysis-chips.analysis-steps {
+  align-items: center;
+  row-gap: 0;
+  margin-top: 0;
+
+  > .analysis-note {
+    margin-block: 11px;
+  }
+}
+
+.analysis-step {
+  display: grid;
+  place-items: center;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  text-align: start;
+
+  .analysis-note {
+    position: relative;
+    overflow: hidden;
+  }
+
+  &[aria-pressed='true'] .analysis-note {
+    box-shadow: 0 0 0 2px var(--lbm-text-primary);
   }
 }
 

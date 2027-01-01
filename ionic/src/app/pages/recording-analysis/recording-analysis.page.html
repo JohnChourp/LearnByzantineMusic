@@ -165,10 +165,11 @@
         [niHz]="s.niHz"
         [positions]="positions()"
         [chosen]="chosenStep()?.note ?? null"
-        [description]="chosenStep() ? text('analysis_diagram_cd_chosen', s.notes.length, chosenStep()?.text) : text('analysis_diagram_cd', s.notes.length)"
+        [description]="chosenStep() ? text('analysis_diagram_cd_chosen', chosenStep()?.text) : text('analysis_diagram_cd', s.notes.length)"
       ></app-pitch-diagram>
       <p class="lbm-body-small analysis-hint">{{ 'analysis_diagram_legend' | transloco }}</p>
-      @if (chosenStep()) {
+      <!-- It stays when the melody changes: the melody's own buttons, under it, would jump under the finger. -->
+      @if (pressed()) {
       <button
         type="button"
         class="lbm-label-large analysis-button ion-activatable"
@@ -183,7 +184,8 @@
     }
 
     <section
-      class="lesson-card lesson-appear"
+      #compareCard
+      class="lesson-card lesson-appear analysis-compare"
       style="--appear-delay: 180ms"
       aria-labelledby="analysis-compare-title"
       data-testid="analysis-compare"

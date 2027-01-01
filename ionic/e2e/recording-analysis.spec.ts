@@ -53,35 +53,43 @@ test('the analysis bar has the round cap, the gap and the stop dot of Material 3
 });
 
 /**
- * The page with a recording of its own on it: [sung] as degrees above Πα in Α΄ ήχος, a second each, found by the app's
- * own code; then the melody [expected] tapped on its buttons. The browser has no decoder, so the pitches are put in.
+ * The page with a recording of its own on it: [sung] as degrees above Πα in Α΄ ήχος, a second each or as [seconds] says,
+ * found by the app's own code; then the melody [expected] tapped on its buttons. The browser has no decoder, so the
+ * pitches are put in.
  */
-async function analysed(page: Page, sung: number[], expected: string[]): Promise<Locator> {
+async function analysed(page: Page, sung: number[], expected: string[], seconds: number[] = []): Promise<Locator> {
   await page.addInitScript((key) => localStorage.setItem(key, 'true'), ONBOARDING_DONE);
   await page.goto('/recordings/analysis?uri=a');
   const analysis = page.locator('app-recording-analysis');
   await expect(analysis.getByTestId('analysis-retry')).toBeVisible();
-  await analysis.evaluate((element, degrees) => {
-    type Analysis = {
-      state: { update(change: (state: object) => object): void };
-      positions(): number[];
-      recompute(): void;
-    };
-    const { ng } = window as unknown as { ng: { getComponent(e: Element): Analysis; applyChanges(c: Analysis): void } };
-    const component = ng.getComponent(element);
-    const positions = component.positions();
-    const hopMs = 20;
-    const frames = degrees.flatMap((degree, note) =>
-      Array.from({ length: 50 }, (_, i) => ({
-        timeMs: (note * 50 + i) * hopMs,
-        // The last tenth of each second is silent.
-        frequencyHz: i < 45 ? 220 * 2 ** ((positions[1 + degree] - positions[1]) / 72) : 0,
-      })),
-    );
-    component.state.update((state) => ({ ...state, track: { frames, hopMs, durationMs: frames.length * hopMs } }));
-    component.recompute();
-    ng.applyChanges(component);
-  }, sung);
+  await analysis.evaluate(
+    (element, [degrees, lengths]) => {
+      type Analysis = {
+        state: { update(change: (state: object) => object): void };
+        positions(): number[];
+        recompute(): void;
+      };
+      const { ng } = window as unknown as {
+        ng: { getComponent(e: Element): Analysis; applyChanges(c: Analysis): void };
+      };
+      const component = ng.getComponent(element);
+      const positions = component.positions();
+      const hopMs = 20;
+      const frames = degrees
+        .flatMap((degree, note) => {
+          const length = 50 * (lengths[note] ?? 1);
+          // The last tenth of a second of each is silent.
+          return Array.from({ length }, (_, i) =>
+            i < length - 5 ? 220 * 2 ** ((positions[1 + degree] - positions[1]) / 72) : 0,
+          );
+        })
+        .map((frequencyHz, i) => ({ timeMs: i * hopMs, frequencyHz }));
+      component.state.update((state) => ({ ...state, track: { frames, hopMs, durationMs: frames.length * hopMs } }));
+      component.recompute();
+      ng.applyChanges(component);
+    },
+    [sung, seconds] as const,
+  );
   for (const phthong of expected) {
     await analysis.getByTestId('analysis-phthong').getByText(phthong, { exact: true }).click();
   }
@@ -154,11 +162,34 @@ test('a step of the comparison shows its note on the diagram, and the way back (
   expect(start.to).toBeGreaterThan(0.85);
   expect(start.to).toBeLessThan(1.05);
 
-  // Another melody is another comparison: nothing is chosen in it.
-  await analysis.getByTestId('analysis-backspace').click();
-  await expect(back).toHaveCount(0);
+  // Another melody is another comparison: nothing is chosen in it. Its buttons stay where they are under the finger.
+  // With reduced motion the page is where it goes at once, so that nothing else moves them here.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const backspace = analysis.getByTestId('analysis-backspace');
+  await back.click();
+  await expect(first).toBeInViewport({ ratio: 0.99 });
+  await backspace.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+  const top = (await backspace.boundingBox())!.y;
+  await backspace.click();
   await expect(steps.locator('[aria-pressed="true"]')).toHaveCount(0);
   expect(await outlined(analysis)).toBeNull();
+  expect((await backspace.boundingBox())!.y).toBeCloseTo(top, 0);
+});
+
+test('a note longer than the plot shows from its start, in a low window too (1amndjnrnee)', async ({ page }) => {
+  const analysis = await analysed(page, [0, 1, 4, 1], ['Πα', 'Βου', 'Κε', 'Βου'], [1, 1, 9, 1]);
+  const long = analysis.getByTestId('analysis-steps').getByRole('button', { name: '✓ Κε · 0:02' });
+  await long.click();
+  const diagram = analysis.locator('.diagram');
+  await expect(diagram).toBeInViewport({ ratio: 0.99 });
+  const around = (await outlined(analysis))!;
+  expect(around.from).toBeGreaterThan(1.85);
+  expect(around.from).toBeLessThan(2);
+
+  // Lower than the card, as in Android's split screen: the plot from its top, where this note is.
+  await page.setViewportSize({ width: 412, height: 360 });
+  await long.click();
+  await expect(diagram).toBeInViewport({ ratio: 0.99 });
 });
 
 test('the steps of the comparison are 48 px to touch, row under row (1amndjnrnee)', async ({ page }) => {
@@ -174,4 +205,16 @@ test('the steps of the comparison are 48 px to touch, row under row (1amndjnrnee
   const rows = [...new Set(boxes.map((box) => Math.round(box.top)))];
   expect(rows.length).toBeGreaterThan(1);
   rows.slice(1).forEach((top, i) => expect(top - rows[i]).toBe(48));
+});
+
+test('the steps that were not sung keep the same space between their rows (1amndjnrnee)', async ({ page }) => {
+  const missing = ['Γα', 'Δι', 'Κε', 'Ζω'];
+  const analysis = await analysed(page, [0, 1], ['Πα', 'Βου', ...missing, ...missing, ...missing]);
+  const tops = await analysis
+    .getByTestId('analysis-steps')
+    .locator('.analysis-note')
+    .evaluateAll((all) => all.map((chip) => Math.round(chip.getBoundingClientRect().top)));
+  const rows = [...new Set(tops)];
+  expect(rows.length).toBeGreaterThan(2);
+  rows.slice(1).forEach((top, i) => expect(Math.abs(top - rows[i] - 48)).toBeLessThanOrEqual(1));
 });

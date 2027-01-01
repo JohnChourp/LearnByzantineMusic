@@ -125,6 +125,8 @@ export class RecordingAnalysisPage implements OnInit, OnDestroy {
     const comparison = this.state().comparison;
     return comparison === null ? [] : comparison.alignment.steps.map((step) => this.chip(comparison, step));
   });
+  /** The last step pressed, and the comparison it was pressed in. Since the first one, the diagram has its way back. */
+  readonly pressed = signal<{ comparison: MelodyComparison; note: SungNote } | null>(null);
   /**
    * The step whose note is outlined on the diagram (ClickUp 1amndjnrnee). It belongs to the comparison it was pressed
    * in: another melody or scale leaves none.
@@ -138,9 +140,9 @@ export class RecordingAnalysisPage implements OnInit, OnDestroy {
   /** The hero's back. */
   readonly backAction = injectPageBack('/recordings');
 
-  private readonly pressed = signal<{ comparison: MelodyComparison; note: SungNote } | null>(null);
   private readonly diagram = viewChild(PitchDiagramComponent);
   private readonly diagramCard = viewChild<ElementRef<HTMLElement>>('diagramCard');
+  private readonly compareCard = viewChild<ElementRef<HTMLElement>>('compareCard');
   private readonly stepChips = viewChild<ElementRef<HTMLElement>>('stepChips');
   private readonly injector = inject(Injector);
   private contextKey = '';
@@ -266,8 +268,8 @@ export class RecordingAnalysisPage implements OnInit, OnDestroy {
   }
 
   /**
-   * A step of the comparison pressed: its note outlined and in view on the diagram, and the page up to it, since the
-   * steps lie more than a phone's screen below. Once the card is drawn with its way back, so that all of it is shown.
+   * A step of the comparison pressed: its note outlined and in view on the diagram, and the page up to that card, which
+   * is off the screen in all but the shortest melodies. Once the card is drawn with its way back.
    */
   showOnDiagram(note: SungNote): void {
     const comparison = this.state().comparison;
@@ -276,16 +278,20 @@ export class RecordingAnalysisPage implements OnInit, OnDestroy {
     afterNextRender(
       () => {
         this.diagram()?.reveal(note);
-        this.scrollTo(this.diagramCard()?.nativeElement, 'nearest');
+        this.scrollTo(this.diagramCard()?.nativeElement, 'start');
       },
       { injector: this.injector },
     );
   }
 
-  /** «Πίσω στη σύγκριση»: back to the step that was pressed. */
+  /** «Πίσω στη σύγκριση»: back to the step that was pressed, or to the card when the melody has changed since. */
   backToSteps(): void {
     const chip = this.stepChips()?.nativeElement.querySelector<HTMLElement>('[aria-pressed="true"]');
-    chip?.focus({ preventScroll: true });
+    if (!chip) {
+      this.scrollTo(this.compareCard()?.nativeElement, 'start');
+      return;
+    }
+    chip.focus({ preventScroll: true });
     this.scrollTo(chip, 'center');
   }
 
