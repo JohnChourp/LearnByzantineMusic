@@ -93,6 +93,8 @@ async function analysed(page: Page, sung: number[], expected: string[], seconds:
   for (const phthong of expected) {
     await analysis.getByTestId('analysis-phthong').getByText(phthong, { exact: true }).click();
   }
+  // The last press is drawn a moment after it: the steps are then of the whole melody.
+  await expect(analysis.getByTestId('analysis-expected').locator('.analysis-note')).toHaveCount(expected.length);
   return analysis;
 }
 
@@ -217,4 +219,17 @@ test('the steps that were not sung keep the same space between their rows (1amnd
   const rows = [...new Set(tops)];
   expect(rows.length).toBeGreaterThan(2);
   rows.slice(1).forEach((top, i) => expect(Math.abs(top - rows[i] - 48)).toBeLessThanOrEqual(1));
+});
+
+test('long steps in the largest letters keep a space between their rows (1amndjnrnee)', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('CapacitorStorage.app_font_step', '100'));
+  await page.setViewportSize({ width: 320, height: 658 });
+  // Each Βου sung as Κε or Δι: a step of two lines.
+  const analysis = await analysed(page, [0, 4, 3, 4], ['Πα', 'Βου', 'Βου', 'Βου']);
+  const chips = await analysis
+    .getByTestId('analysis-steps')
+    .locator('.analysis-note')
+    .evaluateAll((all) => all.map((chip) => chip.getBoundingClientRect().toJSON() as DOMRect));
+  expect(chips[1].height).toBeGreaterThan(48);
+  chips.slice(1).forEach((chip, i) => expect(chip.top - chips[i].bottom).toBeGreaterThanOrEqual(5.9));
 });

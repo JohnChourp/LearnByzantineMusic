@@ -1550,7 +1550,7 @@
   "analysis_compare_clear": "Clear",
   "analysis_compare_score": "Correct phthongs: %1$d of %2$d (%3$d%%)",
   "analysis_compare_extras": "Extra phthongs you sang: %1$d",
-  "analysis_steps_hint": "Tap a ✓, ✗ or + to see its note on the diagram.",
+  "analysis_steps_hint": "Tap a ✓, ✗ or + to see it on the diagram.",
   "analysis_step_match": "✓ %1$s · %2$s",
   "analysis_step_wrong": "✗ %1$s → %2$s · %3$s · %4$s",
   "analysis_steps_up": {

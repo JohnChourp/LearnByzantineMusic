@@ -347,12 +347,13 @@ describe('RecordingAnalysisPage', () => {
       expect(scrolled[1]).toEqual(['✓ Πα · 0:00', { behavior: 'auto', block: 'center' }]);
       expect(document.activeElement).toBe(buttons()[0]);
 
-      // Another melody: no step is chosen in it, and the way back leads to the card.
+      // Another melody: no step is chosen in it, and the way back leads to the card's title.
       page.removeLastExpected();
       await fixture.whenStable();
       expect(page.chosenStep()).toBeNull();
       back()!.click();
-      expect(scrolled[2]).toEqual(['analysis-compare', { behavior: 'auto', block: 'start' }]);
+      expect(scrolled[2]).toEqual(['Σύγκριση με τη μελωδία', { behavior: 'auto', block: 'start' }]);
+      expect(document.activeElement?.id).toBe('analysis-compare-title');
     } finally {
       // jsdom has none of its own.
       delete (HTMLElement.prototype as Partial<HTMLElement>).scrollIntoView;

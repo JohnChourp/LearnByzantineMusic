@@ -66,10 +66,14 @@ app-pitch-diagram {
   margin-bottom: 8px;
 }
 
-// A step of the comparison, and the way back to it, bring them up to here, under the status bar.
-.analysis-diagram,
-.analysis-compare {
+// A step of the comparison brings the card up to here, under the status bar, and the way back the other card by its title,
+// 16 px in.
+.analysis-diagram {
   scroll-margin-top: var(--ion-safe-area-top, 0px);
+}
+
+.analysis-compare-title {
+  scroll-margin-top: calc(16px + var(--ion-safe-area-top, 0px));
 }
 
 .analysis-chips {
@@ -164,7 +168,8 @@ app-pitch-diagram {
 }
 
 // A step with a note: the chip in its 48 px of touch, which are also the space between its rows. Chosen, it has the line
-// that its note has on the diagram. One that was not sung is only the chip, with the same space around it.
+// that its note has on the diagram. One that was not sung is only the chip, with the same space around it. A chip of two
+// lines, in the largest letters, is taller than that: 3 px over and under it are the 6 px between two rows.
 .analysis-steps-hint {
   margin-top: 8px;
 }
@@ -184,7 +189,7 @@ app-pitch-diagram {
   place-items: center;
   min-width: 48px;
   min-height: 48px;
-  padding: 0;
+  padding: 3px 0;
   border: 0;
   background: none;
   font-family: inherit;

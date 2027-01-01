@@ -184,13 +184,17 @@
     }
 
     <section
-      #compareCard
-      class="lesson-card lesson-appear analysis-compare"
+      class="lesson-card lesson-appear"
       style="--appear-delay: 180ms"
       aria-labelledby="analysis-compare-title"
       data-testid="analysis-compare"
     >
-      <h2 class="lbm-title-medium lesson-card__title" id="analysis-compare-title">
+      <h2
+        #compareTitle
+        class="lbm-title-medium lesson-card__title analysis-compare-title"
+        id="analysis-compare-title"
+        tabindex="-1"
+      >
         {{ 'analysis_compare_title' | transloco }}
       </h2>
       <p class="lbm-body-small analysis-hint">{{ 'analysis_compare_hint' | transloco }}</p>

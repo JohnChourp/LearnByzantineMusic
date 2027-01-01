@@ -142,7 +142,7 @@ export class RecordingAnalysisPage implements OnInit, OnDestroy {
 
   private readonly diagram = viewChild(PitchDiagramComponent);
   private readonly diagramCard = viewChild<ElementRef<HTMLElement>>('diagramCard');
-  private readonly compareCard = viewChild<ElementRef<HTMLElement>>('compareCard');
+  private readonly compareTitle = viewChild<ElementRef<HTMLElement>>('compareTitle');
   private readonly stepChips = viewChild<ElementRef<HTMLElement>>('stepChips');
   private readonly injector = inject(Injector);
   private contextKey = '';
@@ -284,15 +284,12 @@ export class RecordingAnalysisPage implements OnInit, OnDestroy {
     );
   }
 
-  /** «Πίσω στη σύγκριση»: back to the step that was pressed, or to the card when the melody has changed since. */
+  /** «Πίσω στη σύγκριση»: back to the step that was pressed, or to the card's title when the melody has changed since. */
   backToSteps(): void {
     const chip = this.stepChips()?.nativeElement.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (!chip) {
-      this.scrollTo(this.compareCard()?.nativeElement, 'start');
-      return;
-    }
-    chip.focus({ preventScroll: true });
-    this.scrollTo(chip, 'center');
+    const target = chip ?? this.compareTitle()?.nativeElement;
+    target?.focus({ preventScroll: true });
+    this.scrollTo(target, chip ? 'center' : 'start');
   }
 
   private scrollTo(element: HTMLElement | null | undefined, block: ScrollLogicalPosition): void {
