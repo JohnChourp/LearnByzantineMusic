@@ -155,8 +155,8 @@ describe('the recordings index', () => {
     expect(audioUnderPathQuery(ROOT, 'A/B')).toEqual({
       statement:
         'SELECT docUri, parentUri, relativePath, updatedTs FROM recordings_index ' +
-        'WHERE rootUri = ? AND isAudio = 1 AND substr(relativePath, 1, ?) = ?',
-      values: [ROOT, 4, 'A/B/'],
+        'WHERE rootUri = ? AND isAudio = 1 AND instr(relativePath, ?) = 1',
+      values: [ROOT, 'A/B/'],
     });
   });
 
