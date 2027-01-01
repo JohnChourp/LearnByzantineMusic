@@ -1540,6 +1540,8 @@
   "analysis_diagram_title": "Diagram",
   "analysis_diagram_cd": "Pitch-over-time diagram with %1$d phthongs",
   "analysis_diagram_legend": "Dots: the pitch of your voice. Bars: the recognised phthongs — green in tune, orange off.",
+  "analysis_diagram_cd_chosen": "Pitch-over-time diagram. Outlined: %1$s",
+  "analysis_diagram_back": "Back to the comparison",
   "analysis_compare_title": "Compare with the melody",
   "analysis_compare_hint": "Enter the phthongs you were meant to sing (from the book) to see how correct you were. For a hymn they are kept for all its recordings.",
   "analysis_compare_backspace": "Delete the last phthong",
@@ -1548,6 +1550,7 @@
   "analysis_compare_clear": "Clear",
   "analysis_compare_score": "Correct phthongs: %1$d of %2$d (%3$d%%)",
   "analysis_compare_extras": "Extra phthongs you sang: %1$d",
+  "analysis_steps_hint": "Tap a ✓, ✗ or + to see it on the diagram.",
   "analysis_step_match": "✓ %1$s · %2$s",
   "analysis_step_wrong": "✗ %1$s → %2$s · %3$s · %4$s",
   "analysis_steps_up": {

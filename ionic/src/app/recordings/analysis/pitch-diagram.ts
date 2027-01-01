@@ -1,4 +1,4 @@
-import { Component, DestroyRef, type ElementRef, effect, inject, input, viewChild } from '@angular/core';
+import { Component, DestroyRef, type ElementRef, effect, inject, input, untracked, viewChild } from '@angular/core';
 
 import { MORIA_PER_OCTAVE } from '../../audio/tuning';
 import { phthongAt, smoothedMoria, type SungNote } from '../../logic/recordings/analysis/phthong-segmenter';
@@ -8,6 +8,10 @@ import type { PitchTrack } from '../../logic/recordings/analysis/pitch-track';
 export const DIAGRAM_HEIGHT = 240;
 export const LABEL_WIDTH = 44;
 export const PX_PER_SECOND = 56;
+/** A note's bar: how tall it is, and the least it is long. */
+const BAR = 7;
+/** From a note's bar to the middle of the line around it, when it is the chosen one. */
+const OUTLINE_GAP = 5;
 
 /** The degrees the diagram shows: one below the lowest note sung and one above the highest. */
 export function diagramDegrees(notes: readonly SungNote[]): { low: number; high: number } {
@@ -63,7 +67,7 @@ const UNLAID_WIDTH = 1_024;
 @Component({
   selector: 'app-pitch-diagram',
   template: `
-    <div class="diagram" role="img" [attr.aria-label]="description()">
+    <div #diagram class="diagram" role="img" tabindex="-1" [attr.aria-label]="description()">
       <canvas #labels class="diagram__labels"></canvas>
       <div #scroller class="diagram__scroll" (scroll)="scrolled()">
         <div #spacer class="diagram__spacer"><canvas #plot class="diagram__plot"></canvas></div>
@@ -95,7 +99,10 @@ export class PitchDiagramComponent {
   readonly niHz = input.required<number>();
   readonly positions = input.required<readonly number[]>();
   readonly description = input.required<string>();
+  /** The one of [notes] to outline: what the comparison's chosen step was sung as (ClickUp 1amndjnrnee). */
+  readonly chosen = input<SungNote | null>(null);
 
+  private readonly diagram = viewChild.required<ElementRef<HTMLElement>>('diagram');
   private readonly labels = viewChild.required<ElementRef<HTMLCanvasElement>>('labels');
   private readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');
   private readonly spacer = viewChild.required<ElementRef<HTMLElement>>('spacer');
@@ -106,6 +113,11 @@ export class PitchDiagramComponent {
 
   constructor() {
     effect(() => this.build());
+    // Another note chosen is only another line: the scene stays as it was worked out.
+    effect(() => {
+      this.chosen();
+      untracked(() => this.drawPlot());
+    });
     const resized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => this.scrolled());
     effect(() => resized?.observe(this.scroller().nativeElement));
     inject(DestroyRef).onDestroy(() => {
@@ -120,6 +132,25 @@ export class PitchDiagramComponent {
     this.frame = requestAnimationFrame(() => this.drawPlot());
   }
 
+  /**
+   * Brings [note] with its outline to the middle of the plot, unless the whole of it shows already, or to the left edge
+   * when it is longer than the plot: the comparison gives the moment it starts. Then moves the focus here, so that a
+   * screen reader says what is outlined. The page itself is the caller's to scroll.
+   */
+  reveal(note: SungNote): void {
+    const scene = this.scene;
+    if (scene === null) return;
+    const scroller = this.scroller().nativeElement;
+    const pxPerMs = this.widthOf(scene) / Math.max(1, scene.track.durationMs);
+    // The outline's line is 2 px wide, one of them outside its middle.
+    const start = note.startMs * pxPerMs - OUTLINE_GAP - 1;
+    const end = Math.max(note.startMs * pxPerMs + BAR, note.endMs * pxPerMs) + OUTLINE_GAP + 1;
+    if (start < scroller.scrollLeft || end > scroller.scrollLeft + scroller.clientWidth) {
+      scroller.scrollLeft = Math.min((start + end - scroller.clientWidth) / 2, start);
+    }
+    this.diagram().nativeElement.focus({ preventScroll: true });
+  }
+
   private build(): void {
     const track = this.track();
     const notes = this.notes();
@@ -129,7 +160,7 @@ export class PitchDiagramComponent {
     const top = degreeMoria(high, positions) + 3;
     this.scene = { track, notes, positions, moria: smoothedMoria(track.frames, this.niHz()), low, high, bottom, top };
     this.drawLabels(this.scene);
-    this.drawPlot();
+    untracked(() => this.drawPlot());
   }
 
   private yOf(scene: DiagramScene, value: number): number {
@@ -151,12 +182,17 @@ export class PitchDiagramComponent {
     }
   }
 
+  /** How wide the whole recording is drawn. */
+  private widthOf(scene: DiagramScene): number {
+    return Math.max(this.scroller().nativeElement.clientWidth, (scene.track.durationMs / 1000) * PX_PER_SECOND);
+  }
+
   /** The window of the plot from the scroll position, as wide as the scroller; the spacer is the whole width. */
   private drawPlot(): void {
     const scene = this.scene;
     if (scene === null) return;
     const scroller = this.scroller().nativeElement;
-    const width = Math.max(scroller.clientWidth, (scene.track.durationMs / 1000) * PX_PER_SECOND);
+    const width = this.widthOf(scene);
     this.spacer().nativeElement.style.width = `${width}px`;
     const visible = Math.max(1, Math.min(scroller.clientWidth || UNLAID_WIDTH, width));
     const left = Math.max(0, Math.min(scroller.scrollLeft, width - visible));
@@ -200,18 +236,28 @@ export class PitchDiagramComponent {
     }
     plot.globalAlpha = 1;
     // Notes.
-    const bar = 7;
     const green = this.color('--lbm-accent-green-content', '#2e7d32');
     const orange = this.color('--lbm-accent-orange-content', '#d0301c');
     for (const note of notes) {
       const x = note.startMs * pxPerMs;
-      const length = Math.max(bar, (note.endMs - note.startMs) * pxPerMs);
+      const length = Math.max(BAR, (note.endMs - note.startMs) * pxPerMs);
       if (x > left + visible || x + length < left) continue;
       plot.fillStyle = note.isInTune ? green : orange;
       plot.beginPath();
-      plot.roundRect(x, this.yOf(scene, note.moria) - bar / 2, length, bar, bar / 2);
+      plot.roundRect(x, this.yOf(scene, note.moria) - BAR / 2, length, BAR, BAR / 2);
       plot.fill();
     }
+    // The chosen note's outline, over every bar and whole at the recording's two ends too.
+    const chosen = this.chosen();
+    if (chosen === null) return;
+    const from = Math.max(1, chosen.startMs * pxPerMs - OUTLINE_GAP);
+    const to = Math.min(width - 1, Math.max(chosen.startMs * pxPerMs + BAR, chosen.endMs * pxPerMs) + OUTLINE_GAP);
+    const tall = BAR + 2 * OUTLINE_GAP;
+    plot.strokeStyle = this.color('--lbm-text-primary', '#2b2118');
+    plot.lineWidth = 2;
+    plot.beginPath();
+    plot.roundRect(from, this.yOf(scene, chosen.moria) - tall / 2, to - from, tall, tall / 2);
+    plot.stroke();
   }
 
   /** Sizes [canvas] to [width] × the diagram's height in CSS pixels, sharp on the device's pixels. */
