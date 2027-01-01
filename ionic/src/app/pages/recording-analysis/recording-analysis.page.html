@@ -149,7 +149,13 @@
     </section>
 
     @if (s.track && s.niHz !== null) {
-    <section class="lesson-card lesson-appear" style="--appear-delay: 120ms" aria-labelledby="analysis-diagram-title">
+    <section
+      #diagramCard
+      class="lesson-card lesson-appear analysis-diagram"
+      style="--appear-delay: 120ms"
+      aria-labelledby="analysis-diagram-title"
+      data-testid="analysis-diagram"
+    >
       <h2 class="lbm-title-medium lesson-card__title" id="analysis-diagram-title">
         {{ 'analysis_diagram_title' | transloco }}
       </h2>
@@ -158,9 +164,21 @@
         [notes]="s.notes"
         [niHz]="s.niHz"
         [positions]="positions()"
-        [description]="text('analysis_diagram_cd', s.notes.length)"
+        [chosen]="chosenStep()?.note ?? null"
+        [description]="chosenStep() ? text('analysis_diagram_cd_chosen', s.notes.length, chosenStep()?.text) : text('analysis_diagram_cd', s.notes.length)"
       ></app-pitch-diagram>
       <p class="lbm-body-small analysis-hint">{{ 'analysis_diagram_legend' | transloco }}</p>
+      @if (chosenStep()) {
+      <button
+        type="button"
+        class="lbm-label-large analysis-button ion-activatable"
+        data-testid="analysis-back-to-steps"
+        (click)="backToSteps()"
+      >
+        <ion-ripple-effect></ion-ripple-effect>
+        {{ 'analysis_diagram_back' | transloco }}
+      </button>
+      }
     </section>
     }
 
@@ -236,10 +254,22 @@
       @if (comparison.alignment.extras > 0) {
       <p class="lbm-body-small analysis-extras">{{ text('analysis_compare_extras', comparison.alignment.extras) }}</p>
       }
-      <div class="analysis-chips" data-testid="analysis-steps">
-        @for (step of steps(); track $index) {
+      <p class="lbm-body-small analysis-hint analysis-steps-hint">{{ 'analysis_steps_hint' | transloco }}</p>
+      <div #stepChips class="analysis-chips analysis-steps" data-testid="analysis-steps">
+        @for (step of steps(); track $index) { @if (step.note; as note) {
+        <button
+          type="button"
+          class="lbm-label-large analysis-step"
+          [attr.aria-pressed]="note === chosenStep()?.note"
+          (click)="showOnDiagram(note)"
+        >
+          <span class="analysis-note ion-activatable" [class]="'tone-' + step.tone"
+            ><ion-ripple-effect></ion-ripple-effect>{{ step.text }}</span
+          >
+        </button>
+        } @else {
         <span class="lbm-label-large analysis-note" [class]="'tone-' + step.tone">{{ step.text }}</span>
-        }
+        } }
       </div>
       }
     </section>

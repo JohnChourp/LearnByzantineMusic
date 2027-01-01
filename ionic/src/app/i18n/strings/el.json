@@ -1540,6 +1540,8 @@
   "analysis_diagram_title": "Διάγραμμα",
   "analysis_diagram_cd": "Διάγραμμα του ύψους στον χρόνο με %1$d φθόγγους",
   "analysis_diagram_legend": "Κουκκίδες: το ύψος της φωνής σου. Μπάρες: οι φθόγγοι που αναγνωρίστηκαν — πράσινες εντός τόνου, πορτοκαλί εκτός.",
+  "analysis_diagram_cd_chosen": "Διάγραμμα του ύψους στον χρόνο με %1$d φθόγγους. Με περίγραμμα: %2$s",
+  "analysis_diagram_back": "Πίσω στη σύγκριση",
   "analysis_compare_title": "Σύγκριση με τη μελωδία",
   "analysis_compare_hint": "Γράψε τους φθόγγους που έπρεπε να ψάλεις (από το βιβλίο) για να δεις πόσο σωστός ήσουν. Για έναν ύμνο κρατιούνται για όλες τις ηχογραφήσεις του.",
   "analysis_compare_backspace": "Διαγραφή του τελευταίου φθόγγου",
@@ -1548,6 +1550,7 @@
   "analysis_compare_clear": "Καθαρισμός",
   "analysis_compare_score": "Σωστοί φθόγγοι: %1$d από %2$d (%3$d%%)",
   "analysis_compare_extras": "Επιπλέον φθόγγοι που έψαλες: %1$d",
+  "analysis_steps_hint": "Πάτησε ένα ✓, ✗ ή + για να δεις τη νότα του στο διάγραμμα.",
   "analysis_step_match": "✓ %1$s · %2$s",
   "analysis_step_wrong": "✗ %1$s → %2$s · %3$s · %4$s",
   "analysis_steps_up": {

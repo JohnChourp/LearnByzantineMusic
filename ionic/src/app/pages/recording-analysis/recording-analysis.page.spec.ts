@@ -283,6 +283,77 @@ describe('RecordingAnalysisPage', () => {
     );
   });
 
+  it('outlines what the step pressed was sung as, until the melody or the scale changes (1amndjnrnee)', async () => {
+    const { page, fixture, settings } = setUp();
+    await settled(fixture, page);
+    page.addExpected('PA');
+    page.addExpected('VOU');
+    const [sung, missing] = page.steps();
+    // What is missing was not sung: there is nothing to press.
+    expect([sung.note, missing.note]).toEqual([page.state().notes[0], null]);
+    expect(page.chosenStep()).toBeNull();
+
+    page.showOnDiagram(sung.note!);
+    expect(page.chosenStep()).toBe(page.steps()[0]);
+    // The first φθόγγος it is on already is kept for the recording, and finds the same notes.
+    page.selectStart('PA');
+    expect(settings.saveScale).toHaveBeenCalled();
+    expect(page.chosenStep()?.note).toBe(sung.note);
+
+    page.selectStart('DI');
+    expect(page.chosenStep()).toBeNull();
+    page.showOnDiagram(page.state().notes[0]);
+    expect(page.chosenStep()).not.toBeNull();
+    page.removeLastExpected();
+    expect(page.chosenStep()).toBeNull();
+    // With no melody there is no comparison, and no step.
+    page.clearExpected();
+    page.showOnDiagram(page.state().notes[0]);
+    expect(page.chosenStep()).toBeNull();
+  });
+
+  it('scrolls to the diagram from a step, and back to that step, at once with reduced motion (1amndjnrnee)', async () => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    vi.stubGlobal('matchMedia', () => ({ matches: true }) as MediaQueryList);
+    const scrolled: [string | null, ScrollIntoViewOptions][] = [];
+    HTMLElement.prototype.scrollIntoView = function (this: HTMLElement, options) {
+      scrolled.push([this.dataset['testid'] ?? this.textContent.trim(), options as ScrollIntoViewOptions]);
+    };
+    try {
+      const { page, fixture } = setUp({ render: true });
+      await settled(fixture, page);
+      const root = fixture.nativeElement as HTMLElement;
+      const buttons = () => [...root.querySelectorAll<HTMLElement>('[data-testid="analysis-steps"] button')];
+      const back = () => root.querySelector<HTMLElement>('[data-testid="analysis-back-to-steps"]');
+      // The texts come in a file of their own, after the page.
+      await vi.waitFor(() =>
+        expect(root.querySelector('[data-testid="lesson-title"]')!.textContent.trim()).toBe('Ανάλυση φθόγγων'),
+      );
+      page.addExpected('PA');
+      page.addExpected('VOU');
+      await fixture.whenStable();
+      expect(buttons().map((button) => button.textContent.trim())).toEqual(['✓ Πα · 0:00']);
+      expect(root.querySelector('[data-testid="analysis-steps"]')!.textContent).toContain('– Βου');
+      expect(back()).toBeNull();
+
+      buttons()[0].click();
+      await fixture.whenStable();
+      expect(scrolled).toEqual([['analysis-diagram', { behavior: 'auto', block: 'nearest' }]]);
+      expect(root.querySelector('.diagram')!.getAttribute('aria-label')).toBe(
+        'Διάγραμμα του ύψους στον χρόνο με 1 φθόγγους. Με περίγραμμα: ✓ Πα · 0:00',
+      );
+
+      back()!.click();
+      expect(scrolled[1]).toEqual(['✓ Πα · 0:00', { behavior: 'auto', block: 'center' }]);
+      expect(document.activeElement).toBe(buttons()[0]);
+    } finally {
+      // jsdom has none of its own.
+      delete (HTMLElement.prototype as Partial<HTMLElement>).scrollIntoView;
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    }
+  });
+
   it('says a recording failed, and tries again on retry', async () => {
     let fail = true;
     const { page, fixture, analyzer } = setUp({
