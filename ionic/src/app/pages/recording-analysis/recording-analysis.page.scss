@@ -66,6 +66,12 @@ app-pitch-diagram {
   margin-bottom: 8px;
 }
 
+// A step of the comparison brings the diagram's card up to here, and the way back the other card's title: 16 px, a card's
+// own space, under the status bar.
+.analysis-goal {
+  scroll-margin-top: calc(16px + var(--ion-safe-area-top, 0px));
+}
+
 .analysis-chips {
   display: flex;
   flex-wrap: wrap;
@@ -94,9 +100,20 @@ app-pitch-diagram {
 .analysis-button,
 .analysis-phthong {
   min-width: 58px;
-  min-height: 48px;
-  font-family: inherit;
   letter-spacing: 0.03125rem;
+}
+
+.analysis-button,
+.analysis-phthong,
+.analysis-step {
+  min-height: 48px;
+  background: none;
+  font-family: inherit;
+}
+
+.analysis-phthong,
+.analysis-step {
+  border: 0;
 }
 
 .analysis-button {
@@ -105,14 +122,11 @@ app-pitch-diagram {
   border: solid transparent;
   border-width: 4px 0;
   border-radius: 20px / 24px;
-  background: none;
   color: var(--lbm-brown);
 }
 
 .analysis-phthong {
   padding: 4px 0;
-  border: 0;
-  background: none;
   color: var(--lbm-text-primary);
 
   span {
@@ -154,6 +168,40 @@ app-pitch-diagram {
 
   ~ .analysis-chips {
     margin-top: 8px;
+  }
+}
+
+// A step with a note: the chip in its 48 px of touch, which are also the space between its rows. Chosen, it has the line
+// that its note has on the diagram. One that was not sung is only the chip, with the same space around it. A chip of two
+// lines, in the largest letters, is taller than that: 3 px over and under it are the 6 px between two rows.
+.analysis-steps-hint {
+  margin-top: 8px;
+}
+
+.analysis-chips.analysis-steps {
+  align-items: center;
+  row-gap: 0;
+  margin-top: 0;
+
+  > .analysis-note {
+    margin-block: 11px;
+  }
+}
+
+.analysis-step {
+  display: grid;
+  place-items: center;
+  min-width: 48px;
+  padding: 3px 0;
+  text-align: start;
+
+  .analysis-note {
+    position: relative;
+    overflow: hidden;
+  }
+
+  &[aria-pressed='true'] .analysis-note {
+    box-shadow: 0 0 0 2px var(--lbm-text-primary);
   }
 }
 

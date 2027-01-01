@@ -738,6 +738,9 @@ Native sources: `app/src/main/java/com/johnchourp/learnbyzantinemusic/recordings
 - Native Recordings Manager has no Share action and no multi-selection mode (`ManagerListItemRow.kt:139-170`); none were listed. Ionic doesn't have them either.
 - Native manager `statusMessage` is only ever set to "" (`RecordingsManagerViewModel.kt:84-228`), so its status line never shows; no row.
 - Ionic shows an extra «recordings unavailable» state in the browser (`recordings.page.html:19-21`, `recordings-manager.page.html:15-16`) that has no native counterpart.
+- Ionic-only: in «Σύγκριση με τη μελωδία» of D-ANA-10 (ClickUp 1amndjnrnee), a ✓, ✗ or + is a button of 48 px, with a hint over
+  them. A press brings the page up to «Διάγραμμα», scrolls it to the note and draws a line around it; «Πίσω στη σύγκριση» under
+  the diagram goes back to that step. A – was not sung and stays text. Another melody or scale leaves no note outlined.
 - I could not confirm from code that Ionic's iOS recorder matches the Android-plugin rows (D-REC-23/25/29/38).
 - Listed as D-REC-47. Recordings page, rename/delete REMOVED: native uses `recordings_error_removed` and also sets the status line (`RecordingsActivity.kt:450-451,655-657`). Ionic uses `recordings_manage_error_entry_removed` as a toast only (`recording-dialogs.ts:106,134`). The text may differ.
 

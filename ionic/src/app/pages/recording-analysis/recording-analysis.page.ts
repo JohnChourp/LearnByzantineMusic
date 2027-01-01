@@ -1,4 +1,16 @@
-import { Component, type OnDestroy, type OnInit, computed, inject, input, signal } from '@angular/core';
+import {
+  Component,
+  type ElementRef,
+  Injector,
+  type OnDestroy,
+  type OnInit,
+  afterNextRender,
+  computed,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { IonContent, IonIcon, IonModal, IonProgressBar, IonRippleEffect } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 
@@ -27,7 +39,7 @@ import {
   exercisePicker,
 } from '../../logic/recordings/analysis/exercise-templates';
 import { defaultStartPhthong, positionsForMode } from '../../logic/recordings/analysis/mode-scale-positions';
-import { calibrate, phthongAt, segment } from '../../logic/recordings/analysis/phthong-segmenter';
+import { type SungNote, calibrate, phthongAt, segment } from '../../logic/recordings/analysis/phthong-segmenter';
 import type { AlignmentStep, MelodyComparison } from '../../logic/recordings/analysis/sequence-aligner';
 import { ExerciseBook } from '../../logic/trainer/exercise-book';
 import { AnalysisSettingsStore } from '../../recordings/analysis/analysis-settings-store';
@@ -35,10 +47,11 @@ import { PitchDiagramComponent } from '../../recordings/analysis/pitch-diagram';
 import { AnalysisAborted, RecordingAnalyzer } from '../../recordings/analysis/recording-analyzer';
 import { registerMaterialIcons } from '../../theme/material-icons';
 
-/** One chip of the comparison: its text and its colours. */
+/** One chip of the comparison: its text, its colours, and what was sung there: nothing where a φθόγγος is missing. */
 export interface StepChip {
   text: string;
   tone: 'match' | 'wrong' | 'missing' | 'extra';
+  note: SungNote | null;
 }
 
 /** m:ss, as the native screen's `formatDuration`. */
@@ -112,10 +125,26 @@ export class RecordingAnalysisPage implements OnInit, OnDestroy {
     const comparison = this.state().comparison;
     return comparison === null ? [] : comparison.alignment.steps.map((step) => this.chip(comparison, step));
   });
+  /** The last step pressed, and the comparison it was pressed in. Since the first one, the diagram has its way back. */
+  readonly pressed = signal<{ comparison: MelodyComparison; note: SungNote } | null>(null);
+  /**
+   * The step whose note is outlined on the diagram (ClickUp 1amndjnrnee). It belongs to the comparison it was pressed
+   * in: another melody or scale leaves none.
+   */
+  readonly chosenStep = computed(() => {
+    const pressed = this.pressed();
+    if (pressed === null || pressed.comparison !== this.state().comparison) return null;
+    return this.steps().find((step) => step.note === pressed.note) ?? null;
+  });
 
   /** The hero's back. */
   readonly backAction = injectPageBack('/recordings');
 
+  private readonly diagram = viewChild(PitchDiagramComponent);
+  private readonly diagramCard = viewChild<ElementRef<HTMLElement>>('diagramCard');
+  private readonly compareTitle = viewChild<ElementRef<HTMLElement>>('compareTitle');
+  private readonly stepChips = viewChild<ElementRef<HTMLElement>>('stepChips');
+  private readonly injector = inject(Injector);
   private contextKey = '';
   private run: AbortController | null = null;
   private destroyed = false;
@@ -202,9 +231,11 @@ export class RecordingAnalysisPage implements OnInit, OnDestroy {
 
   selectStart(phthong: PhthongName): void {
     if (!this.loaded) return;
+    const same = phthong === this.state().startPhthong;
     this.state.update((it) => ({ ...it, startPhthong: phthong }));
     this.saveScale();
-    this.recompute();
+    // The same notes again would only drop the step chosen on them.
+    if (!same) this.recompute();
   }
 
   addExpected(phthong: PhthongName): void {
@@ -234,6 +265,36 @@ export class RecordingAnalysisPage implements OnInit, OnDestroy {
     this.replacing.set(null);
     this.exercises.set(null);
     this.updateExpected(choice.phthongs);
+  }
+
+  /**
+   * A step of the comparison pressed: its note outlined and in view on the diagram, and the page up to that card, which
+   * is off the screen in all but the shortest melodies. Once the card is drawn with its way back.
+   */
+  showOnDiagram(note: SungNote): void {
+    const comparison = this.state().comparison;
+    if (comparison === null) return;
+    this.pressed.set({ comparison, note });
+    afterNextRender(
+      () => {
+        this.diagram()?.reveal(note);
+        this.scrollTo(this.diagramCard()?.nativeElement, 'start');
+      },
+      { injector: this.injector },
+    );
+  }
+
+  /** «Πίσω στη σύγκριση»: back to the step that was pressed, or to the card's title when the melody has changed since. */
+  backToSteps(): void {
+    const chip = this.stepChips()?.nativeElement.querySelector<HTMLElement>('[aria-pressed="true"]');
+    const target = chip ?? this.compareTitle()?.nativeElement;
+    target?.focus({ preventScroll: true });
+    this.scrollTo(target, chip ? 'center' : 'start');
+  }
+
+  private scrollTo(element: HTMLElement | null | undefined, block: ScrollLogicalPosition): void {
+    const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    element?.scrollIntoView?.({ behavior: reduced ? 'auto' : 'smooth', block });
   }
 
   private async analyze(): Promise<void> {
@@ -289,7 +350,11 @@ export class RecordingAnalysisPage implements OnInit, OnDestroy {
     const at = (index: number) => analysisClock(comparison.notes[index].startMs);
     switch (step.kind) {
       case 'Match':
-        return { tone: 'match', text: this.text('analysis_step_match', expected(step.expected), at(step.sung)) };
+        return {
+          tone: 'match',
+          text: this.text('analysis_step_match', expected(step.expected), at(step.sung)),
+          note: comparison.notes[step.sung],
+        };
       case 'Substitution': {
         const off = comparison.stepsOff(step);
         const steps = this.transloco.translate(
@@ -299,12 +364,17 @@ export class RecordingAnalysisPage implements OnInit, OnDestroy {
         return {
           tone: 'wrong',
           text: this.text('analysis_step_wrong', expected(step.expected), sungLabel(step.sung), steps, at(step.sung)),
+          note: comparison.notes[step.sung],
         };
       }
       case 'Missing':
-        return { tone: 'missing', text: this.text('analysis_step_missing', expected(step.expected)) };
+        return { tone: 'missing', text: this.text('analysis_step_missing', expected(step.expected)), note: null };
       case 'Extra':
-        return { tone: 'extra', text: this.text('analysis_step_extra', sungLabel(step.sung), at(step.sung)) };
+        return {
+          tone: 'extra',
+          text: this.text('analysis_step_extra', sungLabel(step.sung), at(step.sung)),
+          note: comparison.notes[step.sung],
+        };
     }
   }
 
