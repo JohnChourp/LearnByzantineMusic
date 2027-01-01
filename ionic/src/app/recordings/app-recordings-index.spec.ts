@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { DatabaseSync } from 'node:sqlite';
 
 import type { RecorderPlugin } from '../audio/native/recorder';
 import type { FolderScan, RecordingFilesPlugin } from '../audio/native/recording-files';
@@ -11,6 +12,7 @@ import {
 } from '../logic/recordings/owned-recordings';
 import type { IndexRow, ManagerListItem, SqlQuery } from '../logic/recordings/recordings-index';
 import type { KeyValueStore } from '../settings/app-language';
+import { RECORDINGS_INDEX_SCHEMA } from '../storage/app-databases';
 
 import { AppRecordings } from './app-recordings';
 import { AppRecordingsIndex, REINDEX_THROTTLE_MS, type IndexTable } from './app-recordings-index';
@@ -79,6 +81,27 @@ function parts() {
     },
   };
   return { files, scans, writes, table, answers };
+}
+
+/**
+ * Answers the queries from a real SQLite with the rows of the last scan: it reads a text its own way, not JavaScript's
+ * (ClickUp 1amndjny1k5).
+ */
+function answerFromSqlite({ table, writes }: Pick<ReturnType<typeof parts>, 'table' | 'writes'>): void {
+  const { columns, versions } = RECORDINGS_INDEX_SCHEMA;
+  table.query = async ({ statement, values }) => {
+    const db = new DatabaseSync(':memory:');
+    for (const sql of versions.flatMap((version) => version.statements)) db.exec(sql);
+    const insert = db.prepare(
+      `INSERT INTO recordings_index (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`,
+    );
+    for (const row of writes[writes.length - 1].rows) {
+      insert.run(...columns.map((column) => row[column as keyof IndexRow]));
+    }
+    const rows = db.prepare(statement).all(...values);
+    db.close();
+    return rows;
+  };
 }
 
 function readable(entries: FolderScan['entries'] = []): FolderScan {
@@ -420,11 +443,7 @@ describe('the recordings index service', () => {
     const inA = { ...owned('x.flac'), rootUri: root, uri: `${root}/A/x.flac`, relativePath: 'A/x.flac' };
     const store = memoryStore({ [OWNED_RECORDINGS_KEY]: encodeOwnedRecordings([inA]) });
     const { index, files, scans, writes, table } = setUp(store);
-    // `audioUnderPathQuery` over the rows of the last scan.
-    table.query = async ({ values }) =>
-      writes[writes.length - 1].rows
-        .filter((row) => row.isAudio === 1 && row.relativePath.startsWith(String(values[2])))
-        .map((row) => ({ ...row }));
+    answerFromSqlite({ table, writes });
     const renameTo = async (item: ManagerListItem, name: string, listed: FolderScan['entries']) => {
       const entry = listed[listed.length - 1];
       files.rename.mockResolvedValueOnce({ outcome: 'SUCCESS', uri: entry.uri, mimeType: null, lastModified: 9 });
@@ -447,5 +466,59 @@ describe('the recordings index service', () => {
     const [row] = writes[writes.length - 1].rows;
     const folderB: ManagerListItem = { ...folderA, name: row.name, uri: row.docUri, relativePath: row.relativePath };
     expect(await renameTo(folderB, 'Μεγάλη Εβδομάδα', again)).toEqual([again[1].uri]);
+  });
+
+  // ClickUp 1amndjny1k5: an emoji is two characters to JavaScript and one to SQLite.
+  it('keeps a recording in my recordings when its folder takes a name with an emoji, or goes into such a folder', async () => {
+    const listed = (relativePath: string, isDirectory: boolean): FolderScan['entries'][number] => {
+      const slash = relativePath.lastIndexOf('/');
+      return {
+        uri: `${ROOT_DOC}/${relativePath}`,
+        parentUri: slash < 0 ? ROOT_DOC : `${ROOT_DOC}/${relativePath.slice(0, slash)}`,
+        relativePath,
+        name: relativePath.slice(slash + 1),
+        isDirectory,
+        mimeType: isDirectory ? null : 'audio/flac',
+        lastModified: 9,
+      };
+    };
+    const inFolder = (folder: string, name: string): OwnedRecordingEntry => ({
+      ...owned(name),
+      uri: `${ROOT_DOC}/${folder}/${name}`,
+      relativePath: `${folder}/${name}`,
+      parentRelativePath: `/${folder}`,
+    });
+    const store = memoryStore({
+      [OWNED_RECORDINGS_KEY]: encodeOwnedRecordings([inFolder('A', 'x.flac'), inFolder('B', 'y.flac')]),
+    });
+    const { index, files, scans, writes, table } = setUp(store);
+    answerFromSqlite({ table, writes });
+    const places = () =>
+      decodeOwnedRecordings(store.values[OWNED_RECORDINGS_KEY])
+        .map(({ uri, relativePath }) => [uri, relativePath])
+        .sort();
+    const folder = (name: string): ManagerListItem => ({ ...audio(name), type: 'FOLDER' });
+
+    files.rename.mockResolvedValueOnce({ outcome: 'SUCCESS', uri: `${ROOT_DOC}/🎵 Πάσχα` });
+    const renamed = index.rename(ROOT, folder('A'), '🎵 Πάσχα');
+    await settle();
+    const inEmoji = [listed('🎵 Πάσχα', true), listed('🎵 Πάσχα/x.flac', false)];
+    scans[0].finish(readable([...inEmoji, listed('B', true), listed('B/y.flac', false)]));
+    expect(await renamed).toBe('SUCCESS');
+    expect(places()).toEqual([
+      [`${ROOT_DOC}/B/y.flac`, 'B/y.flac'],
+      [`${ROOT_DOC}/🎵 Πάσχα/x.flac`, '🎵 Πάσχα/x.flac'],
+    ]);
+
+    files.move.mockResolvedValueOnce({ moved: true, uri: `${ROOT_DOC}/🎵 Πάσχα/B` });
+    const target = { uri: `${ROOT_DOC}/🎵 Πάσχα`, relativePath: '🎵 Πάσχα', displayPath: '/🎵 Πάσχα' };
+    const moved = index.move(ROOT, folder('B'), target);
+    await settle();
+    scans[1].finish(readable([...inEmoji, listed('🎵 Πάσχα/B', true), listed('🎵 Πάσχα/B/y.flac', false)]));
+    expect(await moved).toBe('SUCCESS');
+    expect(places()).toEqual([
+      [`${ROOT_DOC}/🎵 Πάσχα/B/y.flac`, '🎵 Πάσχα/B/y.flac'],
+      [`${ROOT_DOC}/🎵 Πάσχα/x.flac`, '🎵 Πάσχα/x.flac'],
+    ]);
   });
 });

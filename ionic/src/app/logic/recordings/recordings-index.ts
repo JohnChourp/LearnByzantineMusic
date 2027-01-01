@@ -193,14 +193,17 @@ export function itemsQuery(rootUri: string): SqlQuery {
   };
 }
 
-/** The recordings below the folder at [folderPath], at any depth, for the list of own recordings to follow it. */
+/**
+ * The recordings below the folder at [folderPath], at any depth, for the list of own recordings to follow it. SQLite
+ * itself finds where the folder's path stands: a length counted here is not its own, since an emoji counts for two in
+ * JavaScript and for one there (ClickUp 1amndjny1k5).
+ */
 export function audioUnderPathQuery(rootUri: string, folderPath: string): SqlQuery {
-  const prefix = `${folderPath}/`;
   return {
     statement:
       'SELECT docUri, parentUri, relativePath, updatedTs FROM recordings_index ' +
-      'WHERE rootUri = ? AND isAudio = 1 AND substr(relativePath, 1, ?) = ?',
-    values: [rootUri, prefix.length, prefix],
+      'WHERE rootUri = ? AND isAudio = 1 AND instr(relativePath, ?) = 1',
+    values: [rootUri, `${folderPath}/`],
   };
 }
 
