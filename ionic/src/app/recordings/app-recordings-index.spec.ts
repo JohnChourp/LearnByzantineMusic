@@ -83,7 +83,10 @@ function parts() {
   return { files, scans, writes, table, answers };
 }
 
-/** Answers the queries from a real SQLite with the rows of the last scan: it reads a text its own way, not JavaScript's. */
+/**
+ * Answers the queries from a real SQLite with the rows of the last scan: it reads a text its own way, not JavaScript's
+ * (ClickUp 1amndjny1k5).
+ */
 function answerFromSqlite({ table, writes }: Pick<ReturnType<typeof parts>, 'table' | 'writes'>): void {
   const { columns, versions } = RECORDINGS_INDEX_SCHEMA;
   table.query = async ({ statement, values }) => {
@@ -95,7 +98,9 @@ function answerFromSqlite({ table, writes }: Pick<ReturnType<typeof parts>, 'tab
     for (const row of writes[writes.length - 1].rows) {
       insert.run(...columns.map((column) => row[column as keyof IndexRow]));
     }
-    return db.prepare(statement).all(...values);
+    const rows = db.prepare(statement).all(...values);
+    db.close();
+    return rows;
   };
 }
 
