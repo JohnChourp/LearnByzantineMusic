@@ -124,13 +124,56 @@ describe('ToneMixer', () => {
     }
   });
 
+  it('crosses the ison over to a new timbre without a jump or a hole, whenever it changes (1amndjny690)', () => {
+    const turn = Math.round(SAMPLE_RATE / PA);
+    for (const from of TIMBRES) {
+      for (const to of TIMBRES.filter((timbre) => timbre !== from)) {
+        // Every change a little further along the ison's wave, of 194 samples: 41 of them go all around it.
+        for (let after = 100; after < 141; after++) {
+          const { mixer, start, play } = setUp();
+          start('ison', PA, from);
+          const before = play(after).subarray(-20 * QUANTUM);
+          start('ison', PA, to);
+          const change = Float32Array.from([...before.subarray(-turn), ...play(10)]);
+          const then = play(20);
+          const which = `${from} to ${to} after ${after}`;
+          expect(largestStep(change), which).toBeLessThan(1.02 * Math.max(largestStep(before), largestStep(then)));
+          // One turn of the wave at a time, against the quieter and the louder of the two timbres.
+          const levels = [rms(before), rms(then)];
+          for (let at = 0; at + turn <= change.length; at += turn / 2) {
+            const level = rms(change.subarray(at, at + turn));
+            expect(level, which).toBeGreaterThan(0.95 * Math.min(...levels));
+            expect(level, which).toBeLessThan(1.05 * Math.max(...levels));
+          }
+          expect(mixer.size).toBe(1);
+        }
+      }
+    }
+  });
+
+  it('starts a voice again while it fades out without cutting the fade', () => {
+    const { mixer, start, play } = setUp();
+    start('ison', PA);
+    play(37);
+    mixer.handle({ type: 'stop', id: 'ison' });
+    const fading = play(3);
+    start('ison', VOU);
+    const again = play(20);
+    expect(Math.abs(again[0] - fading[fading.length - 1])).toBeLessThan(sineStep(PA, 1));
+    expect(largestStep(again)).toBeLessThan(sineStep(VOU, 2));
+    expect(mixer.size).toBe(1);
+  });
+
   it('tells once that a voice sounds, and refuses a pitch it cannot play', () => {
     const { mixer, rendering, start, play } = setUp();
     start('ison', Number.NaN);
     expect(mixer.size).toBe(0);
     start('ison', PA);
     expect(rendering).not.toHaveBeenCalled();
+    // Started again before it sounded: only the later start is heard.
+    start('ison', PA);
     play(3);
-    expect(rendering.mock.calls).toEqual([['ison', 2]]);
+    expect(rendering.mock.calls).toEqual([['ison', 3]]);
+    expect(mixer.size).toBe(1);
   });
 });

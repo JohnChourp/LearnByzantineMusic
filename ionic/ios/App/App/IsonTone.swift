@@ -12,7 +12,8 @@ final class IsonTone {
     private let vibratoIncrement: Double
     private let vibratoDepthCents: Double
     private let glideSamples: Int
-    private let attackSamples: Int
+    /// How many samples its attack takes: a tone it replaces fades out in as many (`IsonWithTones`).
+    let attackSamples: Int
 
     private var phase = 0.0
     private var increment: Double
@@ -142,18 +143,33 @@ final class IsonWithTones {
         }
     }
 
-    let ison: IsonTone
-    private let timbre: String
+    private(set) var ison: IsonTone
+    private var timbre: String
     private let sampleRate: Double
     private var lock = os_unfair_lock()
     private var current: Over?
-    /// Every released tone fades to its end: dropping one mid-fade would click.
+    /// Every released tone, and the ison of the timbre before, fades to its end: dropping one mid-fade would click.
     private var fading: [Over] = []
 
     init(ison: IsonTone, timbre: String, sampleRate: Double) {
         self.ison = ison
         self.timbre = timbre
         self.sampleRate = sampleRate
+    }
+
+    /// The ison goes on in a new timbre (ClickUp 1amndjny690), which a glide cannot give it: the tone before it
+    /// fades out exactly as the new one comes in, on the same place of the wave, so that neither a click nor a gap is
+    /// heard.
+    func changeTimbre(frequencyHz: Double, timbre: String) {
+        let next = IsonTone(frequencyHz: frequencyHz, timbre: timbre, sampleRate: sampleRate)
+        os_unfair_lock_lock(&lock)
+        defer { os_unfair_lock_unlock(&lock) }
+        let before = Over(ison, left: 0)
+        before.step = 1 / Double(before.tone.attackSamples)
+        fading.append(before)
+        next.follow(ison)
+        ison = next
+        self.timbre = timbre
     }
 
     /// Starts a tone over the ison, in the ison's own timbre.

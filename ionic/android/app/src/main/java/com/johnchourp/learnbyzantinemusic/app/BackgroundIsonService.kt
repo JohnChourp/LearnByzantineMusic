@@ -126,6 +126,7 @@ class BackgroundIsonService : Service() {
         val hz = call.request.held.frequencyHz
         val sounding = when (sound) {
             BackgroundIsonState.Sound.START -> stream.start(hz, call.timbre)
+            BackgroundIsonState.Sound.TIMBRE -> stream.changeTimbre(hz, call.timbre) || stream.start(hz, call.timbre)
             BackgroundIsonState.Sound.RETUNE -> stream.retune(hz) || stream.start(hz, call.timbre)
             // The same ison again: still sounding, unless its track died meanwhile.
             BackgroundIsonState.Sound.NONE -> stream.sounding || stream.start(hz, call.timbre)

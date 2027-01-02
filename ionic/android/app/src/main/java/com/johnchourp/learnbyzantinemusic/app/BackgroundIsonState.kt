@@ -33,8 +33,11 @@ class BackgroundIsonState(private val maxPlayMillis: Long = MAX_PLAY_MILLIS) {
 
     /** What the player must do after a change. */
     enum class Sound {
-        /** A fresh tone: from silence, or because the timbre changed, which a glide cannot. */
+        /** A fresh tone, from silence. */
         START,
+
+        /** The sounding tone goes on in the new timbre, which a glide cannot give it, inside the same stream. */
+        TIMBRE,
 
         /** Move the sounding tone to the new pitch, inside the same stream. */
         RETUNE,
@@ -66,7 +69,7 @@ class BackgroundIsonState(private val maxPlayMillis: Long = MAX_PLAY_MILLIS) {
                 startedAtMillis = nowMillis
                 Sound.START
             }
-            timbre != timbreBefore -> Sound.START
+            timbre != timbreBefore -> Sound.TIMBRE
             request.held.frequencyHz == before.held.frequencyHz -> Sound.NONE
             else -> Sound.RETUNE
         }

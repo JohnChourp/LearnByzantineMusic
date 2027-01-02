@@ -638,6 +638,22 @@ do {
         check(rms(Array(play(faded, whole).prefix(Int(rate * 1.1)).suffix(4_096))) > 1.3 * rms(play(sound(timbre), 4_096)),
               "\(timbre): the longest syllable sounds whole")
         check(play(faded, 4_096) == play(alone, 4_096), "\(timbre): one that nobody ends, ends by itself")
+
+        let turn = Int((rate / pa).rounded())
+        for to in ["CLEAN", "SOFT", "CRYSTAL"] where to != timbre {
+            // Every change a little further along the ison's wave, as above.
+            let smooth = (0..<20).allSatisfy { after in
+                let changed = sound(timbre)
+                _ = play(changed, 4_096 + after * 10)
+                let before = play(changed, 4_096)
+                changed.changeTimbre(frequencyHz: pa, timbre: to)
+                let change = Array(before.suffix(turn)) + play(changed, 1_024), then = play(changed, 4_096)
+                let levels = stride(from: 0, through: change.count - turn, by: turn / 2).map { rms(Array(change[$0..<$0 + turn])) }
+                return largestStep(change) <= 1.02 * max(largestStep(before), largestStep(then))
+                    && levels.min()! > 0.95 * min(rms(before), rms(then)) && levels.max()! < 1.05 * max(rms(before), rms(then))
+            }
+            check(smooth, "\(timbre) to \(to): the ison crosses over without a jump or a hole, whenever it changes")
+        }
     }
 }
 

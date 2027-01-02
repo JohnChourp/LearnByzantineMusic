@@ -106,6 +106,41 @@ class IsonWithTonesTest {
         assertEquals(alone.play(4_096).toList(), sound.play(4_096).toList())
     }
 
+    @Test
+    fun aNewTimbreCrossesOverWithoutAJumpOrAHoleWheneverItComes() {
+        val turn = Math.round(RATE / PA).toInt()
+        for (from in timbres) for (to in timbres - from) {
+            // Every change a little further along the ison's wave, of 179 samples: 20 of them go all around it.
+            for (after in 0 until 20) {
+                val sound = sound(from).also { it.play(4_096 + after * 9) }
+                val before = sound.play(4_096)
+                sound.changeTimbre(PA, to)
+                val change = before.copyOfRange(before.size - turn, before.size) + sound.play(1_024)
+                val then = sound.play(4_096)
+                val which = "$from to $to after $after"
+                // A rounded sample may be one off, at both ends of a step.
+                assertTrue(which, largestStep(change) <= 1.02 * maxOf(largestStep(before), largestStep(then)) + 2)
+                // One turn of the wave at a time, against the quieter and the louder of the two timbres.
+                for (at in 0..change.size - turn step turn / 2) {
+                    val level = rms(change.copyOfRange(at, at + turn))
+                    assertTrue("a hole, $which", level > 0.95 * minOf(rms(before), rms(then)))
+                    assertTrue("a swell, $which", level < 1.05 * maxOf(rms(before), rms(then)))
+                }
+            }
+        }
+    }
+
+    @Test
+    fun aSyllableAfterANewTimbreSoundsInItAndInStep() {
+        val sound = sound("CLEAN").also { it.play(4_099) }
+        sound.changeTimbre(PA, "CRYSTAL")
+        sound.play(1_024)
+        val alone = rms(sound.play(8_192))
+        sound.start(PA)
+        sound.play(1_024)
+        assertEquals(2.0, rms(sound.play(8_192)) / alone, 0.01)
+    }
+
     private companion object {
         /** [IsonStream]'s. */
         const val RATE = 44_100

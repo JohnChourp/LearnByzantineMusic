@@ -189,7 +189,7 @@ public class BackgroundIsonPlugin: CAPPlugin, CAPBridgedPlugin {
     /// Starts, moves or restarts the ison; false when the engine would not start.
     private func sound(_ next: IsonRequest) -> Bool {
         let before = request
-        let fresh = before == nil || before?.timbre != next.timbre || voices == nil || !engine.isRunning
+        let fresh = before == nil || voices == nil || !engine.isRunning
         request = next
         last = next
         if fresh {
@@ -206,6 +206,8 @@ public class BackgroundIsonPlugin: CAPPlugin, CAPBridgedPlugin {
                 return false
             }
             if before == nil { scheduleTimeUp() }
+        } else if before?.timbre != next.timbre {
+            voices?.changeTimbre(frequencyHz: next.held.frequencyHz, timbre: next.timbre)
         } else if before?.held.frequencyHz != next.held.frequencyHz {
             voices?.ison.requestedHz = next.held.frequencyHz
         }

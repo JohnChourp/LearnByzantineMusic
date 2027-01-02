@@ -12,7 +12,7 @@ import kotlin.math.roundToInt
  *
  * The service moves the ison and the page asks for the tones, each on its own thread, while a third one [render]s.
  */
-internal class IsonWithTones(private val ison: IsonTone, private val timbre: String, private val sampleRate: Int) {
+internal class IsonWithTones(private var ison: IsonTone, private var timbre: String, private val sampleRate: Int) {
     /** [left]: the samples it may still sound. */
     private class Over(val tone: IsonTone, var left: Int) {
         var gain = 1.0
@@ -23,11 +23,23 @@ internal class IsonWithTones(private val ison: IsonTone, private val timbre: Str
     private val longestSamples = sampleRate * LONGEST_MS / 1000
     private var current: Over? = null
 
-    /** Every released tone fades to its end: dropping one mid-fade would click. */
+    /** Every released tone, and the ison of the timbre before, fades to its end: dropping one mid-fade would click. */
     private val fading = ArrayList<Over>()
 
     /** Moves the ison, with a glide. */
     fun retune(frequencyHz: Double) = ison.retune(frequencyHz)
+
+    /**
+     * The ison goes on in a new [timbre] (ClickUp 1amndjny690), which a glide cannot give it: the tone before it fades
+     * out exactly as the new one comes in, on the same place of the wave, so that neither a click nor a gap is heard.
+     */
+    @Synchronized
+    fun changeTimbre(frequencyHz: Double, timbre: String) {
+        val before = ison
+        ison = IsonTone(frequencyHz, timbre, sampleRate).also { it.follow(before) }
+        this.timbre = timbre
+        fading.add(Over(before, 0).also { it.step = 1.0 / before.attackSamples })
+    }
 
     /** Starts a tone over the ison, in the ison's own timbre. */
     @Synchronized
