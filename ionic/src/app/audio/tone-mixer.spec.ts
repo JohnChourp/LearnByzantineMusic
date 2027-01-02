@@ -151,6 +151,24 @@ describe('ToneMixer', () => {
     }
   });
 
+  it('keeps the level of an ison that changes its timbre in the middle of a glide', () => {
+    const turn = Math.round(SAMPLE_RATE / PA);
+    for (let after = 100; after < 141; after++) {
+      const { mixer, start, play } = setUp();
+      start('ison', PA, 'CLEAN');
+      const before = rms(play(after));
+      mixer.handle({ type: 'retune', id: 'ison', frequency: VOU });
+      play(4);
+      start('ison', VOU, 'SOFT');
+      const change = play(8);
+      const then = rms(play(20));
+      for (let at = 0; at + turn <= change.length; at += turn / 2) {
+        const level = rms(change.subarray(at, at + turn));
+        expect(level, `after ${after}, at ${at}`).toBeGreaterThan(0.9 * Math.min(before, then));
+      }
+    }
+  });
+
   it('starts a voice again while it fades out without cutting the fade', () => {
     const { mixer, start, play } = setUp();
     start('ison', PA);

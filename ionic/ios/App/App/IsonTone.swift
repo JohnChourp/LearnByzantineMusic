@@ -132,7 +132,7 @@ final class IsonWithTones {
 
     private final class Over {
         let tone: IsonTone
-        /// The samples it may still sound.
+        /// The samples it may still be held; once it fades, `gain` ends it.
         var left: Int
         var gain = 1.0
         var step = 0.0

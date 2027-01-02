@@ -20,8 +20,8 @@ interface ActiveVoice {
  * began its own wave before, so by the moment it started a syllable on the ison's φθόγγος came out twice as strong, or
  * the two cancelled each other and both were lost.
  *
- * A voice started again under its own id, as the ison on a new timbre, crosses over from the one before it
- * (ClickUp 1amndjny690): cut where its wave stood, that one clicked.
+ * A voice started again under its own id, as the ison on a new timbre, crosses over from the one before it, on its wave
+ * too (ClickUp 1amndjny690): cut where its wave stood, that one clicked.
  */
 export class ToneMixer {
   private readonly voices = new Map<string, ActiveVoice>();
@@ -69,7 +69,8 @@ export class ToneMixer {
         const unison = [...this.voices.values()].find(
           (active) => active.releaseLeft === null && active.voice.frequencyHz === command.frequency,
         );
-        if (unison) voice.follow(unison.voice);
+        const lead = unison ?? this.voices.get(command.id);
+        if (lead) voice.follow(lead.voice);
         this.handOver(command.id);
         this.voices.set(command.id, {
           voice,

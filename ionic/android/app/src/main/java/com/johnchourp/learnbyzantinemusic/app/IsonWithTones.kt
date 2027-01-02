@@ -13,7 +13,7 @@ import kotlin.math.roundToInt
  * The service moves the ison and the page asks for the tones, each on its own thread, while a third one [render]s.
  */
 internal class IsonWithTones(private var ison: IsonTone, private var timbre: String, private val sampleRate: Int) {
-    /** [left]: the samples it may still sound. */
+    /** [left]: the samples it may still be held; once it fades, [gain] ends it. */
     private class Over(val tone: IsonTone, var left: Int) {
         var gain = 1.0
         var step = 0.0
