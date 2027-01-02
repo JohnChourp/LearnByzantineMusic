@@ -46,6 +46,10 @@ release v2.0.1
 # Από εδώ είναι στο build.gradle της Ionic, και το app/build.gradle.kts μένει όπως ήταν.
 printf '        applicationId = "a.b"\n        versionCode = 7\n        versionName = "2.0.2"\n' > "$root/ionic/android/app/build.gradle"
 release v2.0.2
+# Από εδώ η παλιά εφαρμογή δεν υπάρχει (1amndjntq9k).
+rm -r "$root/app"
+printf '        applicationId = "a.b"\n        versionCode = 8\n        versionName = "2.0.3"\n' > "$root/ionic/android/app/build.gradle"
+release v2.0.3
 
 native="$(notes v1.0.1)"
 [[ "$native" == *'Απαιτεί **Android 7.0** ή νεότερο.'* ]] || fail "native: minimum is not Android 7.0"
@@ -65,6 +69,10 @@ second="$(notes v2.0.1)"
 
 own="$(notes v2.0.2)"
 [[ "$own" == *'versionCode 7'* ]] || fail "own version: not the versionCode of the Ionic build.gradle"
+
+alone="$(notes v2.0.3)"
+[[ "$alone" == *'versionCode 8 · minSdk 26 · targetSdk 37'* ]] || fail "without the native app: not the Ionic version and SDKs"
+[[ "$alone" == *'εγκαθίσταται ως ενημέρωση πάνω από την προηγούμενη έκδοση.'* ]] || fail "without the native app: not an update"
 
 if ((failures > 0)); then
     echo "test_generate_release_notes: $failures failure(s)"

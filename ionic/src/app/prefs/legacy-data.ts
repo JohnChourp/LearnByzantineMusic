@@ -15,7 +15,7 @@ export interface LegacyTablePage {
 
 /**
  * What the native app left on this phone, read by `LegacyDataPlugin` (Android only; ClickUp 1amndjntq99). It reads
- * and never writes: the old files stay until the native app is retired.
+ * and never writes: the old files stay on the phone as they were.
  */
 export interface LegacyDataPlugin {
   /** The files of [stores] that exist, each entry with its type. */

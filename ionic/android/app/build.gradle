@@ -20,8 +20,9 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // `-PlbmUpgradeTest`, for the test of the update from the native app only (ClickUp 1amndjntq99): one above this
-        // versionCode, so above the native app's too, which stays at 102.
-        // Install it with `adb install -r` over a native debug build from the same checkout. On a lower versionCode or
+        // versionCode, so above the native app's too, which stopped at 102. The native debug build comes from the tag
+        // archive/native-kotlin-v1 (README.md, «Η παλιά εφαρμογή»).
+        // Install it with `adb install -r` over that native debug build. On a lower versionCode or
         // another signing key that refuses, while `npx cap run` then uninstalls the native app, and its data with it.
         // The launcher shortcuts of that debug build open the `.debug.ionic` app (`src/debug/res/xml/shortcuts.xml`): test
         // them with a release build.

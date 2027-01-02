@@ -3,7 +3,7 @@
   Static on purpose: no build step, no web fonts, no trackers. The app declares that it collects no
   data, and its website must not either.
 
-  Colours are the app's own LbmPalette (app/src/main/java/.../ui/theme/LbmPalette.kt), light and dark.
+  Colours are the app's own palette (ionic/src/app/theme/), light and dark.
   Every text/background pair below clears WCAG AA (4.5:1) in both themes.
 */
 

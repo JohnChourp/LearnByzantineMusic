@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Tests για το scripts/submit-dependency-graph.sh με ψεύτικα gradlew, gh, npm και npx, σε αντίγραφο του repo: το dry
-# run δεν καλεί ποτέ το GitHub, το --apply στέλνει ένα snapshot ανά έργο Gradle μόνο από καθαρό master ίσο με το
-# master του GitHub, και κάθε αποτυχία πριν από την αποστολή δίνει exit 2 χωρίς καμία αποστολή.
+# run δεν καλεί ποτέ το GitHub, το --apply στέλνει το snapshot μόνο από καθαρό master ίσο με το master του GitHub,
+# και κάθε αποτυχία πριν από την αποστολή δίνει exit 2 χωρίς καμία αποστολή.
 #
 # Τρέχει με: bash scripts/tests/test_submit_dependency_graph.sh
 set -uo pipefail
@@ -85,7 +85,6 @@ fresh_root() {
     touch "$root/ionic/www/index.html" "$root/$CORDOVA/cordova.variables.gradle"
     echo "// capacitor" > "$root/ionic/android/capacitor.settings.gradle"
     cp "$REPO/scripts/submit-dependency-graph.sh" "$REPO/scripts/dependency-graph.init.gradle" "$root/scripts/"
-    cp "$tmp/gradlew" "$root/gradlew"
     cp "$tmp/gradlew" "$root/ionic/android/gradlew"
     printf '/build\nionic/www/\n%s/\n' "$CORDOVA" > "$root/.gitignore"
     (cd "$root" && git add -A && commit -m init) || exit 1
@@ -113,22 +112,20 @@ root="$(fresh_root unknown)"
 run "$root" --force
 [[ "$code" -eq 2 && ! -f "$FAKE_LOG.gradle" && "$(gh_calls)" -eq 0 ]] || fail "άγνωστο όρισμα: code=$code"
 
-# 2. Dry run: δύο snapshots (native, ionic-android) με σωστό workspace και χωρίς runtime/development, npm install
+# 2. Dry run: ένα snapshot (ionic-android) με σωστό workspace και χωρίς runtime/development, npm install
 #    και cap sync πάντα (το node_modules μπορεί να είναι παλιό), χωρίς build όταν υπάρχει www/, καμία κλήση στο GitHub.
 root="$(fresh_root dry)"
 run "$root"
 [[ "$code" -eq 0 ]] || fail "dry run: code=$code ($out)"
 [[ "$(gh_calls)" -eq 0 ]] || fail "dry run: κάλεσε το gh"
 [[ "$out" == *"Dry run"* ]] || fail "dry run: δεν το λέει"
-expected="local-gradle-native|$root|unset
-local-gradle-ionic-android|$root|unset"
+expected="local-gradle-ionic-android|$root|unset"
 [[ "$(cat "$FAKE_LOG.env")" == "$expected" ]] || fail "dry run: env $(cat "$FAKE_LOG.env")"
-[[ "$(cut -d'|' -f1 "$FAKE_LOG.gradle")" == "$root
-$root/ionic/android" ]] || fail "dry run: φάκελοι Gradle $(cut -d'|' -f1 "$FAKE_LOG.gradle")"
+[[ "$(cut -d'|' -f1 "$FAKE_LOG.gradle")" == "$root/ionic/android" ]] || fail "dry run: φάκελος Gradle $(cut -d'|' -f1 "$FAKE_LOG.gradle")"
 [[ "$out" == *"2 πακέτα"* ]] || fail "dry run: δεν τυπώνει τα πακέτα"
 [[ "$(cat "$FAKE_LOG.npm" 2>/dev/null)" == "$root/ionic|install --prefer-offline --ignore-scripts
 $root/ionic|cap sync android" ]] || fail "dry run: κλήσεις npm $(cat "$FAKE_LOG.npm" 2>/dev/null)"
-[[ "$out" == *"Με --apply πηγαίνουν"* && "$out" != *"Προσοχή"* ]] || fail "dry run: μήνυμα τέλους ($out)"
+[[ "$out" == *"Με --apply πηγαίνει"* && "$out" != *"Προσοχή"* ]] || fail "dry run: μήνυμα τέλους ($out)"
 "$root/scripts/submit-dependency-graph.sh" --help | grep -q -- '--apply' || fail "--help: δεν δείχνει τη χρήση"
 
 # 2β. Χωρίς www/: npm install με τα scripts του, npm run build, npx cap sync android στο ionic/, μετά Gradle.
@@ -219,7 +216,7 @@ run "$root" --apply
 [[ "$code" -eq 2 && "$(gh_calls)" -eq 0 ]] || fail "άλλο branch: code=$code"
 
 # 9. --apply σωστό: ελέγχει το master του repo στο GitHub πριν από το Gradle και ξανά πριν από την αποστολή, μετά
-#    δύο POST στο σωστό endpoint, ένα για κάθε έργο, με το commit του HEAD.
+#    ένα POST στο σωστό endpoint, με το commit του HEAD.
 root="$(fresh_root apply)"
 run "$root" --apply
 [[ "$code" -eq 0 ]] || fail "apply: code=$code ($out)"
@@ -227,29 +224,28 @@ run "$root" --apply
     || fail "apply: πρώτη κλήση $(head -1 "$FAKE_LOG.gh")"
 [[ "$(grep -c '/commits/master' "$FAKE_LOG.gh")" -eq 2 && "$(sed -n 2p "$FAKE_LOG.gh")" == *"/commits/master"* ]] \
     || fail "apply: το master δεν ελέγχθηκε ξανά πριν από την αποστολή"
-[[ "$(posts)" -eq 2 ]] || fail "apply: $(posts) αποστολές"
-grep -qx 'api --method POST repos/JohnChourp/LearnByzantineMusic/dependency-graph/snapshots --input .*local-gradle-native.json' \
+[[ "$(posts)" -eq 1 ]] || fail "apply: $(posts) αποστολές"
+grep -qx 'api --method POST repos/JohnChourp/LearnByzantineMusic/dependency-graph/snapshots --input .*local-gradle-ionic-android.json' \
     "$FAKE_LOG.gh" || fail "apply: endpoint $(sed -n 3p "$FAKE_LOG.gh")"
-[[ "$(cat "$FAKE_LOG.sent")" == "local-gradle-native
-local-gradle-ionic-android" ]] || fail "apply: στάλθηκαν $(cat "$FAKE_LOG.sent")"
+[[ "$(cat "$FAKE_LOG.sent")" == "local-gradle-ionic-android" ]] || fail "apply: στάλθηκαν $(cat "$FAKE_LOG.sent")"
 sha="$(git -C "$root" rev-parse HEAD)"
 jq -e --arg s "$sha" '.sha == $s and .ref == "refs/heads/master"' \
-    "$root/build/dependency-graph/native/local-gradle-native.json" >/dev/null || fail "apply: λάθος sha/ref"
+    "$root/build/dependency-graph/ionic-android/local-gradle-ionic-android.json" >/dev/null || fail "apply: λάθος sha/ref"
 
-# 10. Το GitHub απαντά INVALID: exit 1, και δοκιμάζεται και το δεύτερο.
+# 10. Το GitHub απαντά INVALID: exit 1.
 root="$(fresh_root invalid)"
 FAKE_GH_BODY='{"result": "INVALID", "message": "bad"}' run "$root" --apply
-[[ "$code" -eq 1 && "$(posts)" -eq 2 && "$out" == *"INVALID bad"* ]] || fail "INVALID: code=$code ($out)"
+[[ "$code" -eq 1 && "$(posts)" -eq 1 && "$out" == *"INVALID bad"* ]] || fail "INVALID: code=$code ($out)"
 
-# 11. Το gh αποτυγχάνει χωρίς σώμα απάντησης (π.χ. 403): exit 1, και δοκιμάζεται και το δεύτερο.
+# 11. Το gh αποτυγχάνει χωρίς σώμα απάντησης (π.χ. 403): exit 1.
 root="$(fresh_root ghfail)"
 FAKE_GH_EXIT=1 FAKE_GH_BODY='' run "$root" --apply
-[[ "$code" -eq 1 && "$(posts)" -eq 2 ]] || fail "αποτυχία gh: code=$code ($out)"
+[[ "$code" -eq 1 && "$(posts)" -eq 1 ]] || fail "αποτυχία gh: code=$code ($out)"
 
-# 12. Το gh περνά αλλά η απάντηση δεν είναι JSON: exit 1, και δοκιμάζεται και το δεύτερο.
+# 12. Το gh περνά αλλά η απάντηση δεν είναι JSON: exit 1.
 root="$(fresh_root notjson)"
 FAKE_GH_BODY='not json' run "$root" --apply
-[[ "$code" -eq 1 && "$(posts)" -eq 2 && "$out" == *"χωρίς απάντηση JSON"* ]] || fail "όχι JSON: code=$code ($out)"
+[[ "$code" -eq 1 && "$(posts)" -eq 1 && "$out" == *"χωρίς απάντηση JSON"* ]] || fail "όχι JSON: code=$code ($out)"
 
 if [[ "$failures" -gt 0 ]]; then
     echo "test_submit_dependency_graph: $failures αποτυχίες"

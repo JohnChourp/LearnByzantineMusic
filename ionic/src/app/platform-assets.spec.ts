@@ -66,8 +66,8 @@ describe('Android version', () => {
     expect(build.match(/^ *versionName = "([^"]+)"$/m)?.[1]).toBe(nativeApp.versionName);
   });
 
-  // Without these exact lines the release notes and `play-upload.yml` read the native `app/build.gradle.kts` instead,
-  // which stays at 2.0.2.
+  // Without these exact lines the release notes and `play-upload.yml` find no version: only the tags up to v2.0.2 have the
+  // native `app/build.gradle.kts` to read instead.
   it('and the app id are written as the release scripts read them', () => {
     expect(build).toMatch(/^ *versionCode = \d+$/m);
     expect(build).toMatch(/^ *applicationId = "com\.johnchourp\.learnbyzantinemusic\.app"$/m);
