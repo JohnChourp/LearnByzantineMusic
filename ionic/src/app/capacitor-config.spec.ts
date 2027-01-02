@@ -18,7 +18,7 @@ describe('capacitor.config', () => {
     expect(existsSync(resolve(process.cwd(), 'src', config.server?.errorPath ?? ''))).toBe(true);
   });
 
-  it('opens on no WebView without `color-mix()`, where disabled buttons look enabled', () => {
+  it('asks for WebView 111 at least, the first with the `color-mix()` of the app’s colours', () => {
     expect(config.android?.minWebViewVersion).toBeGreaterThanOrEqual(111);
   });
 
