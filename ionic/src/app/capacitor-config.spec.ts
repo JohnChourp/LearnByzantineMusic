@@ -18,6 +18,10 @@ describe('capacitor.config', () => {
     expect(existsSync(resolve(process.cwd(), 'src', config.server?.errorPath ?? ''))).toBe(true);
   });
 
+  it('asks for WebView 111 at least, the first with the `color-mix()` of the app’s colours', () => {
+    expect(config.android?.minWebViewVersion).toBeGreaterThanOrEqual(111);
+  });
+
   it('installs on the iPhone from the oldest iOS the build supports, and on none older', () => {
     const read = (path: string) => readFileSync(resolve(process.cwd(), path), 'utf8');
     const project = read('ios/App/App.xcodeproj/project.pbxproj');

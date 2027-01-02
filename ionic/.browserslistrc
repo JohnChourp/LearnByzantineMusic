@@ -8,9 +8,11 @@
 # You can see what browsers were selected by your queries by running:
 #   npx browserslist
 
-Chrome >=107
-Firefox >=106
-Edge >=107
+# The first versions with the `color-mix()` of the app's colours (ClickUp 1amndjny1w9). Android opens the app from this
+# Chrome on, by `android.minWebViewVersion` of capacitor.config.ts: the same number there and here.
+Chrome >=111
+Firefox >=113
+Edge >=111
 # The iPhone installs the app from this iOS on, by IPHONEOS_DEPLOYMENT_TARGET of the Xcode project: the same number there
 # and here (ClickUp 1amndjnvw6q). 16.4 is the first with the RegExp lookbehind of theory-topic-links.ts.
 Safari >=16.4

@@ -9,9 +9,10 @@ const config: CapacitorConfig = {
   webDir: 'www',
   // Never log plugin calls, not even in debug builds (same rule as anime-watch-planner, task 3.4).
   loggingBehavior: 'none',
-  // The build needs Chrome 107 (.browserslistrc). On an older WebView it would stay blank, so a page that says what to
-  // update is shown in its place (ClickUp 1amndjntq9j). Android only: `MainViewController.swift` clears `errorPath`.
-  android: { minWebViewVersion: 107 },
+  // The app needs Chrome 111 (.browserslistrc). An older WebView leaves colours out, or stays blank, so a page that says
+  // what to update is shown first (ClickUp 1amndjntq9j, 1amndjny1w9). Android only: `MainViewController.swift` clears
+  // `errorPath`.
+  android: { minWebViewVersion: 111 },
   server: { errorPath: 'assets/webview-too-old.html' },
 };
 
