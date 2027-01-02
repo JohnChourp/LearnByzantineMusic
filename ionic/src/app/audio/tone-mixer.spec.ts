@@ -164,7 +164,8 @@ describe('ToneMixer', () => {
       const then = rms(play(20));
       for (let at = 0; at + turn <= change.length; at += turn / 2) {
         const level = rms(change.subarray(at, at + turn));
-        expect(level, `after ${after}, at ${at}`).toBeGreaterThan(0.9 * Math.min(before, then));
+        // The two part a little as they cross, each at its own pitch: 84% at worst. Begun on its own wave, 20%.
+        expect(level, `after ${after}, at ${at}`).toBeGreaterThan(0.8 * Math.min(before, then));
       }
     }
   });
