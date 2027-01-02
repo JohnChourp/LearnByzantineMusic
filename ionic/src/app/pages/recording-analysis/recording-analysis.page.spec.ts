@@ -113,19 +113,21 @@ describe('RecordingAnalysisPage', () => {
       (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[data-testid="analysis-progress"]');
     fixture.detectChanges();
     await vi.waitFor(() => expect(analyzer.track).toHaveBeenCalled());
-    // Still opening the file: only the moving bar, which has no value.
+    // Still opening the file: only the moving bar, which has no value, and the same name.
     expect(bar()).toBeNull();
+    // The texts come in a file of their own, after the page.
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      const moving = (fixture.nativeElement as HTMLElement).querySelector('ion-progress-bar');
+      expect(moving!.getAttribute('aria-label')).toBe('Ανάλυση φθόγγων');
+    });
 
     analysing(0);
     fixture.detectChanges();
     expect(bar()!.getAttribute('role')).toBe('progressbar');
     expect(bar()!.getAttribute('aria-valuenow')).toBe('0');
     expect(bar()!.classList).not.toContain('lbm-progress--started');
-    // The texts come in a file of their own, after the page.
-    await vi.waitFor(() => {
-      fixture.detectChanges();
-      expect(bar()!.getAttribute('aria-label')).toBe('Ανάλυση φθόγγων');
-    });
+    expect(bar()!.getAttribute('aria-label')).toBe('Ανάλυση φθόγγων');
 
     analysing(Math.fround(0.45));
     fixture.detectChanges();

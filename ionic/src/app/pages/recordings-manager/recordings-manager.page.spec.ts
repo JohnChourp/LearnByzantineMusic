@@ -354,6 +354,20 @@ describe('RecordingsManagerPage', () => {
     expect((one('manager-up') as HTMLButtonElement).disabled).toBe(false);
   });
 
+  it('tells a screen reader what the moving bar waits for, while the folder is read', async () => {
+    const rig = setUp('content://tree/root', true, true);
+    const root = rig.fixture!.nativeElement as HTMLElement;
+    const bar = () => root.querySelector('[data-testid="manager-indexing"]');
+    await rig.fixture!.whenStable();
+    expect(bar()).toBeNull();
+    rig.index.indexing.set(true);
+    // The texts come in a file of their own, after the page.
+    await vi.waitFor(async () => {
+      await rig.fixture!.whenStable();
+      expect(bar()!.getAttribute('aria-label')).toBe('Φόρτωση στοιχείων ηχογραφήσεων...');
+    });
+  });
+
   it('clears the search with its ✕, shown only with something typed, and reads the list again', async () => {
     const rig = setUp('content://tree/root', true, true);
     const root = rig.fixture!.nativeElement as HTMLElement;

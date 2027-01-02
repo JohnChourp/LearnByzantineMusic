@@ -101,6 +101,14 @@ describe('NotesPage (native NotesActivity, NotesScreen)', () => {
     expect(part('notes-pending')?.textContent.trim()).toBe('2');
   });
 
+  it('tells a screen reader what the moving bar waits for, while it saves', async () => {
+    const bar = () => (fixture.nativeElement as HTMLElement).querySelector('[data-testid="notes-saving"]');
+    expect(bar()).toBeNull();
+    fixture.componentInstance.session.saving.set(true);
+    await fixture.whenStable();
+    expect(bar()!.getAttribute('aria-label')).toBe('Αποθήκευση...');
+  });
+
   it('saves the open text when the app goes to the background, where a timer may not run', async () => {
     fixture.componentInstance.session.editBody('αβ');
     await toBackground();
