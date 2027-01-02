@@ -163,8 +163,8 @@ test('a second quick tap does not answer the question that the first one opened'
     await page.touchscreen.tap(at.x + at.width / 2, at.y + at.height / 2);
     await page.waitForTimeout(gap);
     await page.touchscreen.tap(at.x + at.width / 2, at.y + at.height / 2);
-    // Past the animation that would close it.
-    await page.waitForTimeout(700);
+    // Past the animation that would close it, and well past the time in which no tap counts, on a busy machine too.
+    await page.waitForTimeout(1500);
     await expect(asks).toHaveText('');
     await expect(question).toHaveCount(1);
     await yes.tap();

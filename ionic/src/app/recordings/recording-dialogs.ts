@@ -20,7 +20,7 @@ export const FRAMEWORK_TEXT_DIALOG = 'lbm-framework-dialog--text';
 /** How long a question must have been on the screen, its answer untouched, before a tap on that answer counts. */
 export const ANSWER_QUIET_MS = 500;
 
-/** An alert whose buttons are all objects, with a role. */
+/** An alert whose buttons are all objects, none a plain text. */
 type Question = Omit<AlertOptions, 'buttons'> & { buttons: AlertButton[] };
 
 /**

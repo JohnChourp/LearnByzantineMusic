@@ -210,6 +210,8 @@ describe('RecordingDialogs', () => {
       await expect(first).resolves.toBe(false);
       void dialogs.ask('Διαγραφή', 'Να διαγραφεί;', 'Διαγραφή');
       await vi.waitFor(() => expect(open).toHaveLength(2));
+      // The first one's time has passed, and this one is not on the screen yet.
+      expect(open[1].press('confirm')).toBe(false);
       await open[1].show();
       expect(open[1].press('confirm')).toBe(false);
     });
