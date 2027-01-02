@@ -1,7 +1,12 @@
 <ion-content class="lesson-page">
   <app-lesson-hero heading="notes_page_title" subheading="notes_page_subtitle" icon="md-description" />
   @if (session.saving()) {
-  <ion-progress-bar class="saving" type="indeterminate" data-testid="notes-saving"></ion-progress-bar>
+  <ion-progress-bar
+    class="saving"
+    type="indeterminate"
+    data-testid="notes-saving"
+    [attr.aria-label]="'notes_stats_save_mode_saving' | transloco"
+  ></ion-progress-bar>
   }
 
   <div class="column">
