@@ -9,7 +9,12 @@
   />
   @if (indexing()) {
   <!-- The folder is being read: the bar under the hero, as natively, on every return. -->
-  <ion-progress-bar type="indeterminate" class="manager-indexing" data-testid="manager-indexing"></ion-progress-bar>
+  <ion-progress-bar
+    type="indeterminate"
+    class="manager-indexing"
+    data-testid="manager-indexing"
+    [attr.aria-label]="'recordings_manage_status_loading' | transloco"
+  ></ion-progress-bar>
   }
 
   <div class="manager-column">
