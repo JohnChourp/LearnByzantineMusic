@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { AlertController, type AlertOptions, ToastController } from '@ionic/angular';
+import { type AlertButton, AlertController, type AlertOptions, ToastController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 
 import type { DeleteOutcome, RenameOutcome } from '../audio/native/recording-files';
@@ -16,6 +16,12 @@ export const FRAMEWORK_DIALOG = 'lbm-framework-dialog';
 
 /** The same, with a text box: under the title, or under a message in the area the native `EditText` leaves it. */
 export const FRAMEWORK_TEXT_DIALOG = 'lbm-framework-dialog--text';
+
+/** How long a question must have been on the screen, its answer untouched, before a tap on that answer counts. */
+export const ANSWER_QUIET_MS = 500;
+
+/** An alert whose buttons are all objects, with a role. */
+type Question = Omit<AlertOptions, 'buttons'> & { buttons: AlertButton[] };
 
 /**
  * The recordings' dialogs and their answers, shared by «Διαχείριση ηχογραφήσεων» and the last 10 of mine on
@@ -82,14 +88,28 @@ export class RecordingDialogs {
    * One question at a time: a button pressed again before its question came up would open a second one over it, and both
    * answers would count (ClickUp 1amndjnxrr0). The later press gets no answer. A question no longer on the screen
    * stops none, even if it never said how it closed.
+   *
+   * Nor does a hurried tap answer it: the question can come up under the finger that opened it, and a second quick tap
+   * would delete a recording for good (ClickUp 1amndjny2zw). Such a tap leaves it open and starts [ANSWER_QUIET_MS]
+   * again. Cancel counts at once.
    */
-  private async answer<T>(options: AlertOptions): Promise<{ role?: string; data?: T }> {
+  private async answer<T>(options: Question): Promise<{ role?: string; data?: T }> {
     if (this.asked !== null && this.asked.alert?.isConnected !== false) return {};
     const question: { alert?: HTMLIonAlertElement } = {};
     this.asked = question;
+    // Not before it is fully shown.
+    let countsFrom = Infinity;
+    const handler = (): boolean => {
+      const now = performance.now();
+      if (now >= countsFrom) return true;
+      countsFrom = Math.max(countsFrom, now + ANSWER_QUIET_MS);
+      return false;
+    };
+    const buttons = options.buttons.map((button) => (button.role === 'cancel' ? button : { ...button, handler }));
     try {
-      question.alert = await this.alerts.create(options);
+      question.alert = await this.alerts.create({ ...options, buttons });
       await question.alert.present();
+      countsFrom = performance.now() + ANSWER_QUIET_MS;
       return await question.alert.onDidDismiss<T>();
     } finally {
       if (this.asked === question) this.asked = null;

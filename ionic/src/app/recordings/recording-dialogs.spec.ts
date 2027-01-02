@@ -3,7 +3,7 @@ import { AlertController, ToastController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 
 import { AppRecordingsIndex } from './app-recordings-index';
-import { FRAMEWORK_DIALOG, FRAMEWORK_TEXT_DIALOG, RecordingDialogs } from './recording-dialogs';
+import { ANSWER_QUIET_MS, FRAMEWORK_DIALOG, FRAMEWORK_TEXT_DIALOG, RecordingDialogs } from './recording-dialogs';
 
 /** The recordings' dialogs are the native framework `AlertDialog`s: the class gives them its look (`overlays.scss`). */
 describe('RecordingDialogs', () => {
@@ -125,6 +125,93 @@ describe('RecordingDialogs', () => {
       expect(open).toHaveLength(2);
       open[1].answer('confirm');
       await expect(second).resolves.toBe(true);
+    });
+  });
+
+  describe('with a hurried tap on the answer (1amndjny2zw)', () => {
+    /** Alerts that come up when [show] is called, with the clock in [clock]. */
+    function setUpAlerts() {
+      const clock = { now: 1000 };
+      vi.spyOn(performance, 'now').mockImplementation(() => clock.now);
+      const open: { press: (role: string) => unknown; show: () => Promise<void>; answer: (role: string) => void }[] =
+        [];
+      TestBed.configureTestingModule({
+        providers: [
+          { provide: AppRecordingsIndex, useValue: {} },
+          { provide: ToastController, useValue: {} },
+          { provide: TranslocoService, useValue: { translate: (key: string) => key } },
+          {
+            provide: AlertController,
+            useValue: {
+              create: async ({ buttons }: { buttons: { role: string; handler?: () => unknown }[] }) => {
+                let show: () => void = () => undefined;
+                let answer: (role: string) => void = () => undefined;
+                const shown = new Promise<void>((resolve) => (show = resolve));
+                const answered = new Promise((resolve) => (answer = (role) => resolve({ role })));
+                open.push({
+                  press: (role) => buttons.find((button) => button.role === role)?.handler?.(),
+                  show: async () => {
+                    show();
+                    await new Promise((resolve) => setTimeout(resolve));
+                  },
+                  answer,
+                });
+                return { isConnected: true, present: () => shown, onDidDismiss: () => answered };
+              },
+            },
+          },
+        ],
+      });
+      return { dialogs: TestBed.inject(RecordingDialogs), open, clock };
+    }
+
+    afterEach(() => vi.restoreAllMocks());
+
+    for (const [name, ask] of [
+      ['a question', (dialogs: RecordingDialogs) => dialogs.ask('Διαγραφή', 'Να διαγραφεί;', 'Διαγραφή')],
+      [
+        'a name',
+        (dialogs: RecordingDialogs) => dialogs.askText('Νέος φάκελος', null, '', 'Όνομα φακέλου', 'Δημιουργία'),
+      ],
+    ] as const)
+      it(`leaves ${name} open until it has been on the screen, untouched, for ANSWER_QUIET_MS`, async () => {
+        const { dialogs, open, clock } = setUpAlerts();
+        void ask(dialogs);
+        await vi.waitFor(() => expect(open).toHaveLength(1));
+        // Still coming up, however long that takes.
+        clock.now += 2 * ANSWER_QUIET_MS;
+        expect(open[0].press('confirm')).toBe(false);
+        await open[0].show();
+        expect(open[0].press('confirm')).toBe(false);
+        clock.now += ANSWER_QUIET_MS - 1;
+        expect(open[0].press('confirm')).toBe(false);
+        // That tap started the time again.
+        clock.now += ANSWER_QUIET_MS - 1;
+        expect(open[0].press('confirm')).toBe(false);
+        clock.now += ANSWER_QUIET_MS;
+        expect(open[0].press('confirm')).not.toBe(false);
+      });
+
+    it('cancels at once', async () => {
+      const { dialogs, open } = setUpAlerts();
+      void dialogs.ask('Διαγραφή', 'Να διαγραφεί;', 'Διαγραφή');
+      await vi.waitFor(() => expect(open).toHaveLength(1));
+      await open[0].show();
+      expect(open[0].press('cancel')).toBeUndefined();
+    });
+
+    it('gives each question its own time', async () => {
+      const { dialogs, open, clock } = setUpAlerts();
+      const first = dialogs.ask('Διαγραφή', 'Να διαγραφεί;', 'Διαγραφή');
+      await vi.waitFor(() => expect(open).toHaveLength(1));
+      await open[0].show();
+      clock.now += ANSWER_QUIET_MS;
+      open[0].answer('cancel');
+      await expect(first).resolves.toBe(false);
+      void dialogs.ask('Διαγραφή', 'Να διαγραφεί;', 'Διαγραφή');
+      await vi.waitFor(() => expect(open).toHaveLength(2));
+      await open[1].show();
+      expect(open[1].press('confirm')).toBe(false);
     });
   });
 
