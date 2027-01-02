@@ -123,3 +123,53 @@ for (const [path, tag, below] of [
     await back.click();
     await expect(page).toHaveURL(below);
   });
+
+// A finger that taps «Διαγραφή» twice: the question comes up under it, and the second tap is no answer. A calm one is
+// (ClickUp 1amndjny2zw). The browser has no recording to delete, so a button asks the page's own question.
+test('a second quick tap does not answer the question that the first one opened', async ({ page }) => {
+  await page.addInitScript((key) => localStorage.setItem(key, 'true'), ONBOARDING_DONE);
+  await page.goto('/');
+  await page.getByTestId('home-tile-recordings').click();
+  await expect(page.locator('app-recordings').getByTestId('lesson-title')).toBeVisible();
+  await page.evaluate(() => {
+    const { ng } = window as unknown as {
+      ng: { getComponent(element: Element): { dialogs: { ask(...texts: string[]): Promise<boolean> } } };
+    };
+    const recordings = document.querySelector('app-recordings')!;
+    const { dialogs } = ng.getComponent(recordings);
+    const button = document.createElement('button');
+    button.dataset['testid'] = 'asks';
+    button.style.cssText = 'position: fixed; z-index: 1; width: 96px; height: 48px';
+    button.onclick = async () => {
+      if (await dialogs.ask('Διαγραφή', 'Να διαγραφεί;', 'Διαγραφή')) button.textContent = 'deleted';
+    };
+    recordings.append(button);
+  });
+  const asks = page.getByTestId('asks');
+  const question = page.locator('ion-alert:not(.overlay-hidden)');
+  const yes = question.getByRole('button', { name: 'Διαγραφή' });
+  // Where the answer comes up, found by asking once.
+  await asks.click();
+  // Once it has stopped moving.
+  await yes.click({ trial: true });
+  const at = (await yes.boundingBox())!;
+  await question.getByRole('button', { name: 'Ακύρωση' }).click();
+  await expect(question).toHaveCount(0);
+  await asks.evaluate((button: HTMLElement, at) => {
+    button.style.left = `${at.x}px`;
+    button.style.top = `${at.y}px`;
+  }, at);
+  for (const gap of [0, 100, 300]) {
+    await page.touchscreen.tap(at.x + at.width / 2, at.y + at.height / 2);
+    await page.waitForTimeout(gap);
+    await page.touchscreen.tap(at.x + at.width / 2, at.y + at.height / 2);
+    // Past the animation that would close it, and well past the time in which no tap counts, on a busy machine too.
+    await page.waitForTimeout(1500);
+    await expect(asks).toHaveText('');
+    await expect(question).toHaveCount(1);
+    await yes.tap();
+    await expect(asks).toHaveText('deleted');
+    await expect(question).toHaveCount(0);
+    await asks.evaluate((button: HTMLElement) => (button.textContent = ''));
+  }
+});

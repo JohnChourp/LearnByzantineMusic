@@ -88,11 +88,11 @@
     <div class="analysis-status" data-testid="analysis-status" role="status">
       @switch (s.status) { @case ('DECODING') {
       <p class="lbm-body-medium analysis-text">{{ 'analysis_status_decoding' | transloco }}</p>
-      <ion-progress-bar type="indeterminate"></ion-progress-bar>
+      <!-- Named as the page, here and below: the text above is read out with the bar, and would be heard twice. -->
+      <ion-progress-bar type="indeterminate" [attr.aria-label]="'analysis_title' | transloco"></ion-progress-bar>
       } @case ('ANALYZING') {
       <p class="lbm-body-medium analysis-text">{{ 'analysis_status_analyzing' | transloco }}</p>
-      <!-- Material 3's `LinearProgressIndicator`, from `theme/controls.scss`. Named as the page: the text above is read out
-      with it, and would be heard twice. -->
+      <!-- Material 3's `LinearProgressIndicator`, from `theme/controls.scss`. -->
       <div
         class="lbm-progress"
         role="progressbar"
