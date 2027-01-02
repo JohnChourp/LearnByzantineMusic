@@ -15,7 +15,8 @@ final class IsonTone {
     private final double vibratoIncrement;
     private final double vibratoDepthCents;
     private final int glideSamples;
-    private final int attackSamples;
+    /** How many samples its attack takes: a tone it replaces fades out in as many ({@link IsonWithTones}). */
+    final int attackSamples;
 
     private double phase;
     private double increment;

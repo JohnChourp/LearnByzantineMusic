@@ -8,7 +8,7 @@ If this gate fails, the stack decision reopens before more code is written.
 | Part | Where | What it is |
 | --- | --- | --- |
 | Tuning, tone | `src/app/audio/tuning.ts`, `tone-voice.ts` | Ports of the native `ByzantineTuning`, `ToneTimbre`/`ToneVoice` (`f = 220·2^(m/72)`, 12 ms attack, 50 ms glide). |
-| Several tones at once | `src/app/audio/tone-mixer.ts` | The voices of the tone worklet: a tone that starts at the pitch of one that sounds goes on from where its wave is, so the two never cancel each other (ClickUp `1amndjnxxwj`), and a stopped one fades evenly in 40 ms, not in the native 5×8 ms steps. |
+| Several tones at once | `src/app/audio/tone-mixer.ts` | The voices of the tone worklet: a tone that starts at the pitch of one that sounds goes on from where its wave is, so the two never cancel each other (ClickUp `1amndjnxxwj`), and a stopped one fades evenly in 40 ms, not in the native 5×8 ms steps. One started again under its own id, as the ison on a new timbre, crosses over from the one before it in 12 ms (ClickUp `1amndjny690`). |
 | Metronome timing | `src/app/audio/metronome-schedule.ts` | Port of `MetronomeSchedule`: absolute beat times, now on `AudioContext.currentTime`. |
 | YIN | `src/app/audio/yin.ts` | Port of `YinPitchDetector` (threshold 0.15, 70–1200 Hz). |
 | Worklets | `worklets/tone-processor.ts`, `worklets/pitch-processor.ts` | Synthesis and microphone reading on the audio thread: onsets timed to the sample, and a window per hop that the app runs YIN on in the main thread (YIN would not fit in one render quantum). Bundled by `scripts/build-worklets.mjs` into `src/assets/worklets` (generated, ignored). |

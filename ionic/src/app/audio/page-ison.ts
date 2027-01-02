@@ -11,7 +11,7 @@ export const ISON_VOICE = 'ison';
  * gate (02) found the ison holds up in Web Audio, under the touch tones too, so it plays in the worklet: its own voice,
  * apart from the touch tones, so a touch never cuts it. A sounding ison is **moved** with a glide inside the same voice
  * (to another φθόγγος, by a shift, to a new ήχος), so it neither clicks nor gaps; only a silent one starts afresh. A new
- * timbre restarts it, as a glide keeps the timbre it started with.
+ * timbre restarts it, as a glide keeps the timbre it started with; [ToneMixer] crosses the two over.
  */
 @Injectable({ providedIn: 'root' })
 export class PageIson {

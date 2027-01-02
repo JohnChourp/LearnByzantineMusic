@@ -13,12 +13,12 @@ class BackgroundIsonStateTest {
     private val onPa = IsonRequest("first", "Α΄", choices, index = 1, baseIndex = 1)
 
     @Test
-    fun startsFromSilenceRetunesAMoveAndRestartsANewTimbre() {
+    fun startsFromSilenceRetunesAMoveAndChangesTimbre() {
         val ison = BackgroundIsonState()
         assertEquals(BackgroundIsonState.Sound.START, ison.play(onPa, "CLEAN", 0))
         assertEquals(BackgroundIsonState.Sound.NONE, ison.play(onPa, "CLEAN", 10))
         assertEquals(BackgroundIsonState.Sound.RETUNE, ison.play(onPa.copy(index = 2), "CLEAN", 20))
-        assertEquals(BackgroundIsonState.Sound.START, ison.play(onPa.copy(index = 2), "SOFT", 30))
+        assertEquals(BackgroundIsonState.Sound.TIMBRE, ison.play(onPa.copy(index = 2), "SOFT", 30))
         assertEquals(BackgroundIsonState.Sound.STOP, ison.stop())
         assertEquals(BackgroundIsonState.Sound.NONE, ison.stop())
     }

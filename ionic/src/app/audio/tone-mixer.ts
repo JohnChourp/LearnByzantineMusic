@@ -6,6 +6,8 @@ interface ActiveVoice {
   readonly requestId: number;
   volume: number;
   announced: boolean;
+  /** How many samples its fade-out takes. */
+  releaseSamples: number;
   /** Samples left of its fade-out; null while it sounds. */
   releaseLeft: number | null;
 }
@@ -17,6 +19,9 @@ interface ActiveVoice {
  * A voice that starts at the pitch of one that sounds goes on from where that one's wave is (ClickUp 1amndjnxxwj). Each
  * began its own wave before, so by the moment it started a syllable on the ison's φθόγγος came out twice as strong, or
  * the two cancelled each other and both were lost.
+ *
+ * A voice started again under its own id, as the ison on a new timbre, crosses over from the one before it, on its wave
+ * too (ClickUp 1amndjny690): cut where its wave stood, that one clicked.
  */
 export class ToneMixer {
   private readonly voices = new Map<string, ActiveVoice>();
@@ -64,12 +69,15 @@ export class ToneMixer {
         const unison = [...this.voices.values()].find(
           (active) => active.releaseLeft === null && active.voice.frequencyHz === command.frequency,
         );
-        if (unison) voice.follow(unison.voice);
+        const lead = unison ?? this.voices.get(command.id);
+        if (lead) voice.follow(lead.voice);
+        this.handOver(command.id);
         this.voices.set(command.id, {
           voice,
           volume: clampVolume(command.volume),
           requestId: command.requestId,
           announced: false,
+          releaseSamples: this.releaseSamples,
           releaseLeft: null,
         });
         return;
@@ -89,17 +97,32 @@ export class ToneMixer {
       case 'stop': {
         const active = this.voices.get(command.id);
         if (active) {
-          active.releaseLeft ??= this.releaseSamples;
+          active.releaseLeft ??= active.releaseSamples;
         }
         return;
       }
     }
   }
 
+  /**
+   * Leaves [id] to a new voice. The one that sounds under it fades out exactly as the new one comes in, so that two in
+   * step keep their level; one already fading goes on, and one that has not sounded yet just goes.
+   */
+  private handOver(id: string): void {
+    const before = this.voices.get(id);
+    if (!before?.announced) return;
+    if (before.releaseLeft === null) {
+      before.releaseSamples = before.voice.attackSamples;
+      before.releaseLeft = before.releaseSamples;
+    }
+    // Under a name of its own, which no command reaches.
+    this.voices.set(`${id} before ${before.requestId}`, before);
+  }
+
   /** The level of a fading voice's next sample: an even line down to silence, so its end does not click. */
   private releaseGain(active: ActiveVoice): number {
     active.releaseLeft = Math.max(0, (active.releaseLeft ?? 0) - 1);
-    return active.releaseLeft / this.releaseSamples;
+    return active.releaseLeft / active.releaseSamples;
   }
 }
 
